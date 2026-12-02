@@ -19,12 +19,14 @@
 | `formatTime(value, locale)` | Clock time only — always `hour12: true` |
 | `formatDateTime(value, locale, opts?)` | Date + time — always `hour12: true` |
 | `localeTag(locale)` | `ar-EG` / `en-GB` for `Intl` |
+| `PRODUCT_DISPLAY_TIMEZONE` | Fixed `Africa/Cairo` for clock fields (SSR/hydrate parity) |
 
 ## MUST
 
 - Format user-visible dates/times through `src/lib/format.ts` (or thin wrappers that call it).
 - Keep timestamps `dir="ltr"` when mixed into Arabic copy so digits/am-pm stay stable.
 - Prefer ISO strings in data; format only at display time.
+- Clock helpers (`formatTime` / `formatDateTime`) MUST use `PRODUCT_DISPLAY_TIMEZONE` so Node SSR (often UTC) and the browser emit the same string (avoids React #418). Bare `YYYY-MM-DD` dates parse as UTC noon.
 
 ## MUST NOT
 

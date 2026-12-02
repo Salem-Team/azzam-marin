@@ -59,15 +59,15 @@ const CAT_COLORS = [
 
 const KPI_TONES = {
   navy: {
-    icon: "bg-[color-mix(in_srgb,var(--am-navy-900)_8%,white)] text-[var(--am-navy-900)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-raised))] text-[var(--am-text-primary)]",
     accent: "bg-[var(--am-navy-900)]",
   },
   green: {
-    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_12%,white)] text-[var(--am-success-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_12%,var(--am-surface-raised))] text-[var(--am-success-600)]",
     accent: "bg-[var(--am-success-600)]",
   },
   red: {
-    icon: "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,white)] text-[var(--am-danger-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] text-[var(--am-danger-600)]",
     accent: "bg-[var(--am-danger-600)]",
   },
   blue: {
@@ -75,11 +75,11 @@ const KPI_TONES = {
     accent: "bg-[var(--am-blue-700)]",
   },
   orange: {
-    icon: "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,white)] text-[var(--am-warning-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
     accent: "bg-[var(--am-warning-600)]",
   },
   teal: {
-    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_10%,white)] text-[var(--am-success-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_10%,var(--am-surface-raised))] text-[var(--am-success-600)]",
     accent: "bg-[var(--am-success-600)]",
   },
 } as const;
@@ -288,7 +288,7 @@ export function SupplierOverviewPanel({
                   />
                 </span>
               </div>
-              <p className="mt-2 ps-1 text-[16px] font-bold tracking-tight tabular-nums text-[var(--am-navy-900)] sm:text-[17px]">
+              <p className="mt-2 ps-1 text-[16px] font-bold tracking-tight tabular-nums text-[var(--am-text-primary)] sm:text-[17px]">
                 {card.value}
               </p>
               {"sub" in card && card.sub ? (
@@ -590,7 +590,7 @@ function RecentTable({
                     </span>
                     <span className="flex items-center justify-between gap-2 text-[11.5px] text-[var(--am-text-secondary)]">
                       <span dir="ltr">{formatIsoDate(row.date, locale)}</span>
-                      <span className="font-semibold tabular-nums text-[var(--am-navy-900)]">
+                      <span className="font-semibold tabular-nums text-[var(--am-text-primary)]">
                         {formatMoney(row.amount, "USD", locale)}
                       </span>
                     </span>
@@ -603,7 +603,7 @@ function RecentTable({
                 ) : (
                   <div className="flex flex-col gap-1 px-3.5 py-2.5">
                     <span
-                      className="font-mono text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+                      className="font-mono text-[12.5px] font-semibold text-[var(--am-text-primary)]"
                       dir="ltr"
                     >
                       {row.id}
@@ -643,7 +643,7 @@ function RecentTable({
                     <td className="px-3 py-2.5 tabular-nums text-[var(--am-text-secondary)]">
                       {i + 1}
                     </td>
-                    <td className="px-3 py-2.5 font-mono tabular-nums text-[var(--am-navy-900)]">
+                    <td className="px-3 py-2.5 font-mono tabular-nums text-[var(--am-text-primary)]">
                       {row.href ? (
                         <Link
                           href={row.href}
@@ -659,7 +659,7 @@ function RecentTable({
                     <td className="px-3 py-2.5 tabular-nums text-[var(--am-text-secondary)]">
                       {formatIsoDate(row.date, locale)}
                     </td>
-                    <td className="px-3 py-2.5 text-end font-semibold tabular-nums text-[var(--am-navy-900)]">
+                    <td className="px-3 py-2.5 text-end font-semibold tabular-nums text-[var(--am-text-primary)]">
                       {formatMoney(row.amount, "USD", locale)}
                     </td>
                     <td className="px-3 py-2.5">

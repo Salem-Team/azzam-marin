@@ -7,6 +7,7 @@ import {
   activityTimestampIso,
   currentActivityActor,
 } from "@/lib/activity-actor";
+import { itemHasInventoryHistory } from "@/lib/inventory-stock-store";
 import {
   loadItemsFromStorage,
   normalizeCatalogItem,
@@ -550,6 +551,12 @@ export function deleteItem(id: string): boolean {
   ensureHydrated();
   const existing = items.find((i) => i.id === id);
   if (!existing) return false;
+
+  const history = itemHasInventoryHistory(id);
+  if (history.hasBalances) throw new Error("has-stock");
+  if (history.hasMovements) throw new Error("has-movements");
+
+  const code = existing.itemCode;
   const previous = items;
   items = items.filter((i) => i.id !== id).map(cloneItem);
   persist();
@@ -559,6 +566,17 @@ export function deleteItem(id: string): boolean {
     assertPersistOk();
   }
   emit();
+  try {
+    logClientActivity({
+      entityType: "item",
+      entityId: id,
+      action: "delete",
+      summaryEn: `Deleted item ${code}`,
+      summaryAr: `تم حذف الصنف ${code}`,
+    });
+  } catch {
+    /* activity must not abort delete */
+  }
   // Cascade relationship + image cleanup (lazy imports avoid circular init).
   void import("@/lib/item-suppliers-store").then(({ removeLinksForItem }) => {
     try {
@@ -636,6 +654,62 @@ export function setItemsStatus(
   }
   emit();
   return changed;
+}
+
+/**
+ * Records approved import landed unit cost without rewriting master costUsd
+ * (last purchase / master cost stays intact) or creating stock movements.
+ */
+export function applyItemLandedCostFromImport(input: {
+  itemId: string;
+  landedUnitCostUsd: number;
+  shipmentId: string;
+  importCostId: string;
+  originalUnitCostUsd: number;
+}): CatalogItem {
+  ensureHydrated();
+  const existing = getItemById(input.itemId);
+  if (!existing) throw new Error("item-not-found");
+  const landed = Math.max(0, Number(input.landedUnitCostUsd) || 0);
+  const today = activityTimestampIso();
+  const entry: ItemPriceHistoryEntry = {
+    id: `ph-landed-${Date.now().toString(36)}`,
+    at: today,
+    costUsd: existing.costUsd,
+    costEgp: existing.costEgp,
+    sellUsd: existing.sellUsd,
+    sellEgp: existing.sellEgp,
+    targetMarginPct: existing.targetMarginPct,
+    exchangeRate: existing.exchangeRate,
+    exchangeRateSource: existing.exchangeRateSource,
+    reasonEn: `Import landed cost ${landed.toFixed(4)} USD (purchase ${input.originalUnitCostUsd}; shipment ${input.shipmentId})`,
+    reasonAr: `تكلفة استيراد نهائية ${landed.toFixed(4)} USD (شراء ${input.originalUnitCostUsd}؛ شحنة ${input.shipmentId})`,
+  };
+  const next = normalizeCatalogItem({
+    ...existing,
+    lastLandedCostUsd: landed,
+    lastLandedCostAt: today,
+    lastLandedShipmentId: input.shipmentId,
+    lastLandedImportCostId: input.importCostId,
+    priceHistory: [entry, ...(existing.priceHistory ?? [])].slice(0, 50),
+    activity: pushActivity(existing.activity ?? [], {
+      action: "price",
+      summaryEn: `Landed cost recorded from import (${landed} USD)`,
+      summaryAr: `تسجيل تكلفة الاستيراد النهائية (${landed} دولار)`,
+    }),
+    updatedAt: today,
+  });
+  items = items.map((i) => (i.id === existing.id ? next : cloneItem(i)));
+  persist();
+  emit();
+  for (const hook of afterItemUpdateHooks) {
+    try {
+      hook(next);
+    } catch {
+      /* ignore cascade */
+    }
+  }
+  return next;
 }
 
 /** Test helpers */

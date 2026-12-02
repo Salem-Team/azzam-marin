@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { CashboxesDirectory } from "@/components/finance/cashboxes-directory";
 
 export default function Page() {
-  return <ModulePlaceholder />;
+  return <CashboxesDirectory />;
 }

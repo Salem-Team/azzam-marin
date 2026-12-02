@@ -1,0 +1,219 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Download, Plus, Upload } from "lucide-react";
+
+import { StatusBadge } from "@/components/dashboard/status-badge";
+import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
+import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { ModalDialog } from "@/components/ui/modal-dialog";
+import { ToastProvider, useToast } from "@/components/ui/toast";
+import { tif, type ImportFinanceKey } from "@/i18n/import-finance";
+import { to } from "@/i18n/ops";
+import { todayIsoDate } from "@/lib/browser-entity-store";
+import type { DateRangeValue } from "@/lib/date-range";
+import { isoDateInRange } from "@/lib/date-range";
+import { formatIsoDate } from "@/lib/format";
+import {
+  createImportShipment,
+  exportImportShipmentsCsv,
+  ImportShipmentError,
+  useImportShipments,
+} from "@/lib/import-shipments-store";
+import { useItems } from "@/lib/items-store";
+import { usePurchaseOrders } from "@/lib/purchase-orders-store";
+import { useSuppliers } from "@/lib/suppliers-store";
+import { useLocale } from "@/providers/locale-provider";
+import type { ImportShipmentFormValues } from "@/types/import-shipment";
+
+function downloadCsv(filename: string, csv: string) {
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function Inner() {
+  const { locale } = useLocale();
+  const toast = useToast();
+  const shipments = useImportShipments();
+  const suppliers = useSuppliers();
+  const orders = usePurchaseOrders();
+  const items = useItems();
+  const [period, setPeriod] = useState<DateRangeValue | undefined>();
+  const [open, setOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [error, setError] = useState("");
+  const [form, setForm] = useState<ImportShipmentFormValues>({
+    supplierId: "",
+    purchaseOrderId: "",
+    status: "draft",
+    expectedArrivalDate: todayIsoDate(),
+    actualArrivalDate: "",
+    containerNumber: "",
+    sealNumber: "",
+    vesselName: "",
+    billOfLading: "",
+    documentNotes: "",
+    lines: [{ itemId: "", quantity: "1", unitCost: "0", weightKg: "0" }],
+  });
+
+  const filtered = useMemo(() => {
+    return [...shipments]
+      .filter((s) => {
+        const d = s.actualArrivalDate || s.expectedArrivalDate;
+        if (period && d && !isoDateInRange(d, period)) return false;
+        return true;
+      })
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }, [shipments, period]);
+
+  function save() {
+    try {
+      createImportShipment(form);
+      toast.push(to(locale, "ops.saveSuccess"));
+      setOpen(false);
+    } catch (e) {
+      setError(e instanceof ImportShipmentError ? e.code : "save");
+      toast.push(to(locale, "ops.saveError"), "error");
+    }
+  }
+
+  const inputClass =
+    "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
+
+  return (
+    <PageFrame className="am-page--flow gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="am-text-page-title">{tif(locale, "ish.title")}</h1>
+          <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
+            {to(locale, "ops.demoPersist")}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <DateRangeFilter value={period} onChange={setPeriod} />
+          <button type="button" className="am-btn am-btn--secondary" onClick={() => setImportOpen(true)}>
+            <Upload className="size-3.5" aria-hidden />
+            {tif(locale, "ish.import")}
+          </button>
+          <button
+            type="button"
+            className="am-btn am-btn--secondary"
+            onClick={() => {
+              downloadCsv("import-shipments.csv", exportImportShipmentsCsv(filtered));
+              toast.push(tif(locale, "ish.toast.exported"));
+            }}
+          >
+            <Download className="size-3.5" aria-hidden />
+            {tif(locale, "ish.export")}
+          </button>
+          <button
+            type="button"
+            className="am-btn am-btn--primary"
+            onClick={() => {
+              const sup = suppliers.find((s) => s.status === "active");
+              setForm({
+                ...form,
+                supplierId: sup?.id ?? "",
+                lines: [{ itemId: items[0]?.id ?? "", quantity: "1", unitCost: "0", weightKg: "0" }],
+              });
+              setError("");
+              setOpen(true);
+            }}
+          >
+            <Plus className="size-3.5" aria-hidden />
+            {tif(locale, "ish.add")}
+          </button>
+        </div>
+      </div>
+
+      <PageSurface fill={false} className="overflow-hidden">
+        {filtered.length === 0 ? (
+          <p className="p-6 text-center text-[13px] text-[var(--am-text-secondary)]">
+            {tif(locale, "ish.empty")}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[40rem] text-start text-[12.5px]">
+              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                <tr>
+                  <th className="px-3 py-2.5">{tif(locale, "ish.number")}</th>
+                  <th className="px-3 py-2.5">{tif(locale, "ish.supplier")}</th>
+                  <th className="px-3 py-2.5">{tif(locale, "ish.po")}</th>
+                  <th className="px-3 py-2.5">{tif(locale, "ish.status")}</th>
+                  <th className="px-3 py-2.5">{tif(locale, "ish.expected")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((s) => {
+                  const sup = suppliers.find((x) => x.id === s.supplierId);
+                  const po = orders.find((o) => o.id === s.purchaseOrderId);
+                  return (
+                    <tr key={s.id} className="border-t border-[var(--am-border-default)]">
+                      <td className="px-3 py-2.5 font-mono" dir="ltr">{s.number}</td>
+                      <td className="px-3 py-2.5">{locale === "ar" ? sup?.nameAr : sup?.nameEn}</td>
+                      <td className="px-3 py-2.5 font-mono" dir="ltr">{po?.number ?? "—"}</td>
+                      <td className="px-3 py-2.5">
+                        <StatusBadge
+                          label={tif(locale, `ish.status.${s.status}` as ImportFinanceKey)}
+                          tone="inTransit"
+                        />
+                      </td>
+                      <td className="px-3 py-2.5 whitespace-nowrap" dir="ltr">
+                        {formatIsoDate(s.expectedArrivalDate, locale)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </PageSurface>
+
+      <ModalDialog open={open} onClose={() => setOpen(false)} title={tif(locale, "ish.add")}>
+        <div className="grid gap-3">
+          {error ? <p className="text-sm text-[var(--am-danger)]">{error}</p> : null}
+          <label className="grid gap-1 text-sm">
+            {tif(locale, "ish.supplier")}
+            <select className={inputClass} value={form.supplierId} onChange={(e) => setForm({ ...form, supplierId: e.target.value })}>
+              <option value="">—</option>
+              {suppliers.map((s) => (
+                <option key={s.id} value={s.id}>{locale === "ar" ? s.nameAr : s.nameEn}</option>
+              ))}
+            </select>
+          </label>
+          <label className="grid gap-1 text-sm">
+            {tif(locale, "ish.po")}
+            <select className={inputClass} value={form.purchaseOrderId} onChange={(e) => setForm({ ...form, purchaseOrderId: e.target.value })}>
+              <option value="">—</option>
+              {orders.filter((o) => o.supplierId === form.supplierId).map((o) => (
+                <option key={o.id} value={o.id}>{o.number}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="mt-4 flex justify-end gap-2">
+          <button type="button" className="am-btn am-btn--secondary" onClick={() => setOpen(false)}>{to(locale, "ops.cancel")}</button>
+          <button type="button" className="am-btn am-btn--primary" onClick={save}>{to(locale, "ops.save")}</button>
+        </div>
+      </ModalDialog>
+
+      <ModalDialog open={importOpen} onClose={() => setImportOpen(false)} title={tif(locale, "ish.import")}>
+        <p className="text-[13px] text-[var(--am-text-secondary)]">{tif(locale, "ish.importUnavailable")}</p>
+      </ModalDialog>
+    </PageFrame>
+  );
+}
+
+export function ImportShipmentsDirectory() {
+  return (
+    <ToastProvider>
+      <Inner />
+    </ToastProvider>
+  );
+}

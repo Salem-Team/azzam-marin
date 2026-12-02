@@ -15,7 +15,7 @@ Check **both** English LTR and Arabic RTL for shell/navigation changes.
 - [ ] Bottom nav visible `<lg`, hidden `lg+`  
 - [ ] Header controls do not collide at 320px  
 - [ ] Page title readable / truncates  
-- [ ] Main content clears fixed bottom nav + safe area  
+- [ ] Main content ends above in-flow bottom nav + safe area (last card fully visible when scrolled)  
 - [ ] KPI / card grids reflow with balanced space distribution  
 - [ ] No orphaned half-width cards when full-span is preferable  
 - [ ] No unintended empty grid cells or large accidental blank regions  

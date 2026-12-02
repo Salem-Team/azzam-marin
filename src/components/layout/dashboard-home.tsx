@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { DashboardWelcome } from "@/components/dashboard/dashboard-welcome";
 import { DashboardKpiRow } from "@/components/dashboard/dashboard-kpi-card";
 import { ExchangeRatesCard } from "@/components/dashboard/exchange-rates-card";
@@ -10,14 +12,19 @@ import { PurchaseOrdersCard } from "@/components/dashboard/purchase-orders-card"
 import { RecentActivitiesCard } from "@/components/dashboard/recent-activities-card";
 import { SalesTrendChart } from "@/components/dashboard/sales-trend-chart";
 import { ShipmentStatusCard } from "@/components/dashboard/shipment-status-card";
+import { resolveDatePreset, type DateRangeValue } from "@/lib/date-range";
 
 export function DashboardHome() {
+  const [period, setPeriod] = useState<DateRangeValue>(() =>
+    resolveDatePreset("last30"),
+  );
+
   return (
     <div className="flex w-full min-h-0 min-w-0 flex-1 flex-col gap-3 lg:gap-3.5">
       <div className="relative">
-        <DashboardWelcome />
+        <DashboardWelcome value={period} onChange={setPeriod} />
         <div className="relative z-10 -mt-5 px-0">
-          <DashboardKpiRow />
+          <DashboardKpiRow period={period} />
         </div>
       </div>
 
@@ -41,7 +48,7 @@ export function DashboardHome() {
           <LowStockTable />
         </div>
         <div className="min-w-0 w-full">
-          <RecentActivitiesCard />
+          <RecentActivitiesCard period={period} />
         </div>
         <div className="min-w-0 w-full">
           <ExchangeRatesCard />

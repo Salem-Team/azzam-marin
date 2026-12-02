@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus } from "lucide-react";
+import { Download, Plus, Upload } from "lucide-react";
 
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
@@ -21,6 +21,64 @@ import {
 } from "@/lib/customers-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { CustomerFormValues, CustomerRecord } from "@/types/customer";
+import { todayIsoDate } from "@/lib/browser-entity-store";
+
+function csvCell(value: string): string {
+  return `"${value.replace(/"/g, '""')}"`;
+}
+
+function exportCustomersCsv(
+  rows: readonly CustomerRecord[],
+  locale: import("@/types/i18n").Locale,
+): string {
+  const headers =
+    locale === "ar"
+      ? [
+          "الكود",
+          "الاسم (إنجليزي)",
+          "الاسم (عربي)",
+          "الهاتف",
+          "البريد",
+          "الدولة",
+          "الرقم الضريبي",
+          "الحالة",
+          "الرصيد",
+        ]
+      : [
+          "Code",
+          "Name (EN)",
+          "Name (AR)",
+          "Phone",
+          "Email",
+          "Country",
+          "Tax ID",
+          "Status",
+          "Balance",
+        ];
+  const lines = [headers.map(csvCell).join(",")];
+  for (const c of rows) {
+    const status =
+      c.status === "active"
+        ? to(locale, "ops.status.active")
+        : to(locale, "ops.status.inactive");
+    lines.push(
+      [
+        c.code,
+        c.nameEn,
+        c.nameAr,
+        c.phone,
+        c.email,
+        c.countryCode,
+        c.taxId,
+        status,
+        String(c.balance),
+      ]
+        .map(csvCell)
+        .join(","),
+    );
+  }
+  return lines.join("\n");
+}
 
 function CustomersInner() {
   const { locale } = useLocale();
@@ -33,6 +91,7 @@ function CustomersInner() {
   const [editing, setEditing] = useState<CustomerRecord | null>(null);
   const [values, setValues] = useState<CustomerFormValues>(EMPTY_CUSTOMER_FORM);
   const [error, setError] = useState("");
+  const [importNote, setImportNote] = useState(false);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -83,6 +142,18 @@ function CustomersInner() {
     }
   }
 
+  function handleExport() {
+    const csv = exportCustomersCsv(filtered, locale);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `azzam-marine-customers-${todayIsoDate()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.push(to(locale, "customers.toast.exported"));
+  }
+
   return (
     <PageFrame className="am-page--flow gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -94,6 +165,23 @@ function CustomersInner() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter value={period} onChange={setPeriod} />
+          <button
+            type="button"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
+            onClick={() => setImportNote(true)}
+          >
+            <Upload className="size-3.5" aria-hidden />
+            {to(locale, "customers.import")}
+          </button>
+          <button
+            type="button"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
+            onClick={handleExport}
+            disabled={filtered.length === 0}
+          >
+            <Download className="size-3.5" aria-hidden />
+            {to(locale, "customers.export")}
+          </button>
           <button
             type="button"
             className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
@@ -289,6 +377,28 @@ function CustomersInner() {
             />
           </label>
         </div>
+      </ModalDialog>
+
+      <ModalDialog
+        open={importNote}
+        onClose={() => setImportNote(false)}
+        title={to(locale, "customers.import")}
+        size="md"
+        footer={
+          <div className="flex justify-end">
+            <button
+              type="button"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              onClick={() => setImportNote(false)}
+            >
+              {to(locale, "ops.cancel")}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-[13px] text-[var(--am-text-secondary)]">
+          {to(locale, "customers.importUnavailable")}
+        </p>
       </ModalDialog>
     </PageFrame>
   );

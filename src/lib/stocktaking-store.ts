@@ -628,9 +628,40 @@ function lineOperationId(sessionId: string, lineId: string): string {
 }
 
 /**
+ * Pre-flight checks before first apply from `approved`.
+ * Resume from `failed` skips this gate so already-applied lines can remain.
+ */
+export function validateStocktakingReadyToApply(
+  session: StocktakingSession,
+): { ok: true } | { ok: false; code: string; detail?: string } {
+  if (session.status !== "approved" && session.status !== "failed") {
+    return { ok: false, code: "invalid-transition" };
+  }
+  const wh = getWarehouseById(session.warehouseId);
+  if (!wh || wh.status !== "active") {
+    return { ok: false, code: "inactive-warehouse" };
+  }
+  // First apply from approved: require every ledger line counted.
+  // Stale snapshots remain a per-line apply failure so resume can continue.
+  if (session.status === "approved") {
+    for (const line of session.lines) {
+      if (line.baselineSource === "ledger" && line.physicalQty == null) {
+        return {
+          ok: false,
+          code: "incomplete-counts",
+          detail: line.itemId,
+        };
+      }
+    }
+  }
+  return { ok: true };
+}
+
+/**
  * Apply approved variances via inventory-stock-store.
  * Idempotent per line via operationId. Not a DB transaction —
  * progresses line-by-line and resumes without re-applying successes.
+ * First apply from `approved` validates the full session before any mutation.
  */
 export function applyStocktakingSession(
   sessionId: string,
@@ -642,6 +673,11 @@ export function applyStocktakingSession(
   if (session.status === "applied") return session;
   if (session.status !== "approved" && session.status !== "failed") {
     throw new StocktakingError("invalid-transition");
+  }
+
+  const gate = validateStocktakingReadyToApply(session);
+  if (!gate.ok) {
+    throw new StocktakingError(gate.code);
   }
 
   const wh = getWarehouseById(session.warehouseId);
@@ -742,7 +778,9 @@ export function applyStocktakingSession(
         continue;
       }
 
-      const reason = `Stocktaking ${session.number}`;
+      const signed =
+        variance > 0 ? `diff=+${variance}` : `diff=${variance}`;
+      const reason = `Stocktaking ${session.number} ${signed}`;
       if (variance > 0) {
         const mov = receiveStock({
           warehouseId: session.warehouseId,

@@ -12,9 +12,13 @@ import {
 } from "lucide-react";
 
 import { Sparkline } from "@/components/dashboard/sparkline";
-import { KPI_CARDS } from "@/config/mock-dashboard";
 import { td, type DashboardKey } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
+import {
+  buildDashboardKpis,
+  type DashboardKpiMetric,
+} from "@/lib/dashboard-metrics";
+import type { DateRangeValue } from "@/lib/date-range";
 import { formatEgp, formatPercent } from "@/lib/format";
 import { useLocale } from "@/providers/locale-provider";
 
@@ -26,31 +30,34 @@ const ICONS = {
   receivables: UsersRound,
 } as const;
 
+/** Semantic token tones — avoid hardcoded light-only hex that breaks dark mode. */
 const TONES = {
-  blue: "bg-[#EAF2FF] text-[#075DE8]",
-  green: "bg-[#E8F7EF] text-[#16865A]",
-  navy: "bg-[#EEF2F7] text-[#12345A]",
-  orange: "bg-[#FFF4E5] text-[#B7791F]",
-  red: "bg-[#FDECEC] text-[#C62832]",
-  teal: "bg-[#EAF8F6] text-[#0F766E]",
+  blue: "bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
+  green:
+    "bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)]",
+  navy: "bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
+  orange:
+    "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
+  red: "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] text-[var(--am-danger-600)]",
 } as const;
 
-type Kpi = (typeof KPI_CARDS)[number];
-
 interface DashboardKpiCardProps {
-  kpi: Kpi;
+  kpi: DashboardKpiMetric;
 }
 
 export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
   const { locale } = useLocale();
   const Icon = ICONS[kpi.icon];
-  const positive = kpi.changePct >= 0;
-  const TrendIcon = positive ? ArrowUpRight : ArrowDownRight;
   const label = td(locale, kpi.labelKey as DashboardKey);
+  const hasChange = kpi.changePct != null;
+  const positive = (kpi.changePct ?? 0) >= 0;
+  const TrendIcon = positive ? ArrowUpRight : ArrowDownRight;
+  const basis = locale === "ar" ? kpi.basisAr : kpi.basisEn;
 
   return (
     <Link
       href={kpi.href}
+      title={basis}
       aria-label={`${td(locale, "dash.goTo")} ${label}`}
       className={cn(
         "group flex h-full min-h-[112px] min-w-0 flex-col justify-between rounded-[10px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3",
@@ -74,38 +81,59 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
       </div>
 
       <p className="am-text-financial mt-2.5 text-[17px] font-bold tracking-tight text-[var(--am-text-primary)] sm:text-[19px]">
-        {formatEgp(kpi.value, locale)}
+        {kpi.valueEgp == null
+          ? locale === "ar"
+            ? "غير متاح"
+            : "Unavailable"
+          : formatEgp(kpi.valueEgp, locale)}
       </p>
 
       <div className="mt-2 flex items-end justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1">
-          <span
-            className={cn(
-              "inline-flex items-center gap-0.5 text-[11.5px] font-semibold",
-              positive ? "text-[#16865A]" : "text-[#C62832]",
-            )}
-          >
-            <TrendIcon className="size-3.5 shrink-0" aria-hidden />
-            {formatPercent(kpi.changePct, locale)}
-          </span>
-          <span className="text-[11px] text-[var(--am-text-secondary)]">
-            {td(locale, "kpi.vsLastPeriod")}
-          </span>
+          {hasChange ? (
+            <>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-0.5 text-[11.5px] font-semibold",
+                  positive
+                    ? "text-[var(--am-success-600)]"
+                    : "text-[var(--am-danger-600)]",
+                )}
+              >
+                <TrendIcon className="size-3.5 shrink-0" aria-hidden />
+                {formatPercent(kpi.changePct ?? 0, locale)}
+              </span>
+              <span className="text-[11px] text-[var(--am-text-secondary)]">
+                {td(locale, "kpi.vsLastPeriod")}
+              </span>
+            </>
+          ) : (
+            <span className="truncate text-[11px] text-[var(--am-text-secondary)]">
+              {basis}
+            </span>
+          )}
         </div>
-        <Sparkline
-          values={kpi.sparkline}
-          positive={positive}
-          className="hidden shrink-0 min-[380px]:block"
-        />
+        {kpi.sparkline.length > 0 ? (
+          <Sparkline
+            values={kpi.sparkline}
+            positive={positive}
+            className="hidden shrink-0 min-[380px]:block"
+          />
+        ) : null}
       </div>
     </Link>
   );
 }
 
-export function DashboardKpiRow() {
+export function DashboardKpiRow({
+  period,
+}: {
+  period?: DateRangeValue;
+}) {
+  const kpis = buildDashboardKpis(period);
   return (
     <div className="am-kpi-grid" role="list" aria-label="KPIs">
-      {KPI_CARDS.map((kpi) => (
+      {kpis.map((kpi) => (
         <div key={kpi.id} role="listitem" className="min-w-0">
           <DashboardKpiCard kpi={kpi} />
         </div>

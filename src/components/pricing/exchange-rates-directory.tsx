@@ -69,7 +69,7 @@ function ExchangeRatesInner() {
 
       {sample != null ? (
         <PageSurface fill={false} className="p-4">
-          <p className="text-[13px] font-semibold text-[var(--am-navy-900)]" dir="ltr">
+          <p className="text-[13px] font-semibold text-[var(--am-text-primary)]" dir="ltr">
             USD 100 → EGP {sample.toLocaleString(locale === "ar" ? "ar-EG" : "en-US")}
           </p>
         </PageSurface>

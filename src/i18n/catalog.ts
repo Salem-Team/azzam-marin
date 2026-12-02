@@ -83,6 +83,9 @@ export type CatalogKey =
   | "items.col.cost"
   | "items.col.costUsd"
   | "items.col.costEgp"
+  | "items.col.landedUsd"
+  | "items.col.landedAt"
+  | "items.col.landedShipment"
   | "items.col.sell"
   | "items.col.sellUsd"
   | "items.col.sellEgp"
@@ -199,8 +202,13 @@ export type CatalogKey =
   | "items.tab.pricing"
   | "items.tab.inventory"
   | "items.tab.suppliers"
+  | "items.tab.purchasing"
   | "items.tab.attachments"
   | "items.tab.activity"
+  | "items.purchaseHistory.empty"
+  | "items.purchaseHistory.note"
+  | "items.purchaseHistory.receipts"
+  | "items.purchaseHistory.priceNote"
   | "items.actions"
   | "items.header.availableQty"
   | "items.header.minStock"
@@ -478,6 +486,38 @@ export type CatalogKey =
   | "spare.deleteConfirm.body"
   | "spare.deleteConfirm.confirm"
   | "spare.deleteSuccess"
+  | "spare.deleteBlocked.stock"
+  | "spare.deleteBlocked.movements"
+  | "spare.match.itemCode"
+  | "spare.match.nameEn"
+  | "spare.match.nameAr"
+  | "spare.match.partNumber"
+  | "spare.match.oemNumber"
+  | "spare.match.manufacturerPartNumber"
+  | "spare.match.barcode"
+  | "spare.match.crossReference"
+  | "spare.match.engineSerial"
+  | "spare.match.engineManufacturer"
+  | "spare.match.engineModel"
+  | "spare.match.manufacturer"
+  | "spare.match.other"
+  | "engines.sales.col.invoice"
+  | "engines.sales.col.date"
+  | "engines.sales.col.item"
+  | "engines.sales.col.qty"
+  | "engines.sales.col.total"
+  | "engines.sales.derivedHint"
+  | "xref.match.originalOem"
+  | "xref.match.originalPartNumber"
+  | "xref.match.originalMpn"
+  | "xref.match.alternativeOem"
+  | "xref.match.alternativePartNumber"
+  | "xref.match.alternativeMpn"
+  | "xref.match.typedReference"
+  | "xref.match.name"
+  | "xref.match.barcode"
+  | "xref.match.notes"
+  | "xref.match.other"
   | "engines.title"
   | "engines.subtitle"
   | "engines.add"
@@ -536,6 +576,14 @@ export type CatalogKey =
   | "engines.section.summary"
   | "engines.section.alternatives"
   | "engines.compatibleParts"
+  | "engines.compat.review"
+  | "engines.compat.note"
+  | "engines.compat.submit"
+  | "engines.compat.verify"
+  | "engines.compat.reject"
+  | "engines.compat.verified"
+  | "engines.compat.rejected"
+  | "engines.compat.empty"
   | "engines.noParts"
   | "engines.noAlternatives"
   | "engines.docsEmpty"
@@ -813,6 +861,9 @@ const en: Record<CatalogKey, string> = {
   "items.col.cost": "Cost",
   "items.col.costUsd": "Purchase cost (USD)",
   "items.col.costEgp": "Purchase cost (EGP)",
+  "items.col.landedUsd": "Last landed cost (USD)",
+  "items.col.landedAt": "Landed cost approved",
+  "items.col.landedShipment": "Landed cost shipment",
   "items.col.sell": "Sell price",
   "items.col.sellUsd": "Sell price (USD)",
   "items.col.sellEgp": "Sell price (EGP)",
@@ -937,8 +988,16 @@ const en: Record<CatalogKey, string> = {
   "items.tab.pricing": "Pricing",
   "items.tab.inventory": "Inventory",
   "items.tab.suppliers": "Suppliers",
+  "items.tab.purchasing": "Purchase history",
   "items.tab.attachments": "Files & images",
   "items.tab.activity": "Activity log",
+  "items.purchaseHistory.empty":
+    "No purchase orders reference this item yet.",
+  "items.purchaseHistory.note":
+    "Lines from live purchase orders for this catalog item. Historical unit prices are preserved per order.",
+  "items.purchaseHistory.receipts": "Receipts",
+  "items.purchaseHistory.priceNote":
+    "Unit prices are historical order values — they do not overwrite the item master cost.",
   "items.actions": "Actions",
   "items.header.availableQty": "Available qty",
   "items.header.minStock": "Min. stock",
@@ -1244,6 +1303,41 @@ const en: Record<CatalogKey, string> = {
     "Removes this specialized spare record and its linked spare-part catalog item from this browser. Supplier links for that item are cleared.",
   "spare.deleteConfirm.confirm": "Delete",
   "spare.deleteSuccess": "Spare part deleted.",
+  "spare.deleteBlocked.stock":
+    "Cannot delete: this part still has warehouse stock balances. Deactivate it instead.",
+  "spare.deleteBlocked.movements":
+    "Cannot delete: this part has stock movement history. Deactivate it instead.",
+  "spare.match.itemCode": "Matched item code",
+  "spare.match.nameEn": "Matched English name",
+  "spare.match.nameAr": "Matched Arabic name",
+  "spare.match.partNumber": "Matched part number",
+  "spare.match.oemNumber": "Matched OEM number",
+  "spare.match.manufacturerPartNumber": "Matched manufacturer part number",
+  "spare.match.barcode": "Matched barcode",
+  "spare.match.crossReference": "Matched cross reference",
+  "spare.match.engineSerial": "Matched engine serial",
+  "spare.match.engineManufacturer": "Matched engine manufacturer",
+  "spare.match.engineModel": "Matched engine model",
+  "spare.match.manufacturer": "Matched manufacturer",
+  "spare.match.other": "Matched search field",
+  "engines.sales.col.invoice": "Invoice",
+  "engines.sales.col.date": "Date",
+  "engines.sales.col.item": "Spare part",
+  "engines.sales.col.qty": "Qty",
+  "engines.sales.col.total": "Line total",
+  "engines.sales.derivedHint":
+    "Posted sales of compatible spare parts (derived — not a dedicated engine sale document).",
+  "xref.match.originalOem": "Matched original OEM",
+  "xref.match.originalPartNumber": "Matched original part number",
+  "xref.match.originalMpn": "Matched original MPN",
+  "xref.match.alternativeOem": "Matched alternative OEM",
+  "xref.match.alternativePartNumber": "Matched alternative part number",
+  "xref.match.alternativeMpn": "Matched alternative MPN",
+  "xref.match.typedReference": "Matched reference number",
+  "xref.match.name": "Matched name",
+  "xref.match.barcode": "Matched barcode",
+  "xref.match.notes": "Matched notes",
+  "xref.match.other": "Matched search field",
 
   "engines.title": "Marine Engines",
   "engines.subtitle":
@@ -1305,6 +1399,15 @@ const en: Record<CatalogKey, string> = {
   "engines.section.summary": "Engine summary",
   "engines.section.alternatives": "Alternative parts",
   "engines.compatibleParts": "Compatible spare parts",
+  "engines.compat.review": "Compatibility evidence review",
+  "engines.compat.note":
+    "Purchasing a part never auto-verifies compatibility. Submit evidence, then verify.",
+  "engines.compat.submit": "Submit for review",
+  "engines.compat.verify": "Verify",
+  "engines.compat.reject": "Reject",
+  "engines.compat.verified": "Compatibility verified",
+  "engines.compat.rejected": "Compatibility rejected",
+  "engines.compat.empty": "No compatibility evidence records yet.",
   "engines.noParts": "No spare parts linked to this engine.",
   "engines.noAlternatives":
     "No alternative parts linked from this engine’s spare parts.",
@@ -1387,7 +1490,8 @@ const en: Record<CatalogKey, string> = {
     "This permanently removes the engine and clears its spare-part compatibility links in this browser. This cannot be undone.",
   "engines.deleteConfirm.confirm": "Delete",
   "engines.section.sales": "Sales history",
-  "engines.salesEmpty": "No sales history yet — sales module not connected.",
+  "engines.salesEmpty":
+    "No posted sales of compatible spare parts yet.",
   "engines.export": "Export",
   "engines.exportSuccess": "Engines exported",
   "engines.import": "Import",
@@ -1604,6 +1708,9 @@ const ar: Record<CatalogKey, string> = {
   "items.col.cost": "التكلفة",
   "items.col.costUsd": "تكلفة الشراء بالدولار",
   "items.col.costEgp": "تكلفة الشراء بالجنيه",
+  "items.col.landedUsd": "آخر تكلفة استيراد نهائية (دولار)",
+  "items.col.landedAt": "اعتماد التكلفة النهائية",
+  "items.col.landedShipment": "شحنة التكلفة النهائية",
   "items.col.sell": "سعر البيع",
   "items.col.sellUsd": "سعر البيع بالدولار",
   "items.col.sellEgp": "سعر البيع بالجنيه",
@@ -1728,8 +1835,15 @@ const ar: Record<CatalogKey, string> = {
   "items.tab.pricing": "التسعير",
   "items.tab.inventory": "المخزون",
   "items.tab.suppliers": "الموردون",
+  "items.tab.purchasing": "سجل المشتريات",
   "items.tab.attachments": "الملفات والصور",
   "items.tab.activity": "سجل النشاط",
+  "items.purchaseHistory.empty": "لا توجد أوامر شراء مرتبطة بهذا الصنف بعد.",
+  "items.purchaseHistory.note":
+    "بنود من أوامر الشراء الحية لهذا الصنف. أسعار الوحدة التاريخية محفوظة لكل أمر.",
+  "items.purchaseHistory.receipts": "الاستلامات",
+  "items.purchaseHistory.priceNote":
+    "أسعار الوحدة قيم تاريخية للأمر — ولا تستبدل تكلفة الصنف الأساسية.",
   "items.actions": "إجراءات",
   "items.header.availableQty": "الكمية المتاحة",
   "items.header.minStock": "حد المخزون الأدنى",
@@ -2033,6 +2147,41 @@ const ar: Record<CatalogKey, string> = {
     "يزيل سجل قطعة الغيار المتخصص والصنف المرتبط من هذا المتصفح. تُمسح روابط الموردين لذلك الصنف.",
   "spare.deleteConfirm.confirm": "حذف",
   "spare.deleteSuccess": "تم حذف قطعة الغيار.",
+  "spare.deleteBlocked.stock":
+    "لا يمكن الحذف: لا تزال هذه القطعة تحتوي أرصدة مخزون. عطّلها بدلًا من الحذف.",
+  "spare.deleteBlocked.movements":
+    "لا يمكن الحذف: لهذه القطعة سجل حركات مخزون. عطّلها بدلًا من الحذف.",
+  "spare.match.itemCode": "مطابقة كود الصنف",
+  "spare.match.nameEn": "مطابقة الاسم الإنجليزي",
+  "spare.match.nameAr": "مطابقة الاسم العربي",
+  "spare.match.partNumber": "مطابقة رقم القطعة",
+  "spare.match.oemNumber": "مطابقة رقم OEM",
+  "spare.match.manufacturerPartNumber": "مطابقة رقم الشركة المصنعة",
+  "spare.match.barcode": "مطابقة الباركود",
+  "spare.match.crossReference": "مطابقة مرجع متقاطع",
+  "spare.match.engineSerial": "مطابقة الرقم المسلسل للمحرك",
+  "spare.match.engineManufacturer": "مطابقة الشركة المصنعة للمحرك",
+  "spare.match.engineModel": "مطابقة موديل المحرك",
+  "spare.match.manufacturer": "مطابقة الشركة المصنعة",
+  "spare.match.other": "مطابقة حقل البحث",
+  "engines.sales.col.invoice": "الفاتورة",
+  "engines.sales.col.date": "التاريخ",
+  "engines.sales.col.item": "قطعة الغيار",
+  "engines.sales.col.qty": "الكمية",
+  "engines.sales.col.total": "إجمالي البند",
+  "engines.sales.derivedHint":
+    "مبيعات مرحّلة لقطع غيار متوافقة (مشتقة — ليست مستند بيع محرك مستقل).",
+  "xref.match.originalOem": "مطابقة OEM الأصلي",
+  "xref.match.originalPartNumber": "مطابقة رقم القطعة الأصلية",
+  "xref.match.originalMpn": "مطابقة MPN الأصلي",
+  "xref.match.alternativeOem": "مطابقة OEM البديل",
+  "xref.match.alternativePartNumber": "مطابقة رقم القطعة البديلة",
+  "xref.match.alternativeMpn": "مطابقة MPN البديل",
+  "xref.match.typedReference": "مطابقة رقم مرجعي",
+  "xref.match.name": "مطابقة الاسم",
+  "xref.match.barcode": "مطابقة الباركود",
+  "xref.match.notes": "مطابقة الملاحظات",
+  "xref.match.other": "مطابقة حقل البحث",
 
   "engines.title": "المحركات البحرية",
   "engines.subtitle":
@@ -2094,6 +2243,15 @@ const ar: Record<CatalogKey, string> = {
   "engines.section.summary": "ملخص المحرك",
   "engines.section.alternatives": "القطع البديلة",
   "engines.compatibleParts": "قطع الغيار المتوافقة",
+  "engines.compat.review": "مراجعة أدلة التوافق",
+  "engines.compat.note":
+    "شراء القطعة لا يعتمد التوافق تلقائياً. أدخل الدليل ثم اعتمد.",
+  "engines.compat.submit": "إرسال للمراجعة",
+  "engines.compat.verify": "اعتماد",
+  "engines.compat.reject": "رفض",
+  "engines.compat.verified": "تم اعتماد التوافق",
+  "engines.compat.rejected": "تم رفض التوافق",
+  "engines.compat.empty": "لا توجد سجلات أدلة توافق بعد.",
   "engines.noParts": "لا توجد قطع غيار مرتبطة بهذا المحرك.",
   "engines.noAlternatives":
     "لا توجد قطع بديلة مرتبطة من قطع غيار هذا المحرك.",
@@ -2177,7 +2335,7 @@ const ar: Record<CatalogKey, string> = {
   "engines.deleteConfirm.confirm": "حذف",
   "engines.section.sales": "سجل المبيعات",
   "engines.salesEmpty":
-    "لا يوجد سجل مبيعات بعد — وحدة المبيعات غير متصلة.",
+    "لا توجد مبيعات مرحّلة لقطع غيار متوافقة بعد.",
   "engines.export": "تصدير",
   "engines.exportSuccess": "تم تصدير المحركات",
   "engines.import": "استيراد",

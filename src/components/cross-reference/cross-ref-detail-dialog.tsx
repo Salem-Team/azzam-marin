@@ -41,7 +41,7 @@ export function CrossRefDetailDialog({
         <>
           <button
             type="button"
-            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
             onClick={onClose}
           >
             {tc(locale, "catalog.form.close")}
@@ -172,7 +172,7 @@ function DetailRow({
       <dt className="text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
         {label}
       </dt>
-      <dd className="min-w-0 text-[13px] font-medium text-[var(--am-navy-900)]">
+      <dd className="min-w-0 text-[13px] font-medium text-[var(--am-text-primary)]">
         {value}
       </dd>
     </div>

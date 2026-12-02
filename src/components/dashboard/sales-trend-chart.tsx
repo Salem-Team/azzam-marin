@@ -117,7 +117,7 @@ export function SalesTrendChart() {
                 className={cn(
                   "rounded px-2 py-1 text-[11px] font-semibold transition-colors duration-[var(--am-duration-fast)]",
                   metric === m
-                    ? "bg-white text-[var(--am-blue-700)] shadow-sm"
+                    ? "bg-[var(--am-surface-raised)] text-[var(--am-blue-700)] shadow-sm"
                     : "text-[var(--am-text-secondary)] hover:text-[var(--am-text-primary)]",
                 )}
               >

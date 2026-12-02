@@ -38,9 +38,11 @@ import { tc, tcCount, type CatalogKey } from "@/i18n/catalog";
 import {
   DEFAULT_SPARE_FILTERS,
   countActiveSpareFilters,
+  explainSpareQueryMatch,
   filterSpareParts,
   summarizeSparePartsKpis,
   type SpareFilters,
+  type SpareSearchMatchField,
   type SpareSortId,
 } from "@/lib/catalog-query";
 import { cn } from "@/lib/cn";
@@ -102,7 +104,7 @@ const SORTS: SpareSortId[] = [
 ];
 
 const selectClass =
-  "am-focus-ring h-9 min-w-0 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-navy-900)]";
+  "am-focus-ring h-9 min-w-0 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-text-primary)]";
 
 type ViewMode = "grid" | "list";
 
@@ -245,6 +247,22 @@ function SparePartsDirectoryInner() {
     return filtered.slice(start, start + pageSize);
   }, [filtered, safePage, pageSize]);
 
+  const matchById = useMemo(() => {
+    const q = filters.query.trim();
+    const map = new Map<string, SpareSearchMatchField>();
+    if (!q) return map;
+    for (const part of pageRows) {
+      const field = explainSpareQueryMatch(
+        part,
+        itemsById.get(part.itemId),
+        q,
+        marineEngines,
+      );
+      if (field) map.set(part.id, field);
+    }
+    return map;
+  }, [filters.query, itemsById, marineEngines, pageRows]);
+
   const activeFilterCount = countActiveSpareFilters(
     filters,
     Boolean(period),
@@ -340,8 +358,15 @@ function SparePartsDirectoryInner() {
       }
       toast.push(tc(locale, "spare.deleteSuccess"));
       setDeleteTarget(null);
-    } catch {
-      toast.push(tc(locale, "spare.form.saveError"), "error");
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      if (code === "has-stock") {
+        toast.push(tc(locale, "spare.deleteBlocked.stock"), "error");
+      } else if (code === "has-movements") {
+        toast.push(tc(locale, "spare.deleteBlocked.movements"), "error");
+      } else {
+        toast.push(tc(locale, "spare.form.saveError"), "error");
+      }
     } finally {
       setDeleteSubmitting(false);
     }
@@ -351,7 +376,7 @@ function SparePartsDirectoryInner() {
     <PageFrame className="am-page--flow gap-3 lg:gap-3.5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_8%,white)_100%)] text-[var(--am-navy-900)] ring-1 ring-[var(--am-border-default)]">
+          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-raised))_100%)] text-[var(--am-text-primary)] ring-1 ring-[var(--am-border-default)]">
             <Cog className="size-5" aria-hidden />
           </span>
           <div className="min-w-0">
@@ -374,7 +399,7 @@ function SparePartsDirectoryInner() {
           </button>
           <button
             type="button"
-            className="am-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+            className="am-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
             onClick={() => setImportNote(true)}
           >
             <Upload className="size-3.5" aria-hidden />
@@ -434,7 +459,7 @@ function SparePartsDirectoryInner() {
         fill={false}
         className="min-w-0 max-w-full overflow-x-clip p-0 shadow-[var(--am-shadow-sm)]"
       >
-        <div className="flex flex-col gap-3 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,white)] px-3 py-3 sm:px-4">
+        <div className="flex flex-col gap-3 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,var(--am-surface-raised))] px-3 py-3 sm:px-4">
           <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
             <label className="relative min-w-0 flex-1">
               <Search
@@ -726,6 +751,7 @@ function SparePartsDirectoryInner() {
             itemsById={itemsById}
             locale={locale}
             rowOffset={(safePage - 1) * pageSize}
+            matchById={matchById}
             onEdit={openEdit}
             onDelete={openDelete}
             onOpen={(id) => router.push(sparePartDetailsHref(id))}
@@ -858,7 +884,7 @@ function CategoryChip({
         "am-focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors",
         selected
           ? "border-[var(--am-blue-700)] bg-[var(--am-blue-700)] text-white"
-          : "border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-navy-900)] hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))]",
+          : "border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-primary)] hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))]",
       )}
     >
       <Icon className="size-3.5 shrink-0 opacity-90" aria-hidden />

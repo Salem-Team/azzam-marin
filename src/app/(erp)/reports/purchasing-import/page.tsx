@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { PurchasingImportReportWorkspace } from "@/components/reports/purchasing-import-report-workspace";
 
 export default function Page() {
-  return <ModulePlaceholder />;
+  return <PurchasingImportReportWorkspace />;
 }

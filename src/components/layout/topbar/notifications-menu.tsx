@@ -29,8 +29,27 @@ import {
   MOCK_NOTIFICATIONS,
   type NotificationTone,
 } from "@/config/mock-shell";
+import { useClientActivity } from "@/lib/client-activity-store";
 import { cn } from "@/lib/cn";
+import { formatDateTime } from "@/lib/format";
+import { activityEntityHref } from "@/lib/purchasing-cross-module";
 import { useLocale } from "@/providers/locale-provider";
+
+const PURCHASING_ENTITY_TYPES = new Set([
+  "purchase_order",
+  "purchase-order",
+  "goods-receipt",
+  "goods_receipt",
+  "import-shipment",
+  "import_shipment",
+]);
+
+function toneForActivity(action: string): NotificationTone {
+  if (action === "receive" || action === "stock-post") return "success";
+  if (action === "cancel" || action === "cancelled") return "alert";
+  if (action.includes("import") || action === "gr-draft") return "shipping";
+  return "info";
+}
 
 const TONE_ICON = {
   alert: AlertTriangle,
@@ -42,14 +61,14 @@ const TONE_ICON = {
 
 const TONE_STYLE: Record<NotificationTone, string> = {
   alert:
-    "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,white)] text-[var(--am-danger-600)]",
+    "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] text-[var(--am-danger-600)]",
   success:
-    "bg-[color-mix(in_srgb,var(--am-success-600)_12%,white)] text-[var(--am-success-600)]",
-  info: "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,white)] text-[var(--am-blue-700)]",
+    "bg-[color-mix(in_srgb,var(--am-success-600)_12%,var(--am-surface-raised))] text-[var(--am-success-600)]",
+  info: "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
   finance:
-    "bg-[color-mix(in_srgb,var(--am-success-600)_12%,white)] text-[var(--am-success-600)]",
+    "bg-[color-mix(in_srgb,var(--am-success-600)_12%,var(--am-surface-raised))] text-[var(--am-success-600)]",
   shipping:
-    "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,white)] text-[var(--am-blue-700)]",
+    "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
 };
 
 const PANEL_WIDTH = 380;
@@ -80,23 +99,42 @@ function computePanelCoords(trigger: HTMLElement): PanelCoords {
 
 export function NotificationsMenu() {
   const { t, locale } = useLocale();
+  const liveActivity = useClientActivity();
   const [open, setOpen] = useState(false);
   const mounted = useSyncExternalStore(
     subscribeNoop,
     getClientMounted,
     getServerMounted,
   );
-  const [unreadIds, setUnreadIds] = useState(
+  const livePurchasing = useMemo(
     () =>
-      new Set(
-        MOCK_NOTIFICATIONS.filter((item) => item.unread).map((item) => item.id),
-      ),
+      liveActivity
+        .filter((e) => PURCHASING_ENTITY_TYPES.has(e.entityType))
+        .slice(0, 12)
+        .map((e) => {
+          const href = activityEntityHref(e.entityType, e.entityId) ?? "/audit-log";
+          const stamped = formatDateTime(e.createdAt, locale);
+          return {
+            id: e.id,
+            tone: toneForActivity(e.action),
+            unread: true as boolean,
+            href,
+            titleEn: e.summaryEn,
+            titleAr: e.summaryAr,
+            bodyEn: `${e.entityType} · ${e.action}`,
+            bodyAr: `${e.entityType} · ${e.action}`,
+            timeEn: stamped,
+            timeAr: stamped,
+          };
+        }),
+    [liveActivity, locale],
   );
+  const useLive = livePurchasing.length > 0;
+  const [readIds, setReadIds] = useState(() => new Set<string>());
   const [coords, setCoords] = useState<PanelCoords | null>(null);
   const menuId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const unreadCount = unreadIds.size;
 
   const close = useCallback(() => setOpen(false), []);
 
@@ -149,7 +187,21 @@ export function NotificationsMenu() {
     };
   }, [open, close, updateCoords]);
 
-  const items = useMemo(() => MOCK_NOTIFICATIONS, []);
+  const items = useMemo(
+    () => (useLive ? livePurchasing : MOCK_NOTIFICATIONS),
+    [useLive, livePurchasing],
+  );
+
+  const unreadIds = useMemo(() => {
+    const next = new Set<string>();
+    for (const item of items) {
+      if (readIds.has(item.id)) continue;
+      if (useLive || item.unread) next.add(item.id);
+    }
+    return next;
+  }, [items, useLive, readIds]);
+
+  const unreadCount = unreadIds.size;
 
   const panel =
     open && mounted && coords ? (
@@ -175,10 +227,10 @@ export function NotificationsMenu() {
         >
           <div className="flex max-h-[min(70vh,440px)] flex-col">
             <header className="flex shrink-0 items-center gap-2 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_55%,var(--am-surface-raised))] px-4 py-3">
-              <span className="inline-flex size-8 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--am-blue-700)_12%,white)] text-[var(--am-blue-700)]">
+              <span className="inline-flex size-8 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-raised))] text-[var(--am-blue-700)]">
                 <Bell className="size-3.5" aria-hidden />
               </span>
-              <p className="min-w-0 text-[13.5px] font-bold text-[var(--am-navy-900)]">
+              <p className="min-w-0 text-[13.5px] font-bold text-[var(--am-text-primary)]">
                 {t("shell.notifications")}
               </p>
             </header>
@@ -215,7 +267,15 @@ export function NotificationsMenu() {
                           isUnread &&
                             "bg-[color-mix(in_srgb,var(--am-blue-700)_4%,var(--am-surface-raised))]",
                         )}
-                        onClick={close}
+                        onClick={() => {
+                          setReadIds((prev) => {
+                            if (prev.has(item.id)) return prev;
+                            const next = new Set(prev);
+                            next.add(item.id);
+                            return next;
+                          });
+                          close();
+                        }}
                       >
                         {isUnread ? (
                           <span
@@ -236,7 +296,7 @@ export function NotificationsMenu() {
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
-                            <p className="truncate text-[13px] font-semibold text-[var(--am-navy-900)]">
+                            <p className="truncate text-[13px] font-semibold text-[var(--am-text-primary)]">
                               {title}
                               {isUnread ? (
                                 <span className="sr-only">
@@ -292,7 +352,13 @@ export function NotificationsMenu() {
         onClick={() => {
           setOpen((value) => {
             const next = !value;
-            if (next) setUnreadIds((prev) => (prev.size === 0 ? prev : new Set()));
+            if (next) {
+              setReadIds((prev) => {
+                const merged = new Set(prev);
+                for (const item of items) merged.add(item.id);
+                return merged;
+              });
+            }
             return next;
           });
         }}

@@ -7,9 +7,16 @@ import {
   __resetGoodsReceiptsStoreForTests,
 } from "@/lib/goods-receipts-store";
 import {
+  __resetClientActivityStoreForTests,
+  listClientActivity,
+} from "@/lib/client-activity-store";
+import {
   __resetInventoryStockStoreForTests,
+  captureInventoryStockState,
   getStockQty,
   listStockMovements,
+  receiveStock,
+  restoreInventoryStockState,
 } from "@/lib/inventory-stock-store";
 import { __resetItemsStoreForTests } from "@/lib/items-store";
 import {
@@ -99,6 +106,7 @@ describe("goods-receipts-store", () => {
     __resetItemsStoreForTests();
     __resetWarehousesStoreForTests(INITIAL_WAREHOUSES);
     __resetInventoryStockStoreForTests();
+    __resetClientActivityStoreForTests();
     __resetPurchaseOrdersStoreForTests([]);
     __resetGoodsReceiptsStoreForTests();
   });
@@ -149,5 +157,76 @@ describe("goods-receipts-store", () => {
       (err: unknown) =>
         err instanceof GoodsReceiptError && err.code === "over-receipt",
     );
+  });
+
+  it("logs a single goods-receipt activity on success (not per-line stock noise)", () => {
+    const draft = createPurchaseOrder(approvedPo());
+    setPurchaseOrderStatus(draft.id, "submitted");
+    setPurchaseOrderStatus(draft.id, "approved");
+    const whId = INITIAL_WAREHOUSES[0]!.id;
+    const before = listClientActivity().length;
+
+    createGoodsReceipt({
+      purchaseOrderId: draft.id,
+      warehouseId: whId,
+      receiptDate: "2026-03-02",
+      notes: "",
+      lines: [{ itemId: "item-001", quantity: "2" }],
+    });
+
+    const after = listClientActivity();
+    assert.equal(after.length, before + 1);
+    assert.equal(after[0]!.entityType, "goods-receipt");
+    assert.equal(after[0]!.action, "receive");
+  });
+
+  it("stock restore after skipped activity leaves no orphan activity rows", () => {
+    const whId = INITIAL_WAREHOUSES[0]!.id;
+    const before = listClientActivity().length;
+    const snap = captureInventoryStockState();
+    receiveStock({
+      warehouseId: whId,
+      itemId: "item-001",
+      qty: 3,
+      type: "receipt",
+      skipActivity: true,
+      operationId: "gr-sim-line-1",
+    });
+    assert.equal(getStockQty(whId, "item-001"), 3);
+    restoreInventoryStockState(snap);
+    assert.equal(getStockQty(whId, "item-001"), 0);
+    assert.equal(listClientActivity().length, before);
+  });
+
+  it("failure injection: mid-receipt restore leaves no partial GR, PO, or activity", () => {
+    const draft = createPurchaseOrder(approvedPo());
+    setPurchaseOrderStatus(draft.id, "submitted");
+    setPurchaseOrderStatus(draft.id, "approved");
+    const whId = INITIAL_WAREHOUSES[0]!.id;
+    const beforeActivity = listClientActivity().length;
+    const beforeMoves = listStockMovements().length;
+    const beforePo = getPurchaseOrderById(draft.id)!;
+
+    const snap = captureInventoryStockState();
+    // Simulate first line posted with skipActivity then failure before persist
+    receiveStock({
+      warehouseId: whId,
+      itemId: "item-001",
+      qty: 2,
+      type: "receipt",
+      skipActivity: true,
+      referenceType: "goods-receipt",
+      referenceId: "pending-fail",
+      operationId: "gr-fail-sim:item-001",
+    });
+    assert.equal(getStockQty(whId, "item-001"), 2);
+    restoreInventoryStockState(snap);
+
+    assert.equal(getStockQty(whId, "item-001"), 0);
+    assert.equal(listStockMovements().length, beforeMoves);
+    assert.equal(listClientActivity().length, beforeActivity);
+    const po = getPurchaseOrderById(draft.id)!;
+    assert.equal(po.lines[0]!.receivedQty, beforePo.lines[0]!.receivedQty);
+    assert.equal(po.status, beforePo.status);
   });
 });

@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { PriceListsDirectory } from "@/components/pricing/price-lists-directory";
 
-export default function Page() {
-  return <ModulePlaceholder />;
+export default function PriceListsPage() {
+  return <PriceListsDirectory />;
 }

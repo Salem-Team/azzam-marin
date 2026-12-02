@@ -39,7 +39,7 @@ export function SupplierActionsMenu({
   }, [open]);
 
   const itemClass =
-    "flex w-full items-center px-3 py-2 text-start text-[12.5px] font-medium text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]";
+    "flex w-full items-center px-3 py-2 text-start text-[12.5px] font-medium text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]";
 
   return (
     <div
@@ -51,7 +51,7 @@ export function SupplierActionsMenu({
     >
       <button
         type="button"
-        className="am-focus-ring inline-flex size-8 items-center justify-center rounded-[var(--am-radius-md)] text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-navy-900)]"
+        className="am-focus-ring inline-flex size-8 items-center justify-center rounded-[var(--am-radius-md)] text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]"
         aria-label={ts(locale, "suppliers.actions")}
         aria-haspopup="menu"
         aria-expanded={open}

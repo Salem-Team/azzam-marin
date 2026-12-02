@@ -1,158 +1,691 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Download, Upload } from "lucide-react";
 
+import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
+import { StatusBadge } from "@/components/dashboard/status-badge";
+import { OpsKpiStrip } from "@/components/inventory/ops-kpi-strip";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { to } from "@/i18n/ops";
+import { cn } from "@/lib/cn";
+import type { DateRangeValue } from "@/lib/date-range";
+import { formatCount, formatDateTime } from "@/lib/format";
 import {
+  buildAdjustmentOpsKpis,
+  buildAdjustmentReport,
+  exportAdjustmentReportCsv,
+} from "@/lib/inventory-operations";
+import {
+  getStockQty,
+  hasOpeningBalance,
   issueStock,
+  postOpeningBalance,
   receiveStock,
   StockError,
+  useStockMovements,
+  useWarehouseStock,
 } from "@/lib/inventory-stock-store";
 import { useItems } from "@/lib/items-store";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 
+type StockOpMode = "receive" | "issue" | "adjust" | "opening";
+
+const ADJUST_REASONS = [
+  { id: "physical", en: "Physical inventory correction", ar: "تصحيح جرد فعلي" },
+  { id: "damaged", en: "Damaged stock", ar: "تالف" },
+  { id: "missing", en: "Missing stock", ar: "فاقد" },
+  { id: "found", en: "Found stock", ar: "زيادة مكتشفة" },
+  { id: "data", en: "Data correction", ar: "تصحيح بيانات" },
+  { id: "other", en: "Other", ar: "أخرى" },
+] as const;
+
+function parseMode(raw: string | null): StockOpMode {
+  if (
+    raw === "receive" ||
+    raw === "issue" ||
+    raw === "adjust" ||
+    raw === "opening"
+  ) {
+    return raw;
+  }
+  if (raw === "in") return "receive";
+  if (raw === "out") return "issue";
+  return "adjust";
+}
+
 function AdjustmentsInner() {
   const { locale } = useLocale();
   const toast = useToast();
-  const warehouses = useWarehouses().filter((w) => w.status === "active");
-  const items = useItems();
-  const [warehouseId, setWarehouseId] = useState("");
+  const search = useSearchParams();
+  useWarehouseStock();
+  const movements = useStockMovements();
+  const allWarehouses = useWarehouses();
+  const warehouses = allWarehouses.filter((w) => w.status === "active");
+  const allItems = useItems();
+  const items = allItems.filter((i) => i.status === "active");
+  const [period, setPeriod] = useState<DateRangeValue | undefined>();
+  const [listQuery, setListQuery] = useState("");
+  const [dirFilter, setDirFilter] = useState<"" | "increase" | "decrease">("");
+
+  const initialMode = parseMode(search.get("mode"));
+  const [mode, setMode] = useState<StockOpMode>(initialMode);
+  const [warehouseId, setWarehouseId] = useState(
+    search.get("warehouseId") ?? "",
+  );
   const [itemId, setItemId] = useState("");
   const [qty, setQty] = useState("1");
-  const [direction, setDirection] = useState<"in" | "out">("in");
+  const [countedQty, setCountedQty] = useState("");
   const [reason, setReason] = useState("");
+  const [reasonPreset, setReasonPreset] = useState<string>("physical");
+  const [reference, setReference] = useState("");
+  const [unitCost, setUnitCost] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   const inputClass =
     "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
 
+  const available =
+    warehouseId && itemId ? getStockQty(warehouseId, itemId) : 0;
+  const openingExists =
+    warehouseId && itemId ? hasOpeningBalance(warehouseId, itemId) : false;
+
+  const counted = Number(countedQty);
+  const difference =
+    mode === "adjust" && Number.isFinite(counted)
+      ? counted - available
+      : null;
+
+  const adjustmentRows = useMemo(
+    () =>
+      buildAdjustmentReport(movements, allWarehouses, allItems, {
+        period,
+        query: listQuery,
+        direction: dirFilter,
+      }),
+    [movements, allWarehouses, allItems, period, listQuery, dirFilter],
+  );
+  const adjKpis = useMemo(
+    () => buildAdjustmentOpsKpis(adjustmentRows),
+    [adjustmentRows],
+  );
+
+  const modeTabs = useMemo(
+    () =>
+      (
+        [
+          ["receive", locale === "ar" ? "استلام" : "Receive"],
+          ["issue", locale === "ar" ? "صرف" : "Issue"],
+          ["adjust", locale === "ar" ? "تسوية" : "Adjust"],
+          ["opening", locale === "ar" ? "افتتاحي" : "Opening"],
+        ] as const
+      ),
+    [locale],
+  );
+
+  function exportCsv() {
+    const csv = exportAdjustmentReportCsv(adjustmentRows, locale);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "stock-adjustments.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.push(to(locale, "ops.exportSuccess"));
+  }
+
+  function resolveReason(): string {
+    if (reason.trim()) return reason.trim();
+    const preset = ADJUST_REASONS.find((r) => r.id === reasonPreset);
+    return preset
+      ? locale === "ar"
+        ? preset.ar
+        : preset.en
+      : reasonPreset;
+  }
+
   function submit() {
+    if (submitting) return;
+    setSubmitting(true);
     try {
+      if (!warehouseId || !itemId) {
+        toast.push(to(locale, "ops.required"), "error");
+        return;
+      }
+
+      const ref = reference.trim();
+
+      if (mode === "opening") {
+        const n = Number(qty);
+        if (!Number.isFinite(n) || n <= 0) {
+          toast.push(to(locale, "ops.required"), "error");
+          return;
+        }
+        const cost = unitCost.trim() ? Number(unitCost) : undefined;
+        postOpeningBalance({
+          warehouseId,
+          itemId,
+          qty: n,
+          unitCost: cost != null && Number.isFinite(cost) ? cost : undefined,
+          notes: resolveReason(),
+        });
+        toast.push(to(locale, "stock.openingPosted"));
+        setQty("1");
+        setReason("");
+        setUnitCost("");
+        return;
+      }
+
+      if (mode === "adjust") {
+        if (!Number.isFinite(counted) || counted < 0) {
+          toast.push(to(locale, "ops.required"), "error");
+          return;
+        }
+        const diff = counted - available;
+        if (diff === 0) {
+          toast.push(
+            locale === "ar" ? "لا يوجد فرق للتسوية" : "No variance to post",
+            "error",
+          );
+          return;
+        }
+        const operationId = `ui-adjust-${Date.now()}-${warehouseId}-${itemId}-${counted}-${ref}`;
+        const why = `${resolveReason()} diff=${diff > 0 ? "+" : ""}${diff}`;
+        if (diff > 0) {
+          receiveStock({
+            warehouseId,
+            itemId,
+            qty: diff,
+            reason: why,
+            type: "adjustment",
+            referenceType: "adjust-up",
+            referenceId: ref || undefined,
+            operationId,
+          });
+        } else {
+          issueStock({
+            warehouseId,
+            itemId,
+            qty: Math.abs(diff),
+            reason: why,
+            type: "adjustment",
+            referenceType: "adjust-down",
+            referenceId: ref || undefined,
+            operationId,
+          });
+        }
+        toast.push(to(locale, "ops.saveSuccess"));
+        setCountedQty("");
+        setReason("");
+        setReference("");
+        return;
+      }
+
       const n = Number(qty);
-      if (direction === "in") {
+      if (!Number.isFinite(n) || n <= 0) {
+        toast.push(to(locale, "ops.required"), "error");
+        return;
+      }
+      const operationId = `ui-${mode}-${Date.now()}-${warehouseId}-${itemId}-${n}-${ref}`;
+      if (mode === "receive") {
         receiveStock({
           warehouseId,
           itemId,
           qty: n,
-          reason,
-          type: "adjustment",
+          reason: resolveReason(),
+          type: "receipt",
+          referenceType: ref ? "manual-receive" : undefined,
+          referenceId: ref || undefined,
+          operationId,
         });
       } else {
         issueStock({
           warehouseId,
           itemId,
           qty: n,
-          reason,
-          type: "adjustment",
+          reason: resolveReason(),
+          type: "issue",
+          referenceType: ref ? "manual-issue" : undefined,
+          referenceId: ref || undefined,
+          operationId,
         });
       }
       toast.push(to(locale, "ops.saveSuccess"));
       setQty("1");
       setReason("");
+      setReference("");
     } catch (err) {
       const msg =
         err instanceof StockError && err.code === "insufficient-stock"
           ? to(locale, "stock.insufficient")
-          : to(locale, "ops.saveError");
+          : err instanceof StockError && err.code === "opening-already-posted"
+            ? to(locale, "stock.openingDuplicate")
+            : err instanceof StockError && err.code === "inactive-warehouse"
+              ? locale === "ar"
+                ? "المخزن غير نشط"
+                : "Warehouse is inactive"
+              : to(locale, "ops.saveError");
       toast.push(msg, "error");
+    } finally {
+      setSubmitting(false);
     }
   }
 
   return (
     <PageFrame className="am-page--flow gap-3">
-      <div>
-        <h1 className="am-text-page-title">
-          {locale === "ar" ? "تسوية المخزون" : "Stock adjustments"}
-        </h1>
-        <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
-          {to(locale, "ops.demoPersist")}
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="am-text-page-title">
+            {to(locale, "stock.adjustments")}
+          </h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <DateRangeFilter value={period} onChange={setPeriod} />
+          <Link
+            href="/stocktaking"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
+          >
+            {to(locale, "stock.viewStocktaking")}
+          </Link>
+          <button
+            type="button"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
+            onClick={() => setImportOpen(true)}
+          >
+            <Upload className="size-3.5" aria-hidden />
+            {to(locale, "ops.import")}
+          </button>
+          <button
+            type="button"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold disabled:opacity-50"
+            onClick={exportCsv}
+            disabled={adjustmentRows.length === 0}
+          >
+            <Download className="size-3.5" aria-hidden />
+            {to(locale, "ops.export")}
+          </button>
+        </div>
       </div>
-      <PageSurface fill={false} className="max-w-xl space-y-3 p-4">
-        <label className="block">
-          <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-            {to(locale, "gr.warehouse")}
-          </span>
+
+      <OpsKpiStrip
+        items={[
+          {
+            id: "total",
+            label: to(locale, "stock.kpi.adjTotal"),
+            value: formatCount(adjKpis.totalAdjustments, locale),
+            tone: "navy",
+          },
+          {
+            id: "up",
+            label: to(locale, "stock.kpi.adjUp"),
+            value: formatCount(adjKpis.positiveCount, locale),
+            tone: "green",
+          },
+          {
+            id: "down",
+            label: to(locale, "stock.kpi.adjDown"),
+            value: formatCount(adjKpis.negativeCount, locale),
+            tone: "red",
+          },
+          {
+            id: "qty",
+            label: to(locale, "stock.kpi.adjust"),
+            value: formatCount(
+              adjKpis.positiveQty + adjKpis.negativeQty,
+              locale,
+            ),
+            tone: "blue",
+          },
+        ]}
+      />
+
+      <PageSurface fill={false} className="overflow-hidden">
+        <div
+          role="tablist"
+          aria-label={to(locale, "stock.adjustments")}
+          className="flex gap-1 overflow-x-auto border-b border-[var(--am-border-default)] px-2"
+        >
+          {modeTabs.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={mode === id}
+              className={cn(
+                "am-focus-ring shrink-0 border-b-2 px-3 py-2.5 text-[12.5px] font-semibold whitespace-nowrap",
+                mode === id
+                  ? "border-[var(--am-blue-700)] text-[var(--am-blue-700)]"
+                  : "border-transparent text-[var(--am-text-secondary)] hover:text-[var(--am-text-primary)]",
+              )}
+              onClick={() => setMode(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid gap-3 p-4 md:grid-cols-2">
+          <label className="block min-w-0">
+            <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+              {to(locale, "gr.warehouse")}
+            </span>
+            <select
+              className={inputClass}
+              value={warehouseId}
+              onChange={(e) => setWarehouseId(e.target.value)}
+            >
+              <option value="">—</option>
+              {warehouses.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {locale === "ar" ? w.nameAr : w.nameEn}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block min-w-0">
+            <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+              {to(locale, "po.item")}
+            </span>
+            <select
+              className={inputClass}
+              value={itemId}
+              onChange={(e) => setItemId(e.target.value)}
+            >
+              <option value="">—</option>
+              {items.map((i) => (
+                <option key={i.id} value={i.id}>
+                  {i.itemCode} — {locale === "ar" ? i.nameAr : i.nameEn}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {warehouseId && itemId ? (
+            <div className="md:col-span-2">
+              <div className="flex flex-wrap items-center gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-3 py-2.5 text-[12.5px]">
+                <span className="text-[var(--am-text-secondary)]">
+                  {to(locale, "stock.available")}
+                </span>
+                <strong className="tabular-nums" dir="ltr">
+                  {available}
+                </strong>
+                {mode === "opening" && openingExists ? (
+                  <StatusBadge
+                    label={to(locale, "stock.openingDuplicate")}
+                    tone="out"
+                    className="px-2"
+                  />
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+
+          {mode === "adjust" ? (
+            <>
+              <label className="block min-w-0">
+                <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                  {to(locale, "stock.systemQty")}
+                </span>
+                <input
+                  className={inputClass}
+                  dir="ltr"
+                  value={String(available)}
+                  readOnly
+                />
+              </label>
+              <label className="block min-w-0">
+                <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                  {to(locale, "stock.countedQty")}
+                </span>
+                <input
+                  className={inputClass}
+                  dir="ltr"
+                  inputMode="decimal"
+                  value={countedQty}
+                  onChange={(e) => setCountedQty(e.target.value)}
+                />
+              </label>
+              <div className="flex flex-wrap items-center gap-2 md:col-span-2">
+                <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
+                  {to(locale, "stock.difference")}
+                </span>
+                <StatusBadge
+                  label={
+                    difference == null
+                      ? "—"
+                      : difference > 0
+                        ? `+${difference}`
+                        : String(difference)
+                  }
+                  tone={
+                    difference == null
+                      ? "inventory"
+                      : difference > 0
+                        ? "approved"
+                        : difference < 0
+                          ? "out"
+                          : "inventory"
+                  }
+                  className="px-2.5"
+                />
+              </div>
+              <label className="block min-w-0">
+                <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                  {to(locale, "stock.reason")}
+                </span>
+                <select
+                  className={inputClass}
+                  value={reasonPreset}
+                  onChange={(e) => setReasonPreset(e.target.value)}
+                >
+                  {ADJUST_REASONS.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {locale === "ar" ? r.ar : r.en}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block min-w-0">
+                <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                  {locale === "ar" ? "ملاحظات إضافية" : "Additional notes"}
+                </span>
+                <input
+                  className={inputClass}
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                />
+              </label>
+            </>
+          ) : (
+            <>
+              <label className="block min-w-0">
+                <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                  {to(locale, "stock.qty")}
+                </span>
+                <input
+                  className={inputClass}
+                  dir="ltr"
+                  inputMode="decimal"
+                  value={qty}
+                  onChange={(e) => setQty(e.target.value)}
+                />
+              </label>
+              {mode === "opening" ? (
+                <label className="block min-w-0">
+                  <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                    {locale === "ar"
+                      ? "تكلفة الوحدة (اختياري)"
+                      : "Unit cost (optional)"}
+                  </span>
+                  <input
+                    className={inputClass}
+                    dir="ltr"
+                    inputMode="decimal"
+                    value={unitCost}
+                    onChange={(e) => setUnitCost(e.target.value)}
+                  />
+                </label>
+              ) : (
+                <label className="block min-w-0">
+                  <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                    {to(locale, "stock.reason")}
+                  </span>
+                  <input
+                    className={inputClass}
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                </label>
+              )}
+              {mode === "opening" ? (
+                <label className="block min-w-0 md:col-span-2">
+                  <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                    {to(locale, "stock.reason")}
+                  </span>
+                  <input
+                    className={inputClass}
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                </label>
+              ) : null}
+            </>
+          )}
+
+          <label className="block min-w-0 md:col-span-2">
+            <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+              {locale === "ar" ? "مرجع المستند" : "Document reference"}
+            </span>
+            <input
+              className={inputClass}
+              dir="ltr"
+              value={reference}
+              onChange={(e) => setReference(e.target.value)}
+            />
+          </label>
+
+          <div className="md:col-span-2">
+            <button
+              type="button"
+              className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-semibold text-white disabled:opacity-60"
+              onClick={submit}
+              disabled={submitting || (mode === "opening" && openingExists)}
+            >
+              {to(locale, "ops.save")}
+            </button>
+          </div>
+        </div>
+      </PageSurface>
+
+      <PageSurface fill={false} className="min-w-0 overflow-hidden">
+        <div className="flex flex-wrap gap-2 border-b border-[var(--am-border-default)] p-3">
+          <input
+            className={`${inputClass} min-w-[12rem] flex-1`}
+            placeholder={to(locale, "ops.search")}
+            value={listQuery}
+            onChange={(e) => setListQuery(e.target.value)}
+          />
           <select
-            className={inputClass}
-            value={warehouseId}
-            onChange={(e) => setWarehouseId(e.target.value)}
-          >
-            <option value="">—</option>
-            {warehouses.map((w) => (
-              <option key={w.id} value={w.id}>
-                {locale === "ar" ? w.nameAr : w.nameEn}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-            {to(locale, "po.item")}
-          </span>
-          <select
-            className={inputClass}
-            value={itemId}
-            onChange={(e) => setItemId(e.target.value)}
-          >
-            <option value="">—</option>
-            {items.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.itemCode} — {locale === "ar" ? i.nameAr : i.nameEn}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-            {locale === "ar" ? "الاتجاه" : "Direction"}
-          </span>
-          <select
-            className={inputClass}
-            value={direction}
+            className={`${inputClass} w-auto min-w-[10rem]`}
+            aria-label={to(locale, "stock.filterType")}
+            value={dirFilter}
             onChange={(e) =>
-              setDirection(e.target.value === "out" ? "out" : "in")
+              setDirFilter(e.target.value as "" | "increase" | "decrease")
             }
           >
-            <option value="in">
-              {locale === "ar" ? "زيادة" : "Increase"}
-            </option>
-            <option value="out">
-              {locale === "ar" ? "نقصان" : "Decrease"}
-            </option>
+            <option value="">{to(locale, "stock.filterTypeAll")}</option>
+            <option value="increase">{to(locale, "stock.kpi.adjUp")}</option>
+            <option value="decrease">{to(locale, "stock.kpi.adjDown")}</option>
           </select>
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-            {to(locale, "stock.qty")}
-          </span>
-          <input
-            className={inputClass}
-            dir="ltr"
-            value={qty}
-            onChange={(e) => setQty(e.target.value)}
-          />
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-            {to(locale, "stock.reason")}
-          </span>
-          <input
-            className={inputClass}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-          />
-        </label>
-        <button
-          type="button"
-          className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
-          onClick={submit}
-        >
-          {to(locale, "ops.save")}
-        </button>
+        </div>
+        {adjustmentRows.length === 0 ? (
+          <p className="p-6 text-center text-[13px] text-[var(--am-text-secondary)]">
+            {to(locale, "ops.empty")}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[48rem] text-start text-[12.5px]">
+              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                <tr>
+                  <th className="px-3 py-2.5">{to(locale, "gr.date")}</th>
+                  <th className="px-3 py-2.5">{to(locale, "gr.warehouse")}</th>
+                  <th className="px-3 py-2.5">{to(locale, "po.item")}</th>
+                  <th className="px-3 py-2.5 text-end">
+                    {to(locale, "stock.difference")}
+                  </th>
+                  <th className="px-3 py-2.5">{to(locale, "stock.reason")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {adjustmentRows.map((r) => (
+                  <tr
+                    key={r.key}
+                    className="border-t border-[var(--am-border-default)] hover:bg-[color-mix(in_srgb,var(--am-blue-700)_4%,transparent)]"
+                  >
+                    <td className="px-3 py-2.5 whitespace-nowrap" dir="ltr">
+                      {formatDateTime(r.createdAt, locale)}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      {locale === "ar" ? r.warehouseNameAr : r.warehouseNameEn}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <span className="font-mono text-[11px]" dir="ltr">
+                        {r.itemCode}
+                      </span>
+                      <p className="font-semibold">
+                        {locale === "ar" ? r.nameAr : r.nameEn}
+                      </p>
+                    </td>
+                    <td className="px-3 py-2.5 text-end">
+                      <StatusBadge
+                        label={
+                          r.direction === "increase" ? `+${r.qty}` : `−${r.qty}`
+                        }
+                        tone={
+                          r.direction === "increase" ? "approved" : "out"
+                        }
+                        className="px-2"
+                      />
+                    </td>
+                    <td
+                      className="max-w-[14rem] truncate px-3 py-2.5 text-[12px] text-[var(--am-text-secondary)]"
+                      title={r.reason}
+                    >
+                      {r.reason || "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </PageSurface>
+
+      <ModalDialog
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        title={to(locale, "ops.import")}
+        footer={
+          <button
+            type="button"
+            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+            onClick={() => setImportOpen(false)}
+          >
+            {to(locale, "ops.cancel")}
+          </button>
+        }
+      >
+        <p className="text-[13px] text-[var(--am-text-secondary)]">
+          {to(locale, "warehouses.importUnavailable")}
+        </p>
+      </ModalDialog>
     </PageFrame>
   );
 }

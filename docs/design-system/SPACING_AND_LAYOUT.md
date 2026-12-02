@@ -7,7 +7,7 @@ Tokens: `--am-space-1` … `--am-space-16`
 ## Page chrome
 | Region | Rule |
 |--------|------|
-| Main padding | `--am-page-gutter-mobile/tablet/desktop` + bottom nav safe pad `<lg` |
+| Main padding | `--am-page-gutter-mobile/tablet/desktop`; bottom nav is in-flow `<lg` (not padded under) |
 | Section gap | 12–16px |
 | Card padding | `--am-card-pad-mobile` / desktop |
 | Nav item | height 40px; gap icon↔label 12px |
@@ -64,7 +64,7 @@ When a table has few rows on a large screen:
 | Viewport | Behavior |
 |----------|----------|
 | Desktop / large tablet | Fill available height via the shell → page → surface chain |
-| Mobile | **MUST NOT** force every page into a fixed viewport height; allow natural document scrolling; respect safe areas and bottom nav (`.am-page-pad-bottom-nav`) |
+| Mobile | **MUST NOT** force every page into a fixed viewport height; allow natural scrolling inside `<main>`; bottom nav is in-flow under main (safe-area on the nav itself) |
 
 ### Scroll / overflow
 - Prefer a single primary vertical scroll unless a nested scroll region is deliberate (e.g. table body).

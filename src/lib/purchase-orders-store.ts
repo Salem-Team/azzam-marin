@@ -10,9 +10,15 @@ import {
   saveJsonRecords,
   todayIsoDate,
 } from "@/lib/browser-entity-store";
+import { getLatestExchangeRate } from "@/lib/exchange-rates-store";
 import { getItemById, listItems } from "@/lib/items-store";
+import { currentActivityActor } from "@/lib/activity-actor";
 import { logClientActivity } from "@/lib/log-client-activity";
-import { listSuppliers } from "@/lib/suppliers-store";
+import { allocateDocumentNumber } from "@/lib/settings/document-numbering-store";
+import {
+  linkSupplierPurchaseOrder,
+  listSuppliers,
+} from "@/lib/suppliers-store";
 import type {
   PurchaseOrderFormValues,
   PurchaseOrderLine,
@@ -61,6 +67,11 @@ function normalizeLine(line: PurchaseOrderLine): PurchaseOrderLine {
   };
 }
 
+function snapshotFx(asOf: string): number | null {
+  const rate = getLatestExchangeRate(asOf);
+  return rate && rate.egpPerUsd > 0 ? rate.egpPerUsd : null;
+}
+
 function normalize(raw: PurchaseOrderRecord): PurchaseOrderRecord {
   return {
     ...raw,
@@ -71,7 +82,18 @@ function normalize(raw: PurchaseOrderRecord): PurchaseOrderRecord {
     currency: raw.currency === "EGP" ? "EGP" : "USD",
     status: raw.status || "draft",
     notes: raw.notes?.trim() ?? "",
+    warehouseId: raw.warehouseId?.trim() ?? "",
+    referenceNumber: raw.referenceNumber?.trim() ?? "",
+    exchangeRateEgpPerUsd:
+      raw.exchangeRateEgpPerUsd == null ||
+      !Number.isFinite(raw.exchangeRateEgpPerUsd) ||
+      raw.exchangeRateEgpPerUsd <= 0
+        ? null
+        : raw.exchangeRateEgpPerUsd,
     lines: (raw.lines ?? []).map(normalizeLine),
+    createdByUserId: raw.createdByUserId?.trim() ?? "",
+    createdByNameEn: raw.createdByNameEn?.trim() ?? "",
+    createdByNameAr: raw.createdByNameAr?.trim() ?? "",
     createdAt: raw.createdAt || nowIso(),
     updatedAt: raw.updatedAt || nowIso(),
   };
@@ -201,24 +223,38 @@ export function createPurchaseOrder(
   listItems();
   const lines = buildLines(values.lines);
   const stamp = nowIso();
-  const number = generatePrefixedId(
-    "PO",
-    orders.map((o) => o.number),
-    4,
-  );
+  const actor = currentActivityActor();
+  const orderDate = values.orderDate || todayIsoDate();
+  let number: string;
+  try {
+    number = allocateDocumentNumber("purchase_order");
+  } catch {
+    const fallback = generatePrefixedId(
+      "PO",
+      orders.map((o) => o.number),
+      4,
+    );
+    number = `${fallback}-${new Date().getFullYear()}`;
+  }
   const record = normalize({
     id: generatePrefixedId(
       "po",
       orders.map((o) => o.id),
     ),
-    number: `${number}-${new Date().getFullYear()}`,
+    number,
     supplierId: supplier.id,
-    orderDate: values.orderDate || todayIsoDate(),
+    orderDate,
     expectedDeliveryDate: values.expectedDeliveryDate,
     currency: values.currency,
     status: "draft",
     notes: values.notes,
+    warehouseId: values.warehouseId?.trim() ?? "",
+    referenceNumber: values.referenceNumber?.trim() ?? "",
+    exchangeRateEgpPerUsd: snapshotFx(orderDate),
     lines,
+    createdByUserId: actor.userId,
+    createdByNameEn: actor.nameEn,
+    createdByNameAr: actor.nameAr,
     createdAt: stamp,
     updatedAt: stamp,
   });
@@ -229,6 +265,11 @@ export function createPurchaseOrder(
     orders = previous;
     emit();
     throw new PurchaseOrderError("persist-failed");
+  }
+  try {
+    linkSupplierPurchaseOrder(supplier.id, record.id);
+  } catch {
+    /* supplier link is best-effort; PO remains source of truth */
   }
   emit();
   logClientActivity({
@@ -261,13 +302,20 @@ export function updatePurchaseOrder(
       receivedQty: prev?.receivedQty ?? 0,
     });
   });
+  const orderDate = values.orderDate || existing.orderDate;
   const next = normalize({
     ...existing,
     supplierId: supplier.id,
-    orderDate: values.orderDate || existing.orderDate,
+    orderDate,
     expectedDeliveryDate: values.expectedDeliveryDate,
     currency: values.currency,
     notes: values.notes,
+    warehouseId: values.warehouseId?.trim() ?? existing.warehouseId,
+    referenceNumber:
+      values.referenceNumber?.trim() ?? existing.referenceNumber,
+    // Keep original FX snapshot — do not rewrite on draft edits of other fields.
+    exchangeRateEgpPerUsd:
+      existing.exchangeRateEgpPerUsd ?? snapshotFx(orderDate),
     lines,
     updatedAt: nowIso(),
   });
@@ -279,7 +327,21 @@ export function updatePurchaseOrder(
     emit();
     throw new PurchaseOrderError("persist-failed");
   }
+  if (supplier.id !== existing.supplierId) {
+    try {
+      linkSupplierPurchaseOrder(supplier.id, next.id);
+    } catch {
+      /* ignore */
+    }
+  }
   emit();
+  logClientActivity({
+    entityType: "purchase_order",
+    entityId: next.id,
+    action: "update",
+    summaryEn: `Updated draft purchase order ${next.number}`,
+    summaryAr: `تم تحديث مسودة أمر شراء ${next.number}`,
+  });
   return next;
 }
 
@@ -311,6 +373,13 @@ export function setPurchaseOrderStatus(
   orders = orders.map((o) => (o.id === id ? next : normalize(o)));
   persist();
   emit();
+  logClientActivity({
+    entityType: "purchase_order",
+    entityId: next.id,
+    action: "status",
+    summaryEn: `Purchase order ${next.number}: ${existing.status} → ${status}`,
+    summaryAr: `أمر شراء ${next.number}: ${existing.status} → ${status}`,
+  });
   return next;
 }
 

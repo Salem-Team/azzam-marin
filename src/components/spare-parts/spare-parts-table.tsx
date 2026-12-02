@@ -12,6 +12,7 @@ import {
   sparePartDisplayNames,
   type SpareStockBadgeId,
 } from "@/lib/spare-parts-display";
+import type { SpareSearchMatchField } from "@/lib/catalog-query";
 import type { CatalogItem, SparePartRecord } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
 
@@ -29,11 +30,28 @@ const BADGE_KEY: Record<SpareStockBadgeId, CatalogKey> = {
   outOfStock: "spare.badge.outOfStock",
 };
 
+const MATCH_KEY: Record<SpareSearchMatchField, CatalogKey> = {
+  itemCode: "spare.match.itemCode",
+  nameEn: "spare.match.nameEn",
+  nameAr: "spare.match.nameAr",
+  partNumber: "spare.match.partNumber",
+  oemNumber: "spare.match.oemNumber",
+  manufacturerPartNumber: "spare.match.manufacturerPartNumber",
+  barcode: "spare.match.barcode",
+  crossReference: "spare.match.crossReference",
+  engineSerial: "spare.match.engineSerial",
+  engineManufacturer: "spare.match.engineManufacturer",
+  engineModel: "spare.match.engineModel",
+  manufacturer: "spare.match.manufacturer",
+  other: "spare.match.other",
+};
+
 interface SparePartsTableProps {
   rows: readonly SparePartRecord[];
   itemsById: ReadonlyMap<string, CatalogItem>;
   locale: Locale;
   rowOffset: number;
+  matchById?: ReadonlyMap<string, SpareSearchMatchField>;
   onEdit: (part: SparePartRecord) => void;
   onDelete?: (part: SparePartRecord) => void;
   onOpen: (id: string) => void;
@@ -44,6 +62,7 @@ export function SparePartsTable({
   itemsById,
   locale,
   rowOffset,
+  matchById,
   onEdit,
   onDelete,
   onOpen,
@@ -56,6 +75,7 @@ export function SparePartsTable({
           const names = sparePartDisplayNames(part, item);
           const name = locale === "ar" ? names.nameAr : names.nameEn;
           const badge = resolveSpareStockBadge(item);
+          const match = matchById?.get(part.id);
           return (
             <li
               key={part.id}
@@ -64,7 +84,7 @@ export function SparePartsTable({
               <RecordCardLink
                 href={sparePartDetailsHref(part.id)}
                 label={`${tc(locale, "catalog.openRecord")} ${part.partNumber}`}
-                className="min-w-0 flex-1 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--am-navy-900)_4%,white)_0%,white_55%)] p-2.5"
+                className="min-w-0 flex-1 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--am-navy-900)_4%,var(--am-surface-raised))_0%,white_55%)] p-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -72,11 +92,16 @@ export function SparePartsTable({
                       {rowOffset + index + 1}. {tc(locale, "spare.col.part")}
                     </p>
                     <p
-                      className="mt-0.5 font-mono text-[15px] font-bold tabular-nums text-[var(--am-navy-900)]"
+                      className="mt-0.5 font-mono text-[15px] font-bold tabular-nums text-[var(--am-text-primary)]"
                       dir="ltr"
                     >
                       {part.partNumber}
                     </p>
+                    {match ? (
+                      <p className="mt-1 text-[11px] font-medium text-[var(--am-blue-700)]">
+                        {tc(locale, MATCH_KEY[match])}
+                      </p>
+                    ) : null}
                   </div>
                   <StatusBadge
                     label={tc(locale, BADGE_KEY[badge])}
@@ -89,7 +114,7 @@ export function SparePartsTable({
                       OEM
                     </p>
                     <p
-                      className="mt-0.5 truncate font-mono font-semibold text-[var(--am-navy-900)]"
+                      className="mt-0.5 truncate font-mono font-semibold text-[var(--am-text-primary)]"
                       dir="ltr"
                     >
                       {part.oemNumber || "—"}
@@ -100,14 +125,14 @@ export function SparePartsTable({
                       MPN
                     </p>
                     <p
-                      className="mt-0.5 truncate font-mono font-semibold text-[var(--am-navy-900)]"
+                      className="mt-0.5 truncate font-mono font-semibold text-[var(--am-text-primary)]"
                       dir="ltr"
                     >
                       {part.manufacturerPartNumber}
                     </p>
                   </div>
                 </div>
-                <p className="mt-2 truncate text-[12px] font-medium text-[var(--am-navy-900)]">
+                <p className="mt-2 truncate text-[12px] font-medium text-[var(--am-text-primary)]">
                   {name}
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-1">
@@ -138,7 +163,7 @@ export function SparePartsTable({
                   </p>
                   {item ? (
                     <p
-                      className="text-[12px] font-bold tabular-nums text-[var(--am-navy-900)]"
+                      className="text-[12px] font-bold tabular-nums text-[var(--am-text-primary)]"
                       dir="ltr"
                     >
                       {formatMoney(item.sellEgp, "EGP", locale)}
@@ -160,7 +185,7 @@ export function SparePartsTable({
       <div className="hidden min-w-0 overflow-x-auto xl:block">
         <table className="w-full min-w-[1120px] border-collapse text-start text-[12.5px]">
           <thead>
-            <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-navy-900)_4%,white)] text-[11px] font-semibold uppercase tracking-wide text-[var(--am-text-secondary)]">
+            <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-navy-900)_4%,var(--am-surface-raised))] text-[11px] font-semibold uppercase tracking-wide text-[var(--am-text-secondary)]">
               <th className="px-3 py-2.5">{tc(locale, "catalog.col.index")}</th>
               <th className="px-3 py-2.5">{tc(locale, "spare.col.part")}</th>
               <th className="px-3 py-2.5">{tc(locale, "spare.col.oem")}</th>
@@ -184,6 +209,7 @@ export function SparePartsTable({
               const item = itemsById.get(part.itemId);
               const names = sparePartDisplayNames(part, item);
               const badge = resolveSpareStockBadge(item);
+              const match = matchById?.get(part.id);
               return (
                 <RecordTableRow key={part.id}>
                   <td className="px-3 py-2.5 tabular-nums text-[var(--am-text-secondary)]">
@@ -201,9 +227,14 @@ export function SparePartsTable({
                     <p className="mt-0.5 max-w-[12rem] truncate text-[11px] text-[var(--am-text-secondary)]">
                       {locale === "ar" ? names.nameAr : names.nameEn}
                     </p>
+                    {match ? (
+                      <p className="mt-0.5 text-[10.5px] font-medium text-[var(--am-blue-700)]">
+                        {tc(locale, MATCH_KEY[match])}
+                      </p>
+                    ) : null}
                   </td>
                   <td
-                    className="px-3 py-2.5 font-mono tabular-nums text-[var(--am-navy-900)]"
+                    className="px-3 py-2.5 font-mono tabular-nums text-[var(--am-text-primary)]"
                     dir="ltr"
                   >
                     {part.oemNumber || "—"}
@@ -224,7 +255,7 @@ export function SparePartsTable({
                     />
                   </td>
                   <td className="px-3 py-2.5">
-                    <p className="font-medium text-[var(--am-navy-900)]">
+                    <p className="font-medium text-[var(--am-text-primary)]">
                       {part.manufacturer}
                     </p>
                     <p className="text-[11px] text-[var(--am-text-secondary)]">
@@ -234,7 +265,7 @@ export function SparePartsTable({
                   <td className="px-3 py-2.5 font-mono text-[12px] text-[var(--am-blue-700)]">
                     {item?.itemCode ?? "—"}
                   </td>
-                  <td className="px-3 py-2.5 tabular-nums font-semibold text-[var(--am-navy-900)]">
+                  <td className="px-3 py-2.5 tabular-nums font-semibold text-[var(--am-text-primary)]">
                     {part.compatibleEngineIds.length}
                   </td>
                   <td className="px-3 py-2.5 tabular-nums text-[var(--am-text-secondary)]">
@@ -259,7 +290,7 @@ export function SparePartsTable({
                     ) : null}
                   </td>
                   <td
-                    className="px-3 py-2.5 font-bold tabular-nums text-[var(--am-navy-900)]"
+                    className="px-3 py-2.5 font-bold tabular-nums text-[var(--am-text-primary)]"
                     dir="ltr"
                   >
                     {item

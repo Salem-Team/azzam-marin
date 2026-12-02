@@ -7,11 +7,18 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { WELCOME_TRUST } from "@/config/mock-dashboard";
 import { td } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
+import type { DateRangeValue } from "@/lib/date-range";
 import { useLocale } from "@/providers/locale-provider";
 
 const TRUST_ICONS = [Award, Globe2, ShieldCheck] as const;
 
-export function DashboardWelcome() {
+export function DashboardWelcome({
+  value,
+  onChange,
+}: {
+  value?: DateRangeValue;
+  onChange?: (next: DateRangeValue) => void;
+}) {
   const { locale, dir } = useLocale();
 
   return (
@@ -49,12 +56,13 @@ export function DashboardWelcome() {
 
       <div
         className={cn(
-          "relative flex h-full flex-col gap-2.5 px-4 pb-7 pt-3.5",
-          "sm:gap-3 sm:px-6 sm:pb-8 sm:pt-[18px]",
-          "lg:flex-row lg:items-start lg:justify-between lg:gap-4 lg:px-7 lg:pb-5 lg:pt-5",
+          /* Keep period control top-end on all breakpoints so KPI overlap (-mt-5) never steals hits */
+          "relative z-[2] flex h-full items-start justify-between gap-3 px-4 pb-7 pt-3.5",
+          "sm:gap-4 sm:px-6 sm:pb-8 sm:pt-[18px]",
+          "lg:gap-4 lg:px-7 lg:pb-5 lg:pt-5",
         )}
       >
-        <div className="max-w-xl">
+        <div className="min-w-0 max-w-xl flex-1">
           <h1 className="text-[16px] font-bold leading-tight tracking-tight text-white sm:text-[18px] lg:text-[19px]">
             {td(locale, "welcome.greeting")}
           </h1>
@@ -75,8 +83,8 @@ export function DashboardWelcome() {
           </ul>
         </div>
 
-        <div className="relative z-20 flex shrink-0 self-end lg:self-start">
-          <DateRangeFilter />
+        <div className="relative z-[3] shrink-0">
+          <DateRangeFilter value={value} onChange={onChange} tone="onNavy" />
         </div>
       </div>
     </section>

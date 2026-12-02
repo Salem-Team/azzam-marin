@@ -12,14 +12,17 @@ import {
   captureInventoryStockState,
   findMovementByOperationId,
   getStockQty,
+  hasOpeningBalance,
   issueStock,
   listStockBalances,
   listStockMovements,
+  postOpeningBalance,
   receiveStock,
   restoreInventoryStockState,
   StockError,
   sumStockQtyForItem,
   transferStock,
+  transferStockBatch,
 } from "@/lib/inventory-stock-store";
 import {
   effectiveItemOnHandQty,
@@ -396,5 +399,173 @@ describe("inventory-stock-store", () => {
     const wh = INITIAL_WAREHOUSES[0]!;
     receiveStock({ warehouseId: wh.id, itemId: item.id, qty: 1 });
     assert.equal(getStockQty(wh.id, item.id), 1);
+  });
+
+  it("opening balance posts once and rejects duplicates", () => {
+    const item = createItem(itemForm({ itemCode: "ITM-OPEN" }));
+    const wh = createWarehouse(whForm({ code: "WH-OPEN" }));
+    const mov = postOpeningBalance({
+      warehouseId: wh.id,
+      itemId: item.id,
+      qty: 12,
+      unitCost: 4.5,
+    });
+    assert.equal(getStockQty(wh.id, item.id), 12);
+    assert.equal(mov.referenceType, "opening-balance");
+    assert.ok(hasOpeningBalance(wh.id, item.id));
+    assert.throws(
+      () =>
+        postOpeningBalance({
+          warehouseId: wh.id,
+          itemId: item.id,
+          qty: 1,
+        }),
+      (err: unknown) =>
+        err instanceof StockError && err.code === "opening-already-posted",
+    );
+    assert.equal(getStockQty(wh.id, item.id), 12);
+    assert.equal(
+      listStockMovements().filter((m) => m.operationId?.startsWith("opening:"))
+        .length,
+      1,
+    );
+  });
+
+  it("count-style adjustment difference posts signed movement once", () => {
+    const item = createItem(itemForm({ itemCode: "ITM-ADJ" }));
+    const wh = createWarehouse(whForm({ code: "WH-ADJ" }));
+    receiveStock({ warehouseId: wh.id, itemId: item.id, qty: 10 });
+    const system = getStockQty(wh.id, item.id);
+    const counted = 7;
+    const diff = counted - system;
+    assert.equal(diff, -3);
+    issueStock({
+      warehouseId: wh.id,
+      itemId: item.id,
+      qty: Math.abs(diff),
+      type: "adjustment",
+      reason: "physical",
+      referenceType: "adjust-down",
+      operationId: "adj-count-1",
+    });
+    assert.equal(getStockQty(wh.id, item.id), 7);
+    issueStock({
+      warehouseId: wh.id,
+      itemId: item.id,
+      qty: Math.abs(diff),
+      type: "adjustment",
+      reason: "physical",
+      referenceType: "adjust-down",
+      operationId: "adj-count-1",
+    });
+    assert.equal(getStockQty(wh.id, item.id), 7);
+  });
+
+  it("transferStockBatch moves multiple lines and keeps company total", () => {
+    const a = createItem(itemForm({ itemCode: "ITM-BT-A" }));
+    const b = createItem(itemForm({ itemCode: "ITM-BT-B" }));
+    const from = createWarehouse(whForm({ code: "WH-BT-FROM" }));
+    const to = createWarehouse(
+      whForm({ code: "WH-BT-TO", nameEn: "B", nameAr: "ب" }),
+    );
+    receiveStock({ warehouseId: from.id, itemId: a.id, qty: 15 });
+    receiveStock({ warehouseId: from.id, itemId: b.id, qty: 8 });
+    receiveStock({ warehouseId: to.id, itemId: a.id, qty: 4 });
+    const companyBefore =
+      sumStockQtyForItem(a.id)! + sumStockQtyForItem(b.id)!;
+
+    const pairs = transferStockBatch({
+      fromWarehouseId: from.id,
+      toWarehouseId: to.id,
+      operationId: "batch-xfer-1",
+      lines: [
+        { itemId: a.id, qty: 6 },
+        { itemId: b.id, qty: 3 },
+      ],
+    });
+    assert.equal(pairs.length, 2);
+    assert.equal(getStockQty(from.id, a.id), 9);
+    assert.equal(getStockQty(to.id, a.id), 10);
+    assert.equal(getStockQty(from.id, b.id), 5);
+    assert.equal(getStockQty(to.id, b.id), 3);
+    assert.equal(
+      sumStockQtyForItem(a.id)! + sumStockQtyForItem(b.id)!,
+      companyBefore,
+    );
+
+    transferStockBatch({
+      fromWarehouseId: from.id,
+      toWarehouseId: to.id,
+      operationId: "batch-xfer-1",
+      lines: [
+        { itemId: a.id, qty: 6 },
+        { itemId: b.id, qty: 3 },
+      ],
+    });
+    assert.equal(getStockQty(from.id, a.id), 9);
+    assert.equal(getStockQty(to.id, a.id), 10);
+  });
+
+  it("transferStockBatch rolls back when a later line lacks stock", () => {
+    const a = createItem(itemForm({ itemCode: "ITM-RB-A" }));
+    const b = createItem(itemForm({ itemCode: "ITM-RB-B" }));
+    const from = createWarehouse(whForm({ code: "WH-RB-FROM" }));
+    const to = createWarehouse(
+      whForm({ code: "WH-RB-TO", nameEn: "B", nameAr: "ب" }),
+    );
+    receiveStock({ warehouseId: from.id, itemId: a.id, qty: 10 });
+    receiveStock({ warehouseId: from.id, itemId: b.id, qty: 1 });
+
+    assert.throws(
+      () =>
+        transferStockBatch({
+          fromWarehouseId: from.id,
+          toWarehouseId: to.id,
+          operationId: "batch-rb-1",
+          lines: [
+            { itemId: a.id, qty: 4 },
+            { itemId: b.id, qty: 5 },
+          ],
+        }),
+      (err: unknown) =>
+        err instanceof StockError && err.code === "insufficient-stock",
+    );
+    assert.equal(getStockQty(from.id, a.id), 10);
+    assert.equal(getStockQty(to.id, a.id), 0);
+    assert.equal(getStockQty(from.id, b.id), 1);
+  });
+
+  it("transferStockBatch rejects same warehouse and duplicate lines", () => {
+    const item = createItem(itemForm({ itemCode: "ITM-DUP" }));
+    const wh = createWarehouse(whForm({ code: "WH-DUP" }));
+    receiveStock({ warehouseId: wh.id, itemId: item.id, qty: 5 });
+    assert.throws(
+      () =>
+        transferStockBatch({
+          fromWarehouseId: wh.id,
+          toWarehouseId: wh.id,
+          operationId: "batch-same",
+          lines: [{ itemId: item.id, qty: 1 }],
+        }),
+      (err: unknown) =>
+        err instanceof StockError && err.code === "same-warehouse",
+    );
+    const other = createWarehouse(
+      whForm({ code: "WH-DUP-2", nameEn: "B", nameAr: "ب" }),
+    );
+    assert.throws(
+      () =>
+        transferStockBatch({
+          fromWarehouseId: wh.id,
+          toWarehouseId: other.id,
+          operationId: "batch-dup",
+          lines: [
+            { itemId: item.id, qty: 1 },
+            { itemId: item.id, qty: 1 },
+          ],
+        }),
+      (err: unknown) =>
+        err instanceof StockError && err.code === "duplicate-item",
+    );
   });
 });

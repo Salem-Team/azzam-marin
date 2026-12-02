@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Plus } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
+import { Download, Plus, Upload } from "lucide-react";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
@@ -17,6 +19,7 @@ import {
   GoodsReceiptError,
   useGoodsReceipts,
   type GoodsReceiptFormValues,
+  type GoodsReceiptRecord,
 } from "@/lib/goods-receipts-store";
 import { getItemById } from "@/lib/items-store";
 import {
@@ -24,18 +27,53 @@ import {
   outstandingQty,
   usePurchaseOrders,
 } from "@/lib/purchase-orders-store";
+import { purchaseOrderDetailsHref } from "@/lib/record-routes";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
+
+function csvCell(value: string): string {
+  return `"${value.replace(/"/g, '""')}"`;
+}
+
+function exportGoodsReceiptsCsv(
+  rows: readonly GoodsReceiptRecord[],
+  locale: import("@/types/i18n").Locale,
+): string {
+  const headers =
+    locale === "ar"
+      ? ["الرقم", "أمر الشراء", "المخزن", "التاريخ", "البنود"]
+      : ["Number", "Purchase order", "Warehouse", "Date", "Lines"];
+  const lines = [headers.map(csvCell).join(",")];
+  for (const r of rows) {
+    const po = getPurchaseOrderById(r.purchaseOrderId);
+    lines.push(
+      [
+        r.number,
+        po?.number ?? r.purchaseOrderId,
+        r.warehouseId,
+        r.receiptDate,
+        String(r.lines.length),
+      ]
+        .map(csvCell)
+        .join(","),
+    );
+  }
+  return lines.join("\n");
+}
 
 function GoodsReceiptsInner() {
   const { locale } = useLocale();
   const toast = useToast();
+  const searchParams = useSearchParams();
   const receipts = useGoodsReceipts();
   const orders = usePurchaseOrders();
   const warehouses = useWarehouses();
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
   const [open, setOpen] = useState(false);
+  const [importNote, setImportNote] = useState(false);
   const [error, setError] = useState("");
+  const [clientRequestId, setClientRequestId] = useState("");
+  const requestedPoId = searchParams.get("po")?.trim() ?? "";
   const [form, setForm] = useState<GoodsReceiptFormValues>({
     purchaseOrderId: "",
     warehouseId: "",
@@ -71,35 +109,42 @@ function GoodsReceiptsInner() {
       .sort((a, b) => b.receiptDate.localeCompare(a.receiptDate));
   }, [receipts, period]);
 
-  function openCreate() {
-    const first = receivableOrders.find((o) =>
-      o.lines.some((l) => outstandingQty(l) > 0),
-    );
-    const wh = activeWarehouses[0];
+  function seedForm(poId: string) {
+    const po = getPurchaseOrderById(poId);
+    const wh =
+      (po?.warehouseId &&
+        activeWarehouses.find((w) => w.id === po.warehouseId)) ||
+      activeWarehouses[0];
     setForm({
-      purchaseOrderId: first?.id ?? "",
+      purchaseOrderId: po?.id ?? "",
       warehouseId: wh?.id ?? "",
       receiptDate: todayIsoDate(),
       notes: "",
-      lines:
-        first?.lines
-          .filter((l) => outstandingQty(l) > 0)
-          .map((l) => ({ itemId: l.itemId, quantity: "" })) ?? [],
-    });
-    setError("");
-    setOpen(true);
-  }
-
-  function onPoChange(poId: string) {
-    const po = getPurchaseOrderById(poId);
-    setForm({
-      ...form,
-      purchaseOrderId: poId,
       lines:
         po?.lines
           .filter((l) => outstandingQty(l) > 0)
           .map((l) => ({ itemId: l.itemId, quantity: "" })) ?? [],
     });
+    setClientRequestId(
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `gr-req-${Date.now()}`,
+    );
+    setError("");
+  }
+
+  function openCreate(poId?: string) {
+    const first =
+      (poId ? getPurchaseOrderById(poId) : undefined) ??
+      receivableOrders.find((o) => o.lines.some((l) => outstandingQty(l) > 0));
+    seedForm(first?.id ?? "");
+    setOpen(true);
+  }
+
+  const deepLinkPo = receivableOrders.find((o) => o.id === requestedPoId);
+
+  function onPoChange(poId: string) {
+    seedForm(poId);
   }
 
   function setLineQty(itemId: string, quantity: string) {
@@ -113,7 +158,10 @@ function GoodsReceiptsInner() {
 
   function save() {
     try {
-      createGoodsReceipt(form);
+      createGoodsReceipt({
+        ...form,
+        clientRequestId,
+      });
       toast.push(to(locale, "gr.success"));
       setOpen(false);
     } catch (err) {
@@ -125,11 +173,23 @@ function GoodsReceiptsInner() {
             : "unknown";
       const msg =
         code === "over-receipt"
-          ? to(locale, "ops.saveError")
+          ? to(locale, "po.overReceipt")
           : to(locale, "ops.saveError");
       setError(msg);
       toast.push(msg, "error");
     }
+  }
+
+  function handleExport() {
+    const csv = exportGoodsReceiptsCsv(filtered, locale);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `azzam-marine-goods-receipts-${todayIsoDate()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.push(to(locale, "gr.toast.exported"));
   }
 
   const inputClass =
@@ -146,10 +206,36 @@ function GoodsReceiptsInner() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter value={period} onChange={setPeriod} />
+          {deepLinkPo ? (
+            <button
+              type="button"
+              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-blue-700)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-blue-700)]"
+              onClick={() => openCreate(deepLinkPo.id)}
+            >
+              {to(locale, "po.receiveGoods")}: {deepLinkPo.number}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
+            onClick={() => setImportNote(true)}
+          >
+            <Upload className="size-3.5" aria-hidden />
+            {to(locale, "gr.import")}
+          </button>
+          <button
+            type="button"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
+            onClick={handleExport}
+            disabled={filtered.length === 0}
+          >
+            <Download className="size-3.5" aria-hidden />
+            {to(locale, "gr.export")}
+          </button>
           <button
             type="button"
             className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
-            onClick={openCreate}
+            onClick={() => openCreate()}
             disabled={!receivableOrders.length || !activeWarehouses.length}
           >
             <Plus className="size-3.5" aria-hidden />
@@ -172,6 +258,7 @@ function GoodsReceiptsInner() {
                   <th className="px-3 py-2.5">{to(locale, "gr.po")}</th>
                   <th className="px-3 py-2.5">{to(locale, "gr.warehouse")}</th>
                   <th className="px-3 py-2.5">{to(locale, "gr.date")}</th>
+                  <th className="px-3 py-2.5">{to(locale, "gr.lines")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -187,7 +274,16 @@ function GoodsReceiptsInner() {
                         {r.number}
                       </td>
                       <td className="px-3 py-2.5 font-mono" dir="ltr">
-                        {po?.number ?? r.purchaseOrderId}
+                        {po ? (
+                          <Link
+                            href={purchaseOrderDetailsHref(po.id)}
+                            className="font-semibold text-[var(--am-blue-700)] hover:underline"
+                          >
+                            {po.number}
+                          </Link>
+                        ) : (
+                          r.purchaseOrderId
+                        )}
                       </td>
                       <td className="px-3 py-2.5">
                         {wh
@@ -198,6 +294,9 @@ function GoodsReceiptsInner() {
                       </td>
                       <td className="px-3 py-2.5 whitespace-nowrap" dir="ltr">
                         {formatIsoDate(r.receiptDate, locale)}
+                      </td>
+                      <td className="px-3 py-2.5 tabular-nums" dir="ltr">
+                        {r.lines.length}
                       </td>
                     </tr>
                   );
@@ -288,7 +387,7 @@ function GoodsReceiptsInner() {
 
           {selectedPo ? (
             <div className="space-y-2">
-              <p className="text-[12px] font-bold text-[var(--am-navy-900)]">
+              <p className="text-[12px] font-bold text-[var(--am-text-primary)]">
                 {to(locale, "po.lines")}
               </p>
               {form.lines.map((line) => {
@@ -329,6 +428,25 @@ function GoodsReceiptsInner() {
           ) : null}
         </div>
       </ModalDialog>
+
+      <ModalDialog
+        open={importNote}
+        onClose={() => setImportNote(false)}
+        title={to(locale, "gr.import")}
+        footer={
+          <button
+            type="button"
+            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+            onClick={() => setImportNote(false)}
+          >
+            {to(locale, "ops.cancel")}
+          </button>
+        }
+      >
+        <p className="text-[13px] text-[var(--am-text-secondary)]">
+          {to(locale, "gr.importUnavailable")}
+        </p>
+      </ModalDialog>
     </PageFrame>
   );
 }
@@ -336,7 +454,17 @@ function GoodsReceiptsInner() {
 export function GoodsReceiptsDirectory() {
   return (
     <ToastProvider>
-      <GoodsReceiptsInner />
+      <Suspense
+        fallback={
+          <PageFrame>
+            <PageSurface fill={false} className="min-h-[160px] animate-pulse">
+              <span className="sr-only">Loading</span>
+            </PageSurface>
+          </PageFrame>
+        }
+      >
+        <GoodsReceiptsInner />
+      </Suspense>
     </ToastProvider>
   );
 }

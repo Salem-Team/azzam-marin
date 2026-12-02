@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { HardwareSettingsWorkspace } from "@/components/settings/hardware-settings-workspace";
 
-export default function Page() {
-  return <ModulePlaceholder />;
+export default function HardwareSettingsPage() {
+  return <HardwareSettingsWorkspace />;
 }

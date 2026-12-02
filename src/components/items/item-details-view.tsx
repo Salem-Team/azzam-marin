@@ -30,6 +30,7 @@ import {
   ScanBarcode,
   ShieldOff,
   Ship,
+  ShoppingCart,
   Trash2,
   Truck,
   type LucideIcon,
@@ -39,6 +40,7 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { ItemCountryFlag } from "@/components/items/item-country-flag";
 import { ItemCreateWizard } from "@/components/items/item-create-drawer";
 import { ItemDeleteDialog } from "@/components/items/item-delete-dialog";
+import { ItemPurchaseHistoryPanel } from "@/components/items/item-purchase-history-panel";
 import {
   ItemSuppliersOverviewCard,
   ItemSuppliersPanel,
@@ -111,6 +113,7 @@ type DetailTab =
   | "pricing"
   | "inventory"
   | "suppliers"
+  | "purchasing"
   | "attachments"
   | "activity";
 
@@ -123,6 +126,7 @@ const TABS: { id: DetailTab; labelKey: CatalogKey; icon: LucideIcon }[] = [
   { id: "pricing", labelKey: "items.tab.pricing", icon: BadgePercent },
   { id: "inventory", labelKey: "items.tab.inventory", icon: Boxes },
   { id: "suppliers", labelKey: "items.tab.suppliers", icon: Truck },
+  { id: "purchasing", labelKey: "items.tab.purchasing", icon: ShoppingCart },
   { id: "attachments", labelKey: "items.tab.attachments", icon: FolderOpen },
   { id: "activity", labelKey: "items.tab.activity", icon: Activity },
 ];
@@ -311,7 +315,7 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
       <div className="flex flex-wrap items-center gap-2">
         <Link
           href="/items"
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
         >
           <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
           {tc(locale, "items.backToList")}
@@ -322,7 +326,7 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
         fill={false}
         className="min-w-0 overflow-visible p-0 shadow-[var(--am-shadow-sm)]"
       >
-        <header className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,white)]">
+        <header className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,var(--am-surface-raised))]">
           <div className="flex flex-col gap-3 px-3 py-3 sm:px-4 sm:py-3.5 lg:px-5">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
               <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
@@ -421,7 +425,7 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
                 <div ref={actionsRef} className="relative shrink-0">
                   <button
                     type="button"
-                    className="am-focus-ring am-touch-target inline-flex size-9 items-center justify-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+                    className="am-focus-ring am-touch-target inline-flex size-9 items-center justify-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
                     aria-label={tc(locale, "items.actions")}
                     aria-haspopup="menu"
                     aria-expanded={actionsOpen}
@@ -448,7 +452,7 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
                           <button
                             type="button"
                             role="menuitem"
-                            className="flex w-full items-center gap-2 px-3 py-2 text-start text-[12.5px] font-medium text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+                            className="flex w-full items-center gap-2 px-3 py-2 text-start text-[12.5px] font-medium text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
                             onClick={() => {
                               setActionsOpen(false);
                               setStatusNext(statusAction);
@@ -598,7 +602,7 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
                   "am-focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-[var(--am-radius-md)] px-3 py-2 text-[12.5px] font-semibold am-transition-colors",
                   active
                     ? "bg-[var(--am-navy-900)] text-white shadow-[var(--am-shadow-sm)]"
-                    : "text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-navy-900)]",
+                    : "text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]",
                 )}
                 onClick={() => setTab(t.id)}
               >
@@ -646,6 +650,9 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
                 toast.push(message, tone === "error" ? "error" : "success")
               }
             />
+          ) : null}
+          {tab === "purchasing" ? (
+            <ItemPurchaseHistoryPanel itemId={item.id} locale={locale} />
           ) : null}
           {tab === "attachments" ? (
             <AttachmentsPanel
@@ -720,7 +727,7 @@ function ItemThumb({
       aria-label={tc(locale, "items.tab.attachments")}
       className={cn(
         "am-focus-ring group relative size-14 shrink-0 overflow-hidden rounded-[var(--am-radius-xl)]",
-        "bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_8%,white)_100%)]",
+        "bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-raised))_100%)]",
         "shadow-[var(--am-shadow-sm)] ring-1 ring-[var(--am-border-default)]",
         "sm:size-[4.25rem]",
         "hover:ring-[var(--am-blue-700)]",
@@ -734,7 +741,7 @@ function ItemThumb({
           className="size-full object-contain p-1.5 am-transition-transform group-hover:scale-[1.03]"
         />
       ) : (
-        <span className="flex size-full flex-col items-center justify-center gap-0.5 text-[var(--am-navy-900)]">
+        <span className="flex size-full flex-col items-center justify-center gap-0.5 text-[var(--am-text-primary)]">
           <Package className="size-6 opacity-45 sm:size-7" aria-hidden />
         </span>
       )}
@@ -752,7 +759,7 @@ function MetaChip({
   return (
     <li
       className={cn(
-        "inline-flex min-w-0 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2 py-1 text-[11px] font-medium text-[var(--am-navy-900)] sm:text-[11.5px]",
+        "inline-flex min-w-0 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2 py-1 text-[11px] font-medium text-[var(--am-text-primary)] sm:text-[11.5px]",
         className,
       )}
     >
@@ -778,9 +785,9 @@ function HeaderStat({
 }) {
   const toneClass =
     tone === "danger"
-      ? "border-[color-mix(in_srgb,var(--am-danger-600)_28%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_6%,white)]"
+      ? "border-[color-mix(in_srgb,var(--am-danger-600)_28%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_6%,var(--am-surface-raised))]"
       : tone === "blue"
-        ? "border-[color-mix(in_srgb,var(--am-blue-700)_22%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-blue-100)_50%,white)]"
+        ? "border-[color-mix(in_srgb,var(--am-blue-700)_22%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-blue-100)_50%,var(--am-surface-raised))]"
         : "border-[var(--am-border-default)] bg-[var(--am-surface-raised)]";
 
   const iconClass =
@@ -793,7 +800,7 @@ function HeaderStat({
   const valueClass =
     tone === "danger"
       ? "text-[var(--am-danger-600)]"
-      : "text-[var(--am-navy-900)]";
+      : "text-[var(--am-text-primary)]";
 
   const body = (
     <>
@@ -929,7 +936,7 @@ function OverviewPanel({
         <div className="space-y-4 px-4 py-3">
           {description.trim() ? (
             <div className="space-y-2">
-              <p className="text-[13px] leading-relaxed text-[var(--am-navy-900)]">
+              <p className="text-[13px] leading-relaxed text-[var(--am-text-primary)]">
                 {description}
               </p>
               {altDescription.trim() && altDescription !== description ? (
@@ -945,7 +952,7 @@ function OverviewPanel({
             <EmptyNote>{tc(locale, "items.overview.descriptionEmpty")}</EmptyNote>
           )}
           <div>
-            <h3 className="text-[12.5px] font-bold text-[var(--am-navy-900)]">
+            <h3 className="text-[12.5px] font-bold text-[var(--am-text-primary)]">
               {tc(locale, "items.overview.features")}
             </h3>
             <EmptyNote className="mt-1.5">
@@ -953,7 +960,7 @@ function OverviewPanel({
             </EmptyNote>
           </div>
           <div>
-            <h3 className="text-[12.5px] font-bold text-[var(--am-navy-900)]">
+            <h3 className="text-[12.5px] font-bold text-[var(--am-text-primary)]">
               {tc(locale, "items.overview.usage")}
             </h3>
             <EmptyNote className="mt-1.5">
@@ -976,7 +983,7 @@ function OverviewPanel({
               </dt>
               <dd
                 className={cn(
-                  "text-[12.5px] font-semibold text-[var(--am-navy-900)]",
+                  "text-[12.5px] font-semibold text-[var(--am-text-primary)]",
                   row.alert && "text-[var(--am-danger-600)]",
                 )}
                 dir={row.ltr ? "ltr" : undefined}
@@ -1261,6 +1268,23 @@ function PricingPanel({ item, locale }: { item: CatalogItem; locale: Locale }) {
           : "—",
     },
     {
+      label: tc(locale, "items.col.landedUsd"),
+      value:
+        item.lastLandedCostUsd != null
+          ? formatMoney(item.lastLandedCostUsd, "USD", locale)
+          : "—",
+    },
+    {
+      label: tc(locale, "items.col.landedAt"),
+      value: item.lastLandedCostAt
+        ? formatDateTime(item.lastLandedCostAt, locale)
+        : "—",
+    },
+    {
+      label: tc(locale, "items.col.landedShipment"),
+      value: item.lastLandedShipmentId ?? "—",
+    },
+    {
       label: tc(locale, "items.col.sellUsd"),
       value: formatMoney(item.sellUsd, "USD", locale),
     },
@@ -1416,7 +1440,7 @@ function InventoryPanel({
         )}
       </p>
       <div className="border-t border-[var(--am-border-default)]">
-        <h3 className="px-4 pt-3 text-[12.5px] font-semibold text-[var(--am-navy-900)]">
+        <h3 className="px-4 pt-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]">
           {tc(locale, "items.inventory.warehouseBalances")}
         </h3>
         {itemBalances.length === 0 ? (
@@ -1644,10 +1668,10 @@ function ActivityPanel({
                 <CheckCircle2 className="size-4" aria-hidden />
               </span>
               <div className="min-w-0">
-                <p className="text-[12.5px] font-semibold text-[var(--am-navy-900)]">
+                <p className="text-[12.5px] font-semibold text-[var(--am-text-primary)]">
                   {locale === "ar" ? entry.summaryAr : entry.summaryEn}
                 </p>
-                <p className="mt-0.5 text-[12px] text-[var(--am-navy-900)]">
+                <p className="mt-0.5 text-[12px] text-[var(--am-text-primary)]">
                   <span className="font-semibold">
                     {activityActorDisplayName(
                       locale,
@@ -1696,7 +1720,7 @@ function CardHeader({
 }) {
   return (
     <header className="flex items-center justify-between gap-2 border-b border-[var(--am-border-default)] px-4 py-3">
-      <h2 className="text-[13px] font-bold text-[var(--am-navy-900)]">
+      <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
         {title}
       </h2>
       {trailing}
@@ -1743,7 +1767,7 @@ function PriceCell({
         {label}
       </dt>
       <dd
-        className="mt-0.5 text-[13px] font-bold tabular-nums text-[var(--am-navy-900)]"
+        className="mt-0.5 text-[13px] font-bold tabular-nums text-[var(--am-text-primary)]"
         dir="ltr"
       >
         {value}
@@ -1765,11 +1789,11 @@ function MiniStock({
 }) {
   const tones = {
     green:
-      "border-[color-mix(in_srgb,var(--am-success-600)_28%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-success-600)_8%,white)]",
-    blue: "border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-blue-100)_60%,white)]",
+      "border-[color-mix(in_srgb,var(--am-success-600)_28%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-success-600)_8%,var(--am-surface-raised))]",
+    blue: "border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-blue-100)_60%,var(--am-surface-raised))]",
     orange:
-      "border-[color-mix(in_srgb,var(--am-warning-600)_30%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-warning-600)_10%,white)]",
-    red: "border-[color-mix(in_srgb,var(--am-danger-600)_30%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,white)]",
+      "border-[color-mix(in_srgb,var(--am-warning-600)_30%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-warning-600)_10%,var(--am-surface-raised))]",
+    red: "border-[color-mix(in_srgb,var(--am-danger-600)_30%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,var(--am-surface-raised))]",
   } as const;
   return (
     <div
@@ -1784,7 +1808,7 @@ function MiniStock({
       </p>
       <p
         className={cn(
-          "mt-0.5 font-bold tabular-nums text-[var(--am-navy-900)]",
+          "mt-0.5 font-bold tabular-nums text-[var(--am-text-primary)]",
           large ? "text-[20px]" : "text-[16px]",
         )}
         dir="ltr"
@@ -1819,8 +1843,8 @@ function DetailRow({
       <dd
         className={
           mono
-            ? "font-mono text-[13px] tabular-nums text-[var(--am-navy-900)]"
-            : "text-[13px] font-medium text-[var(--am-navy-900)]"
+            ? "font-mono text-[13px] tabular-nums text-[var(--am-text-primary)]"
+            : "text-[13px] font-medium text-[var(--am-text-primary)]"
         }
         dir={mono ? "ltr" : undefined}
       >

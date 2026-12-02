@@ -170,7 +170,7 @@ function PreviewBody({
       <div className="flex shrink-0 items-start justify-between gap-2 border-b border-[var(--am-border-default)] px-3.5 py-3 sm:px-4">
         <div className="flex min-w-0 items-start gap-2.5">
           <span
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_8%,white)_100%)] text-[11px] font-bold tracking-wide text-[var(--am-navy-900)] ring-1 ring-[var(--am-border-default)]"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-raised))_100%)] text-[11px] font-bold tracking-wide text-[var(--am-text-primary)] ring-1 ring-[var(--am-border-default)]"
             title={name}
             aria-hidden
           >
@@ -180,7 +180,7 @@ function PreviewBody({
             <div className="flex flex-wrap items-center gap-1.5">
               <h2
                 id={titleId}
-                className="text-[14px] font-semibold leading-snug text-[var(--am-navy-900)] break-words sm:text-[15px]"
+                className="text-[14px] font-semibold leading-snug text-[var(--am-text-primary)] break-words sm:text-[15px]"
               >
                 {name}
               </h2>
@@ -229,7 +229,7 @@ function PreviewBody({
             className={
               tab === t.id
                 ? "am-focus-ring shrink-0 border-b-2 border-[var(--am-blue-700)] px-2.5 py-2 text-[11.5px] font-semibold text-[var(--am-blue-700)]"
-                : "am-focus-ring shrink-0 border-b-2 border-transparent px-2.5 py-2 text-[11.5px] font-medium text-[var(--am-text-secondary)] hover:text-[var(--am-navy-900)]"
+                : "am-focus-ring shrink-0 border-b-2 border-transparent px-2.5 py-2 text-[11.5px] font-medium text-[var(--am-text-secondary)] hover:text-[var(--am-text-primary)]"
             }
             onClick={() => setTab(t.id)}
           >
@@ -284,7 +284,7 @@ function PreviewBody({
                   <p className="truncate text-[10.5px] font-medium text-[var(--am-text-secondary)]">
                     {m.label}
                   </p>
-                  <p className="mt-1 text-[13.5px] font-bold tabular-nums tracking-tight text-[var(--am-navy-900)]">
+                  <p className="mt-1 text-[13.5px] font-bold tabular-nums tracking-tight text-[var(--am-text-primary)]">
                     {m.value}
                   </p>
                 </div>
@@ -296,7 +296,7 @@ function PreviewBody({
                 <dt className="text-[11px] text-[var(--am-text-secondary)]">
                   {ts(locale, "suppliers.col.category")}
                 </dt>
-                <dd className="mt-0.5 font-semibold text-[var(--am-navy-900)]">
+                <dd className="mt-0.5 font-semibold text-[var(--am-text-primary)]">
                   {categoryLabel}
                 </dd>
               </div>
@@ -304,7 +304,7 @@ function PreviewBody({
                 <dt className="text-[11px] text-[var(--am-text-secondary)]">
                   {ts(locale, "suppliers.col.country")}
                 </dt>
-                <dd className="mt-0.5 inline-flex items-center gap-1.5 font-semibold text-[var(--am-navy-900)]">
+                <dd className="mt-0.5 inline-flex items-center gap-1.5 font-semibold text-[var(--am-text-primary)]">
                   <CountryFlag code={supplier.countryCode} />
                   {country}
                 </dd>
@@ -314,7 +314,7 @@ function PreviewBody({
                   {ts(locale, "suppliers.details.founded")}
                 </dt>
                 <dd
-                  className="mt-0.5 font-semibold text-[var(--am-navy-900)]"
+                  className="mt-0.5 font-semibold text-[var(--am-text-primary)]"
                   dir="ltr"
                 >
                   {supplier.foundedYear ?? "—"}
@@ -325,7 +325,7 @@ function PreviewBody({
                   {ts(locale, "suppliers.details.taxId")}
                 </dt>
                 <dd
-                  className="mt-0.5 font-mono text-[11.5px] font-semibold tabular-nums text-[var(--am-navy-900)]"
+                  className="mt-0.5 font-mono text-[11.5px] font-semibold tabular-nums text-[var(--am-text-primary)]"
                   dir="ltr"
                 >
                   {supplier.taxId || "—"}
@@ -359,7 +359,7 @@ function PreviewBody({
                 <p className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
                   {ts(locale, "suppliers.details.notes")}
                 </p>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--am-navy-900)]">
+                <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--am-text-primary)]">
                   {notes}
                 </p>
               </div>
@@ -374,15 +374,15 @@ function PreviewBody({
                   <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
                     <Phone className="size-3.5" aria-hidden />
                   </span>
-                  <span className="truncate text-[12.5px] font-medium text-[var(--am-navy-900)]" dir="ltr">
+                  <span className="truncate text-[12.5px] font-medium text-[var(--am-text-primary)]" dir="ltr">
                     {supplier.phone}
                   </span>
                 </li>
                 <li className="inline-flex min-w-0 items-center gap-2.5 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2.5 py-2">
-                  <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-success-600)_12%,white)] text-[var(--am-success-600)]">
+                  <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-success-600)_12%,var(--am-surface-raised))] text-[var(--am-success-600)]">
                     <MessageCircle className="size-3.5" aria-hidden />
                   </span>
-                  <span className="truncate text-[12.5px] font-medium text-[var(--am-navy-900)]" dir="ltr">
+                  <span className="truncate text-[12.5px] font-medium text-[var(--am-text-primary)]" dir="ltr">
                     {supplier.whatsapp}
                   </span>
                 </li>
@@ -390,16 +390,16 @@ function PreviewBody({
                   <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
                     <Mail className="size-3.5" aria-hidden />
                   </span>
-                  <span className="truncate text-[12.5px] font-medium text-[var(--am-navy-900)]" dir="ltr">
+                  <span className="truncate text-[12.5px] font-medium text-[var(--am-text-primary)]" dir="ltr">
                     {supplier.email}
                   </span>
                 </li>
                 {address ? (
                   <li className="inline-flex items-start gap-2.5 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2.5 py-2 sm:col-span-2">
-                    <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-navy-900)_8%,white)] text-[var(--am-navy-900)]">
+                    <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-raised))] text-[var(--am-text-primary)]">
                       <MapPin className="size-3.5" aria-hidden />
                     </span>
-                    <span className="text-[12px] leading-relaxed text-[var(--am-navy-900)]">
+                    <span className="text-[12px] leading-relaxed text-[var(--am-text-primary)]">
                       {address}
                     </span>
                   </li>
@@ -415,15 +415,15 @@ function PreviewBody({
               <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
                 <Phone className="size-3.5" aria-hidden />
               </span>
-              <span className="truncate text-[13px] font-medium text-[var(--am-navy-900)]" dir="ltr">
+              <span className="truncate text-[13px] font-medium text-[var(--am-text-primary)]" dir="ltr">
                 {supplier.phone}
               </span>
             </li>
             <li className="inline-flex min-w-0 items-center gap-2.5 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-3 py-2.5">
-              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-success-600)_12%,white)] text-[var(--am-success-600)]">
+              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-success-600)_12%,var(--am-surface-raised))] text-[var(--am-success-600)]">
                 <MessageCircle className="size-3.5" aria-hidden />
               </span>
-              <span className="truncate text-[13px] font-medium text-[var(--am-navy-900)]" dir="ltr">
+              <span className="truncate text-[13px] font-medium text-[var(--am-text-primary)]" dir="ltr">
                 {supplier.whatsapp}
               </span>
             </li>
@@ -431,16 +431,16 @@ function PreviewBody({
               <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
                 <Mail className="size-3.5" aria-hidden />
               </span>
-              <span className="truncate text-[13px] font-medium text-[var(--am-navy-900)]" dir="ltr">
+              <span className="truncate text-[13px] font-medium text-[var(--am-text-primary)]" dir="ltr">
                 {supplier.email}
               </span>
             </li>
             {address ? (
               <li className="inline-flex items-start gap-2.5 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-3 py-2.5">
-                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-navy-900)_8%,white)] text-[var(--am-navy-900)]">
+                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-raised))] text-[var(--am-text-primary)]">
                   <MapPin className="size-3.5" aria-hidden />
                 </span>
-                <span className="text-[12.5px] leading-relaxed text-[var(--am-navy-900)]">
+                <span className="text-[12.5px] leading-relaxed text-[var(--am-text-primary)]">
                   {address}
                 </span>
               </li>
@@ -454,7 +454,7 @@ function PreviewBody({
               <dt className="text-[12px] text-[var(--am-text-secondary)]">
                 {ts(locale, "suppliers.form.bankName")}
               </dt>
-              <dd className="font-medium text-[var(--am-navy-900)]">
+              <dd className="font-medium text-[var(--am-text-primary)]">
                 {supplier.bank.bankName || "—"}
               </dd>
             </div>
@@ -462,7 +462,7 @@ function PreviewBody({
               <dt className="text-[12px] text-[var(--am-text-secondary)]">
                 {ts(locale, "suppliers.form.accountName")}
               </dt>
-              <dd className="font-medium text-[var(--am-navy-900)]">
+              <dd className="font-medium text-[var(--am-text-primary)]">
                 {supplier.bank.accountName || "—"}
               </dd>
             </div>
@@ -471,7 +471,7 @@ function PreviewBody({
                 {ts(locale, "suppliers.form.iban")}
               </dt>
               <dd
-                className="font-mono text-[12.5px] text-[var(--am-navy-900)]"
+                className="font-mono text-[12.5px] text-[var(--am-text-primary)]"
                 dir="ltr"
               >
                 {supplier.bank.iban
@@ -484,7 +484,7 @@ function PreviewBody({
                 {ts(locale, "suppliers.form.swift")}
               </dt>
               <dd
-                className="font-mono text-[12.5px] text-[var(--am-navy-900)]"
+                className="font-mono text-[12.5px] text-[var(--am-text-primary)]"
                 dir="ltr"
               >
                 {supplier.bank.swift || "—"}
@@ -509,7 +509,7 @@ function PreviewBody({
               ).map((id) => (
                 <li
                   key={id}
-                  className="px-3 py-2.5 font-mono text-[12.5px] tabular-nums text-[var(--am-navy-900)]"
+                  className="px-3 py-2.5 font-mono text-[12.5px] tabular-nums text-[var(--am-text-primary)]"
                   dir="ltr"
                 >
                   {id}
@@ -550,7 +550,7 @@ function PreviewBody({
                 href={supplierDetailsHref(supplier.id, {
                   tab: item.tab === "overview" ? undefined : item.tab,
                 })}
-                className="am-focus-ring flex items-center justify-between rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] px-3 py-2.5 text-[12.5px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+                className="am-focus-ring flex items-center justify-between rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] px-3 py-2.5 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
               >
                 {ts(locale, item.key)}
                 <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden />
@@ -584,7 +584,7 @@ function PreviewBody({
         </div>
         <button
           type="button"
-          className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] text-[12.5px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-surface-raised)]"
+          className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-raised)]"
           onClick={() => onEdit(supplier)}
         >
           {ts(locale, "suppliers.edit")}

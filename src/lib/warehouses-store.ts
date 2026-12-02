@@ -11,6 +11,10 @@ import {
   saveJsonRecords,
   todayIsoDate,
 } from "@/lib/browser-entity-store";
+import {
+  listStockBalances,
+  listStockMovements,
+} from "@/lib/inventory-stock-store";
 import type {
   WarehouseFormValues,
   WarehouseRecord,
@@ -256,13 +260,21 @@ export function setWarehouseStatus(
 }
 
 /**
- * Hard-delete a warehouse. Refuses when any ledger balance row exists
- * for the warehouse (deactivate instead). Frontend-local only.
+ * Hard-delete a warehouse. Refuses when any ledger balance row or movement
+ * history exists for the warehouse (deactivate instead). Frontend-local only.
  */
 export function deleteWarehouse(id: string): void {
   ensureHydrated();
   const existing = warehouses.find((w) => w.id === id);
   if (!existing) throw new Error("not-found");
+  const hasLedgerRows = listStockBalances().some(
+    (b) => b.warehouseId === id,
+  );
+  if (hasLedgerRows) throw new Error("has-stock");
+  const hasMovements = listStockMovements().some(
+    (m) => m.warehouseId === id || m.toWarehouseId === id,
+  );
+  if (hasMovements) throw new Error("has-movements");
   const previous = warehouses;
   warehouses = warehouses.filter((w) => w.id !== id).map(normalize);
   persist();

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Power } from "lucide-react";
 
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { to } from "@/i18n/ops";
@@ -60,14 +60,15 @@ export function WarehouseStatusDialog({
           <button
             type="button"
             className={cn(
-              "am-focus-ring h-9 rounded-[var(--am-radius-md)] px-3.5 text-[12.5px] font-semibold text-white disabled:opacity-60",
+              "am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] px-3.5 text-[12.5px] font-semibold text-white disabled:opacity-60",
               activating
-                ? "bg-[var(--am-blue-700)] hover:brightness-110"
-                : "bg-[#C62832] hover:brightness-110",
+                ? "bg-[var(--am-blue-700)] hover:bg-[var(--am-blue-600)]"
+                : "bg-[var(--am-danger-600)] hover:brightness-110",
             )}
             onClick={onConfirm}
             disabled={submitting}
           >
+            <Power className="size-3.5" aria-hidden />
             {to(
               locale,
               activating
@@ -79,16 +80,28 @@ export function WarehouseStatusDialog({
       }
     >
       <div className="space-y-3">
-        <div>
-          <p className="text-[14px] font-semibold text-[var(--am-navy-900)]">
-            {name}
-          </p>
-          <p
-            className="mt-0.5 font-mono text-[12px] text-[var(--am-text-secondary)]"
-            dir="ltr"
+        <div className="flex items-start gap-3">
+          <span
+            className={cn(
+              "inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--am-radius-md)]",
+              activating
+                ? "bg-[color-mix(in_srgb,var(--am-success-600)_12%,var(--am-surface-raised))] text-[var(--am-success-600)]"
+                : "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] text-[var(--am-danger-600)]",
+            )}
           >
-            {warehouse.code}
-          </p>
+            <Power className="size-4" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[14px] font-semibold text-[var(--am-text-primary)]">
+              {name}
+            </p>
+            <p
+              className="mt-0.5 font-mono text-[12px] text-[var(--am-text-secondary)]"
+              dir="ltr"
+            >
+              {warehouse.code}
+            </p>
+          </div>
         </div>
         <p className="text-[13px] leading-relaxed text-[var(--am-text-secondary)]">
           {to(
@@ -99,9 +112,9 @@ export function WarehouseStatusDialog({
           )}
         </p>
         {!activating && hasStock ? (
-          <div className="flex gap-2 rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,#C62832_28%,var(--am-border-default))] bg-[color-mix(in_srgb,#C62832_6%,var(--am-surface-raised))] px-3 py-2.5">
+          <div className="flex gap-2 rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_28%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_6%,var(--am-surface-raised))] px-3 py-2.5">
             <AlertTriangle
-              className="mt-0.5 size-4 shrink-0 text-[#C62832]"
+              className="mt-0.5 size-4 shrink-0 text-[var(--am-danger-600)]"
               aria-hidden
             />
             <p className="text-[12.5px] leading-relaxed text-[var(--am-text-primary)]">

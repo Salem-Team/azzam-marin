@@ -2,6 +2,15 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 
 import {
+  __resetInventoryStockStoreForTests,
+  receiveStock,
+} from "@/lib/inventory-stock-store";
+import { EMPTY_ITEM_FORM } from "@/lib/items/item-validation";
+import {
+  __resetItemsStoreForTests,
+  createItem,
+} from "@/lib/items-store";
+import {
   __resetWarehousesStoreForTests,
   createWarehouse,
   deleteWarehouse,
@@ -11,6 +20,7 @@ import {
   suggestNextWarehouseCode,
   updateWarehouse,
 } from "@/lib/warehouses-store";
+import type { ItemFormValues } from "@/types/catalog";
 import type { WarehouseFormValues } from "@/types/warehouse";
 
 function ensureLocalStorage() {
@@ -61,6 +71,8 @@ describe("warehouses-store", () => {
   beforeEach(() => {
     ensureLocalStorage();
     __resetWarehousesStoreForTests([]);
+    __resetInventoryStockStoreForTests();
+    __resetItemsStoreForTests([]);
   });
 
   it("creates a warehouse", () => {
@@ -110,5 +122,31 @@ describe("warehouses-store", () => {
       listWarehouses().some((w) => w.id === doomed.id),
       false,
     );
+  });
+
+  it("refuses delete when ledger balance rows exist for the warehouse", () => {
+    const wh = createWarehouse(form({ code: "WH-STOCKED" }));
+    const item = createItem({
+      ...EMPTY_ITEM_FORM,
+      itemCode: "ITM-WH-DEL",
+      nameEn: "Delete Guard Part",
+      nameAr: "قطعة حماية الحذف",
+      itemType: "spare_part",
+      unitOfMeasure: "pcs",
+      minStock: "0",
+      status: "active",
+    } satisfies ItemFormValues);
+    receiveStock({
+      warehouseId: wh.id,
+      itemId: item.id,
+      qty: 3,
+      type: "adjustment",
+    });
+
+    assert.throws(
+      () => deleteWarehouse(wh.id),
+      (err: unknown) => err instanceof Error && err.message === "has-stock",
+    );
+    assert.ok(listWarehouses().some((w) => w.id === wh.id));
   });
 });

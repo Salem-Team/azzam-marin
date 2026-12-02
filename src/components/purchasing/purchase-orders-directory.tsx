@@ -2,107 +2,433 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import {
+  BadgeCheck,
+  CheckCircle2,
+  ClipboardList,
+  Download,
+  Eye,
+  FileBarChart2,
+  Hourglass,
+  PackageCheck,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Search,
+  ShoppingCart,
+  Trash2,
+  Upload,
+  Wallet,
+} from "lucide-react";
 
-import { StatusBadge } from "@/components/dashboard/status-badge";
+import { CatalogKpiStrip } from "@/components/catalog/catalog-kpi-strip";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
+import { StatusBadge, type StatusTone } from "@/components/dashboard/status-badge";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { PurchaseOrderCreateDialog } from "@/components/purchasing/purchase-order-create-dialog";
+import { PurchaseOrderWorkspacePanel } from "@/components/purchasing/purchase-order-workspace-panel";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { PaginationBar } from "@/components/ui/pagination-bar";
 import { ToastProvider, useToast } from "@/components/ui/toast";
-import { to, type OpsKey } from "@/i18n/ops";
+import { translate } from "@/i18n";
+import { to, toCount, type OpsKey } from "@/i18n/ops";
+import { todayIsoDate } from "@/lib/browser-entity-store";
+import { cn } from "@/lib/cn";
 import { isoDateInRange, type DateRangeValue } from "@/lib/date-range";
 import { formatIsoDate, formatMoney } from "@/lib/format";
 import { useItems } from "@/lib/items-store";
 import {
-  createPurchaseOrder,
+  outstandingQty,
   purchaseOrderTotal,
+  setPurchaseOrderStatus,
   usePurchaseOrders,
   usePurchaseOrdersHydrated,
 } from "@/lib/purchase-orders-store";
 import { purchaseOrderDetailsHref } from "@/lib/record-routes";
 import { useSuppliers } from "@/lib/suppliers-store";
+import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type {
-  PurchaseOrderCurrency,
-  PurchaseOrderFormValues,
-  PurchaseOrderLineForm,
+  PurchaseOrderRecord,
+  PurchaseOrderStatus,
 } from "@/types/purchase-order";
+import type { SupplierRecord } from "@/types/supplier";
+
+const PAGE_SIZES = [10, 25, 50] as const;
+const PO_STATUSES: PurchaseOrderStatus[] = [
+  "draft",
+  "submitted",
+  "approved",
+  "partially_received",
+  "received",
+  "cancelled",
+];
+
+type DraftFilters = {
+  query: string;
+  supplierId: string;
+  warehouseId: string;
+  currency: string;
+  status: string;
+  period: DateRangeValue | undefined;
+};
+
+const EMPTY_FILTERS: DraftFilters = {
+  query: "",
+  supplierId: "all",
+  warehouseId: "all",
+  currency: "all",
+  status: "all",
+  period: undefined,
+};
+
+function csvCell(value: string): string {
+  return `"${value.replace(/"/g, '""')}"`;
+}
+
+function exportPurchaseOrdersCsv(
+  rows: readonly PurchaseOrderRecord[],
+  suppliers: readonly SupplierRecord[],
+  locale: import("@/types/i18n").Locale,
+): string {
+  const headers =
+    locale === "ar"
+      ? [
+          "الرقم",
+          "المورد",
+          "التاريخ",
+          "التوريد المتوقع",
+          "الحالة",
+          "العملة",
+          "عدد الأصناف",
+          "إجمالي الكمية",
+          "الإجمالي",
+          "المستلم",
+          "المتبقي",
+        ]
+      : [
+          "Number",
+          "Supplier",
+          "Date",
+          "Expected",
+          "Status",
+          "Currency",
+          "Items",
+          "Total qty",
+          "Total",
+          "Received",
+          "Remaining",
+        ];
+  const lines = [headers.map(csvCell).join(",")];
+  for (const o of rows) {
+    const supplier = suppliers.find((s) => s.id === o.supplierId);
+    const supplierName = supplier
+      ? locale === "ar"
+        ? supplier.nameAr
+        : supplier.nameEn
+      : o.supplierId;
+    lines.push(
+      [
+        o.number,
+        supplierName,
+        o.orderDate,
+        o.expectedDeliveryDate,
+        to(locale, `po.status.${o.status}` as OpsKey),
+        o.currency,
+        String(o.lines.length),
+        String(orderQtyTotal(o)),
+        String(purchaseOrderTotal(o)),
+        String(orderReceivedValue(o)),
+        String(orderRemainingValue(o)),
+      ]
+        .map(csvCell)
+        .join(","),
+    );
+  }
+  return lines.join("\n");
+}
+
+function orderQtyTotal(order: PurchaseOrderRecord): number {
+  return order.lines.reduce((sum, line) => sum + line.quantity, 0);
+}
+
+function orderReceivedValue(order: PurchaseOrderRecord): number {
+  return order.lines.reduce(
+    (sum, line) => sum + line.receivedQty * line.unitPrice,
+    0,
+  );
+}
+
+function orderRemainingValue(order: PurchaseOrderRecord): number {
+  return order.lines.reduce(
+    (sum, line) => sum + outstandingQty(line) * line.unitPrice,
+    0,
+  );
+}
+
+function poStatusTone(status: PurchaseOrderStatus): StatusTone {
+  switch (status) {
+    case "draft":
+      return "inventory";
+    case "submitted":
+      return "pending";
+    case "approved":
+      return "inTransit";
+    case "partially_received":
+      return "purchase";
+    case "received":
+      return "delivered";
+    case "cancelled":
+      return "out";
+  }
+}
 
 function PurchaseOrdersInner() {
-  const { locale } = useLocale();
+  const { locale, dir } = useLocale();
   const toast = useToast();
   const hydrated = usePurchaseOrdersHydrated();
   const orders = usePurchaseOrders();
   const suppliers = useSuppliers();
   const items = useItems();
-  const [query, setQuery] = useState("");
-  const [period, setPeriod] = useState<DateRangeValue | undefined>();
+  const warehouses = useWarehouses();
+
+  const [draftFilters, setDraftFilters] = useState<DraftFilters>(EMPTY_FILTERS);
+  const [appliedFilters, setAppliedFilters] =
+    useState<DraftFilters>(EMPTY_FILTERS);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<(typeof PAGE_SIZES)[number]>(10);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState<PurchaseOrderFormValues>({
-    supplierId: "",
-    orderDate: "",
-    expectedDeliveryDate: "",
-    currency: "USD",
-    notes: "",
-    lines: [{ itemId: "", quantity: "1", unitPrice: "0" }],
-  });
+  const [importNote, setImportNote] = useState(false);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return orders.filter((o) => {
-      if (period && !isoDateInRange(o.orderDate, period)) return false;
-      if (!q) return true;
-      const supplier = suppliers.find((s) => s.id === o.supplierId);
-      return [o.number, supplier?.nameEn, supplier?.nameAr, o.status]
-        .join(" ")
-        .toLowerCase()
-        .includes(q);
-    });
-  }, [orders, query, period, suppliers]);
+    const q = appliedFilters.query.trim().toLowerCase();
+    return orders
+      .filter((o) => {
+        if (
+          appliedFilters.period &&
+          !isoDateInRange(o.orderDate, appliedFilters.period)
+        ) {
+          return false;
+        }
+        if (
+          appliedFilters.status !== "all" &&
+          o.status !== appliedFilters.status
+        ) {
+          return false;
+        }
+        if (
+          appliedFilters.supplierId !== "all" &&
+          o.supplierId !== appliedFilters.supplierId
+        ) {
+          return false;
+        }
+        if (
+          appliedFilters.warehouseId !== "all" &&
+          o.warehouseId !== appliedFilters.warehouseId
+        ) {
+          return false;
+        }
+        if (
+          appliedFilters.currency !== "all" &&
+          o.currency !== appliedFilters.currency
+        ) {
+          return false;
+        }
+        if (!q) return true;
+        const supplier = suppliers.find((s) => s.id === o.supplierId);
+        const lineHay = o.lines
+          .map((l) => `${l.itemCode} ${l.descriptionEn} ${l.descriptionAr}`)
+          .join(" ");
+        return [
+          o.number,
+          o.referenceNumber,
+          supplier?.nameEn,
+          supplier?.nameAr,
+          supplier?.code,
+          o.status,
+          o.currency,
+          lineHay,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(q);
+      })
+      .slice()
+      .sort((a, b) => b.orderDate.localeCompare(a.orderDate) || b.number.localeCompare(a.number));
+  }, [orders, appliedFilters, suppliers]);
 
-  const inputClass =
-    "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
+  const kpis = useMemo(() => {
+    const inScope = orders.filter((o) =>
+      appliedFilters.period
+        ? isoDateInRange(o.orderDate, appliedFilters.period)
+        : true,
+    );
+    const by = (status: PurchaseOrderStatus) =>
+      inScope.filter((o) => o.status === status).length;
+    const valueByCurrency = new Map<string, number>();
+    for (const o of inScope) {
+      if (o.status === "cancelled") continue;
+      valueByCurrency.set(
+        o.currency,
+        (valueByCurrency.get(o.currency) ?? 0) + purchaseOrderTotal(o),
+      );
+    }
+    return {
+      total: inScope.length,
+      pending: by("draft") + by("submitted"),
+      confirmed: by("approved"),
+      completed: by("received"),
+      inReceiving: by("partially_received"),
+      valueByCurrency,
+    };
+  }, [orders, appliedFilters.period]);
 
-  function setLine(index: number, patch: Partial<PurchaseOrderLineForm>) {
-    setForm((prev) => ({
-      ...prev,
-      lines: prev.lines.map((l, i) => (i === index ? { ...l, ...patch } : l)),
-    }));
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, pageCount);
+  const pageRows = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filtered.slice(start, start + pageSize);
+  }, [filtered, safePage, pageSize]);
+
+  const effectiveSelectedId = useMemo(() => {
+    if (selectedId && filtered.some((o) => o.id === selectedId)) {
+      return selectedId;
+    }
+    return pageRows[0]?.id ?? filtered[0]?.id ?? null;
+  }, [selectedId, filtered, pageRows]);
+
+  const selectedOrder = useMemo(
+    () =>
+      effectiveSelectedId
+        ? (orders.find((o) => o.id === effectiveSelectedId) ?? null)
+        : null,
+    [orders, effectiveSelectedId],
+  );
+
+  const fieldClass =
+    "am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-text-primary)]";
+  const secondaryBtn =
+    "am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] am-transition-colors hover:bg-[var(--am-surface-page)]";
+
+  function applyFilters() {
+    setAppliedFilters(draftFilters);
+    setPage(1);
   }
 
-  function save() {
+  function resetFilters() {
+    setDraftFilters(EMPTY_FILTERS);
+    setAppliedFilters(EMPTY_FILTERS);
+    setPage(1);
+  }
+
+  function handleExport() {
+    const csv = exportPurchaseOrdersCsv(filtered, suppliers, locale);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `azzam-marine-purchase-orders-${todayIsoDate()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.push(to(locale, "po.toast.exported"));
+  }
+
+  function toggleChecked(id: string) {
+    setCheckedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+    setSelectedId(id);
+  }
+
+  function toggleAllOnPage() {
+    const ids = pageRows.map((r) => r.id);
+    const allSelected = ids.every((id) => checkedIds.has(id));
+    setCheckedIds((prev) => {
+      const next = new Set(prev);
+      if (allSelected) {
+        for (const id of ids) next.delete(id);
+      } else {
+        for (const id of ids) next.add(id);
+      }
+      return next;
+    });
+  }
+
+  function cancelOrder(order: PurchaseOrderRecord) {
     try {
-      const po = createPurchaseOrder(form);
+      setPurchaseOrderStatus(order.id, "cancelled");
       toast.push(to(locale, "ops.saveSuccess"));
-      setOpen(false);
-      setForm({
-        supplierId: "",
-        orderDate: "",
-        expectedDeliveryDate: "",
-        currency: "USD",
-        notes: "",
-        lines: [{ itemId: "", quantity: "1", unitPrice: "0" }],
-      });
-      void po;
     } catch {
       toast.push(to(locale, "ops.saveError"), "error");
     }
   }
 
+  const allPageChecked =
+    pageRows.length > 0 && pageRows.every((r) => checkedIds.has(r.id));
+
   return (
-    <PageFrame className="am-page--flow gap-3">
+    <PageFrame className="am-page--flow am-po-page gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="am-text-page-title">{to(locale, "po.title")}</h1>
-          <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
-            {to(locale, "po.notExternal")}
-          </p>
+        <div className="min-w-0">
+          <nav
+            className="mb-1 flex flex-wrap items-center gap-1 text-[11px] text-[var(--am-text-secondary)]"
+            aria-label="Breadcrumb"
+          >
+            <Link
+              href="/dashboard"
+              className="am-focus-ring rounded-sm hover:text-[var(--am-text-primary)]"
+            >
+              {translate(locale, "shell.breadcrumbs.home")}
+            </Link>
+            <span aria-hidden>/</span>
+            <span>{to(locale, "po.crumb.purchasing")}</span>
+            <span aria-hidden>/</span>
+            <span className="font-semibold text-[var(--am-text-primary)]">
+              {to(locale, "po.title")}
+            </span>
+          </nav>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-raised))] text-[var(--am-blue-700)]">
+              <ShoppingCart className="size-4" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <h1 className="am-text-page-title">{to(locale, "po.title")}</h1>
+              <p className="mt-0.5 max-w-2xl text-[12px] text-[var(--am-text-secondary)]">
+                {to(locale, "po.subtitle")}
+              </p>
+            </div>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <DateRangeFilter value={period} onChange={setPeriod} />
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+            className={secondaryBtn}
+            onClick={handleExport}
+            disabled={filtered.length === 0}
+          >
+            <Download className="size-3.5" aria-hidden />
+            {to(locale, "po.export")}
+          </button>
+          <button
+            type="button"
+            className={secondaryBtn}
+            onClick={() => setImportNote(true)}
+          >
+            <Upload className="size-3.5" aria-hidden />
+            {to(locale, "po.import")}
+          </button>
+          <Link href="/reports/purchasing-import" className={secondaryBtn}>
+            <FileBarChart2 className="size-3.5" aria-hidden />
+            {to(locale, "po.reports")}
+          </Link>
+          <button
+            type="button"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3.5 text-[12.5px] font-semibold text-white shadow-[0_1px_2px_color-mix(in_srgb,var(--am-blue-700)_35%,transparent)] am-transition-colors hover:brightness-110"
             onClick={() => setOpen(true)}
           >
             <Plus className="size-3.5" aria-hidden />
@@ -111,15 +437,198 @@ function PurchaseOrdersInner() {
         </div>
       </div>
 
-      <PageSurface fill={false} className="overflow-hidden">
-        <div className="border-b border-[var(--am-border-default)] p-3">
-          <input
-            className={inputClass}
-            placeholder={to(locale, "ops.search")}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+      <CatalogKpiStrip
+        cards={[
+          {
+            id: "total",
+            label: to(locale, "po.kpi.total"),
+            value: String(kpis.total),
+            icon: ClipboardList,
+            tone: "blue",
+          },
+          {
+            id: "pending",
+            label: to(locale, "po.kpi.pending"),
+            value: String(kpis.pending),
+            icon: Hourglass,
+            tone: "navy",
+          },
+          {
+            id: "confirmed",
+            label: to(locale, "po.kpi.confirmed"),
+            value: String(kpis.confirmed),
+            icon: BadgeCheck,
+            tone: "blue",
+          },
+          {
+            id: "completed",
+            label: to(locale, "po.kpi.completed"),
+            value: String(kpis.completed),
+            icon: CheckCircle2,
+            tone: "green",
+          },
+          {
+            id: "inReceiving",
+            label: to(locale, "po.kpi.inReceiving"),
+            value: String(kpis.inReceiving),
+            icon: PackageCheck,
+            tone: "orange",
+          },
+          {
+            id: "value",
+            label: to(locale, "po.kpi.purchaseValue"),
+            value: hydrated
+              ? (() => {
+                  const entries = [...kpis.valueByCurrency.entries()]
+                    .filter(
+                      (entry): entry is ["USD" | "EGP", number] =>
+                        entry[0] === "USD" || entry[0] === "EGP",
+                    )
+                    .sort((a, b) => a[0].localeCompare(b[0]));
+                  if (entries.length === 0) {
+                    return formatMoney(0, "USD", locale);
+                  }
+                  if (entries.length === 1) {
+                    return formatMoney(entries[0][1], entries[0][0], locale);
+                  }
+                  return entries
+                    .map(([ccy, amount]) => formatMoney(amount, ccy, locale))
+                    .join(" · ");
+                })()
+              : "—",
+            icon: Wallet,
+            tone: "navy",
+          },
+        ]}
+      />
+
+      <PageSurface fill={false} className="am-po-filter-bar p-2">
+        <div className="am-po-filter-bar__row">
+          <div className="relative min-w-[11rem] flex-1 basis-[11rem]">
+            <Search
+              className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[var(--am-text-secondary)]"
+              aria-hidden
+            />
+            <input
+              className={cn(fieldClass, "w-full min-w-0 ps-8")}
+              placeholder={to(locale, "po.searchPlaceholder")}
+              aria-label={to(locale, "ops.search")}
+              value={draftFilters.query}
+              onChange={(e) =>
+                setDraftFilters((prev) => ({
+                  ...prev,
+                  query: e.target.value,
+                }))
+              }
+              onKeyDown={(e) => {
+                if (e.key === "Enter") applyFilters();
+              }}
+            />
+          </div>
+
+          <select
+            className={cn(fieldClass, "w-[9rem] shrink-0")}
+            aria-label={to(locale, "po.filterSupplier")}
+            value={draftFilters.supplierId}
+            onChange={(e) =>
+              setDraftFilters((prev) => ({
+                ...prev,
+                supplierId: e.target.value,
+              }))
+            }
+          >
+            <option value="all">{to(locale, "po.filterSupplierAll")}</option>
+            {suppliers.map((s) => (
+              <option key={s.id} value={s.id}>
+                {locale === "ar" ? s.nameAr : s.nameEn}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className={cn(fieldClass, "w-[9rem] shrink-0")}
+            aria-label={to(locale, "po.filterWarehouse")}
+            value={draftFilters.warehouseId}
+            onChange={(e) =>
+              setDraftFilters((prev) => ({
+                ...prev,
+                warehouseId: e.target.value,
+              }))
+            }
+          >
+            <option value="all">{to(locale, "po.filterWarehouseAll")}</option>
+            {warehouses.map((w) => (
+              <option key={w.id} value={w.id}>
+                {locale === "ar" ? w.nameAr : w.nameEn}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className={cn(fieldClass, "w-[6.5rem] shrink-0")}
+            aria-label={to(locale, "po.filterCurrency")}
+            value={draftFilters.currency}
+            onChange={(e) =>
+              setDraftFilters((prev) => ({
+                ...prev,
+                currency: e.target.value,
+              }))
+            }
+          >
+            <option value="all">{to(locale, "po.filterCurrencyAll")}</option>
+            <option value="USD">USD</option>
+            <option value="EGP">EGP</option>
+          </select>
+
+          <select
+            className={cn(fieldClass, "w-[7.5rem] shrink-0")}
+            aria-label={to(locale, "po.filterStatus")}
+            value={draftFilters.status}
+            onChange={(e) =>
+              setDraftFilters((prev) => ({
+                ...prev,
+                status: e.target.value,
+              }))
+            }
+          >
+            <option value="all">{to(locale, "po.filterStatusAll")}</option>
+            {PO_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {to(locale, `po.status.${status}` as OpsKey)}
+              </option>
+            ))}
+          </select>
+
+          <div className="min-w-0 shrink-0">
+            <DateRangeFilter
+              value={draftFilters.period}
+              onChange={(period) =>
+                setDraftFilters((prev) => ({ ...prev, period }))
+              }
+            />
+          </div>
+
+          <div className="ms-auto flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              onClick={applyFilters}
+            >
+              {to(locale, "po.applyFilters")}
+            </button>
+            <button
+              type="button"
+              className={secondaryBtn}
+              onClick={resetFilters}
+            >
+              <RotateCcw className="size-3.5" aria-hidden />
+              {to(locale, "po.resetFilters")}
+            </button>
+          </div>
         </div>
+      </PageSurface>
+
+      <PageSurface fill={false} className="overflow-hidden">
         {!hydrated ? (
           <p className="p-6 text-center text-[13px] text-[var(--am-text-secondary)]">
             {to(locale, "ops.loading")}
@@ -129,243 +638,283 @@ function PurchaseOrdersInner() {
             {to(locale, "po.empty")}
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[44rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
-                <tr>
-                  <th className="px-3 py-2.5">{to(locale, "po.number")}</th>
-                  <th className="px-3 py-2.5">{to(locale, "po.supplier")}</th>
-                  <th className="px-3 py-2.5">{to(locale, "po.date")}</th>
-                  <th className="px-3 py-2.5">{to(locale, "po.total")}</th>
-                  <th className="px-3 py-2.5">{to(locale, "po.status")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((o) => {
-                  const supplier = suppliers.find((s) => s.id === o.supplierId);
-                  return (
-                    <tr
-                      key={o.id}
-                      className="border-t border-[var(--am-border-default)]"
-                    >
-                      <td className="px-3 py-2.5 font-mono" dir="ltr">
-                        <Link
-                          href={purchaseOrderDetailsHref(o.id)}
-                          className="font-semibold text-[var(--am-blue-700)] hover:underline"
-                        >
-                          {o.number}
-                        </Link>
-                      </td>
-                      <td className="px-3 py-2.5">
-                        {supplier
-                          ? locale === "ar"
-                            ? supplier.nameAr
-                            : supplier.nameEn
-                          : o.supplierId}
-                      </td>
-                      <td className="px-3 py-2.5" dir="ltr">
-                        {formatIsoDate(o.orderDate, locale)}
-                      </td>
-                      <td className="px-3 py-2.5" dir="ltr">
-                        {formatMoney(
-                          purchaseOrderTotal(o),
-                          o.currency,
-                          locale,
+          <>
+            <div className="min-h-0 flex-1 overflow-auto">
+              <table className="w-full min-w-[72rem] text-start text-[12.5px]">
+                <thead className="sticky top-0 z-[1] bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                  <tr>
+                    <th className="w-10 px-3 py-2.5">
+                      <input
+                        type="checkbox"
+                        className="size-3.5 accent-[var(--am-blue-700)]"
+                        checked={allPageChecked}
+                        onChange={toggleAllOnPage}
+                        aria-label={to(locale, "po.selectRow")}
+                      />
+                    </th>
+                    <th className="px-3 py-2.5">{to(locale, "po.number")}</th>
+                    <th className="px-3 py-2.5">{to(locale, "po.supplier")}</th>
+                    <th className="px-3 py-2.5">{to(locale, "po.date")}</th>
+                    <th className="px-3 py-2.5">{to(locale, "po.expected")}</th>
+                    <th className="px-3 py-2.5">{to(locale, "po.currency")}</th>
+                    <th className="px-3 py-2.5 text-end">
+                      {to(locale, "po.itemCount")}
+                    </th>
+                    <th className="px-3 py-2.5 text-end">
+                      {to(locale, "po.totalQty")}
+                    </th>
+                    <th className="px-3 py-2.5 text-end">{to(locale, "po.total")}</th>
+                    <th className="px-3 py-2.5 text-end">
+                      {to(locale, "po.receivedValue")}
+                    </th>
+                    <th className="px-3 py-2.5 text-end">
+                      {to(locale, "po.remainingValue")}
+                    </th>
+                    <th className="px-3 py-2.5">{to(locale, "po.status")}</th>
+                    <th className="px-3 py-2.5">{to(locale, "ops.actions")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageRows.map((o) => {
+                    const supplier = suppliers.find(
+                      (s) => s.id === o.supplierId,
+                    );
+                    const selected = effectiveSelectedId === o.id;
+                    const canReceive =
+                      (o.status === "approved" ||
+                        o.status === "partially_received") &&
+                      o.lines.some((l) => outstandingQty(l) > 0);
+                    const canCancel =
+                      o.status === "draft" ||
+                      o.status === "submitted" ||
+                      o.status === "approved" ||
+                      o.status === "partially_received";
+                    return (
+                      <tr
+                        key={o.id}
+                        className={cn(
+                          "border-t border-[var(--am-border-default)] am-transition-colors",
+                          selected
+                            ? "am-po-row-selected"
+                            : "hover:bg-[var(--am-surface-page)]",
                         )}
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <StatusBadge
-                          label={to(
+                        onClick={() => setSelectedId(o.id)}
+                      >
+                        <td
+                          className="px-3 py-2"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <input
+                            type="checkbox"
+                            className="size-3.5 accent-[var(--am-blue-700)]"
+                            checked={checkedIds.has(o.id)}
+                            onChange={() => toggleChecked(o.id)}
+                            aria-label={to(locale, "po.selectRow")}
+                          />
+                        </td>
+                        <td className="px-3 py-2 font-mono" dir="ltr">
+                          <Link
+                            href={purchaseOrderDetailsHref(o.id)}
+                            className="font-semibold text-[var(--am-blue-700)] hover:underline"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {o.number}
+                          </Link>
+                        </td>
+                        <td className="px-3 py-2">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-page))] text-[10px] font-bold text-[var(--am-blue-700)]">
+                              {(
+                                (locale === "ar"
+                                  ? supplier?.nameAr
+                                  : supplier?.nameEn) ?? "?"
+                              )
+                                .trim()
+                                .slice(0, 1)
+                                .toUpperCase()}
+                            </span>
+                            <span className="truncate font-medium">
+                              {supplier
+                                ? locale === "ar"
+                                  ? supplier.nameAr
+                                  : supplier.nameEn
+                                : o.supplierId}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-3 py-2 tabular-nums" dir="ltr">
+                          {formatIsoDate(o.orderDate, locale)}
+                        </td>
+                        <td className="px-3 py-2 tabular-nums" dir="ltr">
+                          {o.expectedDeliveryDate
+                            ? formatIsoDate(o.expectedDeliveryDate, locale)
+                            : "—"}
+                        </td>
+                        <td className="px-3 py-2 font-semibold" dir="ltr">
+                          {o.currency}
+                        </td>
+                        <td className="px-3 py-2 text-end tabular-nums" dir="ltr">
+                          {o.lines.length}
+                        </td>
+                        <td className="px-3 py-2 text-end tabular-nums" dir="ltr">
+                          {orderQtyTotal(o)}
+                        </td>
+                        <td className="px-3 py-2 text-end font-semibold tabular-nums" dir="ltr">
+                          {formatMoney(
+                            purchaseOrderTotal(o),
+                            o.currency,
                             locale,
-                            `po.status.${o.status}` as OpsKey,
                           )}
-                          tone={
-                            o.status === "approved" || o.status === "received"
-                              ? "approved"
-                              : o.status === "cancelled"
-                                ? "out"
-                                : "pending"
-                          }
-                        />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        </td>
+                        <td className="px-3 py-2 text-end tabular-nums" dir="ltr">
+                          {formatMoney(
+                            orderReceivedValue(o),
+                            o.currency,
+                            locale,
+                          )}
+                        </td>
+                        <td className="px-3 py-2 text-end tabular-nums" dir="ltr">
+                          {formatMoney(
+                            orderRemainingValue(o),
+                            o.currency,
+                            locale,
+                          )}
+                        </td>
+                        <td className="px-3 py-2">
+                          <StatusBadge
+                            label={to(
+                              locale,
+                              `po.status.${o.status}` as OpsKey,
+                            )}
+                            tone={poStatusTone(o.status)}
+                          />
+                        </td>
+                        <td
+                          className="px-3 py-2"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="flex items-center gap-1">
+                            <Link
+                              href={purchaseOrderDetailsHref(o.id)}
+                              className="am-focus-ring inline-flex size-8 items-center justify-center rounded-[8px] text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]"
+                              aria-label={to(locale, "po.viewDetails")}
+                              title={to(locale, "po.viewDetails")}
+                            >
+                              <Eye className="size-3.5" aria-hidden />
+                            </Link>
+                            {o.status === "draft" ? (
+                              <Link
+                                href={purchaseOrderDetailsHref(o.id)}
+                                className="am-focus-ring inline-flex size-8 items-center justify-center rounded-[8px] text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]"
+                                aria-label={to(locale, "po.editDraft")}
+                                title={to(locale, "po.editDraft")}
+                              >
+                                <Pencil className="size-3.5" aria-hidden />
+                              </Link>
+                            ) : null}
+                            {canReceive ? (
+                              <Link
+                                href={`/goods-receipts?po=${encodeURIComponent(o.id)}`}
+                                className="am-focus-ring inline-flex size-8 items-center justify-center rounded-[8px] text-[var(--am-blue-700)] hover:bg-[var(--am-surface-page)]"
+                                aria-label={to(locale, "po.receiveGoods")}
+                                title={to(locale, "po.receiveGoods")}
+                              >
+                                <PackageCheck
+                                  className="size-3.5"
+                                  aria-hidden
+                                />
+                              </Link>
+                            ) : null}
+                            {canCancel ? (
+                              <button
+                                type="button"
+                                className="am-focus-ring inline-flex size-8 items-center justify-center rounded-[8px] text-[var(--am-danger-600)] hover:bg-[var(--am-surface-page)]"
+                                aria-label={to(locale, "po.cancelOrder")}
+                                title={to(locale, "po.cancelOrder")}
+                                onClick={() => cancelOrder(o)}
+                              >
+                                <Trash2 className="size-3.5" aria-hidden />
+                              </button>
+                            ) : null}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <PaginationBar
+              page={safePage}
+              pageCount={pageCount}
+              pageSize={pageSize}
+              pageSizeOptions={[...PAGE_SIZES]}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size as (typeof PAGE_SIZES)[number]);
+                setPage(1);
+              }}
+              label={toCount(locale, "po.showingRange", {
+                from: filtered.length === 0 ? 0 : (safePage - 1) * pageSize + 1,
+                to: Math.min(safePage * pageSize, filtered.length),
+                total: filtered.length,
+              })}
+              pageSizeLabel={to(locale, "po.pageSize")}
+              firstLabel={to(locale, "po.pagination.first")}
+              prevLabel={to(locale, "po.pagination.prev")}
+              nextLabel={to(locale, "po.pagination.next")}
+              lastLabel={to(locale, "po.pagination.last")}
+              dir={dir}
+              showPageNumbers
+            />
+          </>
         )}
       </PageSurface>
 
-      <ModalDialog
+      {selectedOrder ? (
+        <PurchaseOrderWorkspacePanel
+          key={selectedOrder.id}
+          order={selectedOrder}
+        />
+      ) : null}
+
+      <PurchaseOrderCreateDialog
         open={open}
         onClose={() => setOpen(false)}
-        title={to(locale, "po.add")}
+        suppliers={suppliers}
+        items={items}
+        warehouses={warehouses}
+        onError={() => toast.push(to(locale, "ops.saveError"), "error")}
+        onCreated={(po) => {
+          toast.push(to(locale, "ops.saveSuccess"));
+          setOpen(false);
+          setSelectedId(po.id);
+          setAppliedFilters((prev) => ({ ...prev, query: po.number }));
+          setDraftFilters((prev) => ({ ...prev, query: po.number }));
+          setPage(1);
+        }}
+      />
+
+      <ModalDialog
+        open={importNote}
+        onClose={() => setImportNote(false)}
+        title={to(locale, "po.import")}
+        size="md"
         footer={
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border px-3 text-[12.5px] font-semibold"
-              onClick={() => setOpen(false)}
-            >
-              {to(locale, "ops.cancel")}
-            </button>
+          <div className="flex justify-end">
             <button
               type="button"
               className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
-              onClick={save}
+              onClick={() => setImportNote(false)}
             >
-              {to(locale, "ops.save")}
+              {to(locale, "ops.cancel")}
             </button>
           </div>
         }
       >
-        <div className="space-y-3">
-          <label className="block">
-            <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-              {to(locale, "po.supplier")}
-            </span>
-            <select
-              className={inputClass}
-              value={form.supplierId}
-              onChange={(e) =>
-                setForm({ ...form, supplierId: e.target.value })
-              }
-            >
-              <option value="">—</option>
-              {suppliers
-                .filter((s) => s.status === "active")
-                .map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {locale === "ar" ? s.nameAr : s.nameEn} ({s.code})
-                  </option>
-                ))}
-            </select>
-          </label>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <label className="block">
-              <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-                {to(locale, "po.date")}
-              </span>
-              <input
-                type="date"
-                className={inputClass}
-                dir="ltr"
-                value={form.orderDate}
-                onChange={(e) =>
-                  setForm({ ...form, orderDate: e.target.value })
-                }
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-                {to(locale, "po.expected")}
-              </span>
-              <input
-                type="date"
-                className={inputClass}
-                dir="ltr"
-                value={form.expectedDeliveryDate}
-                onChange={(e) =>
-                  setForm({ ...form, expectedDeliveryDate: e.target.value })
-                }
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-                {to(locale, "po.currency")}
-              </span>
-              <select
-                className={inputClass}
-                value={form.currency}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    currency: e.target.value as PurchaseOrderCurrency,
-                  })
-                }
-              >
-                <option value="USD">USD</option>
-                <option value="EGP">EGP</option>
-              </select>
-            </label>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <p className="text-[12.5px] font-semibold">
-                {to(locale, "po.lines")}
-              </p>
-              <button
-                type="button"
-                className="text-[12px] font-semibold text-[var(--am-blue-700)]"
-                onClick={() =>
-                  setForm({
-                    ...form,
-                    lines: [
-                      ...form.lines,
-                      { itemId: "", quantity: "1", unitPrice: "0" },
-                    ],
-                  })
-                }
-              >
-                {to(locale, "po.addLine")}
-              </button>
-            </div>
-            {form.lines.map((line, index) => (
-              <div
-                key={index}
-                className="grid gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] p-2 sm:grid-cols-[1fr_5rem_6rem_auto]"
-              >
-                <select
-                  className={inputClass}
-                  value={line.itemId}
-                  onChange={(e) => setLine(index, { itemId: e.target.value })}
-                >
-                  <option value="">—</option>
-                  {items.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.itemCode} —{" "}
-                      {locale === "ar" ? item.nameAr : item.nameEn}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  className={inputClass}
-                  dir="ltr"
-                  inputMode="decimal"
-                  value={line.quantity}
-                  onChange={(e) => setLine(index, { quantity: e.target.value })}
-                  aria-label={to(locale, "po.qty")}
-                />
-                <input
-                  className={inputClass}
-                  dir="ltr"
-                  inputMode="decimal"
-                  value={line.unitPrice}
-                  onChange={(e) =>
-                    setLine(index, { unitPrice: e.target.value })
-                  }
-                  aria-label={to(locale, "po.unitPrice")}
-                />
-                <button
-                  type="button"
-                  className="am-focus-ring inline-flex size-9 items-center justify-center text-[var(--am-danger-600)]"
-                  disabled={form.lines.length <= 1}
-                  onClick={() =>
-                    setForm({
-                      ...form,
-                      lines: form.lines.filter((_, i) => i !== index),
-                    })
-                  }
-                  aria-label={to(locale, "ops.cancel")}
-                >
-                  <Trash2 className="size-3.5" aria-hidden />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
+        <p className="text-[13px] text-[var(--am-text-secondary)]">
+          {to(locale, "po.importUnavailable")}
+        </p>
       </ModalDialog>
     </PageFrame>
   );

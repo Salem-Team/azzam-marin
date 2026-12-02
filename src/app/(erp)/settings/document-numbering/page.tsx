@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { DocumentNumberingWorkspace } from "@/components/settings/document-numbering-workspace";
 
-export default function Page() {
-  return <ModulePlaceholder />;
+export default function DocumentNumberingPage() {
+  return <DocumentNumberingWorkspace />;
 }

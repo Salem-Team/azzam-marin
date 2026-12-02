@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { CompanySettingsWorkspace } from "@/components/settings/company-settings-workspace";
 
-export default function Page() {
-  return <ModulePlaceholder />;
+export default function CompanySettingsPage() {
+  return <CompanySettingsWorkspace />;
 }

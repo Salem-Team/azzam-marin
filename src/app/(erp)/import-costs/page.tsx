@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { ImportCostsDirectory } from "@/components/import/import-costs-directory";
 
 export default function Page() {
-  return <ModulePlaceholder />;
+  return <ImportCostsDirectory />;
 }

@@ -1,24 +1,37 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import { Download, Plus, Trash2, Upload } from "lucide-react";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
+import { OpsKpiStrip } from "@/components/inventory/ops-kpi-strip";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { to } from "@/i18n/ops";
 import type { DateRangeValue } from "@/lib/date-range";
-import { isoDateInRange } from "@/lib/date-range";
-import { formatDateTime } from "@/lib/format";
+import { formatCount, formatDateTime } from "@/lib/format";
+import {
+  buildTransferOpsKpis,
+  listTransfersForOps,
+} from "@/lib/inventory-operations";
+import { exportTransferReportCsv } from "@/lib/inventory-reports";
 import {
   getStockQty,
   StockError,
-  transferStock,
+  transferStockBatch,
   useStockMovements,
   useWarehouseStock,
 } from "@/lib/inventory-stock-store";
 import { useItems } from "@/lib/items-store";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
+
+type LineDraft = { key: string; itemId: string; qty: string };
+
+function newLine(): LineDraft {
+  return { key: `ln-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, itemId: "", qty: "" };
+}
 
 function StockTransfersInner() {
   const { locale } = useLocale();
@@ -30,42 +43,69 @@ function StockTransfersInner() {
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
   const [fromWarehouseId, setFromWarehouseId] = useState("");
   const [toWarehouseId, setToWarehouseId] = useState("");
-  const [itemId, setItemId] = useState("");
-  const [qty, setQty] = useState("");
+  const [lines, setLines] = useState<LineDraft[]>([newLine()]);
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
   const activeItems = items.filter((i) => i.status === "active");
 
-  const transfers = useMemo(() => {
-    return movements.filter((m) => {
-      if (m.type !== "transfer_out" && m.type !== "transfer_in") return false;
-      if (period && !isoDateInRange(m.createdAt.slice(0, 10), period)) {
-        return false;
-      }
-      return m.type === "transfer_out";
-    });
-  }, [movements, period]);
+  const transfers = useMemo(
+    () =>
+      listTransfersForOps(movements, warehouses, items, {
+        period,
+        fromWarehouseId: fromWarehouseId || undefined,
+        toWarehouseId: toWarehouseId || undefined,
+        query,
+      }),
+    [movements, warehouses, items, period, fromWarehouseId, toWarehouseId, query],
+  );
 
-  const available =
-    fromWarehouseId && itemId
-      ? getStockQty(fromWarehouseId, itemId)
-      : 0;
+  const kpis = useMemo(() => buildTransferOpsKpis(transfers), [transfers]);
+
+  const inputClass =
+    "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
+
+  function exportCsv() {
+    const csv = exportTransferReportCsv(transfers, locale);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "stock-transfers.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.push(to(locale, "ops.exportSuccess"));
+  }
+
+  function updateLine(key: string, patch: Partial<LineDraft>) {
+    setLines((prev) => prev.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault();
     setError("");
+    if (submitting) return;
+    setSubmitting(true);
     try {
-      transferStock({
+      const parsed = lines
+        .map((l) => ({ itemId: l.itemId, qty: Number(l.qty) }))
+        .filter((l) => l.itemId && Number.isFinite(l.qty) && l.qty > 0);
+      if (!fromWarehouseId || !toWarehouseId || parsed.length === 0) {
+        throw new StockError("no-lines");
+      }
+      transferStockBatch({
         fromWarehouseId,
         toWarehouseId,
-        itemId,
-        qty: Number(qty),
+        lines: parsed,
         reason,
+        operationId: `ui-batch-${fromWarehouseId}-${toWarehouseId}-${Date.now()}`,
       });
       toast.push(to(locale, "stock.transferSuccess"));
-      setQty("");
+      setLines([newLine()]);
       setReason("");
     } catch (err) {
       const code =
@@ -77,14 +117,21 @@ function StockTransfersInner() {
       const msg =
         code === "insufficient-stock"
           ? to(locale, "stock.insufficient")
-          : to(locale, "ops.saveError");
+          : code === "same-warehouse"
+            ? locale === "ar"
+              ? "المخزن المصدر والوجهة يجب أن يختلفا"
+              : "Source and destination must differ"
+            : code === "duplicate-item"
+              ? locale === "ar"
+                ? "صنف مكرر في التحويل"
+                : "Duplicate item in transfer"
+              : to(locale, "ops.saveError");
       setError(msg);
       toast.push(msg, "error");
+    } finally {
+      setSubmitting(false);
     }
   }
-
-  const inputClass =
-    "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
 
   return (
     <PageFrame className="am-page--flow gap-3">
@@ -95,90 +142,184 @@ function StockTransfersInner() {
             {to(locale, "ops.demoPersist")}
           </p>
         </div>
-        <DateRangeFilter value={period} onChange={setPeriod} />
+        <div className="flex flex-wrap items-center gap-2">
+          <DateRangeFilter value={period} onChange={setPeriod} />
+          <button
+            type="button"
+            className="am-btn am-btn--secondary"
+            onClick={() => setImportOpen(true)}
+          >
+            <Upload className="size-3.5" aria-hidden />
+            {to(locale, "ops.import")}
+          </button>
+          <button
+            type="button"
+            className="am-btn am-btn--secondary"
+            onClick={exportCsv}
+            disabled={transfers.length === 0}
+          >
+            <Download className="size-3.5" aria-hidden />
+            {to(locale, "ops.export")}
+          </button>
+        </div>
       </div>
 
+      <OpsKpiStrip
+        items={[
+          {
+            id: "total",
+            label: to(locale, "stock.kpi.transfers"),
+            value: formatCount(kpis.totalTransfers, locale),
+            tone: "navy",
+          },
+          {
+            id: "ok",
+            label: to(locale, "stock.kpi.completed"),
+            value: formatCount(kpis.completedTransfers, locale),
+            tone: "green",
+          },
+          {
+            id: "bad",
+            label: to(locale, "stock.kpi.incomplete"),
+            value: formatCount(kpis.incompleteTransfers, locale),
+            tone: "amber",
+          },
+          {
+            id: "qty",
+            label: to(locale, "stock.kpi.transferQty"),
+            value: formatCount(kpis.totalQty, locale),
+            tone: "blue",
+          },
+        ]}
+      />
+
       <PageSurface fill={false} className="p-4">
-        <form className="grid gap-3 sm:grid-cols-2" onSubmit={submit}>
+        <form className="grid gap-3" onSubmit={submit}>
           {error ? (
-            <p className="sm:col-span-2 text-[12.5px] font-medium text-[var(--am-danger-600)]">
+            <p className="text-[12.5px] font-medium text-[var(--am-danger-600)]">
               {error}
             </p>
           ) : null}
-          <label className="block">
-            <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-              {to(locale, "stock.from")}
-            </span>
-            <select
-              className={inputClass}
-              value={fromWarehouseId}
-              onChange={(e) => setFromWarehouseId(e.target.value)}
-              required
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                {to(locale, "stock.from")}
+              </span>
+              <select
+                className={inputClass}
+                value={fromWarehouseId}
+                onChange={(e) => setFromWarehouseId(e.target.value)}
+                required
+              >
+                <option value="">—</option>
+                {activeWarehouses.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {locale === "ar" ? w.nameAr : w.nameEn}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                {to(locale, "stock.to")}
+              </span>
+              <select
+                className={inputClass}
+                value={toWarehouseId}
+                onChange={(e) => setToWarehouseId(e.target.value)}
+                required
+              >
+                <option value="">—</option>
+                {activeWarehouses.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {locale === "ar" ? w.nameAr : w.nameEn}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="space-y-2">
+            {lines.map((line) => {
+              const available =
+                fromWarehouseId && line.itemId
+                  ? getStockQty(fromWarehouseId, line.itemId)
+                  : 0;
+              return (
+                <div
+                  key={line.key}
+                  className="grid gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-subtle)] p-3 sm:grid-cols-[1fr_8rem_auto]"
+                >
+                  <label className="block min-w-0">
+                    <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                      {to(locale, "po.item")}
+                    </span>
+                    <select
+                      className={inputClass}
+                      value={line.itemId}
+                      onChange={(e) =>
+                        updateLine(line.key, { itemId: e.target.value })
+                      }
+                      required
+                    >
+                      <option value="">—</option>
+                      {activeItems.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.itemCode} —{" "}
+                          {locale === "ar" ? item.nameAr : item.nameEn}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                      {to(locale, "stock.qty")}
+                    </span>
+                    <input
+                      className={inputClass}
+                      dir="ltr"
+                      inputMode="decimal"
+                      value={line.qty}
+                      onChange={(e) =>
+                        updateLine(line.key, { qty: e.target.value })
+                      }
+                      required
+                    />
+                    {fromWarehouseId && line.itemId ? (
+                      <p className="mt-1 text-[11px] text-[var(--am-text-secondary)]">
+                        {to(locale, "stock.available")}:{" "}
+                        <span dir="ltr">{available}</span>
+                      </p>
+                    ) : null}
+                  </label>
+                  <div className="flex items-end">
+                    <button
+                      type="button"
+                      className="am-focus-ring inline-flex h-9 items-center gap-1 rounded-[var(--am-radius-md)] px-2 text-[12px] text-[var(--am-danger-600)] disabled:opacity-40"
+                      disabled={lines.length <= 1}
+                      onClick={() =>
+                        setLines((prev) => prev.filter((l) => l.key !== line.key))
+                      }
+                      aria-label={to(locale, "stock.removeLine")}
+                    >
+                      <Trash2 className="size-3.5" aria-hidden />
+                      {to(locale, "stock.removeLine")}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+            <button
+              type="button"
+              className="am-btn am-btn--secondary text-[12px]"
+              onClick={() => setLines((prev) => [...prev, newLine()])}
             >
-              <option value="">—</option>
-              {activeWarehouses.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {locale === "ar" ? w.nameAr : w.nameEn}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-              {to(locale, "stock.to")}
-            </span>
-            <select
-              className={inputClass}
-              value={toWarehouseId}
-              onChange={(e) => setToWarehouseId(e.target.value)}
-              required
-            >
-              <option value="">—</option>
-              {activeWarehouses.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {locale === "ar" ? w.nameAr : w.nameEn}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block sm:col-span-2">
-            <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-              {to(locale, "po.item")}
-            </span>
-            <select
-              className={inputClass}
-              value={itemId}
-              onChange={(e) => setItemId(e.target.value)}
-              required
-            >
-              <option value="">—</option>
-              {activeItems.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.itemCode} —{" "}
-                  {locale === "ar" ? item.nameAr : item.nameEn}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-              {to(locale, "stock.qty")}
-            </span>
-            <input
-              className={inputClass}
-              dir="ltr"
-              inputMode="decimal"
-              value={qty}
-              onChange={(e) => setQty(e.target.value)}
-              required
-            />
-            {fromWarehouseId && itemId ? (
-              <p className="mt-1 text-[11px] text-[var(--am-text-secondary)]">
-                {available} {to(locale, "warehouses.stock")}
-              </p>
-            ) : null}
-          </label>
-          <label className="block">
+              <Plus className="size-3.5" aria-hidden />
+              {to(locale, "stock.addLine")}
+            </button>
+          </div>
+
+          <label className="block max-w-xl">
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {to(locale, "stock.reason")}
             </span>
@@ -188,79 +329,92 @@ function StockTransfersInner() {
               onChange={(e) => setReason(e.target.value)}
             />
           </label>
-          <div className="sm:col-span-2">
+          <div>
             <button
               type="submit"
-              className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-semibold text-white"
+              disabled={submitting}
+              className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-semibold text-white disabled:opacity-60"
             >
-              {to(locale, "ops.save")}
+              {to(locale, "stock.batchTransfer")}
             </button>
           </div>
         </form>
       </PageSurface>
 
       <PageSurface fill={false} className="overflow-hidden">
+        <div className="border-b border-[var(--am-border-default)] p-3">
+          <input
+            className={inputClass}
+            placeholder={to(locale, "ops.search")}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
         {transfers.length === 0 ? (
           <p className="p-6 text-center text-[13px] text-[var(--am-text-secondary)]">
             {to(locale, "ops.empty")}
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-start text-[12.5px]">
+            <table className="w-full min-w-[44rem] text-start text-[12.5px]">
               <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
                 <tr>
+                  <th className="px-3 py-2.5">{to(locale, "stock.movementId")}</th>
                   <th className="px-3 py-2.5">{to(locale, "po.item")}</th>
                   <th className="px-3 py-2.5">{to(locale, "stock.from")}</th>
                   <th className="px-3 py-2.5">{to(locale, "stock.to")}</th>
-                  <th className="px-3 py-2.5">{to(locale, "stock.qty")}</th>
+                  <th className="px-3 py-2.5 text-end">{to(locale, "stock.qty")}</th>
+                  <th className="px-3 py-2.5">{to(locale, "po.status")}</th>
                   <th className="px-3 py-2.5">{to(locale, "gr.date")}</th>
                 </tr>
               </thead>
               <tbody>
-                {transfers.map((m) => {
-                  const item = items.find((i) => i.id === m.itemId);
-                  const fromWh = warehouses.find((w) => w.id === m.warehouseId);
-                  const toWh = warehouses.find((w) => w.id === m.toWarehouseId);
-                  return (
-                    <tr
-                      key={m.id}
-                      className="border-t border-[var(--am-border-default)]"
-                    >
-                      <td className="px-3 py-2.5">
-                        {item
-                          ? locale === "ar"
-                            ? item.nameAr
-                            : item.nameEn
-                          : m.itemId}
-                      </td>
-                      <td className="px-3 py-2.5">
-                        {fromWh
-                          ? locale === "ar"
-                            ? fromWh.nameAr
-                            : fromWh.nameEn
-                          : m.warehouseId}
-                      </td>
-                      <td className="px-3 py-2.5">
-                        {toWh
-                          ? locale === "ar"
-                            ? toWh.nameAr
-                            : toWh.nameEn
-                          : (m.toWarehouseId ?? "—")}
-                      </td>
-                      <td className="px-3 py-2.5 tabular-nums" dir="ltr">
-                        {m.qty}
-                      </td>
-                      <td className="px-3 py-2.5 whitespace-nowrap" dir="ltr">
-                        {formatDateTime(m.createdAt, locale)}
-                      </td>
-                    </tr>
-                  );
-                })}
+                {transfers.map((t) => (
+                  <tr
+                    key={t.key}
+                    className="border-t border-[var(--am-border-default)]"
+                  >
+                    <td className="px-3 py-2.5 font-mono text-[11px]" dir="ltr" title={t.transferKey}>
+                      {t.transferKey.slice(0, 18)}
+                      {t.transferKey.length > 18 ? "…" : ""}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      {t.itemCode} — {locale === "ar" ? t.nameAr : t.nameEn}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-[11px]" dir="ltr">
+                      {t.fromWarehouseCode}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-[11px]" dir="ltr">
+                      {t.toWarehouseCode}
+                    </td>
+                    <td className="px-3 py-2.5 text-end tabular-nums" dir="ltr">
+                      {t.qty}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      {t.status === "complete"
+                        ? to(locale, "stock.kpi.completed")
+                        : to(locale, "stock.kpi.incomplete")}
+                    </td>
+                    <td className="px-3 py-2.5 whitespace-nowrap" dir="ltr">
+                      {formatDateTime(t.createdAt, locale)}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
         )}
       </PageSurface>
+
+      <ModalDialog
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        title={to(locale, "ops.import")}
+      >
+        <p className="text-[13px] text-[var(--am-text-secondary)]">
+          {to(locale, "warehouses.importUnavailable")}
+        </p>
+      </ModalDialog>
     </PageFrame>
   );
 }

@@ -2,9 +2,19 @@
 /**
  * Persistent local server: next build + next start, rebuild on src/public save.
  * Writes public/dev-build.json so DevAutoReload refreshes the browser automatically.
+ *
+ * Single-instance: a pid lock prevents multiple live-servers from fighting over
+ * port 3456 (which rewrote the build stamp every second and forced browser reloads).
  */
 import { execSync, spawn } from "node:child_process";
-import { existsSync, watch, writeFileSync, mkdirSync } from "node:fs";
+import {
+  existsSync,
+  watch,
+  writeFileSync,
+  mkdirSync,
+  readFileSync,
+  unlinkSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -12,14 +22,52 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const host = process.env.HOST || "127.0.0.1";
 const port = process.env.PORT || "3456";
 const env = { ...process.env, AZZAM_LIVE: "1" };
+const lockPath = path.join(root, ".next", "live-server.pid");
 
 let server = null;
 let building = false;
 let queued = false;
 let debounce = null;
+let holdingLock = false;
 
 function log(msg) {
   console.log(`[live] ${msg}`);
+}
+
+function pidAlive(pid) {
+  if (!pid || Number.isNaN(pid)) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function acquireLock() {
+  mkdirSync(path.dirname(lockPath), { recursive: true });
+  if (existsSync(lockPath)) {
+    const oldPid = Number(readFileSync(lockPath, "utf8").trim());
+    if (pidAlive(oldPid) && oldPid !== process.pid) {
+      log(`already running (pid ${oldPid}) — exit`);
+      process.exit(0);
+    }
+  }
+  writeFileSync(lockPath, `${process.pid}\n`);
+  holdingLock = true;
+}
+
+function releaseLock() {
+  if (!holdingLock) return;
+  try {
+    if (existsSync(lockPath)) {
+      const cur = Number(readFileSync(lockPath, "utf8").trim());
+      if (cur === process.pid) unlinkSync(lockPath);
+    }
+  } catch {
+    /* ignore */
+  }
+  holdingLock = false;
 }
 
 function writeBuildStamp() {
@@ -68,10 +116,15 @@ function freePort() {
   }
 }
 
-function startServer() {
+/**
+ * @param {{ refreshStamp?: boolean }} [opts]
+ * Only bump the browser stamp after a real rebuild — not on crash restarts.
+ */
+function startServer(opts = {}) {
+  const refreshStamp = Boolean(opts.refreshStamp);
   stopServer();
   freePort();
-  writeBuildStamp();
+  if (refreshStamp) writeBuildStamp();
   log(`serving http://${host}:${port}`);
   const nextBin = path.join(root, "node_modules/next/dist/bin/next");
   const child = spawn(
@@ -85,7 +138,7 @@ function startServer() {
     if (building) return;
     log(`server stopped (${signal || code}) — restarting in 1s`);
     setTimeout(() => {
-      if (!building && !server) startServer();
+      if (!building && !server) startServer({ refreshStamp: false });
     }, 1000);
   });
 }
@@ -101,13 +154,13 @@ async function rebuild(reason) {
     log(`build (${reason})…`);
     stopServer();
     await run("npm", ["run", "build"]);
-    startServer();
+    startServer({ refreshStamp: true });
     log("ready — browser will auto-refresh");
   } catch (err) {
     log(String(err?.message || err));
     log("will retry on next save");
-    // Keep prior build online if possible
-    if (!server) startServer();
+    // Keep prior build online if possible (no stamp bump — same build)
+    if (!server) startServer({ refreshStamp: false });
   } finally {
     building = false;
     if (queued) void rebuild("queued");
@@ -123,6 +176,8 @@ function onFileChange(file) {
   debounce = setTimeout(() => void rebuild(name), 700);
 }
 
+acquireLock();
+
 for (const dir of ["src", "public"]) {
   try {
     watch(path.join(root, dir), { recursive: true }, (_e, file) =>
@@ -134,17 +189,18 @@ for (const dir of ["src", "public"]) {
   }
 }
 
-process.on("SIGINT", () => {
+function shutdown() {
   stopServer();
+  releaseLock();
   process.exit(0);
-});
-process.on("SIGTERM", () => {
-  stopServer();
-  process.exit(0);
-});
+}
+
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
+process.on("exit", releaseLock);
 
 if (existsSync(path.join(root, ".next", "BUILD_ID"))) {
-  startServer();
+  startServer({ refreshStamp: false });
   log("watching for changes…");
 } else {
   await rebuild("startup");

@@ -42,6 +42,8 @@ export type OpsKey =
   | "warehouses.form.keepEditing"
   | "warehouses.form.unsaved"
   | "warehouses.form.editStep"
+  | "warehouses.form.useSuggested"
+  | "warehouses.form.optional"
   | "warehouses.wizard.step1"
   | "warehouses.wizard.step2"
   | "warehouses.wizard.step3"
@@ -50,9 +52,12 @@ export type OpsKey =
   | "warehouses.wizard.next"
   | "warehouses.wizard.back"
   | "warehouses.wizard.saving"
+  | "warehouses.wizard.done"
+  | "warehouses.wizard.openRecord"
   | "warehouses.wizard.kindHint"
   | "warehouses.wizard.locationOptional"
   | "warehouses.wizard.notesOptional"
+  | "warehouses.action.view"
   | "warehouses.toast.created"
   | "warehouses.toast.updated"
   | "warehouses.toast.activated"
@@ -70,6 +75,7 @@ export type OpsKey =
   | "warehouses.delete.body"
   | "warehouses.delete.confirm"
   | "warehouses.delete.blocked"
+  | "warehouses.delete.blockedToast"
   | "warehouses.stock"
   | "warehouses.kind.main"
   | "warehouses.kind.new_parts"
@@ -82,6 +88,10 @@ export type OpsKey =
   | "warehouses.kpi.items"
   | "warehouses.kpi.lowStock"
   | "warehouses.kpi.movements"
+  | "warehouses.kpi.totalQty"
+  | "warehouses.kpi.outOfStock"
+  | "warehouses.kpi.negative"
+  | "warehouses.kpi.value"
   | "warehouses.balances"
   | "warehouses.searchBalances"
   | "warehouses.filterWarehouse"
@@ -141,7 +151,13 @@ export type OpsKey =
   | "customers.taxId"
   | "customers.notes"
   | "customers.demoBalance"
+  | "customers.import"
+  | "customers.export"
+  | "customers.importUnavailable"
+  | "customers.toast.exported"
   | "po.title"
+  | "po.subtitle"
+  | "po.crumb.purchasing"
   | "po.add"
   | "po.number"
   | "po.supplier"
@@ -154,11 +170,19 @@ export type OpsKey =
   | "po.lines"
   | "po.addLine"
   | "po.item"
+  | "po.itemCode"
+  | "po.itemName"
+  | "po.manufacturer"
+  | "po.uom"
   | "po.qty"
   | "po.unitPrice"
   | "po.lineTotal"
   | "po.received"
   | "po.outstanding"
+  | "po.itemCount"
+  | "po.totalQty"
+  | "po.receivedValue"
+  | "po.remainingValue"
   | "po.submit"
   | "po.approve"
   | "po.cancelOrder"
@@ -170,6 +194,149 @@ export type OpsKey =
   | "po.status.cancelled"
   | "po.notExternal"
   | "po.empty"
+  | "po.import"
+  | "po.export"
+  | "po.reports"
+  | "po.importUnavailable"
+  | "po.toast.exported"
+  | "po.editDraft"
+  | "po.receiveGoods"
+  | "po.receipts"
+  | "po.fxSnapshot"
+  | "po.reference"
+  | "po.warehouse"
+  | "po.kpi.total"
+  | "po.kpi.draft"
+  | "po.kpi.submitted"
+  | "po.kpi.approved"
+  | "po.kpi.partial"
+  | "po.kpi.received"
+  | "po.kpi.cancelled"
+  | "po.kpi.value"
+  | "po.kpi.pending"
+  | "po.kpi.confirmed"
+  | "po.kpi.completed"
+  | "po.kpi.inReceiving"
+  | "po.kpi.purchaseValue"
+  | "po.filterStatus"
+  | "po.filterStatusAll"
+  | "po.filterSupplier"
+  | "po.filterSupplierAll"
+  | "po.filterWarehouse"
+  | "po.filterWarehouseAll"
+  | "po.filterCurrency"
+  | "po.filterCurrencyAll"
+  | "po.filterPeriod"
+  | "po.searchPlaceholder"
+  | "po.applyFilters"
+  | "po.resetFilters"
+  | "po.selectRow"
+  | "po.viewDetails"
+  | "po.orderInfo"
+  | "po.tab.overview"
+  | "po.tab.items"
+  | "po.tab.receipts"
+  | "po.tab.import"
+  | "po.tab.finance"
+  | "po.tab.attachments"
+  | "po.tab.notes"
+  | "po.tab.activity"
+  | "po.receivingProgress"
+  | "po.lineStatus"
+  | "po.lineStatus.open"
+  | "po.lineStatus.partial"
+  | "po.lineStatus.complete"
+  | "po.updatedAt"
+  | "po.purchaseInvoices"
+  | "po.invoicesEmpty"
+  | "po.shipmentsEmpty"
+  | "po.related"
+  | "po.exportOrder"
+  | "po.oem"
+  | "po.partNumber"
+  | "po.allocationStatus"
+  | "po.landedHint"
+  | "po.lastLandedCost"
+  | "po.allocatedUnitCost"
+  | "po.purchasePrice"
+  | "po.threeWayMatch"
+  | "po.match.ordered"
+  | "po.match.received"
+  | "po.match.invoiced"
+  | "po.match.invoiceable"
+  | "po.match.poPrice"
+  | "po.match.invoicePrice"
+  | "po.match.variance"
+  | "po.match.state"
+  | "po.match.matched"
+  | "po.match.partial"
+  | "po.match.quantity_mismatch"
+  | "po.match.price_mismatch"
+  | "po.match.pending_review"
+  | "po.invoicePaid"
+  | "po.invoiceOutstanding"
+  | "po.financeLinks"
+  | "po.link.purchaseInvoices"
+  | "po.link.supplierBalances"
+  | "po.link.importCosts"
+  | "po.importCharges"
+  | "po.charge.freight"
+  | "po.charge.customs"
+  | "po.charge.insurance"
+  | "po.charge.other"
+  | "po.goodsValue"
+  | "po.bol"
+  | "po.vessel"
+  | "po.seal"
+  | "po.supplierWhatsapp"
+  | "po.commitmentNote"
+  | "po.viewReceipt"
+  | "po.attachmentsUnavailable"
+  | "po.attachmentsEmpty"
+  | "po.activityEmpty"
+  | "po.notesEmpty"
+  | "po.receiptsEmpty"
+  | "po.linkedShipments"
+  | "po.shipmentStockPosted"
+  | "po.shipmentInTransit"
+  | "po.financialSummary"
+  | "po.subtotal"
+  | "po.grandTotal"
+  | "po.pageSize"
+  | "po.showingRange"
+  | "po.pagination.first"
+  | "po.pagination.prev"
+  | "po.pagination.next"
+  | "po.pagination.last"
+  | "po.validation.supplier"
+  | "po.validation.lines"
+  | "po.validation.qty"
+  | "po.validation.price"
+  | "po.validation.currency"
+  | "po.validation.warehouse"
+  | "po.validation.item"
+  | "po.createdBy"
+  | "po.wizard.supplier"
+  | "po.wizard.header"
+  | "po.wizard.lines"
+  | "po.wizard.review"
+  | "po.wizard.progress"
+  | "po.wizard.back"
+  | "po.wizard.next"
+  | "po.wizard.confirmSave"
+  | "po.openSupplier"
+  | "po.supplierCode"
+  | "po.supplierCountry"
+  | "po.supplierPhone"
+  | "po.supplierEmail"
+  | "po.supplierBalance"
+  | "po.supplierBalanceNote"
+  | "po.noSupplierHint"
+  | "po.goSuppliers"
+  | "po.itemSearch"
+  | "po.itemSearchPlaceholder"
+  | "po.createStockNote"
+  | "po.overReceipt"
   | "gr.title"
   | "gr.add"
   | "gr.po"
@@ -177,14 +344,57 @@ export type OpsKey =
   | "gr.date"
   | "gr.empty"
   | "gr.success"
+  | "gr.import"
+  | "gr.export"
+  | "gr.importUnavailable"
+  | "gr.toast.exported"
+  | "gr.lines"
   | "stock.movements"
   | "stock.transfers"
+  | "stock.adjustments"
   | "stock.from"
   | "stock.to"
   | "stock.qty"
+  | "stock.qtyIn"
+  | "stock.qtyOut"
+  | "stock.balanceAfter"
+  | "stock.movementId"
+  | "stock.filterType"
+  | "stock.filterTypeAll"
+  | "stock.filterWarehouseAll"
+  | "stock.available"
+  | "stock.systemQty"
+  | "stock.countedQty"
+  | "stock.difference"
+  | "stock.opening"
+  | "stock.openingPosted"
+  | "stock.openingDuplicate"
   | "stock.reason"
   | "stock.insufficient"
-  | "stock.transferSuccess";
+  | "stock.transferSuccess"
+  | "ops.import"
+  | "ops.export"
+  | "ops.exportSuccess"
+  | "stock.kpi.total"
+  | "stock.kpi.in"
+  | "stock.kpi.out"
+  | "stock.kpi.transfer"
+  | "stock.kpi.adjust"
+  | "stock.kpi.transfers"
+  | "stock.kpi.completed"
+  | "stock.kpi.incomplete"
+  | "stock.kpi.transferQty"
+  | "stock.kpi.adjTotal"
+  | "stock.kpi.adjUp"
+  | "stock.kpi.adjDown"
+  | "stock.balanceBefore"
+  | "stock.details"
+  | "stock.addLine"
+  | "stock.removeLine"
+  | "stock.batchTransfer"
+  | "stock.viewStocktaking"
+  | "stock.createReceive"
+  | "stock.createIssue";
 
 const en: Record<OpsKey, string> = {
   "ops.demoPersist":
@@ -231,6 +441,8 @@ const en: Record<OpsKey, string> = {
   "warehouses.form.keepEditing": "Keep editing",
   "warehouses.form.unsaved": "You have unsaved changes.",
   "warehouses.form.editStep": "Edit",
+  "warehouses.form.useSuggested": "Use suggested",
+  "warehouses.form.optional": "Optional",
   "warehouses.wizard.step1": "Identity",
   "warehouses.wizard.step2": "Location",
   "warehouses.wizard.step3": "Status & notes",
@@ -239,12 +451,15 @@ const en: Record<OpsKey, string> = {
   "warehouses.wizard.next": "Continue",
   "warehouses.wizard.back": "Back",
   "warehouses.wizard.saving": "Saving…",
+  "warehouses.wizard.done": "Done",
+  "warehouses.wizard.openRecord": "Open warehouse",
   "warehouses.wizard.kindHint":
     "Choose the warehouse role used across stock movements and filters.",
   "warehouses.wizard.locationOptional":
     "Location is optional and can be completed later from warehouse details.",
   "warehouses.wizard.notesOptional":
     "Operating status and internal notes for warehouse staff.",
+  "warehouses.action.view": "View details",
   "warehouses.toast.created": "Warehouse created.",
   "warehouses.toast.updated": "Warehouse updated.",
   "warehouses.toast.activated": "Warehouse activated.",
@@ -267,6 +482,8 @@ const en: Record<OpsKey, string> = {
   "warehouses.delete.confirm": "Delete permanently",
   "warehouses.delete.blocked":
     "Cannot delete: ledger has {qty} qty on {items} line(s). Deactivate instead, or clear stock first.",
+  "warehouses.delete.blockedToast":
+    "Cannot delete a warehouse that still has ledger balance rows. Deactivate instead.",
   "warehouses.stock": "Stock on hand",
   "warehouses.kind.main": "Main",
   "warehouses.kind.new_parts": "New spare parts",
@@ -280,6 +497,10 @@ const en: Record<OpsKey, string> = {
   "warehouses.kpi.items": "Catalog items",
   "warehouses.kpi.lowStock": "Items below minimum",
   "warehouses.kpi.movements": "Inventory movements",
+  "warehouses.kpi.totalQty": "Total on-hand qty",
+  "warehouses.kpi.outOfStock": "Out of stock rows",
+  "warehouses.kpi.negative": "Negative stock rows",
+  "warehouses.kpi.value": "Inventory value (est.)",
   "warehouses.balances": "Inventory balances",
   "warehouses.searchBalances":
     "Search by item, code, OEM, Part No, or barcode",
@@ -342,7 +563,15 @@ const en: Record<OpsKey, string> = {
   "customers.notes": "Notes",
   "customers.demoBalance":
     "Balance is a demo field (sales − receipts). Not a posted AR ledger.",
+  "customers.import": "Import",
+  "customers.export": "Export",
+  "customers.importUnavailable":
+    "Bulk customer import is not available in this browser demo. Use Add customer or export the current list as CSV.",
+  "customers.toast.exported": "Customers exported to CSV.",
   "po.title": "Purchase orders",
+  "po.subtitle":
+    "Manage the purchasing cycle from creating purchase orders through receipt and inventory linkage.",
+  "po.crumb.purchasing": "Purchasing",
   "po.add": "New purchase order",
   "po.number": "PO number",
   "po.supplier": "Supplier",
@@ -355,23 +584,181 @@ const en: Record<OpsKey, string> = {
   "po.lines": "Lines",
   "po.addLine": "Add line",
   "po.item": "Item",
+  "po.itemCode": "Item code",
+  "po.itemName": "Item name",
+  "po.manufacturer": "Manufacturer",
+  "po.uom": "Unit",
   "po.qty": "Qty",
   "po.unitPrice": "Unit price",
   "po.lineTotal": "Line total",
   "po.received": "Received",
-  "po.outstanding": "Outstanding",
+  "po.outstanding": "Remaining",
+  "po.itemCount": "Items",
+  "po.totalQty": "Total qty",
+  "po.receivedValue": "Received",
+  "po.remainingValue": "Remaining",
   "po.submit": "Submit",
-  "po.approve": "Approve",
+  "po.approve": "Confirm",
   "po.cancelOrder": "Cancel order",
   "po.status.draft": "Draft",
-  "po.status.submitted": "Submitted",
-  "po.status.approved": "Approved",
-  "po.status.partially_received": "Partially received",
-  "po.status.received": "Received",
+  "po.status.submitted": "Pending",
+  "po.status.approved": "Confirmed",
+  "po.status.partially_received": "Partial receipt",
+  "po.status.received": "Completed",
   "po.status.cancelled": "Cancelled",
   "po.notExternal":
     "Statuses are local workflow only — not sent to or acknowledged by the supplier.",
   "po.empty": "No purchase orders yet. Create a draft using an existing supplier and items.",
+  "po.import": "Import",
+  "po.export": "Export",
+  "po.reports": "Reports",
+  "po.importUnavailable":
+    "Bulk purchase order import is not available in this browser demo. Create orders manually or export the filtered list as CSV.",
+  "po.toast.exported": "Purchase orders exported to CSV.",
+  "po.editDraft": "Edit draft",
+  "po.receiveGoods": "Receive goods",
+  "po.receipts": "Linked receipts",
+  "po.fxSnapshot": "FX snapshot (EGP/USD)",
+  "po.reference": "Reference",
+  "po.warehouse": "Receiving warehouse",
+  "po.kpi.total": "Total orders",
+  "po.kpi.draft": "Draft",
+  "po.kpi.submitted": "Submitted",
+  "po.kpi.approved": "Confirmed",
+  "po.kpi.partial": "Partial",
+  "po.kpi.received": "Received",
+  "po.kpi.cancelled": "Cancelled",
+  "po.kpi.value": "Open value",
+  "po.kpi.pending": "Pending",
+  "po.kpi.confirmed": "Confirmed",
+  "po.kpi.completed": "Fully received",
+  "po.kpi.inReceiving": "In receiving",
+  "po.kpi.purchaseValue": "Total purchase value",
+  "po.filterStatus": "Status",
+  "po.filterStatusAll": "All statuses",
+  "po.filterSupplier": "Supplier",
+  "po.filterSupplierAll": "All suppliers",
+  "po.filterWarehouse": "Warehouse",
+  "po.filterWarehouseAll": "All warehouses",
+  "po.filterCurrency": "Currency",
+  "po.filterCurrencyAll": "All currencies",
+  "po.filterPeriod": "Date range",
+  "po.searchPlaceholder": "Search by PO number, supplier, or item…",
+  "po.applyFilters": "Apply",
+  "po.resetFilters": "Reset",
+  "po.selectRow": "Select order",
+  "po.viewDetails": "View details",
+  "po.orderInfo": "Order information",
+  "po.tab.overview": "Overview",
+  "po.tab.items": "Items",
+  "po.tab.receipts": "Receipts",
+  "po.tab.import": "Import",
+  "po.tab.finance": "Finance",
+  "po.tab.attachments": "Attachments",
+  "po.tab.notes": "Notes",
+  "po.tab.activity": "Activity log",
+  "po.receivingProgress": "Receiving progress",
+  "po.lineStatus": "Line status",
+  "po.lineStatus.open": "Not received",
+  "po.lineStatus.partial": "Partial",
+  "po.lineStatus.complete": "Received",
+  "po.updatedAt": "Last updated",
+  "po.purchaseInvoices": "Purchase invoices",
+  "po.invoicesEmpty": "No purchase invoices linked to this order.",
+  "po.shipmentsEmpty": "No import shipment linked to this order.",
+  "po.related": "Related records",
+  "po.exportOrder": "Export order",
+  "po.oem": "OEM",
+  "po.partNumber": "Part number",
+  "po.allocationStatus": "Cost allocation",
+  "po.landedHint":
+    "Allocated landed costs do not rewrite PO unit prices. See Import Costs / item pricing.",
+  "po.lastLandedCost": "Last landed cost",
+  "po.allocatedUnitCost": "Allocated unit cost",
+  "po.purchasePrice": "PO unit price",
+  "po.threeWayMatch": "Three-way match (PO · GR · Invoice)",
+  "po.match.ordered": "Ordered",
+  "po.match.received": "Received",
+  "po.match.invoiced": "Invoiced",
+  "po.match.invoiceable": "Still invoiceable",
+  "po.match.poPrice": "PO price",
+  "po.match.invoicePrice": "Invoice price",
+  "po.match.variance": "Price Δ",
+  "po.match.state": "Match",
+  "po.match.matched": "Matched",
+  "po.match.partial": "Partial",
+  "po.match.quantity_mismatch": "Qty mismatch",
+  "po.match.price_mismatch": "Price mismatch",
+  "po.match.pending_review": "Pending review",
+  "po.invoicePaid": "Paid",
+  "po.invoiceOutstanding": "Outstanding",
+  "po.financeLinks": "Finance navigation",
+  "po.link.purchaseInvoices": "Purchase invoices",
+  "po.link.supplierBalances": "Supplier balances",
+  "po.link.importCosts": "Import costs",
+  "po.importCharges": "Import charges",
+  "po.charge.freight": "Freight",
+  "po.charge.customs": "Customs",
+  "po.charge.insurance": "Insurance",
+  "po.charge.other": "Other",
+  "po.goodsValue": "Goods value",
+  "po.bol": "Bill of lading",
+  "po.vessel": "Vessel",
+  "po.seal": "Seal",
+  "po.supplierWhatsapp": "WhatsApp",
+  "po.commitmentNote":
+    "This purchase order is a commitment. Inventory changes only after a posted goods receipt. Payables require a posted purchase invoice.",
+  "po.viewReceipt": "Open receipt",
+  "po.attachmentsUnavailable":
+    "Document attachments are not available in this frontend-only build.",
+  "po.attachmentsEmpty": "No attachments.",
+  "po.activityEmpty": "No activity recorded for this order yet.",
+  "po.notesEmpty": "No notes on this order.",
+  "po.receiptsEmpty": "No goods receipts linked yet.",
+  "po.linkedShipments": "Linked import shipments",
+  "po.shipmentStockPosted": "Stock posted / arrived",
+  "po.shipmentInTransit": "In transit (not warehouse stock)",
+  "po.financialSummary": "Financial summary",
+  "po.subtotal": "Subtotal",
+  "po.grandTotal": "Grand total",
+  "po.pageSize": "Rows",
+  "po.showingRange": "Showing {from}–{to} of {total} orders",
+  "po.pagination.first": "First",
+  "po.pagination.prev": "Previous",
+  "po.pagination.next": "Next",
+  "po.pagination.last": "Last",
+  "po.validation.supplier": "Select an active supplier.",
+  "po.validation.lines": "Add at least one line item.",
+  "po.validation.qty": "Quantity must be greater than zero.",
+  "po.validation.price": "Enter a valid unit price.",
+  "po.validation.currency": "Select a currency.",
+  "po.validation.warehouse": "Select a receiving warehouse.",
+  "po.validation.item": "Select an item for every line.",
+  "po.createdBy": "Created by",
+  "po.wizard.supplier": "Supplier",
+  "po.wizard.header": "Order details",
+  "po.wizard.lines": "Items",
+  "po.wizard.review": "Review",
+  "po.wizard.progress": "Step {step} of 4",
+  "po.wizard.back": "Back",
+  "po.wizard.next": "Continue",
+  "po.wizard.confirmSave": "Save draft",
+  "po.openSupplier": "Open supplier",
+  "po.supplierCode": "Supplier code",
+  "po.supplierCountry": "Country",
+  "po.supplierPhone": "Phone",
+  "po.supplierEmail": "Email",
+  "po.supplierBalance": "Supplier balance",
+  "po.supplierBalanceNote":
+    "Balance is from the existing supplier record — creating a PO does not post payables.",
+  "po.noSupplierHint": "Need a supplier first?",
+  "po.goSuppliers": "Go to Suppliers",
+  "po.itemSearch": "Filter catalog",
+  "po.itemSearchPlaceholder":
+    "Search by code, name, OEM, part number, or barcode…",
+  "po.createStockNote":
+    "Saving creates a draft only. Stock increases only after a posted goods receipt.",
+  "po.overReceipt": "Cannot receive more than the outstanding quantity.",
   "gr.title": "Goods receipts",
   "gr.add": "Receive goods",
   "gr.po": "Purchase order",
@@ -379,14 +766,58 @@ const en: Record<OpsKey, string> = {
   "gr.date": "Receipt date",
   "gr.empty": "No goods receipts yet.",
   "gr.success": "Goods received and stock updated.",
+  "gr.import": "Import",
+  "gr.export": "Export",
+  "gr.importUnavailable":
+    "Bulk goods-receipt import is not available in this frontend-only build.",
+  "gr.toast.exported": "Goods receipts exported to CSV.",
+  "gr.lines": "Lines",
   "stock.movements": "Stock movements",
   "stock.transfers": "Stock transfers",
+  "stock.adjustments": "Stock adjustments",
   "stock.from": "From warehouse",
   "stock.to": "To warehouse",
   "stock.qty": "Quantity",
+  "stock.qtyIn": "Qty in",
+  "stock.qtyOut": "Qty out",
+  "stock.balanceAfter": "Balance after",
+  "stock.movementId": "Movement #",
+  "stock.filterType": "Movement type",
+  "stock.filterTypeAll": "All types",
+  "stock.filterWarehouseAll": "All warehouses",
+  "stock.available": "Available",
+  "stock.systemQty": "System qty",
+  "stock.countedQty": "Counted qty",
+  "stock.difference": "Difference",
+  "stock.opening": "Opening balance",
+  "stock.openingPosted": "Opening balance posted.",
+  "stock.openingDuplicate": "Opening balance already posted for this item and warehouse.",
   "stock.reason": "Reason",
   "stock.insufficient": "Insufficient stock at source warehouse.",
   "stock.transferSuccess": "Transfer recorded.",
+  "ops.import": "Import",
+  "ops.export": "Export",
+  "ops.exportSuccess": "Exported.",
+  "stock.kpi.total": "Movements",
+  "stock.kpi.in": "Qty in",
+  "stock.kpi.out": "Qty out",
+  "stock.kpi.transfer": "Transfer qty",
+  "stock.kpi.adjust": "Adjustment qty",
+  "stock.kpi.transfers": "Transfers",
+  "stock.kpi.completed": "Completed",
+  "stock.kpi.incomplete": "Incomplete",
+  "stock.kpi.transferQty": "Transferred qty",
+  "stock.kpi.adjTotal": "Adjustments",
+  "stock.kpi.adjUp": "Increases",
+  "stock.kpi.adjDown": "Decreases",
+  "stock.balanceBefore": "Balance before",
+  "stock.details": "Details",
+  "stock.addLine": "Add item",
+  "stock.removeLine": "Remove",
+  "stock.batchTransfer": "Confirm transfer",
+  "stock.viewStocktaking": "Stocktaking",
+  "stock.createReceive": "New receipt",
+  "stock.createIssue": "New issue",
 };
 
 const ar: Record<OpsKey, string> = {
@@ -434,6 +865,8 @@ const ar: Record<OpsKey, string> = {
   "warehouses.form.keepEditing": "متابعة التعديل",
   "warehouses.form.unsaved": "لديك تغييرات غير محفوظة.",
   "warehouses.form.editStep": "تعديل",
+  "warehouses.form.useSuggested": "استخدم المقترح",
+  "warehouses.form.optional": "اختياري",
   "warehouses.wizard.step1": "الهوية",
   "warehouses.wizard.step2": "الموقع",
   "warehouses.wizard.step3": "الحالة والملاحظات",
@@ -442,12 +875,15 @@ const ar: Record<OpsKey, string> = {
   "warehouses.wizard.next": "متابعة",
   "warehouses.wizard.back": "رجوع",
   "warehouses.wizard.saving": "جاري الحفظ…",
+  "warehouses.wizard.done": "تم",
+  "warehouses.wizard.openRecord": "فتح المخزن",
   "warehouses.wizard.kindHint":
     "اختر دور المخزن المستخدم في حركات المخزون والفلاتر.",
   "warehouses.wizard.locationOptional":
     "الموقع اختياري ويمكن استكماله لاحقًا من تفاصيل المخزن.",
   "warehouses.wizard.notesOptional":
     "حالة التشغيل وملاحظات داخلية لفريق المخزن.",
+  "warehouses.action.view": "عرض التفاصيل",
   "warehouses.toast.created": "تم إنشاء المخزن.",
   "warehouses.toast.updated": "تم تحديث المخزن.",
   "warehouses.toast.activated": "تم تفعيل المخزن.",
@@ -470,6 +906,8 @@ const ar: Record<OpsKey, string> = {
   "warehouses.delete.confirm": "حذف نهائي",
   "warehouses.delete.blocked":
     "تعذر الحذف: الدفتر يحتوي {qty} كمية على {items} بند/بنود. أوقف المخزن بدلاً من ذلك، أو صفِّ الرصيد أولاً.",
+  "warehouses.delete.blockedToast":
+    "لا يمكن حذف مخزن ما زال له صفوف رصيد في الدفتر. أوقف المخزن بدلاً من ذلك.",
   "warehouses.stock": "الرصيد المتاح",
   "warehouses.kind.main": "رئيسي",
   "warehouses.kind.new_parts": "قطع غيار جديدة",
@@ -483,6 +921,10 @@ const ar: Record<OpsKey, string> = {
   "warehouses.kpi.items": "أصناف الكتالوج",
   "warehouses.kpi.lowStock": "أصناف تحت الحد الأدنى",
   "warehouses.kpi.movements": "حركات المخزون",
+  "warehouses.kpi.totalQty": "إجمالي الكمية",
+  "warehouses.kpi.outOfStock": "صفوف نفاد المخزون",
+  "warehouses.kpi.negative": "أرصدة سالبة",
+  "warehouses.kpi.value": "قيمة المخزون (تقديري)",
   "warehouses.balances": "أرصدة المخزون",
   "warehouses.searchBalances":
     "بحث بالصنف أو الكود أو OEM أو رقم القطعة أو الباركود",
@@ -545,37 +987,203 @@ const ar: Record<OpsKey, string> = {
   "customers.notes": "ملاحظات",
   "customers.demoBalance":
     "الرصيد حقل تجريبي (مبيعات − مقبوضات). ليس دفتر ذمم مدينة مرحّل.",
+  "customers.import": "استيراد",
+  "customers.export": "تصدير",
+  "customers.importUnavailable":
+    "استيراد العملاء بالجملة غير متاح في العرض التجريبي بالمتصفح. استخدم إضافة عميل أو صدّر القائمة الحالية كـ CSV.",
+  "customers.toast.exported": "تم تصدير العملاء إلى CSV.",
   "po.title": "أوامر الشراء",
+  "po.subtitle":
+    "إدارة دورة المشتريات من إنشاء أوامر الشراء حتى الاستلام وربطها بالمخزون.",
+  "po.crumb.purchasing": "المشتريات",
   "po.add": "أمر شراء جديد",
-  "po.number": "رقم الأمر",
+  "po.number": "رقم أمر الشراء",
   "po.supplier": "المورد",
   "po.date": "تاريخ الأمر",
-  "po.expected": "التوريد المتوقع",
+  "po.expected": "تاريخ التوريد المتوقع",
   "po.currency": "العملة",
-  "po.total": "الإجمالي",
+  "po.total": "القيمة الإجمالية",
   "po.status": "الحالة",
   "po.notes": "ملاحظات",
   "po.lines": "البنود",
   "po.addLine": "إضافة بند",
   "po.item": "الصنف",
+  "po.itemCode": "كود الصنف",
+  "po.itemName": "اسم الصنف",
+  "po.manufacturer": "الشركة المصنعة",
+  "po.uom": "الوحدة",
   "po.qty": "الكمية",
-  "po.unitPrice": "سعر الوحدة",
-  "po.lineTotal": "إجمالي البند",
+  "po.unitPrice": "سعر الشراء",
+  "po.lineTotal": "الإجمالي",
   "po.received": "المستلم",
   "po.outstanding": "المتبقي",
+  "po.itemCount": "عدد الأصناف",
+  "po.totalQty": "إجمالي الكمية",
+  "po.receivedValue": "المستلم",
+  "po.remainingValue": "المتبقي",
   "po.submit": "إرسال",
-  "po.approve": "اعتماد",
+  "po.approve": "تأكيد",
   "po.cancelOrder": "إلغاء الأمر",
   "po.status.draft": "مسودة",
-  "po.status.submitted": "مُرسل",
-  "po.status.approved": "معتمد",
+  "po.status.submitted": "معلّق",
+  "po.status.approved": "مؤكد",
   "po.status.partially_received": "استلام جزئي",
-  "po.status.received": "مستلم",
-  "po.status.cancelled": "ملغى",
+  "po.status.received": "مكتمل",
+  "po.status.cancelled": "ملغي",
   "po.notExternal":
     "الحالات سير عمل محلي فقط — لا تُرسل إلى المورد ولا تعني قبوله.",
   "po.empty":
     "لا توجد أوامر شراء بعد. أنشئ مسودة باستخدام مورد وأصناف موجودة.",
+  "po.import": "استيراد",
+  "po.export": "تصدير",
+  "po.reports": "تقارير",
+  "po.importUnavailable":
+    "استيراد أوامر الشراء بالجملة غير متاح في العرض التجريبي بالمتصفح. أنشئ الأوامر يدوياً أو صدّر القائمة المصفّاة كـ CSV.",
+  "po.toast.exported": "تم تصدير أوامر الشراء إلى CSV.",
+  "po.editDraft": "تعديل المسودة",
+  "po.receiveGoods": "استلام بضاعة",
+  "po.receipts": "إيصالات مرتبطة",
+  "po.fxSnapshot": "لقطة سعر الصرف (ج.م/دولار)",
+  "po.reference": "مرجع",
+  "po.warehouse": "مخزن الاستلام",
+  "po.kpi.total": "إجمالي الأوامر",
+  "po.kpi.draft": "مسودة",
+  "po.kpi.submitted": "مُرسل",
+  "po.kpi.approved": "مؤكدة",
+  "po.kpi.partial": "جزئي",
+  "po.kpi.received": "مستلم",
+  "po.kpi.cancelled": "ملغى",
+  "po.kpi.value": "قيمة مفتوحة",
+  "po.kpi.pending": "معلقة",
+  "po.kpi.confirmed": "مؤكدة",
+  "po.kpi.completed": "مكتملة الاستلام",
+  "po.kpi.inReceiving": "قيد الاستلام",
+  "po.kpi.purchaseValue": "إجمالي قيمة المشتريات",
+  "po.filterStatus": "الحالة",
+  "po.filterStatusAll": "كل الحالات",
+  "po.filterSupplier": "المورد",
+  "po.filterSupplierAll": "كل الموردين",
+  "po.filterWarehouse": "المخزن",
+  "po.filterWarehouseAll": "كل المخازن",
+  "po.filterCurrency": "العملة",
+  "po.filterCurrencyAll": "كل العملات",
+  "po.filterPeriod": "الفترة الزمنية",
+  "po.searchPlaceholder": "البحث برقم الأمر أو اسم المورد أو الصنف…",
+  "po.applyFilters": "تطبيق",
+  "po.resetFilters": "إعادة تعيين",
+  "po.selectRow": "تحديد الأمر",
+  "po.viewDetails": "عرض التفاصيل",
+  "po.orderInfo": "بيانات الأمر",
+  "po.tab.overview": "نظرة عامة",
+  "po.tab.items": "الأصناف",
+  "po.tab.receipts": "الاستلامات",
+  "po.tab.import": "الاستيراد",
+  "po.tab.finance": "المالية",
+  "po.tab.attachments": "المرفقات",
+  "po.tab.notes": "الملاحظات",
+  "po.tab.activity": "سجل العمليات",
+  "po.receivingProgress": "تقدم الاستلام",
+  "po.lineStatus": "حالة البند",
+  "po.lineStatus.open": "لم يُستلم",
+  "po.lineStatus.partial": "جزئي",
+  "po.lineStatus.complete": "مستلم",
+  "po.updatedAt": "آخر تحديث",
+  "po.purchaseInvoices": "فواتير المشتريات",
+  "po.invoicesEmpty": "لا توجد فواتير مشتريات مرتبطة بهذا الأمر.",
+  "po.shipmentsEmpty": "لا توجد شحنة استيراد مرتبطة بهذا الأمر.",
+  "po.related": "سجلات مرتبطة",
+  "po.exportOrder": "تصدير الأمر",
+  "po.oem": "OEM",
+  "po.partNumber": "رقم القطعة",
+  "po.allocationStatus": "توزيع التكاليف",
+  "po.landedHint":
+    "تكاليف الاستيراد الموزّعة لا تعيد كتابة أسعار أمر الشراء. راجع تكاليف الاستيراد / تسعير الصنف.",
+  "po.lastLandedCost": "آخر تكلفة وصول",
+  "po.allocatedUnitCost": "التكلفة الموزّعة للوحدة",
+  "po.purchasePrice": "سعر أمر الشراء",
+  "po.threeWayMatch": "المطابقة الثلاثية (أمر · استلام · فاتورة)",
+  "po.match.ordered": "مطلوب",
+  "po.match.received": "مستلم",
+  "po.match.invoiced": "مفوتر",
+  "po.match.invoiceable": "قابل للفوترة",
+  "po.match.poPrice": "سعر الأمر",
+  "po.match.invoicePrice": "سعر الفاتورة",
+  "po.match.variance": "فرق السعر",
+  "po.match.state": "المطابقة",
+  "po.match.matched": "مطابق",
+  "po.match.partial": "جزئي",
+  "po.match.quantity_mismatch": "اختلاف كمية",
+  "po.match.price_mismatch": "اختلاف سعر",
+  "po.match.pending_review": "بانتظار المراجعة",
+  "po.invoicePaid": "المدفوع",
+  "po.invoiceOutstanding": "المتبقي",
+  "po.financeLinks": "روابط مالية",
+  "po.link.purchaseInvoices": "فواتير المشتريات",
+  "po.link.supplierBalances": "أرصدة الموردين",
+  "po.link.importCosts": "تكاليف الاستيراد",
+  "po.importCharges": "رسوم الاستيراد",
+  "po.charge.freight": "شحن",
+  "po.charge.customs": "جمارك",
+  "po.charge.insurance": "تأمين",
+  "po.charge.other": "أخرى",
+  "po.goodsValue": "قيمة البضاعة",
+  "po.bol": "بوليصة الشحن",
+  "po.vessel": "السفينة",
+  "po.seal": "الختم",
+  "po.supplierWhatsapp": "واتساب",
+  "po.commitmentNote":
+    "أمر الشراء التزام فقط. المخزون يتغير بعد إيصال استلام مرحّل. الذمم تتطلب فاتورة مشتريات مرحّلة.",
+  "po.viewReceipt": "فتح الإيصال",
+  "po.attachmentsUnavailable":
+    "مرفقات المستندات غير متاحة في هذا البناء الواجهي فقط.",
+  "po.attachmentsEmpty": "لا توجد مرفقات.",
+  "po.activityEmpty": "لا يوجد سجل عمليات لهذا الأمر بعد.",
+  "po.notesEmpty": "لا توجد ملاحظات على هذا الأمر.",
+  "po.receiptsEmpty": "لا توجد إيصالات استلام مرتبطة بعد.",
+  "po.linkedShipments": "شحنات استيراد مرتبطة",
+  "po.shipmentStockPosted": "تم ترحيل المخزون / وصلت",
+  "po.shipmentInTransit": "قيد الشحن (ليست مخزون مخزن)",
+  "po.financialSummary": "الملخص المالي",
+  "po.subtotal": "المجموع الفرعي",
+  "po.grandTotal": "الإجمالي النهائي",
+  "po.pageSize": "الصفوف",
+  "po.showingRange": "عرض {from}–{to} من {total} أمر",
+  "po.pagination.first": "الأولى",
+  "po.pagination.prev": "السابق",
+  "po.pagination.next": "التالي",
+  "po.pagination.last": "الأخيرة",
+  "po.validation.supplier": "اختر مورداً نشطاً.",
+  "po.validation.lines": "أضف بنداً واحداً على الأقل.",
+  "po.validation.qty": "يجب أن تكون الكمية أكبر من صفر.",
+  "po.validation.price": "أدخل سعراً صالحاً.",
+  "po.validation.currency": "اختر العملة.",
+  "po.validation.warehouse": "اختر مخزن الاستلام.",
+  "po.validation.item": "اختر صنفاً لكل بند.",
+  "po.createdBy": "أنشئ بواسطة",
+  "po.wizard.supplier": "المورد",
+  "po.wizard.header": "بيانات الأمر",
+  "po.wizard.lines": "الأصناف",
+  "po.wizard.review": "المراجعة",
+  "po.wizard.progress": "الخطوة {step} من 4",
+  "po.wizard.back": "رجوع",
+  "po.wizard.next": "متابعة",
+  "po.wizard.confirmSave": "حفظ المسودة",
+  "po.openSupplier": "فتح المورد",
+  "po.supplierCode": "رمز المورد",
+  "po.supplierCountry": "الدولة",
+  "po.supplierPhone": "الهاتف",
+  "po.supplierEmail": "البريد",
+  "po.supplierBalance": "رصيد المورد",
+  "po.supplierBalanceNote":
+    "الرصيد من سجل المورد الحالي — إنشاء أمر الشراء لا يرحّل ذمماً دائنة.",
+  "po.noSupplierHint": "تحتاج مورداً أولاً؟",
+  "po.goSuppliers": "الانتقال إلى الموردين",
+  "po.itemSearch": "تصفية الكتالوج",
+  "po.itemSearchPlaceholder":
+    "ابحث بالكود أو الاسم أو OEM أو رقم القطعة أو الباركود…",
+  "po.createStockNote":
+    "الحفظ ينشئ مسودة فقط. المخزون يزيد فقط بعد ترحيل استلام بضاعة.",
+  "po.overReceipt": "لا يمكن استلام أكثر من الكمية المتبقية.",
   "gr.title": "استلام البضائع",
   "gr.add": "استلام بضاعة",
   "gr.po": "أمر الشراء",
@@ -583,14 +1191,58 @@ const ar: Record<OpsKey, string> = {
   "gr.date": "تاريخ الاستلام",
   "gr.empty": "لا توجد إيصالات استلام بعد.",
   "gr.success": "تم استلام البضاعة وتحديث المخزون.",
+  "gr.import": "استيراد",
+  "gr.export": "تصدير",
+  "gr.importUnavailable":
+    "استيراد استلامات البضاعة بالجملة غير متاح في هذا البناء الواجهي فقط.",
+  "gr.toast.exported": "تم تصدير إيصالات الاستلام إلى CSV.",
+  "gr.lines": "البنود",
   "stock.movements": "حركات المخزون",
   "stock.transfers": "تحويلات المخزون",
+  "stock.adjustments": "تسويات المخزون",
   "stock.from": "من مخزن",
   "stock.to": "إلى مخزن",
   "stock.qty": "الكمية",
+  "stock.qtyIn": "وارد",
+  "stock.qtyOut": "صادر",
+  "stock.balanceAfter": "الرصيد بعد",
+  "stock.movementId": "رقم الحركة",
+  "stock.filterType": "نوع الحركة",
+  "stock.filterTypeAll": "كل الأنواع",
+  "stock.filterWarehouseAll": "كل المخازن",
+  "stock.available": "المتاح",
+  "stock.systemQty": "رصيد النظام",
+  "stock.countedQty": "الكمية المعدودة",
+  "stock.difference": "الفرق",
+  "stock.opening": "رصيد افتتاحي",
+  "stock.openingPosted": "تم ترحيل الرصيد الافتتاحي.",
+  "stock.openingDuplicate": "الرصيد الافتتاحي مُرحّل مسبقاً لهذا الصنف والمخزن.",
   "stock.reason": "السبب",
   "stock.insufficient": "رصيد غير كافٍ في المخزن المصدر.",
   "stock.transferSuccess": "تم تسجيل التحويل.",
+  "ops.import": "استيراد",
+  "ops.export": "تصدير",
+  "ops.exportSuccess": "تم التصدير.",
+  "stock.kpi.total": "الحركات",
+  "stock.kpi.in": "كمية واردة",
+  "stock.kpi.out": "كمية صادرة",
+  "stock.kpi.transfer": "كمية التحويل",
+  "stock.kpi.adjust": "كمية التسوية",
+  "stock.kpi.transfers": "التحويلات",
+  "stock.kpi.completed": "مكتملة",
+  "stock.kpi.incomplete": "غير مكتملة",
+  "stock.kpi.transferQty": "الكمية المحوّلة",
+  "stock.kpi.adjTotal": "التسويات",
+  "stock.kpi.adjUp": "زيادات",
+  "stock.kpi.adjDown": "نقصان",
+  "stock.balanceBefore": "الرصيد قبل",
+  "stock.details": "التفاصيل",
+  "stock.addLine": "إضافة صنف",
+  "stock.removeLine": "إزالة",
+  "stock.batchTransfer": "تأكيد التحويل",
+  "stock.viewStocktaking": "الجرد",
+  "stock.createReceive": "استلام جديد",
+  "stock.createIssue": "صرف جديد",
 };
 
 export function to(locale: Locale, key: OpsKey): string {
@@ -599,7 +1251,7 @@ export function to(locale: Locale, key: OpsKey): string {
 
 export function toCount(
   locale: Locale,
-  key: Extract<OpsKey, "warehouses.wizard.stepLabel">,
+  key: Extract<OpsKey, "warehouses.wizard.stepLabel" | "po.showingRange">,
   vars: Record<string, string | number>,
 ): string {
   let out = to(locale, key);

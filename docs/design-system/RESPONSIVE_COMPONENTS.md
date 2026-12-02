@@ -76,6 +76,7 @@ Rules:
 - Locale-aware formatting (`ar-EG` / `en-GB`) and week start (Sat AR / Sun EN).  
 - RTL/LTR via shell `dir` + logical CSS; do not fork components per language.  
 - Motion: sheet/dialog enter via existing duration tokens; respect `prefers-reduced-motion`.  
+- Overlay **MUST** portal to `document.body` (never inherit banner/`overflow`/`transform` containing blocks); z-index clears shell chrome and sits under toasts.  
 - Wire `value` / `onChange` (or equivalent page state) so KPIs, tables, and charts on time-scoped pages respect the committed range.  
 - New dashboard or dense list pages in those domains: ship with `DateRangeFilter` in the header/actions cluster; verify mobile sheet, tablet tabs, desktop dual calendar, and EN/AR. Detail/record pages must omit it.
 

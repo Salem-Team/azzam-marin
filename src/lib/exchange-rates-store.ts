@@ -10,6 +10,7 @@ import {
   saveJsonRecords,
   todayIsoDate,
 } from "@/lib/browser-entity-store";
+import { logClientActivity } from "@/lib/log-client-activity";
 import type {
   ExchangeRateFormValues,
   ExchangeRateRecord,
@@ -113,6 +114,13 @@ export function getRateAsOf(asOf: string = todayIsoDate()): ExchangeRateRecord |
   return listExchangeRates().find((r) => r.effectiveDate <= asOf);
 }
 
+/** Most recent stored FX row (same as getRateAsOf for today). */
+export function getLatestExchangeRate(
+  asOf: string = todayIsoDate(),
+): ExchangeRateRecord | undefined {
+  return getRateAsOf(asOf);
+}
+
 export function convertUsdToEgp(usd: number, asOf?: string): number | null {
   const rate = getRateAsOf(asOf);
   if (!rate || rate.egpPerUsd <= 0) return null;
@@ -140,6 +148,7 @@ export function addExchangeRate(
   if (!Number.isFinite(egpPerUsd) || egpPerUsd <= 0) {
     throw new ExchangeRateError("invalid-rate");
   }
+  const previous = getLatestExchangeRate();
   const record = normalize({
     id: generatePrefixedId(
       "fx",
@@ -154,6 +163,29 @@ export function addExchangeRate(
   rates = [record, ...rates.map(normalize)];
   persist();
   emit();
+  try {
+    logClientActivity({
+      entityType: "exchange-rate",
+      entityId: record.id,
+      action: "create",
+      summaryEn: `Exchange rate set to ${record.egpPerUsd} EGP/USD (effective ${record.effectiveDate})`,
+      summaryAr: `تعيين سعر الصرف ${record.egpPerUsd} ج.م/دولار (ساري ${record.effectiveDate})`,
+      detailBefore: previous
+        ? JSON.stringify({
+            egpPerUsd: previous.egpPerUsd,
+            effectiveDate: previous.effectiveDate,
+            id: previous.id,
+          })
+        : null,
+      detailAfter: JSON.stringify({
+        egpPerUsd: record.egpPerUsd,
+        effectiveDate: record.effectiveDate,
+        id: record.id,
+      }),
+    });
+  } catch {
+    /* activity must not break FX CRUD */
+  }
   return record;
 }
 

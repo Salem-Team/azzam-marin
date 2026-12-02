@@ -80,11 +80,14 @@ export function InventoryOverviewHero({
             <ArrowLeftRight className="size-3.5" aria-hidden />
             {to(locale, "warehouses.transfer")}
           </Link>
-          <Link href="/stock-adjustments" className={secondaryBtn}>
+          <Link href="/stock-adjustments?mode=issue" className={secondaryBtn}>
             <PackageMinus className="size-3.5" aria-hidden />
             {to(locale, "warehouses.issue")}
           </Link>
-          <Link href="/goods-receipts" className={secondaryBtn}>
+          <Link
+            href="/stock-adjustments?mode=receive"
+            className={secondaryBtn}
+          >
             <PackagePlus className="size-3.5" aria-hidden />
             {to(locale, "warehouses.receive")}
           </Link>

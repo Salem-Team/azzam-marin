@@ -53,7 +53,7 @@ export function SupplierRelatedItemsPanel({
   return (
     <PageSurface fill={false} className="overflow-hidden !shadow-none">
       <div className="border-b border-[var(--am-border-default)] px-4 py-3">
-        <h2 className="text-[13.5px] font-semibold text-[var(--am-navy-900)]">
+        <h2 className="text-[13.5px] font-semibold text-[var(--am-text-primary)]">
           {ts(locale, "suppliers.details.items")}
         </h2>
       </div>
@@ -139,7 +139,7 @@ export function SupplierRelatedItemsPanel({
                         {item ? (
                           <Link
                             href={itemDetailsHref(item.itemCode)}
-                            className="am-focus-ring font-semibold text-[var(--am-navy-900)] hover:text-[var(--am-blue-700)] hover:underline"
+                            className="am-focus-ring font-semibold text-[var(--am-text-primary)] hover:text-[var(--am-blue-700)] hover:underline"
                           >
                             {name}
                           </Link>

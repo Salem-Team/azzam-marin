@@ -15,6 +15,8 @@ export function logClientActivity(input: {
   summaryAr: string;
   actor?: ActivityActorSnapshot;
   createdAt?: string;
+  detailBefore?: string | null;
+  detailAfter?: string | null;
 }): void {
   try {
     if (

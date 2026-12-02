@@ -109,7 +109,7 @@ export function ModalDialog({
         <div className="relative flex shrink-0 items-center justify-center border-b border-[var(--am-border-default)] px-4 py-3.5 sm:px-6">
           <h2
             id={titleId}
-            className="max-w-[calc(100%-3rem)] truncate text-center text-[15px] font-bold text-[var(--am-navy-900)]"
+            className="max-w-[calc(100%-3rem)] truncate text-center text-[15px] font-bold text-[var(--am-text-primary)]"
           >
             {title}
           </h2>

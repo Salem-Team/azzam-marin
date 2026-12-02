@@ -24,8 +24,32 @@ export function purchaseOrderDetailsHref(id: string): string {
   return `/purchase-orders/${encodeURIComponent(id)}`;
 }
 
+/** Goods receipts list — optional PO deep-link for create / filter. */
+export function goodsReceiptsHref(options?: {
+  po?: string;
+  highlight?: string;
+}): string {
+  const params = new URLSearchParams();
+  if (options?.po) params.set("po", options.po);
+  if (options?.highlight) params.set("gr", options.highlight);
+  const qs = params.toString();
+  return qs ? `/goods-receipts?${qs}` : "/goods-receipts";
+}
+
+/** Import shipments list — optional shipment highlight. */
+export function importShipmentsHref(options?: {
+  shipment?: string;
+  po?: string;
+}): string {
+  const params = new URLSearchParams();
+  if (options?.shipment) params.set("shipment", options.shipment);
+  if (options?.po) params.set("po", options.po);
+  const qs = params.toString();
+  return qs ? `/import-shipments?${qs}` : "/import-shipments";
+}
+
 export function purchaseInvoiceDetailsHref(id: string): string {
-  return `/purchases/${encodeURIComponent(id)}`;
+  return `/purchase-invoices/${encodeURIComponent(id)}`;
 }
 
 export function supplierPaymentDetailsHref(id: string): string {

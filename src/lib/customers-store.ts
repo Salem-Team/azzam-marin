@@ -264,6 +264,48 @@ export function setCustomerStatus(
   return next;
 }
 
+/**
+ * Apply posted customer receipt to running totals (frontend demo — not server ACID).
+ */
+export function applyCustomerReceiptPosting(
+  customerId: string,
+  amount: number,
+): CustomerRecord {
+  ensureHydrated();
+  const existing = customers.find((c) => c.id === customerId);
+  if (!existing) throw new Error("customer-not-found");
+  const delta = Math.max(0, Number(amount) || 0);
+  const next = normalize({
+    ...existing,
+    totalReceipts: existing.totalReceipts + delta,
+    updatedAt: todayIsoDate(),
+  });
+  customers = customers.map((c) => (c.id === customerId ? next : c));
+  persist();
+  emit();
+  return next;
+}
+
+/** Reverse a prior receipt posting once. */
+export function reverseCustomerReceiptPosting(
+  customerId: string,
+  amount: number,
+): CustomerRecord {
+  ensureHydrated();
+  const existing = customers.find((c) => c.id === customerId);
+  if (!existing) throw new Error("customer-not-found");
+  const delta = Math.max(0, Number(amount) || 0);
+  const next = normalize({
+    ...existing,
+    totalReceipts: Math.max(0, existing.totalReceipts - delta),
+    updatedAt: todayIsoDate(),
+  });
+  customers = customers.map((c) => (c.id === customerId ? next : c));
+  persist();
+  emit();
+  return next;
+}
+
 export function __resetCustomersStoreForTests(
   seed: readonly CustomerRecord[] = INITIAL_CUSTOMERS,
 ): void {

@@ -64,10 +64,10 @@ import type {
 const PAGE_SIZES = [10, 25, 50] as const;
 
 const selectClass =
-  "am-focus-ring h-10 w-full min-w-0 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-navy-900)]";
+  "am-focus-ring h-10 w-full min-w-0 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-text-primary)]";
 
 const inputClass =
-  "am-focus-ring h-10 w-full min-w-0 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-navy-900)]";
+  "am-focus-ring h-10 w-full min-w-0 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-text-primary)]";
 
 export function EnginesDirectory() {
   return (
@@ -345,7 +345,7 @@ function EnginesDirectoryInner() {
     <PageFrame className="am-page--flow gap-3 lg:gap-3.5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[var(--am-blue-100)] text-[var(--am-navy-900)] ring-1 ring-[var(--am-border-default)]">
+          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[var(--am-blue-100)] text-[var(--am-text-primary)] ring-1 ring-[var(--am-border-default)]">
             <Ship className="size-4" aria-hidden />
           </span>
           <div className="min-w-0">
@@ -368,7 +368,7 @@ function EnginesDirectoryInner() {
           </button>
           <button
             type="button"
-            className="am-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+            className="am-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
             onClick={() => setImportNoteOpen(true)}
           >
             <Upload className="size-3.5" aria-hidden />
@@ -376,7 +376,7 @@ function EnginesDirectoryInner() {
           </button>
           <button
             type="button"
-            className="am-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+            className="am-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
             onClick={handleExport}
           >
             <Download className="size-3.5" aria-hidden />
@@ -624,7 +624,7 @@ function EnginesDirectoryInner() {
             </button>
             <button
               type="button"
-              className="am-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)] disabled:opacity-50"
+              className="am-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)] disabled:opacity-50"
               onClick={clearAllFilters}
               disabled={activeFilterCount === 0}
             >

@@ -8,22 +8,22 @@ const DEGREE_TONE: Record<
   { bg: string; text: string; dot: string }
 > = {
   exact: {
-    bg: "bg-[color-mix(in_srgb,var(--am-success-600)_12%,white)]",
+    bg: "bg-[color-mix(in_srgb,var(--am-success-600)_12%,var(--am-surface-raised))]",
     text: "text-[var(--am-success-600)]",
     dot: "bg-[var(--am-success-600)]",
   },
   high: {
-    bg: "bg-[color-mix(in_srgb,var(--am-blue-700)_12%,white)]",
+    bg: "bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-raised))]",
     text: "text-[var(--am-blue-700)]",
     dot: "bg-[var(--am-blue-700)]",
   },
   partial: {
-    bg: "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,white)]",
+    bg: "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,var(--am-surface-raised))]",
     text: "text-[var(--am-warning-600)]",
     dot: "bg-[var(--am-warning-600)]",
   },
   functional: {
-    bg: "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,white)]",
+    bg: "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))]",
     text: "text-[var(--am-danger-600)]",
     dot: "bg-[var(--am-danger-600)]",
   },

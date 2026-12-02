@@ -47,15 +47,13 @@ import { RecordCardLink, RecordTableRow } from "@/components/ui/record-row";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import {
   listSupplierPayments,
-  listSupplierPos,
   listSupplierPurchases,
-  type LedgerPoStatus,
-  type SupplierLinkedPo,
 } from "@/config/mock-supplier-ledger";
-import { getSupplierAnalytics } from "@/config/mock-supplier-analytics";
 import { SUPPLIER_COUNTRY_LABELS } from "@/config/mock-suppliers";
 import { td } from "@/i18n/dashboard";
+import { to, type OpsKey } from "@/i18n/ops";
 import { ts, type SupplierKey } from "@/i18n/suppliers";
+import { buildSupplierDerivedStatement } from "@/lib/accounts-payable";
 import { cn } from "@/lib/cn";
 import { formatIsoDate, formatMoney, maskAccountNumber } from "@/lib/format";
 import {
@@ -73,7 +71,6 @@ import {
   type StatementMovementType,
 } from "@/lib/suppliers/supplier-statement";
 import { useItemSupplierLinks } from "@/lib/item-suppliers-store";
-import type { PurchaseOrderStatus } from "@/types/purchase-order";
 import {
   getLastSupplierPersistError,
   planSupplierRemoval,
@@ -163,20 +160,6 @@ const TAB_IDS: DetailTab[] = [
 function parseTab(raw: string | null): DetailTab {
   if (raw && (TAB_IDS as string[]).includes(raw)) return raw as DetailTab;
   return "overview";
-}
-
-function mapStorePoStatus(status: PurchaseOrderStatus): LedgerPoStatus {
-  switch (status) {
-    case "partially_received":
-      return "partial";
-    case "received":
-      return "completed";
-    case "approved":
-    case "submitted":
-      return "inProgress";
-    default:
-      return "open";
-  }
 }
 
 function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
@@ -344,31 +327,16 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
     }
   }
 
-  const liveOrders: SupplierLinkedPo[] = storePurchaseOrders
-    .filter((o) => o.supplierId === supplier.id && o.status !== "cancelled")
-    .map((o) => ({
-      id: o.id,
-      supplierId: o.supplierId,
-      supplierEn: supplier.nameEn,
-      supplierAr: supplier.nameAr,
-      date: o.orderDate,
-      expectedDeliveryDate: o.expectedDeliveryDate || o.orderDate,
-      amount: purchaseOrderTotal(o),
-      // Ledger demo type is USD-only; live POs may be EGP — display uses runtime value.
-      currency: o.currency as SupplierLinkedPo["currency"],
-      status: mapStorePoStatus(o.status),
-    }));
-  const liveIds = new Set(liveOrders.map((o) => o.id));
-  const demoOrders = listSupplierPos(supplier.id).filter(
-    (o) => !liveIds.has(o.id),
-  );
-  const allOrders = [...liveOrders, ...demoOrders];
+  /** Orders tab = live purchase-order store only (same supplierId). */
+  const liveOrderCount = storePurchaseOrders.filter(
+    (o) => o.supplierId === supplier.id,
+  ).length;
   const allPurchases = listSupplierPurchases(supplier.id);
   const allPayments = listSupplierPayments(supplier.id);
 
   const tabCounts: Partial<Record<DetailTab, number>> = {
     items: relatedItemCount,
-    orders: allOrders.length,
+    orders: liveOrderCount,
     purchases: allPurchases.length,
     payments: allPayments.length,
   };
@@ -378,7 +346,7 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
       <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         <Link
           href="/suppliers"
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
         >
           <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
           {ts(locale, "suppliers.details.back")}
@@ -389,7 +357,7 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
         fill={false}
         className="min-w-0 overflow-visible p-0 shadow-[var(--am-shadow-sm)]"
       >
-        <header className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,white)] px-3 py-3 sm:px-4 sm:py-3.5 lg:px-5">
+        <header className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,var(--am-surface-raised))] px-3 py-3 sm:px-4 sm:py-3.5 lg:px-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
             <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
               <SupplierMark name={name} />
@@ -467,7 +435,7 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
             <div className="flex w-full shrink-0 flex-wrap items-center gap-1.5 sm:gap-2 lg:w-auto lg:justify-end">
               <button
                 type="button"
-                className="am-focus-ring inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)] sm:flex-none"
+                className="am-focus-ring inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)] sm:flex-none"
                 onClick={openEdit}
               >
                 <Pencil className="size-3.5 shrink-0" aria-hidden />
@@ -477,7 +445,7 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
               <div ref={moreRef} className="relative shrink-0">
                 <button
                   type="button"
-                  className="am-focus-ring am-touch-target inline-flex size-9 items-center justify-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+                  className="am-focus-ring am-touch-target inline-flex size-9 items-center justify-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
                   aria-label={ts(locale, "suppliers.details.moreActions")}
                   aria-haspopup="menu"
                   aria-expanded={moreOpen}
@@ -505,7 +473,7 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
                       <button
                         type="button"
                         role="menuitem"
-                        className="flex w-full px-3 py-2 text-start text-[12.5px] font-medium text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+                        className="flex w-full px-3 py-2 text-start text-[12.5px] font-medium text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
                         onClick={handleToggleStatus}
                       >
                         {ts(
@@ -518,7 +486,7 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
                       <button
                         type="button"
                         role="menuitem"
-                        className="flex w-full px-3 py-2 text-start text-[12.5px] font-medium text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+                        className="flex w-full px-3 py-2 text-start text-[12.5px] font-medium text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
                         onClick={() => {
                           setMoreOpen(false);
                           setTab("statement");
@@ -561,7 +529,7 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
                 className={
                   active
                     ? "am-focus-ring inline-flex shrink-0 items-center gap-1.5 border-b-2 border-[var(--am-blue-700)] px-2.5 py-2.5 text-[12.5px] font-semibold text-[var(--am-blue-700)] sm:px-3"
-                    : "am-focus-ring inline-flex shrink-0 items-center gap-1.5 border-b-2 border-transparent px-2.5 py-2.5 text-[12.5px] font-medium text-[var(--am-text-secondary)] hover:text-[var(--am-navy-900)] sm:px-3"
+                    : "am-focus-ring inline-flex shrink-0 items-center gap-1.5 border-b-2 border-transparent px-2.5 py-2.5 text-[12.5px] font-medium text-[var(--am-text-secondary)] hover:text-[var(--am-text-primary)] sm:px-3"
                 }
                 onClick={() => setTab(t.id)}
               >
@@ -700,18 +668,20 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
               locale={locale}
               columns={["date", "currency", "extra", "status", "amount"]}
               extraLabel={ts(locale, "suppliers.details.expectedDelivery")}
-              rows={allOrders.map((r) => ({
-                id: r.id,
-                date: r.date,
-                amount: r.amount,
-                currency: r.currency,
-                extra: formatIsoDate(r.expectedDeliveryDate, locale),
-                status: ts(
-                  locale,
-                  `suppliers.po.${r.status}` as SupplierKey,
-                ),
-                href: purchaseOrderDetailsHref(r.id),
-              }))}
+              rows={storePurchaseOrders
+                .filter((o) => o.supplierId === supplier.id)
+                .map((o) => ({
+                  id: o.id,
+                  date: o.orderDate,
+                  amount: purchaseOrderTotal(o),
+                  currency: o.currency,
+                  extra: formatIsoDate(
+                    o.expectedDeliveryDate || o.orderDate,
+                    locale,
+                  ),
+                  status: to(locale, `po.status.${o.status}` as OpsKey),
+                  href: purchaseOrderDetailsHref(o.id),
+                }))}
             />
           ) : tab === "purchases" ? (
             <TransactionTable
@@ -861,7 +831,7 @@ function ContactPanel({
             href={`https://wa.me/${waDigits}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="am-focus-ring inline-flex h-8 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12px] font-semibold text-[var(--am-success-600)] hover:bg-[color-mix(in_srgb,var(--am-success-600)_10%,white)]"
+            className="am-focus-ring inline-flex h-8 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12px] font-semibold text-[var(--am-success-600)] hover:bg-[color-mix(in_srgb,var(--am-success-600)_10%,var(--am-surface-raised))]"
           >
             <Phone className="size-3.5" aria-hidden />
             {ts(locale, "suppliers.details.whatsappAction")}
@@ -872,7 +842,7 @@ function ContactPanel({
             href={site}
             target="_blank"
             rel="noopener noreferrer"
-            className="am-focus-ring inline-flex h-8 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+            className="am-focus-ring inline-flex h-8 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
           >
             <Globe className="size-3.5" aria-hidden />
             {ts(locale, "suppliers.details.openWebsite")}
@@ -1002,7 +972,7 @@ function MaskedCopyValue({
     <div className="flex min-w-0 items-center gap-2">
       <button
         type="button"
-        className="am-focus-ring min-w-0 flex-1 rounded-[var(--am-radius-md)] text-start font-mono text-[13px] font-semibold tabular-nums text-[var(--am-navy-900)] hover:text-[var(--am-blue-700)]"
+        className="am-focus-ring min-w-0 flex-1 rounded-[var(--am-radius-md)] text-start font-mono text-[13px] font-semibold tabular-nums text-[var(--am-text-primary)] hover:text-[var(--am-blue-700)]"
         onClick={() => setRevealed((v) => !v)}
         aria-pressed={revealed}
         aria-label={
@@ -1062,7 +1032,7 @@ function InfoCardGrid({
             {row.label}
           </dt>
           <dd
-            className="mt-1 break-words text-[13px] font-semibold text-[var(--am-navy-900)]"
+            className="mt-1 break-words text-[13px] font-semibold text-[var(--am-text-primary)]"
             dir={row.ltr ? "ltr" : undefined}
           >
             {row.value}
@@ -1088,7 +1058,7 @@ function TransactionTable({
     amount: number;
     status: string;
     href?: string;
-    currency?: "USD";
+    currency?: "USD" | "EGP";
     extra?: string;
   }[];
 }) {
@@ -1121,7 +1091,7 @@ function TransactionTable({
                 </span>
                 <span className="flex items-center justify-between gap-2 text-[11.5px] text-[var(--am-text-secondary)]">
                   <span dir="ltr">{formatIsoDate(row.date, locale)}</span>
-                  <span className="font-semibold tabular-nums text-[var(--am-navy-900)]">
+                  <span className="font-semibold tabular-nums text-[var(--am-text-primary)]">
                     {formatMoney(row.amount, row.currency ?? "USD", locale)}
                   </span>
                 </span>
@@ -1131,7 +1101,7 @@ function TransactionTable({
                     {row.extra}
                   </span>
                 ) : null}
-                <span className="text-[12px] font-medium text-[var(--am-navy-900)]">
+                <span className="text-[12px] font-medium text-[var(--am-text-primary)]">
                   {row.status}
                 </span>
               </RecordCardLink>
@@ -1152,7 +1122,7 @@ function TransactionTable({
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[520px] border-collapse text-start text-[12.5px]">
           <thead>
-            <tr className="bg-[color-mix(in_srgb,var(--am-surface-page)_88%,white)] text-[10.5px] font-semibold uppercase tracking-wide text-[var(--am-text-secondary)]">
+            <tr className="bg-[color-mix(in_srgb,var(--am-surface-page)_88%,var(--am-surface-raised))] text-[10.5px] font-semibold uppercase tracking-wide text-[var(--am-text-secondary)]">
               <th className="px-3 py-2.5">{ts(locale, "suppliers.col.index")}</th>
               <th className="px-3 py-2.5">{ts(locale, "suppliers.recent.id")}</th>
               {show("date") ? (
@@ -1199,7 +1169,7 @@ function TransactionTable({
                       <span dir="ltr">{row.id}</span>
                     </RecordCardLink>
                   ) : (
-                    <span dir="ltr" className="text-[var(--am-navy-900)]">
+                    <span dir="ltr" className="text-[var(--am-text-primary)]">
                       {row.id}
                     </span>
                   )}
@@ -1215,17 +1185,17 @@ function TransactionTable({
                   </td>
                 ) : null}
                 {show("extra") ? (
-                  <td className="px-3 py-2.5 text-[var(--am-navy-900)]">
+                  <td className="px-3 py-2.5 text-[var(--am-text-primary)]">
                     {row.extra ?? "—"}
                   </td>
                 ) : null}
                 {show("amount") ? (
-                  <td className="px-3 py-2.5 text-end font-semibold tabular-nums text-[var(--am-navy-900)]">
+                  <td className="px-3 py-2.5 text-end font-semibold tabular-nums text-[var(--am-text-primary)]">
                     {formatMoney(row.amount, row.currency ?? "USD", locale)}
                   </td>
                 ) : null}
                 {show("status") ? (
-                  <td className="px-3 py-2.5 text-[12.5px] font-medium text-[var(--am-navy-900)]">
+                  <td className="px-3 py-2.5 text-[12.5px] font-medium text-[var(--am-text-primary)]">
                     {row.status}
                   </td>
                 ) : null}
@@ -1250,34 +1220,36 @@ function LedgerPanel({
   const [query, setQuery] = useState("");
   const [type, setType] = useState<StatementMovementType>("all");
 
-  const analytics = useMemo(
-    () => getSupplierAnalytics(supplier),
-    [supplier],
-  );
-
   const rows = useMemo(() => {
-    const source = analytics.statementLines;
-    const movements = source.filter((row) => !row.id.endsWith("-opening"));
-    const opening = source.find((row) => row.id.endsWith("-opening"));
-
-    const openingBalance = opening?.balance ?? 0;
-    let running = openingBalance;
-    const withBalance = movements.map((row) => {
-      running += row.debit - row.credit;
-      return { ...row, balance: running };
-    });
-
-    if (mode === "statement" && opening) {
+    // Prefer posted PI + payment derivation (annex AP honesty). Currency kept
+    // separate — this panel shows USD lines; EGP lines remain in AP aging.
+    const derived = buildSupplierDerivedStatement(supplier.id, "USD");
+    return derived.reduce<
+      Array<{
+        id: string;
+        date: string;
+        labelEn: string;
+        labelAr: string;
+        debit: number;
+        credit: number;
+        balance: number;
+      }>
+    >((acc, line) => {
+      const prev = acc.length ? acc[acc.length - 1]!.balance : 0;
       return [
+        ...acc,
         {
-          ...opening,
-          balance: openingBalance,
+          id: line.id,
+          date: line.date,
+          labelEn: line.labelEn,
+          labelAr: line.labelAr,
+          debit: line.debit,
+          credit: line.credit,
+          balance: prev + line.debit - line.credit,
         },
-        ...withBalance,
       ];
-    }
-    return withBalance;
-  }, [analytics.statementLines, mode]);
+    }, []);
+  }, [supplier.id]);
 
   const filtered = useMemo(
     () =>
@@ -1313,7 +1285,7 @@ function LedgerPanel({
         <label className="min-w-[12rem] flex-1">
           <span className="sr-only">{ts(locale, "suppliers.statement.search")}</span>
           <input
-            className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[13px] text-[var(--am-navy-900)] placeholder:text-[var(--am-text-muted)]"
+            className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[13px] text-[var(--am-text-primary)] placeholder:text-[var(--am-text-muted)]"
             placeholder={ts(locale, "suppliers.statement.search")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -1343,7 +1315,7 @@ function LedgerPanel({
         {activeFilters ? (
           <button
             type="button"
-            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12px] font-semibold text-[var(--am-navy-900)]"
+            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12px] font-semibold text-[var(--am-text-primary)]"
             onClick={clearFilters}
           >
             {ts(locale, "suppliers.clearFilters")}
@@ -1351,14 +1323,14 @@ function LedgerPanel({
         ) : null}
         <button
           type="button"
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12px] font-semibold text-[var(--am-navy-900)]"
+          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12px] font-semibold text-[var(--am-text-primary)]"
           onClick={handleExport}
         >
           {ts(locale, "suppliers.statement.export")}
         </button>
         <button
           type="button"
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12px] font-semibold text-[var(--am-navy-900)]"
+          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12px] font-semibold text-[var(--am-text-primary)]"
           onClick={handlePrint}
         >
           <Printer className="size-3.5" aria-hidden />
@@ -1375,7 +1347,7 @@ function LedgerPanel({
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-start text-[12.5px]">
               <thead>
-                <tr className="bg-[color-mix(in_srgb,var(--am-surface-page)_88%,white)] text-[10.5px] font-semibold uppercase tracking-wide text-[var(--am-text-secondary)]">
+                <tr className="bg-[color-mix(in_srgb,var(--am-surface-page)_88%,var(--am-surface-raised))] text-[10.5px] font-semibold uppercase tracking-wide text-[var(--am-text-secondary)]">
                   <th className="px-3 py-2.5">
                     {ts(locale, "suppliers.col.lastTx")}
                   </th>
@@ -1406,7 +1378,7 @@ function LedgerPanel({
                       <td className="px-3 py-2.5 tabular-nums text-[var(--am-text-secondary)]">
                         {formatIsoDate(row.date, locale)}
                       </td>
-                      <td className="px-3 py-2.5 text-[var(--am-navy-900)]">
+                      <td className="px-3 py-2.5 text-[var(--am-text-primary)]">
                         <span className="font-medium">
                           {locale === "ar" ? row.labelAr : row.labelEn}
                         </span>
@@ -1419,7 +1391,7 @@ function LedgerPanel({
                           </span>
                         ) : null}
                       </td>
-                      <td className="px-3 py-2.5 text-end font-semibold tabular-nums text-[var(--am-navy-900)]">
+                      <td className="px-3 py-2.5 text-end font-semibold tabular-nums text-[var(--am-text-primary)]">
                         {row.debit > 0
                           ? formatMoney(row.debit, "USD", locale)
                           : "—"}
@@ -1430,7 +1402,7 @@ function LedgerPanel({
                           : "—"}
                       </td>
                       {mode === "statement" ? (
-                        <td className="px-3 py-2.5 text-end font-semibold tabular-nums text-[var(--am-navy-900)]">
+                        <td className="px-3 py-2.5 text-end font-semibold tabular-nums text-[var(--am-text-primary)]">
                           {formatMoney(row.balance, "USD", locale)}
                         </td>
                       ) : null}
@@ -1460,7 +1432,7 @@ function SupplierMark({ name }: { name: string }) {
   const initials = supplierInitials(name);
   return (
     <span
-      className="inline-flex size-12 shrink-0 flex-col items-center justify-center rounded-[var(--am-radius-xl)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_8%,white)_100%)] text-[var(--am-navy-900)] shadow-[var(--am-shadow-sm)] ring-1 ring-[var(--am-border-default)] sm:size-[3.25rem]"
+      className="inline-flex size-12 shrink-0 flex-col items-center justify-center rounded-[var(--am-radius-xl)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-raised))_100%)] text-[var(--am-text-primary)] shadow-[var(--am-shadow-sm)] ring-1 ring-[var(--am-border-default)] sm:size-[3.25rem]"
       title={name}
       aria-hidden
     >
@@ -1481,7 +1453,7 @@ function MetaChip({
   return (
     <li
       className={cn(
-        "inline-flex min-w-0 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2 py-1 text-[11px] font-medium text-[var(--am-navy-900)] sm:text-[11.5px]",
+        "inline-flex min-w-0 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2 py-1 text-[11px] font-medium text-[var(--am-text-primary)] sm:text-[11.5px]",
         className,
       )}
     >

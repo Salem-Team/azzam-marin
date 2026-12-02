@@ -31,7 +31,20 @@ export interface PurchaseOrderRecord {
   currency: PurchaseOrderCurrency;
   status: PurchaseOrderStatus;
   notes: string;
+  /** Optional default receiving warehouse (receipt may still choose another active warehouse). */
+  warehouseId: string;
+  /** Optional buyer reference / external document number. */
+  referenceNumber: string;
+  /**
+   * EGP per 1 USD snapshot at create/edit time (historical).
+   * Never rewritten when live FX changes.
+   */
+  exchangeRateEgpPerUsd: number | null;
   lines: PurchaseOrderLine[];
+  /** Session actor who created the draft (frontend demo identity). */
+  createdByUserId: string;
+  createdByNameEn: string;
+  createdByNameAr: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -48,5 +61,7 @@ export interface PurchaseOrderFormValues {
   expectedDeliveryDate: string;
   currency: PurchaseOrderCurrency;
   notes: string;
+  warehouseId?: string;
+  referenceNumber?: string;
   lines: PurchaseOrderLineForm[];
 }

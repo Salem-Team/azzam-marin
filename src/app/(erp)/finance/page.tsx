@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { FinanceOverview } from "@/components/finance/finance-overview";
 
 export default function Page() {
-  return <ModulePlaceholder />;
+  return <FinanceOverview />;
 }

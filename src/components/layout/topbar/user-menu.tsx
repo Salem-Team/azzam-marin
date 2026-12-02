@@ -149,7 +149,7 @@ export function UserMenu() {
               }}
             />
             <div className="relative flex items-start gap-3">
-              <span className="relative inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,var(--am-blue-600)_0%,var(--am-navy-900)_100%)] text-[13px] font-bold tracking-wide text-white shadow-[0_6px_16px_color-mix(in_srgb,var(--am-navy-900)_22%,transparent)] ring-[3px] ring-[color-mix(in_srgb,var(--am-blue-700)_18%,white)]">
+              <span className="relative inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,var(--am-blue-600)_0%,var(--am-navy-900)_100%)] text-[13px] font-bold tracking-wide text-white shadow-[0_6px_16px_color-mix(in_srgb,var(--am-navy-900)_22%,transparent)] ring-[3px] ring-[color-mix(in_srgb,var(--am-blue-700)_18%,var(--am-surface-raised))]">
                 {MOCK_USER.initials}
                 <span
                   className="absolute end-0 top-0 size-2.5 rounded-full bg-[var(--am-success-600)] ring-2 ring-[var(--am-surface-raised)]"
@@ -157,7 +157,7 @@ export function UserMenu() {
                 />
               </span>
               <div className="min-w-0 flex-1 pt-0.5">
-                <p className="truncate text-[14px] font-bold leading-tight text-[var(--am-navy-900)]">
+                <p className="truncate text-[14px] font-bold leading-tight text-[var(--am-text-primary)]">
                   {name}
                 </p>
                 <p className="mt-0.5 truncate text-[12px] font-medium text-[var(--am-blue-700)]">
@@ -168,7 +168,7 @@ export function UserMenu() {
                 </p>
               </div>
             </div>
-            <div className="relative mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--am-blue-700)_18%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-blue-700)_6%,var(--am-surface-raised))] px-2.5 py-1 text-[10.5px] font-semibold text-[var(--am-navy-900)]">
+            <div className="relative mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--am-blue-700)_18%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-blue-700)_6%,var(--am-surface-raised))] px-2.5 py-1 text-[10.5px] font-semibold text-[var(--am-text-primary)]">
               <ShieldCheck
                 className="size-3 shrink-0 text-[var(--am-blue-700)]"
                 aria-hidden
@@ -185,13 +185,13 @@ export function UserMenu() {
                 onClick={close}
                 className={cn(
                   "am-user-menu-item group flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2.5 outline-none",
-                  "text-[13px] font-medium text-[var(--am-navy-900)]",
+                  "text-[13px] font-medium text-[var(--am-text-primary)]",
                   "hover:bg-[var(--am-surface-page)] focus-visible:bg-[var(--am-surface-page)]",
                   "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--am-blue-700)]",
                   "am-transition-colors",
                 )}
               >
-                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-page))] text-[var(--am-blue-700)] am-transition-colors group-hover:bg-[color-mix(in_srgb,var(--am-blue-700)_14%,white)]">
+                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-page))] text-[var(--am-blue-700)] am-transition-colors group-hover:bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-raised))]">
                   <UserRound className="size-3.5" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1 text-start">
@@ -206,13 +206,13 @@ export function UserMenu() {
                 onClick={close}
                 className={cn(
                   "am-user-menu-item group flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2.5 outline-none",
-                  "text-[13px] font-medium text-[var(--am-navy-900)]",
+                  "text-[13px] font-medium text-[var(--am-text-primary)]",
                   "hover:bg-[var(--am-surface-page)] focus-visible:bg-[var(--am-surface-page)]",
                   "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--am-blue-700)]",
                   "am-transition-colors",
                 )}
               >
-                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-[color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-page))] text-[var(--am-navy-900)] am-transition-colors group-hover:bg-[color-mix(in_srgb,var(--am-navy-900)_12%,white)]">
+                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-[color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-page))] text-[var(--am-text-primary)] am-transition-colors group-hover:bg-[color-mix(in_srgb,var(--am-navy-900)_12%,var(--am-surface-raised))]">
                   <Settings2 className="size-3.5" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1 text-start">

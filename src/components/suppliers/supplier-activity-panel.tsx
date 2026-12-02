@@ -70,41 +70,41 @@ const KIND_ICON: Record<SupplierActivityKind, LucideIcon> = {
 
 const KIND_TONE: Record<SupplierActivityKind, string> = {
   "supplier.create":
-    "bg-[color-mix(in_srgb,var(--am-success-600)_14%,white)] text-[var(--am-success-600)] ring-1 ring-[color-mix(in_srgb,var(--am-success-600)_28%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)] ring-1 ring-[color-mix(in_srgb,var(--am-success-600)_28%,transparent)]",
   "supplier.update":
-    "bg-[color-mix(in_srgb,var(--am-blue-700)_12%,white)] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_24%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-raised))] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_24%,transparent)]",
   "supplier.activate":
-    "bg-[color-mix(in_srgb,var(--am-success-600)_14%,white)] text-[var(--am-success-600)] ring-1 ring-[color-mix(in_srgb,var(--am-success-600)_28%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)] ring-1 ring-[color-mix(in_srgb,var(--am-success-600)_28%,transparent)]",
   "supplier.deactivate":
-    "bg-[color-mix(in_srgb,var(--am-navy-900)_10%,white)] text-[var(--am-navy-900)] ring-1 ring-[color-mix(in_srgb,var(--am-navy-900)_20%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--am-navy-900)_10%,var(--am-surface-raised))] text-[var(--am-text-primary)] ring-1 ring-[color-mix(in_srgb,var(--am-navy-900)_20%,transparent)]",
   "supplier.delete":
-    "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,white)] text-[var(--am-danger-600)] ring-1 ring-[color-mix(in_srgb,var(--am-danger-600)_28%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] text-[var(--am-danger-600)] ring-1 ring-[color-mix(in_srgb,var(--am-danger-600)_28%,transparent)]",
   "supplier.document.upload":
     "bg-[#FFF4E5] text-[#B7791F] ring-1 ring-[color-mix(in_srgb,#B7791F_28%,transparent)]",
   "supplier.document.remove":
-    "bg-[color-mix(in_srgb,var(--am-danger-600)_10%,white)] text-[var(--am-danger-600)] ring-1 ring-[color-mix(in_srgb,var(--am-danger-600)_22%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--am-danger-600)_10%,var(--am-surface-raised))] text-[var(--am-danger-600)] ring-1 ring-[color-mix(in_srgb,var(--am-danger-600)_22%,transparent)]",
   "supplier.document.replace":
     "bg-[#FFF4E5] text-[#B7791F] ring-1 ring-[color-mix(in_srgb,#B7791F_28%,transparent)]",
   "supplier.po":
-    "bg-[color-mix(in_srgb,var(--am-blue-700)_12%,white)] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_24%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-raised))] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_24%,transparent)]",
   "supplier.purchase":
-    "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,white)] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_22%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_22%,transparent)]",
   "supplier.payment":
-    "bg-[color-mix(in_srgb,var(--am-success-600)_14%,white)] text-[var(--am-success-600)] ring-1 ring-[color-mix(in_srgb,var(--am-success-600)_28%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)] ring-1 ring-[color-mix(in_srgb,var(--am-success-600)_28%,transparent)]",
 };
 
 const BADGE_TONE: Record<SupplierActivityCategory, string> = {
   profile:
-    "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,white)] text-[var(--am-blue-700)]",
+    "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
   status:
-    "bg-[color-mix(in_srgb,var(--am-navy-900)_8%,white)] text-[var(--am-navy-900)]",
+    "bg-[color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-raised))] text-[var(--am-text-primary)]",
   document: "bg-[#FFF4E5] text-[#B7791F]",
   order:
-    "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,white)] text-[var(--am-blue-700)]",
+    "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
   purchase:
-    "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,white)] text-[var(--am-blue-700)]",
+    "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
   payment:
-    "bg-[color-mix(in_srgb,var(--am-success-600)_12%,white)] text-[var(--am-success-600)]",
+    "bg-[color-mix(in_srgb,var(--am-success-600)_12%,var(--am-surface-raised))] text-[var(--am-success-600)]",
 };
 
 function ActivityTitle({ title }: { title: string }) {
@@ -113,14 +113,14 @@ function ActivityTitle({ title }: { title: string }) {
   );
   if (!match) {
     return (
-      <p className="text-[13px] font-bold leading-snug tracking-[-0.01em] text-[var(--am-navy-900)]">
+      <p className="text-[13px] font-bold leading-snug tracking-[-0.01em] text-[var(--am-text-primary)]">
         {title}
       </p>
     );
   }
   const [, label, , code] = match;
   return (
-    <p className="text-[13px] font-bold leading-snug tracking-[-0.01em] text-[var(--am-navy-900)]">
+    <p className="text-[13px] font-bold leading-snug tracking-[-0.01em] text-[var(--am-text-primary)]">
       <span>{label} </span>
       <span dir="ltr" className="inline-block font-bold tabular-nums">
         {code}
@@ -176,7 +176,7 @@ function DetailRow({
         {label}
       </span>
       <span
-        className="min-w-0 text-[13px] font-semibold text-[var(--am-navy-900)] sm:text-end"
+        className="min-w-0 text-[13px] font-semibold text-[var(--am-text-primary)] sm:text-end"
         dir={ltr ? "ltr" : undefined}
       >
         {value}
@@ -245,7 +245,7 @@ export function SupplierActivityPanel({
                 "am-focus-ring inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-semibold transition-colors",
                 active
                   ? "bg-[var(--am-navy-900)] text-white"
-                  : "bg-[var(--am-surface-raised)] text-[var(--am-text-secondary)] ring-1 ring-[var(--am-border-default)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-navy-900)]",
+                  : "bg-[var(--am-surface-raised)] text-[var(--am-text-secondary)] ring-1 ring-[var(--am-border-default)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]",
               )}
               onClick={() => setFilter(id)}
             >
@@ -265,7 +265,7 @@ export function SupplierActivityPanel({
 
       {visible.length === 0 ? (
         <div className="rounded-[var(--am-radius-lg)] border border-dashed border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-4 py-8 text-center">
-          <p className="text-[13px] font-medium text-[var(--am-navy-900)]">
+          <p className="text-[13px] font-medium text-[var(--am-text-primary)]">
             {ts(locale, "suppliers.details.activityEmpty")}
           </p>
         </div>
@@ -424,7 +424,7 @@ function ActivityDetailDialog({
         <>
           <button
             type="button"
-            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
             onClick={onClose}
           >
             {ts(locale, "suppliers.form.cancel")}

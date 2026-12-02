@@ -176,6 +176,61 @@ export function rowMatchesQuery(
   return row.searchBlob.includes(q);
 }
 
+/** First field that caused a cross-ref row to match the query. */
+export type CrossRefSearchMatchField =
+  | "originalOem"
+  | "originalPartNumber"
+  | "originalMpn"
+  | "alternativeOem"
+  | "alternativePartNumber"
+  | "alternativeMpn"
+  | "typedReference"
+  | "name"
+  | "barcode"
+  | "notes"
+  | "other";
+
+export function explainCrossRefQueryMatch(
+  row: CrossRefRelationshipRow,
+  query: string,
+): CrossRefSearchMatchField | null {
+  const q = query.trim().toLowerCase();
+  if (!q) return null;
+  const hit = (value: string | undefined | null) =>
+    Boolean(value && value.toLowerCase().includes(q));
+
+  if (hit(row.original.oemNumber)) return "originalOem";
+  if (hit(row.original.partNumber)) return "originalPartNumber";
+  if (hit(row.original.manufacturerPartNumber)) return "originalMpn";
+  if (hit(row.alternative.oemNumber)) return "alternativeOem";
+  if (hit(row.alternative.partNumber)) return "alternativePartNumber";
+  if (hit(row.alternative.manufacturerPartNumber)) return "alternativeMpn";
+  if (
+    [...(row.original.typedReferences ?? []), ...(row.alternative.typedReferences ?? [])].some(
+      (r) => hit(r.value),
+    ) ||
+    [...row.original.crossReferenceCodes, ...row.alternative.crossReferenceCodes].some(
+      (c) => hit(c),
+    )
+  ) {
+    return "typedReference";
+  }
+  if (
+    hit(row.originalItem?.nameEn) ||
+    hit(row.originalItem?.nameAr) ||
+    hit(row.alternativeItem?.nameEn) ||
+    hit(row.alternativeItem?.nameAr)
+  ) {
+    return "name";
+  }
+  if (hit(row.originalItem?.barcode) || hit(row.alternativeItem?.barcode)) {
+    return "barcode";
+  }
+  if (hit(row.notes)) return "notes";
+  if (rowMatchesQuery(row, query)) return "other";
+  return null;
+}
+
 export function filterCrossRefRows(
   rows: readonly CrossRefRelationshipRow[],
   filters: CrossRefFilters,

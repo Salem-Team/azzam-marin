@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { AutomaticRepricingDirectory } from "@/components/pricing/automatic-repricing-directory";
 
-export default function Page() {
-  return <ModulePlaceholder />;
+export default function AutomaticRepricingPage() {
+  return <AutomaticRepricingDirectory />;
 }

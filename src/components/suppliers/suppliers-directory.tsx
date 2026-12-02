@@ -306,7 +306,7 @@ function SuppliersDirectoryInner() {
   }
 
   const selectClass =
-    "am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2.5 text-[12.5px] font-medium text-[var(--am-navy-900)] hover:bg-[var(--am-surface-raised)]";
+    "am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2.5 text-[12.5px] font-medium text-[var(--am-text-primary)] hover:bg-[var(--am-surface-raised)]";
 
   const filterFields = (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -458,7 +458,7 @@ function SuppliersDirectoryInner() {
         fill={false}
         className="min-w-0 max-w-full overflow-x-clip p-0 shadow-[var(--am-shadow-sm)]"
       >
-        <div className="flex flex-col gap-2.5 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,white)] px-3 py-3 sm:px-4">
+        <div className="flex flex-col gap-2.5 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,var(--am-surface-raised))] px-3 py-3 sm:px-4">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -470,7 +470,7 @@ function SuppliersDirectoryInner() {
             </button>
             <button
               type="button"
-              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-dashed border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-3 text-[12.5px] font-semibold text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-raised)] hover:text-[var(--am-navy-900)]"
+              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-dashed border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-3 text-[12.5px] font-semibold text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-raised)] hover:text-[var(--am-text-primary)]"
               title={ts(locale, "suppliers.importSoon")}
               aria-haspopup="dialog"
               onClick={() => setImportNoteOpen(true)}
@@ -480,7 +480,7 @@ function SuppliersDirectoryInner() {
             </button>
             <button
               type="button"
-              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
               onClick={handleExport}
             >
               <Download className="size-3.5" aria-hidden />
@@ -496,7 +496,7 @@ function SuppliersDirectoryInner() {
                 value={draftQuery}
                 onChange={(e) => setDraftQuery(e.target.value)}
                 placeholder={ts(locale, "suppliers.searchPlaceholder")}
-                className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] pe-3 ps-8 text-[13px] text-[var(--am-navy-900)] placeholder:text-[var(--am-text-muted)]"
+                className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] pe-3 ps-8 text-[13px] text-[var(--am-text-primary)] placeholder:text-[var(--am-text-muted)]"
               />
             </label>
             <p className="w-full text-[12px] font-medium tabular-nums text-[var(--am-text-secondary)] sm:ms-auto sm:w-auto">
@@ -633,7 +633,7 @@ function SuppliersDirectoryInner() {
             </select>
             <button
               type="button"
-              className="am-focus-ring relative inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] bg-[var(--am-blue-100)] px-3 text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:bg-[color-mix(in_srgb,var(--am-blue-100)_70%,white)]"
+              className="am-focus-ring relative inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] bg-[var(--am-blue-100)] px-3 text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:bg-[color-mix(in_srgb,var(--am-blue-100)_70%,var(--am-surface-raised))]"
               onClick={() => {
                 setDraftFilters(filters);
                 setFiltersOpen(true);
@@ -750,7 +750,7 @@ function SuppliersDirectoryInner() {
               <span className="inline-flex size-12 items-center justify-center rounded-[var(--am-radius-xl)] bg-[var(--am-surface-page)] text-[var(--am-text-secondary)] ring-1 ring-[var(--am-border-default)]">
                 <Truck className="size-6" aria-hidden />
               </span>
-              <p className="text-[14px] font-semibold text-[var(--am-navy-900)]">
+              <p className="text-[14px] font-semibold text-[var(--am-text-primary)]">
                 {suppliers.length === 0
                   ? ts(locale, "suppliers.empty")
                   : ts(locale, "suppliers.emptyFiltered")}
@@ -847,7 +847,7 @@ function SuppliersDirectoryInner() {
             className="relative z-[1] max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-t-[var(--am-radius-xl)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] p-4 shadow-[var(--am-shadow-lg)] sm:rounded-[var(--am-radius-xl)]"
           >
             <div className="mb-4 flex items-center justify-between gap-2">
-              <h2 className="text-[15px] font-bold text-[var(--am-navy-900)]">
+              <h2 className="text-[15px] font-bold text-[var(--am-text-primary)]">
                 {ts(locale, "suppliers.filters")}
               </h2>
               <button
@@ -892,7 +892,7 @@ function SuppliersDirectoryInner() {
             aria-modal="true"
             className="relative z-[1] w-full max-w-md rounded-[var(--am-radius-xl)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] p-5 shadow-[var(--am-shadow-lg)]"
           >
-            <h2 className="text-[15px] font-bold text-[var(--am-navy-900)]">
+            <h2 className="text-[15px] font-bold text-[var(--am-text-primary)]">
               {ts(locale, "suppliers.import")}
             </h2>
             <p className="mt-2 text-[13px] text-[var(--am-text-secondary)]">
@@ -980,7 +980,7 @@ function FilterChip({
     <li>
       <button
         type="button"
-        className="am-focus-ring inline-flex h-7 max-w-full items-center gap-1 rounded-full border border-[var(--am-border-default)] bg-[var(--am-surface-page)] pe-1.5 ps-2.5 text-[11.5px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-blue-100)]"
+        className="am-focus-ring inline-flex h-7 max-w-full items-center gap-1 rounded-full border border-[var(--am-border-default)] bg-[var(--am-surface-page)] pe-1.5 ps-2.5 text-[11.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-blue-100)]"
         onClick={onRemove}
       >
         <span className="truncate">{label}</span>

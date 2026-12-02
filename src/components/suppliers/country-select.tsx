@@ -66,7 +66,7 @@ export function CountrySelect({
       <button
         type="button"
         className={cn(
-          "am-focus-ring flex h-[42px] w-full items-center gap-2 rounded-[var(--am-radius-md)] border bg-[var(--am-surface-raised)] px-3 text-start text-[13px] text-[var(--am-navy-900)] outline-none am-transition-colors",
+          "am-focus-ring flex h-[42px] w-full items-center gap-2 rounded-[var(--am-radius-md)] border bg-[var(--am-surface-raised)] px-3 text-start text-[13px] text-[var(--am-text-primary)] outline-none am-transition-colors",
           invalid
             ? "border-[var(--am-danger-600)]"
             : open
@@ -112,7 +112,7 @@ export function CountrySelect({
                     "am-focus-ring flex w-full items-center gap-2.5 px-3 py-2 text-start text-[13px] font-medium outline-none am-transition-colors",
                     active
                       ? "bg-[color-mix(in_srgb,var(--am-blue-700)_12%,transparent)] text-[var(--am-blue-700)]"
-                      : "text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]",
+                      : "text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]",
                   )}
                   onClick={() => {
                     onChange(code);

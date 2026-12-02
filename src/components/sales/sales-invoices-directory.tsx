@@ -1,0 +1,630 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Download, Plus, Trash2, Upload } from "lucide-react";
+
+import { StatusBadge } from "@/components/dashboard/status-badge";
+import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
+import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { ModalDialog } from "@/components/ui/modal-dialog";
+import { ToastProvider, useToast } from "@/components/ui/toast";
+import {
+  salesInvoiceErrorMessage,
+  tsl,
+  type SalesKey,
+} from "@/i18n/sales";
+import { to } from "@/i18n/ops";
+import { todayIsoDate } from "@/lib/browser-entity-store";
+import { getCustomerById, useCustomers } from "@/lib/customers-store";
+import type { DateRangeValue } from "@/lib/date-range";
+import { isoDateInRange } from "@/lib/date-range";
+import { formatIsoDate, formatMoney } from "@/lib/format";
+import { useItems } from "@/lib/items-store";
+import {
+  cancelSalesInvoice,
+  createSalesInvoice,
+  postSalesInvoice,
+  salesInvoiceTotal,
+  SalesInvoiceError,
+  useSalesInvoices,
+} from "@/lib/sales-invoices-store";
+import { useWarehouses } from "@/lib/warehouses-store";
+import { useLocale } from "@/providers/locale-provider";
+import type {
+  SalesInvoiceFormValues,
+  SalesInvoiceRecord,
+  SalesInvoiceStatus,
+  SalesPaymentMethod,
+} from "@/types/sales";
+
+function csvCell(value: string): string {
+  return `"${value.replace(/"/g, '""')}"`;
+}
+
+function exportInvoicesCsv(
+  rows: readonly SalesInvoiceRecord[],
+  locale: import("@/types/i18n").Locale,
+): string {
+  const headers =
+    locale === "ar"
+      ? ["الرقم", "العميل", "المخزن", "التاريخ", "الحالة", "الدفع", "العملة", "الإجمالي"]
+      : [
+          "Number",
+          "Customer",
+          "Warehouse",
+          "Date",
+          "Status",
+          "Payment",
+          "Currency",
+          "Total",
+        ];
+  const lines = [headers.map(csvCell).join(",")];
+  for (const inv of rows) {
+    const customer = getCustomerById(inv.customerId);
+    const customerName = customer
+      ? locale === "ar"
+        ? customer.nameAr
+        : customer.nameEn
+      : inv.customerId;
+    lines.push(
+      [
+        inv.number,
+        customerName,
+        inv.warehouseId,
+        inv.invoiceDate,
+        tsl(locale, `si.status.${inv.status}` as SalesKey),
+        tsl(locale, `si.payment.${inv.paymentMethod}` as SalesKey),
+        inv.currency,
+        String(salesInvoiceTotal(inv)),
+      ]
+        .map(csvCell)
+        .join(","),
+    );
+  }
+  return lines.join("\n");
+}
+
+function invoiceStatusTone(
+  status: SalesInvoiceStatus,
+): "approved" | "pending" | "out" {
+  if (status === "posted") return "approved";
+  if (status === "cancelled") return "out";
+  return "pending";
+}
+
+const EMPTY_FORM: SalesInvoiceFormValues = {
+  customerId: "",
+  warehouseId: "",
+  invoiceDate: "",
+  paymentMethod: "cash",
+  currency: "USD",
+  notes: "",
+  lines: [{ itemId: "", quantity: "1", unitPrice: "0", discount: "0" }],
+};
+
+function SalesInvoicesInner() {
+  const { locale } = useLocale();
+  const toast = useToast();
+  const invoices = useSalesInvoices();
+  const customers = useCustomers();
+  const warehouses = useWarehouses();
+  const items = useItems();
+  const [period, setPeriod] = useState<DateRangeValue | undefined>();
+  const [importNote, setImportNote] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState<SalesInvoiceFormValues>(EMPTY_FORM);
+  const [formError, setFormError] = useState("");
+
+  const activeCustomers = customers.filter((c) => c.status === "active");
+  const activeWarehouses = warehouses.filter((w) => w.status === "active");
+  const activeItems = items.filter((i) => i.status === "active");
+
+  const filtered = useMemo(() => {
+    return [...invoices]
+      .filter((inv) => {
+        if (period && !isoDateInRange(inv.invoiceDate, period)) return false;
+        return true;
+      })
+      .sort((a, b) => b.invoiceDate.localeCompare(a.invoiceDate));
+  }, [invoices, period]);
+
+  const inputClass =
+    "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
+
+  function openCreate() {
+    const cust = activeCustomers[0];
+    const wh = activeWarehouses[0];
+    setForm({
+      ...EMPTY_FORM,
+      customerId: cust?.id ?? "",
+      warehouseId: wh?.id ?? "",
+      invoiceDate: todayIsoDate(),
+    });
+    setFormError("");
+    setOpen(true);
+  }
+
+  function setLine(
+    index: number,
+    patch: Partial<SalesInvoiceFormValues["lines"][number]>,
+  ) {
+    setForm((prev) => ({
+      ...prev,
+      lines: prev.lines.map((l, i) => (i === index ? { ...l, ...patch } : l)),
+    }));
+  }
+
+  function saveDraft() {
+    try {
+      createSalesInvoice(form);
+      toast.push(tsl(locale, "si.toast.created"));
+      setOpen(false);
+    } catch (err) {
+      const code =
+        err instanceof SalesInvoiceError
+          ? err.code
+          : err instanceof Error
+            ? err.message
+            : "generic";
+      const msg = salesInvoiceErrorMessage(locale, code);
+      setFormError(msg);
+      toast.push(msg, "error");
+    }
+  }
+
+  function handlePost(inv: SalesInvoiceRecord) {
+    try {
+      postSalesInvoice(inv.id);
+      toast.push(tsl(locale, "si.toast.posted"));
+    } catch (err) {
+      const code =
+        err instanceof SalesInvoiceError
+          ? err.code
+          : err instanceof Error
+            ? err.message
+            : "generic";
+      toast.push(salesInvoiceErrorMessage(locale, code), "error");
+    }
+  }
+
+  function handleCancel(inv: SalesInvoiceRecord) {
+    try {
+      cancelSalesInvoice(inv.id);
+      toast.push(tsl(locale, "si.toast.cancelled"));
+    } catch (err) {
+      const code =
+        err instanceof SalesInvoiceError
+          ? err.code
+          : err instanceof Error
+            ? err.message
+            : "generic";
+      toast.push(salesInvoiceErrorMessage(locale, code), "error");
+    }
+  }
+
+  function handleExport() {
+    const csv = exportInvoicesCsv(filtered, locale);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `azzam-marine-sales-invoices-${todayIsoDate()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.push(tsl(locale, "si.toast.exported"));
+  }
+
+  return (
+    <PageFrame className="am-page--flow gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="am-text-page-title">{tsl(locale, "si.title")}</h1>
+          <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
+            {tsl(locale, "si.demoPersist")}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <DateRangeFilter value={period} onChange={setPeriod} />
+          <button
+            type="button"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
+            onClick={() => setImportNote(true)}
+          >
+            <Upload className="size-3.5" aria-hidden />
+            {tsl(locale, "si.import")}
+          </button>
+          <button
+            type="button"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
+            onClick={handleExport}
+            disabled={filtered.length === 0}
+          >
+            <Download className="size-3.5" aria-hidden />
+            {tsl(locale, "si.export")}
+          </button>
+          <button
+            type="button"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
+            onClick={openCreate}
+            disabled={!activeCustomers.length || !activeWarehouses.length}
+          >
+            <Plus className="size-3.5" aria-hidden />
+            {tsl(locale, "si.create")}
+          </button>
+        </div>
+      </div>
+
+      <PageSurface fill={false} className="overflow-hidden">
+        {filtered.length === 0 ? (
+          <p className="p-6 text-center text-[13px] text-[var(--am-text-secondary)]">
+            {tsl(locale, "si.empty")}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[52rem] text-start text-[12.5px]">
+              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                <tr>
+                  <th className="px-3 py-2.5">{tsl(locale, "si.col.number")}</th>
+                  <th className="px-3 py-2.5">
+                    {tsl(locale, "si.col.customer")}
+                  </th>
+                  <th className="px-3 py-2.5">
+                    {tsl(locale, "si.col.warehouse")}
+                  </th>
+                  <th className="px-3 py-2.5">{tsl(locale, "si.col.date")}</th>
+                  <th className="px-3 py-2.5">
+                    {tsl(locale, "si.col.status")}
+                  </th>
+                  <th className="px-3 py-2.5">
+                    {tsl(locale, "si.col.payment")}
+                  </th>
+                  <th className="px-3 py-2.5">{tsl(locale, "si.col.total")}</th>
+                  <th className="px-3 py-2.5">
+                    {tsl(locale, "si.col.actions")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((inv) => {
+                  const customer = getCustomerById(inv.customerId);
+                  const wh = warehouses.find((w) => w.id === inv.warehouseId);
+                  return (
+                    <tr
+                      key={inv.id}
+                      className="border-t border-[var(--am-border-default)]"
+                    >
+                      <td className="px-3 py-2.5 font-mono" dir="ltr">
+                        {inv.number}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        {customer
+                          ? locale === "ar"
+                            ? customer.nameAr
+                            : customer.nameEn
+                          : inv.customerId}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        {wh
+                          ? locale === "ar"
+                            ? wh.nameAr
+                            : wh.nameEn
+                          : inv.warehouseId}
+                      </td>
+                      <td className="px-3 py-2.5 whitespace-nowrap" dir="ltr">
+                        {formatIsoDate(inv.invoiceDate, locale)}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <StatusBadge
+                          label={tsl(
+                            locale,
+                            `si.status.${inv.status}` as SalesKey,
+                          )}
+                          tone={invoiceStatusTone(inv.status)}
+                        />
+                      </td>
+                      <td className="px-3 py-2.5">
+                        {tsl(
+                          locale,
+                          `si.payment.${inv.paymentMethod}` as SalesKey,
+                        )}
+                      </td>
+                      <td className="px-3 py-2.5" dir="ltr">
+                        {formatMoney(
+                          salesInvoiceTotal(inv),
+                          inv.currency,
+                          locale,
+                        )}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <div className="flex flex-wrap gap-2">
+                          {inv.status === "draft" ? (
+                            <button
+                              type="button"
+                              className="text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
+                              onClick={() => handlePost(inv)}
+                            >
+                              {tsl(locale, "si.post")}
+                            </button>
+                          ) : null}
+                          {inv.status === "draft" || inv.status === "posted" ? (
+                            <button
+                              type="button"
+                              className="text-[12px] font-semibold text-[var(--am-danger-600)] hover:underline"
+                              onClick={() => handleCancel(inv)}
+                            >
+                              {tsl(locale, "si.cancel")}
+                            </button>
+                          ) : null}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </PageSurface>
+
+      <ModalDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title={tsl(locale, "si.create")}
+        size="lg"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border px-3 text-[12.5px] font-semibold"
+              onClick={() => setOpen(false)}
+            >
+              {to(locale, "ops.cancel")}
+            </button>
+            <button
+              type="button"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              onClick={saveDraft}
+            >
+              {to(locale, "ops.save")}
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-3">
+          {formError ? (
+            <p className="text-[12.5px] font-medium text-[var(--am-danger-600)]">
+              {formError}
+            </p>
+          ) : null}
+          <label className="block">
+            <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+              {tsl(locale, "si.customer")}
+            </span>
+            <select
+              className={inputClass}
+              value={form.customerId}
+              onChange={(e) =>
+                setForm({ ...form, customerId: e.target.value })
+              }
+            >
+              <option value="">—</option>
+              {activeCustomers.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {locale === "ar" ? c.nameAr : c.nameEn} ({c.code})
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                {tsl(locale, "si.warehouse")}
+              </span>
+              <select
+                className={inputClass}
+                value={form.warehouseId}
+                onChange={(e) =>
+                  setForm({ ...form, warehouseId: e.target.value })
+                }
+              >
+                <option value="">—</option>
+                {activeWarehouses.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {locale === "ar" ? w.nameAr : w.nameEn} ({w.code})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                {tsl(locale, "si.date")}
+              </span>
+              <input
+                type="date"
+                className={inputClass}
+                dir="ltr"
+                value={form.invoiceDate}
+                onChange={(e) =>
+                  setForm({ ...form, invoiceDate: e.target.value })
+                }
+              />
+            </label>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                {tsl(locale, "si.payment")}
+              </span>
+              <select
+                className={inputClass}
+                value={form.paymentMethod}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    paymentMethod: e.target.value as SalesPaymentMethod,
+                  })
+                }
+              >
+                <option value="cash">{tsl(locale, "si.payment.cash")}</option>
+                <option value="credit">
+                  {tsl(locale, "si.payment.credit")}
+                </option>
+                <option value="bank_transfer">
+                  {tsl(locale, "si.payment.bank_transfer")}
+                </option>
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                {tsl(locale, "si.currency")}
+              </span>
+              <select
+                className={inputClass}
+                value={form.currency}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    currency: e.target.value as "USD" | "EGP",
+                  })
+                }
+              >
+                <option value="USD">USD</option>
+                <option value="EGP">EGP</option>
+              </select>
+            </label>
+          </div>
+          <label className="block">
+            <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+              {tsl(locale, "si.notes")}
+            </span>
+            <textarea
+              className={inputClass}
+              rows={2}
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+            />
+          </label>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <p className="text-[12.5px] font-semibold">
+                {tsl(locale, "si.lines")}
+              </p>
+              <button
+                type="button"
+                className="text-[12px] font-semibold text-[var(--am-blue-700)]"
+                onClick={() =>
+                  setForm({
+                    ...form,
+                    lines: [
+                      ...form.lines,
+                      {
+                        itemId: "",
+                        quantity: "1",
+                        unitPrice: "0",
+                        discount: "0",
+                      },
+                    ],
+                  })
+                }
+              >
+                {tsl(locale, "si.addLine")}
+              </button>
+            </div>
+            {form.lines.map((line, index) => (
+              <div
+                key={index}
+                className="grid gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] p-2 sm:grid-cols-[1fr_4rem_5rem_5rem_auto]"
+              >
+                <select
+                  className={inputClass}
+                  value={line.itemId}
+                  onChange={(e) => setLine(index, { itemId: e.target.value })}
+                >
+                  <option value="">—</option>
+                  {activeItems.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.itemCode} —{" "}
+                      {locale === "ar" ? item.nameAr : item.nameEn}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  className={inputClass}
+                  dir="ltr"
+                  inputMode="decimal"
+                  value={line.quantity}
+                  onChange={(e) => setLine(index, { quantity: e.target.value })}
+                  aria-label={tsl(locale, "si.qty")}
+                />
+                <input
+                  className={inputClass}
+                  dir="ltr"
+                  inputMode="decimal"
+                  value={line.unitPrice}
+                  onChange={(e) =>
+                    setLine(index, { unitPrice: e.target.value })
+                  }
+                  aria-label={tsl(locale, "si.unitPrice")}
+                />
+                <input
+                  className={inputClass}
+                  dir="ltr"
+                  inputMode="decimal"
+                  value={line.discount}
+                  onChange={(e) =>
+                    setLine(index, { discount: e.target.value })
+                  }
+                  aria-label={tsl(locale, "si.discount")}
+                />
+                <button
+                  type="button"
+                  className="am-focus-ring inline-flex size-9 items-center justify-center text-[var(--am-danger-600)]"
+                  disabled={form.lines.length <= 1}
+                  onClick={() =>
+                    setForm({
+                      ...form,
+                      lines: form.lines.filter((_, i) => i !== index),
+                    })
+                  }
+                  aria-label={to(locale, "ops.cancel")}
+                >
+                  <Trash2 className="size-3.5" aria-hidden />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </ModalDialog>
+
+      <ModalDialog
+        open={importNote}
+        onClose={() => setImportNote(false)}
+        title={tsl(locale, "si.import")}
+        size="md"
+        footer={
+          <div className="flex justify-end">
+            <button
+              type="button"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              onClick={() => setImportNote(false)}
+            >
+              {tsl(locale, "si.close")}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-[13px] text-[var(--am-text-secondary)]">
+          {tsl(locale, "si.importUnavailable")}
+        </p>
+      </ModalDialog>
+    </PageFrame>
+  );
+}
+
+export function SalesInvoicesDirectory() {
+  return (
+    <ToastProvider>
+      <SalesInvoicesInner />
+    </ToastProvider>
+  );
+}

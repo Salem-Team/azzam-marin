@@ -31,6 +31,7 @@ import {
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { ItemCountryFlag } from "@/components/items/item-country-flag";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { EngineCompatibilityReviewPanel } from "@/components/marine-engines/engine-compatibility-panel";
 import { EngineDeleteDialog } from "@/components/marine-engines/engine-delete-dialog";
 import {
   EngineFormDialog,
@@ -55,6 +56,11 @@ import {
   type EngineAlternativeRow,
 } from "@/lib/marine-engines/engine-relationships";
 import {
+  countRelatedSalesForEngine,
+  relatedSalesForEngine,
+  type EngineRelatedSaleRow,
+} from "@/lib/marine-engines/engine-related-sales";
+import {
   appendMarineEngineLinkActivity,
   deactivateMarineEngine,
   getLastEnginePersistError,
@@ -67,6 +73,7 @@ import {
   itemDetailsHref,
   sparePartDetailsHref,
 } from "@/lib/record-routes";
+import { useSalesInvoices } from "@/lib/sales-invoices-store";
 import { effectiveSpareOnHandQty } from "@/lib/spare-parts-display";
 import {
   deleteMarineEngineAndUnlink,
@@ -155,6 +162,7 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
   const router = useRouter();
   const toast = useToast();
   const spareParts = useSpareParts();
+  const invoices = useSalesInvoices();
   useMarineEngines();
   const engine = getMarineEngineById(engineId);
   const [tab, setTab] = useState<DetailTab>("overview");
@@ -198,6 +206,17 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
 
   const partsCount = engine
     ? countCompatibleSparesForEngine(engine.id, spareParts)
+    : 0;
+
+  const relatedSales = useMemo(
+    () =>
+      engine
+        ? relatedSalesForEngine(engine.id, invoices, spareParts)
+        : [],
+    [engine, invoices, spareParts],
+  );
+  const relatedSalesCount = engine
+    ? countRelatedSalesForEngine(engine.id, invoices, spareParts)
     : 0;
 
   if (!engine) {
@@ -313,7 +332,7 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/marine-engines"
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
         >
           <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
           {tc(locale, "engines.backToList")}
@@ -330,7 +349,7 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
           <div ref={actionsRef} className="relative">
             <button
               type="button"
-              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
               aria-haspopup="menu"
               aria-expanded={actionsOpen}
               aria-controls={actionsId}
@@ -396,6 +415,7 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
           originLabel={originLabel}
           locale={locale}
           partsCount={partsCount}
+          relatedSalesCount={relatedSalesCount}
           onCopySerial={() => void copySerial()}
         />
 
@@ -413,7 +433,9 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
                 ? parts.length
                 : t.id === "alternatives"
                   ? alternatives.length
-                  : null;
+                  : t.id === "sales"
+                    ? relatedSales.length
+                    : null;
             return (
               <button
                 key={t.id}
@@ -426,7 +448,7 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
                   "am-focus-ring inline-flex shrink-0 snap-start items-center gap-1.5 rounded-[var(--am-radius-md)] px-2.5 py-2 text-[12px] font-semibold am-transition-colors sm:gap-1.5 sm:px-3 sm:text-[12.5px]",
                   active
                     ? "bg-[var(--am-navy-900)] text-white shadow-[var(--am-shadow-sm)]"
-                    : "text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-navy-900)]",
+                    : "text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]",
                 )}
                 onClick={() => setTab(t.id)}
               >
@@ -454,7 +476,7 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
           })}
         </nav>
 
-        <div role="tabpanel" className="min-w-0 border-t border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_28%,white)] p-3 sm:p-4">
+        <div role="tabpanel" className="min-w-0 border-t border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_28%,var(--am-surface-raised))] p-3 sm:p-4">
           {tab === "overview" ? (
             <div className="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,19.5rem)] lg:items-start xl:grid-cols-[minmax(0,1.45fr)_minmax(0,20.5rem)]">
               <div className="grid min-w-0 gap-3">
@@ -478,7 +500,7 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
           ) : null}
 
           {tab === "sales" ? (
-            <EmptyPanel message={tc(locale, "engines.salesEmpty")} />
+            <EngineRelatedSalesPanel rows={relatedSales} locale={locale} />
           ) : null}
 
           {tab === "alternatives" ? (
@@ -486,7 +508,13 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
           ) : null}
 
           {tab === "parts" ? (
-            <CompatiblePartsTable parts={parts} locale={locale} fill />
+            <div className="grid gap-3">
+              <EngineCompatibilityReviewPanel
+                engineId={engine.id}
+                locale={locale}
+              />
+              <CompatiblePartsTable parts={parts} locale={locale} fill />
+            </div>
           ) : null}
 
           {tab === "activity" ? (
@@ -536,6 +564,7 @@ function EngineHeroBand({
   originLabel,
   locale,
   partsCount,
+  relatedSalesCount,
   onCopySerial,
 }: {
   engine: MarineEngineRecord;
@@ -543,6 +572,7 @@ function EngineHeroBand({
   originLabel: string;
   locale: Locale;
   partsCount: number;
+  relatedSalesCount: number;
   onCopySerial: () => void;
 }) {
   const src = useItemImageSrc(item?.id ?? "", item?.imageSrc ?? null);
@@ -558,7 +588,7 @@ function EngineHeroBand({
   }
 
   return (
-    <header className="bg-[color-mix(in_srgb,var(--am-surface-page)_35%,white)]">
+    <header className="bg-[color-mix(in_srgb,var(--am-surface-page)_35%,var(--am-surface-raised))]">
       <div className="grid gap-4 p-3 sm:p-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,16rem)] lg:gap-5 lg:p-5 xl:grid-cols-[minmax(0,16.5rem)_minmax(0,1fr)_minmax(0,17rem)]">
         {/* Gallery */}
         <div className="mx-auto flex w-full max-w-[16rem] flex-col lg:mx-0">
@@ -604,7 +634,7 @@ function EngineHeroBand({
                 tone={engine.status === "active" ? "approved" : "out"}
                 className="px-2"
               />
-              <span className="inline-flex items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2 py-1 text-[12px] font-semibold text-[var(--am-navy-900)]">
+              <span className="inline-flex items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2 py-1 text-[12px] font-semibold text-[var(--am-text-primary)]">
                 <ItemCountryFlag code={engine.countryCode} />
                 {originLabel}
               </span>
@@ -705,9 +735,13 @@ function EngineHeroBand({
             <KpiMini
               icon={ShoppingCart}
               label={tc(locale, "engines.detail.kpi.sales")}
-              value={tc(locale, "engines.detail.salesUnavailable")}
+              value={
+                relatedSalesCount > 0
+                  ? String(relatedSalesCount)
+                  : tc(locale, "engines.detail.salesUnavailable")
+              }
               tone="red"
-              muted
+              muted={relatedSalesCount === 0}
             />
             <KpiMini
               icon={Link2}
@@ -721,7 +755,7 @@ function EngineHeroBand({
         {/* Summary — desktop/tablet only; mobile uses chips + KPIs above */}
         <aside className="hidden min-w-0 flex-col overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-sm)] lg:flex">
           <header className="flex items-center border-b border-[var(--am-border-default)] px-4 py-2.5">
-            <h2 className="text-[12.5px] font-bold text-[var(--am-navy-900)]">
+            <h2 className="text-[12.5px] font-bold text-[var(--am-text-primary)]">
               {tc(locale, "engines.section.summary")}
             </h2>
           </header>
@@ -801,14 +835,14 @@ function EngineIdChip({
         {label}
       </span>
       <span
-        className="font-mono font-bold tabular-nums text-[var(--am-navy-900)]"
+        className="font-mono font-bold tabular-nums text-[var(--am-text-primary)]"
         dir="ltr"
       >
         {value}
       </span>
       <button
         type="button"
-        className="am-focus-ring inline-flex size-6 items-center justify-center rounded text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-navy-900)]"
+        className="am-focus-ring inline-flex size-6 items-center justify-center rounded text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]"
         aria-label={label}
         onClick={onCopy}
       >
@@ -830,7 +864,7 @@ function EngineMetaTile({
       <p className="truncate text-[10.5px] font-semibold text-[var(--am-text-secondary)]">
         {label}
       </p>
-      <div className="mt-1 truncate text-[12.5px] font-bold text-[var(--am-navy-900)]">
+      <div className="mt-1 truncate text-[12.5px] font-bold text-[var(--am-text-primary)]">
         {value}
       </div>
     </div>
@@ -854,9 +888,9 @@ function KpiMini({
 }) {
   const iconTone =
     tone === "red"
-      ? "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,white)] text-[var(--am-danger-600)]"
+      ? "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] text-[var(--am-danger-600)]"
       : tone === "navy"
-        ? "bg-[color-mix(in_srgb,var(--am-navy-900)_8%,white)] text-[var(--am-navy-900)]"
+        ? "bg-[color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-raised))] text-[var(--am-text-primary)]"
         : "bg-[var(--am-blue-100)] text-[var(--am-blue-700)]";
 
   return (
@@ -864,7 +898,7 @@ function KpiMini({
       <div className="flex items-start justify-between gap-2">
         <p
           className={cn(
-            "min-w-0 text-[14px] font-bold leading-none tabular-nums tracking-tight text-[var(--am-navy-900)] sm:text-[15px]",
+            "min-w-0 text-[14px] font-bold leading-none tabular-nums tracking-tight text-[var(--am-text-primary)] sm:text-[15px]",
             muted && "text-[var(--am-text-secondary)]",
           )}
         >
@@ -903,7 +937,7 @@ function SummaryRow({
       <dt className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
         {label}
       </dt>
-      <dd className="min-w-0 text-end text-[12.5px] font-medium text-[var(--am-navy-900)]">
+      <dd className="min-w-0 text-end text-[12.5px] font-medium text-[var(--am-text-primary)]">
         {children}
       </dd>
     </div>
@@ -974,7 +1008,7 @@ function SpecsCard({
     <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-sm)]">
       <header className="flex items-center gap-2 border-b border-[var(--am-border-default)] px-4 py-2.5">
         <Gauge className="size-3.5 text-[var(--am-blue-700)]" aria-hidden />
-        <h2 className="text-[13px] font-bold text-[var(--am-navy-900)]">
+        <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
           {tc(locale, "engines.section.specs")}
         </h2>
       </header>
@@ -992,7 +1026,7 @@ function SpecsCard({
               <dt className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
                 {row.label}
               </dt>
-              <dd className="min-w-0 text-end text-[12.5px] font-medium text-[var(--am-navy-900)] sm:text-start">
+              <dd className="min-w-0 text-end text-[12.5px] font-medium text-[var(--am-text-primary)] sm:text-start">
                 {row.value}
               </dd>
             </div>
@@ -1014,13 +1048,13 @@ function DescriptionCard({
   return (
     <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-sm)]">
       <header className="flex items-center border-b border-[var(--am-border-default)] px-4 py-2.5">
-        <h2 className="text-[13px] font-bold text-[var(--am-navy-900)]">
+        <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
           {tc(locale, "engines.section.description")}
         </h2>
       </header>
       {text ? (
         <div className="px-4 py-3">
-          <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-[var(--am-navy-900)]">
+          <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-[var(--am-text-primary)]">
             {text}
           </p>
           <p className="mt-2 text-end text-[11px] tabular-nums text-[var(--am-text-muted)]">
@@ -1048,7 +1082,7 @@ function AdditionalCard({
   return (
     <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-sm)]">
       <header className="border-b border-[var(--am-border-default)] px-4 py-2.5">
-        <h2 className="text-[13px] font-bold text-[var(--am-navy-900)]">
+        <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
           {tc(locale, "engines.section.additional")}
         </h2>
       </header>
@@ -1057,7 +1091,7 @@ function AdditionalCard({
           <dt className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
             {tc(locale, "engines.section.item")}
           </dt>
-          <dd className="min-w-0 text-end text-[12.5px] font-medium text-[var(--am-navy-900)]">
+          <dd className="min-w-0 text-end text-[12.5px] font-medium text-[var(--am-text-primary)]">
             {item ? (
               <Link
                 href={itemDetailsHref(item.itemCode)}
@@ -1066,7 +1100,7 @@ function AdditionalCard({
                 <span className="font-mono" dir="ltr">
                   {item.itemCode}
                 </span>
-                <span className="truncate text-[11.5px] font-medium text-[var(--am-navy-900)]">
+                <span className="truncate text-[11.5px] font-medium text-[var(--am-text-primary)]">
                   {locale === "ar" ? item.nameAr : item.nameEn}
                 </span>
               </Link>
@@ -1082,7 +1116,7 @@ function AdditionalCard({
             {tc(locale, "engines.meta.updated")}
           </dt>
           <dd
-            className="text-end text-[12.5px] font-medium tabular-nums text-[var(--am-navy-900)]"
+            className="text-end text-[12.5px] font-medium tabular-nums text-[var(--am-text-primary)]"
             dir="ltr"
           >
             {formatDateTime(engine.updatedAt, locale)}
@@ -1109,7 +1143,7 @@ function CompatiblePartsTable({
     >
       <header className="flex items-center gap-2 border-b border-[var(--am-border-default)] px-4 py-2.5">
         <Link2 className="size-3.5 shrink-0 text-[var(--am-blue-700)]" aria-hidden />
-        <h2 className="text-[13px] font-bold text-[var(--am-navy-900)]">
+        <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
           {tc(locale, "engines.compatibleParts")}
         </h2>
         <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--am-blue-100)] px-1.5 text-[10px] font-bold tabular-nums text-[var(--am-blue-700)]">
@@ -1133,7 +1167,7 @@ function CompatiblePartsTable({
                   >
                     <PartThumb item={linked} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-semibold text-[var(--am-navy-900)]">
+                      <p className="truncate text-[13px] font-semibold text-[var(--am-text-primary)]">
                         {partDisplayName(part, locale)}
                       </p>
                       <p
@@ -1144,7 +1178,7 @@ function CompatiblePartsTable({
                         {part.oemNumber ? ` · ${part.oemNumber}` : ""}
                       </p>
                       <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--am-text-secondary)]">
-                        <span className="font-semibold tabular-nums text-[var(--am-navy-900)]">
+                        <span className="font-semibold tabular-nums text-[var(--am-text-primary)]">
                           {tc(locale, "engines.detail.stock")}:{" "}
                           {linked != null
                             ? effectiveSpareOnHandQty(linked)
@@ -1176,7 +1210,7 @@ function CompatiblePartsTable({
           <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[720px] border-collapse text-start text-[12.5px]">
               <thead>
-                <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_55%,white)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_55%,var(--am-surface-raised))] text-[11px] font-semibold text-[var(--am-text-secondary)]">
                   <th className="px-3 py-2.5 text-start">
                     {tc(locale, "spare.col.part")}
                   </th>
@@ -1214,7 +1248,7 @@ function CompatiblePartsTable({
                           className="am-focus-ring inline-flex max-w-full items-center gap-2 rounded"
                         >
                           <PartThumb item={linked} />
-                          <span className="min-w-0 truncate font-semibold text-[var(--am-navy-900)]">
+                          <span className="min-w-0 truncate font-semibold text-[var(--am-text-primary)]">
                             {partDisplayName(part, locale)}
                           </span>
                         </Link>
@@ -1289,10 +1323,10 @@ function AlternativesTable({
           className="size-3.5 shrink-0 text-[var(--am-blue-700)]"
           aria-hidden
         />
-        <h2 className="text-[13px] font-bold text-[var(--am-navy-900)]">
+        <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
           {tc(locale, "engines.section.alternatives")}
         </h2>
-        <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--am-surface-page)] px-1.5 text-[10px] font-bold tabular-nums text-[var(--am-navy-900)]">
+        <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--am-surface-page)] px-1.5 text-[10px] font-bold tabular-nums text-[var(--am-text-primary)]">
           {rows.length}
         </span>
       </header>
@@ -1311,7 +1345,7 @@ function AlternativesTable({
                     href={sparePartDetailsHref(part.id)}
                     className="am-focus-ring flex flex-col gap-1 px-4 py-3 hover:bg-[var(--am-surface-page)]"
                   >
-                    <span className="font-semibold text-[var(--am-navy-900)]">
+                    <span className="font-semibold text-[var(--am-text-primary)]">
                       {partDisplayName(part, locale)}
                     </span>
                     <span
@@ -1325,7 +1359,7 @@ function AlternativesTable({
                       {tc(locale, `spare.compat.degree.${link.degree}`)}
                       {link.notes ? ` · ${link.notes}` : ""}
                     </span>
-                    <span className="text-[11px] font-semibold tabular-nums text-[var(--am-navy-900)]">
+                    <span className="text-[11px] font-semibold tabular-nums text-[var(--am-text-primary)]">
                       {tc(locale, "engines.detail.stock")}:{" "}
                       {linked != null
                         ? effectiveSpareOnHandQty(linked)
@@ -1339,7 +1373,7 @@ function AlternativesTable({
           <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[560px] border-collapse text-start text-[12.5px]">
               <thead>
-                <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_55%,white)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_55%,var(--am-surface-raised))] text-[11px] font-semibold text-[var(--am-text-secondary)]">
                   <th className="px-3 py-2.5 text-start">
                     {tc(locale, "spare.col.part")}
                   </th>
@@ -1423,11 +1457,92 @@ function PartThumb({ item }: { item: CatalogItem | undefined }) {
   }
   return (
     <span
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--am-radius-sm)] bg-[var(--am-blue-100)] text-[var(--am-navy-900)]"
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--am-radius-sm)] bg-[var(--am-blue-100)] text-[var(--am-text-primary)]"
       aria-hidden
     >
       <Package className="size-3.5 opacity-80" />
     </span>
+  );
+}
+
+function EngineRelatedSalesPanel({
+  rows,
+  locale,
+}: {
+  rows: readonly EngineRelatedSaleRow[];
+  locale: Locale;
+}) {
+  if (rows.length === 0) {
+    return <EmptyPanel message={tc(locale, "engines.salesEmpty")} />;
+  }
+
+  return (
+    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-sm)]">
+      <header className="border-b border-[var(--am-border-default)] px-4 py-3">
+        <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
+          {tc(locale, "engines.tab.sales")}
+        </h2>
+        <p className="mt-1 text-[11.5px] text-[var(--am-text-secondary)]">
+          {tc(locale, "engines.sales.derivedHint")}
+        </p>
+      </header>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[36rem] text-start text-[12.5px]">
+          <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+            <tr>
+              <th className="px-3 py-2.5">{tc(locale, "engines.sales.col.invoice")}</th>
+              <th className="px-3 py-2.5">{tc(locale, "engines.sales.col.date")}</th>
+              <th className="px-3 py-2.5">{tc(locale, "engines.sales.col.item")}</th>
+              <th className="px-3 py-2.5 text-end">
+                {tc(locale, "engines.sales.col.qty")}
+              </th>
+              <th className="px-3 py-2.5 text-end">
+                {tc(locale, "engines.sales.col.total")}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr
+                key={`${row.invoiceId}-${row.itemId}-${row.sparePartId}`}
+                className="border-t border-[var(--am-border-default)]"
+              >
+                <td className="px-3 py-2.5 font-mono text-[12px]" dir="ltr">
+                  <Link
+                    href="/sales-invoices"
+                    className="text-[var(--am-blue-700)] hover:underline"
+                  >
+                    {row.invoiceNumber}
+                  </Link>
+                </td>
+                <td className="px-3 py-2.5 whitespace-nowrap" dir="ltr">
+                  {formatIsoDate(row.invoiceDate, locale)}
+                </td>
+                <td className="px-3 py-2.5">
+                  <Link
+                    href={sparePartDetailsHref(row.sparePartId)}
+                    className="font-mono text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
+                    dir="ltr"
+                  >
+                    {row.itemCode}
+                  </Link>
+                </td>
+                <td className="px-3 py-2.5 text-end tabular-nums" dir="ltr">
+                  {row.quantity}
+                </td>
+                <td className="px-3 py-2.5 text-end tabular-nums" dir="ltr">
+                  {formatMoney(
+                    row.lineTotal,
+                    row.currency === "EGP" ? "EGP" : "USD",
+                    locale,
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </PageSurface>
   );
 }
 
@@ -1451,7 +1566,7 @@ function ActivityPanel({
   return (
     <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-sm)]">
       <header className="border-b border-[var(--am-border-default)] px-4 py-3">
-        <h2 className="text-[13px] font-bold text-[var(--am-navy-900)]">
+        <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
           {tc(locale, "engines.tab.activity")}
         </h2>
       </header>
@@ -1468,7 +1583,7 @@ function ActivityPanel({
             <li key={entry.id} className="px-4 py-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-[var(--am-navy-900)]">
+                  <p className="text-[13px] font-semibold text-[var(--am-text-primary)]">
                     {locale === "ar" ? entry.summaryAr : entry.summaryEn}
                   </p>
                   <p className="mt-1 text-[11.5px] text-[var(--am-text-secondary)]">

@@ -358,7 +358,7 @@ export function SupplierDocumentsPanel({
         className={cn(
           "flex flex-col items-center justify-center gap-2 rounded-[var(--am-radius-lg)] border border-dashed px-4 py-8 am-transition-colors",
           dragging
-            ? "border-[var(--am-blue-700)] bg-[color-mix(in_srgb,var(--am-blue-100)_55%,white)]"
+            ? "border-[var(--am-blue-700)] bg-[color-mix(in_srgb,var(--am-blue-100)_55%,var(--am-surface-raised))]"
             : "border-[var(--am-border-default)] bg-[var(--am-surface-page)]",
         )}
         onDragEnter={(e) => {
@@ -377,7 +377,7 @@ export function SupplierDocumentsPanel({
           className="size-5 text-[var(--am-blue-700)]"
           aria-hidden
         />
-        <p className="text-center text-[13px] font-medium text-[var(--am-navy-900)]">
+        <p className="text-center text-[13px] font-medium text-[var(--am-text-primary)]">
           {ts(locale, "suppliers.details.documentsDrop")}
         </p>
         <p className="text-[11.5px] text-[var(--am-text-muted)]" dir="ltr">
@@ -426,7 +426,7 @@ export function SupplierDocumentsPanel({
 
       {error ? (
         <p
-          className="rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,white)] px-3 py-2 text-[12.5px] text-[var(--am-danger-600)]"
+          className="rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,var(--am-surface-raised))] px-3 py-2 text-[12.5px] text-[var(--am-danger-600)]"
           role="alert"
         >
           {error}
@@ -446,7 +446,7 @@ export function SupplierDocumentsPanel({
               />
               <div className="min-w-0 flex-1">
                 <p
-                  className="truncate text-[13px] font-semibold text-[var(--am-navy-900)]"
+                  className="truncate text-[13px] font-semibold text-[var(--am-text-primary)]"
                   dir="ltr"
                 >
                   {item.file.name}
@@ -488,7 +488,7 @@ export function SupplierDocumentsPanel({
                 />
                 <div className="min-w-0 flex-1">
                   <p
-                    className="truncate text-[13px] font-semibold text-[var(--am-navy-900)]"
+                    className="truncate text-[13px] font-semibold text-[var(--am-text-primary)]"
                     dir="ltr"
                   >
                     {item.file.name}
@@ -501,7 +501,7 @@ export function SupplierDocumentsPanel({
                 </div>
                 <button
                   type="button"
-                  className="am-focus-ring inline-flex h-8 items-center gap-1 rounded-[var(--am-radius-md)] px-2 text-[12px] font-semibold text-[var(--am-danger-600)] hover:bg-[color-mix(in_srgb,var(--am-danger-600)_10%,white)]"
+                  className="am-focus-ring inline-flex h-8 items-center gap-1 rounded-[var(--am-radius-md)] px-2 text-[12px] font-semibold text-[var(--am-danger-600)] hover:bg-[color-mix(in_srgb,var(--am-danger-600)_10%,var(--am-surface-raised))]"
                   onClick={() =>
                     onPendingChange?.(
                       pending.filter((p) => p.localId !== item.localId),
@@ -532,7 +532,7 @@ export function SupplierDocumentsPanel({
               />
               <div className="min-w-0 flex-1">
                 <p
-                  className="truncate text-[13px] font-semibold text-[var(--am-navy-900)]"
+                  className="truncate text-[13px] font-semibold text-[var(--am-text-primary)]"
                   dir="ltr"
                   title={meta.fileName}
                 >
@@ -555,7 +555,7 @@ export function SupplierDocumentsPanel({
               <div className="flex shrink-0 flex-wrap gap-1">
                 <button
                   type="button"
-                  className="am-focus-ring inline-flex h-8 items-center gap-1 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-2 text-[12px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+                  className="am-focus-ring inline-flex h-8 items-center gap-1 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-2 text-[12px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
                   onClick={() => void handlePreview(meta)}
                   disabled={busy}
                 >
@@ -571,7 +571,7 @@ export function SupplierDocumentsPanel({
                   <Download className="size-3.5" aria-hidden />
                   {ts(locale, "suppliers.details.documentsDownload")}
                 </button>
-                <label className="am-focus-ring inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-2 text-[12px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]">
+                <label className="am-focus-ring inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-2 text-[12px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]">
                   <Replace className="size-3.5" aria-hidden />
                   {ts(locale, "suppliers.details.documentsReplace")}
                   <input
@@ -587,7 +587,7 @@ export function SupplierDocumentsPanel({
                 </label>
                 <button
                   type="button"
-                  className="am-focus-ring inline-flex h-8 items-center gap-1 rounded-[var(--am-radius-md)] px-2 text-[12px] font-semibold text-[var(--am-danger-600)] hover:bg-[color-mix(in_srgb,var(--am-danger-600)_10%,white)]"
+                  className="am-focus-ring inline-flex h-8 items-center gap-1 rounded-[var(--am-radius-md)] px-2 text-[12px] font-semibold text-[var(--am-danger-600)] hover:bg-[color-mix(in_srgb,var(--am-danger-600)_10%,var(--am-surface-raised))]"
                   onClick={() => setRemoveTarget(meta)}
                   disabled={busy}
                 >
@@ -611,7 +611,7 @@ export function SupplierDocumentsPanel({
           <>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
               onClick={() => setRemoveTarget(null)}
               disabled={busy}
             >
@@ -630,7 +630,7 @@ export function SupplierDocumentsPanel({
       >
         <div className="space-y-2">
           <p
-            className="truncate font-mono text-[13px] font-semibold text-[var(--am-navy-900)]"
+            className="truncate font-mono text-[13px] font-semibold text-[var(--am-text-primary)]"
             dir="ltr"
           >
             {removeTarget?.fileName}

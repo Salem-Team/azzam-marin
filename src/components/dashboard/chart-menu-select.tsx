@@ -136,12 +136,12 @@ export function ChartMenuSelect<T extends string>({
         }}
         className={cn(
           "inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-[var(--am-border-default)]",
-          "bg-[var(--am-surface-page)] px-2.5 text-[11px] font-semibold text-[var(--am-navy-900)]",
+          "bg-[var(--am-surface-page)] px-2.5 text-[11px] font-semibold text-[var(--am-text-primary)]",
           "outline-none am-transition-colors",
-          "hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))] hover:bg-white",
+          "hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))] hover:bg-[var(--am-surface-raised)]",
           "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]",
           open &&
-            "border-[var(--am-blue-700)] bg-white text-[var(--am-blue-700)] shadow-[var(--am-shadow-sm)]",
+            "border-[var(--am-blue-700)] bg-[var(--am-surface-raised)] text-[var(--am-blue-700)] shadow-[var(--am-shadow-sm)]",
         )}
       >
         {selected?.label}
@@ -187,7 +187,7 @@ export function ChartMenuSelect<T extends string>({
                       "flex w-full cursor-pointer items-center px-3 py-2 text-start text-[12px] font-medium outline-none am-transition-colors",
                       active
                         ? "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,transparent)] text-[var(--am-blue-700)]"
-                        : "text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]",
+                        : "text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]",
                     )}
                   >
                     {option.label}

@@ -24,6 +24,7 @@ import {
   StocktakingError,
   submitStocktakingSession,
   summarizeStocktaking,
+  validateStocktakingReadyToApply,
 } from "@/lib/stocktaking-store";
 import {
   __resetWarehousesStoreForTests,
@@ -230,6 +231,27 @@ describe("stocktaking-store", () => {
     assert.ok(unavailable);
     assert.equal(unavailable!.baselineSource, "unavailable");
     assert.equal(unavailable!.systemQty, null);
+  });
+
+  it("validateStocktakingReadyToApply rejects incomplete ledger counts", () => {
+    const a = createItem(itemForm({ itemCode: "ITM-A" }));
+    const b = createItem(itemForm({ itemCode: "ITM-B", nameEn: "B" }));
+    const wh = createWarehouse(whForm());
+    receiveStock({ warehouseId: wh.id, itemId: a.id, qty: 4 });
+    receiveStock({ warehouseId: wh.id, itemId: b.id, qty: 5 });
+    const session = createStocktakingSession({
+      kind: "periodic",
+      warehouseId: wh.id,
+      scopeMode: "ledger_all",
+    });
+    setStocktakingLineCount(session.id, session.lines[0]!.id, 4);
+    const refreshed = getStocktakingSession(session.id)!;
+    const gate = validateStocktakingReadyToApply({
+      ...refreshed,
+      status: "approved",
+    });
+    assert.equal(gate.ok, false);
+    if (!gate.ok) assert.equal(gate.code, "incomplete-counts");
   });
 
   it("requires all ledger lines counted before submit", () => {

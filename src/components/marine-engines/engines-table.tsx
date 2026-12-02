@@ -52,7 +52,7 @@ function EngineThumb({
   }
   return (
     <span
-      className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-100)] text-[var(--am-navy-900)] ring-1 ring-[var(--am-border-default)]"
+      className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-100)] text-[var(--am-text-primary)] ring-1 ring-[var(--am-border-default)]"
       aria-hidden
     >
       <Ship className="size-3.5 opacity-80" />
@@ -89,10 +89,10 @@ export function EnginesTable({
                 label={`${tc(locale, "catalog.openRecord")} ${engine.model}`}
                 className="min-w-0 flex-1 overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)]"
               >
-                <div className="flex items-center justify-between gap-2 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,white)] px-3 py-2">
+                <div className="flex items-center justify-between gap-2 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,var(--am-surface-raised))] px-3 py-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <EngineThumb item={item} />
-                    <p className="truncate text-[13px] font-bold text-[var(--am-navy-900)]">
+                    <p className="truncate text-[13px] font-bold text-[var(--am-text-primary)]">
                       <span className="me-1 text-[11px] font-medium text-[var(--am-text-secondary)]">
                         {rowOffset + index + 1}.
                       </span>
@@ -114,7 +114,7 @@ export function EnginesTable({
                     <p className="font-semibold text-[var(--am-text-secondary)]">
                       {tc(locale, "engines.col.model")}
                     </p>
-                    <p className="mt-0.5 font-mono text-[13px] font-bold text-[var(--am-navy-900)]">
+                    <p className="mt-0.5 font-mono text-[13px] font-bold text-[var(--am-text-primary)]">
                       {engine.model}
                     </p>
                   </div>
@@ -151,7 +151,7 @@ export function EnginesTable({
                       {tc(locale, "engines.col.serial")}
                     </p>
                     <p
-                      className="mt-0.5 break-all font-mono text-[12px] font-semibold text-[var(--am-navy-900)]"
+                      className="mt-0.5 break-all font-mono text-[12px] font-semibold text-[var(--am-text-primary)]"
                       dir="ltr"
                     >
                       {engine.serialNumber}
@@ -192,7 +192,7 @@ export function EnginesTable({
       <div className="hidden min-w-0 overflow-x-auto xl:block">
         <table className="w-full min-w-[1080px] border-collapse text-start text-[12.5px]">
           <thead>
-            <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_55%,white)] text-[11px] font-semibold tracking-wide text-[var(--am-text-secondary)]">
+            <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_55%,var(--am-surface-raised))] text-[11px] font-semibold tracking-wide text-[var(--am-text-secondary)]">
               <th className="px-3 py-2.5 text-start">
                 {tc(locale, "catalog.col.index")}
               </th>
@@ -245,7 +245,7 @@ export function EnginesTable({
                   <td className="px-3 py-2.5">
                     <EngineThumb item={item} />
                   </td>
-                  <td className="max-w-[10rem] px-3 py-2.5 font-semibold text-[var(--am-navy-900)]">
+                  <td className="max-w-[10rem] px-3 py-2.5 font-semibold text-[var(--am-text-primary)]">
                     <span className="line-clamp-2">{engine.manufacturer}</span>
                   </td>
                   <td className="px-3 py-2.5">
@@ -258,7 +258,7 @@ export function EnginesTable({
                     </StretchedRecordLink>
                   </td>
                   <td className="px-3 py-2.5 tabular-nums">{engine.year}</td>
-                  <td className="px-3 py-2.5 font-bold tabular-nums text-[var(--am-navy-900)]">
+                  <td className="px-3 py-2.5 font-bold tabular-nums text-[var(--am-text-primary)]">
                     {engine.horsepower}
                   </td>
                   <td
@@ -277,7 +277,7 @@ export function EnginesTable({
                       </span>
                     </span>
                   </td>
-                  <td className="px-3 py-2.5 font-semibold tabular-nums text-[var(--am-navy-900)]">
+                  <td className="px-3 py-2.5 font-semibold tabular-nums text-[var(--am-text-primary)]">
                     {partsCount}
                   </td>
                   <td className="px-3 py-2.5">

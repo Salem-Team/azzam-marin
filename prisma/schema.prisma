@@ -1,0 +1,106 @@
+// AZZAM MARINE — SQLite persistence (additive to browser stores).
+// Server mutations must enforce RBAC; FE visibility is not security.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  nameEn       String
+  nameAr       String
+  passwordHash String
+  roleId       String
+  role         Role      @relation(fields: [roleId], references: [id])
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sessions     Session[]
+  auditEvents  AuditEvent[]
+}
+
+model Role {
+  /// Stable role key (admin, warehouse_manager, …)
+  id           String   @id
+  nameEn       String
+  nameAr       String
+  /// JSON string array of capability keys
+  capabilities String
+  users        User[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model CompanySettings {
+  id        String   @id @default("default")
+  nameEn    String
+  nameAr    String
+  addressEn String   @default("")
+  addressAr String   @default("")
+  phone     String   @default("")
+  email     String   @default("")
+  taxId     String   @default("")
+  logoPath  String   @default("/brand/azzam-marine-logo.png")
+  updatedAt DateTime @updatedAt
+}
+
+model Warehouse {
+  id        String   @id
+  code      String   @unique
+  nameEn    String
+  nameAr    String
+  kind      String   @default("general")
+  status    String   @default("active")
+  addressEn String   @default("")
+  addressAr String   @default("")
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  movements StockMovement[]
+}
+
+model StockMovement {
+  id            String    @id @default(cuid())
+  operationId   String    @unique
+  warehouseId   String
+  warehouse     Warehouse @relation(fields: [warehouseId], references: [id])
+  itemId        String
+  type          String
+  quantity      Float
+  referenceType String?
+  referenceId   String?
+  notes         String    @default("")
+  actorUserId   String?
+  createdAt     DateTime  @default(now())
+
+  @@index([warehouseId, itemId])
+  @@index([createdAt])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String
+  action     String
+  summaryEn  String
+  summaryAr  String
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}

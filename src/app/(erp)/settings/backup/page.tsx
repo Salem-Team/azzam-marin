@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { BackupRestoreWorkspace } from "@/components/settings/backup-restore-workspace";
 
-export default function Page() {
-  return <ModulePlaceholder />;
+export default function BackupSettingsPage() {
+  return <BackupRestoreWorkspace />;
 }

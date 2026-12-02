@@ -1,0 +1,300 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Download, Play, Upload, Zap } from "lucide-react";
+
+import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
+import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { ModalDialog } from "@/components/ui/modal-dialog";
+import { ToastProvider, useToast } from "@/components/ui/toast";
+import { tp } from "@/i18n/pricing";
+import { to } from "@/i18n/ops";
+import { todayIsoDate } from "@/lib/browser-entity-store";
+import { isoDateInRange, type DateRangeValue } from "@/lib/date-range";
+import {
+  applyAutoReprice,
+  dryRunAutoReprice,
+  useAutoRepriceRules,
+} from "@/lib/automatic-repricing-store";
+import { usePriceLists } from "@/lib/price-lists-store";
+import { useLocale } from "@/providers/locale-provider";
+import type { AutoRepricePreviewLine, AutoRepriceRule } from "@/types/pricing";
+
+function AutomaticRepricingInner() {
+  const { locale } = useLocale();
+  const toast = useToast();
+  const rules = useAutoRepriceRules();
+  const lists = usePriceLists();
+  const [period, setPeriod] = useState<DateRangeValue | undefined>();
+  const [selectedRuleId, setSelectedRuleId] = useState<string | null>(
+    rules[0]?.id ?? null,
+  );
+  const [preview, setPreview] = useState<AutoRepricePreviewLine[] | null>(null);
+  const [importNote, setImportNote] = useState(false);
+
+  const filteredRules = useMemo(() => {
+    return rules.filter((r) => {
+      if (period && !isoDateInRange(r.updatedAt.slice(0, 10), period)) return false;
+      return true;
+    });
+  }, [rules, period]);
+
+  const selectedRule =
+    filteredRules.find((r) => r.id === selectedRuleId) ?? filteredRules[0];
+
+  function ruleListCode(rule: AutoRepriceRule) {
+    return lists.find((l) => l.id === rule.priceListId)?.code ?? rule.priceListId;
+  }
+
+  function ruleTypeLabel(rule: AutoRepriceRule) {
+    return rule.ruleType === "fx_linked"
+      ? tp(locale, "pricing.auto.fxLinked")
+      : tp(locale, "pricing.auto.marginOnCost");
+  }
+
+  function runDryRun() {
+    if (!selectedRule) return;
+    try {
+      const lines = dryRunAutoReprice(selectedRule.id);
+      setPreview(lines);
+    } catch {
+      toast.push(to(locale, "ops.saveError"), "error");
+    }
+  }
+
+  function runApply() {
+    if (!selectedRule) return;
+    try {
+      const lines = applyAutoReprice(selectedRule.id);
+      setPreview(lines);
+      toast.push(tp(locale, "pricing.auto.toast.applied"));
+    } catch {
+      toast.push(to(locale, "ops.saveError"), "error");
+    }
+  }
+
+  function handleExport() {
+    const headers =
+      locale === "ar"
+        ? ["المعرف", "الاسم", "القائمة", "النوع", "الهامش", "نشط"]
+        : ["ID", "Name", "List", "Type", "Margin%", "Active"];
+    const lines = [headers.join(",")];
+    for (const r of filteredRules) {
+      const name = locale === "ar" ? r.nameAr : r.nameEn;
+      lines.push(
+        [
+          r.id,
+          `"${name.replace(/"/g, '""')}"`,
+          ruleListCode(r),
+          r.ruleType,
+          String(r.marginPct),
+          r.active ? "yes" : "no",
+        ].join(","),
+      );
+    }
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `azzam-marine-auto-reprice-${todayIsoDate()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <PageFrame className="am-page--flow gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="am-text-page-title">{tp(locale, "pricing.auto.title")}</h1>
+          <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
+            {tp(locale, "pricing.auto.subtitle")}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <DateRangeFilter value={period} onChange={setPeriod} />
+          <button
+            type="button"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
+            onClick={() => setImportNote(true)}
+          >
+            <Upload className="size-3.5" aria-hidden />
+            {tp(locale, "pricing.auto.import")}
+          </button>
+          <button
+            type="button"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
+            onClick={handleExport}
+            disabled={filteredRules.length === 0}
+          >
+            <Download className="size-3.5" aria-hidden />
+            {tp(locale, "pricing.auto.export")}
+          </button>
+        </div>
+      </div>
+
+      <PageSurface fill={false} className="overflow-hidden">
+        {filteredRules.length === 0 ? (
+          <p className="p-6 text-center text-[13px] text-[var(--am-text-secondary)]">
+            {to(locale, "ops.empty")}
+          </p>
+        ) : (
+          <table className="w-full min-w-[40rem] text-start text-[12.5px]">
+            <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <tr>
+                <th className="px-3 py-2.5" />
+                <th className="px-3 py-2.5">
+                  {locale === "ar" ? "القاعدة" : "Rule"}
+                </th>
+                <th className="px-3 py-2.5">{tp(locale, "pricing.bulk.list")}</th>
+                <th className="px-3 py-2.5">{tp(locale, "pricing.auto.ruleType")}</th>
+                <th className="px-3 py-2.5">{tp(locale, "pricing.auto.marginPct")}</th>
+                <th className="px-3 py-2.5">{tp(locale, "pricing.auto.active")}</th>
+                <th className="px-3 py-2.5">{to(locale, "ops.actions")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredRules.map((rule) => {
+                const name = locale === "ar" ? rule.nameAr : rule.nameEn;
+                const selected = selectedRule?.id === rule.id;
+                return (
+                  <tr
+                    key={rule.id}
+                    className={`border-t border-[var(--am-border-default)] ${selected ? "bg-[var(--am-surface-page)]" : ""}`}
+                  >
+                    <td className="px-3 py-2.5">
+                      <input
+                        type="radio"
+                        name="rule"
+                        checked={selected}
+                        onChange={() => {
+                          setSelectedRuleId(rule.id);
+                          setPreview(null);
+                        }}
+                        className="am-focus-ring"
+                      />
+                    </td>
+                    <td className="px-3 py-2.5 font-semibold">{name}</td>
+                    <td className="px-3 py-2.5" dir="ltr">
+                      {ruleListCode(rule)}
+                    </td>
+                    <td className="px-3 py-2.5">{ruleTypeLabel(rule)}</td>
+                    <td className="px-3 py-2.5 font-mono tabular-nums" dir="ltr">
+                      {rule.marginPct}%
+                    </td>
+                    <td className="px-3 py-2.5">
+                      {rule.active ? tp(locale, "pricing.auto.active") : "—"}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <div className="flex flex-wrap gap-1">
+                        <button
+                          type="button"
+                          className="am-focus-ring inline-flex h-8 items-center gap-1 rounded-[var(--am-radius-md)] border px-2 text-[11.5px] font-semibold"
+                          onClick={() => {
+                            setSelectedRuleId(rule.id);
+                            runDryRun();
+                          }}
+                        >
+                          <Play className="size-3" aria-hidden />
+                          {tp(locale, "pricing.auto.dryRun")}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </PageSurface>
+
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border px-3 text-[12.5px] font-semibold"
+          onClick={runDryRun}
+          disabled={!selectedRule}
+        >
+          <Play className="size-3.5" aria-hidden />
+          {tp(locale, "pricing.auto.dryRun")}
+        </button>
+        <button
+          type="button"
+          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
+          onClick={runApply}
+          disabled={!selectedRule || !selectedRule.active}
+        >
+          <Zap className="size-3.5" aria-hidden />
+          {tp(locale, "pricing.auto.apply")}
+        </button>
+      </div>
+
+      {preview && preview.length > 0 ? (
+        <PageSurface fill={false} className="overflow-x-auto">
+          <table className="w-full min-w-[44rem] text-start text-[12.5px]">
+            <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <tr>
+                <th className="px-3 py-2">{tp(locale, "pricing.history.item")}</th>
+                <th className="px-3 py-2">{tp(locale, "pricing.history.previous")}</th>
+                <th className="px-3 py-2">{tp(locale, "pricing.auto.proposed")}</th>
+                <th className="px-3 py-2">{tp(locale, "pricing.auto.reason")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {preview.map((line) => (
+                <tr
+                  key={line.itemId}
+                  className="border-t border-[var(--am-border-default)]"
+                >
+                  <td className="px-3 py-2" dir="ltr">
+                    {line.itemCode}
+                  </td>
+                  <td className="px-3 py-2 font-mono tabular-nums" dir="ltr">
+                    {line.previousPrice}
+                  </td>
+                  <td className="px-3 py-2 font-mono tabular-nums" dir="ltr">
+                    {line.proposedPrice} {line.currency}
+                  </td>
+                  <td className="px-3 py-2 text-[var(--am-text-secondary)]">
+                    {locale === "ar" ? line.reasonAr : line.reasonEn}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </PageSurface>
+      ) : preview ? (
+        <p className="text-[13px] text-[var(--am-text-secondary)]">
+          {to(locale, "ops.empty")}
+        </p>
+      ) : null}
+
+      <ModalDialog
+        open={importNote}
+        onClose={() => setImportNote(false)}
+        title={tp(locale, "pricing.auto.import")}
+        size="md"
+        footer={
+          <button
+            type="button"
+            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+            onClick={() => setImportNote(false)}
+          >
+            {to(locale, "ops.cancel")}
+          </button>
+        }
+      >
+        <p className="text-[13px] text-[var(--am-text-secondary)]">
+          {tp(locale, "pricing.auto.importSoon")}
+        </p>
+      </ModalDialog>
+    </PageFrame>
+  );
+}
+
+export function AutomaticRepricingDirectory() {
+  return (
+    <ToastProvider>
+      <AutomaticRepricingInner />
+    </ToastProvider>
+  );
+}

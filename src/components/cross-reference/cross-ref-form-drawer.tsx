@@ -47,7 +47,7 @@ const STEP_ICONS: Record<Step, LucideIcon> = {
 };
 
 const fieldClass =
-  "am-focus-ring mt-1 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px] text-[var(--am-navy-900)] outline-none placeholder:text-[var(--am-text-muted)] disabled:cursor-not-allowed disabled:bg-[var(--am-surface-page)] disabled:text-[var(--am-text-secondary)]";
+  "am-focus-ring mt-1 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px] text-[var(--am-text-primary)] outline-none placeholder:text-[var(--am-text-muted)] disabled:cursor-not-allowed disabled:bg-[var(--am-surface-page)] disabled:text-[var(--am-text-secondary)]";
 
 const labelClass =
   "text-[12px] font-semibold text-[var(--am-text-secondary)]";
@@ -287,7 +287,7 @@ function CrossRefWizardBody({
         footer={
           <button
             type="button"
-            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
             onClick={onClose}
           >
             {tc(locale, "xref.wizard.done")}
@@ -295,10 +295,10 @@ function CrossRefWizardBody({
         }
       >
         <div className="flex flex-col items-center gap-3 py-6 text-center">
-          <span className="inline-flex size-14 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--am-blue-700)_12%,white)] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_22%,transparent)]">
+          <span className="inline-flex size-14 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-raised))] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_22%,transparent)]">
             <Check className="size-7" aria-hidden />
           </span>
-          <p className="text-[15px] font-semibold text-[var(--am-navy-900)]">
+          <p className="text-[15px] font-semibold text-[var(--am-text-primary)]">
             {tc(locale, "xref.form.saved")}
           </p>
           <p className="text-[13px] text-[var(--am-text-secondary)]">
@@ -332,7 +332,7 @@ function CrossRefWizardBody({
             </p>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
               onClick={() => setConfirmDiscard(false)}
             >
               {tc(locale, "items.wizard.keepEditing")}
@@ -352,7 +352,7 @@ function CrossRefWizardBody({
           <>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
               onClick={() => {
                 if (requestClose() !== false) onClose();
               }}
@@ -363,7 +363,7 @@ function CrossRefWizardBody({
             {step > 1 ? (
               <button
                 type="button"
-                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
                 onClick={goBack}
                 disabled={busy}
               >
@@ -413,7 +413,7 @@ function CrossRefWizardBody({
 
         {error ? (
           <p
-            className="rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,white)] px-3 py-2 text-center text-[12.5px] text-[var(--am-danger-600)]"
+            className="rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,var(--am-surface-raised))] px-3 py-2 text-center text-[12.5px] text-[var(--am-danger-600)]"
             role="alert"
           >
             {error}
@@ -638,11 +638,11 @@ function StepIntro({
   title: string;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-blue-700)_5%,white)] px-3.5 py-3">
+    <div className="flex items-center gap-3 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-blue-700)_5%,var(--am-surface-raised))] px-3.5 py-3">
       <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
         <Icon className="size-4 stroke-[1.75]" aria-hidden />
       </span>
-      <p className="min-w-0 flex-1 text-[13.5px] font-semibold text-[var(--am-navy-900)]">
+      <p className="min-w-0 flex-1 text-[13.5px] font-semibold text-[var(--am-text-primary)]">
         {title}
       </p>
     </div>
@@ -680,7 +680,7 @@ function ReviewRow({
       <dt className="text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
         {label}
       </dt>
-      <dd className="min-w-0 text-[13px] font-medium text-[var(--am-navy-900)]">
+      <dd className="min-w-0 text-[13px] font-medium text-[var(--am-text-primary)]">
         <div>{value}</div>
         {mono ? (
           <p

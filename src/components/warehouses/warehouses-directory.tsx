@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { InventoryBalancesPanel } from "@/components/warehouses/inventory-balances-panel";
@@ -28,6 +29,7 @@ import {
   type BalanceSortKey,
   type StockBalanceStatus,
 } from "@/lib/inventory-overview";
+import { buildInventoryValueReport } from "@/lib/inventory-reports";
 import { listLowStockRows } from "@/lib/inventory-low-stock";
 import {
   useStockMovements,
@@ -35,6 +37,7 @@ import {
 } from "@/lib/inventory-stock-store";
 import { useItems, useItemsHydrated } from "@/lib/items-store";
 import { logClientActivity } from "@/lib/log-client-activity";
+import { warehouseDetailsHref } from "@/lib/record-routes";
 import {
   deleteWarehouse,
   setWarehouseStatus,
@@ -48,6 +51,7 @@ import type { WarehouseRecord, WarehouseStatus } from "@/types/warehouse";
 
 function WarehousesInner() {
   const { locale } = useLocale();
+  const router = useRouter();
   const toast = useToast();
   const hydratedWh = useWarehousesHydrated();
   const hydratedItems = useItemsHydrated();
@@ -121,6 +125,23 @@ function WarehousesInner() {
   );
 
   const lowStockKpi = useMemo(() => listLowStockRows(items).length, [items]);
+
+  const overviewMetrics = useMemo(() => {
+    const totalQty = balances.reduce((s, b) => s + b.qty, 0);
+    const outOfStockRows = balances.filter((b) => b.qty <= 0).length;
+    const negativeRows = balances.filter((b) => b.qty < 0).length;
+    const { summary } = buildInventoryValueReport(balances, warehouses, items);
+    return {
+      activeWarehouses: countActiveWarehouses(warehouses),
+      catalogItems: items.length,
+      totalQty,
+      lowStockItems: lowStockKpi,
+      outOfStockRows,
+      negativeRows,
+      valueEgp: summary.totalValueEgp,
+      movements: movements.length,
+    };
+  }, [balances, warehouses, items, lowStockKpi, movements.length]);
 
   const recentMovements = useMemo(() => {
     return [...movements]
@@ -212,8 +233,17 @@ function WarehousesInner() {
       }
       toast.push(to(locale, "warehouses.toast.deleted"));
       setDeleteTarget(null);
-    } catch {
-      toast.push(to(locale, "ops.saveError"), "error");
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      toast.push(
+        to(
+          locale,
+          code === "has-stock" || code === "has-movements"
+            ? "warehouses.delete.blockedToast"
+            : "ops.saveError",
+        ),
+        "error",
+      );
     } finally {
       setDeleteSubmitting(false);
     }
@@ -235,12 +265,7 @@ function WarehousesInner() {
     <PageFrame className="am-page--flow gap-3">
       <InventoryOverviewHero onAddWarehouse={openCreate} />
 
-      <InventoryOverviewKpis
-        activeWarehouses={countActiveWarehouses(warehouses)}
-        catalogItems={items.length}
-        lowStockItems={lowStockKpi}
-        movements={movements.length}
-      />
+      <InventoryOverviewKpis metrics={overviewMetrics} />
 
       <WarehouseSummaryCards
         hydrated={hydrated}
@@ -323,6 +348,11 @@ function WarehousesInner() {
                 : "warehouses.toast.updated",
             ),
           );
+        }}
+        onOpenRecord={(record) => {
+          setFormOpen(false);
+          setEditing(null);
+          router.push(warehouseDetailsHref(record.id));
         }}
       />
 

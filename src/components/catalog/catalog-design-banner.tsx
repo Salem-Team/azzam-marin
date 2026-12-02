@@ -7,7 +7,7 @@ export function CatalogDesignBanner({ locale }: { locale: Locale }) {
   return (
     <div
       role="note"
-      className="flex gap-2.5 rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-blue-100)_55%,white)] px-3 py-2.5 text-[12px] leading-snug text-[var(--am-navy-900)]"
+      className="flex gap-2.5 rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-blue-100)_55%,var(--am-surface-raised))] px-3 py-2.5 text-[12px] leading-snug text-[var(--am-text-primary)]"
     >
       <Info
         className="mt-0.5 size-4 shrink-0 text-[var(--am-blue-700)]"

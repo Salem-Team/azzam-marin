@@ -20,6 +20,7 @@ import {
 import { CatalogKpiStrip } from "@/components/catalog/catalog-kpi-strip";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { ItemCreateWizard } from "@/components/items/item-create-drawer";
+import { ItemDeleteDialog } from "@/components/items/item-delete-dialog";
 import { ItemFiltersDialog } from "@/components/items/item-filters-dialog";
 import { ItemsTable } from "@/components/items/items-table";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
@@ -45,6 +46,7 @@ import {
 } from "@/lib/items/item-form-options";
 import {
   createItem,
+  deleteItem,
   getLastItemPersistError,
   setItemsStatus,
   updateItem,
@@ -106,7 +108,7 @@ const SORTS: ItemSortId[] = [
 ];
 
 const quickSelectClass =
-  "am-focus-ring h-9 min-w-0 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-navy-900)]";
+  "am-focus-ring h-9 min-w-0 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-text-primary)]";
 
 export function ItemsDirectory() {
   return (
@@ -146,6 +148,8 @@ function ItemsDirectoryInner() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkStatus, setBulkStatus] = useState<ItemStatusId | null>(null);
   const [bulkSubmitting, setBulkSubmitting] = useState(false);
+  const [deletingItem, setDeletingItem] = useState<CatalogItem | null>(null);
+  const [deleteSubmitting, setDeleteSubmitting] = useState(false);
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -329,11 +333,40 @@ function ItemsDirectoryInner() {
     }
   }
 
+  function openDelete(item: CatalogItem) {
+    setDeletingItem(item);
+  }
+
+  function confirmDelete() {
+    if (!deletingItem || deleteSubmitting) return;
+    setDeleteSubmitting(true);
+    try {
+      const id = deletingItem.id;
+      const ok = deleteItem(id);
+      if (!ok || getLastItemPersistError()) {
+        toast.push(tc(locale, "items.form.saveError"), "error");
+        return;
+      }
+      setSelectedIds((prev) => {
+        if (!prev.has(id)) return prev;
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+      toast.push(tc(locale, "items.deleteSuccess"));
+      setDeletingItem(null);
+    } catch {
+      toast.push(tc(locale, "items.form.saveError"), "error");
+    } finally {
+      setDeleteSubmitting(false);
+    }
+  }
+
   return (
     <PageFrame className="am-page--flow gap-3 lg:gap-3.5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_8%,white)_100%)] text-[var(--am-navy-900)] ring-1 ring-[var(--am-border-default)]">
+          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-raised))_100%)] text-[var(--am-text-primary)] ring-1 ring-[var(--am-border-default)]">
             <Package className="size-5" aria-hidden />
           </span>
           <div className="min-w-0">
@@ -356,7 +389,7 @@ function ItemsDirectoryInner() {
           </button>
           <button
             type="button"
-            className="am-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+            className="am-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
             onClick={() => setIoNote("import")}
           >
             <Upload className="size-3.5" aria-hidden />
@@ -364,7 +397,7 @@ function ItemsDirectoryInner() {
           </button>
           <button
             type="button"
-            className="am-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+            className="am-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
             onClick={handleExportCsv}
           >
             <Download className="size-3.5" aria-hidden />
@@ -425,7 +458,7 @@ function ItemsDirectoryInner() {
         fill={false}
         className="min-w-0 max-w-full p-0 shadow-[var(--am-shadow-sm)]"
       >
-        <div className="flex flex-col gap-2.5 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,white)] px-3 py-3 sm:px-4">
+        <div className="flex flex-col gap-2.5 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,var(--am-surface-raised))] px-3 py-3 sm:px-4">
           <div className="flex flex-wrap items-center gap-2">
             <label className="relative min-w-0 flex-1 basis-[14rem]">
               <Search
@@ -437,7 +470,7 @@ function ItemsDirectoryInner() {
                 value={draftQuery}
                 onChange={(e) => setDraftQuery(e.target.value)}
                 placeholder={tc(locale, "items.searchPlaceholder")}
-                className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] pe-3 ps-8 text-[13px] text-[var(--am-navy-900)] placeholder:text-[var(--am-text-muted)]"
+                className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] pe-3 ps-8 text-[13px] text-[var(--am-text-primary)] placeholder:text-[var(--am-text-muted)]"
                 aria-label={tc(locale, "catalog.search")}
               />
             </label>
@@ -471,7 +504,7 @@ function ItemsDirectoryInner() {
               </button>
               <button
                 type="button"
-                className="am-focus-ring inline-flex h-8 items-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-2.5 text-[12px] font-semibold text-[var(--am-navy-900)]"
+                className="am-focus-ring inline-flex h-8 items-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-2.5 text-[12px] font-semibold text-[var(--am-text-primary)]"
                 onClick={() => setSelectedIds(new Set())}
               >
                 {tc(locale, "items.bulk.clear")}
@@ -586,7 +619,7 @@ function ItemsDirectoryInner() {
 
             <button
               type="button"
-              className="am-focus-ring relative inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] bg-[var(--am-blue-100)] px-3 text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:bg-[color-mix(in_srgb,var(--am-blue-100)_70%,white)]"
+              className="am-focus-ring relative inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] bg-[var(--am-blue-100)] px-3 text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:bg-[color-mix(in_srgb,var(--am-blue-100)_70%,var(--am-surface-raised))]"
               onClick={openFilters}
               aria-haspopup="dialog"
               aria-expanded={filtersOpen}
@@ -719,6 +752,7 @@ function ItemsDirectoryInner() {
             onToggleSelectAll={toggleSelectAll}
             onEdit={openEdit}
             onOpen={(code) => router.push(itemDetailsHref(code))}
+            onDelete={openDelete}
           />
         )}
 
@@ -778,6 +812,18 @@ function ItemsDirectoryInner() {
         onClose={() => setFiltersOpen(false)}
         onClear={clearFilters}
         onApply={applyDraftFilters}
+      />
+
+      <ItemDeleteDialog
+        open={deletingItem != null}
+        locale={locale}
+        item={deletingItem}
+        submitting={deleteSubmitting}
+        onClose={() => {
+          if (deleteSubmitting) return;
+          setDeletingItem(null);
+        }}
+        onConfirm={confirmDelete}
       />
 
       <ModalDialog
@@ -851,7 +897,7 @@ function ItemsDirectoryInner() {
               : "items.bulk.deactivateBody",
           )}
         </p>
-        <p className="mt-2 text-[12.5px] font-semibold text-[var(--am-navy-900)]">
+        <p className="mt-2 text-[12.5px] font-semibold text-[var(--am-text-primary)]">
           {tcCount(locale, "items.selected", {
             count: String(selectedIds.size),
           })}
@@ -872,7 +918,7 @@ function FilterChip({
     <li>
       <button
         type="button"
-        className="am-focus-ring inline-flex h-7 max-w-full items-center gap-1 rounded-full border border-[var(--am-border-default)] bg-[var(--am-surface-page)] pe-1.5 ps-2.5 text-[11.5px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-blue-100)]"
+        className="am-focus-ring inline-flex h-7 max-w-full items-center gap-1 rounded-full border border-[var(--am-border-default)] bg-[var(--am-surface-page)] pe-1.5 ps-2.5 text-[11.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-blue-100)]"
         onClick={onRemove}
       >
         <span className="truncate">{label}</span>

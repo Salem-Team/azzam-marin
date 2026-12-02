@@ -18,6 +18,7 @@ import {
   updateItem,
 } from "@/lib/items-store";
 import { getRateAsOf } from "@/lib/exchange-rates-store";
+import { itemHasInventoryHistory } from "@/lib/inventory-stock-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import {
   deleteMarineEngine,
@@ -800,11 +801,19 @@ export function updateSparePart(
 /**
  * Delete specialized spare record and cascade-delete the linked catalog item
  * when it is a spare_part spine (keeps Items/spare 1:1 for demo CRUD).
+ *
+ * Refuses hard-delete when the linked item has warehouse balances or
+ * movement-ledger history — prefer deactivate via item status.
  */
 export function deleteSparePart(id: string): boolean {
   ensureHydrated();
   const existing = parts.find((p) => p.id === id);
   if (!existing) return false;
+
+  const history = itemHasInventoryHistory(existing.itemId);
+  if (history.hasBalances) throw new Error("has-stock");
+  if (history.hasMovements) throw new Error("has-movements");
+
   const previous = parts;
   parts = parts
     .filter((p) => p.id !== id)

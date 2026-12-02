@@ -1,5 +1,13 @@
 import type { Locale } from "@/types/i18n";
 
+/**
+ * Product display timezone for clock fields.
+ * Server Node often runs in UTC while browsers use the operator TZ; without a
+ * fixed zone, `formatTime` / `formatDateTime` SSR HTML disagrees with hydrate
+ * (React #418). AZZAM MARINE operations are Egypt-local.
+ */
+export const PRODUCT_DISPLAY_TIMEZONE = "Africa/Cairo";
+
 /** BCP 47 tags used for all display formatting in the product. */
 export function localeTag(locale: Locale = "en"): string {
   return locale === "ar" ? "ar-EG" : "en-GB";
@@ -51,15 +59,23 @@ export function formatMoney(
 /**
  * Calendar date only (no clock).
  * Accepts `YYYY-MM-DD` or a full ISO instant (date portion only for bare dates).
+ * Bare dates are parsed as UTC noon so SSR/client calendar labels stay aligned.
  */
 export function formatIsoDate(iso: string, locale: Locale = "en"): string {
   const bare = /^\d{4}-\d{2}-\d{2}$/.test(iso);
-  const d = bare ? new Date(`${iso}T12:00:00`) : new Date(iso);
+  let d: Date;
+  if (bare) {
+    const [y, m, day] = iso.split("-").map(Number);
+    d = new Date(Date.UTC(y, m - 1, day, 12, 0, 0));
+  } else {
+    d = new Date(iso);
+  }
   if (Number.isNaN(d.getTime())) return iso;
   return new Intl.DateTimeFormat(localeTag(locale), {
     year: "numeric",
     month: "short",
     day: "numeric",
+    ...(bare ? { timeZone: "UTC" } : { timeZone: PRODUCT_DISPLAY_TIMEZONE }),
   }).format(d);
 }
 
@@ -77,6 +93,7 @@ export function formatTime(
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
+    timeZone: PRODUCT_DISPLAY_TIMEZONE,
   }).format(d);
 }
 
@@ -99,6 +116,7 @@ export function formatDateTime(
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
+    timeZone: PRODUCT_DISPLAY_TIMEZONE,
   }).format(d);
 }
 

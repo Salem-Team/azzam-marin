@@ -158,6 +158,61 @@ function matchesQuery(haystacks: string[], query: string): boolean {
   return haystacks.some((h) => h.toLowerCase().includes(q));
 }
 
+/** Why a spare-part row matched a free-text query (first hit wins). */
+export type SpareSearchMatchField =
+  | "itemCode"
+  | "nameEn"
+  | "nameAr"
+  | "partNumber"
+  | "oemNumber"
+  | "manufacturerPartNumber"
+  | "barcode"
+  | "crossReference"
+  | "engineSerial"
+  | "engineManufacturer"
+  | "engineModel"
+  | "manufacturer"
+  | "other";
+
+export function explainSpareQueryMatch(
+  part: SparePartRecord,
+  item: CatalogItem | undefined,
+  query: string,
+  engines: readonly MarineEngineRecord[] = [],
+): SpareSearchMatchField | null {
+  const q = query.trim().toLowerCase();
+  if (!q) return null;
+  const hit = (value: string | undefined | null) =>
+    Boolean(value && value.toLowerCase().includes(q));
+
+  if (hit(item?.itemCode)) return "itemCode";
+  if (hit(item?.nameEn)) return "nameEn";
+  if (hit(item?.nameAr)) return "nameAr";
+  if (hit(part.partNumber)) return "partNumber";
+  if (hit(part.oemNumber)) return "oemNumber";
+  if (hit(part.manufacturerPartNumber)) return "manufacturerPartNumber";
+  if (hit(item?.barcode)) return "barcode";
+  if (hit(part.manufacturer)) return "manufacturer";
+  if (
+    (part.typedReferences ?? []).some(
+      (r) => hit(r.value) || hit(r.manufacturer),
+    ) ||
+    part.crossReferenceCodes.some((c) => hit(c))
+  ) {
+    return "crossReference";
+  }
+  const linkedEngines = engines.filter((e) =>
+    part.compatibleEngineIds.includes(e.id),
+  );
+  if (linkedEngines.some((e) => hit(e.serialNumber))) return "engineSerial";
+  if (linkedEngines.some((e) => hit(e.manufacturer))) {
+    return "engineManufacturer";
+  }
+  if (linkedEngines.some((e) => hit(e.model))) return "engineModel";
+  if (hit(item?.relatedEngineType)) return "other";
+  return "other";
+}
+
 function matchesStockLevel(
   item: CatalogItem,
   level: StockLevelFilterId,
@@ -292,9 +347,7 @@ export function filterSpareParts(
   period: DateRangeValue | null,
   engines: readonly MarineEngineRecord[] = [],
 ): SparePartRecord[] {
-  const serialByEngineId = new Map(
-    engines.map((e) => [e.id, e.serialNumber] as const),
-  );
+  const engineById = new Map(engines.map((e) => [e.id, e] as const));
   const rows = parts.filter((part) => {
     const item = itemsById.get(part.itemId);
     const stamp = item?.updatedAt ?? "";
@@ -336,9 +389,9 @@ export function filterSpareParts(
     ) {
       return false;
     }
-    const engineSerials = part.compatibleEngineIds
-      .map((id) => serialByEngineId.get(id) ?? "")
-      .filter(Boolean);
+    const linkedEngines = part.compatibleEngineIds
+      .map((id) => engineById.get(id))
+      .filter((e): e is MarineEngineRecord => Boolean(e));
     return matchesQuery(
       [
         part.partNumber,
@@ -356,7 +409,11 @@ export function filterSpareParts(
           r.type,
           r.manufacturer,
         ]),
-        ...engineSerials,
+        ...linkedEngines.flatMap((e) => [
+          e.serialNumber,
+          e.manufacturer,
+          e.model,
+        ]),
         ...part.alternativeLinks.map((l) => l.partId),
       ],
       filters.query,
@@ -677,6 +734,50 @@ export function exportEnginesCsv(
         engine.updatedAt,
       ].join(","),
     );
+  }
+  return `${lines.join("\n")}\n`;
+}
+
+/** Flat engine↔spare compatibility report (same SoT as directory/details). */
+export function exportEngineCompatibilityCsv(
+  engines: readonly MarineEngineRecord[],
+  spareParts: readonly SparePartRecord[],
+  itemsById: ReadonlyMap<string, CatalogItem>,
+): string {
+  const headers = [
+    "engineId",
+    "engineManufacturer",
+    "engineModel",
+    "engineSerial",
+    "sparePartId",
+    "itemId",
+    "itemCode",
+    "partNumber",
+    "oemNumber",
+    "manufacturer",
+  ];
+  const lines = [headers.join(",")];
+  for (const engine of engines) {
+    const linked = spareParts.filter((p) =>
+      p.compatibleEngineIds.includes(engine.id),
+    );
+    for (const part of linked) {
+      const item = itemsById.get(part.itemId);
+      lines.push(
+        [
+          engine.id,
+          csvCell(engine.manufacturer),
+          csvCell(engine.model),
+          csvCell(engine.serialNumber),
+          part.id,
+          part.itemId,
+          csvCell(item?.itemCode ?? ""),
+          csvCell(part.partNumber),
+          csvCell(part.oemNumber),
+          csvCell(part.manufacturer),
+        ].join(","),
+      );
+    }
   }
   return `${lines.join("\n")}\n`;
 }

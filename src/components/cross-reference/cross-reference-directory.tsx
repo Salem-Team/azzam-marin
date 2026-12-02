@@ -32,12 +32,14 @@ import {
   DEFAULT_CROSS_REF_FILTERS,
   buildCrossRefRows,
   countActiveCrossRefFilters,
+  explainCrossRefQueryMatch,
   exportCrossRefCsv,
   filterCrossRefRows,
   summarizeCrossRefKpis,
   type CrossRefFilters,
   type CrossRefRelationshipKind,
   type CrossRefRelationshipRow,
+  type CrossRefSearchMatchField,
   type CrossRefSortId,
 } from "@/lib/cross-reference-query";
 import type { DateRangeValue } from "@/lib/date-range";
@@ -54,6 +56,20 @@ import { useLocale } from "@/providers/locale-provider";
 import type { CrossReferenceNumberTypeId } from "@/types/catalog";
 
 const PAGE_SIZES = [8, 10, 25, 50] as const;
+
+const XREF_MATCH_KEY: Record<CrossRefSearchMatchField, CatalogKey> = {
+  originalOem: "xref.match.originalOem",
+  originalPartNumber: "xref.match.originalPartNumber",
+  originalMpn: "xref.match.originalMpn",
+  alternativeOem: "xref.match.alternativeOem",
+  alternativePartNumber: "xref.match.alternativePartNumber",
+  alternativeMpn: "xref.match.alternativeMpn",
+  typedReference: "xref.match.typedReference",
+  name: "xref.match.name",
+  barcode: "xref.match.barcode",
+  notes: "xref.match.notes",
+  other: "xref.match.other",
+};
 
 export function CrossReferenceDirectory() {
   return (
@@ -121,6 +137,17 @@ function CrossReferenceDirectoryInner() {
     const start = (safePage - 1) * pageSize;
     return filtered.slice(start, start + pageSize);
   }, [filtered, safePage, pageSize]);
+
+  const matchByRowId = useMemo(() => {
+    const q = filters.query.trim();
+    const map = new Map<string, CrossRefSearchMatchField>();
+    if (!q) return map;
+    for (const row of pageRows) {
+      const field = explainCrossRefQueryMatch(row, q);
+      if (field) map.set(row.id, field);
+    }
+    return map;
+  }, [filters.query, pageRows]);
 
   const manufacturers = useMemo(
     () =>
@@ -202,7 +229,7 @@ function CrossReferenceDirectoryInner() {
   }
 
   const filterSelectClass =
-    "am-focus-ring h-10 min-w-0 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-navy-900)]";
+    "am-focus-ring h-10 min-w-0 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-text-primary)]";
 
   return (
     <PageFrame className="am-page--flow gap-3 lg:gap-3.5">
@@ -370,7 +397,7 @@ function CrossReferenceDirectoryInner() {
                 className={cn(
                   "am-focus-ring inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[var(--am-radius-md)] px-3 text-[12.5px] font-semibold",
                   activeFilterCount > 0 || draftQuery
-                    ? "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,white)] text-[var(--am-blue-700)]"
+                    ? "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-700)]"
                     : "border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-secondary)]",
                 )}
                 onClick={resetFilters}
@@ -461,6 +488,7 @@ function CrossReferenceDirectoryInner() {
                   locale === "ar"
                     ? row.originalItem?.nameAr || row.original.partNumber
                     : row.originalItem?.nameEn || row.original.partNumber;
+                const match = matchByRowId.get(row.id);
                 return (
                   <li key={row.id} className="px-3 py-3 sm:px-4">
                     <div className="flex items-start justify-between gap-2">
@@ -475,6 +503,11 @@ function CrossReferenceDirectoryInner() {
                           locale={locale}
                           linkable={false}
                         />
+                        {match ? (
+                          <p className="ps-11 text-[11px] font-medium text-[var(--am-blue-700)]">
+                            {tc(locale, XREF_MATCH_KEY[match])}
+                          </p>
+                        ) : null}
                         <div className="flex flex-wrap items-center gap-2 ps-11">
                           <CrossRefCompatBadge
                             degree={row.degree}
@@ -522,7 +555,7 @@ function CrossReferenceDirectoryInner() {
             <div className="hidden overflow-x-auto lg:block">
               <table className="w-full min-w-[920px] border-collapse text-start text-[12.5px]">
                 <thead>
-                  <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_70%,white)] text-[11px] font-semibold tracking-wide text-[var(--am-text-secondary)]">
+                  <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_70%,var(--am-surface-raised))] text-[11px] font-semibold tracking-wide text-[var(--am-text-secondary)]">
                     <th className="px-3 py-2.5 text-start">
                       {tc(locale, "xref.col.original")}
                     </th>
@@ -556,7 +589,9 @@ function CrossReferenceDirectoryInner() {
                   </tr>
                 </thead>
                 <tbody>
-                  {pageRows.map((row) => (
+                  {pageRows.map((row) => {
+                    const match = matchByRowId.get(row.id);
+                    return (
                     <tr
                       key={row.id}
                       className="cursor-pointer border-t border-[var(--am-border-default)] am-transition-colors hover:bg-[var(--am-surface-page)]"
@@ -577,6 +612,11 @@ function CrossReferenceDirectoryInner() {
                           item={row.originalItem}
                           locale={locale}
                         />
+                        {match ? (
+                          <p className="mt-1 text-[10.5px] font-medium text-[var(--am-blue-700)]">
+                            {tc(locale, XREF_MATCH_KEY[match])}
+                          </p>
+                        ) : null}
                       </td>
                       <td className="px-3 py-2">
                         <CrossRefCompatBadge
@@ -584,12 +624,12 @@ function CrossReferenceDirectoryInner() {
                           locale={locale}
                         />
                       </td>
-                      <td className="px-3 py-2 font-medium text-[var(--am-navy-900)]">
+                      <td className="px-3 py-2 font-medium text-[var(--am-text-primary)]">
                         <span dir="ltr">{row.original.manufacturer || "—"}</span>
                       </td>
                       <td className="px-3 py-2">
                         <span
-                          className="font-mono text-[12px] font-semibold text-[var(--am-navy-900)]"
+                          className="font-mono text-[12px] font-semibold text-[var(--am-text-primary)]"
                           dir="ltr"
                         >
                           {row.original.oemNumber ||
@@ -616,7 +656,7 @@ function CrossReferenceDirectoryInner() {
                       </td>
                       <td className="px-3 py-2">
                         <span
-                          className="font-mono text-[12px] font-semibold text-[var(--am-navy-900)]"
+                          className="font-mono text-[12px] font-semibold text-[var(--am-text-primary)]"
                           dir="ltr"
                         >
                           {row.alternative.oemNumber ||
@@ -641,7 +681,8 @@ function CrossReferenceDirectoryInner() {
                         />
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -708,7 +749,7 @@ function CrossReferenceDirectoryInner() {
           <>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
               disabled={removing}
               onClick={() => setRemoveTarget(null)}
             >
@@ -730,7 +771,7 @@ function CrossReferenceDirectoryInner() {
         </p>
         {removeTarget ? (
           <p
-            className="mt-2 font-mono text-[13px] font-semibold text-[var(--am-navy-900)]"
+            className="mt-2 font-mono text-[13px] font-semibold text-[var(--am-text-primary)]"
             dir="ltr"
           >
             {removeTarget.original.partNumber} →{" "}

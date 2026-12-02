@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { ProfitReportWorkspace } from "@/components/reports/profit-report-workspace";
 
 export default function Page() {
-  return <ModulePlaceholder />;
+  return <ProfitReportWorkspace />;
 }

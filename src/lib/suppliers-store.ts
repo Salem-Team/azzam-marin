@@ -330,6 +330,135 @@ export function setSupplierStatus(
   return next;
 }
 
+/**
+ * Records a posted purchase invoice amount on the supplier master totals.
+ * Frontend-local running total — not a GL journal.
+ */
+export function applySupplierPurchasePosting(
+  supplierId: string,
+  amount: number,
+  purchaseInvoiceId?: string,
+): SupplierRecord {
+  ensureHydrated();
+  const existing = suppliers.find((s) => s.id === supplierId);
+  if (!existing) throw new Error("supplier-not-found");
+  const delta = Math.max(0, Number(amount) || 0);
+  const purchaseIds = purchaseInvoiceId
+    ? [...new Set([...existing.purchaseIds, purchaseInvoiceId])]
+    : existing.purchaseIds;
+  const totalPurchases = existing.totalPurchases + delta;
+  const next = cloneRecord({
+    ...existing,
+    totalPurchases,
+    balance: totalPurchases - existing.totalPayments,
+    purchaseIds,
+    lastTransactionDate: todayIso(),
+  });
+  suppliers = suppliers.map((s) =>
+    s.id === supplierId ? next : cloneRecord(s),
+  );
+  persist();
+  emit();
+  return next;
+}
+
+export function reverseSupplierPurchasePosting(
+  supplierId: string,
+  amount: number,
+): SupplierRecord {
+  ensureHydrated();
+  const existing = suppliers.find((s) => s.id === supplierId);
+  if (!existing) throw new Error("supplier-not-found");
+  const delta = Math.max(0, Number(amount) || 0);
+  const totalPurchases = Math.max(0, existing.totalPurchases - delta);
+  const next = cloneRecord({
+    ...existing,
+    totalPurchases,
+    balance: totalPurchases - existing.totalPayments,
+    lastTransactionDate: todayIso(),
+  });
+  suppliers = suppliers.map((s) =>
+    s.id === supplierId ? next : cloneRecord(s),
+  );
+  persist();
+  emit();
+  return next;
+}
+
+export function applySupplierPaymentPosting(
+  supplierId: string,
+  amount: number,
+  paymentId?: string,
+): SupplierRecord {
+  ensureHydrated();
+  const existing = suppliers.find((s) => s.id === supplierId);
+  if (!existing) throw new Error("supplier-not-found");
+  const delta = Math.max(0, Number(amount) || 0);
+  const paymentIds = paymentId
+    ? [...new Set([...existing.paymentIds, paymentId])]
+    : existing.paymentIds;
+  const next = cloneRecord({
+    ...existing,
+    totalPayments: existing.totalPayments + delta,
+    balance: existing.totalPurchases - (existing.totalPayments + delta),
+    paymentIds,
+    lastTransactionDate: todayIso(),
+  });
+  suppliers = suppliers.map((s) =>
+    s.id === supplierId ? next : cloneRecord(s),
+  );
+  persist();
+  emit();
+  return next;
+}
+
+export function reverseSupplierPaymentPosting(
+  supplierId: string,
+  amount: number,
+): SupplierRecord {
+  ensureHydrated();
+  const existing = suppliers.find((s) => s.id === supplierId);
+  if (!existing) throw new Error("supplier-not-found");
+  const delta = Math.max(0, Number(amount) || 0);
+  const totalPayments = Math.max(0, existing.totalPayments - delta);
+  const next = cloneRecord({
+    ...existing,
+    totalPayments,
+    balance: existing.totalPurchases - totalPayments,
+    lastTransactionDate: todayIso(),
+  });
+  suppliers = suppliers.map((s) => (s.id === supplierId ? next : cloneRecord(s)));
+  persist();
+  emit();
+  return next;
+}
+
+/**
+ * Links a live purchase-order id onto the supplier profile.
+ * Does not change totalPurchases / balance — PO is a commitment, not a payable.
+ */
+export function linkSupplierPurchaseOrder(
+  supplierId: string,
+  purchaseOrderId: string,
+): SupplierRecord {
+  ensureHydrated();
+  const existing = suppliers.find((s) => s.id === supplierId);
+  if (!existing) throw new Error("supplier-not-found");
+  if (existing.purchaseOrderIds.includes(purchaseOrderId)) {
+    return existing;
+  }
+  const next = cloneRecord({
+    ...existing,
+    purchaseOrderIds: [...existing.purchaseOrderIds, purchaseOrderId],
+  });
+  suppliers = suppliers.map((s) =>
+    s.id === supplierId ? next : cloneRecord(s),
+  );
+  persist();
+  emit();
+  return next;
+}
+
 export function supplierHasHistory(s: SupplierRecord): boolean {
   return (
     s.purchaseOrderIds.length > 0 ||

@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { SalesReturnsDirectory } from "@/components/sales/sales-returns-directory";
 
 export default function Page() {
-  return <ModulePlaceholder />;
+  return <SalesReturnsDirectory />;
 }

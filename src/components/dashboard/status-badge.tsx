@@ -1,17 +1,27 @@
 import { cn } from "@/lib/cn";
 
+/** Token-based tones — readable in both light and dark themes. */
 const TONES = {
-  pending: "bg-[#FFF4E5] text-[#B7791F]",
-  approved: "bg-[#E8F7EF] text-[#16865A]",
-  inTransit: "bg-[#EAF2FF] text-[#075DE8]",
-  delivered: "bg-[#E8F7EF] text-[#16865A]",
-  low: "bg-[#FFF4E5] text-[#B7791F]",
-  out: "bg-[#FDECEC] text-[#C62832]",
-  sales: "bg-[#EAF2FF] text-[#075DE8]",
-  purchase: "bg-[#FFF4E5] text-[#B7791F]",
-  finance: "bg-[#E8F7EF] text-[#16865A]",
-  inventory: "bg-[#EEF2F7] text-[#12345A]",
-  pricing: "bg-[#EAF8F6] text-[#0F766E]",
+  pending:
+    "bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
+  approved:
+    "bg-[color-mix(in_srgb,var(--am-success-600)_16%,var(--am-surface-raised))] text-[var(--am-success-600)]",
+  inTransit:
+    "bg-[color-mix(in_srgb,var(--am-blue-700)_16%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
+  delivered:
+    "bg-[color-mix(in_srgb,var(--am-success-600)_16%,var(--am-surface-raised))] text-[var(--am-success-600)]",
+  low: "bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
+  out: "bg-[color-mix(in_srgb,var(--am-danger-600)_14%,var(--am-surface-raised))] text-[var(--am-danger-600)]",
+  sales:
+    "bg-[color-mix(in_srgb,var(--am-blue-700)_16%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
+  purchase:
+    "bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
+  finance:
+    "bg-[color-mix(in_srgb,var(--am-success-600)_16%,var(--am-surface-raised))] text-[var(--am-success-600)]",
+  inventory:
+    "bg-[color-mix(in_srgb,var(--am-navy-800)_18%,var(--am-surface-raised))] text-[var(--am-text-primary)]",
+  pricing:
+    "bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)]",
 } as const;
 
 export type StatusTone = keyof typeof TONES;

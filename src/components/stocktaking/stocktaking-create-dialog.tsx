@@ -222,7 +222,7 @@ export function StocktakingCreateDialog({
                 type="button"
                 className={`am-focus-ring rounded-[var(--am-radius-md)] border px-3 py-3 text-start text-[13px] font-semibold ${
                   kind === k
-                    ? "border-[var(--am-blue-700)] bg-[color-mix(in_srgb,var(--am-blue-700)_8%,white)] text-[var(--am-navy-900)]"
+                    ? "border-[var(--am-blue-700)] bg-[color-mix(in_srgb,var(--am-blue-700)_8%,var(--am-surface-raised))] text-[var(--am-text-primary)]"
                     : "border-[var(--am-border-default)]"
                 }`}
                 onClick={() => setKind(k)}
@@ -262,7 +262,7 @@ export function StocktakingCreateDialog({
                   type="button"
                   className={`am-focus-ring rounded-[var(--am-radius-md)] border px-3 py-3 text-start text-[12.5px] font-semibold ${
                     scopeMode === mode
-                      ? "border-[var(--am-blue-700)] bg-[color-mix(in_srgb,var(--am-blue-700)_8%,white)]"
+                      ? "border-[var(--am-blue-700)] bg-[color-mix(in_srgb,var(--am-blue-700)_8%,var(--am-surface-raised))]"
                       : "border-[var(--am-border-default)]"
                   }`}
                   onClick={() => setScopeMode(mode)}

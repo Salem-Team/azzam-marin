@@ -31,6 +31,12 @@ export interface ClientActivityEvent {
   actorRoleEn: string;
   actorRoleAr: string;
   actorEmail: string;
+  /**
+   * Optional structured before/after snapshots (JSON-serializable strings).
+   * Frontend-local audit detail — not a tamper-proof server audit.
+   */
+  detailBefore: string | null;
+  detailAfter: string | null;
 }
 
 export type ClientActivityInput = {
@@ -43,6 +49,8 @@ export type ClientActivityInput = {
   actor?: ActivityActorSnapshot;
   /** Optional override; defaults to now (ISO). */
   createdAt?: string;
+  detailBefore?: string | null;
+  detailAfter?: string | null;
 };
 
 type Listener = () => void;
@@ -93,6 +101,14 @@ function normalize(raw: ClientActivityEvent): ClientActivityEvent {
     actorRoleEn: raw.actorRoleEn || fallback.roleEn,
     actorRoleAr: raw.actorRoleAr || fallback.roleAr,
     actorEmail: raw.actorEmail || fallback.email,
+    detailBefore:
+      typeof raw.detailBefore === "string" && raw.detailBefore.trim()
+        ? raw.detailBefore.trim()
+        : null,
+    detailAfter:
+      typeof raw.detailAfter === "string" && raw.detailAfter.trim()
+        ? raw.detailAfter.trim()
+        : null,
   };
 }
 
@@ -155,6 +171,8 @@ export function recordClientActivity(
     summaryEn: input.summaryEn.trim(),
     summaryAr: input.summaryAr.trim(),
     createdAt: input.createdAt ?? activityTimestampIso(),
+    detailBefore: input.detailBefore ?? null,
+    detailAfter: input.detailAfter ?? null,
     ...stampFromActor(actor),
   });
   events = [event, ...events].slice(0, 500);

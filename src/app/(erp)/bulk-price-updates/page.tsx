@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { BulkPriceUpdatesDirectory } from "@/components/pricing/bulk-price-updates-directory";
 
-export default function Page() {
-  return <ModulePlaceholder />;
+export default function BulkPriceUpdatesPage() {
+  return <BulkPriceUpdatesDirectory />;
 }

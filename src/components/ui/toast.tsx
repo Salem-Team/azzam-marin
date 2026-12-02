@@ -56,7 +56,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {mounted
         ? createPortal(
             <div
-              className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--am-mobile-nav-height,64px)+12px)] z-[90] flex flex-col items-center gap-2 px-3 lg:bottom-6"
+              className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--am-bottom-chrome-offset)+12px)] z-[90] flex flex-col items-center gap-2 px-3 lg:bottom-6"
               aria-live="polite"
             >
               {items.map((item) => (
@@ -70,7 +70,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                     item.tone === "error" &&
                       "border-[#F5C6C9] bg-[#FDF4F4] text-[#C62832]",
                     item.tone === "info" &&
-                      "border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-navy-900)]",
+                      "border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-primary)]",
                   )}
                 >
                   {item.tone === "success" ? (

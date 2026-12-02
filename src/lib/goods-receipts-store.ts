@@ -16,12 +16,15 @@ import {
   restoreInventoryStockState,
   StockError,
 } from "@/lib/inventory-stock-store";
+import { markImportShipmentsStockPostedForPo } from "@/lib/import-shipments-store";
+import { logClientActivity } from "@/lib/log-client-activity";
 import {
   applyReceiptToPurchaseOrder,
   getPurchaseOrderById,
   outstandingQty,
 } from "@/lib/purchase-orders-store";
 import { getItemById } from "@/lib/items-store";
+import { allocateDocumentNumber } from "@/lib/settings/document-numbering-store";
 import { getWarehouseById } from "@/lib/warehouses-store";
 
 const STORAGE_KEY = "azzam-marine:goods-receipts:v1";
@@ -29,6 +32,8 @@ const STORAGE_KEY = "azzam-marine:goods-receipts:v1";
 export interface GoodsReceiptLine {
   itemId: string;
   quantity: number;
+  /** Unit cost snapshot from the PO line at receipt time (original PO currency). */
+  unitCost: number;
 }
 
 export interface GoodsReceiptRecord {
@@ -39,6 +44,8 @@ export interface GoodsReceiptRecord {
   receiptDate: string;
   notes: string;
   lines: GoodsReceiptLine[];
+  /** Client idempotency key — duplicate submits return the same receipt. */
+  clientRequestId: string;
   createdAt: string;
 }
 
@@ -48,6 +55,8 @@ export interface GoodsReceiptFormValues {
   receiptDate: string;
   notes: string;
   lines: Array<{ itemId: string; quantity: string }>;
+  /** Optional idempotency key for double-submit protection. */
+  clientRequestId?: string;
 }
 
 type Listener = () => void;
@@ -80,9 +89,11 @@ function normalize(raw: GoodsReceiptRecord): GoodsReceiptRecord {
     ...raw,
     notes: raw.notes?.trim() ?? "",
     receiptDate: raw.receiptDate || todayIsoDate(),
+    clientRequestId: raw.clientRequestId?.trim() ?? "",
     lines: raw.lines.map((l) => ({
       itemId: l.itemId,
       quantity: Math.max(0, Number(l.quantity) || 0),
+      unitCost: Math.max(0, Number(l.unitCost) || 0),
     })),
   };
 }
@@ -147,6 +158,11 @@ export function createGoodsReceipt(
   values: GoodsReceiptFormValues,
 ): GoodsReceiptRecord {
   ensureHydrated();
+  const clientRequestId = values.clientRequestId?.trim() ?? "";
+  if (clientRequestId) {
+    const existing = receipts.find((r) => r.clientRequestId === clientRequestId);
+    if (existing) return normalize(existing);
+  }
   const po = getPurchaseOrderById(values.purchaseOrderId);
   if (!po) throw new GoodsReceiptError("unknown-po");
   if (
@@ -176,7 +192,11 @@ export function createGoodsReceipt(
     if (qty > outstandingQty(poLine) + 1e-9) {
       throw new GoodsReceiptError("over-receipt");
     }
-    lines.push({ itemId: form.itemId, quantity: qty });
+    lines.push({
+      itemId: form.itemId,
+      quantity: qty,
+      unitCost: poLine.unitPrice,
+    });
   }
   if (!lines.length) throw new GoodsReceiptError("lines-required");
 
@@ -184,16 +204,22 @@ export function createGoodsReceipt(
     "gr",
     receipts.map((r) => r.id),
   );
-  const recordNumber = generatePrefixedId(
-    "GR",
-    receipts.map((r) => r.number),
-    4,
-  );
+  let recordNumber: string;
+  try {
+    recordNumber = allocateDocumentNumber("goods_receipt");
+  } catch {
+    recordNumber = generatePrefixedId(
+      "GR",
+      receipts.map((r) => r.number),
+      4,
+    );
+  }
 
   const stockSnapshot = captureInventoryStockState();
   const previousReceipts = receipts;
 
   try {
+    // skipActivity: avoid orphan activity rows if a later line fails and stock is restored.
     for (const line of lines) {
       receiveStock({
         warehouseId: values.warehouseId,
@@ -204,6 +230,7 @@ export function createGoodsReceipt(
         referenceId: recordId,
         operationId: `${recordId}:${line.itemId}`,
         type: "receipt",
+        skipActivity: true,
       });
     }
     applyReceiptToPurchaseOrder(
@@ -219,12 +246,25 @@ export function createGoodsReceipt(
       receiptDate: values.receiptDate || todayIsoDate(),
       notes: values.notes,
       lines,
+      clientRequestId,
       createdAt: nowIso(),
     });
 
     receipts = [record, ...receipts.map(normalize)];
     persist();
     emit();
+    try {
+      markImportShipmentsStockPostedForPo(po.id, values.warehouseId);
+    } catch {
+      /* non-fatal: GR + ledger already committed */
+    }
+    logClientActivity({
+      entityType: "goods-receipt",
+      entityId: record.id,
+      action: "receive",
+      summaryEn: `Goods receipt ${record.number}: ${lines.length} line(s) into warehouse ${values.warehouseId}`,
+      summaryAr: `استلام بضاعة ${record.number}: ${lines.length} بند/بنود إلى المخزن ${values.warehouseId}`,
+    });
     return record;
   } catch (err) {
     restoreInventoryStockState(stockSnapshot);

@@ -5,6 +5,7 @@ export type WhDetailKey =
   | "whd.notFound"
   | "whd.loading"
   | "whd.edit"
+  | "whd.delete"
   | "whd.newMovement"
   | "whd.deactivate"
   | "whd.activate"
@@ -71,6 +72,7 @@ const en: Record<WhDetailKey, string> = {
   "whd.notFound": "Warehouse not found.",
   "whd.loading": "Loading…",
   "whd.edit": "Edit",
+  "whd.delete": "Delete",
   "whd.newMovement": "New movement",
   "whd.deactivate": "Deactivate",
   "whd.activate": "Activate",
@@ -140,6 +142,7 @@ const ar: Record<WhDetailKey, string> = {
   "whd.notFound": "المخزن غير موجود.",
   "whd.loading": "جاري التحميل…",
   "whd.edit": "تعديل",
+  "whd.delete": "حذف",
   "whd.newMovement": "حركة جديدة",
   "whd.deactivate": "إيقاف المخزن",
   "whd.activate": "تفعيل المخزن",

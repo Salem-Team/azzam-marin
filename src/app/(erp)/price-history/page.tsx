@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { PriceHistoryDirectory } from "@/components/pricing/price-history-directory";
 
-export default function Page() {
-  return <ModulePlaceholder />;
+export default function PriceHistoryPage() {
+  return <PriceHistoryDirectory />;
 }

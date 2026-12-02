@@ -6,7 +6,7 @@ type Tone = "navy" | "blue" | "green" | "orange" | "red";
 
 const TONES: Record<Tone, { icon: string; accent: string }> = {
   navy: {
-    icon: "bg-[color-mix(in_srgb,var(--am-navy-900)_8%,white)] text-[var(--am-navy-900)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
     accent: "bg-[var(--am-navy-900)]",
   },
   blue: {
@@ -14,15 +14,15 @@ const TONES: Record<Tone, { icon: string; accent: string }> = {
     accent: "bg-[var(--am-blue-700)]",
   },
   green: {
-    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_12%,white)] text-[var(--am-success-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_16%,var(--am-surface-raised))] text-[var(--am-success-600)]",
     accent: "bg-[var(--am-success-600)]",
   },
   orange: {
-    icon: "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,white)] text-[var(--am-warning-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
     accent: "bg-[var(--am-warning-600)]",
   },
   red: {
-    icon: "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,white)] text-[var(--am-danger-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-danger-600)_16%,var(--am-surface-raised))] text-[var(--am-danger-600)]",
     accent: "bg-[var(--am-danger-600)]",
   },
 };
@@ -69,7 +69,7 @@ export function CatalogKpiStrip({ cards }: { cards: readonly CatalogKpiCard[] })
                 <p className="truncate text-[11px] font-semibold text-[var(--am-text-secondary)]">
                   {card.label}
                 </p>
-                <p className="mt-0.5 truncate text-[20px] font-bold leading-none tabular-nums tracking-tight text-[var(--am-navy-900)]">
+                <p className="mt-0.5 truncate text-[20px] font-bold leading-none tabular-nums tracking-tight text-[var(--am-text-primary)]">
                   {card.value}
                 </p>
               </div>

@@ -52,7 +52,7 @@ export function ExchangeRatesCard() {
           <col className="w-[28%]" />
         </colgroup>
         <thead>
-          <tr className="bg-[color-mix(in_srgb,var(--am-blue-100)_88%,white)] text-[11px] font-semibold text-[var(--am-navy-800)]">
+          <tr className="bg-[color-mix(in_srgb,var(--am-blue-100)_88%,var(--am-surface-raised))] text-[11px] font-semibold text-[var(--am-navy-800)]">
             <th className="px-3.5 py-2.5 font-semibold">
               {td(locale, "fx.currency")}
             </th>
@@ -96,12 +96,12 @@ export function ExchangeRatesCard() {
                   <td className="px-3.5 py-3">
                     <span className="inline-flex min-w-0 items-center gap-2">
                       <CurrencyFlag code={row.code} />
-                      <span className="text-[13px] font-bold tracking-wide text-[var(--am-navy-900)]">
+                      <span className="text-[13px] font-bold tracking-wide text-[var(--am-text-primary)]">
                         {row.code}
                       </span>
                     </span>
                   </td>
-                  <td className="px-2 py-3 text-center text-[13px] font-semibold tabular-nums text-[var(--am-navy-900)]">
+                  <td className="px-2 py-3 text-center text-[13px] font-semibold tabular-nums text-[var(--am-text-primary)]">
                     <span className="inline-flex items-baseline justify-center gap-1">
                       <span>{row.rate.toFixed(2)}</span>
                       <span className="text-[10.5px] font-semibold text-[var(--am-text-secondary)]">

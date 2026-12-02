@@ -64,7 +64,7 @@ const STEP_ICONS: Record<Step, LucideIcon> = {
 };
 
 const fieldClass =
-  "am-focus-ring mt-1 h-10 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[13px] text-[var(--am-navy-900)] outline-none placeholder:text-[var(--am-text-muted)]";
+  "am-focus-ring mt-1 h-10 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[13px] text-[var(--am-text-primary)] outline-none placeholder:text-[var(--am-text-muted)]";
 
 const labelClass =
   "text-[12px] font-semibold text-[var(--am-text-secondary)]";
@@ -407,7 +407,7 @@ function EngineWizardBody({
           <>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
               onClick={onClose}
             >
               {tc(locale, "spare.wizard.done")}
@@ -425,13 +425,13 @@ function EngineWizardBody({
         }
       >
         <div className="flex flex-col items-center gap-3 py-6 text-center">
-          <span className="inline-flex size-14 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--am-blue-700)_12%,white)] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_22%,transparent)]">
+          <span className="inline-flex size-14 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-raised))] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_22%,transparent)]">
             <BadgeCheck className="size-7" aria-hidden />
           </span>
-          <p className="text-[15px] font-semibold text-[var(--am-navy-900)]">
+          <p className="text-[15px] font-semibold text-[var(--am-text-primary)]">
             {tc(locale, "engines.form.saveSuccess")}
           </p>
-          <p className="text-[13px] font-semibold text-[var(--am-navy-900)]">
+          <p className="text-[13px] font-semibold text-[var(--am-text-primary)]">
             {saved.manufacturer}{" "}
             <span className="font-mono">{saved.model}</span>
           </p>
@@ -461,7 +461,7 @@ function EngineWizardBody({
             </p>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
               onClick={() => setConfirmDiscard(false)}
             >
               {tc(locale, "engines.form.keepEditing")}
@@ -481,7 +481,7 @@ function EngineWizardBody({
           <>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
               onClick={() => requestClose()}
               disabled={busy}
             >
@@ -490,7 +490,7 @@ function EngineWizardBody({
             {step > 1 ? (
               <button
                 type="button"
-                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
                 onClick={goBack}
                 disabled={busy}
               >
@@ -541,7 +541,7 @@ function EngineWizardBody({
 
         {submitError ? (
           <p
-            className="rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,white)] px-3 py-2 text-[12.5px] text-[var(--am-danger-600)]"
+            className="rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,var(--am-surface-raised))] px-3 py-2 text-[12.5px] text-[var(--am-danger-600)]"
             role="alert"
           >
             {submitError}
@@ -740,7 +740,7 @@ function EngineWizardBody({
                           key={id}
                           className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--am-border-default)] bg-[var(--am-surface-page)] py-1 pe-1.5 ps-2.5 text-[12px]"
                         >
-                          <span className="min-w-0 truncate font-semibold text-[var(--am-navy-900)]">
+                          <span className="min-w-0 truncate font-semibold text-[var(--am-text-primary)]">
                             {partLabel(part, locale)}
                           </span>
                           <span
@@ -779,7 +779,7 @@ function EngineWizardBody({
                           className={cn(
                             "am-focus-ring flex w-full items-center gap-3 rounded-[var(--am-radius-md)] border px-3 py-2.5 text-start",
                             selected
-                              ? "border-[var(--am-blue-700)] bg-[color-mix(in_srgb,var(--am-blue-700)_6%,white)]"
+                              ? "border-[var(--am-blue-700)] bg-[color-mix(in_srgb,var(--am-blue-700)_6%,var(--am-surface-raised))]"
                               : "border-[var(--am-border-default)] bg-[var(--am-surface-raised)] hover:bg-[var(--am-surface-page)]",
                           )}
                           onClick={() => togglePart(part.id)}
@@ -797,7 +797,7 @@ function EngineWizardBody({
                             <Package className="size-3.5" />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[13px] font-semibold text-[var(--am-navy-900)]">
+                            <span className="block truncate text-[13px] font-semibold text-[var(--am-text-primary)]">
                               {partLabel(part, locale)}
                             </span>
                             <span
@@ -949,12 +949,12 @@ function StepIntro({
   hint: string;
 }) {
   return (
-    <div className="sm:col-span-2 flex items-start gap-3 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-blue-700)_5%,white)] px-3 py-2.5">
+    <div className="sm:col-span-2 flex items-start gap-3 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-blue-700)_5%,var(--am-surface-raised))] px-3 py-2.5">
       <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
         <Icon className="size-4 stroke-[1.75]" aria-hidden />
       </span>
       <div className="min-w-0">
-        <p className="text-[13px] font-semibold text-[var(--am-navy-900)]">
+        <p className="text-[13px] font-semibold text-[var(--am-text-primary)]">
           {title}
         </p>
         <p className="mt-0.5 text-[11.5px] leading-relaxed text-[var(--am-text-secondary)]">
@@ -985,7 +985,7 @@ function ReviewSection({
           <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
             <Icon className="size-3.5" aria-hidden />
           </span>
-          <h3 className="truncate text-[13px] font-bold text-[var(--am-navy-900)]">
+          <h3 className="truncate text-[13px] font-bold text-[var(--am-text-primary)]">
             {title}
           </h3>
         </div>
@@ -1023,7 +1023,7 @@ function ReviewItem({
       </dt>
       <dd
         className={cn(
-          "min-w-0 break-words text-[12.5px] font-medium text-[var(--am-navy-900)]",
+          "min-w-0 break-words text-[12.5px] font-medium text-[var(--am-text-primary)]",
           mono && "font-mono",
         )}
         dir={ltr ? "ltr" : undefined}

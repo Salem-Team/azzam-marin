@@ -41,6 +41,7 @@ import {
 } from "@/components/items/item-suppliers-panel";
 import { ItemStatusDialog } from "@/components/items/item-status-dialog";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { SpareCompatibilityPanel } from "@/components/marine-engines/engine-compatibility-panel";
 import { SparePartDeleteDialog } from "@/components/spare-parts/spare-part-delete-dialog";
 import { SparePartFormDialog } from "@/components/spare-parts/spare-part-form-dialog";
 import { DropdownPanel } from "@/components/ui/dropdown-panel";
@@ -357,8 +358,15 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
       toast.push(tc(locale, "spare.deleteSuccess"));
       setDeleteOpen(false);
       router.push("/spare-parts");
-    } catch {
-      toast.push(tc(locale, "spare.form.saveError"), "error");
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      if (code === "has-stock") {
+        toast.push(tc(locale, "spare.deleteBlocked.stock"), "error");
+      } else if (code === "has-movements") {
+        toast.push(tc(locale, "spare.deleteBlocked.movements"), "error");
+      } else {
+        toast.push(tc(locale, "spare.form.saveError"), "error");
+      }
     } finally {
       setDeleteSubmitting(false);
     }
@@ -397,7 +405,7 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/spare-parts"
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
         >
           <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
           {tc(locale, "spare.backToList")}
@@ -412,7 +420,7 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
           </Link>
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
             onClick={() => {
               setFormKey((k) => k + 1);
               setEditOpen(true);
@@ -424,7 +432,7 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
           <div ref={actionsRef} className="relative">
             <button
               type="button"
-              className="am-focus-ring inline-flex size-9 items-center justify-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+              className="am-focus-ring inline-flex size-9 items-center justify-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
               aria-label={tc(locale, "spare.actions")}
               aria-haspopup="menu"
               aria-expanded={actionsOpen}
@@ -522,7 +530,7 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
         fill={false}
         className="min-w-0 overflow-visible p-0 shadow-[var(--am-shadow-sm)]"
       >
-        <header className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_35%,white)]">
+        <header className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_35%,var(--am-surface-raised))]">
           <div className="grid gap-4 p-3 sm:p-4 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,16rem)] lg:gap-5 lg:p-5">
             <HeroImage
               item={item}
@@ -651,7 +659,7 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
                   {tc(locale, "items.col.sellEgp")}
                 </p>
                 <p
-                  className="mt-0.5 text-[18px] font-bold tabular-nums text-[var(--am-navy-900)]"
+                  className="mt-0.5 text-[18px] font-bold tabular-nums text-[var(--am-text-primary)]"
                   dir="ltr"
                 >
                   {item ? formatMoney(item.sellEgp, "EGP", locale) : "—"}
@@ -687,7 +695,7 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
                     "mt-0.5 text-[18px] font-bold tabular-nums",
                     stockBadge === "outOfStock" || stockBadge === "lowStock"
                       ? "text-[var(--am-danger-600)]"
-                      : "text-[var(--am-navy-900)]",
+                      : "text-[var(--am-text-primary)]",
                   )}
                   dir="ltr"
                   title={
@@ -747,7 +755,7 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
                   "am-focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-[var(--am-radius-md)] px-3 py-2 text-[12.5px] font-semibold am-transition-colors",
                   active
                     ? "bg-[var(--am-navy-900)] text-white shadow-[var(--am-shadow-sm)]"
-                    : "text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-navy-900)]",
+                    : "text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]",
                 )}
                 onClick={() => setTab(t.id)}
               >
@@ -990,7 +998,7 @@ function OverviewPanel({
                 </dt>
                 <dd
                   className={cn(
-                    "text-[12.5px] font-semibold text-[var(--am-navy-900)]",
+                    "text-[12.5px] font-semibold text-[var(--am-text-primary)]",
                     row.alert && "text-[var(--am-danger-600)]",
                   )}
                   dir={row.ltr ? "ltr" : undefined}
@@ -1006,7 +1014,7 @@ function OverviewPanel({
           <div className="space-y-3 px-4 py-3">
             {description ? (
               <>
-                <p className="text-[13px] leading-relaxed text-[var(--am-navy-900)]">
+                <p className="text-[13px] leading-relaxed text-[var(--am-text-primary)]">
                   {description}
                 </p>
                 {altDescription && altDescription !== description ? (
@@ -1024,7 +1032,7 @@ function OverviewPanel({
               </EmptyNote>
             )}
             <div>
-              <h3 className="text-[12.5px] font-bold text-[var(--am-navy-900)]">
+              <h3 className="text-[12.5px] font-bold text-[var(--am-text-primary)]">
                 {tc(locale, "items.overview.features")}
               </h3>
               <EmptyNote className="mt-1.5">
@@ -1049,6 +1057,8 @@ function OverviewPanel({
           />
         </div>
       </div>
+
+      <SpareCompatibilityPanel sparePartId={part.id} locale={locale} />
 
       <div className="grid gap-3 lg:grid-cols-3">
         <PanelCard
@@ -1382,7 +1392,7 @@ function CrossRefTab({
                     key={ref.id}
                     className="border-t border-[var(--am-border-default)]"
                   >
-                    <td className="px-3 py-2 font-semibold text-[var(--am-navy-900)]">
+                    <td className="px-3 py-2 font-semibold text-[var(--am-text-primary)]">
                       {tc(
                         locale,
                         `xref.refType.${ref.type}` as
@@ -1414,7 +1424,7 @@ function CrossRefTab({
             {part.crossReferenceCodes.map((code) => (
               <span
                 key={code}
-                className="rounded-[var(--am-radius-sm)] bg-[color-mix(in_srgb,var(--am-blue-700)_12%,white)] px-2 py-1 font-mono text-[11px] font-semibold text-[var(--am-blue-700)]"
+                className="rounded-[var(--am-radius-sm)] bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-raised))] px-2 py-1 font-mono text-[11px] font-semibold text-[var(--am-blue-700)]"
                 dir="ltr"
               >
                 {code}
@@ -1546,10 +1556,10 @@ function ActivityTab({ item, locale }: { item: CatalogItem; locale: Locale }) {
         <ul className="divide-y divide-[var(--am-border-default)]">
           {activity.map((entry) => (
             <li key={entry.id} className="px-4 py-3">
-              <p className="text-[13px] font-semibold text-[var(--am-navy-900)]">
+              <p className="text-[13px] font-semibold text-[var(--am-text-primary)]">
                 {locale === "ar" ? entry.summaryAr : entry.summaryEn}
               </p>
-              <p className="mt-1 text-[12px] text-[var(--am-navy-900)]">
+              <p className="mt-1 text-[12px] text-[var(--am-text-primary)]">
                 <span className="font-semibold">
                   {activityActorDisplayName(
                     locale,
@@ -1932,12 +1942,12 @@ function IdChip({
       <span className="font-semibold text-[var(--am-text-secondary)]">
         {label}
       </span>
-      <span className="font-mono font-bold tabular-nums text-[var(--am-navy-900)]" dir="ltr">
+      <span className="font-mono font-bold tabular-nums text-[var(--am-text-primary)]" dir="ltr">
         {value}
       </span>
       <button
         type="button"
-        className="am-focus-ring inline-flex size-6 items-center justify-center rounded text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-navy-900)]"
+        className="am-focus-ring inline-flex size-6 items-center justify-center rounded text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]"
         aria-label={label}
         onClick={onCopy}
       >
@@ -1953,7 +1963,7 @@ function MetaTile({ label, value }: { label: string; value: ReactNode }) {
       <p className="truncate text-[10.5px] font-semibold text-[var(--am-text-secondary)]">
         {label}
       </p>
-      <div className="mt-1 truncate text-[12.5px] font-bold text-[var(--am-navy-900)]">
+      <div className="mt-1 truncate text-[12.5px] font-bold text-[var(--am-text-primary)]">
         {value}
       </div>
     </div>
@@ -1973,9 +1983,9 @@ function SummaryCard({
 }) {
   const shell =
     tone === "danger"
-      ? "border-[color-mix(in_srgb,var(--am-danger-600)_28%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_5%,white)]"
+      ? "border-[color-mix(in_srgb,var(--am-danger-600)_28%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_5%,var(--am-surface-raised))]"
       : tone === "blue"
-        ? "border-[color-mix(in_srgb,var(--am-blue-700)_22%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-blue-100)_40%,white)]"
+        ? "border-[color-mix(in_srgb,var(--am-blue-700)_22%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-blue-100)_40%,var(--am-surface-raised))]"
         : "border-[var(--am-border-default)] bg-[var(--am-surface-raised)]";
   return (
     <article
@@ -1988,7 +1998,7 @@ function SummaryCard({
         <span className="inline-flex size-8 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-surface-raised)] ring-1 ring-[var(--am-border-default)]">
           <Icon className="size-3.5 text-[var(--am-blue-700)]" aria-hidden />
         </span>
-        <h2 className="text-[12px] font-bold text-[var(--am-navy-900)]">
+        <h2 className="text-[12px] font-bold text-[var(--am-text-primary)]">
           {title}
         </h2>
       </div>
@@ -2009,7 +2019,7 @@ function PanelCard({
   return (
     <PageSurface fill={false} className="overflow-hidden !shadow-none">
       <header className="flex items-center justify-between gap-2 border-b border-[var(--am-border-default)] px-4 py-2.5">
-        <h2 className="text-[13px] font-bold text-[var(--am-navy-900)]">
+        <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
           {title}
         </h2>
         {trailing}

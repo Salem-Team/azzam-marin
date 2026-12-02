@@ -78,11 +78,11 @@ export function SuppliersTable({
                 onClick={() => onPreview(s)}
                 aria-label={`${ts(locale, "suppliers.openRecord")} ${name}`}
               >
-                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_6%,white)_100%)] text-[10px] font-bold tracking-wide text-[var(--am-navy-900)] ring-1 ring-[var(--am-border-default)]">
+                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_6%,var(--am-surface-raised))_100%)] text-[10px] font-bold tracking-wide text-[var(--am-text-primary)] ring-1 ring-[var(--am-border-default)]">
                   {initials(name)}
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-[13px] font-semibold leading-snug text-[var(--am-navy-900)]">
+                  <p className="truncate text-[13px] font-semibold leading-snug text-[var(--am-text-primary)]">
                     <span className="me-1 text-[11px] font-medium text-[var(--am-text-secondary)]">
                       {rowOffset + index + 1}.
                     </span>
@@ -93,8 +93,8 @@ export function SuppliersTable({
                       className={cn(
                         "inline-flex shrink-0 items-center rounded-[var(--am-radius-sm)] px-1.5 py-0.5 text-[10px] font-semibold leading-none ring-1",
                         s.origin === "user"
-                          ? "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,white)] text-[var(--am-blue-700)] ring-[color-mix(in_srgb,var(--am-blue-700)_25%,transparent)]"
-                          : "bg-[color-mix(in_srgb,var(--am-warning-600)_12%,white)] text-[var(--am-warning-600)] ring-[color-mix(in_srgb,var(--am-warning-600)_25%,transparent)]",
+                          ? "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-700)] ring-[color-mix(in_srgb,var(--am-blue-700)_25%,transparent)]"
+                          : "bg-[color-mix(in_srgb,var(--am-warning-600)_12%,var(--am-surface-raised))] text-[var(--am-warning-600)] ring-[color-mix(in_srgb,var(--am-warning-600)_25%,transparent)]",
                       )}
                     >
                       {ts(
@@ -104,7 +104,7 @@ export function SuppliersTable({
                           : "suppliers.origin.seed",
                       )}
                     </span>
-                    <span className="inline-flex max-w-[45%] shrink-0 items-center truncate rounded-[var(--am-radius-sm)] bg-[color-mix(in_srgb,var(--am-navy-900)_6%,white)] px-1.5 py-0.5 text-[10.5px] font-semibold leading-none text-[var(--am-text-secondary)] ring-1 ring-[var(--am-border-default)]">
+                    <span className="inline-flex max-w-[45%] shrink-0 items-center truncate rounded-[var(--am-radius-sm)] bg-[color-mix(in_srgb,var(--am-navy-900)_6%,var(--am-surface-raised))] px-1.5 py-0.5 text-[10.5px] font-semibold leading-none text-[var(--am-text-secondary)] ring-1 ring-[var(--am-border-default)]">
                       {ts(
                         locale,
                         `suppliers.category.${s.category}` as SupplierKey,
@@ -131,7 +131,7 @@ export function SuppliersTable({
                       "text-[12px] font-bold tabular-nums",
                       s.balance > 0
                         ? "text-[var(--am-danger-600)]"
-                        : "text-[var(--am-navy-900)]",
+                        : "text-[var(--am-text-primary)]",
                     )}
                   >
                     {formatMoney(s.balance, "USD", locale)}
@@ -157,7 +157,7 @@ export function SuppliersTable({
         <div className="w-full max-w-full overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[880px] border-collapse text-start text-[12.5px]">
             <thead>
-              <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_88%,white)] text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[var(--am-text-secondary)]">
+              <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_88%,var(--am-surface-raised))] text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[var(--am-text-secondary)]">
                 <th className="w-10 px-3 py-3">
                   <input
                     type="checkbox"
@@ -232,11 +232,11 @@ export function SuppliersTable({
                         onClick={() => onPreview(s)}
                         aria-label={`${ts(locale, "suppliers.openRecord")} ${name}`}
                       >
-                        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_6%,white)_100%)] text-[10px] font-bold tracking-wide text-[var(--am-navy-900)] ring-1 ring-[var(--am-border-default)]">
+                        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_6%,var(--am-surface-raised))_100%)] text-[10px] font-bold tracking-wide text-[var(--am-text-primary)] ring-1 ring-[var(--am-border-default)]">
                           {initials(name)}
                         </span>
                         <span className="min-w-0">
-                          <span className="block truncate text-[13px] font-semibold leading-snug text-[var(--am-navy-900)]">
+                          <span className="block truncate text-[13px] font-semibold leading-snug text-[var(--am-text-primary)]">
                             {name}
                           </span>
                           <span
@@ -250,8 +250,8 @@ export function SuppliersTable({
                               className={cn(
                                 "inline-flex items-center rounded-[var(--am-radius-sm)] px-1.5 py-0.5 text-[10px] font-semibold leading-none ring-1",
                                 s.origin === "user"
-                                  ? "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,white)] text-[var(--am-blue-700)] ring-[color-mix(in_srgb,var(--am-blue-700)_25%,transparent)]"
-                                  : "bg-[color-mix(in_srgb,var(--am-warning-600)_12%,white)] text-[var(--am-warning-600)] ring-[color-mix(in_srgb,var(--am-warning-600)_25%,transparent)]",
+                                  ? "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-700)] ring-[color-mix(in_srgb,var(--am-blue-700)_25%,transparent)]"
+                                  : "bg-[color-mix(in_srgb,var(--am-warning-600)_12%,var(--am-surface-raised))] text-[var(--am-warning-600)] ring-[color-mix(in_srgb,var(--am-warning-600)_25%,transparent)]",
                               )}
                             >
                               {ts(
@@ -261,7 +261,7 @@ export function SuppliersTable({
                                   : "suppliers.origin.seed",
                               )}
                             </span>
-                            <span className="inline-flex max-w-full items-center rounded-[var(--am-radius-sm)] bg-[color-mix(in_srgb,var(--am-navy-900)_6%,white)] px-1.5 py-0.5 text-[10.5px] font-semibold leading-none text-[var(--am-text-secondary)] ring-1 ring-[var(--am-border-default)]">
+                            <span className="inline-flex max-w-full items-center rounded-[var(--am-radius-sm)] bg-[color-mix(in_srgb,var(--am-navy-900)_6%,var(--am-surface-raised))] px-1.5 py-0.5 text-[10.5px] font-semibold leading-none text-[var(--am-text-secondary)] ring-1 ring-[var(--am-border-default)]">
                               <span className="truncate">
                                 {ts(
                                   locale,
@@ -288,7 +288,7 @@ export function SuppliersTable({
                     >
                       {s.taxId || "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-end font-semibold tabular-nums text-[var(--am-navy-900)]">
+                    <td className="px-3 py-2.5 text-end font-semibold tabular-nums text-[var(--am-text-primary)]">
                       {formatMoney(s.totalPurchases, "USD", locale)}
                     </td>
                     <td
@@ -296,7 +296,7 @@ export function SuppliersTable({
                         "px-3 py-2.5 text-end font-semibold tabular-nums",
                         s.balance > 0
                           ? "text-[var(--am-danger-600)]"
-                          : "text-[var(--am-navy-900)]",
+                          : "text-[var(--am-text-primary)]",
                       )}
                     >
                       {formatMoney(s.balance, "USD", locale)}

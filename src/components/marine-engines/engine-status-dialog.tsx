@@ -43,7 +43,7 @@ export function EngineStatusDialog({
         <>
           <button
             type="button"
-            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
             onClick={onClose}
             disabled={submitting}
           >
@@ -66,7 +66,7 @@ export function EngineStatusDialog({
       }
     >
       <div className="space-y-3">
-        <p className="text-[14px] font-semibold text-[var(--am-navy-900)]">
+        <p className="text-[14px] font-semibold text-[var(--am-text-primary)]">
           {engine.manufacturer}{" "}
           <span className="font-mono">{engine.model}</span>
         </p>

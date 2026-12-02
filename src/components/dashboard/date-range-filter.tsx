@@ -12,8 +12,10 @@ import {
   useId,
   useMemo,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 
 import { CalendarMonth } from "@/components/ui/calendar-month";
 import { td, type DashboardKey } from "@/i18n/dashboard";
@@ -32,6 +34,10 @@ import {
   type DateRangeValue,
 } from "@/lib/date-range";
 import { useLocale } from "@/providers/locale-provider";
+
+const subscribeNoop = () => () => {};
+const getClientMounted = () => true;
+const getServerMounted = () => false;
 
 const PRESET_LABEL: Record<Exclude<DatePresetId, "custom">, DashboardKey> = {
   today: "period.today",
@@ -56,6 +62,8 @@ interface DateRangeFilterProps {
   value?: DateRangeValue;
   onChange?: (range: DateRangeValue) => void;
   className?: string;
+  /** Light chip for navy welcome banners; default follows theme surfaces. */
+  tone?: "default" | "onNavy";
 }
 
 function cloneRange(range: DateRangeValue): DateRangeValue {
@@ -70,9 +78,15 @@ export function DateRangeFilter({
   value,
   onChange,
   className,
+  tone = "default",
 }: DateRangeFilterProps) {
   const { locale } = useLocale();
   const menuId = useId();
+  const mounted = useSyncExternalStore(
+    subscribeNoop,
+    getClientMounted,
+    getServerMounted,
+  );
   const [open, setOpen] = useState(false);
   const [committed, setCommitted] = useState<DateRangeValue>(() =>
     resolveDatePreset("thisMonth"),
@@ -175,22 +189,269 @@ export function DateRangeFilter({
     { id: "year", label: "period.year" },
   ];
 
+  const overlay =
+    mounted && open
+      ? createPortal(
+          <div className="am-date-picker-root" role="presentation">
+            <button
+              type="button"
+              className="am-date-picker-backdrop"
+              aria-label={td(locale, "period.close")}
+              onClick={cancel}
+            />
+
+            <div
+              id={menuId}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={`${menuId}-title`}
+              className="am-date-picker-panel"
+            >
+              <header className="am-date-picker-header">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
+                      <CalendarRange className="size-4" aria-hidden />
+                    </span>
+                    <div className="min-w-0">
+                      <h2
+                        id={`${menuId}-title`}
+                        className="text-[14px] font-bold text-[var(--am-text-primary)]"
+                      >
+                        {td(locale, "period.selectTitle")}
+                      </h2>
+                      <p className="truncate text-[11.5px] text-[var(--am-text-secondary)]">
+                        {draftLabel}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={cancel}
+                  className="am-topbar-control inline-flex size-9 items-center justify-center rounded-[10px] text-[var(--am-text-secondary)] outline-none hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)]"
+                  aria-label={td(locale, "period.close")}
+                >
+                  <X className="size-4" aria-hidden />
+                </button>
+              </header>
+
+              <div className="am-date-picker-tabs lg:hidden">
+                {tabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setMobileTab(tab.id)}
+                    className={cn(
+                      "am-date-picker-tab",
+                      mobileTab === tab.id && "am-date-picker-tab-active",
+                    )}
+                  >
+                    {td(locale, tab.label)}
+                  </button>
+                ))}
+              </div>
+
+              <div className="am-date-picker-body">
+                <aside className="am-date-picker-presets hidden lg:flex">
+                  <p className="mb-2 text-[10.5px] font-bold uppercase tracking-wide text-[var(--am-text-muted)]">
+                    {td(locale, "period.quick")}
+                  </p>
+                  <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pe-1">
+                    {QUICK_PRESET_IDS.map((preset) => (
+                      <PresetButton
+                        key={preset}
+                        active={draft.preset === preset}
+                        onClick={() => applyPreset(preset)}
+                      >
+                        {td(locale, PRESET_LABEL[preset])}
+                      </PresetButton>
+                    ))}
+                  </div>
+                </aside>
+
+                <div className="am-date-picker-main">
+                  <div className="lg:hidden">
+                    {mobileTab === "quick" ? (
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {QUICK_PRESET_IDS.map((preset) => (
+                          <PresetButton
+                            key={preset}
+                            active={draft.preset === preset}
+                            onClick={() => applyPreset(preset)}
+                            card
+                          >
+                            {td(locale, PRESET_LABEL[preset])}
+                          </PresetButton>
+                        ))}
+                      </div>
+                    ) : null}
+
+                    {mobileTab === "calendar" ? (
+                      <div className="space-y-3">
+                        <DateFields locale={locale} draft={draft} />
+                        <CalendarMonth
+                          month={viewMonth}
+                          locale={locale}
+                          rangeStart={draft.start}
+                          rangeEnd={draft.end}
+                          onSelectDay={onSelectDay}
+                          onPrevMonth={() =>
+                            setViewMonth((m) => addMonths(m, -1))
+                          }
+                          onNextMonth={() =>
+                            setViewMonth((m) => addMonths(m, 1))
+                          }
+                        />
+                      </div>
+                    ) : null}
+
+                    {mobileTab === "quarters" ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        {QUARTER_PRESET_IDS.map((preset) => {
+                          const range = resolveDatePreset(preset, new Date());
+                          return (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => applyPreset(preset)}
+                              className={cn(
+                                "am-transition-colors flex flex-col items-start gap-1 rounded-[12px] border px-3 py-3 text-start outline-none",
+                                "focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)]",
+                                draft.preset === preset
+                                  ? "border-[var(--am-blue-700)] bg-[var(--am-blue-700)] text-white"
+                                  : "border-[var(--am-border-default)] bg-[var(--am-surface-page)] hover:border-[var(--am-blue-700)]",
+                              )}
+                            >
+                              <span className="inline-flex items-center gap-1 text-[14px] font-bold">
+                                {draft.preset === preset ? (
+                                  <Check className="size-3.5" aria-hidden />
+                                ) : null}
+                                {td(locale, PRESET_LABEL[preset])}
+                              </span>
+                              <span
+                                className={cn(
+                                  "text-[10.5px]",
+                                  draft.preset === preset
+                                    ? "text-white/85"
+                                    : "text-[var(--am-text-secondary)]",
+                                )}
+                              >
+                                {formatDateRangeLabel(range, locale)}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+
+                    {mobileTab === "year" ? (
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {(["thisYear", "fiscalYear"] as const).map(
+                          (preset) => (
+                            <PresetButton
+                              key={preset}
+                              active={draft.preset === preset}
+                              onClick={() => applyPreset(preset)}
+                              card
+                            >
+                              {td(locale, PRESET_LABEL[preset])}
+                            </PresetButton>
+                          ),
+                        )}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="hidden lg:block">
+                    <DateFields locale={locale} draft={draft} />
+                    <div className="mt-3 grid grid-cols-2 gap-4">
+                      <CalendarMonth
+                        month={viewMonth}
+                        locale={locale}
+                        rangeStart={draft.start}
+                        rangeEnd={draft.end}
+                        onSelectDay={onSelectDay}
+                        onPrevMonth={() =>
+                          setViewMonth((m) => addMonths(m, -1))
+                        }
+                        onNextMonth={() =>
+                          setViewMonth((m) => addMonths(m, 1))
+                        }
+                        showNav
+                      />
+                      <CalendarMonth
+                        month={addMonths(viewMonth, 1)}
+                        locale={locale}
+                        rangeStart={draft.start}
+                        rangeEnd={draft.end}
+                        onSelectDay={onSelectDay}
+                        onPrevMonth={() =>
+                          setViewMonth((m) => addMonths(m, -1))
+                        }
+                        onNextMonth={() =>
+                          setViewMonth((m) => addMonths(m, 1))
+                        }
+                        showNav
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <footer className="am-date-picker-footer">
+                <button
+                  type="button"
+                  onClick={clear}
+                  className="am-transition-colors inline-flex h-10 items-center gap-1.5 rounded-[10px] px-3 text-[12.5px] font-semibold text-[var(--am-text-secondary)] outline-none hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)]"
+                >
+                  <Eraser className="size-3.5" aria-hidden />
+                  {td(locale, "period.clear")}
+                </button>
+                <div className="ms-auto flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={cancel}
+                    className="am-transition-colors inline-flex h-10 items-center rounded-[10px] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-secondary)] outline-none hover:bg-[var(--am-surface-page)] focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)]"
+                  >
+                    {td(locale, "period.cancel")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={apply}
+                    className="am-transition-colors inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-bold text-white outline-none hover:bg-[var(--am-blue-600)] focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)] focus-visible:ring-offset-2"
+                  >
+                    <Check className="size-3.5 stroke-[2.5]" aria-hidden />
+                    {td(locale, "period.apply")}
+                  </button>
+                </div>
+              </footer>
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
+
   return (
-    <div className={cn("relative z-20", className)}>
+    <div className={cn("relative", className)}>
       <button
         type="button"
         onClick={openPicker}
         aria-label={td(locale, "period.selectTitle")}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-controls={menuId}
+        aria-controls={open ? menuId : undefined}
         data-active={open ? "true" : undefined}
         className={cn(
-          "am-topbar-control group inline-flex max-w-[min(100vw-2rem,280px)] items-center gap-1.5 rounded-[10px] border border-white/35 bg-white px-2.5 py-1.5 outline-none",
-          "text-[11px] font-semibold text-[var(--am-text-primary)] shadow-[var(--am-shadow-sm)]",
-          "hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,white)] hover:bg-[var(--am-blue-100)]",
-          "focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-navy-900)]",
-          open && "border-[var(--am-blue-700)] bg-[var(--am-blue-100)]",
+          "am-topbar-control group inline-flex max-w-[min(100vw-2rem,280px)] items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 outline-none",
+          "text-[11px] font-semibold shadow-[var(--am-shadow-sm)]",
+          tone === "onNavy"
+            ? "border border-white/35 bg-white text-[#15243b] hover:border-white/55 hover:bg-[#eaf2ff] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-navy-900)]"
+            : "border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-primary)] hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))] hover:bg-[var(--am-blue-100)] focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
+          open &&
+            (tone === "onNavy"
+              ? "border-[var(--am-blue-700)] bg-[var(--am-blue-100)]"
+              : "border-[var(--am-blue-700)] bg-[var(--am-blue-100)]"),
         )}
       >
         <CalendarRange
@@ -206,238 +467,7 @@ export function DateRangeFilter({
           aria-hidden
         />
       </button>
-
-      {open ? (
-        <div className="am-date-picker-root" role="presentation">
-          <button
-            type="button"
-            className="am-date-picker-backdrop"
-            aria-label={td(locale, "period.close")}
-            onClick={cancel}
-          />
-
-          <div
-            id={menuId}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={`${menuId}-title`}
-            className="am-date-picker-panel"
-          >
-            <header className="am-date-picker-header">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
-                    <CalendarRange className="size-4" aria-hidden />
-                  </span>
-                  <div className="min-w-0">
-                    <h2
-                      id={`${menuId}-title`}
-                      className="text-[14px] font-bold text-[var(--am-text-primary)]"
-                    >
-                      {td(locale, "period.selectTitle")}
-                    </h2>
-                    <p className="truncate text-[11.5px] text-[var(--am-text-secondary)]">
-                      {draftLabel}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={cancel}
-                className="am-topbar-control inline-flex size-9 items-center justify-center rounded-[10px] text-[var(--am-text-secondary)] outline-none hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)]"
-                aria-label={td(locale, "period.close")}
-              >
-                <X className="size-4" aria-hidden />
-              </button>
-            </header>
-
-            {/* Mobile / tablet tabs */}
-            <div className="am-date-picker-tabs lg:hidden">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setMobileTab(tab.id)}
-                  className={cn(
-                    "am-date-picker-tab",
-                    mobileTab === tab.id && "am-date-picker-tab-active",
-                  )}
-                >
-                  {td(locale, tab.label)}
-                </button>
-              ))}
-            </div>
-
-            <div className="am-date-picker-body">
-              {/* Desktop presets */}
-              <aside className="am-date-picker-presets hidden lg:flex">
-                <p className="mb-2 text-[10.5px] font-bold uppercase tracking-wide text-[var(--am-text-muted)]">
-                  {td(locale, "period.quick")}
-                </p>
-                <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pe-1">
-                  {QUICK_PRESET_IDS.map((preset) => (
-                    <PresetButton
-                      key={preset}
-                      active={draft.preset === preset}
-                      onClick={() => applyPreset(preset)}
-                    >
-                      {td(locale, PRESET_LABEL[preset])}
-                    </PresetButton>
-                  ))}
-                </div>
-              </aside>
-
-              <div className="am-date-picker-main">
-                {/* Mobile tab panels */}
-                <div className="lg:hidden">
-                  {mobileTab === "quick" ? (
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {QUICK_PRESET_IDS.map((preset) => (
-                        <PresetButton
-                          key={preset}
-                          active={draft.preset === preset}
-                          onClick={() => applyPreset(preset)}
-                          card
-                        >
-                          {td(locale, PRESET_LABEL[preset])}
-                        </PresetButton>
-                      ))}
-                    </div>
-                  ) : null}
-
-                  {mobileTab === "calendar" ? (
-                    <div className="space-y-3">
-                      <DateFields
-                        locale={locale}
-                        draft={draft}
-                      />
-                      <CalendarMonth
-                        month={viewMonth}
-                        locale={locale}
-                        rangeStart={draft.start}
-                        rangeEnd={draft.end}
-                        onSelectDay={onSelectDay}
-                        onPrevMonth={() => setViewMonth((m) => addMonths(m, -1))}
-                        onNextMonth={() => setViewMonth((m) => addMonths(m, 1))}
-                      />
-                    </div>
-                  ) : null}
-
-                  {mobileTab === "quarters" ? (
-                    <div className="grid grid-cols-2 gap-2">
-                      {QUARTER_PRESET_IDS.map((preset) => {
-                        const range = resolveDatePreset(preset, new Date());
-                        return (
-                          <button
-                            key={preset}
-                            type="button"
-                            onClick={() => applyPreset(preset)}
-                            className={cn(
-                              "am-transition-colors flex flex-col items-start gap-1 rounded-[12px] border px-3 py-3 text-start outline-none",
-                              "focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)]",
-                              draft.preset === preset
-                                ? "border-[var(--am-blue-700)] bg-[var(--am-blue-700)] text-white"
-                                : "border-[var(--am-border-default)] bg-[var(--am-surface-page)] hover:border-[var(--am-blue-700)]",
-                            )}
-                          >
-                            <span className="inline-flex items-center gap-1 text-[14px] font-bold">
-                              {draft.preset === preset ? (
-                                <Check className="size-3.5" aria-hidden />
-                              ) : null}
-                              {td(locale, PRESET_LABEL[preset])}
-                            </span>
-                            <span
-                              className={cn(
-                                "text-[10.5px]",
-                                draft.preset === preset
-                                  ? "text-white/85"
-                                  : "text-[var(--am-text-secondary)]",
-                              )}
-                            >
-                              {formatDateRangeLabel(range, locale)}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
-
-                  {mobileTab === "year" ? (
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {(["thisYear", "fiscalYear"] as const).map((preset) => (
-                        <PresetButton
-                          key={preset}
-                          active={draft.preset === preset}
-                          onClick={() => applyPreset(preset)}
-                          card
-                        >
-                          {td(locale, PRESET_LABEL[preset])}
-                        </PresetButton>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-
-                {/* Desktop calendars */}
-                <div className="hidden lg:block">
-                  <DateFields locale={locale} draft={draft} />
-                  <div className="mt-3 grid grid-cols-2 gap-4">
-                    <CalendarMonth
-                      month={viewMonth}
-                      locale={locale}
-                      rangeStart={draft.start}
-                      rangeEnd={draft.end}
-                      onSelectDay={onSelectDay}
-                      onPrevMonth={() => setViewMonth((m) => addMonths(m, -1))}
-                      onNextMonth={() => setViewMonth((m) => addMonths(m, 1))}
-                      showNav
-                    />
-                    <CalendarMonth
-                      month={addMonths(viewMonth, 1)}
-                      locale={locale}
-                      rangeStart={draft.start}
-                      rangeEnd={draft.end}
-                      onSelectDay={onSelectDay}
-                      onPrevMonth={() => setViewMonth((m) => addMonths(m, -1))}
-                      onNextMonth={() => setViewMonth((m) => addMonths(m, 1))}
-                      showNav
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <footer className="am-date-picker-footer">
-              <button
-                type="button"
-                onClick={clear}
-                className="am-transition-colors inline-flex h-10 items-center gap-1.5 rounded-[10px] px-3 text-[12.5px] font-semibold text-[var(--am-text-secondary)] outline-none hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)]"
-              >
-                <Eraser className="size-3.5" aria-hidden />
-                {td(locale, "period.clear")}
-              </button>
-              <div className="ms-auto flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={cancel}
-                  className="am-transition-colors inline-flex h-10 items-center rounded-[10px] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-secondary)] outline-none hover:bg-[var(--am-surface-page)] focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)]"
-                >
-                  {td(locale, "period.cancel")}
-                </button>
-                <button
-                  type="button"
-                  onClick={apply}
-                  className="am-transition-colors inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-bold text-white outline-none hover:bg-[var(--am-blue-600)] focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)] focus-visible:ring-offset-2"
-                >
-                  <Check className="size-3.5 stroke-[2.5]" aria-hidden />
-                  {td(locale, "period.apply")}
-                </button>
-              </div>
-            </footer>
-          </div>
-        </div>
-      ) : null}
+      {overlay}
     </div>
   );
 }

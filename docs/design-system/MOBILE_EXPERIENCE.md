@@ -16,8 +16,8 @@ Preserve Precision Marine Enterprise:
 ## Mobile shell anatomy
 
 1. **Mobile top app bar** — menu, page title, search, notifications, user  
-2. **Scrollable main** — with bottom padding for fixed nav + safe area  
-3. **Bottom navigation** — up to five primary destinations  
+2. **Scrollable main** — flex-1 column sibling above bottom nav (in-flow chrome)  
+3. **Bottom navigation** — in-flow shell chrome (not `position: fixed`); up to five primary destinations + safe-area inset  
 4. **Full module drawer** — “More” / menu opens the complete approved IA  
 
 **MUST NOT** keep the desktop sidebar permanently visible on mobile.  
@@ -64,10 +64,11 @@ Respect `env(safe-area-inset-*)`.
 
 ## Safe areas & viewport
 
-- Use `dvh` / safe-area insets for fixed chrome  
-- Main content **MUST** clear the bottom nav (`--am-bottom-nav-height` + inset)  
+- Use `dvh` / safe-area insets for shell chrome  
+- Bottom nav **MUST** be in-flow under `<main>` so last cards/controls never sit under it (do not rely on `padding-bottom` hacks that fight Tailwind `py-*`)  
+- Overlay portals (toasts) **MUST** clear nav via `--am-bottom-chrome-offset`  
 - Forms remain usable with virtual keyboards  
-- Fixed chrome **MUST NOT** cover the last interactive control  
+- Shell chrome **MUST NOT** cover the last interactive control  
 
 ## Motion
 

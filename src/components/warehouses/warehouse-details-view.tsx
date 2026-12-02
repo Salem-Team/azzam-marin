@@ -13,12 +13,14 @@ import {
   Package,
   Pencil,
   Power,
+  Trash2,
   Warehouse,
 } from "lucide-react";
 
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DonutChartPanel } from "@/components/dashboard/donut-chart-panel";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { WarehouseDeleteDialog } from "@/components/warehouses/warehouse-delete-dialog";
 import { WarehouseFormDialog } from "@/components/warehouses/warehouse-form-dialog";
 import { WarehouseStatusDialog } from "@/components/warehouses/warehouse-status-dialog";
 import {
@@ -57,6 +59,7 @@ import { useItems, useItemsHydrated } from "@/lib/items-store";
 import { useMarineEngines } from "@/lib/marine-engines-store";
 import { useSpareParts } from "@/lib/spare-parts-store";
 import {
+  deleteWarehouse,
   setWarehouseStatus,
   useWarehouses,
   useWarehousesHydrated,
@@ -137,11 +140,13 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(PAGE_SIZE_OPTIONS[0]);
   const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [statusTarget, setStatusTarget] = useState<{
     warehouse: WarehouseRecord;
     nextStatus: WarehouseStatus;
   } | null>(null);
   const [statusSubmitting, setStatusSubmitting] = useState(false);
+  const [deleteSubmitting, setDeleteSubmitting] = useState(false);
   const [moveMenuOpen, setMoveMenuOpen] = useState(false);
 
   const itemsById = useMemo(() => {
@@ -274,6 +279,46 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
       toast.push(to(locale, "ops.saveError"), "error");
     } finally {
       setStatusSubmitting(false);
+    }
+  }
+
+  function confirmDelete() {
+    if (!warehouse) return;
+    if (kpis.distinctItems > 0 || kpis.totalQty > 0) {
+      toast.push(to(locale, "ops.saveError"), "error");
+      return;
+    }
+    setDeleteSubmitting(true);
+    try {
+      const { id, code } = warehouse;
+      deleteWarehouse(id);
+      try {
+        logClientActivity({
+          entityType: "warehouse",
+          entityId: id,
+          action: "delete",
+          summaryEn: `Deleted warehouse ${code}`,
+          summaryAr: `حذف المخزن ${code}`,
+        });
+      } catch {
+        /* ignore */
+      }
+      toast.push(to(locale, "warehouses.toast.deleted"));
+      setDeleteOpen(false);
+      router.push("/warehouses");
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      toast.push(
+        to(
+          locale,
+          code === "has-stock" || code === "has-movements"
+            ? "warehouses.delete.blockedToast"
+            : "ops.saveError",
+        ),
+        "error",
+      );
+    } finally {
+      setDeleteSubmitting(false);
     }
   }
 
@@ -446,6 +491,14 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
                 ? "whd.deactivate"
                 : "whd.activate",
             )}
+          </button>
+          <button
+            type="button"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-danger-600)] px-3 text-[12.5px] font-semibold text-[var(--am-danger-600)]"
+            onClick={() => setDeleteOpen(true)}
+          >
+            <Trash2 className="size-3.5" aria-hidden />
+            {twd(locale, "whd.delete")}
           </button>
         </div>
       </div>
@@ -1177,14 +1230,24 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
           <p className="mb-3 text-[13px] text-[var(--am-text-secondary)]">
             {twd(locale, "whd.settingsHint")}
           </p>
-          <button
-            type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
-            onClick={() => setEditOpen(true)}
-          >
-            <Pencil className="size-3.5" aria-hidden />
-            {twd(locale, "whd.edit")}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              onClick={() => setEditOpen(true)}
+            >
+              <Pencil className="size-3.5" aria-hidden />
+              {twd(locale, "whd.edit")}
+            </button>
+            <button
+              type="button"
+              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-danger-600)] px-3 text-[12.5px] font-semibold text-[var(--am-danger-600)]"
+              onClick={() => setDeleteOpen(true)}
+            >
+              <Trash2 className="size-3.5" aria-hidden />
+              {twd(locale, "whd.delete")}
+            </button>
+          </div>
         </PageSurface>
       ) : null}
 
@@ -1202,8 +1265,8 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
         onClose={() => setEditOpen(false)}
         onSaved={() => {
           toast.push(to(locale, "warehouses.toast.updated"));
-          setEditOpen(false);
         }}
+        onOpenRecord={() => setEditOpen(false)}
       />
 
       <WarehouseStatusDialog
@@ -1215,6 +1278,20 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
         submitting={statusSubmitting}
         onClose={() => setStatusTarget(null)}
         onConfirm={confirmStatus}
+      />
+
+      <WarehouseDeleteDialog
+        open={deleteOpen}
+        warehouse={warehouse}
+        stockQty={kpis.totalQty}
+        stockItems={kpis.distinctItems}
+        submitting={deleteSubmitting}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={confirmDelete}
+        onDeactivateInstead={() => {
+          setDeleteOpen(false);
+          setStatusTarget({ warehouse, nextStatus: "inactive" });
+        }}
       />
     </PageFrame>
   );

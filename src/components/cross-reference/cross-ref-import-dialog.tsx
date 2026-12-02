@@ -188,7 +188,7 @@ export function CrossRefImportDialog({
         </div>
 
         {fileName ? (
-          <p className="font-mono text-[12px] text-[var(--am-navy-900)]" dir="ltr">
+          <p className="font-mono text-[12px] text-[var(--am-text-primary)]" dir="ltr">
             {fileName}
           </p>
         ) : null}
@@ -219,7 +219,7 @@ export function CrossRefImportDialog({
                   <dt className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
                     {label}
                   </dt>
-                  <dd className="text-[16px] font-bold tabular-nums text-[var(--am-navy-900)]">
+                  <dd className="text-[16px] font-bold tabular-nums text-[var(--am-text-primary)]">
                     {value}
                   </dd>
                 </div>
@@ -227,7 +227,7 @@ export function CrossRefImportDialog({
             </dl>
 
             {issueCount > 0 ? (
-              <div className="max-h-40 overflow-y-auto rounded-[var(--am-radius-sm)] border border-[var(--am-border-default)] bg-white text-[12px]">
+              <div className="max-h-40 overflow-y-auto rounded-[var(--am-radius-sm)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[12px]">
                 <ul className="divide-y divide-[var(--am-border-default)]">
                   {[
                     ...preview.invalid,

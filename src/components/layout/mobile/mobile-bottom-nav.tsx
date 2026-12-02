@@ -48,10 +48,11 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--am-border-default)] bg-[var(--am-surface-raised)]/95 backdrop-blur-md lg:hidden"
-      style={{
-        paddingBottom: "env(safe-area-inset-bottom, 0px)",
-      }}
+      className={cn(
+        "z-30 w-full shrink-0 border-t border-[var(--am-border-default)]",
+        "bg-[var(--am-surface-raised)]/95 backdrop-blur-md lg:hidden",
+        "pb-[env(safe-area-inset-bottom,0px)]",
+      )}
       aria-label={t("shell.mobile.navLabel")}
     >
       <ul className="mx-auto grid h-[var(--am-bottom-nav-height)] max-w-[var(--am-content-max)] grid-cols-6">

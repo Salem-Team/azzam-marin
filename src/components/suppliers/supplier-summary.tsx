@@ -33,15 +33,15 @@ interface SupplierSummaryProps {
 /** Token-based tones — aligned with supplier details KPI cards. */
 const TONES = {
   navy: {
-    icon: "bg-[color-mix(in_srgb,var(--am-navy-900)_8%,white)] text-[var(--am-navy-900)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
     accent: "bg-[var(--am-navy-900)]",
   },
   green: {
-    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_12%,white)] text-[var(--am-success-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_16%,var(--am-surface-raised))] text-[var(--am-success-600)]",
     accent: "bg-[var(--am-success-600)]",
   },
   red: {
-    icon: "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,white)] text-[var(--am-danger-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-danger-600)_16%,var(--am-surface-raised))] text-[var(--am-danger-600)]",
     accent: "bg-[var(--am-danger-600)]",
   },
   blue: {
@@ -49,11 +49,11 @@ const TONES = {
     accent: "bg-[var(--am-blue-700)]",
   },
   orange: {
-    icon: "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,white)] text-[var(--am-warning-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
     accent: "bg-[var(--am-warning-600)]",
   },
   teal: {
-    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_10%,white)] text-[var(--am-success-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)]",
     accent: "bg-[var(--am-success-600)]",
   },
 } as const;
@@ -150,7 +150,7 @@ export function SupplierSummary({ summary, locale }: SupplierSummaryProps) {
               </div>
               <p
                 className={cn(
-                  "mt-2 ps-1 text-[16px] font-bold tracking-tight text-[var(--am-navy-900)] sm:text-[18px]",
+                  "mt-2 ps-1 text-[16px] font-bold tracking-tight text-[var(--am-text-primary)] sm:text-[18px]",
                   card.money && "am-text-financial tabular-nums",
                 )}
               >

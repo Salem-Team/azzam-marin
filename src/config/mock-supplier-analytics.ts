@@ -5,10 +5,30 @@
 
 import {
   listSupplierPayments,
-  listSupplierPos,
   listSupplierPurchases,
 } from "@/config/mock-supplier-ledger";
+import {
+  listPurchaseOrders,
+  purchaseOrderTotal,
+} from "@/lib/purchase-orders-store";
+import type { PurchaseOrderStatus } from "@/types/purchase-order";
 import type { SupplierRecord } from "@/types/supplier";
+
+function mapLivePoStatus(status: PurchaseOrderStatus): SupplierPoStatus {
+  switch (status) {
+    case "draft":
+    case "submitted":
+      return "open";
+    case "approved":
+      return "inProgress";
+    case "partially_received":
+      return "partial";
+    case "received":
+      return "completed";
+    case "cancelled":
+      return "completed";
+  }
+}
 
 export type SupplierPoStatus =
   | "open"
@@ -163,7 +183,15 @@ export function getSupplierAnalytics(supplier: SupplierRecord): SupplierAnalytic
     };
   });
 
-  const linkedOrders = listSupplierPos(supplier.id);
+  /** Live purchase-order store only — do not blend demo ledger PO rows into KPIs. */
+  const linkedOrders = listPurchaseOrders()
+    .filter((o) => o.supplierId === supplier.id && o.status !== "cancelled")
+    .map((o) => ({
+      id: o.id,
+      date: o.orderDate,
+      amount: purchaseOrderTotal(o),
+      status: mapLivePoStatus(o.status),
+    }));
   const recentOrders: SupplierRecentOrder[] = linkedOrders
     .slice()
     .sort((a, b) => b.date.localeCompare(a.date))

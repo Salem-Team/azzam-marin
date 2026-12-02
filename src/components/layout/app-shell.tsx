@@ -38,12 +38,15 @@ function ShellFrame({ children }: { children: ReactNode }) {
         Always viewport-bound (all breakpoints). If this column grows with
         content, <main> gets overflow-y:auto with scrollHeight===clientHeight
         and traps wheel/touch — page looks frozen while document could scroll.
+
+        Mobile bottom nav is in-flow (not fixed): <main> flex-1 ends above it,
+        so last cards/controls never hide under chrome. No padding-bottom hack.
       */}
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
         <Topbar />
         <main
           className={cn(
-            "am-page-pad-bottom-nav flex min-h-0 flex-1 flex-col",
+            "flex min-h-0 flex-1 flex-col",
             "overflow-x-hidden overflow-y-auto overscroll-y-contain",
             "px-[var(--am-page-gutter-mobile)] py-3",
             "sm:px-[var(--am-page-gutter-tablet)]",
@@ -55,10 +58,15 @@ function ShellFrame({ children }: { children: ReactNode }) {
             Content may grow taller so main's overflow-y-auto becomes the scroller.
           */}
           <div className="mx-auto flex w-full min-h-full max-w-[var(--am-content-max)] flex-col">
-            <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-            <AppFooter />
+            {children}
           </div>
         </main>
+        {/*
+          Persistent shell footer on every ERP route (via AppShell).
+          Outside <main> scroll so it stays pinned under content on all pages;
+          sits above the mobile bottom nav on small screens.
+        */}
+        <AppFooter />
         <MobileBottomNav />
       </div>
     </div>

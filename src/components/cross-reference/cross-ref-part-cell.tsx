@@ -32,7 +32,7 @@ function PartThumb({ item }: { item?: CatalogItem }) {
   }
   return (
     <span
-      className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-gradient-to-br from-[color-mix(in_srgb,var(--am-blue-700)_16%,white)] to-white text-[var(--am-navy-900)] ring-1 ring-[var(--am-border-default)]"
+      className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-gradient-to-br from-[color-mix(in_srgb,var(--am-blue-700)_16%,var(--am-surface-raised))] to-[var(--am-surface-raised)] text-[var(--am-text-primary)] ring-1 ring-[var(--am-border-default)]"
       aria-hidden
     >
       <Package className="size-3.5 opacity-80" />
@@ -59,11 +59,11 @@ export function CrossRefPartCell({
     <>
       <PartThumb item={item} />
       <span className="min-w-0">
-        <span className="block truncate text-[12.5px] font-semibold text-[var(--am-navy-900)]">
+        <span className="block break-words text-[12.5px] font-semibold leading-snug text-[var(--am-text-primary)]">
           {name}
         </span>
         <span
-          className="mt-0.5 block truncate font-mono text-[11px] font-medium text-[var(--am-text-secondary)]"
+          className="mt-0.5 block break-all font-mono text-[11px] font-medium text-[var(--am-text-secondary)]"
           dir="ltr"
         >
           {meta}

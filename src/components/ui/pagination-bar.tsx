@@ -64,12 +64,12 @@ export function PaginationBar({
   const pages = showPageNumbers ? pageWindow(page, safePages) : [];
 
   const btn =
-    "am-focus-ring inline-flex size-8 items-center justify-center rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-secondary)] am-transition-colors enabled:hover:bg-[var(--am-surface-page)] enabled:hover:text-[var(--am-navy-900)] disabled:cursor-not-allowed disabled:opacity-40";
+    "am-focus-ring inline-flex size-8 items-center justify-center rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-secondary)] am-transition-colors enabled:hover:bg-[var(--am-surface-page)] enabled:hover:text-[var(--am-text-primary)] disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-3 border-t border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_65%,white)] px-3 py-2.5 sm:px-4",
+        "flex flex-wrap items-center justify-between gap-3 border-t border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_65%,var(--am-surface-raised))] px-3 py-2.5 sm:px-4",
         className,
       )}
     >
@@ -79,7 +79,7 @@ export function PaginationBar({
           <select
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="am-focus-ring h-8 rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2 text-[12px] font-medium text-[var(--am-navy-900)]"
+            className="am-focus-ring h-8 rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2 text-[12px] font-medium text-[var(--am-text-primary)]"
           >
             {pageSizeOptions.map((n) => (
               <option key={n} value={n}>
@@ -119,7 +119,7 @@ export function PaginationBar({
                   "am-focus-ring hidden size-8 items-center justify-center rounded-[8px] text-[12px] font-semibold tabular-nums am-transition-colors sm:inline-flex",
                   n === page
                     ? "bg-[var(--am-blue-700)] text-white shadow-[0_1px_2px_color-mix(in_srgb,var(--am-blue-700)_35%,transparent)]"
-                    : "border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]",
+                    : "border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]",
                 )}
                 aria-label={`${n}`}
                 aria-current={n === page ? "page" : undefined}

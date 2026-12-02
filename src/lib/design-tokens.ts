@@ -65,6 +65,7 @@ export const AM_LAYOUT = {
   topbarHeight: "var(--am-topbar-height)",
   mobileTopbarHeight: "var(--am-mobile-topbar-height)",
   bottomNavHeight: "var(--am-bottom-nav-height)",
+  bottomChromeOffset: "var(--am-bottom-chrome-offset)",
   contentMax: "var(--am-content-max)",
   touchMin: "var(--am-touch-min)",
   chartHeightMobile: "var(--am-chart-h-mobile)",

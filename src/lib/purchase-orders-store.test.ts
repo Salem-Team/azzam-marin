@@ -126,4 +126,67 @@ describe("purchase-orders-store", () => {
     const approved = setPurchaseOrderStatus(order.id, "approved");
     assert.equal(approved.status, "approved");
   });
+
+  it("rejects missing supplier", () => {
+    assert.throws(
+      () => createPurchaseOrder(poForm({ supplierId: "" })),
+      (err: unknown) =>
+        err instanceof PurchaseOrderError && err.code === "unknown-supplier",
+    );
+  });
+
+  it("rejects inactive supplier", () => {
+    __resetSuppliersStoreForTests([
+      { ...activeSupplier, status: "inactive" },
+    ]);
+    assert.throws(
+      () => createPurchaseOrder(poForm()),
+      (err: unknown) =>
+        err instanceof PurchaseOrderError && err.code === "inactive-supplier",
+    );
+  });
+
+  it("rejects empty lines / zero qty / negative price / unknown item", () => {
+    assert.throws(
+      () => createPurchaseOrder(poForm({ lines: [] })),
+      (err: unknown) =>
+        err instanceof PurchaseOrderError && err.code === "lines-required",
+    );
+    assert.throws(
+      () =>
+        createPurchaseOrder(
+          poForm({
+            lines: [{ itemId: "item-001", quantity: "0", unitPrice: "10" }],
+          }),
+        ),
+      (err: unknown) =>
+        err instanceof PurchaseOrderError && err.code === "invalid-quantity",
+    );
+    assert.throws(
+      () =>
+        createPurchaseOrder(
+          poForm({
+            lines: [{ itemId: "item-001", quantity: "1", unitPrice: "-1" }],
+          }),
+        ),
+      (err: unknown) =>
+        err instanceof PurchaseOrderError && err.code === "invalid-price",
+    );
+    assert.throws(
+      () =>
+        createPurchaseOrder(
+          poForm({
+            lines: [{ itemId: "missing-item", quantity: "1", unitPrice: "1" }],
+          }),
+        ),
+      (err: unknown) =>
+        err instanceof PurchaseOrderError && err.code === "unknown-item",
+    );
+  });
+
+  it("stamps created-by actor on create", () => {
+    const order = createPurchaseOrder(poForm());
+    assert.ok(order.createdByUserId);
+    assert.ok(order.createdByNameEn || order.createdByNameAr);
+  });
 });

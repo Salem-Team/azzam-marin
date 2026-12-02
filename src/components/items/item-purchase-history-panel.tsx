@@ -1,0 +1,143 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo } from "react";
+
+import { StatusBadge, type StatusTone } from "@/components/dashboard/status-badge";
+import { tc } from "@/i18n/catalog";
+import { to, type OpsKey } from "@/i18n/ops";
+import { formatIsoDate, formatMoney } from "@/lib/format";
+import { listItemPurchaseHistory } from "@/lib/purchasing-cross-module";
+import {
+  goodsReceiptsHref,
+  purchaseOrderDetailsHref,
+  supplierDetailsHref,
+} from "@/lib/record-routes";
+import type { Locale } from "@/types/i18n";
+import type { PurchaseOrderStatus } from "@/types/purchase-order";
+
+function poTone(status: PurchaseOrderStatus): StatusTone {
+  switch (status) {
+    case "draft":
+      return "inventory";
+    case "submitted":
+      return "pending";
+    case "approved":
+      return "inTransit";
+    case "partially_received":
+      return "purchase";
+    case "received":
+      return "delivered";
+    case "cancelled":
+      return "out";
+  }
+}
+
+export function ItemPurchaseHistoryPanel({
+  itemId,
+  locale,
+}: {
+  itemId: string;
+  locale: Locale;
+}) {
+  const rows = useMemo(() => listItemPurchaseHistory(itemId), [itemId]);
+
+  if (rows.length === 0) {
+    return (
+      <p className="py-8 text-center text-[13px] text-[var(--am-text-secondary)]">
+        {tc(locale, "items.purchaseHistory.empty")}
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <p className="text-[12px] text-[var(--am-text-secondary)]">
+        {tc(locale, "items.purchaseHistory.note")}
+      </p>
+      <div className="overflow-x-auto rounded-[var(--am-radius-md)] border border-[var(--am-border-default)]">
+        <table className="w-full min-w-[52rem] text-start text-[12.5px]">
+          <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+            <tr>
+              <th className="px-3 py-2">{to(locale, "po.number")}</th>
+              <th className="px-3 py-2">{to(locale, "po.supplier")}</th>
+              <th className="px-3 py-2">{to(locale, "po.date")}</th>
+              <th className="px-3 py-2">{to(locale, "po.currency")}</th>
+              <th className="px-3 py-2 text-end">{to(locale, "po.unitPrice")}</th>
+              <th className="px-3 py-2 text-end">{to(locale, "po.qty")}</th>
+              <th className="px-3 py-2 text-end">{to(locale, "po.received")}</th>
+              <th className="px-3 py-2 text-end">{to(locale, "po.outstanding")}</th>
+              <th className="px-3 py-2">{to(locale, "po.status")}</th>
+              <th className="px-3 py-2">{tc(locale, "items.purchaseHistory.receipts")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr
+                key={`${row.purchaseOrderId}-${row.orderDate}`}
+                className="border-t border-[var(--am-border-default)]"
+              >
+                <td className="px-3 py-2 font-mono font-semibold" dir="ltr">
+                  <Link
+                    href={purchaseOrderDetailsHref(row.purchaseOrderId)}
+                    className="text-[var(--am-blue-700)] hover:underline"
+                  >
+                    {row.purchaseOrderNumber}
+                  </Link>
+                </td>
+                <td className="px-3 py-2">
+                  <Link
+                    href={supplierDetailsHref(row.supplierId, { tab: "orders" })}
+                    className="font-medium text-[var(--am-text-primary)] hover:underline"
+                  >
+                    {locale === "ar" ? row.supplierNameAr : row.supplierNameEn}
+                  </Link>
+                </td>
+                <td className="px-3 py-2 tabular-nums" dir="ltr">
+                  {formatIsoDate(row.orderDate, locale)}
+                </td>
+                <td className="px-3 py-2 font-semibold" dir="ltr">
+                  {row.currency}
+                </td>
+                <td className="px-3 py-2 text-end tabular-nums" dir="ltr">
+                  {formatMoney(row.unitPrice, row.currency, locale)}
+                </td>
+                <td className="px-3 py-2 text-end tabular-nums" dir="ltr">
+                  {row.orderedQty}
+                </td>
+                <td className="px-3 py-2 text-end tabular-nums" dir="ltr">
+                  {row.receivedQty}
+                </td>
+                <td className="px-3 py-2 text-end tabular-nums" dir="ltr">
+                  {row.remainingQty}
+                </td>
+                <td className="px-3 py-2">
+                  <StatusBadge
+                    label={to(locale, `po.status.${row.status}` as OpsKey)}
+                    tone={poTone(row.status)}
+                  />
+                </td>
+                <td className="px-3 py-2 text-[12px]">
+                  {row.receiptNumbers.length === 0 ? (
+                    <span className="text-[var(--am-text-secondary)]">—</span>
+                  ) : (
+                    <Link
+                      href={goodsReceiptsHref({ po: row.purchaseOrderId })}
+                      className="text-[var(--am-blue-700)] hover:underline"
+                      dir="ltr"
+                    >
+                      {row.receiptNumbers.join(", ")}
+                    </Link>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-[11px] text-[var(--am-text-secondary)]">
+        {tc(locale, "items.purchaseHistory.priceNote")}
+      </p>
+    </div>
+  );
+}

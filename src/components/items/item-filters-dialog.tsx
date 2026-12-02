@@ -17,7 +17,7 @@ import type {
 import type { Locale } from "@/types/i18n";
 
 const FIELD =
-  "am-focus-ring h-10 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-navy-900)] outline-none";
+  "am-focus-ring h-10 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-text-primary)] outline-none";
 
 interface ItemFiltersDialogProps {
   open: boolean;
@@ -45,8 +45,8 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-3 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_55%,white)] p-3 sm:p-3.5">
-      <h3 className="text-[12px] font-bold text-[var(--am-navy-900)]">{title}</h3>
+    <section className="grid gap-3 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_55%,var(--am-surface-raised))] p-3 sm:p-3.5">
+      <h3 className="text-[12px] font-bold text-[var(--am-text-primary)]">{title}</h3>
       <div className="grid gap-3 sm:grid-cols-2">{children}</div>
     </section>
   );
@@ -99,7 +99,7 @@ export function ItemFiltersDialog({
         <>
           <button
             type="button"
-            className="am-focus-ring inline-flex h-10 min-w-[7rem] flex-1 items-center justify-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-4 text-[12.5px] font-semibold text-[var(--am-navy-900)] sm:flex-none"
+            className="am-focus-ring inline-flex h-10 min-w-[7rem] flex-1 items-center justify-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-4 text-[12.5px] font-semibold text-[var(--am-text-primary)] sm:flex-none"
             onClick={onClear}
           >
             {tc(locale, "catalog.clearFilters")}

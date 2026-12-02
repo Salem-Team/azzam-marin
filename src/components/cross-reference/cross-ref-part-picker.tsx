@@ -41,7 +41,7 @@ function PickerThumb({
   }
   return (
     <span
-      className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-100)] text-[var(--am-navy-900)] ring-1 ring-[var(--am-border-default)]"
+      className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-100)] text-[var(--am-text-primary)] ring-1 ring-[var(--am-border-default)]"
       aria-hidden
     >
       <Package className="size-3.5 opacity-80" />
@@ -159,7 +159,7 @@ export function CrossRefPartPicker({
               imageSrc={selectedItem?.imageSrc ?? null}
             />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-semibold text-[var(--am-navy-900)]">
+              <span className="block truncate text-[13px] font-semibold text-[var(--am-text-primary)]">
                 {selectedName}
               </span>
               <span
@@ -238,7 +238,7 @@ export function CrossRefPartPicker({
                       className={cn(
                         "flex w-full items-center gap-2.5 px-2.5 py-2 text-start hover:bg-[var(--am-surface-page)]",
                         active &&
-                          "bg-[color-mix(in_srgb,var(--am-blue-700)_8%,white)]",
+                          "bg-[color-mix(in_srgb,var(--am-blue-700)_8%,var(--am-surface-raised))]",
                       )}
                       onClick={() => {
                         onChange(part.id);
@@ -250,7 +250,7 @@ export function CrossRefPartPicker({
                         imageSrc={item?.imageSrc ?? null}
                       />
                       <span className="min-w-0">
-                        <span className="block truncate text-[12.5px] font-semibold text-[var(--am-navy-900)]">
+                        <span className="block truncate text-[12.5px] font-semibold text-[var(--am-text-primary)]">
                           {name}
                         </span>
                         <span

@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { BankAccountsDirectory } from "@/components/finance/bank-accounts-directory";
 
 export default function Page() {
-  return <ModulePlaceholder />;
+  return <BankAccountsDirectory />;
 }

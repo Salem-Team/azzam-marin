@@ -101,7 +101,7 @@ export function CalendarMonth({
                 "focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)]",
                 !inMonth && "text-[var(--am-text-muted)] opacity-45",
                 inMonth && !inSelected && "text-[var(--am-text-primary)] hover:bg-[var(--am-blue-100)]",
-                inSelected && !isEdge && "bg-[color-mix(in_srgb,var(--am-blue-700)_12%,white)] text-[var(--am-navy-900)]",
+                inSelected && !isEdge && "bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-raised))] text-[var(--am-text-primary)]",
                 isEdge && "bg-[var(--am-blue-700)] font-bold text-white hover:bg-[var(--am-blue-600)]",
               )}
               aria-pressed={isEdge || inSelected}

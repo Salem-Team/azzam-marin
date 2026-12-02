@@ -1,0 +1,108 @@
+import { PrismaClient } from "@prisma/client";
+
+import { ALL_CAPABILITIES, capabilitiesForRole } from "../src/lib/server/capabilities";
+import { hashPassword } from "../src/lib/server/password";
+
+const prisma = new PrismaClient();
+
+const ROLES = [
+  { id: "admin", nameEn: "Administrator", nameAr: "مدير النظام" },
+  {
+    id: "warehouse_manager",
+    nameEn: "Warehouse manager",
+    nameAr: "مدير المخازن",
+  },
+  {
+    id: "warehouse_employee",
+    nameEn: "Warehouse employee",
+    nameAr: "موظف مخزن",
+  },
+  { id: "sales", nameEn: "Sales", nameAr: "مبيعات" },
+  { id: "accounts", nameEn: "Accounts", nameAr: "حسابات" },
+  { id: "purchasing", nameEn: "Purchasing", nameAr: "مشتريات" },
+  { id: "readonly", nameEn: "Read-only", nameAr: "قراءة فقط" },
+] as const;
+
+async function main() {
+  for (const role of ROLES) {
+    const caps =
+      role.id === "admin"
+        ? ALL_CAPABILITIES
+        : capabilitiesForRole(role.id);
+    await prisma.role.upsert({
+      where: { id: role.id },
+      update: {
+        nameEn: role.nameEn,
+        nameAr: role.nameAr,
+        capabilities: JSON.stringify(caps),
+      },
+      create: {
+        id: role.id,
+        nameEn: role.nameEn,
+        nameAr: role.nameAr,
+        capabilities: JSON.stringify(caps),
+      },
+    });
+  }
+
+  const passwordHash = await hashPassword("ChangeMe!Admin");
+  await prisma.user.upsert({
+    where: { email: "admin@azzammarine.local" },
+    update: {
+      passwordHash,
+      nameEn: "System Administrator",
+      nameAr: "مدير النظام",
+      roleId: "admin",
+      active: true,
+    },
+    create: {
+      email: "admin@azzammarine.local",
+      passwordHash,
+      nameEn: "System Administrator",
+      nameAr: "مدير النظام",
+      roleId: "admin",
+      active: true,
+    },
+  });
+
+  await prisma.companySettings.upsert({
+    where: { id: "default" },
+    update: {},
+    create: {
+      id: "default",
+      nameEn: "AZZAM MARINE",
+      nameAr: "عزام مارين",
+      addressEn: "Alexandria Port, Warehouse District",
+      addressAr: "ميناء الإسكندرية — منطقة المستودعات",
+      phone: "+20 3 1234 5678",
+      email: "info@azzammarine.local",
+      taxId: "EG-123456789",
+      logoPath: "/brand/azzam-marine-logo.png",
+    },
+  });
+
+  await prisma.warehouse.upsert({
+    where: { id: "wh-main" },
+    update: {},
+    create: {
+      id: "wh-main",
+      code: "WH-MAIN",
+      nameEn: "Main warehouse",
+      nameAr: "المخزن الرئيسي",
+      status: "active",
+    },
+  });
+
+  console.log(
+    "Seed complete — admin@azzammarine.local / ChangeMe!Admin (rotate in production)",
+  );
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

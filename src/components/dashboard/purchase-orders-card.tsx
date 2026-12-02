@@ -65,8 +65,10 @@ const ROW_ICONS = {
 
 const ICON_TONE = {
   blue: "bg-[var(--am-blue-100)] text-[var(--am-blue-700)]",
-  green: "bg-[#E8F7EF] text-[var(--am-success-600)]",
-  orange: "bg-[#FFF4E5] text-[#B7791F]",
+  green:
+    "bg-[color-mix(in_srgb,var(--am-success-600)_16%,var(--am-surface-raised))] text-[var(--am-success-600)]",
+  orange:
+    "bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
 } as const;
 
 export function PurchaseOrdersCard() {
@@ -124,7 +126,7 @@ export function PurchaseOrdersCard() {
                   </span>
 
                   <div className="min-w-0">
-                    <p className="text-[13px] font-bold leading-snug tracking-[-0.01em] text-[var(--am-navy-900)]">
+                    <p className="text-[13px] font-bold leading-snug tracking-[-0.01em] text-[var(--am-text-primary)]">
                       {po.number}
                     </p>
                     <p className="mt-0.5 truncate text-[12px] leading-snug text-[var(--am-text-secondary)]">
@@ -145,7 +147,7 @@ export function PurchaseOrdersCard() {
                   </div>
 
                   <div className="flex shrink-0 flex-col items-end gap-1 self-start pt-0.5 @[440px]/po:self-center">
-                    <p className="whitespace-nowrap text-[12.5px] font-bold tabular-nums leading-snug text-[var(--am-navy-900)]">
+                    <p className="whitespace-nowrap text-[12.5px] font-bold tabular-nums leading-snug text-[var(--am-text-primary)]">
                       {po.currency === "EGP"
                         ? formatEgp(total, locale)
                         : `${total.toLocaleString(locale === "ar" ? "ar-EG" : "en-US")} USD`}

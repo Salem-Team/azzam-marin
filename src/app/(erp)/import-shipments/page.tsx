@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { ImportShipmentsDirectory } from "@/components/import/import-shipments-directory";
 
 export default function Page() {
-  return <ModulePlaceholder />;
+  return <ImportShipmentsDirectory />;
 }

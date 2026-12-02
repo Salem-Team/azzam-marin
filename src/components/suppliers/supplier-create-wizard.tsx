@@ -85,7 +85,7 @@ const STEP_ICONS: Record<Step, LucideIcon> = {
 };
 
 const fieldClass =
-  "am-focus-ring mt-1 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px] text-[var(--am-navy-900)] outline-none placeholder:text-[var(--am-text-muted)]";
+  "am-focus-ring mt-1 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px] text-[var(--am-text-primary)] outline-none placeholder:text-[var(--am-text-muted)]";
 
 const labelClass =
   "text-[12px] font-semibold text-[var(--am-text-secondary)]";
@@ -348,7 +348,7 @@ function SupplierWizardBody({
           <>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
               onClick={onClose}
             >
               {ts(locale, "suppliers.wizard.done")}
@@ -366,10 +366,10 @@ function SupplierWizardBody({
         }
       >
         <div className="flex flex-col items-center gap-3 py-4 text-center">
-          <span className="inline-flex size-12 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--am-blue-700)_12%,white)] text-[var(--am-blue-700)]">
+          <span className="inline-flex size-12 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-raised))] text-[var(--am-blue-700)]">
             <Check className="size-6" aria-hidden />
           </span>
-          <p className="text-[14px] font-semibold text-[var(--am-navy-900)]">
+          <p className="text-[14px] font-semibold text-[var(--am-text-primary)]">
             {ts(
               locale,
               isEdit ? "suppliers.toast.updated" : "suppliers.toast.created",
@@ -414,7 +414,7 @@ function SupplierWizardBody({
             </p>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
               onClick={() => setConfirmDiscard(false)}
             >
               {ts(locale, "suppliers.form.keepEditing")}
@@ -434,7 +434,7 @@ function SupplierWizardBody({
           <>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
               onClick={() => requestClose()}
               disabled={submitting}
             >
@@ -443,7 +443,7 @@ function SupplierWizardBody({
             {step > 1 ? (
               <button
                 type="button"
-                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
                 onClick={goBack}
                 disabled={submitting}
               >
@@ -493,7 +493,7 @@ function SupplierWizardBody({
 
         {submitError ? (
           <p
-            className="rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,white)] px-3 py-2 text-[12.5px] text-[var(--am-danger-600)]"
+            className="rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,var(--am-surface-raised))] px-3 py-2 text-[12.5px] text-[var(--am-danger-600)]"
             role="alert"
           >
             {submitError}
@@ -771,7 +771,7 @@ function SupplierWizardBody({
           <div className="space-y-4">
             {isEdit ? (
               <section className="space-y-2">
-                <h3 className="text-[12.5px] font-semibold text-[var(--am-navy-900)]">
+                <h3 className="text-[12.5px] font-semibold text-[var(--am-text-primary)]">
                   {ts(locale, "suppliers.wizard.existingDocs")}
                 </h3>
                 {existingDocs.length === 0 ? (
@@ -791,7 +791,7 @@ function SupplierWizardBody({
                         />
                         <div className="min-w-0 flex-1">
                           <p
-                            className="truncate text-[13px] font-semibold text-[var(--am-navy-900)]"
+                            className="truncate text-[13px] font-semibold text-[var(--am-text-primary)]"
                             dir="ltr"
                           >
                             {doc.fileName}
@@ -805,7 +805,7 @@ function SupplierWizardBody({
                         </div>
                         <button
                           type="button"
-                          className="am-focus-ring inline-flex h-8 items-center gap-1 rounded-[var(--am-radius-md)] px-2 text-[12px] font-semibold text-[var(--am-danger-600)] hover:bg-[color-mix(in_srgb,var(--am-danger-600)_10%,white)]"
+                          className="am-focus-ring inline-flex h-8 items-center gap-1 rounded-[var(--am-radius-md)] px-2 text-[12px] font-semibold text-[var(--am-danger-600)] hover:bg-[color-mix(in_srgb,var(--am-danger-600)_10%,var(--am-surface-raised))]"
                           onClick={() => {
                             setPendingRemoveIds((ids) =>
                               ids.includes(doc.id) ? ids : [...ids, doc.id],
@@ -843,7 +843,7 @@ function SupplierWizardBody({
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-blue-700)_12%,white)] text-[var(--am-blue-700)]">
+                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-raised))] text-[var(--am-blue-700)]">
                   <BadgeCheck className="size-4" aria-hidden />
                 </span>
                 <h3 className="am-text-section-title">
@@ -1056,7 +1056,7 @@ function Field({
 
 const REVIEW_TONES = {
   navy: {
-    icon: "bg-[color-mix(in_srgb,var(--am-navy-900)_10%,white)] text-[var(--am-navy-900)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-navy-900)_10%,var(--am-surface-raised))] text-[var(--am-text-primary)]",
     bar: "bg-[var(--am-navy-900)]",
   },
   blue: {
@@ -1064,19 +1064,19 @@ const REVIEW_TONES = {
     bar: "bg-[var(--am-blue-700)]",
   },
   teal: {
-    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_12%,white)] text-[var(--am-success-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_12%,var(--am-surface-raised))] text-[var(--am-success-600)]",
     bar: "bg-[var(--am-success-600)]",
   },
   green: {
-    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_12%,white)] text-[var(--am-success-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_12%,var(--am-surface-raised))] text-[var(--am-success-600)]",
     bar: "bg-[var(--am-success-600)]",
   },
   orange: {
-    icon: "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,white)] text-[var(--am-warning-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
     bar: "bg-[var(--am-warning-600)]",
   },
   muted: {
-    icon: "bg-[color-mix(in_srgb,var(--am-text-secondary)_12%,white)] text-[var(--am-text-secondary)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-text-secondary)_12%,var(--am-surface-raised))] text-[var(--am-text-secondary)]",
     bar: "bg-[var(--am-text-secondary)]",
   },
 } as const;
@@ -1101,7 +1101,7 @@ function ReviewSection({
   const t = REVIEW_TONES[tone];
   return (
     <section className="overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-sm)]">
-      <header className="flex items-center justify-between gap-2 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_70%,white)] px-3 py-2">
+      <header className="flex items-center justify-between gap-2 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_70%,var(--am-surface-raised))] px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
             className={cn(
@@ -1111,7 +1111,7 @@ function ReviewSection({
           >
             <Icon className="size-3.5 stroke-[1.75]" aria-hidden />
           </span>
-          <h4 className="truncate text-[12.5px] font-semibold text-[var(--am-navy-900)]">
+          <h4 className="truncate text-[12.5px] font-semibold text-[var(--am-text-primary)]">
             {title}
           </h4>
         </div>
@@ -1166,7 +1166,7 @@ function ReviewItem({
         </dt>
         <dd
           className={cn(
-            "mt-0.5 text-[13px] font-semibold leading-snug text-[var(--am-navy-900)] [overflow-wrap:anywhere]",
+            "mt-0.5 text-[13px] font-semibold leading-snug text-[var(--am-text-primary)] [overflow-wrap:anywhere]",
             mono && "font-mono tabular-nums",
           )}
           dir={ltr ? "ltr" : undefined}

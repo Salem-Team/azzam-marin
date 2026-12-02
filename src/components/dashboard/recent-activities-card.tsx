@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import {
   ArrowLeftRight,
   Banknote,
@@ -14,9 +15,12 @@ import { ViewAllLink } from "@/components/dashboard/view-all-link";
 import { RecordCardLink } from "@/components/ui/record-row";
 import { RECENT_ACTIVITIES } from "@/config/mock-dashboard";
 import { td, type DashboardKey } from "@/i18n/dashboard";
+import { to } from "@/i18n/ops";
 import { useClientActivity } from "@/lib/client-activity-store";
 import { cn } from "@/lib/cn";
+import { isoDateInRange, type DateRangeValue } from "@/lib/date-range";
 import { formatDateTime } from "@/lib/format";
+import { activityEntityHref } from "@/lib/purchasing-cross-module";
 import { purchaseOrderDetailsHref } from "@/lib/record-routes";
 import { useLocale } from "@/providers/locale-provider";
 
@@ -29,24 +33,25 @@ const ICONS = {
 } as const;
 
 const ICON_TONE = {
-  blue: "bg-[color-mix(in_srgb,var(--am-blue-700)_12%,white)] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_24%,transparent)]",
-  red: "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,white)] text-[var(--am-danger-600)] ring-1 ring-[color-mix(in_srgb,var(--am-danger-600)_24%,transparent)]",
+  blue: "bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-raised))] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_24%,transparent)]",
+  red: "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] text-[var(--am-danger-600)] ring-1 ring-[color-mix(in_srgb,var(--am-danger-600)_24%,transparent)]",
   green:
-    "bg-[color-mix(in_srgb,var(--am-success-600)_14%,white)] text-[var(--am-success-600)] ring-1 ring-[color-mix(in_srgb,var(--am-success-600)_24%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)] ring-1 ring-[color-mix(in_srgb,var(--am-success-600)_24%,transparent)]",
   orange:
-    "bg-[#FFF4E5] text-[#B7791F] ring-1 ring-[color-mix(in_srgb,#B7791F_24%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] text-[var(--am-warning-600)] ring-1 ring-[color-mix(in_srgb,var(--am-warning-600)_24%,transparent)]",
 } as const;
 
 const BADGE_TONE: Record<string, string> = {
   "act.cat.sales":
-    "bg-[color-mix(in_srgb,var(--am-success-600)_12%,white)] text-[var(--am-success-600)]",
+    "bg-[color-mix(in_srgb,var(--am-success-600)_12%,var(--am-surface-raised))] text-[var(--am-success-600)]",
   "act.cat.purchase":
-    "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,white)] text-[var(--am-blue-700)]",
+    "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
   "act.cat.finance":
-    "bg-[color-mix(in_srgb,var(--am-success-600)_12%,white)] text-[var(--am-success-600)]",
+    "bg-[color-mix(in_srgb,var(--am-success-600)_12%,var(--am-surface-raised))] text-[var(--am-success-600)]",
   "act.cat.inventory":
-    "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,white)] text-[var(--am-blue-700)]",
-  "act.cat.pricing": "bg-[#FFF4E5] text-[#B7791F]",
+    "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
+  "act.cat.pricing":
+    "bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
 };
 
 /** Keep document IDs / Latin codes visually stable inside Arabic titles. */
@@ -54,7 +59,7 @@ function ActivityTitle({ title }: { title: string }) {
   const match = title.match(/^(.*?)(\s*)(#?[A-Z]{2,4}-\d[\w-]*)$/);
   if (!match) {
     return (
-      <p className="text-[13px] font-bold leading-snug tracking-[-0.01em] text-[var(--am-navy-900)]">
+      <p className="text-[13px] font-bold leading-snug tracking-[-0.01em] text-[var(--am-text-primary)]">
         {title}
       </p>
     );
@@ -62,7 +67,7 @@ function ActivityTitle({ title }: { title: string }) {
 
   const [, label, , code] = match;
   return (
-    <p className="text-[13px] font-bold leading-snug tracking-[-0.01em] text-[var(--am-navy-900)]">
+    <p className="text-[13px] font-bold leading-snug tracking-[-0.01em] text-[var(--am-text-primary)]">
       <span>{label} </span>
       <span dir="ltr" className="inline-block font-bold tabular-nums">
         {code}
@@ -92,7 +97,7 @@ function ActivityDetail({
       {before}
       <span
         dir="ltr"
-        className="inline-block font-bold tabular-nums text-[var(--am-navy-900)]"
+        className="inline-block font-bold tabular-nums text-[var(--am-text-primary)]"
       >
         {highlight}
       </span>
@@ -101,11 +106,22 @@ function ActivityDetail({
   );
 }
 
-export function RecentActivitiesCard() {
+export function RecentActivitiesCard({
+  period,
+}: {
+  period?: DateRangeValue;
+}) {
   const { locale } = useLocale();
-  const liveEvents = useClientActivity().slice(0, 5);
-  const useLive = liveEvents.length > 0;
-  const total = useLive ? liveEvents.length : RECENT_ACTIVITIES.length;
+  const allLive = useClientActivity();
+  const useLive = allLive.length > 0;
+  const liveEvents = useMemo(() => {
+    const scoped = period
+      ? allLive.filter((e) => isoDateInRange(e.createdAt, period))
+      : allLive;
+    return scoped.slice(0, 5);
+  }, [allLive, period]);
+  const mockItems = RECENT_ACTIVITIES;
+  const total = useLive ? liveEvents.length : mockItems.length;
 
   return (
     <DashboardCard
@@ -120,12 +136,20 @@ export function RecentActivitiesCard() {
     >
       <div className="am-activity-feed flex-1 px-3 py-2 sm:px-3.5">
         <ul className="am-activity-list">
+          {useLive && liveEvents.length === 0 ? (
+            <li className="px-2 py-4 text-center text-[12.5px] text-[var(--am-text-secondary)]">
+              {to(locale, "ops.empty")}
+            </li>
+          ) : null}
           {useLive
             ? liveEvents.map((event, index) => {
                 const isFirst = index === 0;
                 const isLast = index === total - 1;
-                return (
-                  <li key={event.id} className="am-activity-row">
+                const href = activityEntityHref(
+                  event.entityType,
+                  event.entityId,
+                );
+                const body = (
                     <div className="am-activity-item">
                       <div
                         className={cn(
@@ -145,7 +169,7 @@ export function RecentActivitiesCard() {
                         </span>
                       </div>
                       <div className="am-activity-body min-w-0">
-                        <p className="text-[13px] font-bold leading-snug text-[var(--am-navy-900)]">
+                        <p className="text-[13px] font-bold leading-snug text-[var(--am-text-primary)]">
                           {locale === "ar" ? event.summaryAr : event.summaryEn}
                         </p>
                         <p className="mt-0.5 text-[12px] text-[var(--am-text-secondary)]">
@@ -162,12 +186,28 @@ export function RecentActivitiesCard() {
                         </span>
                       </div>
                     </div>
+                );
+                return (
+                  <li key={event.id} className="am-activity-row">
+                    {href ? (
+                      <RecordCardLink
+                        href={href}
+                        label={
+                          locale === "ar" ? event.summaryAr : event.summaryEn
+                        }
+                        className="am-activity-link block"
+                      >
+                        {body}
+                      </RecordCardLink>
+                    ) : (
+                      body
+                    )}
                   </li>
                 );
               })
             : null}
           {!useLive
-            ? RECENT_ACTIVITIES.map((item, index) => {
+            ? mockItems.map((item, index) => {
             const Icon = ICONS[item.id as keyof typeof ICONS] ?? Ship;
             const detail = locale === "ar" ? item.detailAr : item.detailEn;
             const highlight =

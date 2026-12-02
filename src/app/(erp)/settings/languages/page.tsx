@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { LanguagesSettingsWorkspace } from "@/components/settings/languages-settings-workspace";
 
-export default function Page() {
-  return <ModulePlaceholder />;
+export default function LanguagesSettingsPage() {
+  return <LanguagesSettingsWorkspace />;
 }

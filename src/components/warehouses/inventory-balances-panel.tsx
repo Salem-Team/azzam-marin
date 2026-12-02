@@ -48,7 +48,7 @@ function BalanceItemThumb({
   }
   return (
     <span
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-surface-page)] text-[var(--am-navy-900)] ring-1 ring-[var(--am-border-default)]"
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-surface-page)] text-[var(--am-text-primary)] ring-1 ring-[var(--am-border-default)]"
       aria-hidden
     >
       <Package className="size-3.5 opacity-80" />
@@ -125,7 +125,7 @@ export function InventoryBalancesPanel({
   const inputClass =
     "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
   const selectClass =
-    "am-focus-ring h-9 min-w-0 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2.5 text-[12.5px] font-medium text-[var(--am-navy-900)]";
+    "am-focus-ring h-9 min-w-0 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2.5 text-[12.5px] font-medium text-[var(--am-text-primary)]";
 
   return (
     <PageSurface fill={false} className="overflow-hidden">

@@ -22,6 +22,7 @@ interface ItemsTableProps {
   onToggleSelectAll: (ids: readonly string[]) => void;
   onEdit: (item: CatalogItem) => void;
   onOpen: (itemCode: string) => void;
+  onDelete: (item: CatalogItem) => void;
 }
 
 function statusTone(status: ItemStatusId) {
@@ -41,16 +42,16 @@ function typeTone(type: ItemTypeId) {
 
 function thumbTone(type: ItemTypeId): string {
   if (type === "operating_supplies") {
-    return "from-[color-mix(in_srgb,var(--am-warning-600)_22%,white)] to-[var(--am-blue-100)]";
+    return "from-[color-mix(in_srgb,var(--am-warning-600)_22%,var(--am-surface-raised))] to-[var(--am-blue-100)]";
   }
   if (type === "raw_materials") {
-    return "from-[color-mix(in_srgb,var(--am-success-600)_18%,white)] to-[var(--am-blue-100)]";
+    return "from-[color-mix(in_srgb,var(--am-success-600)_18%,var(--am-surface-raised))] to-[var(--am-blue-100)]";
   }
   if (type === "other_materials") {
-    return "from-[color-mix(in_srgb,var(--am-navy-900)_12%,white)] to-[var(--am-blue-100)]";
+    return "from-[color-mix(in_srgb,var(--am-navy-900)_12%,var(--am-surface-raised))] to-[var(--am-blue-100)]";
   }
   if (type === "spare_part") {
-    return "from-[color-mix(in_srgb,var(--am-blue-700)_16%,white)] to-white";
+    return "from-[color-mix(in_srgb,var(--am-blue-700)_16%,var(--am-surface-raised))] to-white";
   }
   if (type === "uncategorized") {
     return "from-[var(--am-surface-page)] to-[var(--am-blue-100)]";
@@ -72,7 +73,7 @@ function ItemThumb({ item }: { item: CatalogItem }) {
   }
   return (
     <span
-      className={`inline-flex size-10 items-center justify-center rounded-[var(--am-radius-md)] bg-gradient-to-br ${thumbTone(item.itemType)} text-[var(--am-navy-900)] ring-1 ring-[var(--am-border-default)]`}
+      className={`inline-flex size-10 items-center justify-center rounded-[var(--am-radius-md)] bg-gradient-to-br ${thumbTone(item.itemType)} text-[var(--am-text-primary)] ring-1 ring-[var(--am-border-default)]`}
       aria-hidden
     >
       <Package className="size-4 opacity-80" />
@@ -89,6 +90,7 @@ export function ItemsTable({
   onToggleSelectAll,
   onEdit,
   onOpen,
+  onDelete,
 }: ItemsTableProps) {
   const allIds = rows.map((r) => r.id);
   const allSelected =
@@ -121,7 +123,7 @@ export function ItemsTable({
               >
                 <ItemThumb item={item} />
                 <div className="min-w-0">
-                  <p className="truncate text-[13px] font-semibold text-[var(--am-navy-900)]">
+                  <p className="truncate text-[13px] font-semibold text-[var(--am-text-primary)]">
                     <span className="me-1 text-[11px] font-medium text-[var(--am-text-secondary)]">
                       {rowOffset + index + 1}.
                     </span>
@@ -157,7 +159,7 @@ export function ItemsTable({
                 </div>
                 <div className="text-end">
                   <p
-                    className="text-[12px] font-bold tabular-nums text-[var(--am-navy-900)]"
+                    className="text-[12px] font-bold tabular-nums text-[var(--am-text-primary)]"
                     dir="ltr"
                   >
                     {formatMoney(item.sellEgp, "EGP", locale)}
@@ -171,6 +173,8 @@ export function ItemsTable({
                 locale={locale}
                 onView={() => onOpen(item.itemCode)}
                 onEdit={() => onEdit(item)}
+                onDelete={() => onDelete(item)}
+                deleteLabel={tc(locale, "items.delete")}
               />
             </li>
           );
@@ -180,7 +184,7 @@ export function ItemsTable({
       <div className="am-table-scroll hidden min-w-0 xl:block">
         <table className="w-full min-w-[1280px] border-collapse text-start text-[12.5px]">
           <thead>
-            <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_70%,white)] text-[11px] font-semibold uppercase tracking-wide text-[var(--am-text-secondary)]">
+            <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_70%,var(--am-surface-raised))] text-[11px] font-semibold uppercase tracking-wide text-[var(--am-text-secondary)]">
               <th className="px-2 py-2.5">
                 <input
                   type="checkbox"
@@ -236,7 +240,7 @@ export function ItemsTable({
                       className="am-focus-ring max-w-[14rem] rounded text-start"
                       onClick={() => onOpen(item.itemCode)}
                     >
-                      <p className="truncate font-semibold text-[var(--am-navy-900)]">
+                      <p className="truncate font-semibold text-[var(--am-text-primary)]">
                         {locale === "ar" ? nameAr : nameEn}
                       </p>
                       <p className="mt-0.5 truncate text-[11px] text-[var(--am-text-secondary)]">
@@ -252,7 +256,7 @@ export function ItemsTable({
                       {item.itemCode}
                     </span>
                   </td>
-                  <td className="px-3 py-2.5 text-[var(--am-navy-900)]">
+                  <td className="px-3 py-2.5 text-[var(--am-text-primary)]">
                     {tc(
                       locale,
                       `items.category.${item.mainCategory}` as CatalogKey,
@@ -284,7 +288,7 @@ export function ItemsTable({
                   <td className="px-3 py-2.5">
                     <span className="inline-flex items-center gap-1.5">
                       <ItemCountryFlag code={item.countryCode} />
-                      <span className="font-medium text-[var(--am-navy-900)]">
+                      <span className="font-medium text-[var(--am-text-primary)]">
                         {item.manufacturer}
                       </span>
                     </span>
@@ -296,18 +300,18 @@ export function ItemsTable({
                     {item.unitOfMeasure}
                   </td>
                   <td
-                    className="px-3 py-2.5 tabular-nums text-[var(--am-navy-900)]"
+                    className="px-3 py-2.5 tabular-nums text-[var(--am-text-primary)]"
                     dir="ltr"
                   >
                     {formatMoney(item.costUsd, "USD", locale)}
                   </td>
                   <td
-                    className="px-3 py-2.5 font-bold tabular-nums text-[var(--am-navy-900)]"
+                    className="px-3 py-2.5 font-bold tabular-nums text-[var(--am-text-primary)]"
                     dir="ltr"
                   >
                     {formatMoney(item.sellEgp, "EGP", locale)}
                   </td>
-                  <td className="px-3 py-2.5 tabular-nums text-[var(--am-navy-900)]">
+                  <td className="px-3 py-2.5 tabular-nums text-[var(--am-text-primary)]">
                     {item.minStock}
                   </td>
                   <td className="px-3 py-2.5">
@@ -324,6 +328,8 @@ export function ItemsTable({
                       locale={locale}
                       onView={() => onOpen(item.itemCode)}
                       onEdit={() => onEdit(item)}
+                      onDelete={() => onDelete(item)}
+                      deleteLabel={tc(locale, "items.delete")}
                     />
                   </td>
                 </RecordTableRow>

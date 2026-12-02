@@ -21,7 +21,7 @@ function SupplierDetailsFallback() {
     <PageFrame className="am-page--flow pb-4 lg:pb-6">
       <PageSurface
         fill={false}
-        className="min-h-[240px] animate-pulse bg-[color-mix(in_srgb,var(--am-surface-page)_60%,white)]"
+        className="min-h-[240px] animate-pulse bg-[color-mix(in_srgb,var(--am-surface-page)_60%,var(--am-surface-raised))]"
         aria-hidden
       >
         <span className="sr-only">Loading</span>

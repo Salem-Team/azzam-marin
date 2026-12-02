@@ -33,7 +33,11 @@ function StockRatio({
       aria-label={ariaLabel}
     >
       <span
-        className={cn(current === 0 ? "text-[#C62832]" : "text-[#B7791F]")}
+        className={cn(
+          current === 0
+            ? "text-[var(--am-danger-600)]"
+            : "text-[var(--am-warning-600)]",
+        )}
       >
         {current}
       </span>

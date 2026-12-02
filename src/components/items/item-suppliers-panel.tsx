@@ -51,7 +51,7 @@ function CardHeader({
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--am-border-default)] px-4 py-3">
-      <h2 className="text-[13.5px] font-semibold text-[var(--am-navy-900)]">
+      <h2 className="text-[13.5px] font-semibold text-[var(--am-text-primary)]">
         {title}
       </h2>
       {action}
@@ -202,7 +202,7 @@ export function ItemSuppliersPanel({
               <p className="text-[12.5px] text-[var(--am-text-secondary)]">
                 {tc(locale, "items.suppliers.empty")}
               </p>
-              <p className="text-[12.5px] font-medium text-[var(--am-navy-900)]">
+              <p className="text-[12.5px] font-medium text-[var(--am-text-primary)]">
                 {tc(locale, "items.suppliers.pickFromDirectory")}
               </p>
               <p className="text-[11.5px] text-[var(--am-text-secondary)]">
@@ -218,7 +218,7 @@ export function ItemSuppliersPanel({
               />
               <input
                 type="search"
-                className="am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] py-2 pe-3 ps-8 text-[13px] text-[var(--am-navy-900)]"
+                className="am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] py-2 pe-3 ps-8 text-[13px] text-[var(--am-text-primary)]"
                 placeholder={tc(locale, "items.link.searchPlaceholder")}
                 value={directoryQuery}
                 onChange={(e) => setDirectoryQuery(e.target.value)}
@@ -339,7 +339,7 @@ export function ItemSuppliersPanel({
                           {supplier ? (
                             <Link
                               href={supplierDetailsHref(supplier.id)}
-                              className="am-focus-ring inline-flex size-8 items-center justify-center rounded-[var(--am-radius-md)] text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+                              className="am-focus-ring inline-flex size-8 items-center justify-center rounded-[var(--am-radius-md)] text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
                               aria-label={tc(locale, "items.suppliers.view")}
                               title={tc(locale, "items.suppliers.view")}
                             >
@@ -348,7 +348,7 @@ export function ItemSuppliersPanel({
                           ) : null}
                           <button
                             type="button"
-                            className="am-focus-ring inline-flex size-8 items-center justify-center rounded-[var(--am-radius-md)] text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)]"
+                            className="am-focus-ring inline-flex size-8 items-center justify-center rounded-[var(--am-radius-md)] text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
                             aria-label={tc(locale, "items.suppliers.edit")}
                             title={tc(locale, "items.suppliers.edit")}
                             onClick={() => openEdit(link)}
@@ -406,7 +406,7 @@ export function ItemSuppliersPanel({
           <div className="flex flex-wrap justify-end gap-2">
             <button
               type="button"
-              className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+              className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
               disabled={removing}
               onClick={() => setRemoveTarget(null)}
             >
@@ -563,7 +563,7 @@ function SupplierDirectoryList({
             )}
             onClick={() => onSelect(s.id)}
           >
-            <span className="text-[13px] font-semibold text-[var(--am-navy-900)]">
+            <span className="text-[13px] font-semibold text-[var(--am-text-primary)]">
               {supplierName(s, locale)}
             </span>
             <span
@@ -695,7 +695,7 @@ function ItemSupplierLinkDialog({
   }
 
   const inputClass =
-    "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px] text-[var(--am-navy-900)]";
+    "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px] text-[var(--am-text-primary)]";
 
   return (
     <ModalDialog
@@ -729,7 +729,7 @@ function ItemSupplierLinkDialog({
     >
       <div className="space-y-4">
         {errors.form ? (
-          <p className="rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-danger-600)_10%,white)] px-3 py-2 text-[12.5px] font-medium text-[var(--am-danger-600)]">
+          <p className="rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-danger-600)_10%,var(--am-surface-raised))] px-3 py-2 text-[12.5px] font-medium text-[var(--am-danger-600)]">
             {errors.form}
           </p>
         ) : null}

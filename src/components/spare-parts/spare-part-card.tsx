@@ -89,7 +89,7 @@ export function SparePartCard({
 
       <button
         type="button"
-        className="am-focus-ring mx-3 mt-1 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-navy-900)_4%,white)] outline-none"
+        className="am-focus-ring mx-3 mt-1 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-navy-900)_4%,var(--am-surface-raised))] outline-none"
         onClick={() => onOpen(part.id)}
         aria-label={`${tc(locale, "catalog.openRecord")} ${primaryName}`}
       >
@@ -116,7 +116,7 @@ export function SparePartCard({
           className="am-focus-ring min-w-0 rounded text-start outline-none"
           onClick={() => onOpen(part.id)}
         >
-          <h3 className="line-clamp-2 text-[14px] font-bold leading-snug text-[var(--am-navy-900)]">
+          <h3 className="line-clamp-2 text-[14px] font-bold leading-snug text-[var(--am-text-primary)]">
             {primaryName}
           </h3>
           <p
@@ -128,7 +128,7 @@ export function SparePartCard({
         </button>
 
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
-          <span className="inline-flex max-w-full items-center gap-1 truncate font-semibold text-[var(--am-navy-900)]">
+          <span className="inline-flex max-w-full items-center gap-1 truncate font-semibold text-[var(--am-text-primary)]">
             <Cog className="size-3 shrink-0 text-[var(--am-blue-700)]" aria-hidden />
             <span className="truncate">{part.manufacturer}</span>
           </span>
@@ -140,7 +140,7 @@ export function SparePartCard({
               {tc(locale, "spare.col.oem")}
             </dt>
             <dd
-              className="truncate font-mono font-semibold tabular-nums text-[var(--am-navy-900)]"
+              className="truncate font-mono font-semibold tabular-nums text-[var(--am-text-primary)]"
               dir="ltr"
             >
               {part.oemNumber || "—"}
@@ -151,7 +151,7 @@ export function SparePartCard({
               PN
             </dt>
             <dd
-              className="truncate font-mono font-semibold tabular-nums text-[var(--am-navy-900)]"
+              className="truncate font-mono font-semibold tabular-nums text-[var(--am-text-primary)]"
               dir="ltr"
             >
               {part.partNumber}
@@ -186,7 +186,7 @@ export function SparePartCard({
               {stockLabel}
             </p>
             <p
-              className="mt-0.5 text-[15px] font-bold tabular-nums tracking-tight text-[var(--am-navy-900)]"
+              className="mt-0.5 text-[15px] font-bold tabular-nums tracking-tight text-[var(--am-text-primary)]"
               dir="ltr"
             >
               {item ? formatMoney(item.sellEgp, "EGP", locale) : "—"}
@@ -224,7 +224,7 @@ function IconAction({
   return (
     <button
       type="button"
-      className="am-focus-ring inline-flex size-8 items-center justify-center rounded-[var(--am-radius-md)] text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-navy-900)]"
+      className="am-focus-ring inline-flex size-8 items-center justify-center rounded-[var(--am-radius-md)] text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]"
       aria-label={label}
       title={label}
       onClick={onClick}

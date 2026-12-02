@@ -154,11 +154,24 @@ export interface CatalogItem {
   /** Annex §27 pricing fields (frontend-local; no FX engine). */
   costUsd: number;
   costEgp: number | null;
+  /**
+   * Last approved import landed unit cost (USD projection).
+   * Distinct from costUsd (last purchase / master cost) — never invent FX.
+   */
+  lastLandedCostUsd?: number | null;
+  lastLandedCostAt?: string | null;
+  lastLandedShipmentId?: string | null;
+  lastLandedImportCostId?: string | null;
   sellUsd: number;
   sellEgp: number;
   targetMarginPct: number;
   exchangeRate: number;
   exchangeRateSource: ExchangeRateSourceId;
+  /**
+   * When true, automatic FX-linked / bulk FX-driven reprice skips this item
+   * (annex §30 exclusions). Manual edits remain allowed.
+   */
+  excludeFromFxReprice?: boolean;
   priceUpdatedAt: string;
   status: ItemStatusId;
   minStock: number;

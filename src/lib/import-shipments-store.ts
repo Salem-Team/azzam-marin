@@ -1,0 +1,546 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+import {
+  generatePrefixedId,
+  getBrowserLocalStorage,
+  loadJsonRecords,
+  nowIso,
+  saveJsonRecords,
+} from "@/lib/browser-entity-store";
+import {
+  captureInventoryStockState,
+  receiveStock,
+  restoreInventoryStockState,
+  StockError,
+} from "@/lib/inventory-stock-store";
+import { getItemById } from "@/lib/items-store";
+import { logClientActivity } from "@/lib/log-client-activity";
+import { getPurchaseOrderById } from "@/lib/purchase-orders-store";
+import { getSupplierById } from "@/lib/suppliers-store";
+import { getWarehouseById } from "@/lib/warehouses-store";
+import type {
+  ImportShipmentFormValues,
+  ImportShipmentGrDraftRef,
+  ImportShipmentLine,
+  ImportShipmentRecord,
+  ImportShipmentStatus,
+} from "@/types/import-shipment";
+
+const STORAGE_KEY = "azzam-marine:import-shipments:v1";
+
+type Listener = () => void;
+const listeners = new Set<Listener>();
+
+let shipments: readonly ImportShipmentRecord[] = [];
+let hydrated = false;
+let hydrateScheduled = false;
+
+function emit() {
+  for (const l of listeners) l();
+}
+
+function canUseBrowserStorage() {
+  return Boolean(getBrowserLocalStorage());
+}
+
+const STATUSES: ImportShipmentStatus[] = [
+  "draft",
+  "in_transit",
+  "arrived",
+  "cleared",
+  "closed",
+  "cancelled",
+];
+
+function isShipment(value: unknown): value is ImportShipmentRecord {
+  if (!value || typeof value !== "object") return false;
+  const r = value as Partial<ImportShipmentRecord>;
+  return (
+    typeof r.id === "string" &&
+    typeof r.supplierId === "string" &&
+    Array.isArray(r.lines)
+  );
+}
+
+function normalizeLine(line: ImportShipmentLine): ImportShipmentLine {
+  return {
+    itemId: line.itemId,
+    quantity: Math.max(0, Number(line.quantity) || 0),
+    unitCost: Math.max(0, Number(line.unitCost) || 0),
+    allocatedUnitCost:
+      line.allocatedUnitCost == null
+        ? null
+        : Math.max(0, Number(line.allocatedUnitCost) || 0),
+    weightKg: Math.max(0, Number(line.weightKg) || 0),
+  };
+}
+
+function normalize(raw: ImportShipmentRecord): ImportShipmentRecord {
+  const status = STATUSES.includes(raw.status) ? raw.status : "draft";
+  return {
+    ...raw,
+    number: raw.number.trim(),
+    supplierId: raw.supplierId.trim(),
+    purchaseOrderId: raw.purchaseOrderId?.trim() || null,
+    status,
+    expectedArrivalDate: raw.expectedArrivalDate || "",
+    actualArrivalDate: raw.actualArrivalDate || "",
+    container: {
+      containerNumber: raw.container?.containerNumber?.trim() ?? "",
+      sealNumber: raw.container?.sealNumber?.trim() ?? "",
+      vesselName: raw.container?.vesselName?.trim() ?? "",
+      billOfLading: raw.container?.billOfLading?.trim() ?? "",
+    },
+    documentNotes: raw.documentNotes?.trim() ?? "",
+    lines: (raw.lines ?? []).map(normalizeLine),
+    grDraftRef: raw.grDraftRef ?? null,
+    stockPostedAt: raw.stockPostedAt ?? null,
+    stockPostedWarehouseId: raw.stockPostedWarehouseId ?? null,
+    createdAt: raw.createdAt || nowIso(),
+    updatedAt: raw.updatedAt || nowIso(),
+  };
+}
+
+function persist() {
+  saveJsonRecords(STORAGE_KEY, shipments, normalize);
+}
+
+function applyStored() {
+  if (hydrated || !canUseBrowserStorage()) return;
+  hydrated = true;
+  const stored = loadJsonRecords(STORAGE_KEY, isShipment, normalize);
+  shipments = stored ?? [];
+  if (!stored) persist();
+}
+
+function scheduleHydrate() {
+  if (hydrated || hydrateScheduled || !canUseBrowserStorage()) return;
+  hydrateScheduled = true;
+  queueMicrotask(() => {
+    applyStored();
+    emit();
+  });
+}
+
+function ensureHydrated() {
+  if (!hydrated && canUseBrowserStorage()) applyStored();
+}
+
+function subscribe(listener: Listener) {
+  listeners.add(listener);
+  scheduleHydrate();
+  return () => listeners.delete(listener);
+}
+
+const EMPTY: readonly ImportShipmentRecord[] = [];
+
+export function useImportShipments(): readonly ImportShipmentRecord[] {
+  return useSyncExternalStore(subscribe, () => shipments, () => EMPTY);
+}
+
+export function listImportShipments(): readonly ImportShipmentRecord[] {
+  ensureHydrated();
+  return shipments;
+}
+
+export function getImportShipmentById(
+  id: string,
+): ImportShipmentRecord | undefined {
+  ensureHydrated();
+  return shipments.find((s) => s.id === id || s.number === id);
+}
+
+export class ImportShipmentError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+    this.name = "ImportShipmentError";
+  }
+}
+
+function parseLines(forms: ImportShipmentFormValues["lines"]): ImportShipmentLine[] {
+  const lines: ImportShipmentLine[] = [];
+  const seen = new Set<string>();
+  for (const form of forms) {
+    const qty = Number(form.quantity);
+    const unitCost = Number(form.unitCost);
+    const weight = Number(form.weightKg);
+    if (!form.itemId || !Number.isFinite(qty) || qty <= 0) continue;
+    if (seen.has(form.itemId)) throw new ImportShipmentError("duplicate-item");
+    seen.add(form.itemId);
+    const item = getItemById(form.itemId);
+    if (!item) throw new ImportShipmentError("unknown-item");
+    if (item.status !== "active") throw new ImportShipmentError("inactive-item");
+    lines.push({
+      itemId: form.itemId,
+      quantity: qty,
+      unitCost: Number.isFinite(unitCost) && unitCost >= 0 ? unitCost : 0,
+      allocatedUnitCost: null,
+      weightKg: Number.isFinite(weight) && weight >= 0 ? weight : 0,
+    });
+  }
+  if (!lines.length) throw new ImportShipmentError("lines-required");
+  return lines;
+}
+
+function validateForm(values: ImportShipmentFormValues) {
+  if (!getSupplierById(values.supplierId)) {
+    throw new ImportShipmentError("unknown-supplier");
+  }
+  if (values.purchaseOrderId.trim()) {
+    const po = getPurchaseOrderById(values.purchaseOrderId.trim());
+    if (!po) throw new ImportShipmentError("unknown-po");
+    if (po.supplierId !== values.supplierId.trim()) {
+      throw new ImportShipmentError("po-supplier-mismatch");
+    }
+  }
+  return parseLines(values.lines);
+}
+
+function nextNumber(): string {
+  return generatePrefixedId(
+    "SHP",
+    shipments.map((s) => s.number),
+    4,
+  );
+}
+
+export function importShipmentGoodsValue(
+  record: ImportShipmentRecord,
+): number {
+  return record.lines.reduce(
+    (sum, l) => sum + l.quantity * l.unitCost,
+    0,
+  );
+}
+
+export function createImportShipment(
+  values: ImportShipmentFormValues,
+): ImportShipmentRecord {
+  ensureHydrated();
+  const lines = validateForm(values);
+  const now = nowIso();
+  const record = normalize({
+    id: generatePrefixedId("ish", shipments.map((s) => s.id)),
+    number: nextNumber(),
+    supplierId: values.supplierId.trim(),
+    purchaseOrderId: values.purchaseOrderId.trim() || null,
+    status: values.status,
+    expectedArrivalDate: values.expectedArrivalDate || "",
+    actualArrivalDate: values.actualArrivalDate || "",
+    container: {
+      containerNumber: values.containerNumber,
+      sealNumber: values.sealNumber,
+      vesselName: values.vesselName,
+      billOfLading: values.billOfLading,
+    },
+    documentNotes: values.documentNotes,
+    lines,
+    grDraftRef: null,
+    stockPostedAt: null,
+    stockPostedWarehouseId: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+  shipments = [record, ...shipments];
+  persist();
+  emit();
+  try {
+    logClientActivity({
+      entityType: "import-shipment",
+      entityId: record.id,
+      action: "create",
+      summaryEn: `Created import shipment ${record.number}`,
+      summaryAr: `إنشاء شحنة استيراد ${record.number}`,
+    });
+  } catch {
+    /* activity must not abort CRUD */
+  }
+  return record;
+}
+
+export function updateImportShipment(
+  id: string,
+  values: ImportShipmentFormValues,
+): ImportShipmentRecord {
+  ensureHydrated();
+  const existing = getImportShipmentById(id);
+  if (!existing) throw new ImportShipmentError("not-found");
+  if (existing.status === "closed" || existing.status === "cancelled") {
+    throw new ImportShipmentError("not-editable");
+  }
+  const lines = validateForm(values);
+  const mergedLines = lines.map((l) => {
+    const prev = existing.lines.find((x) => x.itemId === l.itemId);
+    if (prev?.allocatedUnitCost != null) {
+      return {
+        ...l,
+        unitCost: prev.unitCost,
+        allocatedUnitCost: prev.allocatedUnitCost,
+      };
+    }
+    return l;
+  });
+  const updated = normalize({
+    ...existing,
+    supplierId: values.supplierId.trim(),
+    purchaseOrderId: values.purchaseOrderId.trim() || null,
+    status: values.status,
+    expectedArrivalDate: values.expectedArrivalDate,
+    actualArrivalDate: values.actualArrivalDate,
+    container: {
+      containerNumber: values.containerNumber,
+      sealNumber: values.sealNumber,
+      vesselName: values.vesselName,
+      billOfLading: values.billOfLading,
+    },
+    documentNotes: values.documentNotes,
+    lines: mergedLines,
+    updatedAt: nowIso(),
+  });
+  shipments = shipments.map((s) => (s.id === existing.id ? updated : s));
+  persist();
+  emit();
+  try {
+    logClientActivity({
+      entityType: "import-shipment",
+      entityId: updated.id,
+      action: "update",
+      summaryEn: `Updated import shipment ${updated.number}`,
+      summaryAr: `تحديث شحنة استيراد ${updated.number}`,
+    });
+  } catch {
+    /* ignore */
+  }
+  return updated;
+}
+
+export function setImportShipmentStatus(
+  id: string,
+  status: ImportShipmentStatus,
+): ImportShipmentRecord {
+  ensureHydrated();
+  const existing = getImportShipmentById(id);
+  if (!existing) throw new ImportShipmentError("not-found");
+  const updated = normalize({ ...existing, status, updatedAt: nowIso() });
+  shipments = shipments.map((s) => (s.id === existing.id ? updated : s));
+  persist();
+  emit();
+  return updated;
+}
+
+/** Patch lines after cost allocation — internal use from import-costs-store. */
+export function __patchImportShipmentLines(
+  id: string,
+  lines: ImportShipmentLine[],
+): ImportShipmentRecord {
+  ensureHydrated();
+  const existing = getImportShipmentById(id);
+  if (!existing) throw new ImportShipmentError("not-found");
+  const updated = normalize({
+    ...existing,
+    lines: lines.map(normalizeLine),
+    updatedAt: nowIso(),
+  });
+  shipments = shipments.map((s) => (s.id === existing.id ? updated : s));
+  persist();
+  emit();
+  return updated;
+}
+
+/**
+ * Post import shipment lines into warehouse stock once.
+ * Uses stable operationIds per line; shipment-level flag prevents re-post.
+ * Browser-local snapshot/restore — not server ACID.
+ */
+export function postImportShipmentReceipt(
+  shipmentId: string,
+  warehouseId: string,
+): ImportShipmentRecord {
+  ensureHydrated();
+  const shipment = getImportShipmentById(shipmentId);
+  if (!shipment) throw new ImportShipmentError("not-found");
+  if (shipment.stockPostedAt) {
+    throw new ImportShipmentError("already-posted");
+  }
+  if (shipment.status === "cancelled") {
+    throw new ImportShipmentError("cancelled");
+  }
+  /**
+   * PO-linked shipments must receive via goods-receipts-store so PO
+   * receivedQty / status and ledger referenceType stay consistent.
+   * Direct stock post is only for non-PO import shipments.
+   */
+  if (shipment.purchaseOrderId?.trim()) {
+    throw new ImportShipmentError("use-goods-receipt");
+  }
+  const wh = getWarehouseById(warehouseId.trim());
+  if (!wh || wh.status !== "active") {
+    throw new ImportShipmentError("invalid-warehouse");
+  }
+  const lines = shipment.lines.filter((l) => l.quantity > 0);
+  if (lines.length === 0) throw new ImportShipmentError("no-lines");
+
+  const snapshot = captureInventoryStockState();
+  try {
+    for (const line of lines) {
+      receiveStock({
+        warehouseId: wh.id,
+        itemId: line.itemId,
+        qty: line.quantity,
+        type: "receipt",
+        reason: `Import shipment ${shipment.number}`,
+        referenceType: "import-shipment",
+        referenceId: shipment.id,
+        operationId: `import-receipt:${shipment.id}:${line.itemId}`,
+        skipActivity: true,
+      });
+    }
+  } catch (err) {
+    restoreInventoryStockState(snapshot);
+    if (err instanceof StockError) {
+      throw new ImportShipmentError(err.code);
+    }
+    throw err;
+  }
+
+  const stamp = nowIso();
+  const updated = normalize({
+    ...shipment,
+    stockPostedAt: stamp,
+    stockPostedWarehouseId: wh.id,
+    status:
+      shipment.status === "draft" || shipment.status === "in_transit"
+        ? "arrived"
+        : shipment.status,
+    actualArrivalDate: shipment.actualArrivalDate || stamp.slice(0, 10),
+    updatedAt: stamp,
+  });
+  shipments = shipments.map((s) => (s.id === shipment.id ? updated : s));
+  persist();
+  emit();
+  try {
+    logClientActivity({
+      entityType: "import-shipment",
+      entityId: shipment.id,
+      action: "stock-post",
+      summaryEn: `Posted import receipt ${shipment.number} into ${wh.code}`,
+      summaryAr: `ترحيل استلام شحنة ${shipment.number} إلى ${wh.code}`,
+    });
+  } catch {
+    /* ignore */
+  }
+  return updated;
+}
+
+/**
+ * Prepare a goods-receipt draft reference only — does not post stock.
+ * User completes receiving via goods-receipts-store.
+ */
+export function prepareImportShipmentGrDraft(
+  shipmentId: string,
+  warehouseId: string,
+): ImportShipmentGrDraftRef {
+  ensureHydrated();
+  const shipment = getImportShipmentById(shipmentId);
+  if (!shipment) throw new ImportShipmentError("not-found");
+  if (!shipment.purchaseOrderId) {
+    throw new ImportShipmentError("po-required");
+  }
+  const draft: ImportShipmentGrDraftRef = {
+    purchaseOrderId: shipment.purchaseOrderId,
+    warehouseId: warehouseId.trim(),
+    lines: shipment.lines
+      .filter((l) => l.quantity > 0)
+      .map((l) => ({ itemId: l.itemId, quantity: l.quantity })),
+    notes: `Import shipment ${shipment.number} — draft GR reference (not posted)`,
+    preparedAt: nowIso(),
+  };
+  const updated = normalize({
+    ...shipment,
+    grDraftRef: draft,
+    updatedAt: nowIso(),
+  });
+  shipments = shipments.map((s) => (s.id === shipment.id ? updated : s));
+  persist();
+  emit();
+  try {
+    logClientActivity({
+      entityType: "import-shipment",
+      entityId: shipment.id,
+      action: "gr-draft",
+      summaryEn: `Prepared GR draft reference for shipment ${shipment.number}`,
+      summaryAr: `إعداد مرجع مسودة استلام لشحنة ${shipment.number}`,
+    });
+  } catch {
+    /* ignore */
+  }
+  return draft;
+}
+
+/**
+ * After a goods receipt posts for a PO, stamp linked import shipments so
+ * direct stock posting cannot double-count the same goods.
+ */
+export function markImportShipmentsStockPostedForPo(
+  purchaseOrderId: string,
+  warehouseId: string,
+): void {
+  ensureHydrated();
+  const poId = purchaseOrderId.trim();
+  if (!poId) return;
+  const stamp = nowIso();
+  let changed = false;
+  shipments = shipments.map((s) => {
+    if (s.purchaseOrderId !== poId || s.stockPostedAt) return s;
+    changed = true;
+    return normalize({
+      ...s,
+      stockPostedAt: stamp,
+      stockPostedWarehouseId: warehouseId,
+      status:
+        s.status === "draft" || s.status === "in_transit" ? "arrived" : s.status,
+      actualArrivalDate: s.actualArrivalDate || stamp.slice(0, 10),
+      updatedAt: stamp,
+    });
+  });
+  if (!changed) return;
+  persist();
+  emit();
+}
+
+export function exportImportShipmentsCsv(
+  rows: readonly ImportShipmentRecord[],
+): string {
+  const header =
+    "number,supplierId,poId,status,expectedArrival,actualArrival,lineCount,goodsValue";
+  const body = rows.map((s) =>
+  [
+    s.number,
+    s.supplierId,
+    s.purchaseOrderId ?? "",
+    s.status,
+    s.expectedArrivalDate,
+    s.actualArrivalDate,
+    String(s.lines.length),
+    String(importShipmentGoodsValue(s)),
+  ].join(","),
+  );
+  return [header, ...body].join("\n");
+}
+
+export function __resetImportShipmentsStoreForTests(): void {
+  shipments = [];
+  hydrated = true;
+  hydrateScheduled = true;
+  if (canUseBrowserStorage()) {
+    try {
+      getBrowserLocalStorage()?.removeItem(STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
+    persist();
+  }
+  emit();
+}

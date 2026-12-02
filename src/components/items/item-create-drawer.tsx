@@ -95,7 +95,7 @@ const FX_SOURCES: ExchangeRateSourceId[] = [
 ];
 
 const fieldClass =
-  "am-focus-ring mt-1 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px] text-[var(--am-navy-900)] outline-none placeholder:text-[var(--am-text-muted)] disabled:cursor-not-allowed disabled:bg-[var(--am-surface-page)] disabled:text-[var(--am-text-secondary)]";
+  "am-focus-ring mt-1 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px] text-[var(--am-text-primary)] outline-none placeholder:text-[var(--am-text-muted)] disabled:cursor-not-allowed disabled:bg-[var(--am-surface-page)] disabled:text-[var(--am-text-secondary)]";
 
 const labelClass =
   "text-[12px] font-semibold text-[var(--am-text-secondary)]";
@@ -414,7 +414,7 @@ function ItemWizardBody({
         }
       >
         <div className="space-y-2">
-          <p className="text-[14px] font-semibold text-[var(--am-navy-900)]">
+          <p className="text-[14px] font-semibold text-[var(--am-text-primary)]">
             {name}
           </p>
           <p className="font-mono text-[12.5px] tabular-nums" dir="ltr">
@@ -523,7 +523,7 @@ function ItemWizardBody({
         />
 
         {submitError ? (
-          <p className="rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,white)] px-3 py-2 text-[12.5px] text-[var(--am-danger-600)]">
+          <p className="rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,var(--am-surface-raised))] px-3 py-2 text-[12.5px] text-[var(--am-danger-600)]">
             {submitError}
           </p>
         ) : null}
@@ -535,7 +535,7 @@ function ItemWizardBody({
                 <label
                   htmlFor={imageInputId}
                   className={cn(
-                    "am-focus-ring relative flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-[var(--am-radius-lg)] border border-dashed border-[var(--am-border-default)] bg-[var(--am-surface-page)] text-[12px] font-semibold text-[var(--am-text-secondary)] am-transition-colors hover:border-[var(--am-blue-700)] hover:bg-[color-mix(in_srgb,var(--am-blue-100)_45%,white)]",
+                    "am-focus-ring relative flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-[var(--am-radius-lg)] border border-dashed border-[var(--am-border-default)] bg-[var(--am-surface-page)] text-[12px] font-semibold text-[var(--am-text-secondary)] am-transition-colors hover:border-[var(--am-blue-700)] hover:bg-[color-mix(in_srgb,var(--am-blue-100)_45%,var(--am-surface-raised))]",
                     submitting && "pointer-events-none opacity-60",
                   )}
                 >
@@ -702,7 +702,7 @@ function ItemWizardBody({
               </Field>
 
               <div className="flex items-center justify-between rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-3 py-2.5 sm:col-span-2">
-                <span className="text-[13px] font-semibold text-[var(--am-navy-900)]">
+                <span className="text-[13px] font-semibold text-[var(--am-text-primary)]">
                   {tc(locale, "items.form.activeToggle")}
                 </span>
                 <button
@@ -970,7 +970,7 @@ function ItemWizardBody({
                 </select>
               </Field>
               <div className="rounded-[var(--am-radius-md)] border border-dashed border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-3 py-2.5 sm:col-span-2">
-                <p className="text-[12.5px] font-semibold text-[var(--am-navy-900)]">
+                <p className="text-[12.5px] font-semibold text-[var(--am-text-primary)]">
                   {tc(locale, "items.form.priceHistory")}
                 </p>
                 <p className="mt-1 text-[11.5px] text-[var(--am-text-secondary)]">
@@ -1138,7 +1138,7 @@ function Field({
 
 const REVIEW_TONES = {
   navy: {
-    icon: "bg-[color-mix(in_srgb,var(--am-navy-900)_10%,white)] text-[var(--am-navy-900)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-navy-900)_10%,var(--am-surface-raised))] text-[var(--am-text-primary)]",
     bar: "bg-[var(--am-navy-900)]",
   },
   blue: {
@@ -1146,19 +1146,19 @@ const REVIEW_TONES = {
     bar: "bg-[var(--am-blue-700)]",
   },
   teal: {
-    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_12%,white)] text-[var(--am-success-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_12%,var(--am-surface-raised))] text-[var(--am-success-600)]",
     bar: "bg-[var(--am-success-600)]",
   },
   green: {
-    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_12%,white)] text-[var(--am-success-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-success-600)_12%,var(--am-surface-raised))] text-[var(--am-success-600)]",
     bar: "bg-[var(--am-success-600)]",
   },
   orange: {
-    icon: "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,white)] text-[var(--am-warning-600)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
     bar: "bg-[var(--am-warning-600)]",
   },
   muted: {
-    icon: "bg-[color-mix(in_srgb,var(--am-text-secondary)_12%,white)] text-[var(--am-text-secondary)]",
+    icon: "bg-[color-mix(in_srgb,var(--am-text-secondary)_12%,var(--am-surface-raised))] text-[var(--am-text-secondary)]",
     bar: "bg-[var(--am-text-secondary)]",
   },
 } as const;
@@ -1183,7 +1183,7 @@ function ReviewSection({
   const t = REVIEW_TONES[tone];
   return (
     <section className="overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-sm)]">
-      <header className="flex items-center justify-between gap-2 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_70%,white)] px-3 py-2">
+      <header className="flex items-center justify-between gap-2 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_70%,var(--am-surface-raised))] px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
             className={cn(
@@ -1193,7 +1193,7 @@ function ReviewSection({
           >
             <Icon className="size-3.5 stroke-[1.75]" aria-hidden />
           </span>
-          <h4 className="truncate text-[12.5px] font-semibold text-[var(--am-navy-900)]">
+          <h4 className="truncate text-[12.5px] font-semibold text-[var(--am-text-primary)]">
             {title}
           </h4>
         </div>
@@ -1248,7 +1248,7 @@ function ReviewItem({
         </dt>
         <dd
           className={cn(
-            "mt-0.5 truncate text-[12.5px] font-semibold text-[var(--am-navy-900)]",
+            "mt-0.5 truncate text-[12.5px] font-semibold text-[var(--am-text-primary)]",
             mono && "font-mono tabular-nums",
           )}
           dir={ltr ? "ltr" : undefined}

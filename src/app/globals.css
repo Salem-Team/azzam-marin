@@ -95,6 +95,10 @@
   --am-topbar-height: 50px;
   --am-mobile-topbar-height: 52px;
   --am-bottom-nav-height: 64px;
+  /* Overlay chrome (toasts) sitting above in-flow mobile bottom nav */
+  --am-bottom-chrome-offset: calc(
+    var(--am-bottom-nav-height) + env(safe-area-inset-bottom, 0px)
+  );
   --am-content-max: 1600px;
   --am-page-gutter-mobile: 12px;
   --am-page-gutter-tablet: 16px;
@@ -196,35 +200,87 @@
   --foreground: var(--am-text-primary);
 }
 
-/* Dark theme — structural navy shell, cool dark workspace */
+/* Dark theme — structural navy shell, cool dark workspace
+   Surfaces stay navy; text/borders lift for WCAG-friendly contrast on cards & inputs. */
 html[data-theme="dark"] {
-  --am-surface-page: #081424;
-  --am-surface-raised: #0e1f36;
-  --am-surface-sunken: #0a182c;
-  --am-surface-header: rgba(14, 31, 54, 0.94);
-  --am-surface-overlay: rgba(2, 8, 18, 0.62);
-  --am-blue-100: rgba(37, 132, 255, 0.16);
+  --am-surface-page: #07111f;
+  --am-surface-raised: #121f33;
+  --am-surface-sunken: #0a1526;
+  --am-surface-header: rgba(18, 31, 51, 0.96);
+  --am-surface-overlay: rgba(2, 8, 18, 0.68);
+  --am-blue-100: rgba(37, 132, 255, 0.18);
 
-  --am-text-primary: #e8eef8;
-  --am-text-secondary: #94a3b8;
-  --am-text-muted: #7c8ba1;
-  --am-text-disabled: #64748b;
-  --am-text-link: #5b9bff;
+  /* Ink aliases used as text in older classes — keep readable on dark surfaces */
+  --am-ink-900: #f1f5f9;
+  --am-ink-600: #b6c3d6;
+  --am-ink-500: #9aabc2;
+  --am-ink-400: #8496ae;
 
-  --am-border-default: #1c334f;
-  --am-border-strong: #2a4666;
-  --am-focus-ring: #3b82f6;
-  --am-focus-ring-offset: #0e1f36;
+  --am-text-primary: #f1f5f9;
+  --am-text-secondary: #b6c3d6;
+  --am-text-muted: #9aabc2;
+  --am-text-disabled: #73849c;
+  --am-text-link: #6eabff;
 
-  --am-chart-grid: #1c334f;
-  --am-chart-axis: #94a3b8;
-  --am-chart-fill: rgba(37, 132, 255, 0.16);
+  --am-border-default: #2f4a6c;
+  --am-border-strong: #456489;
+  --am-focus-ring: #5b9bff;
+  --am-focus-ring-offset: #121f33;
 
-  --am-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --am-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
-  --am-shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.42);
+  --am-chart-grid: #2a4060;
+  --am-chart-axis: #b6c3d6;
+  --am-chart-fill: rgba(37, 132, 255, 0.2);
+
+  --am-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.36);
+  --am-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --am-shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.5);
+
+  /* Keep status / accent hues readable on dark raised surfaces */
+  --am-blue-700: #3b82f6;
+  --am-blue-600: #4f8ff7;
+  --am-success-600: #34a06f;
+  --am-warning-600: #d4a017;
+  --am-danger-600: #f07178;
+  --am-info-600: #4f9de0;
+  --am-state-success: var(--am-success-600);
+  --am-state-warning: var(--am-warning-600);
+  --am-state-danger: var(--am-danger-600);
+  --am-state-info: var(--am-info-600);
+  --am-action-primary: #3b82f6;
+  --am-action-primary-hover: #4f8ff7;
 
   color-scheme: dark;
+}
+
+/* Dark form controls — native select/option + autofill stay legible */
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  color: var(--am-text-primary);
+}
+
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"])::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: var(--am-text-muted);
+  opacity: 1;
+}
+
+html[data-theme="dark"] option {
+  background-color: var(--am-surface-raised);
+  color: var(--am-text-primary);
+}
+
+html[data-theme="dark"] input:-webkit-autofill,
+html[data-theme="dark"] textarea:-webkit-autofill,
+html[data-theme="dark"] select:-webkit-autofill {
+  -webkit-text-fill-color: var(--am-text-primary);
+  caret-color: var(--am-text-primary);
+  box-shadow: 0 0 0 1000px var(--am-surface-raised) inset;
+  transition: background-color 99999s ease-in-out 0s;
 }
 
 @theme inline {
@@ -263,7 +319,7 @@ html[dir="rtl"] body {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--am-blue-700) 22%, white);
+  background: color-mix(in srgb, var(--am-blue-700) 22%, var(--am-surface-raised));
   color: var(--am-text-primary);
 }
 
@@ -486,7 +542,7 @@ html[dir="rtl"] body {
   background: transparent;
   font-size: 15px;
   font-weight: 500;
-  color: var(--am-navy-900);
+  color: var(--am-text-primary);
   outline: none;
 }
 
@@ -511,7 +567,7 @@ html[dir="rtl"] body {
 
 .am-search-palette-clear:hover {
   background: var(--am-surface-page);
-  color: var(--am-navy-900);
+  color: var(--am-text-primary);
 }
 
 .am-search-palette-clear:focus-visible {
@@ -609,7 +665,7 @@ html[dir="rtl"] body {
 }
 
 .am-search-palette-item--active .am-search-palette-item-icon {
-  background: color-mix(in srgb, var(--am-blue-700) 12%, white);
+  background: color-mix(in srgb, var(--am-blue-700) 12%, var(--am-surface-raised));
   color: var(--am-blue-700);
   box-shadow: inset 0 0 0 1px
     color-mix(in srgb, var(--am-blue-700) 28%, transparent);
@@ -629,7 +685,7 @@ html[dir="rtl"] body {
   white-space: nowrap;
   font-size: 13.5px;
   font-weight: 650;
-  color: var(--am-navy-900);
+  color: var(--am-text-primary);
 }
 
 .am-search-palette-item-path {
@@ -725,7 +781,7 @@ html[dir="rtl"] body {
   padding: 0 0.3rem;
   font-size: 10px;
   font-weight: 650;
-  color: var(--am-navy-900);
+  color: var(--am-text-primary);
   box-shadow: 0 1px 0 color-mix(in srgb, var(--am-navy-950) 6%, transparent);
 }
 
@@ -893,6 +949,107 @@ html[dir="rtl"] body {
   border-radius: var(--am-radius-lg);
 }
 
+/* Purchase Orders list — selected row + high-contrast summary (reference fidelity). */
+.am-po-row-selected {
+  background: color-mix(in srgb, var(--am-blue-700) 16%, var(--am-surface-raised));
+  box-shadow: inset 3px 0 0 var(--am-blue-700);
+}
+
+[dir="rtl"] .am-po-row-selected {
+  box-shadow: inset -3px 0 0 var(--am-blue-700);
+}
+
+.am-po-filter-bar {
+  border-color: color-mix(in srgb, var(--am-blue-700) 18%, var(--am-border-default));
+}
+
+.am-po-filter-bar__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* Prefer a full 6-up KPI strip earlier so PO directory matches the reference. */
+@media (min-width: 1100px) {
+  .am-po-page .am-kpi-grid[data-count="6"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .am-po-page .am-kpi-grid[data-count="6"] > * {
+    grid-column: auto;
+  }
+}
+
+.am-po-summary-card {
+  background: var(--am-surface-raised);
+  border-color: var(--am-border-default);
+}
+
+.am-po-summary-card__eyebrow {
+  color: var(--am-text-secondary);
+}
+
+.am-po-summary-card__title,
+.am-po-summary-card__value {
+  color: var(--am-text-primary);
+}
+
+.am-po-summary-card__label {
+  color: var(--am-text-secondary);
+}
+
+.am-po-summary-card__row {
+  border-color: var(--am-border-default);
+}
+
+html[data-theme="dark"] .am-po-summary-card {
+  background: color-mix(in srgb, #f3f7fc 94%, var(--am-blue-100));
+  border-color: color-mix(in srgb, var(--am-blue-700) 20%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 28%, transparent);
+}
+
+html[data-theme="dark"] .am-po-summary-card__eyebrow,
+html[data-theme="dark"] .am-po-summary-card__label {
+  color: #5b6b86;
+}
+
+html[data-theme="dark"] .am-po-summary-card__title,
+html[data-theme="dark"] .am-po-summary-card__value {
+  color: var(--am-navy-900);
+}
+
+html[data-theme="dark"] .am-po-summary-card__row {
+  border-color: color-mix(in srgb, var(--am-navy-900) 12%, transparent);
+}
+
+html[data-theme="dark"] .am-po-summary-card .am-focus-ring {
+  color: var(--am-navy-900);
+}
+
+.am-po-summary-card__notes {
+  background: var(--am-surface-page);
+  color: var(--am-text-secondary);
+}
+
+.am-po-summary-card__btn {
+  border-color: var(--am-border-default);
+  background: var(--am-surface-raised);
+  color: var(--am-text-primary);
+}
+
+html[data-theme="dark"] .am-po-summary-card__notes {
+  background: color-mix(in srgb, var(--am-navy-900) 6%, #fff);
+  color: #4a5a74;
+}
+
+html[data-theme="dark"] .am-po-summary-card__btn {
+  border-color: color-mix(in srgb, var(--am-navy-900) 16%, transparent);
+  background: #fff;
+  color: var(--am-navy-900);
+}
+
 .am-surface-panel {
   background: var(--am-surface-raised);
   border: 1px solid var(--am-border-default);
@@ -1035,7 +1192,7 @@ button.am-activity-item--supplier {
 }
 
 .am-activity-item--card:hover {
-  background: color-mix(in srgb, var(--am-surface-page) 88%, white);
+  background: color-mix(in srgb, var(--am-surface-page) 88%, var(--am-surface-raised));
   border-color: color-mix(in srgb, var(--am-blue-700) 28%, var(--am-border-default));
 }
 
@@ -1374,9 +1531,10 @@ a.am-activity-item {
  * See docs/design-system/RESPONSIVE_COMPONENTS.md § Date range picker
  */
 .am-date-picker-root {
+  /* Portaled to document.body — must clear topbar/drawer/menus (≤60) and sit under toasts (90) */
   position: fixed;
   inset: 0;
-  z-index: 70;
+  z-index: 80;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -1474,7 +1632,7 @@ a.am-activity-item {
   min-width: 0;
   flex-direction: column;
   border-inline-end: 1px solid var(--am-border-default);
-  background: color-mix(in srgb, var(--am-surface-page) 80%, white);
+  background: color-mix(in srgb, var(--am-surface-page) 80%, var(--am-surface-raised));
   padding: 0.875rem 0.75rem;
 }
 
@@ -1608,6 +1766,41 @@ a.am-activity-item {
 
   .am-kpi-grid--quad > *,
   .am-kpi-grid[data-count="4"] > * {
+    grid-column: auto;
+  }
+}
+
+/* Equal 6-up KPI strip (purchase orders and similar dense lists). */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .am-kpi-grid[data-count="6"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .am-kpi-grid[data-count="6"] > * {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 1280px) {
+  .am-kpi-grid[data-count="6"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .am-kpi-grid[data-count="6"] > * {
+    grid-column: auto;
+  }
+}
+
+/* Equal 8-up KPI strip (purchasing status breakdown). */
+@media (min-width: 1024px) {
+  .am-kpi-grid[data-count="8"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .am-kpi-grid[data-count="8"] > * {
     grid-column: auto;
   }
 }
@@ -1768,16 +1961,15 @@ a.am-activity-item {
   min-width: var(--am-touch-min);
 }
 
-.am-page-pad-bottom-nav {
-  padding-bottom: calc(
-    var(--am-bottom-nav-height) + env(safe-area-inset-bottom, 0px) +
-      var(--am-space-3)
-  );
-}
-
+/*
+ * Mobile bottom nav is in-flow inside the shell column (not position:fixed).
+ * Do not reintroduce padding-bottom clearance on <main> — Tailwind py-* would
+ * fight it, and in-flow chrome already reserves the space.
+ * Overlay portals (toasts) use --am-bottom-chrome-offset instead.
+ */
 @media (min-width: 1024px) {
-  .am-page-pad-bottom-nav {
-    padding-bottom: 0;
+  :root {
+    --am-bottom-chrome-offset: 0px;
   }
 }
 
@@ -2029,7 +2221,7 @@ a.am-activity-item {
 }
 
 .am-error-btn--primary {
-  border: 1px solid color-mix(in srgb, var(--am-blue-500) 55%, white);
+  border: 1px solid color-mix(in srgb, var(--am-blue-500) 55%, var(--am-surface-raised));
   background: linear-gradient(
     180deg,
     var(--am-blue-600) 0%,
@@ -2088,7 +2280,7 @@ a.am-activity-item {
   min-width: 0;
   border-radius: var(--am-radius-lg);
   border: 1px solid var(--am-border-default);
-  background: color-mix(in srgb, var(--am-surface-page) 78%, white);
+  background: color-mix(in srgb, var(--am-surface-page) 78%, var(--am-surface-raised));
   padding: 0.7rem 0.75rem 0.8rem;
   box-shadow: var(--am-shadow-sm);
 }
@@ -2117,7 +2309,7 @@ a.am-activity-item {
   font-size: 0.9375rem;
   font-weight: 700;
   line-height: 1.25;
-  color: var(--am-navy-900);
+  color: var(--am-text-primary);
 }
 
 .am-wizard-stepper__title-icon {
@@ -2140,7 +2332,7 @@ a.am-activity-item {
   margin: 0;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--am-blue-700) 22%, var(--am-border-default));
-  background: color-mix(in srgb, var(--am-blue-100) 55%, white);
+  background: color-mix(in srgb, var(--am-blue-100) 55%, var(--am-surface-raised));
   padding: 0.2rem 0.55rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.75rem;
@@ -2169,7 +2361,7 @@ a.am-activity-item {
   margin-top: 0.7rem;
   overflow: hidden;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--am-border-default) 88%, white);
+  background: color-mix(in srgb, var(--am-border-default) 88%, var(--am-surface-raised));
 }
 
 .am-wizard-track__fill {
@@ -2318,7 +2510,7 @@ a.am-activity-item {
 
 .am-wizard-steps__item.is-done .am-wizard-steps__node {
   border-color: color-mix(in srgb, var(--am-success-600) 45%, var(--am-border-default));
-  background: color-mix(in srgb, var(--am-success-600) 12%, white);
+  background: color-mix(in srgb, var(--am-success-600) 12%, var(--am-surface-raised));
   color: var(--am-success-600);
 }
 
@@ -2329,12 +2521,12 @@ a.am-activity-item {
 }
 
 .am-wizard-steps__item.is-done .am-wizard-steps__label {
-  color: var(--am-navy-900);
+  color: var(--am-text-primary);
 }
 
 .am-wizard-steps__item.is-current .am-wizard-steps__node {
   border-color: var(--am-blue-700);
-  background: color-mix(in srgb, var(--am-blue-700) 12%, white);
+  background: color-mix(in srgb, var(--am-blue-700) 12%, var(--am-surface-raised));
   color: var(--am-blue-700);
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--am-blue-700) 16%, transparent),

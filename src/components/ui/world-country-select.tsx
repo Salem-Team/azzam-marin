@@ -43,7 +43,7 @@ function ListFlag({ code }: { code: string }) {
 }
 
 const OPTION =
-  "flex w-full items-center gap-2.5 px-3 py-2 text-start text-[13px] font-medium outline-none text-[var(--am-navy-900)] hover:bg-[var(--am-surface-page)] data-[active=true]:bg-[color-mix(in_srgb,var(--am-blue-700)_12%,transparent)] data-[active=true]:text-[var(--am-blue-700)]";
+  "flex w-full items-center gap-2.5 px-3 py-2 text-start text-[13px] font-medium outline-none text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)] data-[active=true]:bg-[color-mix(in_srgb,var(--am-blue-700)_12%,transparent)] data-[active=true]:text-[var(--am-blue-700)]";
 
 export function WorldCountrySelect({
   value,
@@ -112,7 +112,7 @@ export function WorldCountrySelect({
       <button
         type="button"
         className={cn(
-          "am-focus-ring flex h-[42px] w-full items-center gap-2 rounded-[var(--am-radius-md)] border bg-[var(--am-surface-raised)] px-3 text-start text-[13px] text-[var(--am-navy-900)] outline-none",
+          "am-focus-ring flex h-[42px] w-full items-center gap-2 rounded-[var(--am-radius-md)] border bg-[var(--am-surface-raised)] px-3 text-start text-[13px] text-[var(--am-text-primary)] outline-none",
           invalid
             ? "border-[var(--am-danger-600)]"
             : open
@@ -169,7 +169,7 @@ export function WorldCountrySelect({
                 ref={searchRef}
                 id={searchId}
                 type="search"
-                className="am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] py-2 pe-3 ps-8 text-[12.5px] text-[var(--am-navy-900)]"
+                className="am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] py-2 pe-3 ps-8 text-[12.5px] text-[var(--am-text-primary)]"
                 placeholder={searchPlaceholder}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}

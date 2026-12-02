@@ -30,7 +30,7 @@ export function SupplierPurchaseRecordView({ id }: { id: string }) {
       <div className="flex flex-wrap items-center gap-2">
         <Link
           href={supplierDetailsHref(record.supplierId, { tab: "purchases" })}
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
         >
           <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
           {ts(locale, "suppliers.details.back")}
@@ -99,7 +99,7 @@ export function SupplierPaymentRecordView({ id }: { id: string }) {
       <div className="flex flex-wrap items-center gap-2">
         <Link
           href={supplierDetailsHref(record.supplierId, { tab: "payments" })}
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
         >
           <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
           {ts(locale, "suppliers.details.back")}
@@ -167,8 +167,8 @@ function InfoRow({
       <dd
         className={
           mono
-            ? "font-mono text-[13px] tabular-nums text-[var(--am-navy-900)]"
-            : "text-[13px] font-medium text-[var(--am-navy-900)]"
+            ? "font-mono text-[13px] tabular-nums text-[var(--am-text-primary)]"
+            : "text-[13px] font-medium text-[var(--am-text-primary)]"
         }
         dir={mono ? "ltr" : undefined}
       >
@@ -191,7 +191,7 @@ function RecordNotFound({
       <div className="flex flex-wrap items-center gap-2">
         <Link
           href={backHref}
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-navy-900)]"
+          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
         >
           <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
           {ts(locale, "suppliers.details.back")}
