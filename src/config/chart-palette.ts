@@ -5,7 +5,7 @@
  */
 
 export const AM_CHART_PALETTE = {
-  primary: "#075DE8",
+  primary: "#0066FF",
   secondary: "#12345A",
   positive: "#16865A",
   negative: "#C62832",
@@ -14,7 +14,7 @@ export const AM_CHART_PALETTE = {
   benchmark: "#94A3B8",
   grid: "#E2E8F0",
   axis: "#64748B",
-  fill: "rgba(7, 93, 232, 0.12)",
+  fill: "rgba(0, 102, 255, 0.12)",
 } as const;
 
 export type AmChartRole = keyof typeof AM_CHART_PALETTE;

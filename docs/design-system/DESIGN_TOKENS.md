@@ -21,8 +21,8 @@ Tokens are inlined in `globals.css` so Next/Turbopack always ships them.
 | `--am-navy-950` | `#07182F` | Marine navy / sidebar base |
 | `--am-navy-900` | `#0B2345` | Deep navy |
 | `--am-navy-800` | `#12345A` | Structural navy |
-| `--am-blue-700` | `#075DE8` | Primary blue |
-| `--am-blue-600` | `#1674F5` | Interaction blue |
+| `--am-blue-700` | `#0066FF` | Primary blue |
+| `--am-blue-600` | `#1A75FF` | Interaction blue |
 | `--am-blue-500` | `#2584FF` | Bright accent / nav indicator |
 | `--am-blue-100` | `#EAF2FF` | Light blue surface tint |
 | `--am-red-600` | `#D62F3B` | Brand red |

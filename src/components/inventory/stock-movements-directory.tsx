@@ -25,6 +25,7 @@ import {
   type StockMovementType,
 } from "@/lib/inventory-stock-store";
 import { useItems } from "@/lib/items-store";
+import { resolveMovementDocumentLink } from "@/lib/stocktaking-integration";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 
@@ -387,6 +388,27 @@ function StockMovementsInner() {
                   .filter(Boolean)
                   .join(" · ") || "—"}
               </dd>
+              {(() => {
+                const doc = resolveMovementDocumentLink({
+                  referenceType: detail.referenceType,
+                  referenceId: detail.referenceId,
+                  type: detail.type,
+                  reason: detail.reason,
+                });
+                if (!doc?.href) return null;
+                return (
+                  <p className="mt-2">
+                    <Link
+                      href={doc.href}
+                      className="am-focus-ring text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:underline"
+                    >
+                      {locale === "ar" ? doc.labelAr : doc.labelEn}
+                      {" → "}
+                      <span dir="ltr">{doc.id}</span>
+                    </Link>
+                  </p>
+                );
+              })()}
             </div>
           </dl>
         ) : null}

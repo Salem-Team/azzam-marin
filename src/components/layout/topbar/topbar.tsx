@@ -7,6 +7,7 @@ import { GlobalSearch } from "@/components/layout/topbar/global-search";
 import { LanguageSelector } from "@/components/layout/topbar/language-selector";
 import { NotificationsMenu } from "@/components/layout/topbar/notifications-menu";
 import { ThemeToggle } from "@/components/layout/topbar/theme-toggle";
+import { TopbarDate } from "@/components/layout/topbar/topbar-date";
 import { UserMenu } from "@/components/layout/topbar/user-menu";
 import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/lib/cn";
@@ -41,7 +42,8 @@ export function Topbar() {
         </div>
       </div>
 
-      <div className="mx-auto hidden min-w-0 flex-1 justify-center px-2 lg:flex">
+      <div className="mx-auto hidden min-w-0 flex-1 items-center justify-center gap-3 px-2 lg:flex">
+        <TopbarDate />
         <div className="w-full max-w-[560px]">
           <GlobalSearch />
         </div>

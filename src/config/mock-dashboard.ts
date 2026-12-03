@@ -76,10 +76,10 @@ export const SALES_TREND_MONTHS = [
 ] as const;
 
 export const PRODUCT_CATEGORIES = [
-  { id: "marine-engines", labelKey: "cat.marineEngines" as const, value: 9_056_000, pct: 32, color: "#075DE8" },
+  { id: "marine-engines", labelKey: "cat.marineEngines" as const, value: 9_056_000, pct: 32, color: "#0066FF" },
   { id: "engine-parts", labelKey: "cat.engineParts" as const, value: 6_792_000, pct: 24, color: "#12345A" },
-  { id: "filters", labelKey: "cat.filters" as const, value: 4_245_000, pct: 15, color: "#1674F5" },
-  { id: "electrical", labelKey: "cat.electrical" as const, value: 3_396_000, pct: 12, color: "#2584FF" },
+  { id: "filters", labelKey: "cat.filters" as const, value: 4_245_000, pct: 15, color: "#1A75FF" },
+  { id: "electrical", labelKey: "cat.electrical" as const, value: 3_396_000, pct: 12, color: "#3D8BFF" },
   { id: "lubricants", labelKey: "cat.lubricants" as const, value: 2_264_000, pct: 8, color: "#5B8DEF" },
   { id: "others", labelKey: "cat.others" as const, value: 2_547_000, pct: 9, color: "#94A3B8" },
 ] as const;
@@ -90,7 +90,7 @@ export const INVENTORY_STATUS = [
   { id: "in-stock", labelKey: "inv.inStock" as const, count: 8320, pct: 67, color: "#16865A" },
   { id: "low-stock", labelKey: "inv.lowStock" as const, count: 2150, pct: 17, color: "#B7791F" },
   { id: "out-of-stock", labelKey: "inv.outOfStock" as const, count: 860, pct: 7, color: "#C62832" },
-  { id: "over-stock", labelKey: "inv.overStock" as const, count: 450, pct: 4, color: "#075DE8" },
+  { id: "over-stock", labelKey: "inv.overStock" as const, count: 450, pct: 4, color: "#0066FF" },
   { id: "pending", labelKey: "inv.pendingReceipt" as const, count: 700, pct: 5, color: "#64748B" },
 ] as const;
 
@@ -144,12 +144,15 @@ export const PURCHASE_ORDERS = [
 ] as const;
 
 export const SHIPMENT_STATUS = [
-  { id: "in-transit", labelKey: "ship.inTransit" as const, count: 5, color: "#075DE8" },
-  { id: "arrived", labelKey: "ship.arrivedAtPort" as const, count: 3, color: "#1674F5" },
-  { id: "customs", labelKey: "ship.customsClearance" as const, count: 2, color: "#B7791F" },
-  { id: "delivered", labelKey: "ship.delivered" as const, count: 8, color: "#16865A" },
-  { id: "delayed", labelKey: "ship.delayed" as const, count: 2, color: "#C62832" },
+  { id: "in-transit", labelKey: "ship.inTransit" as const, count: 3, color: "#0066FF" },
+  { id: "arrived", labelKey: "ship.arrivedAtPort" as const, count: 2, color: "#1A75FF" },
+  { id: "customs", labelKey: "ship.customsClearance" as const, count: 1, color: "#B7791F" },
+  { id: "delivered", labelKey: "ship.delivered" as const, count: 12, color: "#16865A" },
+  { id: "delayed", labelKey: "ship.delayed" as const, count: 1, color: "#C62832" },
 ] as const;
+
+/** Visual share for the shipment gauge (reference composition). */
+export const SHIPMENT_IN_TRANSIT_SHARE = 85;
 
 export const LOW_STOCK_ITEMS = [
   {
@@ -264,9 +267,60 @@ export const RECENT_ACTIVITIES = [
 export const EXCHANGE_RATES = [
   { code: "USD", rate: 50.25, changePct: 0.3 },
   { code: "EUR", rate: 54.8, changePct: -0.15 },
-  { code: "SAR", rate: 13.4, changePct: 0.2 },
-  { code: "AED", rate: 13.7, changePct: 0.18 },
   { code: "GBP", rate: 64.25, changePct: -0.22 },
+] as const;
+
+export const RECENT_OPERATIONS = [
+  {
+    id: "SI-2025-0048",
+    operationEn: "Sales invoice",
+    operationAr: "فاتورة مبيعات",
+    date: "2025-10-26",
+    amountEgp: 185_000,
+    statusEn: "Completed",
+    statusAr: "مكتمل",
+    tone: "delivered" as const,
+  },
+  {
+    id: "PO-2025-0032",
+    operationEn: "Purchase order",
+    operationAr: "أمر شراء",
+    date: "2025-10-25",
+    amountEgp: 1_250_000,
+    statusEn: "Approved",
+    statusAr: "معتمد",
+    tone: "approved" as const,
+  },
+  {
+    id: "GR-2025-0019",
+    operationEn: "Goods receipt",
+    operationAr: "إذن استلام",
+    date: "2025-10-24",
+    amountEgp: 420_000,
+    statusEn: "Received",
+    statusAr: "مستلم",
+    tone: "finance" as const,
+  },
+  {
+    id: "PY-2025-0088",
+    operationEn: "Customer receipt",
+    operationAr: "سند قبض",
+    date: "2025-10-23",
+    amountEgp: 250_000,
+    statusEn: "Posted",
+    statusAr: "مرحّل",
+    tone: "finance" as const,
+  },
+  {
+    id: "PO-2025-0030",
+    operationEn: "Purchase order",
+    operationAr: "أمر شراء",
+    date: "2025-10-22",
+    amountEgp: 2_340_000,
+    statusEn: "In transit",
+    statusAr: "قيد الشحن",
+    tone: "inTransit" as const,
+  },
 ] as const;
 
 export const WELCOME_TRUST = [

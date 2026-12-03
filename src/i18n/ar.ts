@@ -48,6 +48,7 @@ export const ar: Record<TranslationKey, string> = {
     "واجهة أمامية فقط — لا توجد عمليات خادم أو واجهات برمجة متصلة.",
   "shell.collapse": "طي الشريط الجانبي",
   "shell.expand": "توسيع الشريط الجانبي",
+  "shell.todayDate": "تاريخ اليوم",
   "shell.mobile.tab.dashboard": "لوحة التحكم",
   "shell.mobile.tab.inventory": "المخزون",
   "shell.mobile.tab.sales": "المبيعات",

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowDownRight,
   ArrowUpRight,
   ChartColumnIncreasing,
   Package,
-  ShoppingCart,
+  Ship,
   TrendingUp,
-  UsersRound,
+  Wallet,
 } from "lucide-react";
 
 import { Sparkline } from "@/components/dashboard/sparkline";
@@ -19,15 +20,16 @@ import {
   type DashboardKpiMetric,
 } from "@/lib/dashboard-metrics";
 import type { DateRangeValue } from "@/lib/date-range";
-import { formatEgp, formatPercent } from "@/lib/format";
+import { formatCount, formatEgp, formatPercent } from "@/lib/format";
 import { useLocale } from "@/providers/locale-provider";
 
 const ICONS = {
+  liquidity: Wallet,
   trending: ChartColumnIncreasing,
-  profit: TrendingUp,
   inventory: Package,
-  orders: ShoppingCart,
-  receivables: UsersRound,
+  profit: TrendingUp,
+  shipments: Ship,
+  shortages: AlertTriangle,
 } as const;
 
 /** Semantic token tones — avoid hardcoded light-only hex that breaks dark mode. */
@@ -35,7 +37,8 @@ const TONES = {
   blue: "bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
   green:
     "bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)]",
-  navy: "bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
+  purple:
+    "bg-[color-mix(in_srgb,var(--am-navy-800)_12%,var(--am-blue-100))] text-[var(--am-navy-800)]",
   orange:
     "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
   red: "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] text-[var(--am-danger-600)]",
@@ -53,6 +56,16 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
   const positive = (kpi.changePct ?? 0) >= 0;
   const TrendIcon = positive ? ArrowUpRight : ArrowDownRight;
   const basis = locale === "ar" ? kpi.basisAr : kpi.basisEn;
+  const hint = locale === "ar" ? kpi.hintAr : kpi.hintEn;
+
+  const valueLabel =
+    kpi.value == null
+      ? locale === "ar"
+        ? "غير متاح"
+        : "Unavailable"
+      : kpi.valueKind === "count"
+        ? formatCount(kpi.value, locale)
+        : formatEgp(kpi.value, locale);
 
   return (
     <Link
@@ -60,8 +73,8 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
       title={basis}
       aria-label={`${td(locale, "dash.goTo")} ${label}`}
       className={cn(
-        "group flex h-full min-h-[112px] min-w-0 flex-col justify-between rounded-[10px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3",
-        "shadow-[0_4px_14px_color-mix(in_srgb,var(--am-navy-950)_10%,transparent)] outline-none am-transition-colors",
+        "group flex h-full min-h-[118px] min-w-0 flex-col justify-between rounded-[14px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3.5",
+        "shadow-[0_6px_18px_color-mix(in_srgb,var(--am-navy-950)_8%,transparent)] outline-none am-transition-colors",
         "hover:border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] hover:shadow-[var(--am-shadow-md)]",
         "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
       )}
@@ -69,23 +82,19 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
       <div className="flex items-center gap-2.5">
         <span
           className={cn(
-            "inline-flex size-8 shrink-0 items-center justify-center rounded-lg am-transition-transform group-hover:scale-[1.04]",
+            "inline-flex size-10 shrink-0 items-center justify-center rounded-[12px] am-transition-transform group-hover:scale-[1.04]",
             TONES[kpi.tone],
           )}
         >
-          <Icon className="size-4 stroke-[1.75]" aria-hidden />
+          <Icon className="size-[18px] stroke-[1.75]" aria-hidden />
         </span>
-        <p className="min-w-0 flex-1 truncate text-[12px] font-medium text-[var(--am-text-secondary)]">
+        <p className="min-w-0 flex-1 truncate text-[12px] font-semibold text-[var(--am-text-secondary)]">
           {label}
         </p>
       </div>
 
-      <p className="am-text-financial mt-2.5 text-[17px] font-bold tracking-tight text-[var(--am-text-primary)] sm:text-[19px]">
-        {kpi.valueEgp == null
-          ? locale === "ar"
-            ? "غير متاح"
-            : "Unavailable"
-          : formatEgp(kpi.valueEgp, locale)}
+      <p className="am-text-financial mt-2.5 text-[18px] font-bold tracking-tight text-[var(--am-navy-900)] sm:text-[20px]">
+        {valueLabel}
       </p>
 
       <div className="mt-2 flex items-end justify-between gap-2">
@@ -107,6 +116,10 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
                 {td(locale, "kpi.vsLastPeriod")}
               </span>
             </>
+          ) : hint ? (
+            <span className="truncate text-[11px] font-medium text-[var(--am-text-secondary)]">
+              {hint}
+            </span>
           ) : (
             <span className="truncate text-[11px] text-[var(--am-text-secondary)]">
               {basis}
@@ -132,7 +145,12 @@ export function DashboardKpiRow({
 }) {
   const kpis = buildDashboardKpis(period);
   return (
-    <div className="am-kpi-grid" role="list" aria-label="KPIs">
+    <div
+      className="am-kpi-grid"
+      data-count="6"
+      role="list"
+      aria-label="KPIs"
+    >
       {kpis.map((kpi) => (
         <div key={kpi.id} role="listitem" className="min-w-0">
           <DashboardKpiCard kpi={kpi} />

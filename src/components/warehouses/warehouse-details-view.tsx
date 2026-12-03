@@ -54,7 +54,13 @@ import {
 } from "@/lib/inventory-stock-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import { resolveCatalogModuleLinks } from "@/lib/inventory-cross-module";
-import { itemDetailsHref, warehouseDetailsHref } from "@/lib/record-routes";
+import {
+  itemDetailsHref,
+  stocktakingDetailsHref,
+  warehouseDetailsHref,
+} from "@/lib/record-routes";
+import { buildWarehouseStocktakingSummary } from "@/lib/stocktaking-integration";
+import { useStocktakingSessions } from "@/lib/stocktaking-store";
 import { useItems, useItemsHydrated } from "@/lib/items-store";
 import { useMarineEngines } from "@/lib/marine-engines-store";
 import { useSpareParts } from "@/lib/spare-parts-store";
@@ -1212,17 +1218,7 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
       )}
 
       {tab === "stocktaking" ? (
-        <PageSurface fill={false} className="p-6 text-center">
-          <p className="mb-3 text-[13px] text-[var(--am-text-secondary)]">
-            {twd(locale, "whd.tab.stocktaking")}
-          </p>
-          <Link
-            href="/stocktaking"
-            className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-semibold text-white"
-          >
-            {twd(locale, "whd.openWorkflow")}
-          </Link>
-        </PageSurface>
+        <WarehouseStocktakingPanel warehouseId={warehouse.id} locale={locale} />
       ) : null}
 
       {tab === "settings" ? (
@@ -1294,6 +1290,96 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
         }}
       />
     </PageFrame>
+  );
+}
+
+function WarehouseStocktakingPanel({
+  warehouseId,
+  locale,
+}: {
+  warehouseId: string;
+  locale: "en" | "ar";
+}) {
+  useStocktakingSessions();
+  const summary = buildWarehouseStocktakingSummary(warehouseId);
+
+  return (
+    <div className="grid gap-3">
+      <div className="am-kpi-grid">
+        {(
+          [
+            ["whd.stk.sessions", summary.sessionCount],
+            ["whd.stk.open", summary.openSessions],
+            ["whd.stk.review", summary.underReview],
+            ["whd.stk.unresolved", summary.unresolvedVarianceLines],
+            ["whd.stk.posted", summary.postedAdjustments],
+          ] as const
+        ).map(([key, value]) => (
+          <PageSurface key={key} fill={false} className="p-3">
+            <p className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              {twd(locale, key)}
+            </p>
+            <p className="mt-1 text-[18px] font-semibold tabular-nums" dir="ltr">
+              {value}
+            </p>
+          </PageSurface>
+        ))}
+      </div>
+      {summary.lastStocktakingAt ? (
+        <p className="text-[12px] text-[var(--am-text-secondary)]" dir="ltr">
+          {twd(locale, "whd.stk.last")}:{" "}
+          {formatDateTime(summary.lastStocktakingAt, locale)}
+        </p>
+      ) : null}
+      <PageSurface fill={false} className="overflow-hidden">
+        {summary.sessions.length === 0 ? (
+          <p className="p-6 text-center text-[13px] text-[var(--am-text-secondary)]">
+            {twd(locale, "whd.stk.empty")}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[36rem] text-start text-[12.5px]">
+              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                <tr>
+                  <th className="px-3 py-2.5">#</th>
+                  <th className="px-3 py-2.5">Status</th>
+                  <th className="px-3 py-2.5">Created</th>
+                </tr>
+              </thead>
+              <tbody>
+                {summary.sessions.map((s) => (
+                  <RecordTableRow key={s.id}>
+                    <td className="px-3 py-2.5 font-mono font-semibold" dir="ltr">
+                      <StretchedRecordLink
+                        href={stocktakingDetailsHref(s.id)}
+                        label={s.number}
+                      >
+                        {s.number}
+                      </StretchedRecordLink>
+                    </td>
+                    <td className="relative z-[1] px-3 py-2.5">{s.status}</td>
+                    <td
+                      className="relative z-[1] px-3 py-2.5 whitespace-nowrap"
+                      dir="ltr"
+                    >
+                      {formatDateTime(s.createdAt, locale)}
+                    </td>
+                  </RecordTableRow>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div className="border-t border-[var(--am-border-default)] p-3">
+          <Link
+            href="/stocktaking"
+            className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-semibold text-white"
+          >
+            {twd(locale, "whd.stk.openList")}
+          </Link>
+        </div>
+      </PageSurface>
+    </div>
   );
 }
 

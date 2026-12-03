@@ -17,7 +17,11 @@ import type { DateRangeValue } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
 import { formatDateTime } from "@/lib/format";
 import { stocktakingDetailsHref } from "@/lib/record-routes";
-import { exportStocktakingSessionsCsv } from "@/lib/stocktaking-csv";
+import {
+  exportStocktakingSessionsCsv,
+  exportStocktakingVarianceCsv,
+} from "@/lib/stocktaking-csv";
+import { buildStocktakingOpsKpis } from "@/lib/stocktaking-integration";
 import {
   summarizeStocktaking,
   useStocktakingHydrated,
@@ -35,6 +39,7 @@ function statusKey(
 ):
   | "stk.status.draft"
   | "stk.status.in_progress"
+  | "stk.status.counting_completed"
   | "stk.status.submitted"
   | "stk.status.approved"
   | "stk.status.applying"
@@ -64,6 +69,8 @@ function StocktakingDirectoryInner() {
     return m;
   }, [warehouses]);
 
+  const opsKpis = buildStocktakingOpsKpis(sessions);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return sessions.filter((s) => {
@@ -86,21 +93,31 @@ function StocktakingDirectoryInner() {
     });
   }, [sessions, query, warehouseFilter, kindFilter, statusFilter, period, whById]);
 
+  function warehouseName(id: string) {
+    const wh = whById.get(id);
+    if (!wh) return id;
+    return locale === "ar" ? wh.nameAr : wh.nameEn;
+  }
+
   function handleExport() {
-    const csv = exportStocktakingSessionsCsv(
-      filtered,
-      locale,
-      (id) => {
-        const wh = whById.get(id);
-        if (!wh) return id;
-        return locale === "ar" ? wh.nameAr : wh.nameEn;
-      },
-    );
+    const csv = exportStocktakingSessionsCsv(filtered, locale, warehouseName);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = `azzam-marine-stocktaking-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.push(tst(locale, "stk.toast.exported"));
+  }
+
+  function handleExportVariance() {
+    const csv = exportStocktakingVarianceCsv(filtered, locale, warehouseName);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `azzam-marine-stocktaking-variance-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     toast.push(tst(locale, "stk.toast.exported"));
@@ -135,6 +152,14 @@ function StocktakingDirectoryInner() {
           </button>
           <button
             type="button"
+            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
+            onClick={handleExportVariance}
+          >
+            <Download className="size-3.5" aria-hidden />
+            {tst(locale, "stk.action.exportVariance")}
+          </button>
+          <button
+            type="button"
             className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
             onClick={() => setCreateOpen(true)}
           >
@@ -142,6 +167,27 @@ function StocktakingDirectoryInner() {
             {tst(locale, "stk.create")}
           </button>
         </div>
+      </div>
+
+      <div className="am-kpi-grid">
+        {(
+          [
+            ["stk.ops.active", opsKpis.activeSessions],
+            ["stk.ops.completed", opsKpis.completedSessions],
+            ["stk.ops.review", opsKpis.underReview],
+            ["stk.ops.unresolved", opsKpis.unresolvedVarianceLines],
+            ["stk.ops.posted", opsKpis.postedAdjustments],
+          ] as const
+        ).map(([key, value]) => (
+          <PageSurface key={key} fill={false} className="p-3">
+            <p className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              {tst(locale, key)}
+            </p>
+            <p className="mt-1 text-[18px] font-semibold tabular-nums" dir="ltr">
+              {value}
+            </p>
+          </PageSurface>
+        ))}
       </div>
 
       <PageSurface fill={false} className="p-3">
@@ -187,6 +233,7 @@ function StocktakingDirectoryInner() {
               [
                 "draft",
                 "in_progress",
+                "counting_completed",
                 "submitted",
                 "approved",
                 "applying",
@@ -257,7 +304,7 @@ function StocktakingDirectoryInner() {
                         {tst(locale, statusKey(s.status))}
                       </td>
                       <td className="relative z-[1] px-3 py-2.5" dir="ltr">
-                        {sum.counted}/{sum.total}
+                        {sum.counted}/{sum.total} ({sum.completionPct}%)
                       </td>
                       <td className="relative z-[1] px-3 py-2.5" dir="ltr">
                         −{sum.shortageQty} / +{sum.surplusQty}

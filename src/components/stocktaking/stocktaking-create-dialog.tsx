@@ -46,12 +46,32 @@ export function StocktakingCreateDialog({
   const [scopeMode, setScopeMode] = useState<StocktakingScopeMode>("ledger_all");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [itemQuery, setItemQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [manufacturerFilter, setManufacturerFilter] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [createOpId, setCreateOpId] = useState(
     () => `stk-create:${crypto.randomUUID()}`,
   );
+
+  const categoryOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const i of items) {
+      if (i.status === "active" && i.mainCategory) set.add(i.mainCategory);
+    }
+    return [...set].sort();
+  }, [items]);
+
+  const manufacturerOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const i of items) {
+      if (i.status === "active" && i.manufacturer?.trim()) {
+        set.add(i.manufacturer.trim());
+      }
+    }
+    return [...set].sort((a, b) => a.localeCompare(b));
+  }, [items]);
 
   const ledgerItemIds = useMemo(() => {
     if (!warehouseId) return new Set<string>();
@@ -67,16 +87,25 @@ export function StocktakingCreateDialog({
     return items
       .filter((i) => i.status === "active")
       .filter((i) => {
+        if (categoryFilter && i.mainCategory !== categoryFilter) return false;
+        if (
+          manufacturerFilter &&
+          i.manufacturer.trim() !== manufacturerFilter
+        ) {
+          return false;
+        }
         if (!q) return true;
         return (
           i.itemCode.toLowerCase().includes(q) ||
           i.nameEn.toLowerCase().includes(q) ||
           i.nameAr.includes(itemQuery.trim()) ||
-          (i.partNumber ?? "").toLowerCase().includes(q)
+          (i.partNumber ?? "").toLowerCase().includes(q) ||
+          (i.oemNumber ?? "").toLowerCase().includes(q) ||
+          (i.barcode ?? "").toLowerCase().includes(q)
         );
       })
       .slice(0, 80);
-  }, [items, itemQuery]);
+  }, [items, itemQuery, categoryFilter, manufacturerFilter]);
 
   const unavailableSelected = useMemo(
     () => selectedIds.filter((id) => !ledgerItemIds.has(id)).length,
@@ -90,6 +119,8 @@ export function StocktakingCreateDialog({
     setScopeMode("ledger_all");
     setSelectedIds([]);
     setItemQuery("");
+    setCategoryFilter("");
+    setManufacturerFilter("");
     setNotes("");
     setError("");
     setSubmitting(false);
@@ -117,6 +148,8 @@ export function StocktakingCreateDialog({
         warehouseId,
         scopeMode,
         itemIds: scopeMode === "selected" ? selectedIds : undefined,
+        categories: categoryFilter ? [categoryFilter] : undefined,
+        manufacturers: manufacturerFilter ? [manufacturerFilter] : undefined,
         notes,
         operationId: createOpId,
       });
@@ -284,6 +317,47 @@ export function StocktakingCreateDialog({
                   : "stk.scope.hintSelected",
               )}
             </p>
+
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label className="block">
+                <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                  {tst(locale, "stk.scope.category")}
+                </span>
+                <select
+                  className={inputClass}
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                >
+                  <option value="">
+                    {tst(locale, "stk.scope.allCategories")}
+                  </option>
+                  {categoryOptions.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                  {tst(locale, "stk.scope.manufacturer")}
+                </span>
+                <select
+                  className={inputClass}
+                  value={manufacturerFilter}
+                  onChange={(e) => setManufacturerFilter(e.target.value)}
+                >
+                  <option value="">
+                    {tst(locale, "stk.scope.allManufacturers")}
+                  </option>
+                  {manufacturerOptions.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
 
             {scopeMode === "selected" ? (
               <div className="grid gap-2">

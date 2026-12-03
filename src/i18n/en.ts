@@ -48,6 +48,7 @@ export const en: Record<TranslationKey, string> = {
     "Frontend-only placeholder — no server actions or APIs are connected.",
   "shell.collapse": "Collapse sidebar",
   "shell.expand": "Expand sidebar",
+  "shell.todayDate": "Today's date",
   "shell.mobile.tab.dashboard": "Dashboard",
   "shell.mobile.tab.inventory": "Inventory",
   "shell.mobile.tab.sales": "Sales",

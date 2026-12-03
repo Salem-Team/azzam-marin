@@ -3,7 +3,8 @@
 /**
  * Stocktaking sessions — browser-local persistence.
  * Baseline qty is ledger-only (never catalog-demo).
- * Reconciliation uses inventory-stock-store receive/issue with operationId.
+ * Posting uses inventory-stock-store receive/issue with operationId.
+ * Post-snapshot movements are reconciled before adjustment qty is computed.
  */
 
 import { useSyncExternalStore } from "react";
@@ -21,11 +22,16 @@ import {
   getStockQty,
   issueStock,
   listStockBalances,
+  listStockMovements,
   receiveStock,
   StockError,
 } from "@/lib/inventory-stock-store";
 import { getItemById } from "@/lib/items-store";
 import { logClientActivity } from "@/lib/log-client-activity";
+import {
+  effectivePhysicalQty,
+  reconcileSnapshotToLive,
+} from "@/lib/stocktaking-reconcile";
 import { getWarehouseById } from "@/lib/warehouses-store";
 import type {
   CreateStocktakingInput,
@@ -34,6 +40,7 @@ import type {
   StocktakingKind,
   StocktakingLine,
   StocktakingLineApplyStatus,
+  StocktakingLineCountStatus,
   StocktakingScopeMode,
   StocktakingSession,
   StocktakingStatus,
@@ -74,6 +81,7 @@ function isStatus(v: unknown): v is StocktakingStatus {
   return (
     v === "draft" ||
     v === "in_progress" ||
+    v === "counting_completed" ||
     v === "submitted" ||
     v === "approved" ||
     v === "applying" ||
@@ -97,6 +105,16 @@ function isApplyStatus(v: unknown): v is StocktakingLineApplyStatus {
     v === "applied" ||
     v === "skipped" ||
     v === "failed"
+  );
+}
+
+function isCountStatus(v: unknown): v is StocktakingLineCountStatus {
+  return (
+    v === "not_counted" ||
+    v === "counted" ||
+    v === "recount_required" ||
+    v === "under_review" ||
+    v === "approved"
   );
 }
 
@@ -127,6 +145,21 @@ function isSession(value: unknown): value is StocktakingSession {
   );
 }
 
+function computeVariance(
+  physicalQty: number | null,
+  systemQty: number | null,
+  baseline: StocktakingBaselineSource,
+): number | null {
+  if (physicalQty == null || systemQty == null || baseline !== "ledger") {
+    return null;
+  }
+  return physicalQty - systemQty;
+}
+
+function lineEffectivePhysical(line: StocktakingLine): number | null {
+  return effectivePhysicalQty(line);
+}
+
 function normalizeLine(raw: StocktakingLine): StocktakingLine {
   const systemQty =
     raw.systemQty == null || !Number.isFinite(raw.systemQty)
@@ -136,13 +169,30 @@ function normalizeLine(raw: StocktakingLine): StocktakingLine {
     raw.physicalQty == null || !Number.isFinite(raw.physicalQty)
       ? null
       : raw.physicalQty;
+  const originalPhysicalQty =
+    raw.originalPhysicalQty == null || !Number.isFinite(raw.originalPhysicalQty)
+      ? null
+      : raw.originalPhysicalQty;
+  const recountQty =
+    raw.recountQty == null || !Number.isFinite(raw.recountQty)
+      ? null
+      : raw.recountQty;
+  const effective = recountQty != null ? recountQty : physicalQty;
   let variance: number | null = null;
   if (
-    physicalQty != null &&
+    effective != null &&
     systemQty != null &&
     raw.baselineSource === "ledger"
   ) {
-    variance = physicalQty - systemQty;
+    variance = effective - systemQty;
+  }
+  let countStatus: StocktakingLineCountStatus = isCountStatus(raw.countStatus)
+    ? raw.countStatus
+    : physicalQty == null
+      ? "not_counted"
+      : "counted";
+  if (physicalQty == null && countStatus === "counted") {
+    countStatus = "not_counted";
   }
   return {
     id: raw.id,
@@ -153,11 +203,19 @@ function normalizeLine(raw: StocktakingLine): StocktakingLine {
     nameAr: raw.nameAr ?? "",
     partNumber: raw.partNumber ?? "",
     oemNumber: raw.oemNumber ?? "",
+    unitOfMeasure: raw.unitOfMeasure ?? "",
     systemQty,
     baselineSource: isBaseline(raw.baselineSource)
       ? raw.baselineSource
       : "unavailable",
     physicalQty,
+    originalPhysicalQty:
+      originalPhysicalQty ?? (physicalQty != null ? physicalQty : null),
+    recountQty,
+    recountReason: raw.recountReason?.trim() ?? "",
+    recountAt: raw.recountAt ?? null,
+    reviewNote: raw.reviewNote?.trim() ?? "",
+    countStatus,
     variance,
     countedAt: raw.countedAt ?? null,
     note: raw.note?.trim() ?? "",
@@ -165,6 +223,14 @@ function normalizeLine(raw: StocktakingLine): StocktakingLine {
     applyOperationId: raw.applyOperationId ?? null,
     applyMovementId: raw.applyMovementId ?? null,
     applyError: raw.applyError ?? null,
+    applyLiveQty:
+      raw.applyLiveQty == null || !Number.isFinite(raw.applyLiveQty)
+        ? null
+        : raw.applyLiveQty,
+    applyAdjustmentQty:
+      raw.applyAdjustmentQty == null || !Number.isFinite(raw.applyAdjustmentQty)
+        ? null
+        : raw.applyAdjustmentQty,
   };
 }
 
@@ -176,15 +242,25 @@ function normalizeSession(raw: StocktakingSession): StocktakingSession {
     warehouseId: raw.warehouseId,
     status: isStatus(raw.status) ? raw.status : "draft",
     scopeMode: isScope(raw.scopeMode) ? raw.scopeMode : "ledger_all",
+    scopeCategories: Array.isArray(raw.scopeCategories)
+      ? raw.scopeCategories.filter((c) => typeof c === "string")
+      : [],
+    scopeManufacturers: Array.isArray(raw.scopeManufacturers)
+      ? raw.scopeManufacturers.filter((c) => typeof c === "string")
+      : [],
     notes: raw.notes?.trim() ?? "",
     createdAt: raw.createdAt || nowIso(),
     updatedAt: raw.updatedAt || raw.createdAt || nowIso(),
     createdByUserId: raw.createdByUserId || DEMO_SESSION_USER_ID,
     startedAt: raw.startedAt ?? null,
+    countingCompletedAt: raw.countingCompletedAt ?? null,
     submittedAt: raw.submittedAt ?? null,
     approvedAt: raw.approvedAt ?? null,
     appliedAt: raw.appliedAt ?? null,
     cancelledAt: raw.cancelledAt ?? null,
+    snapshotMovementIds: Array.isArray(raw.snapshotMovementIds)
+      ? raw.snapshotMovementIds.filter((id) => typeof id === "string")
+      : [],
     lines: (raw.lines ?? []).filter(isLine).map(normalizeLine),
     applyProgress: raw.applyProgress ?? null,
   };
@@ -273,15 +349,23 @@ function assertEditable(session: StocktakingSession) {
   }
 }
 
-function computeVariance(
-  physicalQty: number | null,
-  systemQty: number | null,
-  baseline: StocktakingBaselineSource,
-): number | null {
-  if (physicalQty == null || systemQty == null || baseline !== "ledger") {
-    return null;
+function logStk(
+  session: StocktakingSession,
+  action: string,
+  summaryEn: string,
+  summaryAr: string,
+) {
+  try {
+    logClientActivity({
+      entityType: "stocktaking",
+      entityId: session.id,
+      action,
+      summaryEn,
+      summaryAr,
+    });
+  } catch {
+    /* activity must not abort CRUD */
   }
-  return physicalQty - systemQty;
 }
 
 function buildLineSnapshot(
@@ -315,9 +399,16 @@ function buildLineSnapshot(
     nameAr: item.nameAr,
     partNumber: (item.partNumber ?? "").trim(),
     oemNumber: (item.oemNumber ?? "").trim(),
+    unitOfMeasure: (item.unitOfMeasure ?? "").trim(),
     systemQty,
     baselineSource: hasLedger ? "ledger" : "unavailable",
     physicalQty: null,
+    originalPhysicalQty: null,
+    recountQty: null,
+    recountReason: "",
+    recountAt: null,
+    reviewNote: "",
+    countStatus: "not_counted",
     variance: null,
     countedAt: null,
     note: "",
@@ -325,6 +416,8 @@ function buildLineSnapshot(
     applyOperationId: null,
     applyMovementId: null,
     applyError: null,
+    applyLiveQty: null,
+    applyAdjustmentQty: null,
   });
 }
 
@@ -332,19 +425,39 @@ function collectScopeItemIds(
   warehouseId: string,
   scopeMode: StocktakingScopeMode,
   itemIds?: readonly string[],
+  categories?: readonly string[],
+  manufacturers?: readonly string[],
 ): string[] {
+  let ids: string[];
   if (scopeMode === "ledger_all") {
-    const ids = new Set<string>();
+    const set = new Set<string>();
     for (const b of listStockBalances()) {
       if (b.warehouseId !== warehouseId) continue;
       const item = getItemById(b.itemId);
-      if (item && item.status === "active") ids.add(b.itemId);
+      if (item && item.status === "active") set.add(b.itemId);
     }
-    return [...ids].sort();
+    ids = [...set];
+  } else {
+    const unique = [
+      ...new Set((itemIds ?? []).map((id) => id.trim()).filter(Boolean)),
+    ];
+    if (unique.length === 0) throw new StocktakingError("empty-scope");
+    ids = unique;
   }
-  const unique = [...new Set((itemIds ?? []).map((id) => id.trim()).filter(Boolean))];
-  if (unique.length === 0) throw new StocktakingError("empty-scope");
-  return unique;
+
+  const cats = (categories ?? []).map((c) => c.trim()).filter(Boolean);
+  const mans = (manufacturers ?? []).map((m) => m.trim()).filter(Boolean);
+  if (cats.length > 0 || mans.length > 0) {
+    ids = ids.filter((id) => {
+      const item = getItemById(id);
+      if (!item) return false;
+      if (cats.length > 0 && !cats.includes(item.mainCategory)) return false;
+      if (mans.length > 0 && !mans.includes(item.manufacturer)) return false;
+      return true;
+    });
+  }
+
+  return [...new Set(ids)].sort();
 }
 
 export function createStocktakingSession(
@@ -372,6 +485,8 @@ export function createStocktakingSession(
     input.warehouseId,
     scopeMode,
     input.itemIds,
+    input.categories,
+    input.manufacturers,
   );
 
   const stamp = nowIso();
@@ -401,22 +516,35 @@ export function createStocktakingSession(
 
   if (lines.length === 0) throw new StocktakingError("empty-scope");
 
+  const snapshotMovementIds = listStockMovements()
+    .filter((m) => m.warehouseId === input.warehouseId)
+    .map((m) => m.id);
+
+  const startCounting = input.startCounting !== false;
   const session = normalizeSession({
     id,
     number,
     kind: input.kind,
     warehouseId: input.warehouseId,
-    status: "in_progress",
+    status: startCounting ? "in_progress" : "draft",
     scopeMode,
+    scopeCategories: (input.categories ?? [])
+      .map((c) => c.trim())
+      .filter(Boolean),
+    scopeManufacturers: (input.manufacturers ?? [])
+      .map((m) => m.trim())
+      .filter(Boolean),
     notes: input.notes ?? "",
     createdAt: stamp,
     updatedAt: stamp,
     createdByUserId: DEMO_SESSION_USER_ID,
-    startedAt: stamp,
+    startedAt: startCounting ? stamp : null,
+    countingCompletedAt: null,
     submittedAt: null,
     approvedAt: null,
     appliedAt: null,
     cancelledAt: null,
+    snapshotMovementIds,
     lines,
     applyProgress: null,
   });
@@ -433,18 +561,45 @@ export function createStocktakingSession(
     createOps.set(input.operationId.trim(), session.id);
   }
   emit();
-  try {
-    logClientActivity({
-      entityType: "stocktaking",
-      entityId: session.id,
-      action: "create",
-      summaryEn: `Created ${session.kind} stocktaking ${session.number}`,
-      summaryAr: `إنشاء جرد ${session.kind} ${session.number}`,
-    });
-  } catch {
-    /* ignore */
+  logStk(
+    session,
+    "create",
+    `Created ${session.kind} stocktaking ${session.number}`,
+    `إنشاء جرد ${session.kind} ${session.number}`,
+  );
+  if (startCounting) {
+    logStk(
+      session,
+      "count_started",
+      `Counting started for ${session.number}`,
+      `بدء العد لـ ${session.number}`,
+    );
   }
   return session;
+}
+
+export function startStocktakingSession(sessionId: string): StocktakingSession {
+  ensureHydrated();
+  const session = sessions.find((s) => s.id === sessionId);
+  if (!session) throw new StocktakingError("not-found");
+  if (session.status !== "draft") {
+    throw new StocktakingError("invalid-transition");
+  }
+  const stamp = nowIso();
+  const next = normalizeSession({
+    ...session,
+    status: "in_progress",
+    startedAt: stamp,
+    updatedAt: stamp,
+  });
+  const saved = replaceSession(next);
+  logStk(
+    saved,
+    "count_started",
+    `Counting started for ${saved.number}`,
+    `بدء العد لـ ${saved.number}`,
+  );
+  return saved;
 }
 
 export function setStocktakingLineCount(
@@ -467,9 +622,13 @@ export function setStocktakingLineCount(
   const stamp = nowIso();
   const lines = session.lines.map((line) => {
     if (line.id !== lineId) return line;
+    const firstCount = line.originalPhysicalQty == null;
     return normalizeLine({
       ...line,
       physicalQty,
+      originalPhysicalQty: firstCount
+        ? physicalQty
+        : line.originalPhysicalQty,
       variance: computeVariance(
         physicalQty,
         line.systemQty,
@@ -477,6 +636,7 @@ export function setStocktakingLineCount(
       ),
       countedAt: stamp,
       note: note ?? line.note,
+      countStatus: "counted",
       applyStatus: "pending",
       applyError: null,
     });
@@ -493,7 +653,14 @@ export function setStocktakingLineCount(
     updatedAt: stamp,
     lines,
   });
-  return replaceSession(next);
+  const saved = replaceSession(next);
+  logStk(
+    saved,
+    "count_updated",
+    `Count updated on ${saved.number} line ${lineId}`,
+    `تحديث العد في ${saved.number} بند ${lineId}`,
+  );
+  return saved;
 }
 
 export function clearStocktakingLineCount(
@@ -512,8 +679,13 @@ export function clearStocktakingLineCount(
     return normalizeLine({
       ...line,
       physicalQty: null,
+      originalPhysicalQty: null,
+      recountQty: null,
+      recountReason: "",
+      recountAt: null,
       variance: null,
       countedAt: null,
+      countStatus: "not_counted",
       applyStatus: "pending",
       applyError: null,
     });
@@ -527,47 +699,305 @@ export function clearStocktakingLineCount(
   );
 }
 
-function assertAllCountableCounted(session: StocktakingSession) {
+function assertAllLedgerCounted(session: StocktakingSession) {
   for (const line of session.lines) {
-    if (line.baselineSource === "ledger" && line.physicalQty == null) {
+    if (line.baselineSource !== "ledger") continue;
+    if (lineEffectivePhysical(line) == null) {
       throw new StocktakingError("uncounted-lines");
     }
   }
 }
 
-export function submitStocktakingSession(sessionId: string): StocktakingSession {
+function assertNoUnresolvedRecounts(session: StocktakingSession) {
+  for (const line of session.lines) {
+    if (line.countStatus === "recount_required") {
+      throw new StocktakingError("unresolved-recounts");
+    }
+  }
+}
+
+export function completeStocktakingCounting(
+  sessionId: string,
+): StocktakingSession {
   ensureHydrated();
   const session = sessions.find((s) => s.id === sessionId);
   if (!session) throw new StocktakingError("not-found");
   if (session.status !== "in_progress" && session.status !== "draft") {
     throw new StocktakingError("invalid-transition");
   }
-  assertAllCountableCounted(session);
+  assertAllLedgerCounted(session);
   const stamp = nowIso();
+  const lines = session.lines.map((line) => {
+    if (line.baselineSource !== "ledger") return line;
+    if (lineEffectivePhysical(line) == null) return line;
+    return normalizeLine({
+      ...line,
+      countStatus:
+        line.countStatus === "recount_required"
+          ? line.countStatus
+          : "under_review",
+    });
+  });
+  const next = normalizeSession({
+    ...session,
+    status: "counting_completed",
+    countingCompletedAt: stamp,
+    startedAt: session.startedAt ?? stamp,
+    updatedAt: stamp,
+    lines,
+  });
+  const saved = replaceSession(next);
+  logStk(
+    saved,
+    "counting_completed",
+    `Counting completed for ${saved.number}`,
+    `اكتمل العد لـ ${saved.number}`,
+  );
+  return saved;
+}
+
+export function submitStocktakingSession(sessionId: string): StocktakingSession {
+  ensureHydrated();
+  const session = sessions.find((s) => s.id === sessionId);
+  if (!session) throw new StocktakingError("not-found");
+  if (
+    session.status !== "in_progress" &&
+    session.status !== "draft" &&
+    session.status !== "counting_completed"
+  ) {
+    throw new StocktakingError("invalid-transition");
+  }
+  assertAllLedgerCounted(session);
+  assertNoUnresolvedRecounts(session);
+  const stamp = nowIso();
+  const lines = session.lines.map((line) => {
+    if (line.baselineSource !== "ledger") return line;
+    if (lineEffectivePhysical(line) == null) return line;
+    return normalizeLine({
+      ...line,
+      countStatus:
+        line.countStatus === "recount_required"
+          ? line.countStatus
+          : "under_review",
+    });
+  });
   const next = normalizeSession({
     ...session,
     status: "submitted",
+    countingCompletedAt: session.countingCompletedAt ?? stamp,
     submittedAt: stamp,
     updatedAt: stamp,
+    lines,
   });
   const saved = replaceSession(next);
-  try {
-    logClientActivity({
-      entityType: "stocktaking",
-      entityId: session.id,
-      action: "submit",
-      summaryEn: `Submitted stocktaking ${session.number}`,
-      summaryAr: `إرسال جرد ${session.number}`,
-    });
-  } catch {
-    /* ignore */
+  logStk(
+    saved,
+    "submit",
+    `Submitted stocktaking ${session.number} for review`,
+    `إرسال جرد ${session.number} للمراجعة`,
+  );
+  return saved;
+}
+
+/**
+ * Request a recount while under review. Preserves originalPhysicalQty.
+ * Frontend-local only — not multi-user task assignment.
+ */
+export function requestStocktakingRecount(
+  sessionId: string,
+  lineId: string,
+  reason: string,
+): StocktakingSession {
+  ensureHydrated();
+  const session = sessions.find((s) => s.id === sessionId);
+  if (!session) throw new StocktakingError("not-found");
+  if (
+    session.status !== "submitted" &&
+    session.status !== "counting_completed"
+  ) {
+    throw new StocktakingError("invalid-transition");
   }
+  const trimmed = reason.trim();
+  if (!trimmed) throw new StocktakingError("recount-reason-required");
+
+  const target = session.lines.find((l) => l.id === lineId);
+  if (!target) throw new StocktakingError("line-not-found");
+  if (target.baselineSource !== "ledger") {
+    throw new StocktakingError("invalid-line");
+  }
+  if (target.physicalQty == null && target.recountQty == null) {
+    throw new StocktakingError("uncounted");
+  }
+
+  const lines = session.lines.map((line) => {
+    if (line.id !== lineId) return line;
+    return normalizeLine({
+      ...line,
+      originalPhysicalQty: line.originalPhysicalQty ?? line.physicalQty,
+      recountQty: null,
+      recountReason: trimmed,
+      recountAt: null,
+      countStatus: "recount_required",
+    });
+  });
+
+  const stamp = nowIso();
+  const next = normalizeSession({
+    ...session,
+    // Reopen counting workspace for recount while preserving review trail
+    status: "in_progress",
+    updatedAt: stamp,
+    lines,
+  });
+  const saved = replaceSession(next);
+  logStk(
+    saved,
+    "recount_requested",
+    `Recount requested on ${saved.number} line ${lineId}: ${trimmed}`,
+    `طلب إعادة عد في ${saved.number} بند ${lineId}: ${trimmed}`,
+  );
+  return saved;
+}
+
+/**
+ * Record recount quantity separately from the original count.
+ */
+export function completeStocktakingRecount(
+  sessionId: string,
+  lineId: string,
+  recountQty: number,
+  note?: string,
+): StocktakingSession {
+  ensureHydrated();
+  const session = sessions.find((s) => s.id === sessionId);
+  if (!session) throw new StocktakingError("not-found");
+  if (session.status !== "in_progress" && session.status !== "draft") {
+    throw new StocktakingError("invalid-transition");
+  }
+  if (!Number.isFinite(recountQty) || recountQty < 0) {
+    throw new StocktakingError("invalid-qty");
+  }
+
+  const target = session.lines.find((l) => l.id === lineId);
+  if (!target) throw new StocktakingError("line-not-found");
+  if (target.countStatus !== "recount_required") {
+    throw new StocktakingError("recount-not-required");
+  }
+
+  const stamp = nowIso();
+  const lines = session.lines.map((line) => {
+    if (line.id !== lineId) return line;
+    return normalizeLine({
+      ...line,
+      recountQty,
+      recountAt: stamp,
+      note: note ?? line.note,
+      variance: computeVariance(
+        recountQty,
+        line.systemQty,
+        line.baselineSource,
+      ),
+      countStatus: "counted",
+      countedAt: stamp,
+    });
+  });
+
+  const next = normalizeSession({
+    ...session,
+    updatedAt: stamp,
+    lines,
+  });
+  const saved = replaceSession(next);
+  logStk(
+    saved,
+    "recount_completed",
+    `Recount completed on ${saved.number} line ${lineId}`,
+    `اكتملت إعادة العد في ${saved.number} بند ${lineId}`,
+  );
+  return saved;
+}
+
+export function setStocktakingLineReviewNote(
+  sessionId: string,
+  lineId: string,
+  reviewNote: string,
+): StocktakingSession {
+  ensureHydrated();
+  const session = sessions.find((s) => s.id === sessionId);
+  if (!session) throw new StocktakingError("not-found");
+  if (
+    session.status !== "submitted" &&
+    session.status !== "counting_completed" &&
+    session.status !== "approved"
+  ) {
+    throw new StocktakingError("invalid-transition");
+  }
+  const lines = session.lines.map((line) => {
+    if (line.id !== lineId) return line;
+    return normalizeLine({
+      ...line,
+      reviewNote,
+    });
+  });
+  if (!lines.some((l) => l.id === lineId)) {
+    throw new StocktakingError("line-not-found");
+  }
+  return replaceSession(
+    normalizeSession({
+      ...session,
+      updatedAt: nowIso(),
+      lines,
+    }),
+  );
+}
+
+/**
+ * Accept a verified line count during review (FE-local stamp).
+ */
+export function acceptStocktakingLineCount(
+  sessionId: string,
+  lineId: string,
+): StocktakingSession {
+  ensureHydrated();
+  const session = sessions.find((s) => s.id === sessionId);
+  if (!session) throw new StocktakingError("not-found");
+  if (session.status !== "submitted" && session.status !== "counting_completed") {
+    throw new StocktakingError("invalid-transition");
+  }
+  const lines = session.lines.map((line) => {
+    if (line.id !== lineId) return line;
+    if (line.countStatus === "recount_required") {
+      throw new StocktakingError("unresolved-recounts");
+    }
+    if (lineEffectivePhysical(line) == null && line.baselineSource === "ledger") {
+      throw new StocktakingError("uncounted");
+    }
+    return normalizeLine({
+      ...line,
+      countStatus: "approved",
+    });
+  });
+  if (!lines.some((l) => l.id === lineId)) {
+    throw new StocktakingError("line-not-found");
+  }
+  const saved = replaceSession(
+    normalizeSession({
+      ...session,
+      updatedAt: nowIso(),
+      lines,
+    }),
+  );
+  logStk(
+    saved,
+    "line_accepted",
+    `Accepted count on ${saved.number} line ${lineId}`,
+    `قبول العد في ${saved.number} بند ${lineId}`,
+  );
   return saved;
 }
 
 /**
  * Frontend-local approval only — not server RBAC.
- * Demo session actor stamps the approval metadata.
  */
 export function approveStocktakingSession(
   sessionId: string,
@@ -578,27 +1008,32 @@ export function approveStocktakingSession(
   if (session.status !== "submitted" && session.status !== "failed") {
     throw new StocktakingError("invalid-transition");
   }
-  assertAllCountableCounted(session);
+  assertAllLedgerCounted(session);
+  assertNoUnresolvedRecounts(session);
   const stamp = nowIso();
+  const lines = session.lines.map((line) => {
+    if (line.baselineSource !== "ledger") return line;
+    if (lineEffectivePhysical(line) == null) return line;
+    return normalizeLine({
+      ...line,
+      countStatus: "approved",
+    });
+  });
   const next = normalizeSession({
     ...session,
     status: "approved",
     approvedAt: stamp,
     updatedAt: stamp,
     applyProgress: null,
+    lines,
   });
   const saved = replaceSession(next);
-  try {
-    logClientActivity({
-      entityType: "stocktaking",
-      entityId: session.id,
-      action: "approve",
-      summaryEn: `Approved stocktaking ${session.number} (frontend-local)`,
-      summaryAr: `اعتماد جرد ${session.number} (محلي)`,
-    });
-  } catch {
-    /* ignore */
-  }
+  logStk(
+    saved,
+    "approve",
+    `Approved stocktaking ${session.number} (frontend-local)`,
+    `اعتماد جرد ${session.number} (محلي)`,
+  );
   return saved;
 }
 
@@ -620,7 +1055,14 @@ export function cancelStocktakingSession(sessionId: string): StocktakingSession 
     cancelledAt: stamp,
     updatedAt: stamp,
   });
-  return replaceSession(next);
+  const saved = replaceSession(next);
+  logStk(
+    saved,
+    "cancel",
+    `Cancelled stocktaking ${session.number}`,
+    `إلغاء جرد ${session.number}`,
+  );
+  return saved;
 }
 
 function lineOperationId(sessionId: string, lineId: string): string {
@@ -629,7 +1071,7 @@ function lineOperationId(sessionId: string, lineId: string): string {
 
 /**
  * Pre-flight checks before first apply from `approved`.
- * Resume from `failed` skips this gate so already-applied lines can remain.
+ * Resume from `failed` skips incomplete-count gate so already-applied lines remain.
  */
 export function validateStocktakingReadyToApply(
   session: StocktakingSession,
@@ -641,16 +1083,20 @@ export function validateStocktakingReadyToApply(
   if (!wh || wh.status !== "active") {
     return { ok: false, code: "inactive-warehouse" };
   }
-  // First apply from approved: require every ledger line counted.
-  // Stale snapshots remain a per-line apply failure so resume can continue.
   if (session.status === "approved") {
     for (const line of session.lines) {
-      if (line.baselineSource === "ledger" && line.physicalQty == null) {
+      if (
+        line.baselineSource === "ledger" &&
+        lineEffectivePhysical(line) == null
+      ) {
         return {
           ok: false,
           code: "incomplete-counts",
           detail: line.itemId,
         };
+      }
+      if (line.countStatus === "recount_required") {
+        return { ok: false, code: "unresolved-recounts", detail: line.itemId };
       }
     }
   }
@@ -659,9 +1105,8 @@ export function validateStocktakingReadyToApply(
 
 /**
  * Apply approved variances via inventory-stock-store.
- * Idempotent per line via operationId. Not a DB transaction —
- * progresses line-by-line and resumes without re-applying successes.
- * First apply from `approved` validates the full session before any mutation.
+ * Adjustment qty = effective physical − live qty after snapshot reconciliation.
+ * Idempotent per line via operationId. Not a DB transaction.
  */
 export function applyStocktakingSession(
   sessionId: string,
@@ -699,18 +1144,20 @@ export function applyStocktakingSession(
   let failed = 0;
   let lastError: string | null = null;
   const lines = [...session.lines];
+  const snapshotAt = session.startedAt ?? session.createdAt;
+  const ignoreOps = new Set(
+    lines
+      .map((l) => l.applyOperationId)
+      .filter((id): id is string => Boolean(id)),
+  );
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i]!;
-    if (
-      line.applyStatus === "applied" ||
-      line.applyStatus === "skipped"
-    ) {
+    if (line.applyStatus === "applied" || line.applyStatus === "skipped") {
       succeeded += 1;
       continue;
     }
 
-    // Unavailable baseline cannot be reconciled as verified stock
     if (line.baselineSource !== "ledger" || line.systemQty == null) {
       lines[i] = normalizeLine({
         ...line,
@@ -721,7 +1168,8 @@ export function applyStocktakingSession(
       continue;
     }
 
-    if (line.physicalQty == null) {
+    const physical = lineEffectivePhysical(line);
+    if (physical == null) {
       lines[i] = normalizeLine({
         ...line,
         applyStatus: "failed",
@@ -732,32 +1180,46 @@ export function applyStocktakingSession(
       continue;
     }
 
-    const variance = line.physicalQty - line.systemQty;
     const opId = lineOperationId(session.id, line.id);
     attempted += 1;
 
-    // Stale snapshot detection (before zero-variance skip)
     const liveQty = getStockQty(session.warehouseId, line.itemId);
-    if (liveQty !== line.systemQty) {
+    const recon = reconcileSnapshotToLive({
+      warehouseId: session.warehouseId,
+      itemId: line.itemId,
+      snapshotQty: line.systemQty,
+      snapshotAt,
+      snapshotMovementIds: session.snapshotMovementIds,
+      liveQty,
+      ignoreOperationIds: ignoreOps,
+    });
+
+    if (!recon.ok) {
       lines[i] = normalizeLine({
         ...line,
         applyStatus: "failed",
-        applyError: "stale-snapshot",
+        applyError: recon.reason ?? "stale-snapshot",
         applyOperationId: opId,
+        applyLiveQty: liveQty,
       });
       failed += 1;
-      lastError = "stale-snapshot";
+      lastError = recon.reason ?? "stale-snapshot";
       continue;
     }
 
-    // Zero variance — no movement
-    if (variance === 0) {
+    // Bring live balance to the approved physical count
+    const adjustmentQty = physical - liveQty;
+    const displayVariance = physical - line.systemQty;
+
+    if (adjustmentQty === 0) {
       lines[i] = normalizeLine({
         ...line,
-        variance: 0,
+        variance: displayVariance,
         applyStatus: "skipped",
         applyOperationId: opId,
         applyError: null,
+        applyLiveQty: liveQty,
+        applyAdjustmentQty: 0,
       });
       succeeded += 1;
       continue;
@@ -768,57 +1230,67 @@ export function applyStocktakingSession(
       if (existing) {
         lines[i] = normalizeLine({
           ...line,
-          variance,
+          variance: displayVariance,
           applyStatus: "applied",
           applyOperationId: opId,
           applyMovementId: existing.id,
           applyError: null,
+          applyLiveQty: liveQty,
+          applyAdjustmentQty: adjustmentQty,
         });
         succeeded += 1;
         continue;
       }
 
       const signed =
-        variance > 0 ? `diff=+${variance}` : `diff=${variance}`;
-      const reason = `Stocktaking ${session.number} ${signed}`;
-      if (variance > 0) {
+        adjustmentQty > 0
+          ? `diff=+${adjustmentQty}`
+          : `diff=${adjustmentQty}`;
+      const reason = `Stocktaking ${session.number} line=${line.id} ${signed}`;
+      if (adjustmentQty > 0) {
         const mov = receiveStock({
           warehouseId: session.warehouseId,
           itemId: line.itemId,
-          qty: variance,
+          qty: adjustmentQty,
           type: "adjustment",
           reason,
           referenceType: "stocktaking",
           referenceId: session.id,
+          referenceLineId: line.id,
           operationId: opId,
         });
         lines[i] = normalizeLine({
           ...line,
-          variance,
+          variance: displayVariance,
           applyStatus: "applied",
           applyOperationId: opId,
           applyMovementId: mov.id,
           applyError: null,
+          applyLiveQty: liveQty,
+          applyAdjustmentQty: adjustmentQty,
         });
       } else {
         const mov = issueStock({
           warehouseId: session.warehouseId,
           itemId: line.itemId,
-          qty: Math.abs(variance),
+          qty: Math.abs(adjustmentQty),
           type: "adjustment",
           reason,
           referenceType: "stocktaking",
           referenceId: session.id,
+          referenceLineId: line.id,
           operationId: opId,
           allowNegative: false,
         });
         lines[i] = normalizeLine({
           ...line,
-          variance,
+          variance: displayVariance,
           applyStatus: "applied",
           applyOperationId: opId,
           applyMovementId: mov.id,
           applyError: null,
+          applyLiveQty: liveQty,
+          applyAdjustmentQty: adjustmentQty,
         });
       }
       succeeded += 1;
@@ -831,10 +1303,12 @@ export function applyStocktakingSession(
             : "apply-failed";
       lines[i] = normalizeLine({
         ...line,
-        variance,
+        variance: displayVariance,
         applyStatus: "failed",
         applyOperationId: opId,
         applyError: code,
+        applyLiveQty: liveQty,
+        applyAdjustmentQty: adjustmentQty,
       });
       failed += 1;
       lastError = code;
@@ -849,9 +1323,7 @@ export function applyStocktakingSession(
   };
 
   const allDone = lines.every(
-    (l) =>
-      l.applyStatus === "applied" ||
-      l.applyStatus === "skipped",
+    (l) => l.applyStatus === "applied" || l.applyStatus === "skipped",
   );
 
   const doneStamp = nowIso();
@@ -864,21 +1336,16 @@ export function applyStocktakingSession(
     updatedAt: doneStamp,
   });
   const saved = replaceSession(final);
-  try {
-    logClientActivity({
-      entityType: "stocktaking",
-      entityId: session.id,
-      action: allDone ? "apply" : "apply_failed",
-      summaryEn: allDone
-        ? `Applied stocktaking ${session.number}`
-        : `Stocktaking ${session.number} apply incomplete (${failed} failed)`,
-      summaryAr: allDone
-        ? `تطبيق جرد ${session.number}`
-        : `تطبيق جرد ${session.number} غير مكتمل (${failed} فشل)`,
-    });
-  } catch {
-    /* ignore */
-  }
+  logStk(
+    saved,
+    allDone ? "apply" : "apply_failed",
+    allDone
+      ? `Posted stocktaking ${session.number}`
+      : `Stocktaking ${session.number} apply incomplete (${failed} failed)`,
+    allDone
+      ? `ترحيل جرد ${session.number}`
+      : `تطبيق جرد ${session.number} غير مكتمل (${failed} فشل)`,
+  );
   return saved;
 }
 
@@ -892,6 +1359,9 @@ export function summarizeStocktaking(session: StocktakingSession): {
   shortageQty: number;
   surplusQty: number;
   unavailable: number;
+  recountRequired: number;
+  postedAdjustments: number;
+  completionPct: number;
 } {
   let counted = 0;
   let uncounted = 0;
@@ -901,9 +1371,20 @@ export function summarizeStocktaking(session: StocktakingSession): {
   let shortageQty = 0;
   let surplusQty = 0;
   let unavailable = 0;
+  let recountRequired = 0;
+  let postedAdjustments = 0;
+  let ledgerTotal = 0;
+  let ledgerCounted = 0;
   for (const line of session.lines) {
     if (line.baselineSource === "unavailable") unavailable += 1;
-    if (line.physicalQty == null) {
+    if (line.countStatus === "recount_required") recountRequired += 1;
+    if (line.applyStatus === "applied") postedAdjustments += 1;
+    if (line.baselineSource === "ledger") {
+      ledgerTotal += 1;
+      if (lineEffectivePhysical(line) != null) ledgerCounted += 1;
+    }
+    const physical = lineEffectivePhysical(line);
+    if (physical == null) {
       uncounted += 1;
       continue;
     }
@@ -918,6 +1399,8 @@ export function summarizeStocktaking(session: StocktakingSession): {
       surplusQty += line.variance;
     }
   }
+  const completionPct =
+    ledgerTotal === 0 ? 100 : Math.round((ledgerCounted / ledgerTotal) * 100);
   return {
     total: session.lines.length,
     counted,
@@ -928,6 +1411,9 @@ export function summarizeStocktaking(session: StocktakingSession): {
     shortageQty,
     surplusQty,
     unavailable,
+    recountRequired,
+    postedAdjustments,
+    completionPct,
   };
 }
 

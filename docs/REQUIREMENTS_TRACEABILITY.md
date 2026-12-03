@@ -123,7 +123,7 @@
 | TA-02-02-04 | 2.2 مدير المخازن | Add stock | Stock | IMPLEMENTED | Unit + ops UI 2026-12-02 | `receiveStock`, `/stock-adjustments` | FE only; role not enforced |
 | TA-02-02-05 | 2.2 مدير المخازن | Issue/stock out | Stock | IMPLEMENTED | Unit + sales + ops UI 2026-12-02 | `issueStock`, sales post | FE only; role not enforced |
 | TA-02-02-06 | 2.2 مدير المخازن | Transfer between warehouses | Transfers | IMPLEMENTED | Unit batch + multi-line UI 2026-12-02 | `transferStockBatch`, `/stock-transfers` | FE snapshot/restore; role not enforced |
-| TA-02-02-07 | 2.2 مدير المخازن | Perform stocktaking | Stocktaking | IMPLEMENTED | Unit + UI 2026-10-27 | `stocktaking-store`, `/stocktaking` | FE-local; see Phase 2 doc |
+| TA-02-02-07 | 2.2 مدير المخازن | Perform stocktaking | Stocktaking | IMPLEMENTED | Unit + cross-module 2026-12-03 | `stocktaking-store`, `stocktaking-integration`, `/stocktaking` | FE lifecycle + cross-module; see `STOCKTAKING_CROSS_MODULE_INTEGRATION_REPORT.md` |
 | TA-02-02-08 | 2.2 مدير المخازن | Monitor stock balances | Inventory | PARTIALLY_IMPLEMENTED | Unit + UI + SoT | WH details, overview, low-stock | Live ledger; formal reports missing |
 | TA-02-02-09 | 2.2 مدير المخازن | Monitor low & slow-moving items | Inventory | PARTIALLY_IMPLEMENTED | Unit + live UI | `/low-stock`, `inventory-low-stock` | Low-stock live; slow-moving not implemented |
 | TA-02-02-10 | 2.2 مدير المخازن | Monitor stock movements | Movements | IMPLEMENTED | Unit + KPIs/filters/export 2026-12-02 | `/stock-movements`, `inventory-operations` | FE ledger; not server audit |
@@ -207,8 +207,8 @@
 | TA-05-05 | عمليات المخزون | Stock issue | Inventory | IMPLEMENTED | Unit + sales-inventory + ops UI 2026-12-02 | `issueStock`, sales post, `/stock-adjustments` | FE idempotent; no server authz |
 | TA-05-06 | عمليات المخزون | Transfer between warehouses | Transfers | IMPLEMENTED | Unit batch + UI multi-line 2026-12-02 | `transferStock`/`transferStockBatch`, `/stock-transfers` | Snapshot/restore FE; not server ACID |
 | TA-05-07 | عمليات المخزون | Stock adjustment | Adjustments | IMPLEMENTED | Unit + count UI + stocktaking 2026-12-02 | `/stock-adjustments`, `stocktaking-store` | Count→diff; FE only |
-| TA-05-08 | عمليات المخزون | Periodic stocktaking | Stocktaking | IMPLEMENTED | Unit + UI 2026-10-27 | `stocktaking-store`, `/stocktaking` | Ledger baseline only; browser-local |
-| TA-05-09 | عمليات المخزون | Surprise stocktaking | Stocktaking | IMPLEMENTED | Unit + UI 2026-10-27 | same engine, kind=surprise | Same limitations as TA-05-08 |
+| TA-05-08 | عمليات المخزون | Periodic stocktaking | Stocktaking | IMPLEMENTED | Unit 16 + cross-module A–H 2026-12-03 | `stocktaking-store`, `stocktaking-integration`, `/stocktaking` | Snapshot + GR/sales/xfer reconcile; browser-local |
+| TA-05-09 | عمليات المخزون | Surprise stocktaking | Stocktaking | IMPLEMENTED | Unit + cross-module 2026-12-03 | same engine, `kind=surprise` | Same limitations as TA-05-08 |
 | TA-05-10 | عمليات المخزون | Item movement history | Movements | IMPLEMENTED | Unit + ops UI + export 2026-12-02 | `/stock-movements`, `inventory-operations` | Ledger list + KPIs; FE persist |
 | TA-05-11 | عمليات المخزون | Current balance per warehouse | Inventory | PARTIALLY_IMPLEMENTED | Unit + SoT helper + UI | `inventory-stock-store`, `item-on-hand` | Unified display Phase 1 |
 | TA-05-12 | تقارير المخزون | Qty per item | Reports/Inventory | IMPLEMENTED | Unit + UI 2026-12-02 | `inventory-reports`, `/reports/inventory` | Ledger-only; FE persist |
@@ -465,7 +465,7 @@
 | TA-AC-06 | Acceptance Criteria | Link parts to engines | Engines | IMPLEMENTED | integration + acceptance B 2026-12-02 | `syncEngineCompatibleSpares`, `deleteMarineEngineAndUnlink` | Bidirectional via spare SoT; FE only |
 | TA-AC-07 | Acceptance Criteria | Warehouses management | Warehouses | PARTIALLY_IMPLEMENTED | UI + unit + details + delete stock-guard 2026-12-02 | `/warehouses/[id]`, warehouses-store tests | FE only; WAREHOUSE_TECHNICAL_ANNEX_AUDIT.md |
 | TA-AC-08 | Acceptance Criteria | Stock in/out/transfer | Inventory | IMPLEMENTED | Sales post/return tests 2026-12-02 | sales + stock stores | FE idempotent; not server ACID |
-| TA-AC-09 | Acceptance Criteria | Stocktaking operations | Stocktaking | PARTIALLY_IMPLEMENTED | Unit + UI Phase 2 | `stocktaking-store`, `/stocktaking` | No server authz; apply line-by-line |
+| TA-AC-09 | Acceptance Criteria | Stocktaking operations | Stocktaking | PARTIALLY_IMPLEMENTED | Unit + cross-module A–H 2026-12-03 | `stocktaking-store`, `stocktaking-cross-module.test.ts` | FE ops + reconcile across GR/sales/xfer; no server authz/ACID |
 | TA-AC-10 | Acceptance Criteria | Create purchase orders | Purchasing | IMPLEMENTED | `purchasing-management-acceptance.test.ts` | PO→GR→ledger | FE-only; AP posting still PARTIAL |
 | TA-AC-11 | Acceptance Criteria | Suppliers management | Suppliers | PARTIALLY_IMPLEMENTED | UI inspection | suppliers module | Frontend mock |
 | TA-AC-12 | Acceptance Criteria | Record shipment data | Import | NOT_IMPLEMENTED | Repo inspection | — | Missing |
@@ -685,7 +685,7 @@
 | Cross reference | `/cross-reference` | Directory + alt CRUD on spare `alternativeLinks`; browser-local | PARTIALLY_IMPLEMENTED |
 | Warehouses | `/warehouses` | FE master CRUD + stock aggregate (Phase 1) | PARTIALLY_IMPLEMENTED |
 | Stock movements/transfers/adjustments | respective routes | Ledger + UI Phase 1 | PARTIALLY_IMPLEMENTED |
-| Stocktaking | `/stocktaking` | Phase 2 FE MVP (periodic+surprise, ledger apply) | PARTIALLY_IMPLEMENTED |
+| Stocktaking | `/stocktaking` | FE lifecycle + cross-module reconcile/nav/KPIs (2026-12-03) | PARTIALLY_IMPLEMENTED |
 | Low stock | `/low-stock` | Live derived list via shared on-hand | PARTIALLY_IMPLEMENTED |
 | Suppliers | `/suppliers`, `/suppliers/[id]` | Deepest frontend module; in-memory | PARTIALLY_IMPLEMENTED |
 | Purchase orders | `/purchase-orders`, `/[id]` | Wizard create, 8 KPIs, filters, workspace, lifecycle, GR link | IMPLEMENTED (FE) |

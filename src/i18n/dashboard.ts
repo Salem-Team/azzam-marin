@@ -2,6 +2,7 @@ import type { Locale } from "@/types/i18n";
 
 export type DashboardKey =
   | "welcome.greeting"
+  | "welcome.tagline"
   | "welcome.quality"
   | "welcome.supply"
   | "welcome.performance"
@@ -32,12 +33,21 @@ export type DashboardKey =
   | "period.cancel"
   | "period.clear"
   | "period.close"
+  | "kpi.liquidity"
   | "kpi.totalSales"
   | "kpi.grossProfit"
   | "kpi.inventoryValue"
+  | "kpi.upcomingShipments"
+  | "kpi.stockShortages"
   | "kpi.openPurchaseOrders"
   | "kpi.customerReceivables"
   | "kpi.vsLastPeriod"
+  | "ops.title"
+  | "ops.col.id"
+  | "ops.col.operation"
+  | "ops.col.date"
+  | "ops.col.amount"
+  | "ops.col.status"
   | "dash.goTo"
   | "chart.salesTrend"
   | "chart.sales"
@@ -71,6 +81,15 @@ export type DashboardKey =
   | "ship.customsClearance"
   | "ship.delivered"
   | "ship.delayed"
+  | "ship.inTransitShare"
+  | "ship.track"
+  | "shortcut.title"
+  | "shortcut.addItem"
+  | "shortcut.addSupplier"
+  | "shortcut.addCustomer"
+  | "shortcut.purchaseOrder"
+  | "shortcut.salesInvoice"
+  | "shortcut.stockMovement"
   | "lowStock.title"
   | "lowStock.viewAll"
   | "lowStock.col.index"
@@ -126,7 +145,8 @@ export type DashboardKey =
   | "cat.others";
 
 const en: Record<DashboardKey, string> = {
-  "welcome.greeting": "Good Morning, Ahmed 👋",
+  "welcome.greeting": "Good morning, Ahmed",
+  "welcome.tagline": "Marine spare parts · Global trade",
   "welcome.quality": "Quality Parts",
   "welcome.supply": "Global Supply",
   "welcome.performance": "Trusted Performance",
@@ -157,12 +177,21 @@ const en: Record<DashboardKey, string> = {
   "period.cancel": "Cancel",
   "period.clear": "Clear",
   "period.close": "Close",
+  "kpi.liquidity": "Available Liquidity",
   "kpi.totalSales": "Total Sales",
-  "kpi.grossProfit": "Gross Profit",
+  "kpi.grossProfit": "Net Profit",
   "kpi.inventoryValue": "Inventory Value",
+  "kpi.upcomingShipments": "Upcoming Shipments",
+  "kpi.stockShortages": "Stock Shortages",
   "kpi.openPurchaseOrders": "Open Purchase Orders",
   "kpi.customerReceivables": "Customer Receivables",
   "kpi.vsLastPeriod": "vs last month",
+  "ops.title": "Recent Operations",
+  "ops.col.id": "ID",
+  "ops.col.operation": "Operation",
+  "ops.col.date": "Date",
+  "ops.col.amount": "Amount",
+  "ops.col.status": "Status",
   "dash.goTo": "Go to",
   "chart.salesTrend": "Sales Trend",
   "chart.sales": "Sales",
@@ -172,7 +201,7 @@ const en: Record<DashboardKey, string> = {
   "chart.quarterly": "Quarterly",
   "chart.yearly": "Yearly",
   "chart.periodMenu": "Chart period",
-  "chart.topCategories": "Top Product Categories",
+  "chart.topCategories": "Sales Distribution",
   "chart.byValue": "By Value",
   "chart.byQuantity": "By Quantity",
   "chart.metricMenu": "Category metric",
@@ -196,6 +225,15 @@ const en: Record<DashboardKey, string> = {
   "ship.customsClearance": "Customs Clearance",
   "ship.delivered": "Delivered",
   "ship.delayed": "Delayed",
+  "ship.inTransitShare": "Shipments in transit",
+  "ship.track": "Track shipments",
+  "shortcut.title": "Quick shortcuts",
+  "shortcut.addItem": "Add item",
+  "shortcut.addSupplier": "Add supplier",
+  "shortcut.addCustomer": "Add customer",
+  "shortcut.purchaseOrder": "Purchase order",
+  "shortcut.salesInvoice": "Sales invoice",
+  "shortcut.stockMovement": "Stock movement",
   "lowStock.title": "Low Stock Items",
   "lowStock.viewAll": "View All",
   "lowStock.col.index": "#",
@@ -252,7 +290,8 @@ const en: Record<DashboardKey, string> = {
 };
 
 const ar: Record<DashboardKey, string> = {
-  "welcome.greeting": "صباح الخير، أحمد 👋",
+  "welcome.greeting": "صباح الخير، أحمد",
+  "welcome.tagline": "قطع غيار بحرية · تجارة عالمية",
   "welcome.quality": "قطع عالية الجودة",
   "welcome.supply": "توريد عالمي",
   "welcome.performance": "أداء موثوق",
@@ -283,12 +322,21 @@ const ar: Record<DashboardKey, string> = {
   "period.cancel": "إلغاء",
   "period.clear": "مسح",
   "period.close": "إغلاق",
+  "kpi.liquidity": "السيولة المتاحة",
   "kpi.totalSales": "إجمالي المبيعات",
-  "kpi.grossProfit": "إجمالي الربح",
+  "kpi.grossProfit": "صافي الربح",
   "kpi.inventoryValue": "قيمة المخزون",
+  "kpi.upcomingShipments": "شحنات قادمة",
+  "kpi.stockShortages": "نواقص المخزون",
   "kpi.openPurchaseOrders": "أوامر الشراء المفتوحة",
   "kpi.customerReceivables": "مستحقات العملاء",
   "kpi.vsLastPeriod": "مقارنة بالشهر اللي فات",
+  "ops.title": "العمليات الأخيرة",
+  "ops.col.id": "المعرف",
+  "ops.col.operation": "العملية",
+  "ops.col.date": "التاريخ",
+  "ops.col.amount": "المبلغ",
+  "ops.col.status": "الحالة",
   "dash.goTo": "الانتقال إلى",
   "chart.salesTrend": "اتجاه المبيعات",
   "chart.sales": "المبيعات",
@@ -298,7 +346,7 @@ const ar: Record<DashboardKey, string> = {
   "chart.quarterly": "ربع سنوي",
   "chart.yearly": "سنوي",
   "chart.periodMenu": "فترة الرسم",
-  "chart.topCategories": "أعلى فئات المنتجات",
+  "chart.topCategories": "توزيع المبيعات",
   "chart.byValue": "حسب القيمة",
   "chart.byQuantity": "حسب الكمية",
   "chart.metricMenu": "مقياس الفئة",
@@ -322,6 +370,15 @@ const ar: Record<DashboardKey, string> = {
   "ship.customsClearance": "التخليص الجمركي",
   "ship.delivered": "تم التسليم",
   "ship.delayed": "متأخرة",
+  "ship.inTransitShare": "شحنات قيد النقل",
+  "ship.track": "متابعة الشحنات",
+  "shortcut.title": "اختصارات سريعة",
+  "shortcut.addItem": "إضافة صنف",
+  "shortcut.addSupplier": "إضافة مورد",
+  "shortcut.addCustomer": "إضافة عميل",
+  "shortcut.purchaseOrder": "أمر شراء",
+  "shortcut.salesInvoice": "فاتورة مبيعات",
+  "shortcut.stockMovement": "حركة مخزون",
   "lowStock.title": "أصناف منخفضة المخزون",
   "lowStock.viewAll": "عرض الكل",
   "lowStock.col.index": "#",

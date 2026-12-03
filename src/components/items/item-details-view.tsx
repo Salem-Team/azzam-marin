@@ -81,6 +81,7 @@ import {
   primarySpareForItem,
 } from "@/lib/inventory-cross-module";
 import { resolveItemOnHand } from "@/lib/item-on-hand";
+import { buildItemStocktakingSummary } from "@/lib/stocktaking-integration";
 import {
   deleteItem,
   getLastItemPersistError,
@@ -1397,6 +1398,7 @@ function InventoryPanel({
   const warehouses = useWarehouses();
   const balances = useWarehouseStock();
   const itemBalances = balancesForCatalogItem(balances, item.id);
+  const stkSummary = buildItemStocktakingSummary(item.id);
   const warehouseName = (id: string) => {
     const wh = warehouses.find((w) => w.id === id);
     if (!wh) return id;
@@ -1503,6 +1505,80 @@ function InventoryPanel({
           <Boxes className="size-3.5" aria-hidden />
           {tc(locale, "items.inventory.viewDetails")}
         </Link>
+      </div>
+      <div className="border-t border-[var(--am-border-default)]">
+        <h3 className="px-4 pt-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]">
+          {tc(locale, "items.inventory.stocktaking")}
+        </h3>
+        {stkSummary.history.length === 0 ? (
+          <p className="px-4 py-3 text-[12.5px] text-[var(--am-text-secondary)]">
+            {tc(locale, "items.inventory.stkEmpty")}
+          </p>
+        ) : (
+          <div className="space-y-2 px-4 py-3">
+            <div className="grid grid-cols-2 gap-2 text-[12px] lg:grid-cols-3">
+              <div>
+                <p className="text-[var(--am-text-secondary)]">
+                  {tc(locale, "items.inventory.stkLast")}
+                </p>
+                <p dir="ltr">
+                  {stkSummary.lastCountedAt
+                    ? formatDateTime(stkSummary.lastCountedAt, locale)
+                    : "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-[var(--am-text-secondary)]">
+                  {tc(locale, "items.inventory.stkPhysical")}
+                </p>
+                <p dir="ltr">
+                  {stkSummary.lastPhysicalQty == null
+                    ? "—"
+                    : stkSummary.lastPhysicalQty}
+                </p>
+              </div>
+              <div>
+                <p className="text-[var(--am-text-secondary)]">
+                  {tc(locale, "items.inventory.stkVariance")}
+                </p>
+                <p dir="ltr">
+                  {stkSummary.lastVariance == null
+                    ? "—"
+                    : stkSummary.lastVariance > 0
+                      ? `+${stkSummary.lastVariance}`
+                      : stkSummary.lastVariance}
+                </p>
+              </div>
+            </div>
+            <ul className="grid gap-1.5">
+              {stkSummary.history.slice(0, 5).map((row) => (
+                <li key={row.sessionId} className="text-[12.5px]">
+                  <Link
+                    href={row.href}
+                    className="am-focus-ring font-mono font-semibold text-[var(--am-blue-700)] hover:underline"
+                    dir="ltr"
+                  >
+                    {row.number}
+                  </Link>
+                  <span className="ms-2 text-[var(--am-text-secondary)]">
+                    {row.status}
+                    {row.variance != null
+                      ? ` · var ${row.variance > 0 ? `+${row.variance}` : row.variance}`
+                      : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {stkSummary.lastSessionHref ? (
+              <Link
+                href={stkSummary.lastSessionHref}
+                className="inline-flex text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:underline"
+              >
+                {tc(locale, "items.inventory.stkOpen")}
+              </Link>
+            ) : null}
+          </div>
+        )}
       </div>
     </PageSurface>
   );

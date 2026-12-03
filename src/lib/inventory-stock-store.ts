@@ -30,6 +30,8 @@ export interface StockMovement {
   reason: string;
   referenceType?: string;
   referenceId?: string;
+  /** Optional source line (e.g. stocktaking line id). */
+  referenceLineId?: string;
   /** Client-side idempotency key; duplicate ops return without re-posting. */
   operationId?: string;
   createdAt: string;
@@ -93,6 +95,7 @@ function normalizeMovement(m: StockMovement): StockMovement {
     reason: m.reason ?? "",
     qty: Number.isFinite(m.qty) ? m.qty : 0,
     createdAt: m.createdAt || nowIso(),
+    referenceLineId: m.referenceLineId?.trim() || undefined,
   };
 }
 
@@ -331,6 +334,7 @@ export type ReceiveStockInput = {
   reason?: string;
   referenceType?: string;
   referenceId?: string;
+  referenceLineId?: string;
   type?: StockMovementType;
   operationId?: string;
   /** When true, caller logs activity (e.g. atomic transfer). */
@@ -361,6 +365,7 @@ export function receiveStock(input: ReceiveStockInput): StockMovement {
     reason: input.reason ?? "",
     referenceType: input.referenceType,
     referenceId: input.referenceId,
+    referenceLineId: input.referenceLineId,
     operationId: input.operationId,
   });
   persist();
@@ -389,6 +394,7 @@ export type IssueStockInput = {
   reason?: string;
   referenceType?: string;
   referenceId?: string;
+  referenceLineId?: string;
   type?: StockMovementType;
   allowNegative?: boolean;
   operationId?: string;
@@ -422,6 +428,7 @@ export function issueStock(input: IssueStockInput): StockMovement {
     reason: input.reason ?? "",
     referenceType: input.referenceType,
     referenceId: input.referenceId,
+    referenceLineId: input.referenceLineId,
     operationId: input.operationId,
   });
   persist();

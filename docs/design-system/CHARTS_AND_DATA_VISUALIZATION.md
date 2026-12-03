@@ -15,7 +15,7 @@
 
 | Role | Token | Hex | Use |
 |------|-------|-----|-----|
-| Primary series | `--am-chart-primary` | `#075DE8` | Main metric / volume |
+| Primary series | `--am-chart-primary` | `#0066FF` | Main metric / volume |
 | Secondary series | `--am-chart-secondary` | `#12345A` | Comparison series |
 | Positive | `--am-chart-positive` | `#16865A` | Gains, favorable variance |
 | Negative | `--am-chart-negative` | `#C62832` | Losses, unfavorable |

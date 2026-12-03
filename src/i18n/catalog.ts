@@ -313,6 +313,12 @@ export type CatalogKey =
   | "items.inventory.noBalances"
   | "items.inventory.warehouse"
   | "items.inventory.balanceQty"
+  | "items.inventory.stocktaking"
+  | "items.inventory.stkLast"
+  | "items.inventory.stkPhysical"
+  | "items.inventory.stkVariance"
+  | "items.inventory.stkEmpty"
+  | "items.inventory.stkOpen"
   | "items.activity.localNote"
   | "items.activity.empty"
   | "items.pricing.historyEmpty"
@@ -1117,6 +1123,12 @@ const en: Record<CatalogKey, string> = {
     "No warehouse ledger rows for this item yet.",
   "items.inventory.warehouse": "Warehouse",
   "items.inventory.balanceQty": "Qty",
+  "items.inventory.stocktaking": "Stocktaking history",
+  "items.inventory.stkLast": "Last count",
+  "items.inventory.stkPhysical": "Last physical",
+  "items.inventory.stkVariance": "Last variance",
+  "items.inventory.stkEmpty": "No stocktaking records for this item.",
+  "items.inventory.stkOpen": "Open session",
   "items.activity.localNote":
     "Local UI activity from this browser store — not the annex server audit log.",
   "items.activity.empty": "No local activity yet.",
@@ -1961,6 +1973,12 @@ const ar: Record<CatalogKey, string> = {
   "items.inventory.noBalances": "لا توجد صفوف دفتر لهذا الصنف بعد.",
   "items.inventory.warehouse": "المخزن",
   "items.inventory.balanceQty": "الكمية",
+  "items.inventory.stocktaking": "سجل الجرد",
+  "items.inventory.stkLast": "آخر عد",
+  "items.inventory.stkPhysical": "آخر كمية فعلية",
+  "items.inventory.stkVariance": "آخر فرق",
+  "items.inventory.stkEmpty": "لا توجد سجلات جرد لهذا الصنف.",
+  "items.inventory.stkOpen": "فتح الجلسة",
   "items.activity.localNote":
     "نشاط واجهة محلي من مخزن المتصفح — وليس سجل التدقيق الخادمي في الملحق.",
   "items.activity.empty": "لا يوجد نشاط محلي بعد.",

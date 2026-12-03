@@ -14,13 +14,23 @@ import {
   receiveStock,
 } from "@/lib/inventory-stock-store";
 import {
+  estimatedVarianceValueUsd,
+  reconcileSnapshotToLive,
+  variancePercentage,
+} from "@/lib/stocktaking-reconcile";
+import {
   __resetStocktakingStoreForTests,
+  acceptStocktakingLineCount,
   applyStocktakingSession,
   approveStocktakingSession,
   cancelStocktakingSession,
+  completeStocktakingCounting,
+  completeStocktakingRecount,
   createStocktakingSession,
   getStocktakingSession,
+  requestStocktakingRecount,
   setStocktakingLineCount,
+  startStocktakingSession,
   StocktakingError,
   submitStocktakingSession,
   summarizeStocktaking,
@@ -120,6 +130,8 @@ describe("stocktaking-store", () => {
     assert.equal(periodic.lines.length, 1);
     assert.equal(periodic.lines[0]?.systemQty, 10);
     assert.equal(periodic.lines[0]?.baselineSource, "ledger");
+    assert.equal(periodic.lines[0]?.unitOfMeasure, "pcs");
+    assert.equal(periodic.lines[0]?.countStatus, "not_counted");
 
     const surprise = createStocktakingSession({
       kind: "surprise",
@@ -129,6 +141,55 @@ describe("stocktaking-store", () => {
     });
     assert.equal(surprise.kind, "surprise");
     assert.equal(surprise.lines[0]?.systemQty, 10);
+  });
+
+  it("supports draft create then start", () => {
+    const item = createItem(itemForm());
+    const wh = createWarehouse(whForm());
+    receiveStock({ warehouseId: wh.id, itemId: item.id, qty: 4 });
+    const draft = createStocktakingSession({
+      kind: "periodic",
+      warehouseId: wh.id,
+      scopeMode: "ledger_all",
+      startCounting: false,
+    });
+    assert.equal(draft.status, "draft");
+    assert.equal(draft.startedAt, null);
+    assert.equal(draft.lines[0]?.systemQty, 4);
+    const started = startStocktakingSession(draft.id);
+    assert.equal(started.status, "in_progress");
+    assert.ok(started.startedAt);
+  });
+
+  it("filters scope by category / manufacturer", () => {
+    const a = createItem(
+      itemForm({
+        itemCode: "ITM-A",
+        mainCategory: "oils_supplies",
+        manufacturer: "TestCo",
+      }),
+    );
+    const b = createItem(
+      itemForm({
+        itemCode: "ITM-B",
+        nameEn: "Other",
+        mainCategory: "hardware",
+        manufacturer: "OtherCo",
+      }),
+    );
+    const wh = createWarehouse(whForm());
+    receiveStock({ warehouseId: wh.id, itemId: a.id, qty: 2 });
+    receiveStock({ warehouseId: wh.id, itemId: b.id, qty: 3 });
+
+    const session = createStocktakingSession({
+      kind: "periodic",
+      warehouseId: wh.id,
+      scopeMode: "ledger_all",
+      categories: ["oils_supplies"],
+      manufacturers: ["TestCo"],
+    });
+    assert.equal(session.lines.length, 1);
+    assert.equal(session.lines[0]?.itemId, a.id);
   });
 
   it("rejects inactive warehouse and empty scope", () => {
@@ -203,9 +264,12 @@ describe("stocktaking-store", () => {
     const zero = setStocktakingLineCount(session.id, lineId, 0);
     assert.equal(zero.lines[0]?.physicalQty, 0);
     assert.equal(zero.lines[0]?.variance, -10);
+    assert.equal(zero.lines[0]?.countStatus, "counted");
+    assert.equal(zero.lines[0]?.originalPhysicalQty, 0);
 
     const surplus = setStocktakingLineCount(session.id, lineId, 12);
     assert.equal(surplus.lines[0]?.variance, 2);
+    assert.equal(surplus.lines[0]?.originalPhysicalQty, 0);
 
     assert.throws(
       () => setStocktakingLineCount(session.id, lineId, -1),
@@ -254,6 +318,31 @@ describe("stocktaking-store", () => {
     if (!gate.ok) assert.equal(gate.code, "incomplete-counts");
   });
 
+  it("lifecycle: complete counting → submit → approve → post", () => {
+    const item = createItem(itemForm());
+    const wh = createWarehouse(whForm());
+    receiveStock({ warehouseId: wh.id, itemId: item.id, qty: 4 });
+    let session = createStocktakingSession({
+      kind: "periodic",
+      warehouseId: wh.id,
+      scopeMode: "ledger_all",
+    });
+    assert.throws(
+      () => completeStocktakingCounting(session.id),
+      (e: unknown) =>
+        e instanceof StocktakingError && e.code === "uncounted-lines",
+    );
+    setStocktakingLineCount(session.id, session.lines[0]!.id, 4);
+    session = completeStocktakingCounting(session.id);
+    assert.equal(session.status, "counting_completed");
+    session = submitStocktakingSession(session.id);
+    assert.equal(session.status, "submitted");
+    session = approveStocktakingSession(session.id);
+    assert.equal(session.status, "approved");
+    session = applyStocktakingSession(session.id);
+    assert.equal(session.status, "applied");
+  });
+
   it("requires all ledger lines counted before submit", () => {
     const item = createItem(itemForm());
     const wh = createWarehouse(whForm());
@@ -271,6 +360,44 @@ describe("stocktaking-store", () => {
     setStocktakingLineCount(session.id, session.lines[0]!.id, 4);
     const submitted = submitStocktakingSession(session.id);
     assert.equal(submitted.status, "submitted");
+  });
+
+  it("preserves original count on recount and blocks approve until resolved", () => {
+    const item = createItem(itemForm());
+    const wh = createWarehouse(whForm());
+    receiveStock({ warehouseId: wh.id, itemId: item.id, qty: 10 });
+    let session = createStocktakingSession({
+      kind: "periodic",
+      warehouseId: wh.id,
+      scopeMode: "ledger_all",
+    });
+    const lineId = session.lines[0]!.id;
+    setStocktakingLineCount(session.id, lineId, 8);
+    session = submitStocktakingSession(session.id);
+    session = requestStocktakingRecount(session.id, lineId, "Suspected miscount");
+    assert.equal(session.status, "in_progress");
+    assert.equal(session.lines[0]?.countStatus, "recount_required");
+    assert.equal(session.lines[0]?.originalPhysicalQty, 8);
+    assert.equal(session.lines[0]?.physicalQty, 8);
+
+    assert.throws(
+      () => submitStocktakingSession(session.id),
+      (e: unknown) =>
+        e instanceof StocktakingError && e.code === "unresolved-recounts",
+    );
+
+    session = completeStocktakingRecount(session.id, lineId, 9);
+    assert.equal(session.lines[0]?.recountQty, 9);
+    assert.equal(session.lines[0]?.originalPhysicalQty, 8);
+    assert.equal(session.lines[0]?.variance, -1);
+    assert.equal(session.lines[0]?.countStatus, "counted");
+
+    session = submitStocktakingSession(session.id);
+    acceptStocktakingLineCount(session.id, lineId);
+    session = approveStocktakingSession(session.id);
+    session = applyStocktakingSession(session.id);
+    assert.equal(session.status, "applied");
+    assert.equal(getStockQty(wh.id, item.id), 9);
   });
 
   it("applies shortage, surplus, and zero variance idempotently", () => {
@@ -306,7 +433,6 @@ describe("stocktaking-store", () => {
     );
     assert.equal(adjustments.length, 2);
 
-    // Duplicate apply is no-op
     const again = applyStocktakingSession(session.id);
     assert.equal(again.status, "applied");
     assert.equal(
@@ -321,7 +447,7 @@ describe("stocktaking-store", () => {
     assert.ok(findMovementByOperationId(shortageLine.applyOperationId!));
   });
 
-  it("detects stale snapshot and supports cancel + immutability", () => {
+  it("reconciles legitimate post-snapshot movements on post", () => {
     const item = createItem(itemForm());
     const wh = createWarehouse(whForm());
     receiveStock({ warehouseId: wh.id, itemId: item.id, qty: 10 });
@@ -331,14 +457,33 @@ describe("stocktaking-store", () => {
       scopeMode: "ledger_all",
     });
     setStocktakingLineCount(session.id, session.lines[0]!.id, 10);
-    // External movement after snapshot
+    // Legitimate receipt after snapshot
     receiveStock({ warehouseId: wh.id, itemId: item.id, qty: 2 });
+    assert.equal(getStockQty(wh.id, item.id), 12);
+
+    const recon = reconcileSnapshotToLive({
+      warehouseId: wh.id,
+      itemId: item.id,
+      snapshotQty: 10,
+      snapshotMovementIds: session.snapshotMovementIds,
+      liveQty: 12,
+    });
+    assert.equal(recon.ok, true);
+    assert.equal(recon.netMovementQty, 2);
+
     session = submitStocktakingSession(session.id);
     session = approveStocktakingSession(session.id);
     session = applyStocktakingSession(session.id);
-    assert.equal(session.status, "failed");
-    assert.equal(session.lines[0]?.applyError, "stale-snapshot");
+    assert.equal(session.status, "applied");
+    // Adj = physical(10) − live(12) = −2 → balance returns to counted physical
+    assert.equal(getStockQty(wh.id, item.id), 10);
+    assert.equal(session.lines[0]?.applyAdjustmentQty, -2);
+  });
 
+  it("supports cancel + immutability", () => {
+    const item = createItem(itemForm());
+    const wh = createWarehouse(whForm());
+    receiveStock({ warehouseId: wh.id, itemId: item.id, qty: 10 });
     const other = createStocktakingSession({
       kind: "surprise",
       warehouseId: wh.id,
@@ -369,5 +514,14 @@ describe("stocktaking-store", () => {
     assert.equal(summary.counted, 1);
     assert.equal(summary.shortageLines, 1);
     assert.equal(summary.shortageQty, 4);
+    assert.equal(summary.completionPct, 100);
+  });
+
+  it("variance percentage and estimated value helpers", () => {
+    assert.equal(variancePercentage(12, 10), 20);
+    assert.equal(variancePercentage(0, 0), 0);
+    assert.equal(variancePercentage(5, 0), null);
+    assert.equal(estimatedVarianceValueUsd(-3, 10), -30);
+    assert.equal(estimatedVarianceValueUsd(2, null), null);
   });
 });

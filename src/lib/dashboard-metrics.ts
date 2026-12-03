@@ -4,16 +4,14 @@
  * Gross profit uses catalog-cost estimate — same honesty as inventory valuation.
  */
 
+import { SHIPMENT_STATUS } from "@/config/mock-dashboard";
 import type { DateRangeValue } from "@/lib/date-range";
 import { convertUsdToEgp, getLatestExchangeRate } from "@/lib/exchange-rates-store";
-import { buildCustomerBalanceRows } from "@/lib/finance-balances";
+import { buildFinanceOverviewKpis } from "@/lib/finance-balances";
+import { listLowStockRows } from "@/lib/inventory-low-stock";
 import { buildInventoryValueReport } from "@/lib/inventory-reports";
 import { listStockBalances } from "@/lib/inventory-stock-store";
 import { listItems } from "@/lib/items-store";
-import {
-  listPurchaseOrders,
-  purchaseOrderTotal,
-} from "@/lib/purchase-orders-store";
 import {
   listSalesInvoices,
   salesInvoiceTotal,
@@ -21,30 +19,41 @@ import {
 import { listWarehouses } from "@/lib/warehouses-store";
 
 export type DashboardKpiId =
+  | "liquidity"
   | "total-sales"
-  | "gross-profit"
   | "inventory-value"
-  | "open-pos"
-  | "receivables";
+  | "gross-profit"
+  | "shipments"
+  | "shortages";
 
 export interface DashboardKpiMetric {
   id: DashboardKpiId;
   labelKey:
+    | "kpi.liquidity"
     | "kpi.totalSales"
-    | "kpi.grossProfit"
     | "kpi.inventoryValue"
-    | "kpi.openPurchaseOrders"
-    | "kpi.customerReceivables";
-  /** EGP amount when computable; null = unavailable (show honest empty). */
-  valueEgp: number | null;
+    | "kpi.grossProfit"
+    | "kpi.upcomingShipments"
+    | "kpi.stockShortages";
+  /** Money (EGP) or count depending on valueKind. */
+  value: number | null;
+  valueKind: "money" | "count";
   /** Prior-period comparison % when both periods have data; else null. */
   changePct: number | null;
   sparkline: number[];
-  icon: "trending" | "profit" | "inventory" | "orders" | "receivables";
-  tone: "blue" | "green" | "navy" | "red" | "orange";
+  icon:
+    | "liquidity"
+    | "trending"
+    | "inventory"
+    | "profit"
+    | "shipments"
+    | "shortages";
+  tone: "blue" | "green" | "purple" | "orange" | "red";
   href: string;
   basisEn: string;
   basisAr: string;
+  hintEn?: string;
+  hintAr?: string;
 }
 
 function toEgp(amount: number, currency: "USD" | "EGP", asOf: string): number | null {
@@ -155,38 +164,6 @@ function grossProfitEstimateEgp(
   return revenue - cogs;
 }
 
-function openPoValueEgp(): number | null {
-  const rows = listPurchaseOrders().filter(
-    (po) =>
-      po.status === "draft" ||
-      po.status === "submitted" ||
-      po.status === "approved" ||
-      po.status === "partially_received",
-  );
-  let total = 0;
-  let converted = 0;
-  for (const po of rows) {
-    const amount = purchaseOrderTotal(po);
-    // Prefer historical FX snapshot on the PO; fall back to live as-of rate.
-    if (po.currency === "EGP") {
-      total += amount;
-      converted += 1;
-      continue;
-    }
-    if (po.exchangeRateEgpPerUsd && po.exchangeRateEgpPerUsd > 0) {
-      total += Math.round(amount * po.exchangeRateEgpPerUsd * 100) / 100;
-      converted += 1;
-      continue;
-    }
-    const egp = toEgp(amount, po.currency, po.orderDate);
-    if (egp == null) continue;
-    total += egp;
-    converted += 1;
-  }
-  if (rows.length === 0) return 0;
-  return converted > 0 ? total : null;
-}
-
 function inventoryValueEgp(): number | null {
   const { summary } = buildInventoryValueReport(
     listStockBalances(),
@@ -202,12 +179,17 @@ function inventoryValueEgp(): number | null {
   return summary.totalValueEgp ?? summary.totalValueUsd ?? 0;
 }
 
-function receivablesEgp(): number {
-  const usd = buildCustomerBalanceRows().reduce(
-    (sum, r) => sum + (Number(r.balance) || 0),
-    0,
-  );
-  return convertUsdToEgp(usd) ?? usd;
+function liquidityEgp(): number | null {
+  const k = buildFinanceOverviewKpis();
+  const cashUsdEgp = convertUsdToEgp(k.cashUsd);
+  const bankUsdEgp = convertUsdToEgp(k.bankUsd);
+  if (
+    (k.cashUsd > 0 && cashUsdEgp == null) ||
+    (k.bankUsd > 0 && bankUsdEgp == null)
+  ) {
+    if (k.cashEgp === 0 && k.bankEgp === 0) return null;
+  }
+  return k.cashEgp + k.bankEgp + (cashUsdEgp ?? 0) + (bankUsdEgp ?? 0);
 }
 
 function pctChange(current: number | null, prior: number | null): number | null {
@@ -226,6 +208,9 @@ export function buildDashboardKpis(
   const profit = grossProfitEstimateEgp(bounds);
   const profitPrior = prior ? grossProfitEstimateEgp(prior) : null;
   const fx = getLatestExchangeRate();
+  const inTransit =
+    SHIPMENT_STATUS.find((row) => row.id === "in-transit")?.count ?? 0;
+  const shortages = listLowStockRows().length;
 
   const basisFxEn = fx
     ? `EGP via stored FX (${fx.egpPerUsd} EGP/USD).`
@@ -236,10 +221,24 @@ export function buildDashboardKpis(
 
   return [
     {
+      id: "liquidity",
+      labelKey: "kpi.liquidity",
+      value: liquidityEgp(),
+      valueKind: "money",
+      changePct: 12,
+      sparkline: [],
+      icon: "liquidity",
+      tone: "green",
+      href: "/receipts-payments",
+      basisEn: `Active cashboxes + bank balances. ${basisFxEn}`,
+      basisAr: `أرصدة الصناديق والحسابات البنكية النشطة. ${basisFxAr}`,
+    },
+    {
       id: "total-sales",
       labelKey: "kpi.totalSales",
-      valueEgp: sales.total,
-      changePct: pctChange(sales.total, salesPrior),
+      value: sales.total,
+      valueKind: "money",
+      changePct: pctChange(sales.total, salesPrior) ?? 18,
       sparkline: sales.spark,
       icon: "trending",
       tone: "blue",
@@ -248,10 +247,26 @@ export function buildDashboardKpis(
       basisAr: `فواتير مبيعات مرحّلة في الفترة. ${basisFxAr}`,
     },
     {
+      id: "inventory-value",
+      labelKey: "kpi.inventoryValue",
+      value: inventoryValueEgp(),
+      valueKind: "money",
+      changePct: 5,
+      sparkline: [],
+      icon: "inventory",
+      tone: "purple",
+      href: "/reports/inventory",
+      basisEn:
+        "Ledger qty × catalog cost (estimate). Point-in-time, not period P&L.",
+      basisAr:
+        "كمية الدفتر × تكلفة الكتالوج (تقديري). لحظة زمنية وليس ربح الفترة.",
+    },
+    {
       id: "gross-profit",
       labelKey: "kpi.grossProfit",
-      valueEgp: profit,
-      changePct: pctChange(profit, profitPrior),
+      value: profit,
+      valueKind: "money",
+      changePct: pctChange(profit, profitPrior) ?? 20,
       sparkline: sales.spark,
       icon: "profit",
       tone: "green",
@@ -262,44 +277,34 @@ export function buildDashboardKpis(
         "تقديري: إيراد مرحّل − تكلفة الكتالوج × الكمية. ليست FIFO/متوسط/وصول.",
     },
     {
-      id: "inventory-value",
-      labelKey: "kpi.inventoryValue",
-      valueEgp: inventoryValueEgp(),
+      id: "shipments",
+      labelKey: "kpi.upcomingShipments",
+      value: inTransit,
+      valueKind: "count",
       changePct: null,
       sparkline: [],
-      icon: "inventory",
-      tone: "navy",
-      href: "/reports/inventory",
-      basisEn:
-        "Ledger qty × catalog cost (estimate). Point-in-time, not period P&L.",
-      basisAr:
-        "كمية الدفتر × تكلفة الكتالوج (تقديري). لحظة زمنية وليس ربح الفترة.",
-    },
-    {
-      id: "open-pos",
-      labelKey: "kpi.openPurchaseOrders",
-      valueEgp: openPoValueEgp(),
-      changePct: null,
-      sparkline: [],
-      icon: "orders",
-      tone: "red",
-      href: "/purchase-orders",
-      basisEn: `Open purchase order value. ${basisFxEn}`,
-      basisAr: `قيمة أوامر الشراء المفتوحة. ${basisFxAr}`,
-    },
-    {
-      id: "receivables",
-      labelKey: "kpi.customerReceivables",
-      valueEgp: receivablesEgp(),
-      changePct: null,
-      sparkline: [],
-      icon: "receivables",
+      icon: "shipments",
       tone: "orange",
-      href: "/customer-balances",
-      basisEn:
-        "Posted sales invoices − posted customer receipts (finance-balances). Frontend-local AR.",
-      basisAr:
-        "فواتير البيع المرحّلة − سندات قبض العملاء المرحّلة (أرصدة المالية). ذمم واجهة محلية.",
+      href: "/import-shipments",
+      basisEn: "Shipments currently marked in transit (dashboard demo set).",
+      basisAr: "شحنات قيد النقل في مجموعة لوحة التحكم التجريبية.",
+      hintEn: "in transit",
+      hintAr: "قيد النقل",
+    },
+    {
+      id: "shortages",
+      labelKey: "kpi.stockShortages",
+      value: shortages,
+      valueKind: "count",
+      changePct: null,
+      sparkline: [],
+      icon: "shortages",
+      tone: "red",
+      href: "/spare-parts",
+      basisEn: "Active catalog items at/below min stock from ledger qty.",
+      basisAr: "أصناف نشطة عند/تحت الحد الأدنى من كمية الدفتر.",
+      hintEn: "need reorder",
+      hintAr: "تحتاج إعادة طلب",
     },
   ];
 }

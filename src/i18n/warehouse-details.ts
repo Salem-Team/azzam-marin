@@ -65,7 +65,15 @@ export type WhDetailKey =
   | "whd.demoPersist"
   | "whd.inactiveOpsBlocked"
   | "whd.openSpare"
-  | "whd.openEngine";
+  | "whd.openEngine"
+  | "whd.stk.sessions"
+  | "whd.stk.open"
+  | "whd.stk.review"
+  | "whd.stk.unresolved"
+  | "whd.stk.posted"
+  | "whd.stk.last"
+  | "whd.stk.empty"
+  | "whd.stk.openList";
 
 const en: Record<WhDetailKey, string> = {
   "whd.back": "Warehouses",
@@ -135,6 +143,14 @@ const en: Record<WhDetailKey, string> = {
     "Stock operations are blocked while this warehouse is inactive.",
   "whd.openSpare": "Spare part",
   "whd.openEngine": "Engine",
+  "whd.stk.sessions": "Sessions",
+  "whd.stk.open": "Open",
+  "whd.stk.review": "Under review",
+  "whd.stk.unresolved": "Unresolved variances",
+  "whd.stk.posted": "Posted adjustments",
+  "whd.stk.last": "Last stocktaking",
+  "whd.stk.empty": "No stocktaking sessions for this warehouse.",
+  "whd.stk.openList": "Open stocktaking directory",
 };
 
 const ar: Record<WhDetailKey, string> = {
@@ -206,6 +222,14 @@ const ar: Record<WhDetailKey, string> = {
     "عمليات المخزون موقوفة بينما هذا المخزن غير نشط.",
   "whd.openSpare": "قطعة غيار",
   "whd.openEngine": "محرك",
+  "whd.stk.sessions": "الجلسات",
+  "whd.stk.open": "مفتوحة",
+  "whd.stk.review": "قيد المراجعة",
+  "whd.stk.unresolved": "فروقات غير محسومة",
+  "whd.stk.posted": "تسويات مُرحّلة",
+  "whd.stk.last": "آخر جرد",
+  "whd.stk.empty": "لا توجد جلسات جرد لهذا المخزن.",
+  "whd.stk.openList": "فتح دليل الجرد",
 };
 
 export function twd(locale: Locale, key: WhDetailKey): string {

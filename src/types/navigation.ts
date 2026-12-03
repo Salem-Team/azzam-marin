@@ -101,6 +101,7 @@ export type TranslationKey =
   | "shell.module.frontendOnly"
   | "shell.collapse"
   | "shell.expand"
+  | "shell.todayDate"
   | "shell.mobile.tab.dashboard"
   | "shell.mobile.tab.inventory"
   | "shell.mobile.tab.sales"
