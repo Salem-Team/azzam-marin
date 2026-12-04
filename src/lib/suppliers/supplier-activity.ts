@@ -5,20 +5,16 @@
  */
 
 import { MOCK_USER } from "@/config/mock-shell";
-import {
-  listSupplierPayments,
-  listSupplierPos,
-  listSupplierPurchases,
-  type LedgerPaymentMethod,
-  type LedgerPoStatus,
-} from "@/config/mock-supplier-ledger";
+import { type LedgerPaymentMethod, type LedgerPoStatus } from "@/config/mock-supplier-ledger";
 import { ts, type SupplierKey } from "@/i18n/suppliers";
 import { formatIsoDate, formatMoney, formatTime } from "@/lib/format";
 import {
-  purchaseInvoiceDetailsHref,
+  listPurchaseOrders,
+  purchaseOrderTotal,
+} from "@/lib/purchase-orders-store";
+import {
   purchaseOrderDetailsHref,
   supplierDetailsHref,
-  supplierPaymentDetailsHref,
 } from "@/lib/record-routes";
 import {
   listSupplierAudit,
@@ -26,6 +22,10 @@ import {
   type SupplierAuditEvent,
   type SupplierAuditMeta,
 } from "@/lib/suppliers/supplier-audit";
+import {
+  listLiveSupplierPayments,
+  listLiveSupplierPurchases,
+} from "@/lib/suppliers/supplier-live-ledger";
 import type { Locale } from "@/types/i18n";
 import type { SupplierDocumentCategory, SupplierRecord } from "@/types/supplier";
 
@@ -59,7 +59,7 @@ export interface SupplierActivityItem {
   href?: string;
   meta: SupplierAuditMeta & {
     amount?: number;
-    currency?: "USD";
+    currency?: "USD" | "EGP";
     poStatus?: LedgerPoStatus;
     purchaseStatus?: "received" | "pending";
     paymentStatus?: "posted" | "pending";
@@ -148,26 +148,36 @@ export function buildSupplierActivityFeed(
 ): SupplierActivityItem[] {
   const auditItems = listSupplierAudit(supplier.id).map(auditToItem);
 
-  const orderItems: SupplierActivityItem[] = listSupplierPos(supplier.id).map(
-    (po) => ({
-      id: `act-po-${po.id}`,
-      at: ledgerAt(po.date, po.id),
-      kind: "supplier.po" as const,
-      category: "order" as const,
-      source: "ledger" as const,
-      actor: "purchasing",
-      href: purchaseOrderDetailsHref(po.id),
-      meta: {
-        referenceId: po.id,
-        amount: po.amount,
-        currency: po.currency,
-        poStatus: po.status,
-        expectedDeliveryDate: po.expectedDeliveryDate,
-      },
-    }),
-  );
+  const orderItems: SupplierActivityItem[] = listPurchaseOrders()
+    .filter((o) => o.supplierId === supplier.id && o.status !== "cancelled")
+    .map((po) => {
+      const status =
+        po.status === "draft" || po.status === "submitted"
+          ? ("open" as const)
+          : po.status === "approved"
+            ? ("inProgress" as const)
+            : po.status === "partially_received"
+              ? ("partial" as const)
+              : ("completed" as const);
+      return {
+        id: `act-po-${po.id}`,
+        at: ledgerAt(po.orderDate, po.id),
+        kind: "supplier.po" as const,
+        category: "order" as const,
+        source: "ledger" as const,
+        actor: "purchasing" as const,
+        href: purchaseOrderDetailsHref(po.id),
+        meta: {
+          referenceId: po.id,
+          amount: purchaseOrderTotal(po),
+          currency: po.currency,
+          poStatus: status,
+          expectedDeliveryDate: po.expectedDeliveryDate || po.orderDate,
+        },
+      };
+    });
 
-  const purchaseItems: SupplierActivityItem[] = listSupplierPurchases(
+  const purchaseItems: SupplierActivityItem[] = listLiveSupplierPurchases(
     supplier.id,
   ).map((pi) => ({
     id: `act-pi-${pi.id}`,
@@ -175,8 +185,8 @@ export function buildSupplierActivityFeed(
     kind: "supplier.purchase" as const,
     category: "purchase" as const,
     source: "ledger" as const,
-    actor: "purchasing",
-    href: purchaseInvoiceDetailsHref(pi.id),
+    actor: "purchasing" as const,
+    href: pi.href,
     meta: {
       referenceId: pi.id,
       amount: pi.amount,
@@ -185,7 +195,7 @@ export function buildSupplierActivityFeed(
     },
   }));
 
-  const paymentItems: SupplierActivityItem[] = listSupplierPayments(
+  const paymentItems: SupplierActivityItem[] = listLiveSupplierPayments(
     supplier.id,
   ).map((pay) => ({
     id: `act-pay-${pay.id}`,
@@ -193,8 +203,8 @@ export function buildSupplierActivityFeed(
     kind: "supplier.payment" as const,
     category: "payment" as const,
     source: "ledger" as const,
-    actor: "finance",
-    href: supplierPaymentDetailsHref(pay.id),
+    actor: "finance" as const,
+    href: pay.href,
     meta: {
       referenceId: pay.id,
       amount: pay.amount,

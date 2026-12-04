@@ -19,10 +19,18 @@ import {
   createItem,
   listItems,
 } from "@/lib/items-store";
+import { __resetBankAccountsStoreForTests } from "@/lib/bank-accounts-store";
+import { __resetCashboxesStoreForTests } from "@/lib/cashboxes-store";
+import { buildCustomerHistorySummary } from "@/lib/customer-ar";
+import {
+  __resetReceiptsPaymentsStoreForTests,
+  listReceiptsPayments,
+} from "@/lib/receipts-payments-store";
 import {
   __resetSalesInvoicesStoreForTests,
   cancelSalesInvoice,
   createSalesInvoice,
+  getSalesInvoiceById,
   postSalesInvoice,
   SalesInvoiceError,
 } from "@/lib/sales-invoices-store";
@@ -111,6 +119,9 @@ describe("sales-inventory integration", () => {
     __resetInventoryStockStoreForTests();
     __resetSalesInvoicesStoreForTests();
     __resetSalesReturnsStoreForTests();
+    __resetReceiptsPaymentsStoreForTests();
+    __resetCashboxesStoreForTests();
+    __resetBankAccountsStoreForTests();
     __resetCustomersStoreForTests(INITIAL_CUSTOMERS);
     customerId = INITIAL_CUSTOMERS[0]!.id;
     const wh = createWarehouse(whForm());
@@ -251,6 +262,33 @@ describe("sales-inventory integration", () => {
     assert.equal(rows.length, 1);
     assert.equal(rows[0]!.netSoldQty, 20);
     assert.equal(rows[0]!.rank, 1);
+  });
+
+  it("cash post creates settlement receipt so AR outstanding is zero", () => {
+    const inv = createSalesInvoice(
+      invoiceValues(warehouseId, customerId, itemId, 4),
+    );
+    postSalesInvoice(inv.id);
+    const posted = getSalesInvoiceById(inv.id)!;
+    assert.ok(posted.settlementReceiptId);
+    assert.equal(
+      listReceiptsPayments().filter((v) => v.status === "posted").length,
+      1,
+    );
+    const summary = buildCustomerHistorySummary(customerId);
+    assert.equal(summary.outstanding, 0);
+  });
+
+  it("credit post does not create settlement receipt", () => {
+    const inv = createSalesInvoice({
+      ...invoiceValues(warehouseId, customerId, itemId, 3),
+      paymentMethod: "credit",
+    });
+    postSalesInvoice(inv.id);
+    const posted = getSalesInvoiceById(inv.id)!;
+    assert.equal(posted.settlementReceiptId ?? null, null);
+    const summary = buildCustomerHistorySummary(customerId);
+    assert.equal(summary.outstanding, 75);
   });
 });
 

@@ -14,6 +14,10 @@ import {
 } from "@/lib/inventory-overview";
 import type { StockMovement } from "@/lib/inventory-stock-store";
 import { itemDetailsHref } from "@/lib/record-routes";
+import {
+  resolveMovementDocumentLink,
+  stockMovementsHref,
+} from "@/lib/stocktaking-integration";
 import { STOCK_MOVEMENT_TONE } from "@/lib/warehouses/warehouse-ui";
 import { useLocale } from "@/providers/locale-provider";
 import type { CatalogItem } from "@/types/catalog";
@@ -44,7 +48,7 @@ export function InventorySidePanels({
             {to(locale, "warehouses.recentMovements")}
           </h2>
           <Link
-            href="/stock-movements"
+            href={stockMovementsHref()}
             className="text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
           >
             {to(locale, "stock.movements")}
@@ -89,6 +93,8 @@ export function InventorySidePanels({
                     : m.warehouseId;
                   const outbound =
                     m.type === "issue" || m.type === "transfer_out";
+                  const doc = resolveMovementDocumentLink(m);
+                  const refLabel = m.referenceId || m.reason || "—";
                   return (
                     <tr
                       key={m.id}
@@ -98,7 +104,12 @@ export function InventorySidePanels({
                         className="whitespace-nowrap px-3 py-2 text-[var(--am-text-secondary)]"
                         dir="ltr"
                       >
-                        {formatDateTime(m.createdAt, locale)}
+                        <Link
+                          href={stockMovementsHref({ highlight: m.id })}
+                          className="am-focus-ring text-[var(--am-blue-700)] hover:underline"
+                        >
+                          {formatDateTime(m.createdAt, locale)}
+                        </Link>
                       </td>
                       <td className="px-3 py-2">
                         <StatusBadge
@@ -107,15 +118,22 @@ export function InventorySidePanels({
                         />
                       </td>
                       <td className="px-3 py-2">
-                        <p className="truncate font-medium">{itemName}</p>
                         {item ? (
-                          <p
-                            className="font-mono text-[10.5px] text-[var(--am-text-secondary)]"
-                            dir="ltr"
+                          <Link
+                            href={itemDetailsHref(item.itemCode)}
+                            className="am-focus-ring block hover:underline"
                           >
-                            {item.itemCode}
-                          </p>
-                        ) : null}
+                            <p className="truncate font-medium">{itemName}</p>
+                            <p
+                              className="font-mono text-[10.5px] text-[var(--am-text-secondary)]"
+                              dir="ltr"
+                            >
+                              {item.itemCode}
+                            </p>
+                          </Link>
+                        ) : (
+                          <p className="truncate font-medium">{itemName}</p>
+                        )}
                       </td>
                       <td className="truncate px-3 py-2">{whName}</td>
                       <td
@@ -127,13 +145,22 @@ export function InventorySidePanels({
                         )}
                         dir="ltr"
                       >
-                        {formatSignedQty(m.type, m.qty)}
+                        {formatSignedQty(m.type, m.qty, m)}
                       </td>
                       <td
                         className="px-3 py-2 font-mono text-[11px] text-[var(--am-text-secondary)]"
                         dir="ltr"
                       >
-                        {m.referenceId || m.reason || "—"}
+                        {doc?.href ? (
+                          <Link
+                            href={doc.href}
+                            className="am-focus-ring text-[var(--am-blue-700)] hover:underline"
+                          >
+                            {refLabel}
+                          </Link>
+                        ) : (
+                          refLabel
+                        )}
                       </td>
                     </tr>
                   );

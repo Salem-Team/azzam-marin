@@ -1,10 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { Suspense, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { StocktakingReportsPanel } from "@/components/reports/stocktaking-reports-panel";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { tir } from "@/i18n/inventory-reports";
@@ -34,19 +37,34 @@ import {
   type SlowMovingClass,
 } from "@/lib/inventory-reports";
 import {
+  buildAdjustmentReport,
+  exportAdjustmentReportCsv,
+} from "@/lib/inventory-operations";
+import {
+  buildPurchaseReceiptReport,
+  exportPurchaseReceiptReportCsv,
+} from "@/lib/purchasing-cross-module";
+import {
   useStockMovements,
   useWarehouseStock,
   type StockMovementType,
 } from "@/lib/inventory-stock-store";
 import { useItems } from "@/lib/items-store";
+import { useGoodsReceipts } from "@/lib/goods-receipts-store";
 import {
   netSoldQuantityByItem,
   useSalesReturns,
 } from "@/lib/sales-returns-store";
 import { useSalesInvoices } from "@/lib/sales-invoices-store";
+import type {
+  StocktakingPostingFilter,
+  StocktakingReportView,
+  StocktakingVarianceFilter,
+} from "@/lib/stocktaking-reports";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import { formatIsoDate } from "@/lib/format";
+import type { StocktakingKind, StocktakingStatus } from "@/types/stocktaking";
 
 const TABS: InventoryReportId[] = [
   "qty-per-item",
@@ -57,6 +75,9 @@ const TABS: InventoryReportId[] = [
   "fast-moving",
   "stock-movements",
   "transfers",
+  "adjustments",
+  "purchase-receipts",
+  "stocktaking",
 ];
 
 function tabLabel(locale: "en" | "ar", id: InventoryReportId): string {
@@ -69,8 +90,32 @@ function tabLabel(locale: "en" | "ar", id: InventoryReportId): string {
     "fast-moving": "ir.tab.fast",
     "stock-movements": "ir.tab.movements",
     transfers: "ir.tab.transfers",
+    adjustments: "ir.tab.adjustments",
+    "purchase-receipts": "ir.tab.purchaseReceipts",
+    stocktaking: "ir.tab.stocktaking",
   };
   return tir(locale, map[id]);
+}
+
+function parseReportId(raw: string | null): InventoryReportId {
+  if (raw && (TABS as readonly string[]).includes(raw)) {
+    return raw as InventoryReportId;
+  }
+  return "qty-per-item";
+}
+
+function parseStkView(raw: string | null): StocktakingReportView {
+  const allowed: StocktakingReportView[] = [
+    "summary",
+    "variance",
+    "warehouse",
+    "item-history",
+    "adjustments",
+  ];
+  if (raw && (allowed as readonly string[]).includes(raw)) {
+    return raw as StocktakingReportView;
+  }
+  return "summary";
 }
 
 function downloadCsv(filename: string, csv: string) {
@@ -91,18 +136,25 @@ function pageSlice<T>(rows: readonly T[], page: number, pageSize: number): T[] {
 function ReportsInner() {
   const { locale, dir } = useLocale();
   const toast = useToast();
+  const searchParams = useSearchParams();
   const warehouses = useWarehouses();
   const items = useItems();
   const balances = useWarehouseStock();
   const movements = useStockMovements();
+  useGoodsReceipts();
   useSalesInvoices();
   useSalesReturns();
+  const stkExportRef = useRef<(() => string | null) | null>(null);
 
-  const [tab, setTab] = useState<InventoryReportId>("qty-per-item");
+  const [tab, setTab] = useState<InventoryReportId>(() =>
+    parseReportId(searchParams.get("tab")),
+  );
   const [period, setPeriod] = useState<DateRangeValue>(() =>
     resolveDatePreset("last30"),
   );
-  const [warehouseId, setWarehouseId] = useState("");
+  const [warehouseId, setWarehouseId] = useState(
+    () => searchParams.get("warehouse") ?? "",
+  );
   const [query, setQuery] = useState("");
   const [qtyMode, setQtyMode] = useState<"warehouse" | "consolidated">(
     "warehouse",
@@ -112,6 +164,40 @@ function ReportsInner() {
   const [movementType, setMovementType] = useState<StockMovementType | "">("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
+
+  const stkInitialView = parseStkView(searchParams.get("view"));
+  const stkInitialKind = ((): "" | StocktakingKind => {
+    const k = searchParams.get("kind");
+    return k === "periodic" || k === "surprise" ? k : "";
+  })();
+  const stkInitialStatus = ((): "" | StocktakingStatus => {
+    const s = searchParams.get("status");
+    return s ? (s as StocktakingStatus) : "";
+  })();
+  const stkInitialVariance = ((): StocktakingVarianceFilter => {
+    const v = searchParams.get("variance");
+    if (
+      v === "positive" ||
+      v === "negative" ||
+      v === "zero" ||
+      v === "any"
+    ) {
+      return v;
+    }
+    return "all";
+  })();
+  const stkInitialPosting = ((): StocktakingPostingFilter => {
+    const p = searchParams.get("posting");
+    if (
+      p === "pending" ||
+      p === "applied" ||
+      p === "skipped" ||
+      p === "failed"
+    ) {
+      return p;
+    }
+    return "all";
+  })();
 
   const availability = inventoryReportAvailability(tab);
 
@@ -210,6 +296,26 @@ function ReportsInner() {
     [movements, warehouses, items, period, warehouseId],
   );
 
+  const adjustmentRows = useMemo(
+    () =>
+      buildAdjustmentReport(movements, warehouses, items, {
+        period,
+        warehouseId: warehouseId || undefined,
+        query,
+      }),
+    [movements, warehouses, items, period, warehouseId, query],
+  );
+
+  const purchaseReceiptRows = useMemo(
+    () =>
+      buildPurchaseReceiptReport({
+        period,
+        warehouseId: warehouseId || undefined,
+        query,
+      }),
+    [period, warehouseId, query],
+  );
+
   const bestRows = useMemo(() => {
     const fromIso = period.start.toISOString().slice(0, 10);
     const toIso = period.end.toISOString().slice(0, 10);
@@ -256,6 +362,12 @@ function ReportsInner() {
             `${r.itemCode} ${r.nameEn} ${r.nameAr} ${r.fromWarehouseCode} ${r.toWarehouseCode}`,
           ),
         ).length;
+      case "adjustments":
+        return adjustmentRows.length;
+      case "purchase-receipts":
+        return purchaseReceiptRows.length;
+      case "stocktaking":
+        return 0;
       default:
         return 0;
     }
@@ -270,6 +382,8 @@ function ReportsInner() {
     fastRows,
     movementRows,
     transferRows,
+    adjustmentRows,
+    purchaseReceiptRows,
   ]);
 
   const pageCount = Math.max(1, Math.ceil(filteredCount / pageSize));
@@ -315,6 +429,15 @@ function ReportsInner() {
       } else if (tab === "transfers") {
         csv = exportTransferReportCsv(transferRows, locale);
         name = "transfers.csv";
+      } else if (tab === "adjustments") {
+        csv = exportAdjustmentReportCsv(adjustmentRows, locale);
+        name = "adjustments.csv";
+      } else if (tab === "purchase-receipts") {
+        csv = exportPurchaseReceiptReportCsv(purchaseReceiptRows, locale);
+        name = "purchase-receipts.csv";
+      } else if (tab === "stocktaking") {
+        csv = stkExportRef.current?.() ?? "";
+        name = "stocktaking-report.csv";
       }
       if (!csv) return;
       downloadCsv(name, csv);
@@ -379,6 +502,29 @@ function ReportsInner() {
         })}
       </div>
 
+      {tab === "stocktaking" ? (
+        <StocktakingReportsPanel
+          locale={locale}
+          period={period}
+          warehouseId={warehouseId}
+          onWarehouseIdChange={setWarehouseId}
+          warehouses={warehouses}
+          inputClass={inputClass}
+          page={page}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          initialView={stkInitialView}
+          initialKind={stkInitialKind}
+          initialStatus={stkInitialStatus}
+          initialVariance={stkInitialVariance}
+          initialPosting={stkInitialPosting}
+          exportRef={stkExportRef}
+        />
+      ) : null}
+
+      {tab !== "stocktaking" ? (
+      <>
       <PageSurface fill={false} className="flex flex-wrap items-end gap-2 p-3">
         <label className="min-w-[9rem] flex-1">
           <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
@@ -632,6 +778,27 @@ function ReportsInner() {
                         <th>{tir(locale, "ir.col.xferStatus")}</th>
                       </>
                     ) : null}
+                    {tab === "adjustments" ? (
+                      <>
+                        <th>{tir(locale, "ir.col.date")}</th>
+                        <th>{tir(locale, "ir.col.item")}</th>
+                        <th>{tir(locale, "ir.col.warehouse")}</th>
+                        <th>{tir(locale, "ir.col.qty")}</th>
+                        <th>{tir(locale, "ir.col.direction")}</th>
+                        <th>{tir(locale, "ir.col.ref")}</th>
+                      </>
+                    ) : null}
+                    {tab === "purchase-receipts" ? (
+                      <>
+                        <th>{tir(locale, "ir.col.receipt")}</th>
+                        <th>{tir(locale, "ir.col.date")}</th>
+                        <th>{tir(locale, "ir.col.po")}</th>
+                        <th>{tir(locale, "ir.col.supplier")}</th>
+                        <th>{tir(locale, "ir.col.warehouse")}</th>
+                        <th>{tir(locale, "ir.col.lines")}</th>
+                        <th>{tir(locale, "ir.col.qty")}</th>
+                      </>
+                    ) : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -821,6 +988,64 @@ function ReportsInner() {
                         </tr>
                       ))
                     : null}
+                  {tab === "adjustments"
+                    ? pageSlice(adjustmentRows, safePage, pageSize).map((r) => (
+                        <tr key={r.key}>
+                          <td dir="ltr">
+                            {formatDateTime(r.createdAt, locale)}
+                          </td>
+                          <td>{r.itemCode}</td>
+                          <td dir="ltr">{r.warehouseCode}</td>
+                          <td dir="ltr">{r.qty}</td>
+                          <td>
+                            {tir(
+                              locale,
+                              r.direction === "increase"
+                                ? "ir.dir.increase"
+                                : "ir.dir.decrease",
+                            )}
+                          </td>
+                          <td dir="ltr" className="max-w-[8rem] truncate">
+                            {r.referenceId || r.reason || "—"}
+                          </td>
+                        </tr>
+                      ))
+                    : null}
+                  {tab === "purchase-receipts"
+                    ? pageSlice(purchaseReceiptRows, safePage, pageSize).map(
+                        (r) => (
+                          <tr key={r.key}>
+                            <td dir="ltr">
+                              <Link
+                                href={r.href}
+                                className="font-semibold text-[var(--am-blue-700)] hover:underline"
+                              >
+                                {r.receiptNumber}
+                              </Link>
+                            </td>
+                            <td dir="ltr">
+                              {formatIsoDate(r.receiptDate, locale)}
+                            </td>
+                            <td dir="ltr">
+                              <Link
+                                href={r.poHref}
+                                className="text-[var(--am-blue-700)] hover:underline"
+                              >
+                                {r.purchaseOrderNumber}
+                              </Link>
+                            </td>
+                            <td>
+                              {locale === "ar"
+                                ? r.supplierNameAr
+                                : r.supplierNameEn}
+                            </td>
+                            <td dir="ltr">{r.warehouseCode}</td>
+                            <td dir="ltr">{r.lineCount}</td>
+                            <td dir="ltr">{r.totalQty}</td>
+                          </tr>
+                        ),
+                      )
+                    : null}
                   {tab === "transfers"
                     ? pageSlice(
                         transferRows.filter(
@@ -877,6 +1102,8 @@ function ReportsInner() {
           ) : null}
         </PageSurface>
       )}
+      </>
+      ) : null}
 
       <p className="text-[11px] text-[var(--am-text-tertiary)]">
         {to(locale, "ops.demoPersist")}
@@ -888,7 +1115,9 @@ function ReportsInner() {
 export function InventoryReportsWorkspace() {
   return (
     <ToastProvider>
-      <ReportsInner />
+      <Suspense fallback={null}>
+        <ReportsInner />
+      </Suspense>
     </ToastProvider>
   );
 }

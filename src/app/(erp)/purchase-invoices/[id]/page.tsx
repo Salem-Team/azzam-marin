@@ -30,8 +30,14 @@ import { useLocale } from "@/providers/locale-provider";
 function Inner({ id }: { id: string }) {
   const { locale } = useLocale();
   const toast = useToast();
-  usePurchaseInvoices();
-  const invoice = getPurchaseInvoiceById(id);
+  const invoices = usePurchaseInvoices();
+  // Bind status/UI to the subscribed snapshot so Post updates the badge immediately.
+  const invoice = useMemo(
+    () =>
+      invoices.find((row) => row.id === id || row.number === id) ??
+      getPurchaseInvoiceById(id),
+    [invoices, id],
+  );
   const match = useMemo(
     () => (invoice ? evaluateInvoiceMatch(invoice) : null),
     [invoice],
@@ -145,6 +151,16 @@ function Inner({ id }: { id: string }) {
             </dd>
           </div>
         </dl>
+        {invoice.status === "posted" && invoice.outstandingAmount > 0.009 ? (
+          <div className="border-t border-[var(--am-border-default)] px-3 py-3">
+            <Link
+              href={`/receipts-payments?create=payment&pi=${encodeURIComponent(invoice.id)}`}
+              className="am-btn am-btn--primary"
+            >
+              {tif(locale, "fin.action.payment")}
+            </Link>
+          </div>
+        ) : null}
         <div className="overflow-x-auto border-t border-[var(--am-border-default)]">
           <table className="w-full min-w-[32rem] text-[12.5px]">
             <thead className="text-[11px] text-[var(--am-text-secondary)]">

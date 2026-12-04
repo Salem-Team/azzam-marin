@@ -6,82 +6,124 @@ import { useMemo, useState } from "react";
 import { ChartMenuSelect } from "@/components/dashboard/chart-menu-select";
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { DonutChartPanel } from "@/components/dashboard/donut-chart-panel";
-import {
-  PRODUCT_CATEGORIES,
-  PRODUCT_CATEGORIES_TOTAL,
-} from "@/config/mock-dashboard";
-import { td, type DashboardKey } from "@/i18n/dashboard";
+import { AM_CHART_PALETTE } from "@/config/chart-palette";
+import { td } from "@/i18n/dashboard";
+import { effectiveItemOnHandQty } from "@/lib/item-on-hand";
 import { formatEgpCompact } from "@/lib/format";
+import { useItems } from "@/lib/items-store";
 import { useLocale } from "@/providers/locale-provider";
+import type { ItemCategoryId } from "@/types/catalog";
 
 type CategoryMetric = "value" | "quantity";
 
-/** Demo quantities derived from value share for frontend-only switching. */
-const CATEGORY_QTY: Record<string, number> = {
-  "marine-engines": 128,
-  "engine-parts": 420,
-  filters: 860,
-  electrical: 310,
-  lubricants: 540,
-  others: 190,
-};
+const CATEGORY_COLORS = [
+  AM_CHART_PALETTE.primary,
+  AM_CHART_PALETTE.secondary,
+  AM_CHART_PALETTE.positive,
+  AM_CHART_PALETTE.warning,
+  AM_CHART_PALETTE.muted,
+  AM_CHART_PALETTE.benchmark,
+] as const;
 
-const CATEGORY_QTY_TOTAL = Object.values(CATEGORY_QTY).reduce(
-  (sum, n) => sum + n,
-  0,
-);
+function categoryLabel(id: ItemCategoryId, locale: "en" | "ar"): string {
+  const labels: Record<ItemCategoryId, { en: string; ar: string }> = {
+    oils_supplies: { en: "Oils & supplies", ar: "زيوت ومستلزمات" },
+    electrical: { en: "Electrical", ar: "كهرباء" },
+    rigging: { en: "Rigging", ar: "تجهيز" },
+    cooling_fluids: { en: "Cooling fluids", ar: "سوائل تبريد" },
+    coatings: { en: "Coatings", ar: "طلاءات" },
+    hardware: { en: "Hardware", ar: "عدد" },
+    hoses: { en: "Hoses", ar: "خراطيم" },
+    sealing: { en: "Sealing", ar: "إحكام" },
+    engine_units: { en: "Engine units", ar: "وحدات محرك" },
+    other: { en: "Other", ar: "أخرى" },
+    uncategorized: { en: "Uncategorized", ar: "غير مصنّف" },
+  };
+  return labels[id]?.[locale] ?? id;
+}
 
+/** Live catalog category mix — sellEgp value or ledger/demo on-hand qty. */
 export function ProductCategoriesChart() {
   const { locale } = useLocale();
+  const items = useItems();
   const [metric, setMetric] = useState<CategoryMetric>("value");
   const tag = locale === "ar" ? "ar-EG" : "en-US";
 
   const { data, legendItems, centerPrimary, centerSecondary, tooltipFormatter } =
     useMemo(() => {
-      if (metric === "quantity") {
-        const mapped = PRODUCT_CATEGORIES.map((c) => {
-          const qty = CATEGORY_QTY[c.id] ?? 0;
-          const pct = Math.round((qty / CATEGORY_QTY_TOTAL) * 100);
-          return {
-            id: c.id,
-            name: td(locale, c.labelKey as DashboardKey),
-            value: qty,
-            color: c.color,
-            pct,
-          };
-        });
+      const buckets = new Map<
+        ItemCategoryId,
+        { value: number; quantity: number }
+      >();
+      for (const item of items) {
+        if (item.status !== "active") continue;
+        const cur = buckets.get(item.mainCategory) ?? {
+          value: 0,
+          quantity: 0,
+        };
+        cur.value += Math.max(0, item.sellEgp) * Math.max(0, effectiveItemOnHandQty(item) || 1);
+        cur.quantity += Math.max(0, effectiveItemOnHandQty(item));
+        buckets.set(item.mainCategory, cur);
+      }
+
+      const ranked = [...buckets.entries()]
+        .map(([id, v]) => ({ id, ...v }))
+        .sort((a, b) =>
+          metric === "quantity"
+            ? b.quantity - a.quantity
+            : b.value - a.value,
+        )
+        .slice(0, 6);
+
+      const total =
+        metric === "quantity"
+          ? ranked.reduce((s, r) => s + r.quantity, 0)
+          : ranked.reduce((s, r) => s + r.value, 0);
+
+      const mapped = ranked.map((row, i) => {
+        const raw = metric === "quantity" ? row.quantity : row.value;
+        const pct = total > 0 ? Math.round((raw / total) * 100) : 0;
         return {
-          data: mapped,
-          legendItems: mapped.map((c) => ({
-            id: c.id,
-            label: c.name,
-            color: c.color,
-            value: `${c.pct}%`,
-          })),
-          centerPrimary: CATEGORY_QTY_TOTAL.toLocaleString(tag),
+          id: row.id,
+          name: categoryLabel(row.id, locale),
+          value: raw,
+          color: CATEGORY_COLORS[i % CATEGORY_COLORS.length]!,
+          pct,
+        };
+      });
+
+      if (mapped.length === 0) {
+        return {
+          data: [],
+          legendItems: [],
+          centerPrimary: "0",
           centerSecondary: td(locale, "chart.totalItems"),
           tooltipFormatter: (value: number) => value.toLocaleString(tag),
         };
       }
 
       return {
-        data: PRODUCT_CATEGORIES.map((c) => ({
+        data: mapped,
+        legendItems: mapped.map((c) => ({
           id: c.id,
-          name: td(locale, c.labelKey as DashboardKey),
-          value: c.value,
-          color: c.color,
-        })),
-        legendItems: PRODUCT_CATEGORIES.map((c) => ({
-          id: c.id,
-          label: td(locale, c.labelKey as DashboardKey),
+          label: c.name,
           color: c.color,
           value: `${c.pct}%`,
         })),
-        centerPrimary: formatEgpCompact(PRODUCT_CATEGORIES_TOTAL, locale),
-        centerSecondary: td(locale, "chart.totalValue"),
-        tooltipFormatter: (value: number) => formatEgpCompact(value, locale),
+        centerPrimary:
+          metric === "quantity"
+            ? total.toLocaleString(tag)
+            : formatEgpCompact(total, locale),
+        centerSecondary: td(
+          locale,
+          metric === "quantity" ? "chart.totalItems" : "chart.totalValue",
+        ),
+        tooltipFormatter:
+          metric === "quantity"
+            ? (value: number) => value.toLocaleString(tag)
+            : (value: number) => formatEgpCompact(value, locale),
       };
-    }, [locale, metric, tag]);
+    }, [items, locale, metric, tag]);
 
   const metricOptions = [
     { value: "value" as const, label: td(locale, "chart.byValue") },
@@ -94,8 +136,8 @@ export function ProductCategoriesChart() {
       href="/items"
       hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "chart.topCategories")}`}
       icon={<PieIcon className="size-3.5" aria-hidden />}
-      className="min-h-0 overflow-visible"
-      bodyClassName="flex min-h-0 flex-1 flex-col justify-center"
+      className="min-h-0"
+      bodyClassName="flex min-h-0 flex-1 flex-col justify-center overflow-hidden p-3"
       action={
         <ChartMenuSelect
           label={td(locale, "chart.metricMenu")}
@@ -105,15 +147,21 @@ export function ProductCategoriesChart() {
         />
       }
     >
-      <DonutChartPanel
-        data={data}
-        legendItems={legendItems}
-        centerPrimary={centerPrimary}
-        centerSecondary={centerSecondary}
-        tooltipFormatter={tooltipFormatter}
-        size="md"
-        className="w-full"
-      />
+      {data.length === 0 ? (
+        <p className="px-3 py-8 text-center text-[13px] text-[var(--am-text-secondary)]">
+          {td(locale, "chart.topCategories")}
+        </p>
+      ) : (
+        <DonutChartPanel
+          data={data}
+          legendItems={legendItems}
+          centerPrimary={centerPrimary}
+          centerSecondary={centerSecondary}
+          tooltipFormatter={tooltipFormatter}
+          size="md"
+          className="w-full"
+        />
+      )}
     </DashboardCard>
   );
 }

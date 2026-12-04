@@ -13,6 +13,8 @@ import {
   importShipmentsHref,
   itemDetailsHref,
   purchaseOrderDetailsHref,
+  salesInvoicesHref,
+  salesReturnsHref,
   stocktakingDetailsHref,
   warehouseDetailsHref,
 } from "@/lib/record-routes";
@@ -28,7 +30,13 @@ import {
   summarizeStocktaking,
 } from "@/lib/stocktaking-store";
 import { getItemById } from "@/lib/items-store";
-import type { StocktakingLine, StocktakingSession } from "@/types/stocktaking";
+import type {
+  StocktakingLine,
+  StocktakingSession,
+  StocktakingStatus,
+} from "@/types/stocktaking";
+
+export { salesInvoicesHref, salesReturnsHref };
 
 /** Parse line id from stocktaking operationId `stk:{sessionId}:line:{lineId}`. */
 export function stocktakingLineIdFromOperationId(
@@ -41,23 +49,15 @@ export function stocktakingLineIdFromOperationId(
 
 export function stockMovementsHref(options?: {
   highlight?: string;
+  item?: string;
+  warehouse?: string;
 }): string {
-  if (!options?.highlight) return "/stock-movements";
-  return `/stock-movements?m=${encodeURIComponent(options.highlight)}`;
-}
-
-export function salesInvoicesHref(options?: {
-  highlight?: string;
-}): string {
-  if (!options?.highlight) return "/sales-invoices";
-  return `/sales-invoices?si=${encodeURIComponent(options.highlight)}`;
-}
-
-export function salesReturnsHref(options?: {
-  highlight?: string;
-}): string {
-  if (!options?.highlight) return "/sales-returns";
-  return `/sales-returns?sr=${encodeURIComponent(options.highlight)}`;
+  const params = new URLSearchParams();
+  if (options?.highlight) params.set("m", options.highlight);
+  if (options?.item) params.set("item", options.item);
+  if (options?.warehouse) params.set("warehouse", options.warehouse);
+  const qs = params.toString();
+  return qs ? `/stock-movements?${qs}` : "/stock-movements";
 }
 
 export function stockTransfersHref(options?: {
@@ -147,7 +147,12 @@ export function resolveMovementDocumentLink(
       labelAr: "مرتجع بيع",
     };
   }
-  if (type === "transfer" || m.type === "transfer_in" || m.type === "transfer_out") {
+  if (
+    type === "transfer" ||
+    type === "transfer-batch" ||
+    m.type === "transfer_in" ||
+    m.type === "transfer_out"
+  ) {
     return {
       kind: "transfer",
       id,
@@ -165,13 +170,22 @@ export function resolveMovementDocumentLink(
       labelAr: "تسوية مخزون",
     };
   }
-  if (m.reason?.includes("opening-balance")) {
+  if (type === "opening-balance" || m.reason?.includes("opening-balance")) {
     return {
       kind: "opening",
       id,
-      href: "/stock-adjustments",
+      href: "/stock-adjustments?mode=opening",
       labelEn: "Opening balance",
       labelAr: "رصيد افتتاحي",
+    };
+  }
+  if (type === "manual-receive" || type === "manual-issue") {
+    return {
+      kind: "adjustment",
+      id,
+      href: "/stock-adjustments",
+      labelEn: "Manual stock operation",
+      labelAr: "عملية مخزون يدوية",
     };
   }
   return {
@@ -209,7 +223,7 @@ export interface ItemStocktakingSummary {
   history: readonly {
     sessionId: string;
     number: string;
-    status: string;
+    status: StocktakingStatus;
     warehouseId: string;
     physicalQty: number | null;
     variance: number | null;
@@ -333,19 +347,73 @@ export interface StocktakingOpsKpis {
   unresolvedVarianceLines: number;
   postedAdjustments: number;
   lastStocktakingAt: string | null;
+  inProgressSessions: number;
+  unresolvedVarianceSessions: number;
+  totalItemsCounted: number;
+  positiveVarianceItems: number;
+  negativeVarianceItems: number;
+  periodicSessions: number;
+  surpriseSessions: number;
 }
 
-export function buildStocktakingOpsKpis(
+/** Unique posted stocktaking adjustments from ledger (idempotent keys). */
+export function countUniquePostedStocktakingAdjustments(
+  sessionIds?: ReadonlySet<string>,
+): number {
+  const seen = new Set<string>();
+  for (const m of listPostedStocktakingMovements()) {
+    if (sessionIds && (!m.referenceId || !sessionIds.has(m.referenceId))) {
+      continue;
+    }
+    const key = m.operationId || m.id;
+    seen.add(key);
+  }
+  return seen.size;
+}
+
+/**
+ * Dashboard / ops KPIs from real sessions.
+ * Cancelled excluded from active/unresolved counts.
+ * Posted adjustments counted uniquely from ledger movements.
+ */
+export function buildDashboardStocktakingKpis(
   sessions: readonly StocktakingSession[] = listStocktakingSessions(),
+  options?: { createdFrom?: string; createdTo?: string },
 ): StocktakingOpsKpis {
+  const scoped = sessions.filter((s) => {
+    if (!options?.createdFrom || !options?.createdTo) return true;
+    const day = s.createdAt.slice(0, 10);
+    return day >= options.createdFrom && day <= options.createdTo;
+  });
+  const sessionIds = new Set(scoped.map((s) => s.id));
+
   let activeSessions = 0;
-  let completedSessions = 0;
+  let inProgressSessions = 0;
   let underReview = 0;
+  let completedSessions = 0;
+  let unresolvedVarianceSessions = 0;
   let unresolvedVarianceLines = 0;
-  let postedAdjustments = 0;
+  let totalItemsCounted = 0;
+  let positiveVarianceItems = 0;
+  let negativeVarianceItems = 0;
+  let periodicSessions = 0;
+  let surpriseSessions = 0;
   let lastAt: string | null = null;
 
-  for (const s of sessions) {
+  for (const s of scoped) {
+    if (s.kind === "periodic") periodicSessions += 1;
+    if (s.kind === "surprise") surpriseSessions += 1;
+
+    if (s.status === "cancelled") {
+      const stamp = s.cancelledAt ?? s.createdAt;
+      if (!lastAt || stamp > lastAt) lastAt = stamp;
+      continue;
+    }
+
+    if (s.status === "in_progress") inProgressSessions += 1;
+    if (s.status === "submitted") underReview += 1;
+    if (s.status === "applied") completedSessions += 1;
+
     if (
       s.status === "draft" ||
       s.status === "in_progress" ||
@@ -356,25 +424,45 @@ export function buildStocktakingOpsKpis(
     ) {
       activeSessions += 1;
     }
-    if (s.status === "applied") completedSessions += 1;
-    if (s.status === "submitted") underReview += 1;
+
     const sum = summarizeStocktaking(s);
-    if (s.status !== "applied" && s.status !== "cancelled") {
-      unresolvedVarianceLines += sum.shortageLines + sum.surplusLines;
+    totalItemsCounted += sum.counted;
+    positiveVarianceItems += sum.surplusLines;
+    negativeVarianceItems += sum.shortageLines;
+
+    if (s.status !== "applied") {
+      const unresolved = sum.shortageLines + sum.surplusLines;
+      if (unresolved > 0) {
+        unresolvedVarianceSessions += 1;
+        unresolvedVarianceLines += unresolved;
+      }
     }
-    postedAdjustments += sum.postedAdjustments;
-    const stamp = s.appliedAt ?? s.createdAt;
+
+    const stamp = s.appliedAt ?? s.submittedAt ?? s.createdAt;
     if (!lastAt || stamp > lastAt) lastAt = stamp;
   }
 
   return {
     activeSessions,
-    completedSessions,
+    inProgressSessions,
     underReview,
+    completedSessions,
+    unresolvedVarianceSessions,
     unresolvedVarianceLines,
-    postedAdjustments,
+    totalItemsCounted,
+    positiveVarianceItems,
+    negativeVarianceItems,
+    postedAdjustments: countUniquePostedStocktakingAdjustments(sessionIds),
     lastStocktakingAt: lastAt,
+    periodicSessions,
+    surpriseSessions,
   };
+}
+
+export function buildStocktakingOpsKpis(
+  sessions: readonly StocktakingSession[] = listStocktakingSessions(),
+): StocktakingOpsKpis {
+  return buildDashboardStocktakingKpis(sessions);
 }
 
 export interface LineReconciliationBreakdown {

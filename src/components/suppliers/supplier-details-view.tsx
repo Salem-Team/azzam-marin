@@ -45,10 +45,6 @@ import { SupplierStatusDialog } from "@/components/suppliers/supplier-status-dia
 import { DropdownPanel } from "@/components/ui/dropdown-panel";
 import { RecordCardLink, RecordTableRow } from "@/components/ui/record-row";
 import { ToastProvider, useToast } from "@/components/ui/toast";
-import {
-  listSupplierPayments,
-  listSupplierPurchases,
-} from "@/config/mock-supplier-ledger";
 import { SUPPLIER_COUNTRY_LABELS } from "@/config/mock-suppliers";
 import { td } from "@/i18n/dashboard";
 import { to, type OpsKey } from "@/i18n/ops";
@@ -60,11 +56,13 @@ import {
   purchaseOrderTotal,
   usePurchaseOrders,
 } from "@/lib/purchase-orders-store";
+import { usePurchaseInvoices } from "@/lib/purchase-invoices-store";
+import { useReceiptsPayments } from "@/lib/receipts-payments-store";
+import { purchaseOrderDetailsHref } from "@/lib/record-routes";
 import {
-  purchaseInvoiceDetailsHref,
-  purchaseOrderDetailsHref,
-  supplierPaymentDetailsHref,
-} from "@/lib/record-routes";
+  listLiveSupplierPayments,
+  listLiveSupplierPurchases,
+} from "@/lib/suppliers/supplier-live-ledger";
 import {
   filterStatementLines,
   statementLinesToCsv,
@@ -171,6 +169,8 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
   const hydrated = useSuppliersHydrated();
   const itemLinks = useItemSupplierLinks();
   const storePurchaseOrders = usePurchaseOrders();
+  usePurchaseInvoices();
+  useReceiptsPayments();
   const supplier = suppliers.find((s) => s.id === supplierId);
   const tab = parseTab(searchParams.get("tab"));
   const relatedItemCount = itemLinks.filter(
@@ -331,8 +331,8 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
   const liveOrderCount = storePurchaseOrders.filter(
     (o) => o.supplierId === supplier.id,
   ).length;
-  const allPurchases = listSupplierPurchases(supplier.id);
-  const allPayments = listSupplierPayments(supplier.id);
+  const allPurchases = listLiveSupplierPurchases(supplier.id);
+  const allPayments = listLiveSupplierPayments(supplier.id);
 
   const tabCounts: Partial<Record<DetailTab, number>> = {
     items: relatedItemCount,
@@ -698,7 +698,7 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
                     ? "suppliers.purchase.received"
                     : "suppliers.purchase.pending",
                 ),
-                href: purchaseInvoiceDetailsHref(r.id),
+                href: r.href,
               }))}
             />
           ) : (
@@ -725,7 +725,7 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
                     ? "suppliers.pay.posted"
                     : "suppliers.pay.pending",
                 ),
-                href: supplierPaymentDetailsHref(r.id),
+                href: r.href,
               }))}
             />
           )}
@@ -1219,11 +1219,10 @@ function LedgerPanel({
 }) {
   const [query, setQuery] = useState("");
   const [type, setType] = useState<StatementMovementType>("all");
+  const [stmtCurrency, setStmtCurrency] = useState<"USD" | "EGP">("USD");
 
   const rows = useMemo(() => {
-    // Prefer posted PI + payment derivation (annex AP honesty). Currency kept
-    // separate — this panel shows USD lines; EGP lines remain in AP aging.
-    const derived = buildSupplierDerivedStatement(supplier.id, "USD");
+    const derived = buildSupplierDerivedStatement(supplier.id, stmtCurrency);
     return derived.reduce<
       Array<{
         id: string;
@@ -1233,6 +1232,8 @@ function LedgerPanel({
         debit: number;
         credit: number;
         balance: number;
+        href: string | null;
+        currency: "USD" | "EGP";
       }>
     >((acc, line) => {
       const prev = acc.length ? acc[acc.length - 1]!.balance : 0;
@@ -1246,10 +1247,12 @@ function LedgerPanel({
           debit: line.debit,
           credit: line.credit,
           balance: prev + line.debit - line.credit,
+          href: line.href,
+          currency: line.currency,
         },
       ];
     }, []);
-  }, [supplier.id]);
+  }, [supplier.id, stmtCurrency]);
 
   const filtered = useMemo(
     () =>
@@ -1309,9 +1312,21 @@ function LedgerPanel({
             </option>
           </select>
         </label>
-        <span className="inline-flex h-9 items-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2.5 text-[12px] font-semibold text-[var(--am-text-secondary)]">
-          {ts(locale, "suppliers.details.currency")}: USD
-        </span>
+        <label className="min-w-[7rem]">
+          <span className="sr-only">
+            {ts(locale, "suppliers.details.currency")}
+          </span>
+          <select
+            className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[13px]"
+            value={stmtCurrency}
+            onChange={(e) =>
+              setStmtCurrency(e.target.value as "USD" | "EGP")
+            }
+          >
+            <option value="USD">USD</option>
+            <option value="EGP">EGP</option>
+          </select>
+        </label>
         {activeFilters ? (
           <button
             type="button"
@@ -1379,9 +1394,18 @@ function LedgerPanel({
                         {formatIsoDate(row.date, locale)}
                       </td>
                       <td className="px-3 py-2.5 text-[var(--am-text-primary)]">
-                        <span className="font-medium">
-                          {locale === "ar" ? row.labelAr : row.labelEn}
-                        </span>
+                        {"href" in row && row.href ? (
+                          <Link
+                            href={row.href}
+                            className="am-focus-ring font-medium text-[var(--am-blue-700)] hover:underline"
+                          >
+                            {locale === "ar" ? row.labelAr : row.labelEn}
+                          </Link>
+                        ) : (
+                          <span className="font-medium">
+                            {locale === "ar" ? row.labelAr : row.labelEn}
+                          </span>
+                        )}
                         {!isOpening ? (
                           <span
                             className="ms-1.5 font-mono text-[11px] text-[var(--am-text-secondary)]"
@@ -1393,17 +1417,25 @@ function LedgerPanel({
                       </td>
                       <td className="px-3 py-2.5 text-end font-semibold tabular-nums text-[var(--am-text-primary)]">
                         {row.debit > 0
-                          ? formatMoney(row.debit, "USD", locale)
+                          ? formatMoney(
+                              row.debit,
+                              "currency" in row ? row.currency : stmtCurrency,
+                              locale,
+                            )
                           : "—"}
                       </td>
                       <td className="px-3 py-2.5 text-end font-semibold tabular-nums text-[var(--am-success-600)]">
                         {row.credit > 0
-                          ? formatMoney(row.credit, "USD", locale)
+                          ? formatMoney(
+                              row.credit,
+                              "currency" in row ? row.currency : stmtCurrency,
+                              locale,
+                            )
                           : "—"}
                       </td>
                       {mode === "statement" ? (
                         <td className="px-3 py-2.5 text-end font-semibold tabular-nums text-[var(--am-text-primary)]">
-                          {formatMoney(row.balance, "USD", locale)}
+                          {formatMoney(row.balance, stmtCurrency, locale)}
                         </td>
                       ) : null}
                     </tr>

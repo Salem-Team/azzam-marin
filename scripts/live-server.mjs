@@ -172,13 +172,19 @@ function onFileChange(file) {
   const name = String(file);
   if (name.includes(".DS_Store") || name.endsWith(".map")) return;
   if (name.includes("dev-build.json")) return;
+  // Ignore noisy editor/temp artifacts that otherwise queue rebuild loops.
+  if (name.endsWith("~") || name.endsWith(".swp") || name.includes(".tmp")) {
+    return;
+  }
   clearTimeout(debounce);
   debounce = setTimeout(() => void rebuild(name), 700);
 }
 
 acquireLock();
 
-for (const dir of ["src", "public"]) {
+// Watch src only. Writing public/dev-build.json (reload stamp) must never
+// enqueue another production rebuild — that was a reload-loop amplifier.
+for (const dir of ["src"]) {
   try {
     watch(path.join(root, dir), { recursive: true }, (_e, file) =>
       onFileChange(file),

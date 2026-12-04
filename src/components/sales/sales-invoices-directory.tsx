@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { Download, Plus, Trash2, Upload } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
@@ -15,17 +17,25 @@ import {
 } from "@/i18n/sales";
 import { to } from "@/i18n/ops";
 import { todayIsoDate } from "@/lib/browser-entity-store";
+import { catalogSellUnitPriceString } from "@/lib/catalog-sell-price";
 import { getCustomerById, useCustomers } from "@/lib/customers-store";
 import type { DateRangeValue } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
 import { formatIsoDate, formatMoney } from "@/lib/format";
-import { useItems } from "@/lib/items-store";
+import { getItemById, useItems } from "@/lib/items-store";
+import { listRowClassName } from "@/lib/list-row-highlight";
+import {
+  salesInvoiceReceiptOutstanding,
+  useReceiptsPayments,
+} from "@/lib/receipts-payments-store";
 import {
   cancelSalesInvoice,
   createSalesInvoice,
   postSalesInvoice,
+  salesInvoiceToForm,
   salesInvoiceTotal,
   SalesInvoiceError,
+  updateSalesInvoice,
   useSalesInvoices,
 } from "@/lib/sales-invoices-store";
 import { useWarehouses } from "@/lib/warehouses-store";
@@ -105,15 +115,19 @@ const EMPTY_FORM: SalesInvoiceFormValues = {
 function SalesInvoicesInner() {
   const { locale } = useLocale();
   const toast = useToast();
+  const searchParams = useSearchParams();
   const invoices = useSalesInvoices();
+  void useReceiptsPayments();
   const customers = useCustomers();
   const warehouses = useWarehouses();
   const items = useItems();
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
   const [importNote, setImportNote] = useState(false);
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<SalesInvoiceRecord | null>(null);
   const [form, setForm] = useState<SalesInvoiceFormValues>(EMPTY_FORM);
   const [formError, setFormError] = useState("");
+  const highlightId = searchParams.get("si")?.trim() ?? "";
 
   const activeCustomers = customers.filter((c) => c.status === "active");
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
@@ -128,12 +142,19 @@ function SalesInvoicesInner() {
       .sort((a, b) => b.invoiceDate.localeCompare(a.invoiceDate));
   }, [invoices, period]);
 
+  useEffect(() => {
+    if (!highlightId) return;
+    const el = document.getElementById(`si-row-${highlightId}`);
+    el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [highlightId, invoices]);
+
   const inputClass =
     "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
 
   function openCreate() {
     const cust = activeCustomers[0];
     const wh = activeWarehouses[0];
+    setEditing(null);
     setForm({
       ...EMPTY_FORM,
       customerId: cust?.id ?? "",
@@ -144,21 +165,45 @@ function SalesInvoicesInner() {
     setOpen(true);
   }
 
+  function openEdit(inv: SalesInvoiceRecord) {
+    setEditing(inv);
+    setForm(salesInvoiceToForm(inv));
+    setFormError("");
+    setOpen(true);
+  }
+
   function setLine(
     index: number,
     patch: Partial<SalesInvoiceFormValues["lines"][number]>,
   ) {
     setForm((prev) => ({
       ...prev,
-      lines: prev.lines.map((l, i) => (i === index ? { ...l, ...patch } : l)),
+      lines: prev.lines.map((l, i) => {
+        if (i !== index) return l;
+        const next = { ...l, ...patch };
+        if (patch.itemId !== undefined) {
+          const price = catalogSellUnitPriceString(
+            getItemById(patch.itemId),
+            prev.currency,
+          );
+          if (price != null) next.unitPrice = price;
+        }
+        return next;
+      }),
     }));
   }
 
   function saveDraft() {
     try {
-      createSalesInvoice(form);
-      toast.push(tsl(locale, "si.toast.created"));
+      if (editing) {
+        updateSalesInvoice(editing.id, form);
+        toast.push(tsl(locale, "si.toast.updated"));
+      } else {
+        createSalesInvoice(form);
+        toast.push(tsl(locale, "si.toast.created"));
+      }
       setOpen(false);
+      setEditing(null);
     } catch (err) {
       const code =
         err instanceof SalesInvoiceError
@@ -288,10 +333,12 @@ function SalesInvoicesInner() {
                 {filtered.map((inv) => {
                   const customer = getCustomerById(inv.customerId);
                   const wh = warehouses.find((w) => w.id === inv.warehouseId);
+                  const highlighted = highlightId === inv.id;
                   return (
                     <tr
                       key={inv.id}
-                      className="border-t border-[var(--am-border-default)]"
+                      id={`si-row-${inv.id}`}
+                      className={listRowClassName(highlighted)}
                     >
                       <td className="px-3 py-2.5 font-mono" dir="ltr">
                         {inv.number}
@@ -338,13 +385,32 @@ function SalesInvoicesInner() {
                       <td className="px-3 py-2.5">
                         <div className="flex flex-wrap gap-2">
                           {inv.status === "draft" ? (
-                            <button
-                              type="button"
+                            <>
+                              <button
+                                type="button"
+                                className="text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
+                                onClick={() => openEdit(inv)}
+                              >
+                                {tsl(locale, "si.edit")}
+                              </button>
+                              <button
+                                type="button"
+                                className="text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
+                                onClick={() => handlePost(inv)}
+                              >
+                                {tsl(locale, "si.post")}
+                              </button>
+                            </>
+                          ) : null}
+                          {inv.status === "posted" &&
+                          inv.paymentMethod === "credit" &&
+                          salesInvoiceReceiptOutstanding(inv.id) > 0.009 ? (
+                            <Link
+                              href={`/receipts-payments?create=receipt&si=${encodeURIComponent(inv.id)}`}
                               className="text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
-                              onClick={() => handlePost(inv)}
                             >
-                              {tsl(locale, "si.post")}
-                            </button>
+                              {tsl(locale, "si.receive")}
+                            </Link>
                           ) : null}
                           {inv.status === "draft" || inv.status === "posted" ? (
                             <button
@@ -368,15 +434,21 @@ function SalesInvoicesInner() {
 
       <ModalDialog
         open={open}
-        onClose={() => setOpen(false)}
-        title={tsl(locale, "si.create")}
+        onClose={() => {
+          setOpen(false);
+          setEditing(null);
+        }}
+        title={editing ? tsl(locale, "si.edit") : tsl(locale, "si.create")}
         size="lg"
         footer={
           <div className="flex justify-end gap-2">
             <button
               type="button"
               className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border px-3 text-[12.5px] font-semibold"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpen(false);
+                setEditing(null);
+              }}
             >
               {to(locale, "ops.cancel")}
             </button>

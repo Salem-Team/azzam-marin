@@ -3,6 +3,7 @@
 import {
   ArrowRight,
   CornerDownLeft,
+  Package,
   Search,
   X,
 } from "lucide-react";
@@ -23,6 +24,12 @@ import { createPortal } from "react-dom";
 import { IconButton } from "@/components/ui/icon-button";
 import { ALL_NAV_ITEMS, NAVIGATION_GROUPS } from "@/config/navigation";
 import { cn } from "@/lib/cn";
+import { formatMoney } from "@/lib/format";
+import {
+  searchGlobalProducts,
+  type GlobalProductHit,
+} from "@/lib/global-product-search";
+import { useItems } from "@/lib/items-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { NavItem, TranslationKey } from "@/types/navigation";
 
@@ -30,11 +37,25 @@ interface GlobalSearchProps {
   compact?: boolean;
 }
 
-interface ResultGroup {
+interface NavResultGroup {
+  kind: "nav";
   id: string;
   labelKey: TranslationKey;
   items: NavItem[];
 }
+
+interface ProductResultGroup {
+  kind: "products";
+  id: "products";
+  labelKey: TranslationKey;
+  products: GlobalProductHit[];
+}
+
+type ResultGroup = NavResultGroup | ProductResultGroup;
+
+type FlatResult =
+  | { kind: "nav"; item: NavItem }
+  | { kind: "product"; product: GlobalProductHit };
 
 const subscribeNoop = () => () => {};
 const getClientMounted = () => true;
@@ -50,8 +71,9 @@ function matchItem(item: NavItem, query: string, label: string): boolean {
 }
 
 export function GlobalSearch({ compact = false }: GlobalSearchProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const router = useRouter();
+  useItems();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -72,6 +94,7 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
     if (!q) {
       return [
         {
+          kind: "nav",
           id: "suggested",
           labelKey: "shell.searchSuggested",
           items: ALL_NAV_ITEMS.slice(0, 8),
@@ -85,18 +108,29 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
         const label = t(item.labelKey).toLowerCase();
         if (!matchItem(item, q, label)) continue;
         matched.push(item);
-        if (matched.length >= 18) break;
+        if (matched.length >= 12) break;
       }
-      if (matched.length >= 18) break;
+      if (matched.length >= 12) break;
     }
 
     const matchedIds = new Set(matched.map((item) => item.id));
     const next: ResultGroup[] = [];
 
+    const products = searchGlobalProducts(query, locale, 8);
+    if (products.length > 0) {
+      next.push({
+        kind: "products",
+        id: "products",
+        labelKey: "shell.searchProducts",
+        products,
+      });
+    }
+
     for (const group of NAVIGATION_GROUPS) {
       const items = group.items.filter((item) => matchedIds.has(item.id));
       if (items.length === 0) continue;
       next.push({
+        kind: "nav",
         id: group.id,
         labelKey: group.labelKey,
         items,
@@ -104,12 +138,23 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
     }
 
     return next;
-  }, [query, t]);
+  }, [query, t, locale]);
 
-  const flatResults = useMemo(
-    () => groups.flatMap((group) => group.items),
-    [groups],
-  );
+  const flatResults = useMemo((): FlatResult[] => {
+    const flat: FlatResult[] = [];
+    for (const group of groups) {
+      if (group.kind === "products") {
+        for (const product of group.products) {
+          flat.push({ kind: "product", product });
+        }
+      } else {
+        for (const item of group.items) {
+          flat.push({ kind: "nav", item });
+        }
+      }
+    }
+    return flat;
+  }, [groups]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -120,8 +165,8 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
   const togglePalette = useCallback(() => setOpen((value) => !value), []);
 
   const goTo = useCallback(
-    (item: NavItem) => {
-      router.push(item.href);
+    (href: string) => {
+      router.push(href);
       close();
     },
     [router, close],
@@ -201,7 +246,8 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
     }
     if (event.key === "Enter" && flatResults[activeIndex]) {
       event.preventDefault();
-      goTo(flatResults[activeIndex]);
+      const hit = flatResults[activeIndex];
+      goTo(hit.kind === "product" ? hit.product.href : hit.item.href);
     }
   };
 
@@ -244,7 +290,11 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
               aria-autocomplete="list"
               aria-activedescendant={
                 flatResults[activeIndex]
-                  ? `${listboxId}-opt-${flatResults[activeIndex].id}`
+                  ? `${listboxId}-opt-${
+                      flatResults[activeIndex].kind === "product"
+                        ? flatResults[activeIndex].product.id
+                        : flatResults[activeIndex].item.id
+                    }`
                   : undefined
               }
               role="combobox"
@@ -295,51 +345,106 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
                     {t(group.labelKey)}
                   </h3>
                   <ul className="am-search-palette-group-list" role="group">
-                    {group.items.map((item) => {
-                      const index = runningIndex;
-                      runningIndex += 1;
-                      const Icon = item.icon;
-                      const active = index === activeIndex;
-                      return (
-                        <li key={item.id} role="presentation">
-                          <button
-                            type="button"
-                            id={`${listboxId}-opt-${item.id}`}
-                            role="option"
-                            aria-selected={active}
-                            data-search-index={index}
-                            onMouseEnter={() => setActiveIndex(index)}
-                            onClick={() => goTo(item)}
-                            className={cn(
-                              "am-search-palette-item",
-                              active && "am-search-palette-item--active",
-                            )}
-                          >
-                            <span className="am-search-palette-item-icon">
-                              <Icon
-                                className="size-4 stroke-[1.75]"
-                                aria-hidden
-                              />
-                            </span>
-                            <span className="am-search-palette-item-text">
-                              <span className="am-search-palette-item-label">
-                                {t(item.labelKey)}
-                              </span>
-                              <span
-                                className="am-search-palette-item-path"
-                                dir="ltr"
+                    {group.kind === "products"
+                      ? group.products.map((product) => {
+                          const index = runningIndex;
+                          runningIndex += 1;
+                          const active = index === activeIndex;
+                          const name =
+                            locale === "ar" ? product.nameAr : product.nameEn;
+                          return (
+                            <li key={product.id} role="presentation">
+                              <button
+                                type="button"
+                                id={`${listboxId}-opt-${product.id}`}
+                                role="option"
+                                aria-selected={active}
+                                data-search-index={index}
+                                onMouseEnter={() => setActiveIndex(index)}
+                                onClick={() => goTo(product.href)}
+                                className={cn(
+                                  "am-search-palette-item",
+                                  active && "am-search-palette-item--active",
+                                )}
                               >
-                                {item.href}
-                              </span>
-                            </span>
-                            <ArrowRight
-                              className="am-search-palette-item-arrow rtl:rotate-180"
-                              aria-hidden
-                            />
-                          </button>
-                        </li>
-                      );
-                    })}
+                                <span className="am-search-palette-item-icon">
+                                  <Package
+                                    className="size-4 stroke-[1.75]"
+                                    aria-hidden
+                                  />
+                                </span>
+                                <span className="am-search-palette-item-text">
+                                  <span className="am-search-palette-item-label">
+                                    {name}
+                                  </span>
+                                  <span
+                                    className="am-search-palette-item-path"
+                                    dir="ltr"
+                                  >
+                                    {product.itemCode}
+                                    {" · "}
+                                    {formatMoney(
+                                      product.sellUsd,
+                                      "USD",
+                                      locale,
+                                    )}
+                                    {" · qty "}
+                                    {product.onHand}
+                                  </span>
+                                </span>
+                                <ArrowRight
+                                  className="am-search-palette-item-arrow rtl:rotate-180"
+                                  aria-hidden
+                                />
+                              </button>
+                            </li>
+                          );
+                        })
+                      : group.items.map((item) => {
+                          const index = runningIndex;
+                          runningIndex += 1;
+                          const Icon = item.icon;
+                          const active = index === activeIndex;
+                          return (
+                            <li key={item.id} role="presentation">
+                              <button
+                                type="button"
+                                id={`${listboxId}-opt-${item.id}`}
+                                role="option"
+                                aria-selected={active}
+                                data-search-index={index}
+                                onMouseEnter={() => setActiveIndex(index)}
+                                onClick={() => goTo(item.href)}
+                                className={cn(
+                                  "am-search-palette-item",
+                                  active && "am-search-palette-item--active",
+                                )}
+                              >
+                                <span className="am-search-palette-item-icon">
+                                  <Icon
+                                    className="size-4 stroke-[1.75]"
+                                    aria-hidden
+                                  />
+                                </span>
+                                <span className="am-search-palette-item-text">
+                                  <span className="am-search-palette-item-label">
+                                    {t(item.labelKey)}
+                                  </span>
+                                  <span
+                                    className="am-search-palette-item-path"
+                                    dir="ltr"
+                                  >
+                                    {item.href}
+                                  </span>
+                                </span>
+                                <ArrowRight
+                                  className="am-search-palette-item-arrow rtl:rotate-180"
+                                  aria-hidden
+                                />
+                              </button>
+                            </li>
+                          );
+                        })}
                   </ul>
                 </section>
               ))

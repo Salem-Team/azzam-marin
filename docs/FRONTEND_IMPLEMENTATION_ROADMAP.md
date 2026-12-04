@@ -96,9 +96,11 @@ GET    /api/products/search  # indexed; p95 < 2s target
 
 ### P1 — Core annex workflows (implementation order)
 
+> **Status 2026-12-03:** Orders **1–17** largely delivered as frontend workflows (see [`TECHNICAL_ANNEX_REMAINING_GAPS_COMPLETION_REPORT.md`](./TECHNICAL_ANNEX_REMAINING_GAPS_COMPLETION_REPORT.md)). Inventory↔purchasing integration hardening: [`INVENTORY_WAREHOUSE_PURCHASING_INTEGRATION_COMPLETION_REPORT.md`](./INVENTORY_WAREHOUSE_PURCHASING_INTEGRATION_COMPLETION_REPORT.md) (GR/PO rollback, transfer batch activity, purchase history, scenarios A–J). Residual: PDF/email claims, hardware drivers, cloud backup, server RBAC/GL — mostly BLOCKED or P3.
+
 | Order | Task | Requirements | Modules | Dependencies | Frontend-only? | Acceptance criteria | Required tests |
 |------:|------|--------------|---------|--------------|----------------|---------------------|----------------|
-| **1** | **Products item master + search** (NEXT) | TA-03-*, TA-AC-03/04, TA-DEL-PARTS | Products | Design patterns from Suppliers | Yes | See §3 | Query/persist/validation |
+| **1** | **Products item master + search** (DONE FE) | TA-03-*, TA-AC-03/04, TA-DEL-PARTS | Products | Design patterns from Suppliers | Yes | See §3 | Query/persist/validation |
 | 2 | **Purchase Orders full frontend cycle** | TA-06-01-*, TA-02-05-01, TA-AC-10, CF-10 | Purchasing | Products, Suppliers | Yes | Create PO with lines (product pick), qty, prices, currency, status; **wire** existing DateRangeFilter to filter the list (today state is unused); detail with lines | PO totals + period-filter unit tests |
 | 3 | **Goods receipts UI** | TA-05-04, TA-02-02-03, TA-AC-08 | Purchasing/Inventory | PO | Yes | Receive against PO; update demo stock store | Association tests |
 | 4 | **Warehouses master + balances view** | TA-05-01/02/11, TA-AC-07 | Warehouses | Products | Yes | Multi-warehouse list; per-warehouse qty display from demo store | Unit |
@@ -112,7 +114,7 @@ GET    /api/products/search  # indexed; p95 < 2s target
 | 12 | **Sales invoices + returns UIs** | TA-09-02/03, TA-AC-16/17 | Sales | Customers, Products, Inventory demo | Yes | Cash/credit/transfer; return restock demo | Unit |
 | 13 | **Pricing: price lists + FX screen + history UI** | TA-27/28/31, TA-35-01…06/12 | Pricing | Products | Yes | USD/EGP fields; FX update + history list; disclose auto-apply limits | FX math tests |
 | 14 | **Auto repricing + bulk updates (preview/commit demo)** | TA-29/30, TA-35-07…11 | Pricing | FX, Products | Yes | Preview; exclusions; commit to demo store | Unit |
-| 15 | **Cashboxes, banks, receipts/payments, balances UIs** | TA-10-*, TA-AC-18…20 | Finance | Customers, Suppliers | Yes | Movements UI; demo balances; aging table UI | Unit |
+| 15 | **Cashboxes, banks, receipts/payments, balances UIs** | TA-10-*, TA-AC-18…20 | Finance | Customers, Suppliers | Yes | **Final FE closure 2026-12-04** — see `ACCOUNTING_FINANCE_FINAL_CLOSURE_REPORT.md` (build PASS, browser receipt+transfer, derived AR/AP SoT incl. supplier filter/CSV); CoA/GL OUT_OF_SCOPE | **437** unit tests + browser QA |
 | 16 | **Reports pages** (client aggregates from demo stores) | TA-11-*, TA-AC-21 | Reports | Prior modules’ demo data | Yes | Each report route renders meaningful tables/charts from demo | Smoke |
 | 17 | **Audit log UI** (aggregate client events; disclose ≠ server audit) | TA-34-*, TA-35-19 | Audit | Module client audits | Partial | Filterable event list | Unit |
 | 18 | **Hardware & backup settings UX** (status, config forms; no fake success) | TA-HW-*, TA-BK-*, TA-AC-23/25 | Settings | — | UI only; ops BLOCKED | Honest empty/disabled states | Smoke |
@@ -128,7 +130,7 @@ GET    /api/products/search  # indexed; p95 < 2s target
 | 2 | Expand global search to catalog without breaking nav jump | CF-11 | After Products |
 | 3 | Accessibility pass (focus traps, contrast, keyboard tables) | design-system ACCESSIBILITY | Shared components first |
 | 4 | Content discipline / empty-error-loading consistency across new modules | CONTENT_DISCIPLINE | Shared patterns |
-| 5 | Low-stock page: DateRangeFilter if treated as dense inventory list; link to products | TA-05-14, date-range rule | Small follow-up |
+| 5 | Low-stock page: DateRangeFilter if treated as dense inventory list; link to products | TA-05-14, date-range rule | **Done 2026-12-04** — `low-stock-directory` DateRange/Import/Export/WH + slow-moving link; see `INVENTORY_WAREHOUSE_STOCKTAKING_FINAL_COMPLETION_REPORT.md` |
 | 6 | Supplier residual: CSV import or keep disclosed unavailable; AP aging when finance exists | TA-07-*, AP | After Finance |
 | 7 | Documentation: update matrix + traceability after each module | PROJECT_COMPLIANCE_RULES | Mandatory |
 
@@ -213,6 +215,10 @@ Every demo store must remain **labeled** in UI/docs. Never present mock balances
 
 ## 10. Immediate next action (when implementation is authorized)
 
-**Start P1-1: Products / Spare Parts (Item Master + Search)** using Suppliers as the structural reference implementation, and close P0 dashboard period wiring as a small parallel task if capacity allows.
+**Accounting §10 FE + Real User Chrome QA (2026-12-04 continued):** SI→RCT→SR, PO→GR→PI→full PAY, warehouse transfer, bank transfer, financial CSV/statements verified in Chrome. DEF-01…06 fixed (incl. PO blank-line prune). Evidence: `docs/REAL_USER_CHROME_QA_REPORT.md`, `docs/ERP_BUSINESS_PROCESS_GAP_REGISTER.md`. Suite **440/440**, typecheck/lint/build green.
 
-Auth/Users P0 UI may proceed in parallel only if it does not starve the Products spine.
+**Final operational quality closure (2026-12-04):** DEF-07 topbar grid · DEF-08 voucher allocation display · DEF-09 transfer reference + copy · stocktaking **Posted** Chrome lifecycle · customer credit cash-refund **OUT_OF_SCOPE** (§10.3) with surplus column · adjustment signed-qty fix. Evidence: `docs/FINAL_OPERATIONAL_QUALITY_CLOSURE_REPORT.md`. Suite **445/445**, typecheck/lint/build green.
+
+**Next authorized spine:** Products / catalog depth or backend-auth when explicitly requested. Do not invent CoA/GL or cash credit-refund engines.
+
+Auth/Users remains FE directory only until SQLite user module is authorized.

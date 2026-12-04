@@ -74,14 +74,26 @@ import {
   removeItemImageBlob,
   validateItemImageFile,
 } from "@/lib/items/item-images";
-import { useWarehouseStock } from "@/lib/inventory-stock-store";
+import {
+  useStockMovements,
+  useWarehouseStock,
+  type StockMovementType,
+} from "@/lib/inventory-stock-store";
+import { stockMovementsHref } from "@/lib/stocktaking-integration";
 import {
   balancesForCatalogItem,
   engineLinkedToItem,
   primarySpareForItem,
 } from "@/lib/inventory-cross-module";
+import { signedQtyFromMovement } from "@/lib/inventory-overview";
 import { resolveItemOnHand } from "@/lib/item-on-hand";
 import { buildItemStocktakingSummary } from "@/lib/stocktaking-integration";
+import { useStocktakingSessions } from "@/lib/stocktaking-store";
+import {
+  stocktakingStatusLabel,
+  stocktakingStatusTone,
+} from "@/lib/stocktaking-ui";
+import { tst } from "@/i18n/stocktaking";
 import {
   deleteItem,
   getLastItemPersistError,
@@ -1084,7 +1096,7 @@ function OverviewPanel({
             />
             <MiniStock
               label={tc(locale, "items.inventory.reserved")}
-              value="—"
+              value={tc(locale, "items.inventory.reservedNotTracked")}
               tone="orange"
             />
             <MiniStock
@@ -1103,7 +1115,7 @@ function OverviewPanel({
           </p>
           <div className="border-t border-[var(--am-border-default)] px-3 py-2.5">
             <Link
-              href="/warehouses"
+              href="?tab=inventory"
               className="am-focus-ring inline-flex h-9 w-full items-center justify-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:bg-[var(--am-blue-100)]"
             >
               {tc(locale, "items.inventory.viewDetails")}
@@ -1397,13 +1409,26 @@ function InventoryPanel({
   const onHand = resolveItemOnHand(item);
   const warehouses = useWarehouses();
   const balances = useWarehouseStock();
+  const allMovements = useStockMovements();
+  useStocktakingSessions();
   const itemBalances = balancesForCatalogItem(balances, item.id);
+  const itemMovements = useMemo(
+    () =>
+      allMovements
+        .filter((m) => m.itemId === item.id)
+        .slice()
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, 8),
+    [allMovements, item.id],
+  );
   const stkSummary = buildItemStocktakingSummary(item.id);
   const warehouseName = (id: string) => {
     const wh = warehouses.find((w) => w.id === id);
     if (!wh) return id;
     return locale === "ar" ? wh.nameAr : wh.nameEn;
   };
+  const movementTypeLabel = (type: StockMovementType) =>
+    tc(locale, `spare.movement.${type}` as CatalogKey);
 
   return (
     <PageSurface fill={false} className="overflow-hidden !shadow-none">
@@ -1422,7 +1447,7 @@ function InventoryPanel({
         />
         <MiniStock
           label={tc(locale, "items.inventory.reserved")}
-          value="—"
+          value={tc(locale, "items.inventory.reservedNotTracked")}
           tone="orange"
           large
         />
@@ -1507,6 +1532,82 @@ function InventoryPanel({
         </Link>
       </div>
       <div className="border-t border-[var(--am-border-default)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
+          <h3 className="text-[12.5px] font-semibold text-[var(--am-text-primary)]">
+            {tc(locale, "items.inventory.movements")}
+          </h3>
+          <Link
+            href={stockMovementsHref({ item: item.itemCode })}
+            className="am-focus-ring text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
+          >
+            {tc(locale, "items.inventory.viewAllMovements")}
+          </Link>
+        </div>
+        {itemMovements.length === 0 ? (
+          <p className="px-4 py-3 text-[12.5px] text-[var(--am-text-secondary)]">
+            {tc(locale, "items.inventory.movementsEmpty")}
+          </p>
+        ) : (
+          <div className="overflow-x-auto px-0 pb-2">
+            <table className="w-full min-w-[28rem] text-start text-[12.5px]">
+              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                <tr>
+                  <th className="px-4 py-2">
+                    {tc(locale, "spare.movement.date")}
+                  </th>
+                  <th className="px-4 py-2">
+                    {tc(locale, "spare.movement.type")}
+                  </th>
+                  <th className="px-4 py-2">
+                    {tc(locale, "spare.movement.qty")}
+                  </th>
+                  <th className="px-4 py-2">
+                    {tc(locale, "spare.movement.warehouse")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--am-border-default)]">
+                {itemMovements.map((m) => {
+                  const signed = signedQtyFromMovement(m);
+                  return (
+                    <tr key={m.id}>
+                      <td className="px-4 py-2 tabular-nums" dir="ltr">
+                        <Link
+                          href={stockMovementsHref({
+                            item: item.itemCode,
+                            highlight: m.id,
+                          })}
+                          className="am-focus-ring text-[var(--am-blue-700)] hover:underline"
+                        >
+                          {formatDateTime(m.createdAt, locale)}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-2">
+                        {movementTypeLabel(m.type)}
+                      </td>
+                      <td
+                        className={cn(
+                          "px-4 py-2 font-bold tabular-nums",
+                          signed < 0
+                            ? "text-[var(--am-danger-600)]"
+                            : "text-[var(--am-success-600)]",
+                        )}
+                        dir="ltr"
+                      >
+                        {signed > 0 ? `+${signed}` : signed}
+                      </td>
+                      <td className="px-4 py-2">
+                        {warehouseName(m.warehouseId)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+      <div className="border-t border-[var(--am-border-default)]">
         <h3 className="px-4 pt-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]">
           {tc(locale, "items.inventory.stocktaking")}
         </h3>
@@ -1552,7 +1653,10 @@ function InventoryPanel({
             </div>
             <ul className="grid gap-1.5">
               {stkSummary.history.slice(0, 5).map((row) => (
-                <li key={row.sessionId} className="text-[12.5px]">
+                <li
+                  key={row.sessionId}
+                  className="flex flex-wrap items-center gap-2 text-[12.5px]"
+                >
                   <Link
                     href={row.href}
                     className="am-focus-ring font-mono font-semibold text-[var(--am-blue-700)] hover:underline"
@@ -1560,12 +1664,20 @@ function InventoryPanel({
                   >
                     {row.number}
                   </Link>
-                  <span className="ms-2 text-[var(--am-text-secondary)]">
-                    {row.status}
-                    {row.variance != null
-                      ? ` · var ${row.variance > 0 ? `+${row.variance}` : row.variance}`
-                      : ""}
-                  </span>
+                  <StatusBadge
+                    label={stocktakingStatusLabel(locale, row.status)}
+                    tone={stocktakingStatusTone(row.status)}
+                  />
+                  {row.variance != null ? (
+                    <span
+                      className="text-[var(--am-text-secondary)] tabular-nums"
+                      dir="ltr"
+                    >
+                      {tst(locale, "stk.col.variance")}
+                      {": "}
+                      {row.variance > 0 ? `+${row.variance}` : row.variance}
+                    </span>
+                  ) : null}
                 </li>
               ))}
             </ul>

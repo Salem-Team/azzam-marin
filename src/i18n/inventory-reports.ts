@@ -20,6 +20,52 @@ export type InventoryReportsKey =
   | "ir.tab.fast"
   | "ir.tab.movements"
   | "ir.tab.transfers"
+  | "ir.tab.adjustments"
+  | "ir.tab.purchaseReceipts"
+  | "ir.tab.stocktaking"
+  | "ir.stk.reportView"
+  | "ir.stk.view.summary"
+  | "ir.stk.view.variance"
+  | "ir.stk.view.warehouse"
+  | "ir.stk.view.itemHistory"
+  | "ir.stk.view.adjustments"
+  | "ir.stk.varianceType"
+  | "ir.stk.postingStatus"
+  | "ir.stk.itemSearch"
+  | "ir.stk.var.all"
+  | "ir.stk.var.any"
+  | "ir.stk.var.positive"
+  | "ir.stk.var.negative"
+  | "ir.stk.var.zero"
+  | "ir.stk.post.all"
+  | "ir.stk.post.pending"
+  | "ir.stk.post.applied"
+  | "ir.stk.post.skipped"
+  | "ir.stk.post.failed"
+  | "ir.stk.metric.totalSessions"
+  | "ir.stk.metric.periodic"
+  | "ir.stk.metric.surprise"
+  | "ir.stk.metric.counted"
+  | "ir.stk.metric.matching"
+  | "ir.stk.metric.variance"
+  | "ir.stk.metric.posted"
+  | "ir.stk.metric.byStatus"
+  | "ir.stk.col.session"
+  | "ir.stk.col.snapshot"
+  | "ir.stk.col.postMoves"
+  | "ir.stk.col.expected"
+  | "ir.stk.col.physical"
+  | "ir.stk.col.finalAdj"
+  | "ir.stk.col.review"
+  | "ir.stk.col.posting"
+  | "ir.stk.col.lastDate"
+  | "ir.stk.col.sessions"
+  | "ir.stk.col.counted"
+  | "ir.stk.col.unresolved"
+  | "ir.stk.col.posted"
+  | "ir.stk.col.variance"
+  | "ir.stk.col.line"
+  | "ir.stk.col.movement"
   | "ir.blocked.title"
   | "ir.value.basis"
   | "ir.value.totalUsd"
@@ -52,6 +98,13 @@ export type InventoryReportsKey =
   | "ir.col.from"
   | "ir.col.to"
   | "ir.col.xferStatus"
+  | "ir.col.direction"
+  | "ir.col.receipt"
+  | "ir.col.po"
+  | "ir.col.supplier"
+  | "ir.col.lines"
+  | "ir.dir.increase"
+  | "ir.dir.decrease"
   | "ir.class.no_history"
   | "ir.class.no_movement_in_period"
   | "ir.class.slow"
@@ -88,6 +141,52 @@ const en: Record<InventoryReportsKey, string> = {
   "ir.tab.fast": "Fast-moving",
   "ir.tab.movements": "Movements",
   "ir.tab.transfers": "Transfers",
+  "ir.tab.adjustments": "Adjustments",
+  "ir.tab.purchaseReceipts": "Purchase receipts",
+  "ir.tab.stocktaking": "Stocktaking",
+  "ir.stk.reportView": "Report",
+  "ir.stk.view.summary": "Summary",
+  "ir.stk.view.variance": "Variance",
+  "ir.stk.view.warehouse": "By warehouse",
+  "ir.stk.view.itemHistory": "Item history",
+  "ir.stk.view.adjustments": "Adjustment history",
+  "ir.stk.varianceType": "Variance",
+  "ir.stk.postingStatus": "Posting",
+  "ir.stk.itemSearch": "Item code or name",
+  "ir.stk.var.all": "All lines",
+  "ir.stk.var.any": "Any variance",
+  "ir.stk.var.positive": "Positive",
+  "ir.stk.var.negative": "Negative",
+  "ir.stk.var.zero": "Zero",
+  "ir.stk.post.all": "All posting",
+  "ir.stk.post.pending": "Pending",
+  "ir.stk.post.applied": "Posted",
+  "ir.stk.post.skipped": "Skipped",
+  "ir.stk.post.failed": "Failed",
+  "ir.stk.metric.totalSessions": "Total sessions",
+  "ir.stk.metric.periodic": "Periodic",
+  "ir.stk.metric.surprise": "Surprise",
+  "ir.stk.metric.counted": "Counted items",
+  "ir.stk.metric.matching": "Matching items",
+  "ir.stk.metric.variance": "Variance items",
+  "ir.stk.metric.posted": "Posted adjustments",
+  "ir.stk.metric.byStatus": "Sessions by status",
+  "ir.stk.col.session": "Session",
+  "ir.stk.col.snapshot": "Snapshot qty",
+  "ir.stk.col.postMoves": "Post-snapshot moves",
+  "ir.stk.col.expected": "Expected current",
+  "ir.stk.col.physical": "Physical qty",
+  "ir.stk.col.finalAdj": "Final adjustment",
+  "ir.stk.col.review": "Review",
+  "ir.stk.col.posting": "Posting",
+  "ir.stk.col.lastDate": "Last stocktaking",
+  "ir.stk.col.sessions": "Sessions",
+  "ir.stk.col.counted": "Counted items",
+  "ir.stk.col.unresolved": "Unresolved variances",
+  "ir.stk.col.posted": "Posted adjustments",
+  "ir.stk.col.variance": "Variance",
+  "ir.stk.col.line": "Line",
+  "ir.stk.col.movement": "Movement",
   "ir.blocked.title": "Report unavailable",
   "ir.value.basis": "Catalog cost estimate",
   "ir.value.totalUsd": "Total (USD)",
@@ -120,6 +219,13 @@ const en: Record<InventoryReportsKey, string> = {
   "ir.col.from": "From",
   "ir.col.to": "To",
   "ir.col.xferStatus": "Status",
+  "ir.col.direction": "Direction",
+  "ir.col.receipt": "Receipt",
+  "ir.col.po": "PO",
+  "ir.col.supplier": "Supplier",
+  "ir.col.lines": "Lines",
+  "ir.dir.increase": "Increase",
+  "ir.dir.decrease": "Decrease",
   "ir.class.no_history": "No history",
   "ir.class.no_movement_in_period": "No movement in period",
   "ir.class.slow": "Slow",
@@ -157,6 +263,52 @@ const ar: Record<InventoryReportsKey, string> = {
   "ir.tab.fast": "سريع الحركة",
   "ir.tab.movements": "الحركات",
   "ir.tab.transfers": "التحويلات",
+  "ir.tab.adjustments": "التسويات",
+  "ir.tab.purchaseReceipts": "استلامات المشتريات",
+  "ir.tab.stocktaking": "الجرد",
+  "ir.stk.reportView": "التقرير",
+  "ir.stk.view.summary": "ملخص",
+  "ir.stk.view.variance": "الفروقات",
+  "ir.stk.view.warehouse": "حسب المخزن",
+  "ir.stk.view.itemHistory": "سجل الصنف",
+  "ir.stk.view.adjustments": "سجل التسويات",
+  "ir.stk.varianceType": "الفرق",
+  "ir.stk.postingStatus": "الترحيل",
+  "ir.stk.itemSearch": "كود أو اسم الصنف",
+  "ir.stk.var.all": "كل البنود",
+  "ir.stk.var.any": "أي فرق",
+  "ir.stk.var.positive": "موجب",
+  "ir.stk.var.negative": "سالب",
+  "ir.stk.var.zero": "صفر",
+  "ir.stk.post.all": "كل حالات الترحيل",
+  "ir.stk.post.pending": "قيد الانتظار",
+  "ir.stk.post.applied": "مُرحَّل",
+  "ir.stk.post.skipped": "متخطى",
+  "ir.stk.post.failed": "فشل",
+  "ir.stk.metric.totalSessions": "إجمالي الجلسات",
+  "ir.stk.metric.periodic": "دوري",
+  "ir.stk.metric.surprise": "مفاجئ",
+  "ir.stk.metric.counted": "أصناف معدودة",
+  "ir.stk.metric.matching": "أصناف مطابقة",
+  "ir.stk.metric.variance": "أصناف بفروقات",
+  "ir.stk.metric.posted": "تسويات مُرحّلة",
+  "ir.stk.metric.byStatus": "الجلسات حسب الحالة",
+  "ir.stk.col.session": "الجلسة",
+  "ir.stk.col.snapshot": "كمية اللقطة",
+  "ir.stk.col.postMoves": "حركات بعد اللقطة",
+  "ir.stk.col.expected": "الرصيد المتوقع",
+  "ir.stk.col.physical": "الكمية الفعلية",
+  "ir.stk.col.finalAdj": "التسوية النهائية",
+  "ir.stk.col.review": "المراجعة",
+  "ir.stk.col.posting": "الترحيل",
+  "ir.stk.col.lastDate": "آخر جرد",
+  "ir.stk.col.sessions": "الجلسات",
+  "ir.stk.col.counted": "أصناف معدودة",
+  "ir.stk.col.unresolved": "فروقات غير محسومة",
+  "ir.stk.col.posted": "تسويات مُرحّلة",
+  "ir.stk.col.variance": "الفرق",
+  "ir.stk.col.line": "البند",
+  "ir.stk.col.movement": "الحركة",
   "ir.blocked.title": "التقرير غير متاح",
   "ir.value.basis": "تقدير تكلفة الكتالوج",
   "ir.value.totalUsd": "الإجمالي (USD)",
@@ -189,6 +341,13 @@ const ar: Record<InventoryReportsKey, string> = {
   "ir.col.from": "من",
   "ir.col.to": "إلى",
   "ir.col.xferStatus": "الحالة",
+  "ir.col.direction": "الاتجاه",
+  "ir.col.receipt": "الاستلام",
+  "ir.col.po": "أمر الشراء",
+  "ir.col.supplier": "المورد",
+  "ir.col.lines": "البنود",
+  "ir.dir.increase": "زيادة",
+  "ir.dir.decrease": "نقص",
   "ir.class.no_history": "بدون سجل",
   "ir.class.no_movement_in_period": "لا حركة في الفترة",
   "ir.class.slow": "بطيء",

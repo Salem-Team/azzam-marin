@@ -38,7 +38,7 @@ const TONES = {
   green:
     "bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)]",
   purple:
-    "bg-[color-mix(in_srgb,var(--am-navy-800)_12%,var(--am-blue-100))] text-[var(--am-navy-800)]",
+    "bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
   orange:
     "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
   red: "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] text-[var(--am-danger-600)]",
@@ -88,12 +88,15 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
         >
           <Icon className="size-[18px] stroke-[1.75]" aria-hidden />
         </span>
-        <p className="min-w-0 flex-1 truncate text-[12px] font-semibold text-[var(--am-text-secondary)]">
+        <p
+          className="min-w-0 flex-1 text-[12px] font-semibold leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
+          title={label}
+        >
           {label}
         </p>
       </div>
 
-      <p className="am-text-financial mt-2.5 text-[18px] font-bold tracking-tight text-[var(--am-navy-900)] sm:text-[20px]">
+      <p className="am-text-financial mt-2.5 text-[18px] font-bold tracking-tight text-[var(--am-text-primary)] sm:text-[20px]">
         {valueLabel}
       </p>
 

@@ -20,8 +20,10 @@ import { markImportShipmentsStockPostedForPo } from "@/lib/import-shipments-stor
 import { logClientActivity } from "@/lib/log-client-activity";
 import {
   applyReceiptToPurchaseOrder,
+  capturePurchaseOrdersState,
   getPurchaseOrderById,
   outstandingQty,
+  restorePurchaseOrdersState,
 } from "@/lib/purchase-orders-store";
 import { getItemById } from "@/lib/items-store";
 import { allocateDocumentNumber } from "@/lib/settings/document-numbering-store";
@@ -216,11 +218,13 @@ export function createGoodsReceipt(
   }
 
   const stockSnapshot = captureInventoryStockState();
+  const poSnapshot = capturePurchaseOrdersState();
   const previousReceipts = receipts;
 
   try {
     // skipActivity: avoid orphan activity rows if a later line fails and stock is restored.
     for (const line of lines) {
+      const poLine = po.lines.find((l) => l.itemId === line.itemId);
       receiveStock({
         warehouseId: values.warehouseId,
         itemId: line.itemId,
@@ -228,6 +232,7 @@ export function createGoodsReceipt(
         reason: `Goods receipt ${recordNumber} for ${po.number}`,
         referenceType: "goods-receipt",
         referenceId: recordId,
+        referenceLineId: poLine?.id,
         operationId: `${recordId}:${line.itemId}`,
         type: "receipt",
         skipActivity: true,
@@ -268,6 +273,7 @@ export function createGoodsReceipt(
     return record;
   } catch (err) {
     restoreInventoryStockState(stockSnapshot);
+    restorePurchaseOrdersState(poSnapshot);
     receipts = previousReceipts;
     persist();
     emit();

@@ -63,7 +63,7 @@ const SHORTCUTS = [
 
 const TONE: Record<(typeof SHORTCUTS)[number]["tone"], string> = {
   blue: "bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-page))] text-[var(--am-blue-700)] group-hover:bg-[var(--am-blue-700)] group-hover:text-white",
-  navy: "bg-[color-mix(in_srgb,var(--am-navy-900)_10%,var(--am-surface-page))] text-[var(--am-navy-900)] group-hover:bg-[var(--am-navy-900)] group-hover:text-white",
+  navy: "bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-page))] text-[var(--am-blue-700)] group-hover:bg-[var(--am-navy-900)] group-hover:text-white",
   green:
     "bg-[color-mix(in_srgb,var(--am-success-600)_12%,var(--am-surface-page))] text-[var(--am-success-600)] group-hover:bg-[var(--am-success-600)] group-hover:text-white",
   orange:
@@ -101,7 +101,7 @@ export function QuickShortcutsCard() {
               >
                 <Icon className="size-[18px] stroke-[1.75]" aria-hidden />
               </span>
-              <span className="text-[11.5px] font-semibold leading-snug text-[var(--am-navy-900)]">
+              <span className="text-[11.5px] font-semibold leading-snug text-[var(--am-text-primary)]">
                 {td(locale, item.labelKey as DashboardKey)}
               </span>
             </Link>

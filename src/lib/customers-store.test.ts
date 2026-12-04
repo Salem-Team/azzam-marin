@@ -2,10 +2,15 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 
 import {
+  __resetClientActivityStoreForTests,
+  listClientActivity,
+} from "@/lib/client-activity-store";
+import {
   __resetCustomersStoreForTests,
   createCustomer,
   isCustomerCodeTaken,
   listCustomers,
+  setCustomerStatus,
 } from "@/lib/customers-store";
 import type { CustomerFormValues } from "@/types/customer";
 
@@ -60,6 +65,7 @@ function form(
 describe("customers-store", () => {
   beforeEach(() => {
     ensureLocalStorage();
+    __resetClientActivityStoreForTests();
     __resetCustomersStoreForTests([]);
   });
 
@@ -68,6 +74,11 @@ describe("customers-store", () => {
     assert.equal(created.code, "CUS-TEST");
     assert.equal(listCustomers().length, 1);
     assert.equal(created.balance, 0);
+    assert.ok(
+      listClientActivity().some(
+        (e) => e.entityType === "customer" && e.action === "create",
+      ),
+    );
   });
 
   it("rejects duplicate customer code", () => {
@@ -77,5 +88,21 @@ describe("customers-store", () => {
       (err: unknown) => err instanceof Error && err.message === "duplicate-code",
     );
     assert.ok(isCustomerCodeTaken("CUS-DUP"));
+  });
+
+  it("deactivates and reactivates a customer with activity", () => {
+    const created = createCustomer(form({ code: "CUS-STAT" }));
+    const inactive = setCustomerStatus(created.id, "inactive");
+    assert.equal(inactive?.status, "inactive");
+    const active = setCustomerStatus(created.id, "active");
+    assert.equal(active?.status, "active");
+    assert.ok(
+      listClientActivity().some(
+        (e) =>
+          e.entityType === "customer" &&
+          e.entityId === created.id &&
+          e.action === "status",
+      ),
+    );
   });
 });

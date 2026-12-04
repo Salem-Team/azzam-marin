@@ -290,6 +290,7 @@ export function itemToFormValues(item: CatalogItem): ItemFormValues {
     targetMarginPct: String(item.targetMarginPct),
     exchangeRate: String(item.exchangeRate),
     exchangeRateSource: item.exchangeRateSource,
+    excludeFromFxReprice: Boolean(item.excludeFromFxReprice),
     status: item.status,
   };
 }
@@ -360,6 +361,8 @@ function fromForm(
         existing.barcode !== barcode ||
         existing.serialTracked !== values.serialTracked ||
         existing.minStock !== minStock ||
+        Boolean(existing.excludeFromFxReprice) !==
+          Boolean(values.excludeFromFxReprice) ||
         existing.status !== values.status),
   );
 
@@ -433,6 +436,11 @@ function fromForm(
     targetMarginPct: margin,
     exchangeRate: fx,
     exchangeRateSource: rateSource,
+    excludeFromFxReprice: Boolean(values.excludeFromFxReprice),
+    lastLandedCostUsd: existing?.lastLandedCostUsd ?? null,
+    lastLandedCostAt: existing?.lastLandedCostAt ?? null,
+    lastLandedShipmentId: existing?.lastLandedShipmentId ?? null,
+    lastLandedImportCostId: existing?.lastLandedImportCostId ?? null,
     priceUpdatedAt,
     status: values.status,
     minStock,

@@ -3,9 +3,14 @@
  * No duplicated stock/balances; frontend-local.
  */
 
+import type { DateRangeValue } from "@/lib/date-range";
+import { isoDateInRange } from "@/lib/date-range";
 import { listGoodsReceipts } from "@/lib/goods-receipts-store";
 import { listImportShipments } from "@/lib/import-shipments-store";
+import { getItemById } from "@/lib/items-store";
+import { listPurchaseInvoices } from "@/lib/purchase-invoices-store";
 import {
+  getPurchaseOrderById,
   listPurchaseOrders,
   outstandingQty,
   purchaseOrderLineTotal,
@@ -20,11 +25,14 @@ import {
   warehouseDetailsHref,
 } from "@/lib/record-routes";
 import { getSupplierById } from "@/lib/suppliers-store";
+import { getWarehouseById } from "@/lib/warehouses-store";
 import type {
   PurchaseOrderCurrency,
   PurchaseOrderRecord,
   PurchaseOrderStatus,
 } from "@/types/purchase-order";
+import type { PurchaseInvoiceStatus } from "@/types/purchase-invoice";
+import type { Locale } from "@/types/i18n";
 
 /** Ordered / received qty & value snapshot for a PO (commitment values, not stock). */
 export function purchaseOrderReceivingProgress(order: PurchaseOrderRecord): {
@@ -51,9 +59,26 @@ export function purchaseOrderReceivingProgress(order: PurchaseOrderRecord): {
   return { orderedQty, receivedQty, pct, receivedValue, remainingValue };
 }
 
+export type ItemPurchaseHistoryReceipt = {
+  id: string;
+  number: string;
+  date: string;
+  quantity: number;
+};
+
+export type ItemPurchaseHistoryInvoice = {
+  id: string;
+  number: string;
+  date: string;
+  status: PurchaseInvoiceStatus;
+  quantity: number;
+  unitPrice: number;
+};
+
 export type ItemPurchaseHistoryRow = {
   purchaseOrderId: string;
   purchaseOrderNumber: string;
+  purchaseOrderLineId: string;
   supplierId: string;
   supplierNameEn: string;
   supplierNameAr: string;
@@ -64,7 +89,12 @@ export type ItemPurchaseHistoryRow = {
   receivedQty: number;
   remainingQty: number;
   lineTotal: number;
+  /** @deprecated Prefer `receipts` — kept for existing callers. */
   receiptNumbers: string[];
+  receipts: ItemPurchaseHistoryReceipt[];
+  invoices: ItemPurchaseHistoryInvoice[];
+  lastLandedCostUsd: number | null;
+  lastLandedCostAt: string | null;
   status: PurchaseOrderStatus;
 };
 
@@ -73,14 +103,36 @@ export function listItemPurchaseHistory(
 ): ItemPurchaseHistoryRow[] {
   const id = itemId.trim();
   if (!id) return [];
-  const receipts = listGoodsReceipts().filter((r) =>
-    r.lines.some((l) => l.itemId === id),
-  );
-  const receiptNumbersByPo = new Map<string, string[]>();
-  for (const r of receipts) {
-    const prev = receiptNumbersByPo.get(r.purchaseOrderId) ?? [];
-    prev.push(r.number);
-    receiptNumbersByPo.set(r.purchaseOrderId, prev);
+  const item = getItemById(id);
+  const receiptsByPo = new Map<string, ItemPurchaseHistoryReceipt[]>();
+  for (const r of listGoodsReceipts()) {
+    const line = r.lines.find((l) => l.itemId === id);
+    if (!line) continue;
+    const prev = receiptsByPo.get(r.purchaseOrderId) ?? [];
+    prev.push({
+      id: r.id,
+      number: r.number,
+      date: r.receiptDate,
+      quantity: line.quantity,
+    });
+    receiptsByPo.set(r.purchaseOrderId, prev);
+  }
+
+  const invoicesByPo = new Map<string, ItemPurchaseHistoryInvoice[]>();
+  for (const inv of listPurchaseInvoices()) {
+    if (inv.status === "void") continue;
+    const line = inv.lines.find((l) => l.itemId === id);
+    if (!line) continue;
+    const prev = invoicesByPo.get(inv.purchaseOrderId) ?? [];
+    prev.push({
+      id: inv.id,
+      number: inv.number,
+      date: inv.invoiceDate,
+      status: inv.status,
+      quantity: line.quantity,
+      unitPrice: line.unitPrice,
+    });
+    invoicesByPo.set(inv.purchaseOrderId, prev);
   }
 
   const rows: ItemPurchaseHistoryRow[] = [];
@@ -88,9 +140,11 @@ export function listItemPurchaseHistory(
     const line = po.lines.find((l) => l.itemId === id);
     if (!line) continue;
     const supplier = getSupplierById(po.supplierId);
+    const receipts = receiptsByPo.get(po.id) ?? [];
     rows.push({
       purchaseOrderId: po.id,
       purchaseOrderNumber: po.number,
+      purchaseOrderLineId: line.id,
       supplierId: po.supplierId,
       supplierNameEn: supplier?.nameEn ?? po.supplierId,
       supplierNameAr: supplier?.nameAr ?? po.supplierId,
@@ -101,7 +155,11 @@ export function listItemPurchaseHistory(
       receivedQty: line.receivedQty,
       remainingQty: outstandingQty(line),
       lineTotal: purchaseOrderLineTotal(line),
-      receiptNumbers: receiptNumbersByPo.get(po.id) ?? [],
+      receiptNumbers: receipts.map((r) => r.number),
+      receipts,
+      invoices: invoicesByPo.get(po.id) ?? [],
+      lastLandedCostUsd: item?.lastLandedCostUsd ?? null,
+      lastLandedCostAt: item?.lastLandedCostAt ?? null,
       status: po.status,
     });
   }
@@ -170,6 +228,104 @@ export function getSupplierPurchasingSnapshot(
     receiptCount,
     linkedShipmentCount,
   };
+}
+
+export type PurchaseReceiptReportRow = {
+  key: string;
+  receiptId: string;
+  receiptNumber: string;
+  receiptDate: string;
+  purchaseOrderId: string;
+  purchaseOrderNumber: string;
+  supplierId: string;
+  supplierNameEn: string;
+  supplierNameAr: string;
+  warehouseId: string;
+  warehouseCode: string;
+  lineCount: number;
+  totalQty: number;
+  href: string;
+  poHref: string;
+};
+
+/** Posted goods receipts for inventory reports — never invents draft stock. */
+export function buildPurchaseReceiptReport(opts: {
+  period?: DateRangeValue | null;
+  warehouseId?: string;
+  query?: string;
+} = {}): PurchaseReceiptReportRow[] {
+  const q = opts.query?.trim().toLowerCase() ?? "";
+  const rows: PurchaseReceiptReportRow[] = [];
+  for (const gr of listGoodsReceipts()) {
+    if (opts.period && !isoDateInRange(gr.receiptDate, opts.period)) continue;
+    if (opts.warehouseId && gr.warehouseId !== opts.warehouseId) continue;
+    const po = getPurchaseOrderById(gr.purchaseOrderId);
+    const supplier = po ? getSupplierById(po.supplierId) : undefined;
+    const wh = getWarehouseById(gr.warehouseId);
+    const totalQty = gr.lines.reduce((s, l) => s + l.quantity, 0);
+    const hay = `${gr.number} ${po?.number ?? ""} ${supplier?.nameEn ?? ""} ${supplier?.nameAr ?? ""} ${wh?.code ?? ""}`.toLowerCase();
+    if (q && !hay.includes(q)) continue;
+    rows.push({
+      key: gr.id,
+      receiptId: gr.id,
+      receiptNumber: gr.number,
+      receiptDate: gr.receiptDate,
+      purchaseOrderId: gr.purchaseOrderId,
+      purchaseOrderNumber: po?.number ?? gr.purchaseOrderId,
+      supplierId: po?.supplierId ?? "",
+      supplierNameEn: supplier?.nameEn ?? "",
+      supplierNameAr: supplier?.nameAr ?? "",
+      warehouseId: gr.warehouseId,
+      warehouseCode: wh?.code ?? gr.warehouseId,
+      lineCount: gr.lines.length,
+      totalQty,
+      href: goodsReceiptsHref({ highlight: gr.id, po: gr.purchaseOrderId }),
+      poHref: purchaseOrderDetailsHref(gr.purchaseOrderId),
+    });
+  }
+  return rows.sort((a, b) => b.receiptDate.localeCompare(a.receiptDate));
+}
+
+export function exportPurchaseReceiptReportCsv(
+  rows: readonly PurchaseReceiptReportRow[],
+  locale: Locale,
+): string {
+  const headers =
+    locale === "ar"
+      ? [
+          "الاستلام",
+          "التاريخ",
+          "أمر الشراء",
+          "المورد",
+          "المخزن",
+          "البنود",
+          "الكمية",
+        ]
+      : [
+          "Receipt",
+          "Date",
+          "PO",
+          "Supplier",
+          "Warehouse",
+          "Lines",
+          "Qty",
+        ];
+  const lines = [headers.join(",")];
+  for (const r of rows) {
+    const supplier = locale === "ar" ? r.supplierNameAr : r.supplierNameEn;
+    lines.push(
+      [
+        r.receiptNumber,
+        r.receiptDate,
+        r.purchaseOrderNumber,
+        `"${supplier.replaceAll('"', '""')}"`,
+        r.warehouseCode,
+        String(r.lineCount),
+        String(r.totalQty),
+      ].join(","),
+    );
+  }
+  return lines.join("\n");
 }
 
 /** Resolve deep link for client-activity / notification entity types. */

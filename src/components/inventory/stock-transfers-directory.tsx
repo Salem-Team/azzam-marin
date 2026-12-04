@@ -374,9 +374,29 @@ function StockTransfersInner() {
                     key={t.key}
                     className="border-t border-[var(--am-border-default)]"
                   >
-                    <td className="px-3 py-2.5 font-mono text-[11px]" dir="ltr" title={t.transferKey}>
-                      {t.transferKey.slice(0, 18)}
-                      {t.transferKey.length > 18 ? "…" : ""}
+                    <td className="px-3 py-2.5 align-top" dir="ltr">
+                      <div className="flex max-w-[16rem] flex-col gap-1 sm:max-w-[22rem]">
+                        <code
+                          className="break-all text-[11px] font-mono leading-snug text-[var(--am-text-primary)]"
+                          title={t.transferKey}
+                        >
+                          {t.transferKey}
+                        </code>
+                        <button
+                          type="button"
+                          className="am-focus-ring w-fit text-start text-[10px] font-semibold text-[var(--am-blue-700)] hover:underline"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(t.transferKey);
+                              toast.push(to(locale, "stock.copyOk"));
+                            } catch {
+                              toast.push(to(locale, "stock.copyFail"), "error");
+                            }
+                          }}
+                        >
+                          {to(locale, "stock.copyRef")}
+                        </button>
+                      </div>
                     </td>
                     <td className="px-3 py-2.5">
                       {t.itemCode} — {locale === "ar" ? t.nameAr : t.nameEn}

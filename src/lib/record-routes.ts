@@ -48,6 +48,10 @@ export function importShipmentsHref(options?: {
   return qs ? `/import-shipments?${qs}` : "/import-shipments";
 }
 
+export function importShipmentDetailsHref(id: string): string {
+  return `/import-shipments/${encodeURIComponent(id)}`;
+}
+
 export function purchaseInvoiceDetailsHref(id: string): string {
   return `/purchase-invoices/${encodeURIComponent(id)}`;
 }
@@ -63,6 +67,33 @@ export function supplierDetailsHref(
   const base = `/suppliers/${encodeURIComponent(id)}`;
   if (!options?.tab) return base;
   return `${base}?tab=${encodeURIComponent(options.tab)}`;
+}
+
+export function customerDetailsHref(
+  id: string,
+  options?: { tab?: string },
+): string {
+  const base = `/customers/${encodeURIComponent(id)}`;
+  if (!options?.tab) return base;
+  return `${base}?tab=${encodeURIComponent(options.tab)}`;
+}
+
+/** Quotations list — optional record highlight. */
+export function quotationsHref(options?: { highlight?: string }): string {
+  if (!options?.highlight) return "/quotations";
+  return `/quotations?qt=${encodeURIComponent(options.highlight)}`;
+}
+
+/** Sales invoices list — optional record highlight (`?si=`). */
+export function salesInvoicesHref(options?: { highlight?: string }): string {
+  if (!options?.highlight) return "/sales-invoices";
+  return `/sales-invoices?si=${encodeURIComponent(options.highlight)}`;
+}
+
+/** Sales returns list — optional record highlight (`?sr=`). */
+export function salesReturnsHref(options?: { highlight?: string }): string {
+  if (!options?.highlight) return "/sales-returns";
+  return `/sales-returns?sr=${encodeURIComponent(options.highlight)}`;
 }
 
 export function stocktakingDetailsHref(id: string): string {

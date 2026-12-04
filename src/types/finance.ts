@@ -1,6 +1,9 @@
 export type FinanceAccountStatus = "active" | "inactive";
 
-export type CashMovementReferenceType = "receipt-payment" | "adjustment";
+export type CashMovementReferenceType =
+  | "receipt-payment"
+  | "adjustment"
+  | "transfer";
 
 export interface CashMovement {
   id: string;
@@ -33,6 +36,8 @@ export interface CashboxFormValues {
   nameAr: string;
   currency: "USD" | "EGP";
   status: FinanceAccountStatus;
+  /** Optional opening balance applied as the first movement on create. */
+  openingBalance?: string;
 }
 
 export interface BankAccountRecord {
@@ -58,6 +63,8 @@ export interface BankAccountFormValues {
   accountNumber: string;
   currency: "USD" | "EGP";
   status: FinanceAccountStatus;
+  /** Optional opening balance applied as the first movement on create. */
+  openingBalance?: string;
 }
 
 export type ReceiptPaymentType = "receipt" | "payment";
@@ -79,6 +86,8 @@ export interface ReceiptPaymentRecord {
   notes: string;
   /** Optional link to a posted purchase invoice (supplier payments). */
   purchaseInvoiceId: string | null;
+  /** Optional link to a posted sales invoice (customer receipts). */
+  salesInvoiceId: string | null;
   postedAt: string | null;
   voidedAt: string | null;
   /** Guards party/cash balance reversal on void. */
@@ -99,4 +108,13 @@ export interface ReceiptPaymentFormValues {
   documentDate: string;
   notes: string;
   purchaseInvoiceId?: string;
+  salesInvoiceId?: string;
+}
+
+export interface BankTransferFormValues {
+  fromBankAccountId: string;
+  toBankAccountId: string;
+  amount: string;
+  documentDate: string;
+  notes: string;
 }

@@ -27,6 +27,7 @@ import {
 import {
   activityEntityHref,
   getSupplierPurchasingSnapshot,
+  buildPurchaseReceiptReport,
   listItemPurchaseHistory,
   purchaseOrderReceivingProgress,
 } from "@/lib/purchasing-cross-module";
@@ -234,6 +235,15 @@ describe("purchasing cross-module integration", () => {
     assert.equal(snap.orderedValueByCurrency.USD, 1000);
     assert.equal(snap.receivedValueByCurrency.USD, 1000);
     assert.equal(snap.receiptCount, 2);
+
+    const receiptReport = buildPurchaseReceiptReport({
+      warehouseId: whA.id,
+    });
+    assert.equal(receiptReport.length, 2);
+    assert.equal(
+      receiptReport.reduce((s, r) => s + r.totalQty, 0),
+      100,
+    );
 
     assert.ok(
       listStockMovements().every(

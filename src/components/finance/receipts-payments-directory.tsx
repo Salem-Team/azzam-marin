@@ -1,10 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { Download, Plus, Upload } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { StatusBadge } from "@/components/dashboard/status-badge";
+import {
+  FinanceEmptyState,
+  financeTableClass,
+  financeTdClass,
+  financeThClass,
+  financeTheadClass,
+} from "@/components/finance/finance-ui";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ToastProvider, useToast } from "@/components/ui/toast";
@@ -14,29 +23,57 @@ import { todayIsoDate } from "@/lib/browser-entity-store";
 import { useBankAccounts } from "@/lib/bank-accounts-store";
 import { useCashboxes } from "@/lib/cashboxes-store";
 import { useCustomers } from "@/lib/customers-store";
-import type { DateRangeValue } from "@/lib/date-range";
+import { resolveDatePreset, type DateRangeValue } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
-import { formatMoney } from "@/lib/format";
+import { formatIsoDate, formatMoney } from "@/lib/format";
+import { listPostedInvoicesForSupplier } from "@/lib/accounts-payable";
 import {
   createReceiptPayment,
   exportReceiptsPaymentsCsv,
+  listAllocatableSalesInvoices,
   postReceiptPayment,
   ReceiptPaymentError,
+  salesInvoiceReceiptOutstanding,
   useReceiptsPayments,
   voidReceiptPayment,
 } from "@/lib/receipts-payments-store";
+import {
+  getPurchaseInvoiceById,
+  usePurchaseInvoices,
+} from "@/lib/purchase-invoices-store";
+import {
+  getSalesInvoiceById,
+  useSalesInvoices,
+} from "@/lib/sales-invoices-store";
+import { useSalesReturns } from "@/lib/sales-returns-store";
+import {
+  purchaseInvoiceDetailsHref,
+  salesInvoicesHref,
+} from "@/lib/record-routes";
 import { useSuppliers } from "@/lib/suppliers-store";
+import { resolveVoucherAllocationDisplay } from "@/lib/voucher-allocation-display";
 import { useLocale } from "@/providers/locale-provider";
+import { cn } from "@/lib/cn";
 
 function Inner() {
   const { locale } = useLocale();
   const toast = useToast();
+  const searchParams = useSearchParams();
+  const highlightId = searchParams.get("rp")?.trim() ?? "";
+  const createParam = searchParams.get("create")?.trim() ?? "";
+  const piParam = searchParams.get("pi")?.trim() ?? "";
+  const siParam = searchParams.get("si")?.trim() ?? "";
   const vouchers = useReceiptsPayments();
   const customers = useCustomers();
   const suppliers = useSuppliers();
   const cashboxes = useCashboxes();
   const banks = useBankAccounts();
-  const [period, setPeriod] = useState<DateRangeValue | undefined>();
+  const salesInvoices = useSalesInvoices();
+  const purchaseInvoices = usePurchaseInvoices();
+  const salesReturns = useSalesReturns();
+  const [period, setPeriod] = useState<DateRangeValue>(() =>
+    resolveDatePreset("last30"),
+  );
   const [open, setOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [type, setType] = useState<"receipt" | "payment">("receipt");
@@ -45,6 +82,9 @@ function Inner() {
   const [funding, setFunding] = useState<"cashbox" | "bank">("cashbox");
   const [cashboxId, setCashboxId] = useState("");
   const [bankAccountId, setBankAccountId] = useState("");
+  const [salesInvoiceId, setSalesInvoiceId] = useState("");
+  const [purchaseInvoiceId, setPurchaseInvoiceId] = useState("");
+  const [currency, setCurrency] = useState<"USD" | "EGP">("USD");
 
   const filtered = useMemo(() => {
     return vouchers.filter((v) => {
@@ -53,15 +93,69 @@ function Inner() {
     });
   }, [vouchers, period]);
 
-  function openCreate() {
-    setType("receipt");
-    setPartyId(customers.find((c) => c.status === "active")?.id ?? "");
+  void salesInvoices;
+  void salesReturns;
+  void purchaseInvoices;
+  const allocatableSales =
+    type === "receipt" && partyId
+      ? listAllocatableSalesInvoices(partyId).filter(
+          (i) => i.currency === currency,
+        )
+      : [];
+  const allocatablePurchases =
+    type === "payment" && partyId
+      ? listPostedInvoicesForSupplier(partyId).filter(
+          (i) => i.currency === currency && i.outstandingAmount > 0.009,
+        )
+      : [];
+
+  function openCreate(
+    kind: "receipt" | "payment" = "receipt",
+    opts?: { purchaseInvoiceId?: string; salesInvoiceId?: string },
+  ) {
+    setType(kind);
+    setPartyId(
+      kind === "receipt"
+        ? (customers.find((c) => c.status === "active")?.id ?? "")
+        : (suppliers.find((s) => s.status === "active")?.id ?? ""),
+    );
     setFunding("cashbox");
     setCashboxId(cashboxes[0]?.id ?? "");
     setBankAccountId(banks[0]?.id ?? "");
     setAmount("100");
+    setSalesInvoiceId(opts?.salesInvoiceId ?? "");
+    setPurchaseInvoiceId(opts?.purchaseInvoiceId ?? "");
+    setCurrency("USD");
+    if (opts?.purchaseInvoiceId) {
+      const pi = getPurchaseInvoiceById(opts.purchaseInvoiceId);
+      if (pi) {
+        setPartyId(pi.supplierId);
+        setCurrency(pi.currency);
+        setAmount(String(Math.max(pi.outstandingAmount, 0)));
+      }
+    }
+    if (opts?.salesInvoiceId) {
+      // Sync hydrate (same as PI path) — avoid cold hook race on ?si=
+      const si = getSalesInvoiceById(opts.salesInvoiceId);
+      if (si) {
+        setPartyId(si.customerId);
+        setCurrency(si.currency);
+        const due = salesInvoiceReceiptOutstanding(si.id);
+        setAmount(String(due > 0.009 ? due : 100));
+      }
+    }
     setOpen(true);
   }
+
+  useEffect(() => {
+    if (createParam !== "receipt" && createParam !== "payment") return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- deep-link create once
+    openCreate(createParam, {
+      purchaseInvoiceId: piParam || undefined,
+      salesInvoiceId: siParam || undefined,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- open once from deep-link
+  }, [createParam, piParam, siParam]);
 
   function saveDraft() {
     try {
@@ -73,16 +167,20 @@ function Inner() {
         cashboxId,
         bankAccountId,
         amount,
-        currency: "USD",
+        currency,
         documentDate: todayIsoDate(),
         notes: "",
+        salesInvoiceId: salesInvoiceId || undefined,
+        purchaseInvoiceId: purchaseInvoiceId || undefined,
       });
       toast.push(to(locale, "ops.saveSuccess"));
       setOpen(false);
     } catch (e) {
       toast.push(
         e instanceof ReceiptPaymentError
-          ? e.code
+          ? e.code === "insufficient-funds"
+            ? tif(locale, "rp.err.insufficient-funds")
+            : e.code
           : to(locale, "ops.saveError"),
         "error",
       );
@@ -90,6 +188,14 @@ function Inner() {
   }
 
   const parties = type === "receipt" ? customers : suppliers;
+
+  useEffect(() => {
+    if (!highlightId) return;
+    const el = document.querySelector(`[data-rp-id="${highlightId}"]`);
+    if (el instanceof HTMLElement) {
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }, [highlightId, filtered]);
 
   return (
     <PageFrame className="am-page--flow gap-3">
@@ -127,48 +233,139 @@ function Inner() {
           <button
             type="button"
             className="am-btn am-btn--primary"
-            onClick={openCreate}
+            onClick={() => openCreate("receipt")}
           >
             <Plus className="size-3.5" aria-hidden />
             {tif(locale, "rp.add")}
           </button>
         </div>
       </div>
-      <PageSurface fill={false}>
+      <PageSurface fill={false} className="overflow-hidden">
         {filtered.length === 0 ? (
-          <p className="p-6 text-center text-[13px] text-[var(--am-text-secondary)]">
-            {tif(locale, "rp.empty")}
-          </p>
+          <FinanceEmptyState
+            message={tif(locale, "rp.empty")}
+            actionLabel={tif(locale, "rp.add")}
+            onAction={() => openCreate("receipt")}
+          />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-[12.5px]">
-              <thead className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
+          <div className="am-table-scroll">
+            <table className={financeTableClass}>
+              <thead className={financeTheadClass}>
                 <tr>
-                  <th className="px-3 py-2 text-start">{tif(locale, "rp.number")}</th>
-                  <th className="px-3 py-2 text-start">{tif(locale, "rp.type")}</th>
-                  <th className="px-3 py-2 text-start">{tif(locale, "rp.date")}</th>
-                  <th className="px-3 py-2 text-end">{tif(locale, "rp.amount")}</th>
-                  <th className="px-3 py-2 text-start">{tif(locale, "rp.status")}</th>
-                  <th className="px-3 py-2 text-end">{to(locale, "ops.actions")}</th>
+                  <th className={`${financeThClass} text-start`}>
+                    {tif(locale, "rp.number")}
+                  </th>
+                  <th className={`${financeThClass} text-start`}>
+                    {tif(locale, "rp.type")}
+                  </th>
+                  <th className={`${financeThClass} text-start`}>
+                    {tif(locale, "rp.date")}
+                  </th>
+                  <th className={`${financeThClass} text-end`}>
+                    {tif(locale, "rp.amount")}
+                  </th>
+                  <th className={`${financeThClass} text-start`}>
+                    {tif(locale, "rp.allocation")}
+                  </th>
+                  <th className={`${financeThClass} text-start`}>
+                    {tif(locale, "rp.status")}
+                  </th>
+                  <th className={`${financeThClass} text-end`}>
+                    {to(locale, "ops.actions")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((v) => (
+                {filtered.map((v) => {
+                  const alloc = resolveVoucherAllocationDisplay(v);
+                  const linkedPi =
+                    v.type === "payment" && alloc.linkedDocumentId
+                      ? getPurchaseInvoiceById(alloc.linkedDocumentId)
+                      : undefined;
+                  const linkedSi =
+                    v.type === "receipt" && alloc.linkedDocumentId
+                      ? getSalesInvoiceById(alloc.linkedDocumentId)
+                      : undefined;
+                  return (
                   <tr
                     key={v.id}
-                    className="border-t border-[var(--am-border-default)]"
+                    data-rp-id={v.id}
+                    className={cn(
+                      "border-t border-[var(--am-border-default)] am-transition-colors hover:bg-[color-mix(in_srgb,var(--am-blue-100)_28%,transparent)]",
+                      highlightId === v.id || highlightId === v.number
+                        ? "bg-[color-mix(in_srgb,var(--am-blue-500)_12%,transparent)]"
+                        : undefined,
+                    )}
                   >
-                    <td className="px-3 py-2 font-mono" dir="ltr">
+                    <td className={`${financeTdClass} font-mono`} dir="ltr">
                       {v.number}
                     </td>
-                    <td className="px-3 py-2">{v.type}</td>
-                    <td className="px-3 py-2" dir="ltr">
-                      {v.documentDate}
+                    <td className={financeTdClass}>
+                      {v.type === "receipt"
+                        ? tif(locale, "rp.type.receipt")
+                        : tif(locale, "rp.type.payment")}
                     </td>
-                    <td className="px-3 py-2 text-end" dir="ltr">
+                    <td className={financeTdClass} dir="ltr">
+                      {formatIsoDate(v.documentDate, locale)}
+                    </td>
+                    <td
+                      className={`${financeTdClass} am-text-financial text-end font-semibold`}
+                      dir="ltr"
+                    >
                       {formatMoney(v.amount, v.currency, locale)}
                     </td>
-                    <td className="px-3 py-2">
+                    <td className={financeTdClass}>
+                      {alloc.kind === "draft" ? (
+                        <span className="text-[11px] text-[var(--am-text-muted)]">
+                          {tif(locale, "rp.allocation.draft")}
+                        </span>
+                      ) : alloc.kind === "invoice-linked" ? (
+                        <div className="space-y-0.5">
+                          <p className="text-[11px] font-medium text-[var(--am-success-600)]">
+                            {tif(locale, "rp.allocation.invoiceLinked")}
+                          </p>
+                          {linkedPi ? (
+                            <Link
+                              href={purchaseInvoiceDetailsHref(linkedPi.id)}
+                              className="am-focus-ring font-mono text-[11px] text-[var(--am-blue-700)] hover:underline"
+                              dir="ltr"
+                            >
+                              {linkedPi.number}
+                            </Link>
+                          ) : null}
+                          {linkedSi ? (
+                            <Link
+                              href={salesInvoicesHref({
+                                highlight: linkedSi.id,
+                              })}
+                              className="am-focus-ring font-mono text-[11px] text-[var(--am-blue-700)] hover:underline"
+                              dir="ltr"
+                            >
+                              {linkedSi.number}
+                            </Link>
+                          ) : null}
+                        </div>
+                      ) : alloc.kind === "no-invoice-link" ? (
+                        <div className="max-w-[11rem] space-y-0.5">
+                          <p className="text-[11px] font-medium text-[var(--am-warning-600)]">
+                            {tif(locale, "rp.allocation.noInvoiceLink")}
+                          </p>
+                          {alloc.fifoMayApply ? (
+                            <p
+                              className="text-[10px] leading-snug text-[var(--am-text-muted)]"
+                              title={tif(locale, "rp.allocation.fifoHint")}
+                            >
+                              {tif(locale, "rp.allocation.fifoHint")}
+                            </p>
+                          ) : null}
+                        </div>
+                      ) : (
+                        <span className="text-[11px] text-[var(--am-text-muted)]">
+                          —
+                        </span>
+                      )}
+                    </td>
+                    <td className={financeTdClass}>
                       <StatusBadge
                         tone={
                           v.status === "posted"
@@ -186,7 +383,7 @@ function Inner() {
                         }
                       />
                     </td>
-                    <td className="px-3 py-2 text-end">
+                    <td className={`${financeTdClass} text-end`}>
                       {v.status === "draft" ? (
                         <button
                           type="button"
@@ -231,7 +428,8 @@ function Inner() {
                       ) : null}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -262,13 +460,30 @@ function Inner() {
           <select
             className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
             value={partyId}
-            onChange={(e) => setPartyId(e.target.value)}
+            onChange={(e) => {
+              setPartyId(e.target.value);
+              setSalesInvoiceId("");
+              setPurchaseInvoiceId("");
+            }}
           >
             {parties.map((p) => (
               <option key={p.id} value={p.id}>
                 {locale === "ar" ? p.nameAr : p.nameEn}
               </option>
             ))}
+          </select>
+          <select
+            className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
+            value={currency}
+            onChange={(e) => {
+              setCurrency(e.target.value as "USD" | "EGP");
+              setSalesInvoiceId("");
+              setPurchaseInvoiceId("");
+            }}
+            aria-label={tif(locale, "cb.currency")}
+          >
+            <option value="USD">USD</option>
+            <option value="EGP">EGP</option>
           </select>
           <select
             className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
@@ -299,6 +514,35 @@ function Inner() {
               {banks.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.code}
+                </option>
+              ))}
+            </select>
+          )}
+          {type === "receipt" ? (
+            <select
+              className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
+              value={salesInvoiceId}
+              onChange={(e) => setSalesInvoiceId(e.target.value)}
+              aria-label={tif(locale, "rp.salesInvoice")}
+            >
+              <option value="">{tif(locale, "rp.none")}</option>
+              {allocatableSales.map((inv) => (
+                <option key={inv.id} value={inv.id}>
+                  {inv.number}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <select
+              className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
+              value={purchaseInvoiceId}
+              onChange={(e) => setPurchaseInvoiceId(e.target.value)}
+              aria-label={tif(locale, "rp.purchaseInvoice")}
+            >
+              <option value="">{tif(locale, "rp.none")}</option>
+              {allocatablePurchases.map((inv) => (
+                <option key={inv.id} value={inv.id}>
+                  {inv.number} ({inv.outstandingAmount})
                 </option>
               ))}
             </select>

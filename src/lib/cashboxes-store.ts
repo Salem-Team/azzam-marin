@@ -149,15 +149,32 @@ export function createCashbox(values: CashboxFormValues): CashboxRecord {
     throw new CashboxError("duplicate-code");
   }
   const now = nowIso();
+  const opening = Math.max(0, Number(values.openingBalance) || 0);
+  const id = generatePrefixedId("cb", cashboxes.map((c) => c.id));
+  const openingMovement =
+    opening > 0
+      ? [
+          normalizeMovement({
+            id: generatePrefixedId("cbm", []),
+            at: now,
+            amount: opening,
+            balanceAfter: opening,
+            referenceType: "adjustment",
+            referenceId: id,
+            noteEn: "Opening balance",
+            noteAr: "رصيد افتتاحي",
+          }),
+        ]
+      : [];
   const record = normalize({
-    id: generatePrefixedId("cb", cashboxes.map((c) => c.id)),
+    id,
     code,
     nameEn: values.nameEn,
     nameAr: values.nameAr,
     currency: values.currency,
-    balance: 0,
+    balance: opening,
     status: values.status,
-    movements: [],
+    movements: openingMovement,
     createdAt: now,
     updatedAt: now,
   });
@@ -191,6 +208,9 @@ export function __applyCashboxMovement(
   if (!box) throw new CashboxError("not-found");
   if (box.status !== "active") throw new CashboxError("inactive");
   const nextBalance = box.balance + amount;
+  if (nextBalance < -0.009) {
+    throw new CashboxError("insufficient-funds");
+  }
   const movement = normalizeMovement({
     id: generatePrefixedId("cbm", box.movements.map((m) => m.id)),
     at: nowIso(),

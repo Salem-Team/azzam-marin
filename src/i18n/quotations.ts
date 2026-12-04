@@ -3,6 +3,8 @@ import type { Locale } from "@/types/i18n";
 export type QuotationKey =
   | "qt.title"
   | "qt.create"
+  | "qt.edit"
+  | "qt.print"
   | "qt.import"
   | "qt.export"
   | "qt.importUnavailable"
@@ -32,6 +34,7 @@ export type QuotationKey =
   | "qt.convert"
   | "qt.delete"
   | "qt.warehouse"
+  | "qt.payment"
   | "qt.convertTitle"
   | "qt.toast.created"
   | "qt.toast.updated"
@@ -65,6 +68,8 @@ export type QuotationKey =
 const en: Record<QuotationKey, string> = {
   "qt.title": "Quotations",
   "qt.create": "Create quotation",
+  "qt.edit": "Edit draft",
+  "qt.print": "Print",
   "qt.import": "Import",
   "qt.export": "Export",
   "qt.importUnavailable":
@@ -96,6 +101,7 @@ const en: Record<QuotationKey, string> = {
   "qt.convert": "To invoice",
   "qt.delete": "Delete",
   "qt.warehouse": "Warehouse (for invoice)",
+  "qt.payment": "Payment method",
   "qt.convertTitle": "Convert to sales invoice",
   "qt.toast.created": "Draft quotation created.",
   "qt.toast.updated": "Quotation updated.",
@@ -130,6 +136,8 @@ const en: Record<QuotationKey, string> = {
 const ar: Record<QuotationKey, string> = {
   "qt.title": "عروض الأسعار",
   "qt.create": "إنشاء عرض سعر",
+  "qt.edit": "تعديل المسودة",
+  "qt.print": "طباعة",
   "qt.import": "استيراد",
   "qt.export": "تصدير",
   "qt.importUnavailable":
@@ -161,6 +169,7 @@ const ar: Record<QuotationKey, string> = {
   "qt.convert": "إلى فاتورة",
   "qt.delete": "حذف",
   "qt.warehouse": "المخزن (للفاتورة)",
+  "qt.payment": "طريقة الدفع",
   "qt.convertTitle": "تحويل إلى فاتورة بيع",
   "qt.toast.created": "تم إنشاء مسودة عرض السعر.",
   "qt.toast.updated": "تم تحديث عرض السعر.",

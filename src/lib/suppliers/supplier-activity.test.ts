@@ -47,16 +47,14 @@ describe("supplier activity feed", () => {
     __resetSupplierAuditForTests();
   });
 
-  it("merges ledger transactions for alexandria", () => {
+  it("uses live documents only (no fabricated mock ledger rows)", () => {
     const supplier = normalizeSupplierRecord(
       INITIAL_SUPPLIERS.find((s) => s.id === "sup-alexandria")!,
     );
     const feed = buildSupplierActivityFeed(supplier);
-    const kinds = new Set(feed.map((i) => i.kind));
-    assert.ok(kinds.has("supplier.po"));
-    assert.ok(kinds.has("supplier.purchase"));
-    assert.ok(kinds.has("supplier.payment"));
-    assert.equal(feed.length, 9);
+    // Without seeded POs / posted invoices / payments, feed is empty.
+    assert.equal(feed.length, 0);
+    assert.ok(!feed.some((i) => i.id.startsWith("act-po-demo")));
   });
 
   it("includes audit events and formats bilingual titles", () => {

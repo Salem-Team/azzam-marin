@@ -10,6 +10,7 @@ import { QuickShortcutsCard } from "@/components/dashboard/quick-shortcuts-card"
 import { RecentOperationsCard } from "@/components/dashboard/recent-operations-card";
 import { SalesTrendChart } from "@/components/dashboard/sales-trend-chart";
 import { ShipmentStatusCard } from "@/components/dashboard/shipment-status-card";
+import { StocktakingOpsCard } from "@/components/dashboard/stocktaking-ops-card";
 import { resolveDatePreset, type DateRangeValue } from "@/lib/date-range";
 
 export function DashboardHome() {
@@ -26,6 +27,10 @@ export function DashboardHome() {
         <div className="relative z-10 -mt-5 px-0">
           <DashboardKpiRow period={period} />
         </div>
+      </div>
+
+      <div className="relative z-[1]">
+        <StocktakingOpsCard period={period} />
       </div>
 
       <div className="am-dash-mid-grid relative z-[1]">

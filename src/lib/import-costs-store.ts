@@ -49,11 +49,20 @@ function isRecord(value: unknown): value is ImportCostRecord {
 }
 
 function normalizeCharge(line: ImportCostChargeLine): ImportCostChargeLine {
+  const methodRaw = line.allocationMethod;
+  const allocationMethod =
+    methodRaw === "quantity" ||
+    methodRaw === "weight" ||
+    methodRaw === "value" ||
+    methodRaw === "manual"
+      ? methodRaw
+      : null;
   return {
     ...line,
     descriptionEn: line.descriptionEn?.trim() ?? "",
     descriptionAr: line.descriptionAr?.trim() ?? "",
     amount: Math.max(0, Number(line.amount) || 0),
+    allocationMethod,
   };
 }
 
@@ -177,6 +186,9 @@ function parseCharges(
         descriptionEn: form.descriptionEn,
         descriptionAr: form.descriptionAr,
         amount,
+        allocationMethod: form.allocationMethod
+          ? normalizeMethod(form.allocationMethod)
+          : null,
       }),
     );
   }
@@ -274,7 +286,13 @@ export function previewImportCostAllocation(
   const totalCharges = importCostChargeTotal(cost);
   if (totalCharges <= 0) throw new ImportCostError("no-charges");
 
-  if (cost.allocationMethod === "manual") {
+  const usesDocumentManual =
+    cost.allocationMethod === "manual" &&
+    cost.charges.every(
+      (c) => !c.allocationMethod || c.allocationMethod === "manual",
+    );
+
+  if (usesDocumentManual) {
     const shareByItem = new Map(
       cost.manualShares.map((s) => [s.itemId, s.amount] as const),
     );
@@ -303,15 +321,35 @@ export function previewImportCostAllocation(
     };
   }
 
-  const bases = shipment.lines.map((l) =>
-    allocationBasis(l, cost.allocationMethod),
-  );
-  const basisSum = bases.reduce((a, b) => a + b, 0);
-  if (basisSum <= 0) throw new ImportCostError("zero-basis");
+  /** Per-charge allocation (annex §33) with document method as default. */
+  const shareByItemId = new Map<string, number>();
+  for (const line of shipment.lines) shareByItemId.set(line.itemId, 0);
+
+  for (const charge of cost.charges) {
+    if (!(charge.amount > 0)) continue;
+    const method =
+      charge.allocationMethod && charge.allocationMethod !== "manual"
+        ? charge.allocationMethod
+        : cost.allocationMethod === "manual"
+          ? "value"
+          : cost.allocationMethod;
+
+    const bases = shipment.lines.map((l) => allocationBasis(l, method));
+    const basisSum = bases.reduce((a, b) => a + b, 0);
+    if (basisSum <= 0) throw new ImportCostError("zero-basis");
+
+    shipment.lines.forEach((line, index) => {
+      const share = (bases[index]! / basisSum) * charge.amount;
+      shareByItemId.set(
+        line.itemId,
+        (shareByItemId.get(line.itemId) ?? 0) + share,
+      );
+    });
+  }
 
   let allocatedSum = 0;
-  const lines = shipment.lines.map((line, index) => {
-    const shareTotal = (bases[index]! / basisSum) * totalCharges;
+  const lines = shipment.lines.map((line) => {
+    const shareTotal = shareByItemId.get(line.itemId) ?? 0;
     allocatedSum += shareTotal;
     const perUnit = line.quantity > 0 ? shareTotal / line.quantity : 0;
     return {
@@ -323,9 +361,13 @@ export function previewImportCostAllocation(
     };
   });
 
+  const mixed = cost.charges.some(
+    (c) => c.allocationMethod && c.allocationMethod !== cost.allocationMethod,
+  );
+
   return {
     shipmentId,
-    method: cost.allocationMethod,
+    method: mixed ? cost.allocationMethod : cost.allocationMethod,
     totalCharges,
     totalAllocated: allocatedSum,
     lines,

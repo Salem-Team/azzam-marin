@@ -1,0 +1,362 @@
+/**
+ * Customer AR projections from posted sales invoices, returns, and receipt vouchers.
+ * Frontend-local — not a server AR ledger.
+ */
+
+import { todayIsoDate } from "@/lib/browser-entity-store";
+import { getCustomerById } from "@/lib/customers-store";
+import { listReceiptsPayments } from "@/lib/receipts-payments-store";
+import {
+  getSalesInvoiceById,
+  listSalesInvoices,
+  salesInvoiceLineNet,
+  salesInvoiceTotal,
+} from "@/lib/sales-invoices-store";
+import { listSalesReturns } from "@/lib/sales-returns-store";
+import {
+  customerDetailsHref,
+  salesInvoicesHref,
+  salesReturnsHref,
+} from "@/lib/record-routes";
+import type { ApAgingBucket } from "@/lib/accounts-payable";
+import { apAgingBucket } from "@/lib/accounts-payable";
+
+export interface CustomerStatementLine {
+  id: string;
+  date: string;
+  kind: "invoice" | "receipt" | "return";
+  labelEn: string;
+  labelAr: string;
+  debit: number;
+  credit: number;
+  currency: "USD" | "EGP";
+  href: string | null;
+}
+
+export interface CustomerHistorySummary {
+  invoiceCount: number;
+  returnCount: number;
+  receiptCount: number;
+  invoicedTotal: number;
+  returnedTotal: number;
+  receiptsTotal: number;
+  /** @deprecated Prefer currency-split fields — mixed sum is not a USD total. */
+  outstanding: number;
+  invoicedUsd: number;
+  invoicedEgp: number;
+  returnedUsd: number;
+  returnedEgp: number;
+  receiptsUsd: number;
+  receiptsEgp: number;
+  outstandingUsd: number;
+  outstandingEgp: number;
+}
+
+function postedReturnCreditForInvoice(
+  invoiceId: string,
+  customerId: string,
+  asOfDate?: string,
+): number {
+  const invoice = getSalesInvoiceById(invoiceId);
+  if (!invoice || invoice.customerId !== customerId) return 0;
+  if (invoice.status !== "posted") return 0;
+
+  let credit = 0;
+  for (const ret of listSalesReturns()) {
+    if (ret.invoiceId !== invoiceId || ret.status !== "posted") continue;
+    if (asOfDate && ret.returnDate > asOfDate) continue;
+    for (const line of ret.lines) {
+      const invLine = invoice.lines.find((l) => l.itemId === line.itemId);
+      if (!invLine) continue;
+      const unitNet =
+        invLine.quantity > 0
+          ? salesInvoiceLineNet(invLine) / invLine.quantity
+          : 0;
+      credit += unitNet * line.quantity;
+    }
+  }
+  return credit;
+}
+
+export function postedSalesReturnCreditsForCustomer(
+  customerId: string,
+): number {
+  let total = 0;
+  for (const inv of listSalesInvoices()) {
+    if (inv.customerId !== customerId || inv.status !== "posted") continue;
+    total += postedReturnCreditForInvoice(inv.id, customerId);
+  }
+  return total;
+}
+
+export function postedSalesReturnCreditsForCustomerByCurrency(
+  customerId: string,
+): { USD: number; EGP: number } {
+  const out = { USD: 0, EGP: 0 };
+  for (const inv of listSalesInvoices()) {
+    if (inv.customerId !== customerId || inv.status !== "posted") continue;
+    out[inv.currency] += postedReturnCreditForInvoice(inv.id, customerId);
+  }
+  return out;
+}
+
+export function buildCustomerHistorySummary(
+  customerId: string,
+): CustomerHistorySummary {
+  const invoices = listSalesInvoices().filter(
+    (i) => i.customerId === customerId && i.status === "posted",
+  );
+  const invoiceIds = new Set(invoices.map((i) => i.id));
+  const returns = listSalesReturns().filter(
+    (r) => r.status === "posted" && invoiceIds.has(r.invoiceId),
+  );
+  const receipts = listReceiptsPayments().filter((v) => {
+    if (v.status !== "posted") return false;
+    if (v.type !== "receipt" || v.partyType !== "customer") return false;
+    if (v.partyId !== customerId) return false;
+    // Drop receipts bound to cancelled/missing invoices (cancel without void)
+    if (v.salesInvoiceId) {
+      const inv = getSalesInvoiceById(v.salesInvoiceId);
+      if (!inv || inv.status === "cancelled") return false;
+    }
+    return true;
+  });
+
+  let invoicedUsd = 0;
+  let invoicedEgp = 0;
+  for (const i of invoices) {
+    const t = salesInvoiceTotal(i);
+    if (i.currency === "EGP") invoicedEgp += t;
+    else invoicedUsd += t;
+  }
+  const returnedBy = postedSalesReturnCreditsForCustomerByCurrency(customerId);
+  let receiptsUsd = 0;
+  let receiptsEgp = 0;
+  for (const v of receipts) {
+    if (v.currency === "EGP") receiptsEgp += v.amount;
+    else receiptsUsd += v.amount;
+  }
+  const invoicedTotal = invoicedUsd + invoicedEgp;
+  const returnedTotal = returnedBy.USD + returnedBy.EGP;
+  const receiptsTotal = receiptsUsd + receiptsEgp;
+  const outstandingUsd = Math.max(0, invoicedUsd - returnedBy.USD - receiptsUsd);
+  const outstandingEgp = Math.max(0, invoicedEgp - returnedBy.EGP - receiptsEgp);
+
+  return {
+    invoiceCount: invoices.length,
+    returnCount: returns.length,
+    receiptCount: receipts.length,
+    invoicedTotal,
+    returnedTotal,
+    receiptsTotal,
+    outstanding: outstandingUsd + outstandingEgp,
+    invoicedUsd,
+    invoicedEgp,
+    returnedUsd: returnedBy.USD,
+    returnedEgp: returnedBy.EGP,
+    receiptsUsd,
+    receiptsEgp,
+    outstandingUsd,
+    outstandingEgp,
+  };
+}
+
+export function buildCustomerDerivedStatement(
+  customerId: string,
+): CustomerStatementLine[] {
+  const lines: CustomerStatementLine[] = [];
+
+  for (const inv of listSalesInvoices()) {
+    if (inv.customerId !== customerId || inv.status !== "posted") continue;
+    lines.push({
+      id: inv.id,
+      date: inv.invoiceDate,
+      kind: "invoice",
+      labelEn: `Sales invoice ${inv.number}`,
+      labelAr: `فاتورة مبيعات ${inv.number}`,
+      debit: salesInvoiceTotal(inv),
+      credit: 0,
+      currency: inv.currency,
+      href: salesInvoicesHref({ highlight: inv.id }),
+    });
+  }
+
+  for (const ret of listSalesReturns()) {
+    if (ret.status !== "posted") continue;
+    const inv = getSalesInvoiceById(ret.invoiceId);
+    if (!inv || inv.customerId !== customerId) continue;
+    let thisCredit = 0;
+    for (const line of ret.lines) {
+      const invLine = inv.lines.find((l) => l.itemId === line.itemId);
+      if (!invLine) continue;
+      const unitNet =
+        invLine.quantity > 0
+          ? salesInvoiceLineNet(invLine) / invLine.quantity
+          : 0;
+      thisCredit += unitNet * line.quantity;
+    }
+    lines.push({
+      id: ret.id,
+      date: ret.returnDate,
+      kind: "return",
+      labelEn: `Sales return ${ret.number}`,
+      labelAr: `مرتجع مبيعات ${ret.number}`,
+      debit: 0,
+      credit: thisCredit,
+      currency: inv.currency,
+      href: salesReturnsHref({ highlight: ret.id }),
+    });
+  }
+
+  for (const v of listReceiptsPayments()) {
+    if (v.status !== "posted") continue;
+    if (v.type !== "receipt" || v.partyType !== "customer") continue;
+    if (v.partyId !== customerId) continue;
+    if (v.salesInvoiceId) {
+      const linked = getSalesInvoiceById(v.salesInvoiceId);
+      if (!linked || linked.status === "cancelled") continue;
+    }
+    lines.push({
+      id: v.id,
+      date: v.documentDate,
+      kind: "receipt",
+      labelEn: `Receipt ${v.number}`,
+      labelAr: `سند قبض ${v.number}`,
+      debit: 0,
+      credit: v.amount,
+      currency: v.currency,
+      href: `/receipts-payments?rp=${encodeURIComponent(v.id)}`,
+    });
+  }
+
+  return lines.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+}
+
+export function customerProfileHref(customerId: string, tab?: string): string {
+  return customerDetailsHref(customerId, tab ? { tab } : undefined);
+}
+
+export interface ArAgingRow {
+  invoiceId: string;
+  invoiceNumber: string;
+  customerId: string;
+  customerCode: string;
+  customerNameEn: string;
+  customerNameAr: string;
+  currency: "USD" | "EGP";
+  /** Sales invoices have no due-date field — age from invoice date. */
+  invoiceDate: string;
+  outstandingAmount: number;
+  bucket: ApAgingBucket;
+}
+
+/**
+ * Credit-sale invoices with remaining amount after return credits and receipts.
+ * Invoice-linked receipts reduce that invoice first; remaining unallocated
+ * receipts for the same customer+currency apply FIFO (oldest invoice date).
+ * Customer-level AR (`buildCustomerHistorySummary`) remains the party SoT.
+ */
+export function listArAgingRows(asOfDate = todayIsoDate()): ArAgingRow[] {
+  type Working = {
+    invoiceId: string;
+    invoiceNumber: string;
+    customerId: string;
+    currency: "USD" | "EGP";
+    invoiceDate: string;
+    remaining: number;
+  };
+
+  const working: Working[] = [];
+  for (const inv of listSalesInvoices()) {
+    if (inv.status !== "posted") continue;
+    if (inv.paymentMethod !== "credit") continue;
+    if (inv.invoiceDate > asOfDate) continue;
+    const total = salesInvoiceTotal(inv);
+    const returned = postedReturnCreditForInvoice(
+      inv.id,
+      inv.customerId,
+      asOfDate,
+    );
+    const remaining = Math.max(0, total - returned);
+    if (remaining <= 0) continue;
+    working.push({
+      invoiceId: inv.id,
+      invoiceNumber: inv.number,
+      customerId: inv.customerId,
+      currency: inv.currency,
+      invoiceDate: inv.invoiceDate,
+      remaining,
+    });
+  }
+
+  const receipts = listReceiptsPayments().filter((v) => {
+    if (v.status !== "posted") return false;
+    if (v.type !== "receipt" || v.partyType !== "customer") return false;
+    if (v.salesInvoiceId) {
+      const inv = getSalesInvoiceById(v.salesInvoiceId);
+      if (!inv || inv.status === "cancelled") return false;
+    }
+    return true;
+  });
+
+  // 1) Apply invoice-linked receipts dated on/before asOf
+  for (const v of receipts) {
+    if (!v.salesInvoiceId) continue;
+    if (v.documentDate > asOfDate) continue;
+    const row = working.find((w) => w.invoiceId === v.salesInvoiceId);
+    if (!row) continue;
+    if (row.currency !== v.currency) continue;
+    row.remaining = Math.max(0, row.remaining - v.amount);
+  }
+
+  // 2) FIFO unallocated receipts per customer + currency (on/before asOf)
+  const unallocated = receipts
+    .filter((v) => !v.salesInvoiceId && v.documentDate <= asOfDate)
+    .sort(
+      (a, b) =>
+        a.documentDate.localeCompare(b.documentDate) ||
+        a.id.localeCompare(b.id),
+    );
+
+  for (const v of unallocated) {
+    let left = v.amount;
+    const targets = working
+      .filter(
+        (w) =>
+          w.customerId === v.partyId &&
+          w.currency === v.currency &&
+          w.remaining > 0 &&
+          w.invoiceDate <= asOfDate,
+      )
+      .sort(
+        (a, b) =>
+          a.invoiceDate.localeCompare(b.invoiceDate) ||
+          a.invoiceId.localeCompare(b.invoiceId),
+      );
+    for (const row of targets) {
+      if (left <= 0) break;
+      const apply = Math.min(row.remaining, left);
+      row.remaining -= apply;
+      left -= apply;
+    }
+  }
+
+  const rows: ArAgingRow[] = [];
+  for (const w of working) {
+    if (w.remaining <= 0.009) continue;
+    const customer = getCustomerById(w.customerId);
+    rows.push({
+      invoiceId: w.invoiceId,
+      invoiceNumber: w.invoiceNumber,
+      customerId: w.customerId,
+      customerCode: customer?.code ?? "",
+      customerNameEn: customer?.nameEn ?? w.customerId,
+      customerNameAr: customer?.nameAr ?? w.customerId,
+      currency: w.currency,
+      invoiceDate: w.invoiceDate,
+      outstandingAmount: w.remaining,
+      bucket: apAgingBucket(w.invoiceDate, asOfDate),
+    });
+  }
+  return rows.sort((a, b) => a.invoiceDate.localeCompare(b.invoiceDate));
+}

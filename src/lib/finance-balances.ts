@@ -3,8 +3,13 @@
  * Browser-local demo; not server ACID.
  */
 
+import { postedPurchaseInvoiceOutstandingByCurrency } from "@/lib/accounts-payable";
 import { listBankAccounts } from "@/lib/bank-accounts-store";
 import { listCashboxes } from "@/lib/cashboxes-store";
+import {
+  postedSalesReturnCreditsForCustomer,
+  postedSalesReturnCreditsForCustomerByCurrency,
+} from "@/lib/customer-ar";
 import { listCustomers } from "@/lib/customers-store";
 import {
   listPurchaseInvoices,
@@ -23,9 +28,26 @@ export interface CustomerBalanceRow {
   nameEn: string;
   nameAr: string;
   invoicedTotal: number;
+  invoicedUsd: number;
+  invoicedEgp: number;
+  returnedCredits: number;
+  returnedUsd: number;
+  returnedEgp: number;
   receiptsFromVouchers: number;
+  receiptsUsd: number;
+  receiptsEgp: number;
   receiptsOnRecord: number;
+  /** USD outstanding (primary balance column for KPI continuity). */
   balance: number;
+  outstandingUsd: number;
+  outstandingEgp: number;
+  /**
+   * Customer credit surplus when receipts + return credits exceed invoiced
+   * (currency-split). Display-only — cash refund of surplus is OUT_OF_SCOPE
+   * per Technical Annex §10.3 (balances / dues / statements; no cash-out refund).
+   */
+  creditSurplusUsd: number;
+  creditSurplusEgp: number;
   methodNoteEn: string;
   methodNoteAr: string;
 }
@@ -45,6 +67,8 @@ export interface SupplierBalanceRow {
   outstandingEgp: number;
   poApprovedTotal: number;
   paymentsFromVouchers: number;
+  paymentsUsd: number;
+  paymentsEgp: number;
   paymentsOnRecord: number;
   /**
    * AP outstanding = sum of posted invoice outstanding (USD+EGP shown separately;
@@ -55,16 +79,44 @@ export interface SupplierBalanceRow {
   methodNoteAr: string;
 }
 
+function isActiveCustomerReceipt(v: {
+  status: string;
+  type: string;
+  partyType: string;
+  partyId: string;
+  salesInvoiceId?: string | null;
+}): boolean {
+  if (v.status !== "posted") return false;
+  if (v.type !== "receipt" || v.partyType !== "customer") return false;
+  if (v.salesInvoiceId) {
+    const inv = listSalesInvoices().find((i) => i.id === v.salesInvoiceId);
+    if (!inv || inv.status === "cancelled") return false;
+  }
+  return true;
+}
+
 function postedCustomerReceipts(customerId: string): number {
   return listReceiptsPayments()
-    .filter(
-      (v) =>
-        v.status === "posted" &&
-        v.type === "receipt" &&
-        v.partyType === "customer" &&
-        v.partyId === customerId,
-    )
+    .filter((v) => isActiveCustomerReceipt(v) && v.partyId === customerId)
     .reduce((s, v) => s + v.amount, 0);
+}
+
+function postedCustomerReceiptsByCurrency(customerId: string): {
+  USD: number;
+  EGP: number;
+} {
+  const out = { USD: 0, EGP: 0 };
+  for (const v of listReceiptsPayments()) {
+    if (v.status !== "posted") continue;
+    if (v.type !== "receipt" || v.partyType !== "customer") continue;
+    if (v.partyId !== customerId) continue;
+    if (v.salesInvoiceId) {
+      const inv = listSalesInvoices().find((i) => i.id === v.salesInvoiceId);
+      if (!inv || inv.status === "cancelled") continue;
+    }
+    out[v.currency] += v.amount;
+  }
+  return out;
 }
 
 function postedSupplierPayments(supplierId: string): number {
@@ -79,28 +131,70 @@ function postedSupplierPayments(supplierId: string): number {
     .reduce((s, v) => s + v.amount, 0);
 }
 
+function postedSupplierPaymentsByCurrency(supplierId: string): {
+  USD: number;
+  EGP: number;
+} {
+  const out = { USD: 0, EGP: 0 };
+  for (const v of listReceiptsPayments()) {
+    if (v.status !== "posted") continue;
+    if (v.type !== "payment" || v.partyType !== "supplier") continue;
+    if (v.partyId !== supplierId) continue;
+    out[v.currency] += v.amount;
+  }
+  return out;
+}
+
 export function buildCustomerBalanceRows(): CustomerBalanceRow[] {
   const invoices = listSalesInvoices().filter((i) => i.status === "posted");
   return listCustomers().map((c) => {
-    const invoicedTotal = invoices
-      .filter((i) => i.customerId === c.id)
-      .reduce((s, i) => s + salesInvoiceTotal(i), 0);
+    let invoicedUsd = 0;
+    let invoicedEgp = 0;
+    for (const i of invoices) {
+      if (i.customerId !== c.id) continue;
+      const total = salesInvoiceTotal(i);
+      if (i.currency === "EGP") invoicedEgp += total;
+      else invoicedUsd += total;
+    }
+    const invoicedTotal = invoicedUsd + invoicedEgp;
+    const returnedCredits = postedSalesReturnCreditsForCustomer(c.id);
+    const returnedByCur = postedSalesReturnCreditsForCustomerByCurrency(c.id);
+    const receiptsByCur = postedCustomerReceiptsByCurrency(c.id);
     const receiptsFromVouchers = postedCustomerReceipts(c.id);
     const receiptsOnRecord = c.totalReceipts;
-    const balance = invoicedTotal - receiptsFromVouchers;
+    const returnedUsd = returnedByCur.USD;
+    const returnedEgp = returnedByCur.EGP;
+    const netUsd = invoicedUsd - returnedUsd - receiptsByCur.USD;
+    const netEgp = invoicedEgp - returnedEgp - receiptsByCur.EGP;
+    const outstandingUsd = Math.max(0, netUsd);
+    const outstandingEgp = Math.max(0, netEgp);
+    const creditSurplusUsd = Math.max(0, -netUsd);
+    const creditSurplusEgp = Math.max(0, -netEgp);
+    const balance = outstandingUsd;
     return {
       customerId: c.id,
       code: c.code,
       nameEn: c.nameEn,
       nameAr: c.nameAr,
       invoicedTotal,
+      invoicedUsd,
+      invoicedEgp,
+      returnedCredits,
+      returnedUsd,
+      returnedEgp,
       receiptsFromVouchers,
+      receiptsUsd: receiptsByCur.USD,
+      receiptsEgp: receiptsByCur.EGP,
       receiptsOnRecord,
       balance,
+      outstandingUsd,
+      outstandingEgp,
+      creditSurplusUsd,
+      creditSurplusEgp,
       methodNoteEn:
-        "AR balance = posted sales invoices − posted receipt vouchers. Customer totalReceipts is shown for cross-check (frontend-local).",
+        "AR outstanding = max(0, posted invoices − return credits − receipts). Credit surplus (if any) is shown separately — cash refund of surplus is not in Annex §10.3 scope (frontend-local).",
       methodNoteAr:
-        "رصيد العملاء = فواتير البيع المرحّلة − سندات القبض المرحّلة. إجمالي المقبوضات على السجل للمقارنة (محلي في المتصفح).",
+        "المستحق = max(0، فواتير − ائتمان مرتجعات − مقبوضات). فائض الائتمان (إن وُجد) يُعرض منفصلاً — رد نقدي للفائض خارج نطاق الملحق §10.3 (محلي).",
     };
   });
 }
@@ -124,18 +218,15 @@ export function buildSupplierBalanceRows(): SupplierBalanceRow[] {
     );
     let postedInvoicesUsd = 0;
     let postedInvoicesEgp = 0;
-    let outstandingUsd = 0;
-    let outstandingEgp = 0;
     for (const inv of supplierInvoices) {
       const total = purchaseInvoiceTotal(inv);
-      if (inv.currency === "EGP") {
-        postedInvoicesEgp += total;
-        outstandingEgp += inv.outstandingAmount;
-      } else {
-        postedInvoicesUsd += total;
-        outstandingUsd += inv.outstandingAmount;
-      }
+      if (inv.currency === "EGP") postedInvoicesEgp += total;
+      else postedInvoicesUsd += total;
     }
+    const apOut = postedPurchaseInvoiceOutstandingByCurrency(s.id);
+    const outstandingUsd = apOut.USD;
+    const outstandingEgp = apOut.EGP;
+    const paymentsByCur = postedSupplierPaymentsByCurrency(s.id);
     const paymentsFromVouchers = postedSupplierPayments(s.id);
     const paymentsOnRecord = s.totalPayments;
     return {
@@ -151,6 +242,8 @@ export function buildSupplierBalanceRows(): SupplierBalanceRow[] {
       outstandingEgp,
       poApprovedTotal,
       paymentsFromVouchers,
+      paymentsUsd: paymentsByCur.USD,
+      paymentsEgp: paymentsByCur.EGP,
       paymentsOnRecord,
       balance: outstandingUsd,
       methodNoteEn:
@@ -166,7 +259,16 @@ export interface FinanceOverviewKpis {
   cashEgp: number;
   bankUsd: number;
   bankEgp: number;
+  /** USD AR outstanding only — never a blended multi-currency sum. */
+  accountsReceivableUsd: number;
+  accountsReceivableEgp: number;
+  accountsPayableUsd: number;
+  accountsPayableEgp: number;
+  /**
+   * @deprecated Prefer currency-split fields. Kept as USD AR for legacy callers.
+   */
   accountsReceivable: number;
+  /** @deprecated Prefer currency-split fields. Kept as USD AP for legacy callers. */
   accountsPayable: number;
 }
 
@@ -185,9 +287,22 @@ export function buildFinanceOverviewKpis(): FinanceOverviewKpis {
     if (b.currency === "EGP") bankEgp += b.balance;
     else bankUsd += b.balance;
   }
-  const ar = buildCustomerBalanceRows().reduce((s, r) => s + r.balance, 0);
-  const ap = buildSupplierBalanceRows().reduce(
-    (s, r) => s + Math.max(0, r.outstandingUsd) + Math.max(0, r.outstandingEgp),
+  const customerRows = buildCustomerBalanceRows();
+  const supplierRows = buildSupplierBalanceRows();
+  const accountsReceivableUsd = customerRows.reduce(
+    (s, r) => s + r.outstandingUsd,
+    0,
+  );
+  const accountsReceivableEgp = customerRows.reduce(
+    (s, r) => s + r.outstandingEgp,
+    0,
+  );
+  const accountsPayableUsd = supplierRows.reduce(
+    (s, r) => s + Math.max(0, r.outstandingUsd),
+    0,
+  );
+  const accountsPayableEgp = supplierRows.reduce(
+    (s, r) => s + Math.max(0, r.outstandingEgp),
     0,
   );
   return {
@@ -195,7 +310,11 @@ export function buildFinanceOverviewKpis(): FinanceOverviewKpis {
     cashEgp,
     bankUsd,
     bankEgp,
-    accountsReceivable: ar,
-    accountsPayable: ap,
+    accountsReceivableUsd,
+    accountsReceivableEgp,
+    accountsPayableUsd,
+    accountsPayableEgp,
+    accountsReceivable: accountsReceivableUsd,
+    accountsPayable: accountsPayableUsd,
   };
 }

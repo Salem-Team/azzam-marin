@@ -10,6 +10,7 @@ import type {
   WarehouseRecord,
   WarehouseStockBalance,
 } from "@/types/warehouse";
+import { adjustmentDirectionFromMovement } from "@/lib/inventory-operations";
 import type { StockMovement } from "@/lib/inventory-stock-store";
 
 export type StockBalanceStatus = "available" | "low" | "out";
@@ -328,7 +329,26 @@ export function exportInventoryBalancesCsv(
   return `\uFEFF${lines.join("\n")}`;
 }
 
-export function formatSignedQty(type: StockMovement["type"], qty: number): string {
+/** Signed qty for display — adjustments use reason/reference heuristics. */
+export function signedQtyFromMovement(
+  m: Pick<StockMovement, "type" | "qty" | "referenceType" | "reason">,
+): number {
+  const abs = Math.abs(m.qty);
+  if (m.type === "issue" || m.type === "transfer_out") return -abs;
+  if (m.type === "receipt" || m.type === "transfer_in") return abs;
+  return adjustmentDirectionFromMovement(m) === "decrease" ? -abs : abs;
+}
+
+export function formatSignedQty(
+  type: StockMovement["type"],
+  qty: number,
+  movement?: Pick<StockMovement, "type" | "qty" | "referenceType" | "reason">,
+): string {
+  if (movement) {
+    const signed = signedQtyFromMovement(movement);
+    const abs = Math.abs(signed);
+    return signed < 0 ? `−${abs}` : `+${abs}`;
+  }
   const abs = Math.abs(qty);
   if (type === "issue" || type === "transfer_out") return `−${abs}`;
   if (type === "receipt" || type === "transfer_in") return `+${abs}`;

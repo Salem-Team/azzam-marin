@@ -358,6 +358,7 @@ function toItemFormValues(
     targetMarginPct: String(existing?.targetMarginPct ?? 50),
     exchangeRate: String(fx),
     exchangeRateSource: existing?.exchangeRateSource ?? "system",
+    excludeFromFxReprice: Boolean(existing?.excludeFromFxReprice),
     status: values.status,
   };
 }

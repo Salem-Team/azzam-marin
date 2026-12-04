@@ -381,6 +381,17 @@ export function rejectSalesReturn(id: string): SalesReturnRecord {
   returns = returns.map((r) => (r.id === existing.id ? rejected : r));
   persist();
   emit();
+  try {
+    logClientActivity({
+      entityType: "sales-return",
+      entityId: rejected.id,
+      action: "reject",
+      summaryEn: `Rejected sales return ${rejected.number}`,
+      summaryAr: `رفض مرتجع بيع ${rejected.number}`,
+    });
+  } catch {
+    /* ignore */
+  }
   return rejected;
 }
 
@@ -401,6 +412,17 @@ export function cancelSalesReturn(id: string): SalesReturnRecord {
   returns = returns.map((r) => (r.id === existing.id ? cancelled : r));
   persist();
   emit();
+  try {
+    logClientActivity({
+      entityType: "sales-return",
+      entityId: cancelled.id,
+      action: "cancel",
+      summaryEn: `Cancelled sales return ${cancelled.number}`,
+      summaryAr: `إلغاء مرتجع بيع ${cancelled.number}`,
+    });
+  } catch {
+    /* ignore */
+  }
   return cancelled;
 }
 

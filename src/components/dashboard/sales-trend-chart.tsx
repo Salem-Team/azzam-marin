@@ -24,7 +24,13 @@ import {
 } from "@/config/mock-dashboard";
 import { td } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
+import {
+  buildSalesTrendMonths,
+  type SalesTrendMonthRow,
+} from "@/lib/dashboard-sales-trend";
 import { formatEgp } from "@/lib/format";
+import { usePurchaseInvoices } from "@/lib/purchase-invoices-store";
+import { useSalesInvoices } from "@/lib/sales-invoices-store";
 import { useLocale } from "@/providers/locale-provider";
 
 const METRICS: SalesMetric[] = ["sales", "purchases", "profit"];
@@ -37,7 +43,7 @@ function formatAxis(value: number): string {
 }
 
 function aggregatePeriod(
-  rows: typeof SALES_TREND_MONTHS,
+  rows: readonly SalesTrendMonthRow[],
   period: ChartPeriod,
   locale: "en" | "ar",
 ) {
@@ -54,9 +60,10 @@ function aggregatePeriod(
     const sales = rows.reduce((sum, row) => sum + row.sales, 0);
     const purchases = rows.reduce((sum, row) => sum + row.purchases, 0);
     const profit = rows.reduce((sum, row) => sum + row.profit, 0);
+    const year = rows[rows.length - 1]?.key.slice(0, 4) ?? "";
     return [
       {
-        month: locale === "ar" ? "2025" : "2025",
+        month: year,
         sales,
         purchases,
         profit,
@@ -81,13 +88,45 @@ function aggregatePeriod(
 
 export function SalesTrendChart() {
   const { locale } = useLocale();
+  const salesInvoices = useSalesInvoices();
+  const purchaseInvoices = usePurchaseInvoices();
   const [metric, setMetric] = useState<SalesMetric>("sales");
   const [period, setPeriod] = useState<ChartPeriod>("monthly");
 
+  const months = useMemo(() => {
+    void salesInvoices;
+    void purchaseInvoices;
+    const live = buildSalesTrendMonths();
+    const hasSignal = live.some(
+      (row) => row.sales > 0 || row.purchases > 0 || row.profit !== 0,
+    );
+    if (hasSignal) return live;
+    // Demo composition when no posted invoices yet — keeps the chart readable.
+    return SALES_TREND_MONTHS.map((row) => ({
+      key: row.key,
+      labelEn: row.labelEn,
+      labelAr: row.labelAr,
+      sales: row.sales,
+      purchases: row.purchases,
+      profit: row.profit,
+    })) satisfies SalesTrendMonthRow[];
+  }, [salesInvoices, purchaseInvoices]);
+
   const data = useMemo(
-    () => aggregatePeriod(SALES_TREND_MONTHS, period, locale),
-    [locale, period],
+    () => aggregatePeriod(months, period, locale),
+    [locale, period, months],
   );
+
+  const yMax = useMemo(() => {
+    let max = 0;
+    for (const row of data) {
+      max = Math.max(max, row.sales, row.purchases, Math.abs(row.profit));
+    }
+    if (max <= 0) return 4_000_000;
+    const padded = max * 1.15;
+    const step = padded > 2_000_000 ? 1_000_000 : padded > 500_000 ? 250_000 : 100_000;
+    return Math.ceil(padded / step) * step;
+  }, [data]);
 
   const periodOptions = [
     { value: "monthly" as const, label: td(locale, "chart.monthly") },
@@ -101,8 +140,8 @@ export function SalesTrendChart() {
       href="/reports/sales"
       hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "chart.salesTrend")}`}
       icon={<ChartColumn className="size-3.5" aria-hidden />}
-      className="min-h-0 overflow-visible"
-      bodyClassName="flex min-h-0 flex-1 flex-col pt-2"
+      className="min-h-0"
+      bodyClassName="flex min-h-0 flex-1 flex-col gap-2 pt-2"
       action={
         <div className="relative z-[6] flex flex-wrap items-center justify-end gap-1.5">
           <div className="flex rounded-md border border-[var(--am-border-default)] bg-[var(--am-surface-page)] p-0.5">
@@ -134,7 +173,7 @@ export function SalesTrendChart() {
         </div>
       }
     >
-      <ChartFrame className="min-h-0 flex-1">
+      <ChartFrame className="w-full shrink-0">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={data}
@@ -159,8 +198,7 @@ export function SalesTrendChart() {
               axisLine={false}
               tickLine={false}
               width={46}
-              domain={[0, 4_000_000]}
-              ticks={[0, 1_000_000, 2_000_000, 3_000_000, 4_000_000]}
+              domain={[0, yMax]}
               interval="preserveStartEnd"
             />
             <Tooltip

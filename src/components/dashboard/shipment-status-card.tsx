@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
 import { Ship } from "lucide-react";
 
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
@@ -10,37 +11,78 @@ import {
 } from "@/config/mock-dashboard";
 import { td, type DashboardKey } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
+import { todayIsoDate } from "@/lib/browser-entity-store";
+import { useImportShipments } from "@/lib/import-shipments-store";
 import { useLocale } from "@/providers/locale-provider";
 
+/**
+ * Live import-shipment status when the store has rows; otherwise reference
+ * composition (85% gauge) so the dashboard does not render as an empty hole.
+ */
 export function ShipmentStatusCard() {
   const { locale } = useLocale();
-  const inTransit =
-    SHIPMENT_STATUS.find((row) => row.id === "in-transit")?.count ?? 0;
-  const arrived =
-    SHIPMENT_STATUS.find((row) => row.id === "arrived")?.count ?? 0;
-  const delayed =
-    SHIPMENT_STATUS.find((row) => row.id === "delayed")?.count ?? 0;
-  const activeShare = SHIPMENT_IN_TRANSIT_SHARE;
+  const shipments = useImportShipments();
+  const today = todayIsoDate();
+
+  const counts = useMemo(() => {
+    let inTransit = 0;
+    let arrived = 0;
+    let delayed = 0;
+    for (const s of shipments) {
+      if (s.status === "cancelled" || s.status === "closed") continue;
+      if (s.status === "arrived" || s.status === "cleared") {
+        arrived += 1;
+        continue;
+      }
+      if (s.status === "in_transit" || s.status === "draft") {
+        const late =
+          s.status === "in_transit" &&
+          Boolean(s.expectedArrivalDate) &&
+          s.expectedArrivalDate < today;
+        if (late) delayed += 1;
+        else inTransit += 1;
+      }
+    }
+    return { inTransit, arrived, delayed };
+  }, [shipments, today]);
+
+  const tracked = counts.inTransit + counts.arrived + counts.delayed;
+  const useDemo = tracked === 0;
+  const display = useDemo
+    ? {
+        inTransit:
+          SHIPMENT_STATUS.find((row) => row.id === "in-transit")?.count ?? 3,
+        arrived:
+          SHIPMENT_STATUS.find((row) => row.id === "arrived")?.count ?? 2,
+        delayed:
+          SHIPMENT_STATUS.find((row) => row.id === "delayed")?.count ?? 1,
+        share: SHIPMENT_IN_TRANSIT_SHARE,
+      }
+    : {
+        ...counts,
+        share: Math.round((counts.inTransit / tracked) * 100),
+      };
+
   const circumference = 2 * Math.PI * 54;
-  const dash = (activeShare / 100) * circumference;
+  const dash = (display.share / 100) * circumference;
 
   const summary = [
     {
       id: "in-transit",
       labelKey: "ship.inTransit" as const,
-      count: inTransit,
+      count: display.inTransit,
       color: "var(--am-blue-700)",
     },
     {
       id: "arrived",
       labelKey: "ship.arrivedAtPort" as const,
-      count: arrived,
+      count: display.arrived,
       color: "var(--am-success-600)",
     },
     {
       id: "delayed",
       labelKey: "ship.delayed" as const,
-      count: delayed,
+      count: display.delayed,
       color: "var(--am-danger-600)",
     },
   ];
@@ -81,8 +123,8 @@ export function ShipmentStatusCard() {
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <p className="text-[28px] font-bold leading-none tracking-tight text-[var(--am-navy-900)]">
-            {activeShare}%
+          <p className="text-[28px] font-bold leading-none tracking-tight text-[var(--am-text-primary)]">
+            {display.share}%
           </p>
           <p className="mt-1 max-w-[6.5rem] text-[11px] font-medium leading-snug text-[var(--am-text-secondary)]">
             {td(locale, "ship.inTransitShare")}
@@ -97,7 +139,7 @@ export function ShipmentStatusCard() {
             className="rounded-[10px] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2 py-2 text-center"
           >
             <p
-              className="text-[15px] font-bold tabular-nums text-[var(--am-navy-900)]"
+              className="text-[15px] font-bold tabular-nums text-[var(--am-text-primary)]"
               style={{ color: row.color }}
             >
               {row.count}

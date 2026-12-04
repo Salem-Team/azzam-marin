@@ -10,6 +10,8 @@ import {
   saveJsonRecords,
   todayIsoDate,
 } from "@/lib/browser-entity-store";
+import { listBankAccounts } from "@/lib/bank-accounts-store";
+import { listCashboxes } from "@/lib/cashboxes-store";
 import { getCustomerById } from "@/lib/customers-store";
 import {
   captureInventoryStockState,
@@ -20,6 +22,13 @@ import {
 } from "@/lib/inventory-stock-store";
 import { getItemById } from "@/lib/items-store";
 import { logClientActivity } from "@/lib/log-client-activity";
+import {
+  createReceiptPayment,
+  getReceiptPaymentById,
+  postReceiptPayment,
+  ReceiptPaymentError,
+  voidReceiptPayment,
+} from "@/lib/receipts-payments-store";
 import { getWarehouseById } from "@/lib/warehouses-store";
 import type {
   SalesInvoiceFormValues,
@@ -89,6 +98,7 @@ function normalize(raw: SalesInvoiceRecord): SalesInvoiceRecord {
     currency: raw.currency === "EGP" ? "EGP" : "USD",
     notes: raw.notes?.trim() ?? "",
     lines: (raw.lines ?? []).map(normalizeLine),
+    settlementReceiptId: raw.settlementReceiptId ?? null,
     createdAt: raw.createdAt || nowIso(),
     updatedAt: raw.updatedAt || nowIso(),
   };
@@ -247,6 +257,105 @@ export function createSalesInvoice(
   return record;
 }
 
+export function salesInvoiceToForm(
+  inv: SalesInvoiceRecord,
+): SalesInvoiceFormValues {
+  return {
+    customerId: inv.customerId,
+    warehouseId: inv.warehouseId,
+    invoiceDate: inv.invoiceDate,
+    paymentMethod: inv.paymentMethod,
+    currency: inv.currency,
+    notes: inv.notes,
+    lines: inv.lines.map((l) => ({
+      itemId: l.itemId,
+      quantity: String(l.quantity),
+      unitPrice: String(l.unitPrice),
+      discount: String(l.discount),
+    })),
+  };
+}
+
+function resolveSettlementFunding(
+  method: SalesPaymentMethod,
+  currency: "USD" | "EGP",
+): { funding: "cashbox" | "bank"; cashboxId: string; bankAccountId: string } | null {
+  if (method === "credit") return null;
+  if (method === "cash") {
+    const boxes = listCashboxes().filter((c) => c.status === "active");
+    const match =
+      boxes.find((c) => c.currency === currency) ?? boxes[0] ?? null;
+    if (!match) return null;
+    return { funding: "cashbox", cashboxId: match.id, bankAccountId: "" };
+  }
+  const banks = listBankAccounts().filter((b) => b.status === "active");
+  const match =
+    banks.find((b) => b.currency === currency) ?? banks[0] ?? null;
+  if (!match) return null;
+  return { funding: "bank", cashboxId: "", bankAccountId: match.id };
+}
+
+/**
+ * For cash / bank_transfer: create+post a customer receipt once (idempotent via settlementReceiptId).
+ * Credit sales: no receipt. Failures after stock issue are restored with the inventory snapshot.
+ */
+/**
+ * Clear settlement binding when the voucher is voided (cancel or manual void).
+ * Exported for receipts-payments void path without duplicating SoT.
+ */
+export function __clearSalesInvoiceSettlementReceipt(
+  salesInvoiceId: string,
+  receiptId: string,
+): void {
+  ensureHydrated();
+  const inv = getSalesInvoiceById(salesInvoiceId);
+  if (!inv || inv.settlementReceiptId !== receiptId) return;
+  const next: SalesInvoiceRecord = {
+    ...inv,
+    settlementReceiptId: null,
+    updatedAt: nowIso(),
+  };
+  invoices = invoices.map((i) => (i.id === inv.id ? next : i));
+  persist();
+  emit();
+}
+
+function settlePostedInvoice(invoice: SalesInvoiceRecord): string | null {
+  if (invoice.paymentMethod === "credit") return null;
+  if (invoice.settlementReceiptId) {
+    const existingVoucher = getReceiptPaymentById(invoice.settlementReceiptId);
+    if (existingVoucher && existingVoucher.status !== "void") {
+      return invoice.settlementReceiptId;
+    }
+    // Stale / voided settlement — allow re-settle
+  }
+
+  const funding = resolveSettlementFunding(
+    invoice.paymentMethod,
+    invoice.currency,
+  );
+  if (!funding) {
+    throw new SalesInvoiceError("settlement-funding-missing");
+  }
+
+  const draft = createReceiptPayment({
+    type: "receipt",
+    partyType: "customer",
+    partyId: invoice.customerId,
+    funding: funding.funding,
+    cashboxId: funding.cashboxId,
+    bankAccountId: funding.bankAccountId,
+    amount: String(salesInvoiceTotal(invoice)),
+    currency: invoice.currency,
+    documentDate: invoice.invoiceDate,
+    notes: `Settlement for sales invoice ${invoice.number}`,
+    /** Bind to this invoice so FIFO AR aging does not steal from open credit invoices. */
+    salesInvoiceId: invoice.id,
+  });
+  postReceiptPayment(draft.id);
+  return draft.id;
+}
+
 export function updateSalesInvoice(
   id: string,
   values: SalesInvoiceFormValues,
@@ -294,18 +403,68 @@ export function postSalesInvoice(id: string): SalesInvoiceRecord {
   ensureHydrated();
   const existing = getSalesInvoiceById(id);
   if (!existing) throw new SalesInvoiceError("not-found");
-  if (existing.status === "posted") return existing;
   if (existing.status === "cancelled") {
     throw new SalesInvoiceError("cancelled");
   }
   if (existing.lines.length === 0) throw new SalesInvoiceError("no-lines");
+
+  const needsSettlement =
+    existing.paymentMethod === "cash" ||
+    existing.paymentMethod === "bank_transfer";
+
+  /**
+   * Resume path: already posted but cash/bank settlement missing after an
+   * interrupted prior attempt — complete settlement without re-issuing stock
+   * (issueStock is idempotent via operationId).
+   */
+  if (
+    existing.status === "posted" &&
+    needsSettlement &&
+    !existing.settlementReceiptId
+  ) {
+    if (!resolveSettlementFunding(existing.paymentMethod, existing.currency)) {
+      throw new SalesInvoiceError("settlement-funding-missing");
+    }
+    const settlementReceiptId = settlePostedInvoice(existing);
+    const resumed: SalesInvoiceRecord = {
+      ...existing,
+      settlementReceiptId,
+      updatedAt: nowIso(),
+    };
+    invoices = invoices.map((i) => (i.id === existing.id ? resumed : i));
+    persist();
+    emit();
+    return resumed;
+  }
+
+  if (existing.status === "posted") return existing;
 
   const wh = getWarehouseById(existing.warehouseId);
   if (!wh || wh.status !== "active") {
     throw new SalesInvoiceError("warehouse-inactive");
   }
 
+  if (
+    needsSettlement &&
+    !resolveSettlementFunding(existing.paymentMethod, existing.currency)
+  ) {
+    throw new SalesInvoiceError("settlement-funding-missing");
+  }
+
   const snap = captureInventoryStockState();
+  const now = nowIso();
+  /** Promote to posted before settlement so receipt linking sees a posted invoice. */
+  let posted: SalesInvoiceRecord = {
+    ...existing,
+    status: "posted",
+    stockPostedAt: now,
+    settlementReceiptId: existing.settlementReceiptId ?? null,
+    updatedAt: now,
+  };
+  invoices = invoices.map((i) => (i.id === existing.id ? posted : i));
+  persist();
+
+  let settlementReceiptId: string | null = posted.settlementReceiptId ?? null;
   try {
     for (const line of existing.lines) {
       issueStock({
@@ -319,31 +478,46 @@ export function postSalesInvoice(id: string): SalesInvoiceRecord {
         skipActivity: true,
       });
     }
+    settlementReceiptId = settlePostedInvoice(posted);
+    posted = {
+      ...posted,
+      settlementReceiptId,
+      updatedAt: nowIso(),
+    };
+    invoices = invoices.map((i) => (i.id === existing.id ? posted : i));
+    persist();
   } catch (err) {
     restoreInventoryStockState(snap);
+    if (settlementReceiptId) {
+      try {
+        voidReceiptPayment(settlementReceiptId);
+      } catch {
+        /* best-effort */
+      }
+      settlementReceiptId = null;
+    }
+    invoices = invoices.map((i) => (i.id === existing.id ? existing : i));
+    persist();
+    emit();
     if (err instanceof StockError) {
       throw new SalesInvoiceError(err.code);
     }
+    if (err instanceof SalesInvoiceError) throw err;
     throw err;
   }
 
-  const now = nowIso();
-  const posted: SalesInvoiceRecord = {
-    ...existing,
-    status: "posted",
-    stockPostedAt: now,
-    updatedAt: now,
-  };
-  invoices = invoices.map((i) => (i.id === existing.id ? posted : i));
-  persist();
   emit();
   try {
     logClientActivity({
       entityType: "sales-invoice",
       entityId: posted.id,
       action: "post",
-      summaryEn: `Posted sales invoice ${posted.number} — stock issued`,
-      summaryAr: `ترحيل فاتورة بيع ${posted.number} — صرف مخزون`,
+      summaryEn: settlementReceiptId
+        ? `Posted sales invoice ${posted.number} — stock issued + settlement receipt`
+        : `Posted sales invoice ${posted.number} — stock issued (credit)`,
+      summaryAr: settlementReceiptId
+        ? `ترحيل فاتورة بيع ${posted.number} — صرف مخزون + سند قبض`
+        : `ترحيل فاتورة بيع ${posted.number} — صرف مخزون (آجل)`,
     });
   } catch {
     /* ignore */
@@ -373,7 +547,19 @@ export function cancelSalesInvoice(id: string): SalesInvoiceRecord {
     return cancelled;
   }
 
-  // posted → reverse
+  // posted → reverse settlement first (fail closed), then stock.
+  // Swallowing void failure previously left cancelled SI + orphan posted receipt.
+  if (existing.settlementReceiptId) {
+    try {
+      voidReceiptPayment(existing.settlementReceiptId);
+    } catch (err) {
+      if (err instanceof ReceiptPaymentError) {
+        throw new SalesInvoiceError(`settlement-void-${err.code}`);
+      }
+      throw err;
+    }
+  }
+
   const snap = captureInventoryStockState();
   try {
     for (const line of existing.lines) {
@@ -401,6 +587,7 @@ export function cancelSalesInvoice(id: string): SalesInvoiceRecord {
     ...existing,
     status: "cancelled",
     stockReversedAt: now,
+    settlementReceiptId: null,
     updatedAt: now,
   };
   invoices = invoices.map((i) => (i.id === existing.id ? cancelled : i));

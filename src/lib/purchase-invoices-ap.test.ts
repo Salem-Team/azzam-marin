@@ -34,6 +34,10 @@ import {
   __resetReceiptsPaymentsStoreForTests,
 } from "@/lib/receipts-payments-store";
 import {
+  createCustomer,
+  __resetCustomersStoreForTests,
+} from "@/lib/customers-store";
+import {
   getSupplierById,
   __resetSuppliersStoreForTests,
 } from "@/lib/suppliers-store";
@@ -103,6 +107,7 @@ describe("purchase invoices + AP", () => {
     __resetWarehousesStoreForTests(INITIAL_WAREHOUSES);
     __resetInventoryStockStoreForTests();
     __resetCashboxesStoreForTests();
+    __resetCustomersStoreForTests([]);
   });
 
   it("PO and GR alone do not create payables; posted invoice + payment do", () => {
@@ -204,6 +209,33 @@ describe("purchase invoices + AP", () => {
     );
 
     const cashId = listCashboxes()[0]!.id;
+    const fundCustomer = createCustomer({
+      code: "CUS-AP-FUND",
+      nameEn: "Fund",
+      nameAr: "تمويل",
+      countryCode: "EG",
+      phone: "",
+      email: "",
+      whatsapp: "",
+      taxId: "",
+      addressEn: "",
+      addressAr: "",
+      notes: "",
+      status: "active",
+    });
+    const fund = createReceiptPayment({
+      type: "receipt",
+      partyType: "customer",
+      partyId: fundCustomer.id,
+      funding: "cashbox",
+      cashboxId: cashId,
+      bankAccountId: "",
+      amount: "50",
+      currency: "USD",
+      documentDate: "2026-03-07",
+      notes: "",
+    });
+    postReceiptPayment(fund.id);
     const pay = createReceiptPayment({
       type: "payment",
       partyType: "supplier",

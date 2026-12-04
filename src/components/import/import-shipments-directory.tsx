@@ -7,6 +7,10 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import {
+  RecordTableRow,
+  StretchedRecordLink,
+} from "@/components/ui/record-row";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { tif, type ImportFinanceKey } from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
@@ -22,9 +26,27 @@ import {
 } from "@/lib/import-shipments-store";
 import { useItems } from "@/lib/items-store";
 import { usePurchaseOrders } from "@/lib/purchase-orders-store";
+import { importShipmentDetailsHref } from "@/lib/record-routes";
 import { useSuppliers } from "@/lib/suppliers-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { ImportShipmentFormValues } from "@/types/import-shipment";
+
+const EMPTY_FORM: ImportShipmentFormValues = {
+  supplierId: "",
+  purchaseOrderId: "",
+  status: "draft",
+  expectedArrivalDate: todayIsoDate(),
+  actualArrivalDate: "",
+  containerNumber: "",
+  sealNumber: "",
+  vesselName: "",
+  billOfLading: "",
+  shippingCompany: "",
+  loadingPort: "",
+  arrivalPort: "",
+  documentNotes: "",
+  lines: [{ itemId: "", quantity: "1", unitCost: "0", weightKg: "0" }],
+};
 
 function downloadCsv(filename: string, csv: string) {
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
@@ -48,17 +70,8 @@ function Inner() {
   const [importOpen, setImportOpen] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState<ImportShipmentFormValues>({
-    supplierId: "",
-    purchaseOrderId: "",
-    status: "draft",
+    ...EMPTY_FORM,
     expectedArrivalDate: todayIsoDate(),
-    actualArrivalDate: "",
-    containerNumber: "",
-    sealNumber: "",
-    vesselName: "",
-    billOfLading: "",
-    documentNotes: "",
-    lines: [{ itemId: "", quantity: "1", unitCost: "0", weightKg: "0" }],
   });
 
   const filtered = useMemo(() => {
@@ -117,9 +130,17 @@ function Inner() {
             onClick={() => {
               const sup = suppliers.find((s) => s.status === "active");
               setForm({
-                ...form,
+                ...EMPTY_FORM,
+                expectedArrivalDate: todayIsoDate(),
                 supplierId: sup?.id ?? "",
-                lines: [{ itemId: items[0]?.id ?? "", quantity: "1", unitCost: "0", weightKg: "0" }],
+                lines: [
+                  {
+                    itemId: items[0]?.id ?? "",
+                    quantity: "1",
+                    unitCost: "0",
+                    weightKg: "0",
+                  },
+                ],
               });
               setError("");
               setOpen(true);
@@ -152,21 +173,33 @@ function Inner() {
                 {filtered.map((s) => {
                   const sup = suppliers.find((x) => x.id === s.supplierId);
                   const po = orders.find((o) => o.id === s.purchaseOrderId);
+                  const href = importShipmentDetailsHref(s.id);
                   return (
-                    <tr key={s.id} className="border-t border-[var(--am-border-default)]">
-                      <td className="px-3 py-2.5 font-mono" dir="ltr">{s.number}</td>
-                      <td className="px-3 py-2.5">{locale === "ar" ? sup?.nameAr : sup?.nameEn}</td>
-                      <td className="px-3 py-2.5 font-mono" dir="ltr">{po?.number ?? "—"}</td>
+                    <RecordTableRow key={s.id}>
+                      <td className="relative px-3 py-2.5 font-mono" dir="ltr">
+                        <StretchedRecordLink href={href} label={s.number}>
+                          {s.number}
+                        </StretchedRecordLink>
+                      </td>
+                      <td className="px-3 py-2.5">
+                        {locale === "ar" ? sup?.nameAr : sup?.nameEn}
+                      </td>
+                      <td className="px-3 py-2.5 font-mono" dir="ltr">
+                        {po?.number ?? "—"}
+                      </td>
                       <td className="px-3 py-2.5">
                         <StatusBadge
-                          label={tif(locale, `ish.status.${s.status}` as ImportFinanceKey)}
+                          label={tif(
+                            locale,
+                            `ish.status.${s.status}` as ImportFinanceKey,
+                          )}
                           tone="inTransit"
                         />
                       </td>
                       <td className="px-3 py-2.5 whitespace-nowrap" dir="ltr">
                         {formatIsoDate(s.expectedArrivalDate, locale)}
                       </td>
-                    </tr>
+                    </RecordTableRow>
                   );
                 })}
               </tbody>
@@ -175,31 +208,93 @@ function Inner() {
         )}
       </PageSurface>
 
-      <ModalDialog open={open} onClose={() => setOpen(false)} title={tif(locale, "ish.add")}>
-        <div className="grid gap-3">
-          {error ? <p className="text-sm text-[var(--am-danger)]">{error}</p> : null}
+      <ModalDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title={tif(locale, "ish.add")}
+        size="lg"
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          {error ? (
+            <p className="sm:col-span-2 text-sm text-[var(--am-danger)]">
+              {error}
+            </p>
+          ) : null}
           <label className="grid gap-1 text-sm">
             {tif(locale, "ish.supplier")}
-            <select className={inputClass} value={form.supplierId} onChange={(e) => setForm({ ...form, supplierId: e.target.value })}>
+            <select
+              className={inputClass}
+              value={form.supplierId}
+              onChange={(e) =>
+                setForm({ ...form, supplierId: e.target.value })
+              }
+            >
               <option value="">—</option>
               {suppliers.map((s) => (
-                <option key={s.id} value={s.id}>{locale === "ar" ? s.nameAr : s.nameEn}</option>
+                <option key={s.id} value={s.id}>
+                  {locale === "ar" ? s.nameAr : s.nameEn}
+                </option>
               ))}
             </select>
           </label>
           <label className="grid gap-1 text-sm">
             {tif(locale, "ish.po")}
-            <select className={inputClass} value={form.purchaseOrderId} onChange={(e) => setForm({ ...form, purchaseOrderId: e.target.value })}>
+            <select
+              className={inputClass}
+              value={form.purchaseOrderId}
+              onChange={(e) =>
+                setForm({ ...form, purchaseOrderId: e.target.value })
+              }
+            >
               <option value="">—</option>
-              {orders.filter((o) => o.supplierId === form.supplierId).map((o) => (
-                <option key={o.id} value={o.id}>{o.number}</option>
-              ))}
+              {orders
+                .filter((o) => o.supplierId === form.supplierId)
+                .map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.number}
+                  </option>
+                ))}
             </select>
           </label>
+          {(
+            [
+              ["containerNumber", "ish.container"],
+              ["sealNumber", "ish.seal"],
+              ["vesselName", "ish.vessel"],
+              ["billOfLading", "ish.bl"],
+              ["shippingCompany", "ish.shippingCompany"],
+              ["loadingPort", "ish.loadingPort"],
+              ["arrivalPort", "ish.arrivalPort"],
+            ] as const
+          ).map(([field, key]) => (
+            <label key={field} className="grid gap-1 text-sm">
+              {tif(locale, key)}
+              <input
+                className={inputClass}
+                dir="ltr"
+                value={form[field]}
+                onChange={(e) =>
+                  setForm({ ...form, [field]: e.target.value })
+                }
+              />
+            </label>
+          ))}
         </div>
         <div className="mt-4 flex justify-end gap-2">
-          <button type="button" className="am-btn am-btn--secondary" onClick={() => setOpen(false)}>{to(locale, "ops.cancel")}</button>
-          <button type="button" className="am-btn am-btn--primary" onClick={save}>{to(locale, "ops.save")}</button>
+          <button
+            type="button"
+            className="am-btn am-btn--secondary"
+            onClick={() => setOpen(false)}
+          >
+            {to(locale, "ops.cancel")}
+          </button>
+          <button
+            type="button"
+            className="am-btn am-btn--primary"
+            onClick={save}
+          >
+            {to(locale, "ops.save")}
+          </button>
         </div>
       </ModalDialog>
 

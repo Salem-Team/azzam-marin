@@ -459,6 +459,8 @@ export type TransferStockInput = {
   referenceType?: string;
   referenceId?: string;
   operationId?: string;
+  /** When true, caller owns activity (e.g. batch with snapshot restore). */
+  skipActivity?: boolean;
 };
 
 /**
@@ -579,12 +581,14 @@ export function transferStock(input: TransferStockInput): {
 
   persist();
   emit();
-  logStockMutation({
-    action: "transfer",
-    itemId: input.itemId,
-    summaryEn: `Transferred ${input.qty} from ${input.fromWarehouseId} to ${input.toWarehouseId}`,
-    summaryAr: `تحويل ${input.qty} من ${input.fromWarehouseId} إلى ${input.toWarehouseId}`,
-  });
+  if (!input.skipActivity) {
+    logStockMutation({
+      action: "transfer",
+      itemId: input.itemId,
+      summaryEn: `Transferred ${input.qty} from ${input.fromWarehouseId} to ${input.toWarehouseId}`,
+      summaryAr: `تحويل ${input.qty} من ${input.fromWarehouseId} إلى ${input.toWarehouseId}`,
+    });
+  }
   return { out, in: inbound };
 }
 
@@ -663,15 +667,23 @@ export function transferStockBatch(input: TransferStockBatchInput): Array<{
         referenceType: input.referenceType ?? "transfer-batch",
         referenceId: input.referenceId ?? input.operationId,
         operationId: `${input.operationId}:${line.itemId}`,
-        // transferStock always persists — we accept multiple persists inside batch
-        // then rely on snapshot restore on failure. Skip double activity spam by
-        // using transferStock as-is (activity per line is acceptable).
+        skipActivity: true,
       });
       results.push(pair);
     }
   } catch (err) {
     restoreInventoryStockState(snapshot);
     throw err;
+  }
+  try {
+    logStockMutation({
+      action: "transfer",
+      itemId: input.lines[0]!.itemId,
+      summaryEn: `Batch transfer ${input.lines.length} line(s) ${input.fromWarehouseId} → ${input.toWarehouseId}`,
+      summaryAr: `تحويل دفعة ${input.lines.length} بند/بنود ${input.fromWarehouseId} → ${input.toWarehouseId}`,
+    });
+  } catch {
+    /* ignore */
   }
   return results;
 }

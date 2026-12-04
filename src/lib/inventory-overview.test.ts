@@ -4,7 +4,9 @@ import { describe, it } from "node:test";
 import {
   buildInventoryBalanceRows,
   buildWarehouseLowStockRows,
+  formatSignedQty,
   shortagePercent,
+  signedQtyFromMovement,
   stockBalanceStatus,
   summarizeWarehouseStock,
 } from "@/lib/inventory-overview";
@@ -129,5 +131,24 @@ describe("inventory-overview", () => {
     const rows = buildWarehouseLowStockRows(balances, warehouses, items);
     assert.equal(rows.length, 1);
     assert.equal(rows[0]?.shortagePct, 80);
+  });
+
+  it("signs stocktaking decrease adjustments as negative (display)", () => {
+    const down = {
+      type: "adjustment" as const,
+      qty: 1,
+      referenceType: "count-adjust-down",
+      reason: "STK-0001 diff=-1",
+    };
+    assert.equal(signedQtyFromMovement(down), -1);
+    assert.equal(formatSignedQty("adjustment", 1, down), "−1");
+    const up = {
+      type: "adjustment" as const,
+      qty: 2,
+      referenceType: "count-adjust-up",
+      reason: "STK-0002 diff=+2",
+    };
+    assert.equal(signedQtyFromMovement(up), 2);
+    assert.equal(formatSignedQty("adjustment", 2, up), "+2");
   });
 });

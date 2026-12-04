@@ -31,6 +31,11 @@ import {
   createPurchaseOrder,
   setPurchaseOrderStatus,
 } from "@/lib/purchase-orders-store";
+import { __resetBankAccountsStoreForTests } from "@/lib/bank-accounts-store";
+import { __resetCashboxesStoreForTests } from "@/lib/cashboxes-store";
+import {
+  __resetReceiptsPaymentsStoreForTests,
+} from "@/lib/receipts-payments-store";
 import {
   __resetSalesInvoicesStoreForTests,
   createSalesInvoice,
@@ -196,6 +201,9 @@ describe("stocktaking cross-module integration", () => {
     __resetGoodsReceiptsStoreForTests();
     __resetSalesInvoicesStoreForTests();
     __resetSalesReturnsStoreForTests();
+    __resetReceiptsPaymentsStoreForTests();
+    __resetCashboxesStoreForTests();
+    __resetBankAccountsStoreForTests();
     __resetStocktakingStoreForTests();
   });
 

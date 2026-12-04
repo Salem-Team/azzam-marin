@@ -511,7 +511,11 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
                     {tc(locale, "spare.tab.attachments")}
                   </button>
                   <Link
-                    href="/stock-movements"
+                    href={
+                      item?.itemCode
+                        ? `/stock-movements?item=${encodeURIComponent(item.itemCode)}`
+                        : "/stock-movements"
+                    }
                     role="menuitem"
                     className="flex w-full items-center gap-2 px-3 py-2 text-start text-[12.5px] font-medium hover:bg-[var(--am-surface-page)]"
                     onClick={() => setActionsOpen(false)}
@@ -1139,7 +1143,7 @@ function InventoryTab({
           />
           <MiniStat
             label={tc(locale, "items.inventory.reserved")}
-            value="—"
+            value={tc(locale, "items.inventory.reservedNotTracked")}
             tone="orange"
           />
           <MiniStat
@@ -1149,7 +1153,14 @@ function InventoryTab({
           />
         </div>
         <p className="border-t border-[var(--am-border-default)] px-4 py-2.5 text-[12px] text-[var(--am-text-secondary)]">
-          {tc(locale, "items.inventory.liveUnavailable")}
+          {tc(
+            locale,
+            item
+              ? resolveItemOnHand(item).source === "ledger"
+                ? "items.inventory.ledgerNote"
+                : "items.inventory.demoNote"
+              : "items.inventory.liveUnavailable",
+          )}
         </p>
         <div className="border-t border-[var(--am-border-default)] px-4 py-3">
           <Link

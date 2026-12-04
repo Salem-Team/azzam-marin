@@ -10,6 +10,7 @@ import { formatIsoDate, formatMoney } from "@/lib/format";
 import { listItemPurchaseHistory } from "@/lib/purchasing-cross-module";
 import {
   goodsReceiptsHref,
+  purchaseInvoiceDetailsHref,
   purchaseOrderDetailsHref,
   supplierDetailsHref,
 } from "@/lib/record-routes";
@@ -69,12 +70,16 @@ export function ItemPurchaseHistoryPanel({
               <th className="px-3 py-2 text-end">{to(locale, "po.outstanding")}</th>
               <th className="px-3 py-2">{to(locale, "po.status")}</th>
               <th className="px-3 py-2">{tc(locale, "items.purchaseHistory.receipts")}</th>
+              <th className="px-3 py-2">{tc(locale, "items.purchaseHistory.invoices")}</th>
+              <th className="px-3 py-2 text-end">
+                {tc(locale, "items.purchaseHistory.landed")}
+              </th>
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => (
               <tr
-                key={`${row.purchaseOrderId}-${row.orderDate}`}
+                key={`${row.purchaseOrderId}-${row.purchaseOrderLineId}`}
                 className="border-t border-[var(--am-border-default)]"
               >
                 <td className="px-3 py-2 font-mono font-semibold" dir="ltr">
@@ -118,17 +123,58 @@ export function ItemPurchaseHistoryPanel({
                   />
                 </td>
                 <td className="px-3 py-2 text-[12px]">
-                  {row.receiptNumbers.length === 0 ? (
+                  {row.receipts.length === 0 ? (
                     <span className="text-[var(--am-text-secondary)]">—</span>
                   ) : (
-                    <Link
-                      href={goodsReceiptsHref({ po: row.purchaseOrderId })}
-                      className="text-[var(--am-blue-700)] hover:underline"
-                      dir="ltr"
-                    >
-                      {row.receiptNumbers.join(", ")}
-                    </Link>
+                    <ul className="space-y-0.5">
+                      {row.receipts.map((r) => (
+                        <li key={r.id}>
+                          <Link
+                            href={goodsReceiptsHref({
+                              po: row.purchaseOrderId,
+                              highlight: r.id,
+                            })}
+                            className="text-[var(--am-blue-700)] hover:underline"
+                            dir="ltr"
+                          >
+                            {r.number}
+                          </Link>
+                          <span className="text-[var(--am-text-muted)]" dir="ltr">
+                            {" "}
+                            · {formatIsoDate(r.date, locale)} · ×{r.quantity}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   )}
+                </td>
+                <td className="px-3 py-2 text-[12px]">
+                  {row.invoices.length === 0 ? (
+                    <span className="text-[var(--am-text-secondary)]">—</span>
+                  ) : (
+                    <ul className="space-y-0.5">
+                      {row.invoices.map((inv) => (
+                        <li key={inv.id}>
+                          <Link
+                            href={purchaseInvoiceDetailsHref(inv.id)}
+                            className="text-[var(--am-blue-700)] hover:underline"
+                            dir="ltr"
+                          >
+                            {inv.number}
+                          </Link>
+                          <span className="text-[var(--am-text-muted)]">
+                            {" "}
+                            · {inv.status}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </td>
+                <td className="px-3 py-2 text-end tabular-nums" dir="ltr">
+                  {row.lastLandedCostUsd != null
+                    ? formatMoney(row.lastLandedCostUsd, "USD", locale)
+                    : "—"}
                 </td>
               </tr>
             ))}

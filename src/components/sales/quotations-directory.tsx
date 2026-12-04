@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Download, Plus, Trash2, Upload } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
@@ -14,12 +15,15 @@ import {
   tq,
   type QuotationKey,
 } from "@/i18n/quotations";
+import { tsl, type SalesKey } from "@/i18n/sales";
 import { todayIsoDate } from "@/lib/browser-entity-store";
+import { catalogSellUnitPriceString } from "@/lib/catalog-sell-price";
 import { getCustomerById, useCustomers } from "@/lib/customers-store";
 import type { DateRangeValue } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
 import { formatIsoDate, formatMoney } from "@/lib/format";
-import { useItems } from "@/lib/items-store";
+import { getItemById, useItems } from "@/lib/items-store";
+import { listRowClassName } from "@/lib/list-row-highlight";
 import {
   applyQuotationExpiryRules,
   convertAcceptedQuotationToInvoice,
@@ -28,8 +32,10 @@ import {
   markQuotationAccepted,
   markQuotationRejected,
   markQuotationSent,
+  quotationToForm,
   quotationTotal,
   QuotationError,
+  updateQuotation,
   useQuotations,
 } from "@/lib/quotations-store";
 import { useWarehouses } from "@/lib/warehouses-store";
@@ -39,6 +45,7 @@ import type {
   QuotationRecord,
   QuotationStatus,
 } from "@/types/quotation";
+import type { SalesPaymentMethod } from "@/types/sales";
 
 function csvCell(value: string): string {
   return `"${value.replace(/"/g, '""')}"`;
@@ -113,6 +120,7 @@ const EMPTY_FORM: QuotationFormValues = {
 function QuotationsInner() {
   const { locale } = useLocale();
   const toast = useToast();
+  const searchParams = useSearchParams();
   const rows = useQuotations();
   const customers = useCustomers();
   const warehouses = useWarehouses();
@@ -120,6 +128,7 @@ function QuotationsInner() {
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
   const [importNote, setImportNote] = useState(false);
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<QuotationRecord | null>(null);
   const [form, setForm] = useState<QuotationFormValues>(EMPTY_FORM);
   const [formError, setFormError] = useState("");
   const [convertOpen, setConvertOpen] = useState(false);
@@ -127,10 +136,19 @@ function QuotationsInner() {
     null,
   );
   const [convertWarehouseId, setConvertWarehouseId] = useState("");
+  const [convertPaymentMethod, setConvertPaymentMethod] =
+    useState<SalesPaymentMethod>("cash");
+  const highlightId = searchParams.get("qt")?.trim() ?? "";
 
   useEffect(() => {
     applyQuotationExpiryRules();
   }, [rows.length]);
+
+  useEffect(() => {
+    if (!highlightId) return;
+    const el = document.getElementById(`qt-row-${highlightId}`);
+    el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [highlightId, rows]);
 
   const activeCustomers = customers.filter((c) => c.status === "active");
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
@@ -151,6 +169,7 @@ function QuotationsInner() {
   function openCreate() {
     const cust = activeCustomers[0];
     const today = todayIsoDate();
+    setEditing(null);
     setForm({
       ...EMPTY_FORM,
       customerId: cust?.id ?? "",
@@ -161,13 +180,64 @@ function QuotationsInner() {
     setOpen(true);
   }
 
+  function openEdit(q: QuotationRecord) {
+    setEditing(q);
+    setForm(quotationToForm(q));
+    setFormError("");
+    setOpen(true);
+  }
+
+  function handlePrint(q: QuotationRecord) {
+    const customer = getCustomerById(q.customerId);
+    const name = customer
+      ? locale === "ar"
+        ? customer.nameAr
+        : customer.nameEn
+      : q.customerId;
+    const w = window.open("", "_blank", "noopener,noreferrer,width=800,height=900");
+    if (!w) {
+      toast.push(tq(locale, "qt.err.generic"), "error");
+      return;
+    }
+    const linesHtml = q.lines
+      .map(
+        (l) =>
+          `<tr><td>${l.itemCode || l.itemId}</td><td>${l.quantity}</td><td>${l.unitPrice}</td><td>${l.discount}</td></tr>`,
+      )
+      .join("");
+    w.document.write(`<!doctype html><html><head><title>${q.number}</title>
+      <style>body{font-family:system-ui,sans-serif;padding:24px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px;text-align:start}</style>
+      </head><body>
+      <h1>${q.number}</h1>
+      <p>${name}</p>
+      <p>${q.quoteDate} → ${q.validUntil}</p>
+      <table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Disc</th></tr></thead>
+      <tbody>${linesHtml}</tbody></table>
+      <p><strong>${quotationTotal(q)} ${q.currency}</strong></p>
+      <p>${q.notes || ""}</p>
+      <script>window.onload=()=>{window.print();}</script>
+      </body></html>`);
+    w.document.close();
+  }
+
   function setLine(
     index: number,
     patch: Partial<QuotationFormValues["lines"][number]>,
   ) {
     setForm((prev) => ({
       ...prev,
-      lines: prev.lines.map((l, i) => (i === index ? { ...l, ...patch } : l)),
+      lines: prev.lines.map((l, i) => {
+        if (i !== index) return l;
+        const next = { ...l, ...patch };
+        if (patch.itemId !== undefined) {
+          const price = catalogSellUnitPriceString(
+            getItemById(patch.itemId),
+            prev.currency,
+          );
+          if (price != null) next.unitPrice = price;
+        }
+        return next;
+      }),
     }));
   }
 
@@ -183,9 +253,15 @@ function QuotationsInner() {
 
   function saveDraft() {
     try {
-      createQuotation(form);
-      toast.push(tq(locale, "qt.toast.created"));
+      if (editing) {
+        updateQuotation(editing.id, form);
+        toast.push(tq(locale, "qt.toast.updated"));
+      } else {
+        createQuotation(form);
+        toast.push(tq(locale, "qt.toast.created"));
+      }
       setOpen(false);
+      setEditing(null);
     } catch (err) {
       const msg = errToast(err);
       setFormError(msg);
@@ -233,6 +309,7 @@ function QuotationsInner() {
     const wh = activeWarehouses[0];
     setConvertTarget(q);
     setConvertWarehouseId(wh?.id ?? "");
+    setConvertPaymentMethod("cash");
     setConvertOpen(true);
   }
 
@@ -241,6 +318,7 @@ function QuotationsInner() {
     try {
       convertAcceptedQuotationToInvoice(convertTarget.id, {
         warehouseId: convertWarehouseId,
+        paymentMethod: convertPaymentMethod,
       });
       toast.push(tq(locale, "qt.toast.converted"));
       setConvertOpen(false);
@@ -330,10 +408,12 @@ function QuotationsInner() {
               <tbody>
                 {filtered.map((q) => {
                   const customer = getCustomerById(q.customerId);
+                  const highlighted = highlightId === q.id;
                   return (
                     <tr
                       key={q.id}
-                      className="border-t border-[var(--am-border-default)]"
+                      id={`qt-row-${q.id}`}
+                      className={listRowClassName(highlighted)}
                     >
                       <td className="px-3 py-2.5 font-mono" dir="ltr">
                         {q.number}
@@ -365,8 +445,22 @@ function QuotationsInner() {
                       </td>
                       <td className="px-3 py-2.5">
                         <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            className="text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
+                            onClick={() => handlePrint(q)}
+                          >
+                            {tq(locale, "qt.print")}
+                          </button>
                           {q.status === "draft" ? (
                             <>
+                              <button
+                                type="button"
+                                className="text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
+                                onClick={() => openEdit(q)}
+                              >
+                                {tq(locale, "qt.edit")}
+                              </button>
                               <button
                                 type="button"
                                 className="text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
@@ -431,8 +525,11 @@ function QuotationsInner() {
 
       <ModalDialog
         open={open}
-        onClose={() => setOpen(false)}
-        title={tq(locale, "qt.create")}
+        onClose={() => {
+          setOpen(false);
+          setEditing(null);
+        }}
+        title={editing ? tq(locale, "qt.edit") : tq(locale, "qt.create")}
         size="lg"
         footer={
           <div className="flex justify-end gap-2">
@@ -667,6 +764,26 @@ function QuotationsInner() {
             {activeWarehouses.map((w) => (
               <option key={w.id} value={w.id}>
                 {locale === "ar" ? w.nameAr : w.nameEn} ({w.code})
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="mt-3 block">
+          <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+            {tq(locale, "qt.payment")}
+          </span>
+          <select
+            className={inputClass}
+            value={convertPaymentMethod}
+            onChange={(e) =>
+              setConvertPaymentMethod(e.target.value as SalesPaymentMethod)
+            }
+          >
+            {(
+              ["cash", "credit", "bank_transfer"] as const
+            ).map((method) => (
+              <option key={method} value={method}>
+                {tsl(locale, `si.payment.${method}` as SalesKey)}
               </option>
             ))}
           </select>

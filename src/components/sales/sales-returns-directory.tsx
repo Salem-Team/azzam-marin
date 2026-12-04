@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Download, Plus, Upload } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
@@ -20,6 +21,7 @@ import type { DateRangeValue } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
 import { formatIsoDate } from "@/lib/format";
 import { getItemById } from "@/lib/items-store";
+import { listRowClassName } from "@/lib/list-row-highlight";
 import {
   getSalesInvoiceById,
   useSalesInvoices,
@@ -105,6 +107,7 @@ function linesForInvoice(invoiceId: string): SalesReturnFormValues["lines"] {
 function SalesReturnsInner() {
   const { locale } = useLocale();
   const toast = useToast();
+  const searchParams = useSearchParams();
   const returns = useSalesReturns();
   const invoices = useSalesInvoices();
   const warehouses = useWarehouses();
@@ -113,6 +116,7 @@ function SalesReturnsInner() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<SalesReturnFormValues>(EMPTY_FORM);
   const [formError, setFormError] = useState("");
+  const highlightId = searchParams.get("sr")?.trim() ?? "";
 
   const postedInvoices = useMemo(
     () => invoices.filter((i) => i.status === "posted"),
@@ -128,6 +132,12 @@ function SalesReturnsInner() {
       })
       .sort((a, b) => b.returnDate.localeCompare(a.returnDate));
   }, [returns, period]);
+
+  useEffect(() => {
+    if (!highlightId) return;
+    const el = document.getElementById(`sr-row-${highlightId}`);
+    el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [highlightId, returns]);
 
   const inputClass =
     "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
@@ -336,10 +346,12 @@ function SalesReturnsInner() {
                     ? getCustomerById(inv.customerId)
                     : undefined;
                   const wh = warehouses.find((w) => w.id === ret.warehouseId);
+                  const highlighted = highlightId === ret.id;
                   return (
                     <tr
                       key={ret.id}
-                      className="border-t border-[var(--am-border-default)]"
+                      id={`sr-row-${ret.id}`}
+                      className={listRowClassName(highlighted)}
                     >
                       <td className="px-3 py-2.5 font-mono" dir="ltr">
                         {ret.number}

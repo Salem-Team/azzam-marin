@@ -223,6 +223,61 @@ describe("inventory-operations projections", () => {
     assert.equal(kpis.negativeQty, 3);
   });
 
+  it("stock-adjustments workspace list includes manual receive/issue", () => {
+    const item = createItem(itemForm({ itemCode: "ITM-UI-RECV" }));
+    const wh = createWarehouse(whForm({ code: "WH-UI-RECV" }));
+    receiveStock({
+      warehouseId: wh.id,
+      itemId: item.id,
+      qty: 10,
+      type: "receipt",
+      referenceType: "manual-receive",
+      reason: "Chrome QA receive",
+      operationId: "ui-receive-test-1",
+    });
+    issueStock({
+      warehouseId: wh.id,
+      itemId: item.id,
+      qty: 2,
+      type: "issue",
+      referenceType: "manual-issue",
+      reason: "Chrome QA issue",
+      operationId: "ui-issue-test-1",
+    });
+    // Goods-receipt style noise must stay out of the workspace list.
+    receiveStock({
+      warehouseId: wh.id,
+      itemId: item.id,
+      qty: 5,
+      type: "receipt",
+      referenceType: "goods-receipt",
+      referenceId: "GR-NOISE",
+      reason: "PO receive",
+      operationId: "gr-noise-1",
+    });
+    const adjustmentOnly = buildAdjustmentReport(
+      listStockMovements(),
+      listWarehouses(),
+      listItems(),
+    );
+    assert.equal(adjustmentOnly.length, 0);
+    const workspace = buildAdjustmentReport(
+      listStockMovements(),
+      listWarehouses(),
+      listItems(),
+      {
+        types: ["receipt", "issue", "adjustment"],
+        workspaceOnly: true,
+      },
+    );
+    assert.equal(workspace.length, 2);
+    assert.equal(workspace.filter((r) => r.direction === "increase").length, 1);
+    assert.equal(workspace.filter((r) => r.direction === "decrease").length, 1);
+    assert.ok(
+      workspace.every((r) => !r.referenceType.includes("goods-receipt")),
+    );
+  });
+
   it("withBalanceBefore derives prior qty for receipts/issues", () => {
     const item = createItem(itemForm({ itemCode: "ITM-BAL" }));
     const wh = createWarehouse(whForm({ code: "WH-BAL" }));

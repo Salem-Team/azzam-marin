@@ -125,21 +125,6 @@ export function formatCount(value: number, locale: Locale = "en"): string {
   return new Intl.NumberFormat(localeTag(locale)).format(value);
 }
 
-/** Topbar / shell calendar label with weekday (12h product still uses date-only here). */
-export function formatDisplayDay(
-  value: string | Date = new Date(),
-  locale: Locale = "en",
-): string {
-  const d = parseInstant(value) ?? new Date();
-  return new Intl.DateTimeFormat(localeTag(locale), {
-    weekday: "long",
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: PRODUCT_DISPLAY_TIMEZONE,
-  }).format(d);
-}
-
 /** Display-safe bank account / IBAN — keeps prefix & suffix, masks the middle. */
 export function maskAccountNumber(value: string): string {
   const cleaned = value.replace(/\s+/g, "").trim();

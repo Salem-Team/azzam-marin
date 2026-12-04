@@ -22,8 +22,8 @@ export function Tooltip({
   const [open, setOpen] = useState(false);
   const tooltipId = useId();
 
-  if (!enabled) return <>{children}</>;
-
+  // Keep a stable DOM wrapper whether or not the tooltip is enabled so
+  // preference-driven compact nav (collapsed sidebar) cannot hydrate-mismatch.
   const placement =
     side === "end"
       ? dir === "rtl"
@@ -36,25 +36,30 @@ export function Tooltip({
   return (
     <span
       className="relative inline-flex w-full"
-      onMouseEnter={() => setOpen(true)}
+      onMouseEnter={() => enabled && setOpen(true)}
       onMouseLeave={() => setOpen(false)}
-      onFocus={() => setOpen(true)}
+      onFocus={() => enabled && setOpen(true)}
       onBlur={() => setOpen(false)}
     >
-      <span className="w-full" aria-describedby={open ? tooltipId : undefined}>
+      <span
+        className="w-full"
+        aria-describedby={enabled && open ? tooltipId : undefined}
+      >
         {children}
       </span>
-      <span
-        id={tooltipId}
-        role="tooltip"
-        className={cn(
-          "pointer-events-none absolute top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-md bg-[var(--color-navy)] px-2.5 py-1.5 text-xs font-medium text-white shadow-lg transition-opacity",
-          placement,
-          open ? "opacity-100" : "opacity-0",
-        )}
-      >
-        {label}
-      </span>
+      {enabled ? (
+        <span
+          id={tooltipId}
+          role="tooltip"
+          className={cn(
+            "pointer-events-none absolute top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-md bg-[var(--color-navy)] px-2.5 py-1.5 text-xs font-medium text-white shadow-lg transition-opacity",
+            placement,
+            open ? "opacity-100" : "opacity-0",
+          )}
+        >
+          {label}
+        </span>
+      ) : null}
     </span>
   );
 }

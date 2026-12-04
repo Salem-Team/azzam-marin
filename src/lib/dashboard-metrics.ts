@@ -13,9 +13,12 @@ import { buildInventoryValueReport } from "@/lib/inventory-reports";
 import { listStockBalances } from "@/lib/inventory-stock-store";
 import { listItems } from "@/lib/items-store";
 import {
+  getSalesInvoiceById,
   listSalesInvoices,
+  salesInvoiceLineNet,
   salesInvoiceTotal,
 } from "@/lib/sales-invoices-store";
+import { listSalesReturns } from "@/lib/sales-returns-store";
 import { listWarehouses } from "@/lib/warehouses-store";
 
 export type DashboardKpiId =
@@ -93,6 +96,26 @@ function dayInBounds(iso: string, range: { from: string; to: string }): boolean 
   return day >= range.from && day <= range.to;
 }
 
+function postedReturnCreditAmount(
+  returnId: string,
+): { amount: number; currency: "USD" | "EGP"; date: string } | null {
+  const ret = listSalesReturns().find((r) => r.id === returnId);
+  if (!ret || ret.status !== "posted") return null;
+  const inv = getSalesInvoiceById(ret.invoiceId);
+  if (!inv || inv.status !== "posted") return null;
+  let credit = 0;
+  for (const line of ret.lines) {
+    const invLine = inv.lines.find((l) => l.itemId === line.itemId);
+    if (!invLine) continue;
+    const unitNet =
+      invLine.quantity > 0
+        ? salesInvoiceLineNet(invLine) / invLine.quantity
+        : 0;
+    credit += unitNet * line.quantity;
+  }
+  return { amount: credit, currency: inv.currency, date: ret.returnDate };
+}
+
 function postedSalesEgp(
   range: { from: string; to: string } | null,
 ): { total: number | null; spark: number[] } {
@@ -115,7 +138,24 @@ function postedSalesEgp(
     byDay.set(inv.invoiceDate, (byDay.get(inv.invoiceDate) ?? 0) + egp);
   }
 
-  if (inRange.length > 0 && missingFx && total === 0) {
+  const postedReturns = listSalesReturns().filter((r) => r.status === "posted");
+  const returnsInRange = range
+    ? postedReturns.filter((r) => dayInBounds(r.returnDate, range))
+    : postedReturns;
+  for (const ret of returnsInRange) {
+    const credit = postedReturnCreditAmount(ret.id);
+    if (!credit) continue;
+    const egp = toEgp(credit.amount, credit.currency, credit.date);
+    if (egp == null) {
+      missingFx = true;
+      continue;
+    }
+    total -= egp;
+    byDay.set(credit.date, (byDay.get(credit.date) ?? 0) - egp);
+  }
+
+  const hadRows = inRange.length > 0 || returnsInRange.length > 0;
+  if (hadRows && missingFx && total === 0) {
     return { total: null, spark: [] };
   }
 
@@ -160,7 +200,36 @@ function grossProfitEstimateEgp(
     }
   }
 
-  if (inRange.length > 0 && missingFx && revenue === 0) return null;
+  const postedReturns = listSalesReturns().filter((r) => r.status === "posted");
+  const returnsInRange = range
+    ? postedReturns.filter((r) => dayInBounds(r.returnDate, range))
+    : postedReturns;
+  for (const ret of returnsInRange) {
+    const credit = postedReturnCreditAmount(ret.id);
+    if (!credit) continue;
+    const creditEgp = toEgp(credit.amount, credit.currency, credit.date);
+    if (creditEgp == null) {
+      missingFx = true;
+      continue;
+    }
+    revenue -= creditEgp;
+    const inv = getSalesInvoiceById(ret.invoiceId);
+    if (!inv) continue;
+    for (const line of ret.lines) {
+      if (line.condition !== "sellable") continue;
+      const item = items.get(line.itemId);
+      const costUsd = (item?.costUsd ?? 0) * line.quantity;
+      const costEgp = convertUsdToEgp(costUsd, credit.date);
+      if (costEgp == null) {
+        missingFx = true;
+        continue;
+      }
+      cogs -= costEgp;
+    }
+  }
+
+  const hadRows = inRange.length > 0 || returnsInRange.length > 0;
+  if (hadRows && missingFx && revenue === 0) return null;
   return revenue - cogs;
 }
 
@@ -243,8 +312,8 @@ export function buildDashboardKpis(
       icon: "trending",
       tone: "blue",
       href: "/reports/sales",
-      basisEn: `Posted sales invoices in range. ${basisFxEn}`,
-      basisAr: `فواتير مبيعات مرحّلة في الفترة. ${basisFxAr}`,
+      basisEn: `Posted invoices − posted return credits in range. ${basisFxEn}`,
+      basisAr: `فواتير مرحّلة − اعتمادات المرتجعات المرحّلة في الفترة. ${basisFxAr}`,
     },
     {
       id: "inventory-value",
@@ -272,9 +341,9 @@ export function buildDashboardKpis(
       tone: "green",
       href: "/reports/profit",
       basisEn:
-        "Estimate: posted revenue − catalog cost × qty. Not FIFO/WAC/landed.",
+        "Estimate: net posted revenue (invoices − returns) − catalog cost × qty. Not FIFO/WAC/landed.",
       basisAr:
-        "تقديري: إيراد مرحّل − تكلفة الكتالوج × الكمية. ليست FIFO/متوسط/وصول.",
+        "تقديري: صافي الإيراد المرحّل (فواتير − مرتجعات) − تكلفة الكتالوج × الكمية. ليست FIFO/متوسط/وصول.",
     },
     {
       id: "shipments",

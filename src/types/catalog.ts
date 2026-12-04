@@ -116,6 +116,8 @@ export interface ItemFormValues {
   targetMarginPct: string;
   exchangeRate: string;
   exchangeRateSource: ExchangeRateSourceId;
+  /** When true, FX-linked / bulk FX repricing skips this item. */
+  excludeFromFxReprice: boolean;
   status: ItemStatusId;
 }
 

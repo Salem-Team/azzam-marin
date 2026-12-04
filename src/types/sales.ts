@@ -34,6 +34,11 @@ export interface SalesInvoiceRecord {
   stockPostedAt?: string;
   /** Set when cancelled after post; stock reversed. */
   stockReversedAt?: string;
+  /**
+   * Posted receipt voucher created for cash / bank_transfer settlement.
+   * Credit sales leave this unset. Frontend-local — not a GL posting.
+   */
+  settlementReceiptId?: string | null;
   createdAt: string;
   updatedAt: string;
 }

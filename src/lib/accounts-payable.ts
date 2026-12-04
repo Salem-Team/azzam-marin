@@ -63,26 +63,120 @@ export function apAgingBucket(
   return "d90_plus";
 }
 
+/**
+ * Posted PI outstanding as of a date: reconstruct from invoice total, apply
+ * linked payments dated on/before asOf, then FIFO unallocated payments
+ * (same currency) dated on/before asOf. Mirrors AR aging as-of semantics —
+ * does not trust live `outstandingAmount` alone (which includes future-dated
+ * linked payments).
+ */
 export function listApAgingRows(asOfDate = todayIsoDate()): ApAgingRow[] {
-  const rows: ApAgingRow[] = [];
+  type Working = {
+    invoiceId: string;
+    invoiceNumber: string;
+    supplierId: string;
+    currency: "USD" | "EGP";
+    dueDate: string;
+    remaining: number;
+  };
+
+  const working: Working[] = [];
   for (const inv of listPurchaseInvoices()) {
     if (inv.status !== "posted") continue;
-    if (inv.outstandingAmount <= 0) continue;
-    const supplier = getSupplierById(inv.supplierId);
-    rows.push({
+    if (inv.invoiceDate > asOfDate) continue;
+    const remaining = purchaseInvoiceTotal(inv);
+    if (remaining <= 0.009) continue;
+    working.push({
       invoiceId: inv.id,
       invoiceNumber: inv.number,
       supplierId: inv.supplierId,
-      supplierCode: supplier?.code ?? "",
-      supplierNameEn: supplier?.nameEn ?? inv.supplierId,
-      supplierNameAr: supplier?.nameAr ?? inv.supplierId,
       currency: inv.currency,
       dueDate: inv.dueDate,
-      outstandingAmount: inv.outstandingAmount,
-      bucket: apAgingBucket(inv.dueDate, asOfDate),
+      remaining,
+    });
+  }
+
+  const payments = listReceiptsPayments().filter(
+    (v) =>
+      v.status === "posted" &&
+      v.type === "payment" &&
+      v.partyType === "supplier",
+  );
+
+  // 1) Invoice-linked payments dated on/before asOf
+  for (const v of payments) {
+    if (!v.purchaseInvoiceId) continue;
+    if (v.documentDate > asOfDate) continue;
+    const row = working.find((w) => w.invoiceId === v.purchaseInvoiceId);
+    if (!row) continue;
+    if (row.currency !== v.currency) continue;
+    row.remaining = Math.max(0, row.remaining - v.amount);
+  }
+
+  // 2) FIFO unallocated payments per supplier + currency (on/before asOf)
+  const unallocated = payments
+    .filter((v) => !v.purchaseInvoiceId && v.documentDate <= asOfDate)
+    .sort(
+      (a, b) =>
+        a.documentDate.localeCompare(b.documentDate) ||
+        a.id.localeCompare(b.id),
+    );
+
+  for (const v of unallocated) {
+    let left = v.amount;
+    const targets = working
+      .filter(
+        (w) =>
+          w.supplierId === v.partyId &&
+          w.currency === v.currency &&
+          w.remaining > 0,
+      )
+      .sort(
+        (a, b) =>
+          a.dueDate.localeCompare(b.dueDate) ||
+          a.invoiceId.localeCompare(b.invoiceId),
+      );
+    for (const row of targets) {
+      if (left <= 0) break;
+      const apply = Math.min(row.remaining, left);
+      row.remaining -= apply;
+      left -= apply;
+    }
+  }
+
+  const rows: ApAgingRow[] = [];
+  for (const w of working) {
+    if (w.remaining <= 0.009) continue;
+    const supplier = getSupplierById(w.supplierId);
+    rows.push({
+      invoiceId: w.invoiceId,
+      invoiceNumber: w.invoiceNumber,
+      supplierId: w.supplierId,
+      supplierCode: supplier?.code ?? "",
+      supplierNameEn: supplier?.nameEn ?? w.supplierId,
+      supplierNameAr: supplier?.nameAr ?? w.supplierId,
+      currency: w.currency,
+      dueDate: w.dueDate,
+      outstandingAmount: w.remaining,
+      bucket: apAgingBucket(w.dueDate, asOfDate),
     });
   }
   return rows.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+}
+
+/** Unallocated posted supplier payments remaining after FIFO aging apply. */
+export function unallocatedSupplierPaymentsByCurrency(supplierId: string): {
+  USD: number;
+  EGP: number;
+} {
+  const out = { USD: 0, EGP: 0 };
+  for (const v of listReceiptsPayments()) {
+    if (v.status !== "posted") continue;
+    if (v.type !== "payment" || v.partyType !== "supplier") continue;
+    if (v.partyId !== supplierId || v.purchaseInvoiceId) continue;
+    out[v.currency] += v.amount;
+  }
+  return out;
 }
 
 export function buildSupplierDerivedStatement(
@@ -122,20 +216,23 @@ export function buildSupplierDerivedStatement(
       debit: 0,
       credit: v.amount,
       currency: v.currency,
-      href: `/receipts-payments`,
+      href: `/receipts-payments?rp=${encodeURIComponent(v.id)}`,
     });
   }
 
   return lines.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/**
+ * AP outstanding after FIFO unallocated payments — aligns with aging totals.
+ */
 export function postedPurchaseInvoiceOutstandingByCurrency(
   supplierId: string,
 ): { USD: number; EGP: number } {
   const out = { USD: 0, EGP: 0 };
-  for (const inv of listPurchaseInvoices()) {
-    if (inv.supplierId !== supplierId || inv.status !== "posted") continue;
-    out[inv.currency] += inv.outstandingAmount;
+  for (const row of listApAgingRows()) {
+    if (row.supplierId !== supplierId) continue;
+    out[row.currency] += row.outstandingAmount;
   }
   return out;
 }

@@ -1,24 +1,32 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Download, Plus, Upload } from "lucide-react";
 
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import {
+  RecordTableRow,
+  StretchedRecordLink,
+} from "@/components/ui/record-row";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { to } from "@/i18n/ops";
 import { isoDateInRange, type DateRangeValue } from "@/lib/date-range";
+import { buildCustomerHistorySummary } from "@/lib/customer-ar";
 import { formatMoney } from "@/lib/format";
 import {
   createCustomer,
   customerToForm,
   EMPTY_CUSTOMER_FORM,
+  getCustomerById,
   updateCustomer,
   useCustomers,
   useCustomersHydrated,
 } from "@/lib/customers-store";
+import { customerDetailsHref } from "@/lib/record-routes";
 import { useLocale } from "@/providers/locale-provider";
 import type { CustomerFormValues, CustomerRecord } from "@/types/customer";
 import { todayIsoDate } from "@/lib/browser-entity-store";
@@ -71,7 +79,8 @@ function exportCustomersCsv(
         c.countryCode,
         c.taxId,
         status,
-        String(c.balance),
+        // Derived AR SoT (not legacy master scalar)
+        String(buildCustomerHistorySummary(c.id).outstandingUsd),
       ]
         .map(csvCell)
         .join(","),
@@ -83,6 +92,7 @@ function exportCustomersCsv(
 function CustomersInner() {
   const { locale } = useLocale();
   const toast = useToast();
+  const searchParams = useSearchParams();
   const hydrated = useCustomersHydrated();
   const customers = useCustomers();
   const [query, setQuery] = useState("");
@@ -92,6 +102,21 @@ function CustomersInner() {
   const [values, setValues] = useState<CustomerFormValues>(EMPTY_CUSTOMER_FORM);
   const [error, setError] = useState("");
   const [importNote, setImportNote] = useState(false);
+
+  const editId = searchParams.get("edit");
+  const [openedEditId, setOpenedEditId] = useState<string | null>(null);
+  if (hydrated && editId && openedEditId !== editId) {
+    const found = getCustomerById(editId);
+    if (found) {
+      setOpenedEditId(editId);
+      setEditing(found);
+      setValues(customerToForm(found));
+      setError("");
+      setOpen(true);
+    } else {
+      setOpenedEditId(editId);
+    }
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -104,6 +129,14 @@ function CustomersInner() {
         .includes(q);
     });
   }, [customers, query, period]);
+
+  const outstandingById = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const c of filtered) {
+      map.set(c.id, buildCustomerHistorySummary(c.id).outstanding);
+    }
+    return map;
+  }, [filtered]);
 
   const inputClass =
     "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
@@ -224,45 +257,52 @@ function CustomersInner() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((c) => (
-                  <tr
-                    key={c.id}
-                    className="border-t border-[var(--am-border-default)]"
-                  >
-                    <td className="px-3 py-2.5 font-mono" dir="ltr">
-                      {c.code}
-                    </td>
-                    <td className="px-3 py-2.5 font-semibold">
-                      {locale === "ar" ? c.nameAr : c.nameEn}
-                    </td>
-                    <td className="px-3 py-2.5" dir="ltr">
-                      {c.phone || "—"}
-                    </td>
-                    <td className="px-3 py-2.5" dir="ltr">
-                      {formatMoney(c.balance, "USD", locale)}
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <StatusBadge
-                        label={to(
-                          locale,
-                          c.status === "active"
-                            ? "ops.status.active"
-                            : "ops.status.inactive",
-                        )}
-                        tone={c.status === "active" ? "approved" : "inventory"}
-                      />
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <button
-                        type="button"
-                        className="text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:underline"
-                        onClick={() => openEdit(c)}
-                      >
-                        {to(locale, "ops.edit")}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {filtered.map((c) => {
+                  const displayName = locale === "ar" ? c.nameAr : c.nameEn;
+                  const href = customerDetailsHref(c.id);
+                  const outstanding = outstandingById.get(c.id) ?? 0;
+                  return (
+                    <RecordTableRow key={c.id}>
+                      <td className="relative px-3 py-2.5 font-mono" dir="ltr">
+                        <StretchedRecordLink href={href} label={displayName}>
+                          {c.code}
+                        </StretchedRecordLink>
+                      </td>
+                      <td className="px-3 py-2.5 font-semibold">
+                        {displayName}
+                      </td>
+                      <td className="px-3 py-2.5" dir="ltr">
+                        {c.phone || "—"}
+                      </td>
+                      <td className="px-3 py-2.5" dir="ltr">
+                        {formatMoney(outstanding, "USD", locale)}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <StatusBadge
+                          label={to(
+                            locale,
+                            c.status === "active"
+                              ? "ops.status.active"
+                              : "ops.status.inactive",
+                          )}
+                          tone={
+                            c.status === "active" ? "approved" : "inventory"
+                          }
+                        />
+                      </td>
+                      <td className="relative z-[2] px-3 py-2.5">
+                        <button
+                          type="button"
+                          data-row-ignore
+                          className="text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:underline"
+                          onClick={() => openEdit(c)}
+                        >
+                          {to(locale, "ops.edit")}
+                        </button>
+                      </td>
+                    </RecordTableRow>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -407,7 +447,9 @@ function CustomersInner() {
 export function CustomersDirectory() {
   return (
     <ToastProvider>
-      <CustomersInner />
+      <Suspense fallback={null}>
+        <CustomersInner />
+      </Suspense>
     </ToastProvider>
   );
 }

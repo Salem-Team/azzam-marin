@@ -26,6 +26,7 @@ import { findSupplierLinkedPo } from "@/config/mock-supplier-ledger";
 import { td } from "@/i18n/dashboard";
 import { to, type OpsKey } from "@/i18n/ops";
 import { ts, type SupplierKey } from "@/i18n/suppliers";
+import { postedPurchaseInvoiceOutstandingByCurrency } from "@/lib/accounts-payable";
 import { cn } from "@/lib/cn";
 import {
   useClientActivity,
@@ -812,7 +813,23 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
                         label={to(locale, "po.supplierBalance")}
                         value={
                           <span dir="ltr">
-                            {formatMoney(supplier.balance, "USD", locale)}
+                            {(() => {
+                              const ap =
+                                postedPurchaseInvoiceOutstandingByCurrency(
+                                  supplier.id,
+                                );
+                              const parts = [
+                                ap.USD > 0.009
+                                  ? formatMoney(ap.USD, "USD", locale)
+                                  : null,
+                                ap.EGP > 0.009
+                                  ? formatMoney(ap.EGP, "EGP", locale)
+                                  : null,
+                              ].filter(Boolean);
+                              return parts.length > 0
+                                ? parts.join(" · ")
+                                : formatMoney(0, "USD", locale);
+                            })()}
                           </span>
                         }
                       />

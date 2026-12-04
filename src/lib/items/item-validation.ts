@@ -43,6 +43,7 @@ export const EMPTY_ITEM_FORM: ItemFormValues = {
   targetMarginPct: "",
   exchangeRate: "",
   exchangeRateSource: "system",
+  excludeFromFxReprice: false,
   status: "active",
 };
 

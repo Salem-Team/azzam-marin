@@ -21,6 +21,12 @@ export interface ImportShipmentContainerMeta {
   sealNumber: string;
   vesselName: string;
   billOfLading: string;
+  /** Annex: شركة الشحن */
+  shippingCompany: string;
+  /** Annex: ميناء التحميل */
+  loadingPort: string;
+  /** Annex: ميناء الوصول */
+  arrivalPort: string;
 }
 
 export interface ImportShipmentGrDraftRef {
@@ -60,6 +66,10 @@ export interface ImportShipmentFormValues {
   sealNumber: string;
   vesselName: string;
   billOfLading: string;
+  /** Optional on older callers; normalize to "". */
+  shippingCompany?: string;
+  loadingPort?: string;
+  arrivalPort?: string;
   documentNotes: string;
   lines: Array<{
     itemId: string;

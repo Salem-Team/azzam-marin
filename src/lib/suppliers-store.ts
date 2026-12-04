@@ -6,6 +6,7 @@ import {
   INITIAL_SUPPLIERS,
   computeSupplierSummary,
 } from "@/config/mock-suppliers";
+import { postedPurchaseInvoiceOutstandingByCurrency } from "@/lib/accounts-payable";
 import { diffSupplierMasterFields } from "@/lib/suppliers/supplier-activity";
 import { recordSupplierAudit } from "@/lib/suppliers/supplier-audit";
 import {
@@ -225,7 +226,13 @@ export function useSuppliersHydrated(): boolean {
 
 export function useSupplierSummary() {
   const list = useSuppliers();
-  return computeSupplierSummary(list);
+  const base = computeSupplierSummary(list);
+  // Replace legacy scalar sum with derived posted-PI outstanding (USD reporting).
+  let outstanding = 0;
+  for (const s of list) {
+    outstanding += postedPurchaseInvoiceOutstandingByCurrency(s.id).USD;
+  }
+  return { ...base, outstanding };
 }
 
 export function getSuppliersSnapshot(): readonly SupplierRecord[] {
@@ -342,6 +349,10 @@ export function applySupplierPurchasePosting(
   ensureHydrated();
   const existing = suppliers.find((s) => s.id === supplierId);
   if (!existing) throw new Error("supplier-not-found");
+  /** Idempotent when the same PI was already applied (retry-safe). */
+  if (purchaseInvoiceId && existing.purchaseIds.includes(purchaseInvoiceId)) {
+    return existing;
+  }
   const delta = Math.max(0, Number(amount) || 0);
   const purchaseIds = purchaseInvoiceId
     ? [...new Set([...existing.purchaseIds, purchaseInvoiceId])]
@@ -460,13 +471,14 @@ export function linkSupplierPurchaseOrder(
 }
 
 export function supplierHasHistory(s: SupplierRecord): boolean {
+  // Do not use legacy master `balance` — finance SoT is derived AP
+  // (`postedPurchaseInvoiceOutstandingByCurrency`). History = linked docs / totals.
   return (
     s.purchaseOrderIds.length > 0 ||
     s.purchaseIds.length > 0 ||
     s.paymentIds.length > 0 ||
     s.totalPurchases > 0 ||
-    s.totalPayments > 0 ||
-    s.balance !== 0
+    s.totalPayments > 0
   );
 }
 

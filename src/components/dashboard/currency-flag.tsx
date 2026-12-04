@@ -98,7 +98,7 @@ function FlagArt({ code }: { code: string }) {
       );
     default:
       return (
-        <span className="flex size-full items-center justify-center bg-[var(--am-blue-100)] text-[10px] font-bold text-[var(--am-navy-800)]">
+        <span className="flex size-full items-center justify-center bg-[var(--am-blue-100)] text-[10px] font-bold text-[var(--am-text-primary)]">
           {code.slice(0, 1)}
         </span>
       );

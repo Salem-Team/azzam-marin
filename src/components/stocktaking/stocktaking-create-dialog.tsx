@@ -14,6 +14,7 @@ import {
   createStocktakingSession,
   StocktakingError,
 } from "@/lib/stocktaking-store";
+import { stocktakingErrorMessage } from "@/lib/stocktaking-ui";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type {
@@ -27,11 +28,30 @@ const inputClass =
 interface StocktakingCreateDialogProps {
   open: boolean;
   onClose: () => void;
+  /** Prefill warehouse when opened from warehouse details / deep link. */
+  initialWarehouseId?: string;
 }
 
+/** Remount on open so warehouse prefill + wizard step reset without effect setState. */
 export function StocktakingCreateDialog({
   open,
   onClose,
+  initialWarehouseId = "",
+}: StocktakingCreateDialogProps) {
+  return (
+    <StocktakingCreateDialogInner
+      key={open ? `open:${initialWarehouseId}` : "closed"}
+      open={open}
+      onClose={onClose}
+      initialWarehouseId={initialWarehouseId}
+    />
+  );
+}
+
+function StocktakingCreateDialogInner({
+  open,
+  onClose,
+  initialWarehouseId = "",
 }: StocktakingCreateDialogProps) {
   const { locale } = useLocale();
   const toast = useToast();
@@ -39,10 +59,15 @@ export function StocktakingCreateDialog({
   const warehouses = useWarehouses();
   const items = useItems();
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
+  const preferredWarehouseId =
+    initialWarehouseId &&
+    activeWarehouses.some((w) => w.id === initialWarehouseId)
+      ? initialWarehouseId
+      : (activeWarehouses[0]?.id ?? "");
 
   const [step, setStep] = useState(0);
   const [kind, setKind] = useState<StocktakingKind>("periodic");
-  const [warehouseId, setWarehouseId] = useState("");
+  const [warehouseId, setWarehouseId] = useState(preferredWarehouseId);
   const [scopeMode, setScopeMode] = useState<StocktakingScopeMode>("ledger_all");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [itemQuery, setItemQuery] = useState("");
@@ -115,7 +140,7 @@ export function StocktakingCreateDialog({
   function reset() {
     setStep(0);
     setKind("periodic");
-    setWarehouseId(activeWarehouses[0]?.id ?? "");
+    setWarehouseId(preferredWarehouseId);
     setScopeMode("ledger_all");
     setSelectedIds([]);
     setItemQuery("");
@@ -160,13 +185,10 @@ export function StocktakingCreateDialog({
       router.push(href);
     } catch (err) {
       const code =
-        err instanceof StocktakingError
-          ? err.code
-          : err instanceof Error
-            ? err.message
-            : "unknown";
-      setError(code);
-      toast.push(tst(locale, "stk.toast.error"), "error");
+        err instanceof StocktakingError ? err.code : undefined;
+      const message = stocktakingErrorMessage(locale, code);
+      setError(message);
+      toast.push(message, "error");
       setSubmitting(false);
     }
   }
@@ -201,7 +223,7 @@ export function StocktakingCreateDialog({
               onClick={() => setStep((s) => s - 1)}
               disabled={submitting}
             >
-              ←
+              {tst(locale, "stk.step.back")}
             </button>
           ) : null}
           {step < 2 ? (
@@ -216,7 +238,7 @@ export function StocktakingCreateDialog({
                 setStep((s) => s + 1);
               }}
             >
-              →
+              {tst(locale, "stk.step.next")}
             </button>
           ) : (
             <button

@@ -10,6 +10,7 @@ import {
 import {
   createReceiptPayment,
   postReceiptPayment,
+  ReceiptPaymentError,
   __resetReceiptsPaymentsStoreForTests,
 } from "@/lib/receipts-payments-store";
 import type { CustomerRecord } from "@/types/customer";
@@ -96,5 +97,61 @@ describe("receipts-payments-store posting", () => {
     const c = getCustomerById(customer.id);
     assert.equal(c?.totalReceipts, 250);
     assert.equal(c?.balance, 1000 - 250);
+  });
+
+  it("rejects overpayment against linked sales invoice outstanding", async () => {
+    const { __resetSalesInvoicesStoreForTests } = await import(
+      "@/lib/sales-invoices-store"
+    );
+    const { __resetSalesReturnsStoreForTests } = await import(
+      "@/lib/sales-returns-store"
+    );
+    __resetSalesReturnsStoreForTests([]);
+    __resetSalesInvoicesStoreForTests([
+      {
+        id: "si-link",
+        number: "SI-LINK",
+        customerId: customer.id,
+        warehouseId: "wh-1",
+        invoiceDate: "2026-05-01",
+        paymentMethod: "credit",
+        status: "posted",
+        currency: "USD",
+        notes: "",
+        lines: [
+          {
+            itemId: "item-1",
+            itemCode: "ITM-1",
+            descriptionEn: "Part",
+            descriptionAr: "قطعة",
+            quantity: 1,
+            unitPrice: 100,
+            discount: 0,
+          },
+        ],
+        createdAt: "2026-05-01T00:00:00.000Z",
+        updatedAt: "2026-05-01T00:00:00.000Z",
+        settlementReceiptId: null,
+      },
+    ]);
+
+    assert.throws(
+      () =>
+        createReceiptPayment({
+          type: "receipt",
+          partyType: "customer",
+          partyId: customer.id,
+          funding: "cashbox",
+          cashboxId: "cb-main",
+          bankAccountId: "",
+          amount: "150",
+          currency: "USD",
+          documentDate: "2026-05-02",
+          notes: "",
+          salesInvoiceId: "si-link",
+        }),
+      (e: unknown) =>
+        e instanceof ReceiptPaymentError && e.code === "overpayment",
+    );
   });
 });

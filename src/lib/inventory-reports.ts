@@ -29,7 +29,10 @@ export type InventoryReportId =
   | "best-selling"
   | "fast-moving"
   | "stock-movements"
-  | "transfers";
+  | "transfers"
+  | "adjustments"
+  | "purchase-receipts"
+  | "stocktaking";
 
 export type InventoryReportAvailability =
   | { status: "available" }

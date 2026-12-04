@@ -149,8 +149,20 @@ export function RecentOperationsCard({
       .slice(0, 5);
   }, [orders, invoices, period]);
 
-  const useLive = liveRows.length > 0;
-  const rows = useLive ? liveRows : RECENT_OPERATIONS;
+  const rows =
+    liveRows.length > 0
+      ? liveRows
+      : RECENT_OPERATIONS.map((row) => ({
+          id: row.id,
+          href: undefined as string | undefined,
+          operationEn: row.operationEn,
+          operationAr: row.operationAr,
+          date: row.date,
+          amountEgp: row.amountEgp,
+          statusEn: row.statusEn,
+          statusAr: row.statusAr,
+          tone: row.tone,
+        }));
 
   return (
     <DashboardCard
@@ -173,7 +185,7 @@ export function RecentOperationsCard({
             <col className="w-[18%]" />
           </colgroup>
           <thead>
-            <tr className="bg-[color-mix(in_srgb,var(--am-blue-100)_88%,var(--am-surface-raised))] text-[11px] font-semibold text-[var(--am-navy-800)]">
+            <tr className="bg-[color-mix(in_srgb,var(--am-blue-100)_88%,var(--am-surface-raised))] text-[11px] font-semibold text-[var(--am-text-secondary)]">
               <th className="px-3.5 py-2.5 font-semibold">
                 {td(locale, "ops.col.id")}
               </th>
@@ -218,7 +230,7 @@ export function RecentOperationsCard({
                       >
                         <span
                           dir="ltr"
-                          className="font-bold tabular-nums text-[var(--am-navy-900)]"
+                          className="font-bold tabular-nums text-[var(--am-text-primary)]"
                         >
                           {row.id}
                         </span>
@@ -226,7 +238,7 @@ export function RecentOperationsCard({
                     ) : (
                       <span
                         dir="ltr"
-                        className="font-bold tabular-nums text-[var(--am-navy-900)]"
+                        className="font-bold tabular-nums text-[var(--am-text-primary)]"
                       >
                         {row.id}
                       </span>

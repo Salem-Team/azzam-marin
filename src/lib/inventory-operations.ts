@@ -11,7 +11,10 @@ import {
   type MovementReportRow,
   type TransferReportRow,
 } from "@/lib/inventory-reports";
-import type { StockMovement } from "@/lib/inventory-stock-store";
+import type {
+  StockMovement,
+  StockMovementType,
+} from "@/lib/inventory-stock-store";
 import type { Locale } from "@/types/i18n";
 import type { CatalogItem } from "@/types/catalog";
 import type { WarehouseRecord } from "@/types/warehouse";
@@ -124,8 +127,11 @@ export function buildTransferOpsKpis(
 }
 
 export function adjustmentDirectionFromMovement(
-  m: Pick<StockMovement, "referenceType" | "reason">,
+  m: Pick<StockMovement, "referenceType" | "reason"> &
+    Partial<Pick<StockMovement, "type">>,
 ): "increase" | "decrease" {
+  if (m.type === "receipt" || m.type === "transfer_in") return "increase";
+  if (m.type === "issue" || m.type === "transfer_out") return "decrease";
   const ref = (m.referenceType ?? "").toLowerCase();
   if (
     ref === "adjust-down" ||
@@ -152,6 +158,22 @@ export function adjustmentDirectionFromMovement(
   return "increase";
 }
 
+/** Manual receive/issue/adjust/opening from the stock-adjustments workspace. */
+export function isStockAdjustmentsWorkspaceMovement(
+  m: Pick<StockMovement, "type" | "referenceType" | "operationId">,
+): boolean {
+  if (m.type === "adjustment") return true;
+  if (m.operationId?.startsWith("ui-")) return true;
+  const ref = (m.referenceType ?? "").toLowerCase();
+  return (
+    ref === "manual-receive" ||
+    ref === "manual-issue" ||
+    ref === "opening" ||
+    ref.startsWith("adjust-") ||
+    ref.startsWith("count-adjust")
+  );
+}
+
 export function buildAdjustmentReport(
   movements: readonly StockMovement[],
   warehouses: readonly WarehouseRecord[],
@@ -162,20 +184,35 @@ export function buildAdjustmentReport(
     itemId?: string;
     query?: string;
     direction?: "" | "increase" | "decrease";
+    /**
+     * Default: adjustment-only (inventory reports).
+     * Pass receive/issue/adjustment for the stock-adjustments workspace list.
+     */
+    types?: readonly StockMovementType[];
+    /** When true, only UI manual ops — excludes GR / SI / transfer ledger noise. */
+    workspaceOnly?: boolean;
   } = {},
 ): AdjustmentReportRow[] {
   const byId = new Map(movements.map((m) => [m.id, m]));
+  const allowedTypes = new Set<StockMovementType>(
+    opts.types ?? (["adjustment"] as const),
+  );
   const report = buildStockMovementReport(movements, warehouses, items, {
     period: opts.period,
     warehouseId: opts.warehouseId,
     itemId: opts.itemId,
-    type: "adjustment",
+    // Empty type → all movement types; we filter via allowedTypes below.
+    type: allowedTypes.size === 1 ? [...allowedTypes][0] : "",
     referenceQuery: opts.query,
   });
 
   const rows: AdjustmentReportRow[] = [];
   for (const r of report) {
     const src = byId.get(r.movementId);
+    if (!src || !allowedTypes.has(src.type)) continue;
+    if (opts.workspaceOnly && !isStockAdjustmentsWorkspaceMovement(src)) {
+      continue;
+    }
     const direction = adjustmentDirectionFromMovement(
       src ?? { referenceType: r.referenceType, reason: r.reason },
     );

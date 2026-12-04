@@ -140,6 +140,33 @@ describe("import landed cost → catalog", () => {
     const lineA = byQty.lines.find((l) => l.itemId === a.id)!;
     assert.ok(Math.abs(lineA.shareTotal - 20) < 0.01);
 
+    // Per-charge methods: freight by quantity, customs by value
+    upsertImportCost({
+      shipmentId: shipment.id,
+      allocationMethod: "value",
+      charges: [
+        {
+          kind: "freight",
+          descriptionEn: "F",
+          descriptionAr: "ش",
+          amount: "100",
+          allocationMethod: "quantity",
+        },
+        {
+          kind: "customs",
+          descriptionEn: "C",
+          descriptionAr: "ج",
+          amount: "100",
+          allocationMethod: "value",
+        },
+      ],
+    });
+    const mixed = previewImportCostAllocation(shipment.id);
+    assert.equal(Math.round(mixed.totalAllocated), 200);
+    const mixedA = mixed.lines.find((l) => l.itemId === a.id)!;
+    // qty share 20 + value share (200/600)*100 ≈ 33.33 → ≈ 53.33
+    assert.ok(Math.abs(mixedA.shareTotal - (20 + 200 / 6)) < 0.05);
+
     upsertImportCost({
       shipmentId: shipment.id,
       allocationMethod: "weight",

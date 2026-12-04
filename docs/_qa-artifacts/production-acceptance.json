@@ -1,0 +1,170 @@
+{
+  "at": "2026-12-04T12:12:34.497Z",
+  "passed": 26,
+  "failed": 0,
+  "results": [
+    {
+      "r": "/dashboard",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/items",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/warehouses",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/warehouses/wh-main",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/stock-movements",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/stock-transfers",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/stock-adjustments",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/stocktaking",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/low-stock",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/reports/inventory",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/suppliers",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/purchase-orders",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/goods-receipts",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/import-shipments",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/import-costs",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/purchase-invoices",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/supplier-balances",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/customers",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/quotations",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/sales-invoices",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/sales-returns",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/customer-balances",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/receipts-payments",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/quotations?qt=x",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/sales-invoices?si=x",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "r": "/sales-returns?sr=x",
+      "status": 200,
+      "ok": true
+    }
+  ],
+  "errors": [
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+  ],
+  "dir": "rtl"
+}

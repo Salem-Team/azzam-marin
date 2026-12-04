@@ -1,16 +1,17 @@
 /**
- * Frontend-only supplier analytics derived from a SupplierRecord + ledger links.
- * Deterministic per supplier id — demonstration data, not a live ledger.
+ * Supplier analytics for overview charts/KPIs.
+ * PO status + recent rows use live stores; monthly/category fallbacks stay
+ * empty (or zero) when no posted invoices/payments exist — no fabricated trends.
  */
 
-import {
-  listSupplierPayments,
-  listSupplierPurchases,
-} from "@/config/mock-supplier-ledger";
 import {
   listPurchaseOrders,
   purchaseOrderTotal,
 } from "@/lib/purchase-orders-store";
+import {
+  listLiveSupplierPayments,
+  listLiveSupplierPurchases,
+} from "@/lib/suppliers/supplier-live-ledger";
 import type { PurchaseOrderStatus } from "@/types/purchase-order";
 import type { SupplierRecord } from "@/types/supplier";
 
@@ -115,14 +116,6 @@ const MONTHS: { key: string; labelEn: string; labelAr: string }[] = [
   { key: "12", labelEn: "Dec", labelAr: "ديسمبر" },
 ];
 
-function hashId(id: string): number {
-  let h = 0;
-  for (let i = 0; i < id.length; i += 1) {
-    h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  }
-  return h || 1;
-}
-
 function splitTotal(total: number, weights: number[]): number[] {
   const sumW = weights.reduce((a, b) => a + b, 0) || 1;
   const raw = weights.map((w) => Math.round((total * w) / sumW));
@@ -147,20 +140,36 @@ function categoryWeights(category: SupplierRecord["category"]): number[] {
 }
 
 export function getSupplierAnalytics(supplier: SupplierRecord): SupplierAnalytics {
-  const h = hashId(supplier.id);
-  const purchaseWeights = MONTHS.map((_, i) => 6 + ((h >> i) & 7));
-  const paymentWeights = MONTHS.map((_, i) => 5 + ((h >> (i + 3)) & 7));
-  const purchaseParts = splitTotal(supplier.totalPurchases, purchaseWeights);
-  const paymentParts = splitTotal(supplier.totalPayments, paymentWeights);
+  const linkedPurchases = listLiveSupplierPurchases(supplier.id);
+  const linkedPayments = listLiveSupplierPayments(supplier.id).filter(
+    (p) => p.status === "posted",
+  );
 
-  const monthly: SupplierMonthPoint[] = MONTHS.map((m, i) => ({
+  const year = new Date().getFullYear();
+  const monthlyBuckets = MONTHS.map((m) => ({
+    ...m,
+    purchases: 0,
+    payments: 0,
+  }));
+  for (const p of linkedPurchases) {
+    if (!p.date.startsWith(String(year))) continue;
+    const idx = Number(p.date.slice(5, 7)) - 1;
+    if (idx >= 0 && idx < 12) monthlyBuckets[idx]!.purchases += p.amount;
+  }
+  for (const p of linkedPayments) {
+    if (!p.date.startsWith(String(year))) continue;
+    const idx = Number(p.date.slice(5, 7)) - 1;
+    if (idx >= 0 && idx < 12) monthlyBuckets[idx]!.payments += p.amount;
+  }
+  const monthly: SupplierMonthPoint[] = monthlyBuckets.map((m) => ({
     key: m.key,
     labelEn: m.labelEn,
     labelAr: m.labelAr,
-    purchases: purchaseParts[i] ?? 0,
-    payments: paymentParts[i] ?? 0,
+    purchases: m.purchases,
+    payments: m.payments,
   }));
 
+  const purchaseTotal = linkedPurchases.reduce((s, p) => s + p.amount, 0);
   const catLabels = [
     { id: "engines", labelEn: "Main Engines", labelAr: "محركات رئيسية" },
     { id: "parts", labelEn: "Spare Parts", labelAr: "قطع غيار" },
@@ -168,18 +177,17 @@ export function getSupplierAnalytics(supplier: SupplierRecord): SupplierAnalytic
     { id: "oils", labelEn: "Oils & Filters", labelAr: "زيوت وفلاتر" },
     { id: "other", labelEn: "Others", labelAr: "أخرى" },
   ];
-  const catValues = splitTotal(
-    supplier.totalPurchases,
-    categoryWeights(supplier.category),
-  );
+  /** Category mix is approximate from supplier master category until line-level tags exist. */
+  const catValues =
+    purchaseTotal > 0
+      ? splitTotal(Math.round(purchaseTotal), categoryWeights(supplier.category))
+      : [0, 0, 0, 0, 0];
   const categoryShare: SupplierCategoryShare[] = catLabels.map((c, i) => {
     const value = catValues[i] ?? 0;
     return {
       ...c,
       value,
-      pct: supplier.totalPurchases
-        ? Math.round((value / supplier.totalPurchases) * 100)
-        : 0,
+      pct: purchaseTotal ? Math.round((value / purchaseTotal) * 100) : 0,
     };
   });
 
@@ -219,10 +227,7 @@ export function getSupplierAnalytics(supplier: SupplierRecord): SupplierAnalytic
   const openPoCount = openOrders.length;
   const openPoValue = openOrders.reduce((sum, o) => sum + o.amount, 0);
 
-  const linkedPurchases = listSupplierPurchases(supplier.id);
   const recentPurchases: SupplierRecentPurchase[] = linkedPurchases
-    .slice()
-    .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 5)
     .map((p) => ({
       id: p.id,
@@ -231,10 +236,7 @@ export function getSupplierAnalytics(supplier: SupplierRecord): SupplierAnalytic
       status: p.status,
     }));
 
-  const linkedPayments = listSupplierPayments(supplier.id);
   const recentPayments: SupplierRecentPayment[] = linkedPayments
-    .slice()
-    .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 5)
     .map((p) => ({
       id: p.id,
@@ -243,13 +245,12 @@ export function getSupplierAnalytics(supplier: SupplierRecord): SupplierAnalytic
       method: p.method,
     }));
 
-  /** Statement movements from linked purchases/payments; ending balance = supplier.balance. */
   const movements = [
     ...linkedPurchases.map((p) => ({
       id: p.id,
       date: p.date,
-      labelEn: `Purchase ${p.id}`,
-      labelAr: `مشتريات ${p.id}`,
+      labelEn: `Purchase invoice ${p.id}`,
+      labelAr: `فاتورة مشتريات ${p.id}`,
       debit: p.amount,
       credit: 0,
     })),
@@ -267,27 +268,24 @@ export function getSupplierAnalytics(supplier: SupplierRecord): SupplierAnalytic
     return a.id.localeCompare(b.id);
   });
 
-  const movementNet = movements.reduce(
-    (sum, row) => sum + row.debit - row.credit,
-    0,
-  );
-  const opening = supplier.balance - movementNet;
-  let running = opening;
-  const statementLines = [
-    {
-      id: `${supplier.id}-opening`,
-      date: movements[0]?.date ?? supplier.lastTransactionDate,
-      labelEn: "Opening balance",
-      labelAr: "رصيد افتتاحي",
-      debit: 0,
-      credit: 0,
-      balance: opening,
-    },
-    ...movements.map((row) => {
-      running += row.debit - row.credit;
-      return { ...row, balance: running };
-    }),
-  ];
+  let running = 0;
+  const statementLines = movements.map((row) => {
+    running += row.debit - row.credit;
+    return { ...row, balance: running };
+  });
+
+  const last3 = monthly.slice(-3);
+  const prev3 = monthly.slice(-6, -3);
+  const sumP = (rows: SupplierMonthPoint[]) =>
+    rows.reduce((s, r) => s + r.purchases, 0);
+  const sumPay = (rows: SupplierMonthPoint[]) =>
+    rows.reduce((s, r) => s + r.payments, 0);
+  const prevPurch = sumP(prev3);
+  const lastPurch = sumP(last3);
+  const prevPay = sumPay(prev3);
+  const lastPay = sumPay(last3);
+  const pct = (cur: number, prev: number) =>
+    prev > 0 ? Math.round(((cur - prev) / prev) * 100) : cur > 0 ? 100 : 0;
 
   return {
     monthly,
@@ -296,10 +294,20 @@ export function getSupplierAnalytics(supplier: SupplierRecord): SupplierAnalytic
     poTotal,
     openPoCount,
     openPoValue,
-    reliabilityPct: 88 + (h % 10),
-    trendPurchasesPct: 6 + (h % 10),
-    trendPaymentsPct: 4 + (h % 8),
-    trendBalancePct: -(8 + (h % 12)),
+    reliabilityPct:
+      poTotal === 0
+        ? 0
+        : Math.round(
+            (100 *
+              linkedOrders.filter((o) => o.status === "completed").length) /
+              poTotal,
+          ),
+    trendPurchasesPct: pct(lastPurch, prevPurch),
+    trendPaymentsPct: pct(lastPay, prevPay),
+    trendBalancePct: pct(
+      lastPurch - lastPay,
+      prevPurch - prevPay,
+    ),
     recentOrders,
     recentPurchases,
     recentPayments,

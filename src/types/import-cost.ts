@@ -16,6 +16,12 @@ export interface ImportCostChargeLine {
   descriptionEn: string;
   descriptionAr: string;
   amount: number;
+  /**
+   * Optional per-charge method (annex §33).
+   * When omitted, document `allocationMethod` is used.
+   * Manual shares remain document-level only.
+   */
+  allocationMethod?: ImportCostAllocationMethod | null;
 }
 
 /** Manual share of total charges for a shipment line (absolute amount). */
@@ -52,6 +58,7 @@ export interface ImportCostFormValues {
     descriptionEn: string;
     descriptionAr: string;
     amount: string;
+    allocationMethod?: ImportCostAllocationMethod | "";
   }>;
   /** Required when method is manual — amounts must sum to charge total. */
   manualShares?: Array<{ itemId: string; amount: string }>;

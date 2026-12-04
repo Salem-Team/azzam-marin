@@ -969,6 +969,24 @@ function ItemWizardBody({
                   ))}
                 </select>
               </Field>
+              <label className="flex items-start gap-2 sm:col-span-2">
+                <input
+                  type="checkbox"
+                  className="am-focus-ring mt-0.5 size-4 rounded border-[var(--am-border-default)]"
+                  checked={values.excludeFromFxReprice}
+                  onChange={(e) =>
+                    setField("excludeFromFxReprice", e.target.checked)
+                  }
+                />
+                <span>
+                  <span className="block text-[12.5px] font-semibold">
+                    {tc(locale, "items.col.excludeFromFxReprice")}
+                  </span>
+                  <span className="mt-0.5 block text-[11px] text-[var(--am-text-muted)]">
+                    {tc(locale, "items.col.excludeFromFxRepriceHint")}
+                  </span>
+                </span>
+              </label>
               <div className="rounded-[var(--am-radius-md)] border border-dashed border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-3 py-2.5 sm:col-span-2">
                 <p className="text-[12.5px] font-semibold text-[var(--am-text-primary)]">
                   {tc(locale, "items.form.priceHistory")}

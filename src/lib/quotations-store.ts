@@ -316,6 +316,22 @@ export function createQuotation(
   return record;
 }
 
+export function quotationToForm(q: QuotationRecord): QuotationFormValues {
+  return {
+    customerId: q.customerId,
+    quoteDate: q.quoteDate,
+    validUntil: q.validUntil,
+    currency: q.currency,
+    notes: q.notes,
+    lines: q.lines.map((l) => ({
+      itemId: l.itemId,
+      quantity: String(l.quantity),
+      unitPrice: String(l.unitPrice),
+      discount: String(l.discount),
+    })),
+  };
+}
+
 export function updateQuotation(
   id: string,
   values: QuotationFormValues,

@@ -10,6 +10,7 @@ import {
   saveJsonRecords,
   todayIsoDate,
 } from "@/lib/browser-entity-store";
+import { logClientActivity } from "@/lib/log-client-activity";
 import type {
   CustomerFormValues,
   CustomerRecord,
@@ -224,6 +225,17 @@ export function createCustomer(values: CustomerFormValues): CustomerRecord {
     throw new Error(lastPersistError);
   }
   emit();
+  try {
+    logClientActivity({
+      entityType: "customer",
+      entityId: record.id,
+      action: "create",
+      summaryEn: `Created customer ${record.code}`,
+      summaryAr: `إنشاء عميل ${record.code}`,
+    });
+  } catch {
+    /* activity must not abort CRUD */
+  }
   return record;
 }
 
@@ -247,6 +259,17 @@ export function updateCustomer(
     throw new Error(lastPersistError);
   }
   emit();
+  try {
+    logClientActivity({
+      entityType: "customer",
+      entityId: next.id,
+      action: "update",
+      summaryEn: `Updated customer ${next.code}`,
+      summaryAr: `تحديث عميل ${next.code}`,
+    });
+  } catch {
+    /* ignore */
+  }
   return next;
 }
 
@@ -261,6 +284,17 @@ export function setCustomerStatus(
   customers = customers.map((c) => (c.id === id ? next : normalize(c)));
   persist();
   emit();
+  try {
+    logClientActivity({
+      entityType: "customer",
+      entityId: next.id,
+      action: "status",
+      summaryEn: `Customer ${next.code} → ${status}`,
+      summaryAr: `عميل ${next.code} ← ${status === "active" ? "نشط" : "غير نشط"}`,
+    });
+  } catch {
+    /* ignore */
+  }
   return next;
 }
 

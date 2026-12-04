@@ -428,6 +428,31 @@ export function applyReceiptToPurchaseOrder(
   return next;
 }
 
+/** Deep-ish clone for GR posting rollback (frontend-local, not ACID). */
+export function capturePurchaseOrdersState(): readonly PurchaseOrderRecord[] {
+  ensureHydrated();
+  return orders.map((o) =>
+    normalize({
+      ...o,
+      lines: o.lines.map((l) => ({ ...l })),
+    }),
+  );
+}
+
+export function restorePurchaseOrdersState(
+  snapshot: readonly PurchaseOrderRecord[],
+): void {
+  ensureHydrated();
+  orders = snapshot.map((o) =>
+    normalize({
+      ...o,
+      lines: o.lines.map((l) => ({ ...l })),
+    }),
+  );
+  persist();
+  emit();
+}
+
 export function __resetPurchaseOrdersStoreForTests(
   seed: readonly PurchaseOrderRecord[] = [],
 ): void {

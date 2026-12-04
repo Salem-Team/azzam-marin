@@ -155,6 +155,31 @@ export type OpsKey =
   | "customers.export"
   | "customers.importUnavailable"
   | "customers.toast.exported"
+  | "customers.detail.back"
+  | "customers.detail.notFound"
+  | "customers.tab.overview"
+  | "customers.tab.invoices"
+  | "customers.tab.returns"
+  | "customers.tab.receipts"
+  | "customers.tab.statement"
+  | "customers.tab.activity"
+  | "customers.kpi.invoiced"
+  | "customers.kpi.returned"
+  | "customers.kpi.receipts"
+  | "customers.kpi.outstanding"
+  | "customers.address"
+  | "customers.whatsapp"
+  | "customers.deactivate"
+  | "customers.activate"
+  | "customers.statement.note"
+  | "customers.empty.invoices"
+  | "customers.empty.returns"
+  | "customers.empty.receipts"
+  | "customers.empty.statement"
+  | "customers.empty.activity"
+  | "customers.statement.debit"
+  | "customers.statement.credit"
+  | "customers.col.status"
   | "po.title"
   | "po.subtitle"
   | "po.crumb.purchasing"
@@ -372,9 +397,13 @@ export type OpsKey =
   | "stock.reason"
   | "stock.insufficient"
   | "stock.transferSuccess"
+  | "stock.copyRef"
+  | "stock.copyOk"
+  | "stock.copyFail"
   | "ops.import"
   | "ops.export"
   | "ops.exportSuccess"
+  | "ops.resultCount"
   | "stock.kpi.total"
   | "stock.kpi.in"
   | "stock.kpi.out"
@@ -562,12 +591,38 @@ const en: Record<OpsKey, string> = {
   "customers.taxId": "Tax ID",
   "customers.notes": "Notes",
   "customers.demoBalance":
-    "Balance is a demo field (sales − receipts). Not a posted AR ledger.",
+    "Outstanding = posted invoices − return credits − receipts (frontend-local, not a server AR ledger).",
   "customers.import": "Import",
   "customers.export": "Export",
   "customers.importUnavailable":
     "Bulk customer import is not available in this browser demo. Use Add customer or export the current list as CSV.",
   "customers.toast.exported": "Customers exported to CSV.",
+  "customers.detail.back": "Back to customers",
+  "customers.detail.notFound": "Customer not found.",
+  "customers.tab.overview": "Overview",
+  "customers.tab.invoices": "Sales invoices",
+  "customers.tab.returns": "Returns",
+  "customers.tab.receipts": "Receipts",
+  "customers.tab.statement": "Statement",
+  "customers.tab.activity": "Activity",
+  "customers.kpi.invoiced": "Posted invoices",
+  "customers.kpi.returned": "Return credits",
+  "customers.kpi.receipts": "Receipts",
+  "customers.kpi.outstanding": "Outstanding",
+  "customers.address": "Address",
+  "customers.whatsapp": "WhatsApp",
+  "customers.deactivate": "Deactivate",
+  "customers.activate": "Activate",
+  "customers.statement.note":
+    "Derived from posted invoices, returns, and receipt vouchers. Frontend-local — not a server AR ledger.",
+  "customers.empty.invoices": "No posted sales invoices for this customer.",
+  "customers.empty.returns": "No posted sales returns for this customer.",
+  "customers.empty.receipts": "No posted receipt vouchers for this customer.",
+  "customers.empty.statement": "No statement lines yet.",
+  "customers.empty.activity": "No activity events for this customer yet.",
+  "customers.statement.debit": "Debit",
+  "customers.statement.credit": "Credit",
+  "customers.col.status": "Status",
   "po.title": "Purchase orders",
   "po.subtitle":
     "Manage the purchasing cycle from creating purchase orders through receipt and inventory linkage.",
@@ -795,9 +850,13 @@ const en: Record<OpsKey, string> = {
   "stock.reason": "Reason",
   "stock.insufficient": "Insufficient stock at source warehouse.",
   "stock.transferSuccess": "Transfer recorded.",
+  "stock.copyRef": "Copy reference",
+  "stock.copyOk": "Reference copied",
+  "stock.copyFail": "Copy unavailable",
   "ops.import": "Import",
   "ops.export": "Export",
   "ops.exportSuccess": "Exported.",
+  "ops.resultCount": "{count} records",
   "stock.kpi.total": "Movements",
   "stock.kpi.in": "Qty in",
   "stock.kpi.out": "Qty out",
@@ -986,12 +1045,38 @@ const ar: Record<OpsKey, string> = {
   "customers.taxId": "الرقم الضريبي",
   "customers.notes": "ملاحظات",
   "customers.demoBalance":
-    "الرصيد حقل تجريبي (مبيعات − مقبوضات). ليس دفتر ذمم مدينة مرحّل.",
+    "المستحق = فواتير مرحّلة − ائتمان المرتجعات − سندات القبض (محلي في المتصفح، ليس دفتر ذمم خادميًا).",
   "customers.import": "استيراد",
   "customers.export": "تصدير",
   "customers.importUnavailable":
     "استيراد العملاء بالجملة غير متاح في العرض التجريبي بالمتصفح. استخدم إضافة عميل أو صدّر القائمة الحالية كـ CSV.",
   "customers.toast.exported": "تم تصدير العملاء إلى CSV.",
+  "customers.detail.back": "العودة إلى العملاء",
+  "customers.detail.notFound": "العميل غير موجود.",
+  "customers.tab.overview": "نظرة عامة",
+  "customers.tab.invoices": "فواتير البيع",
+  "customers.tab.returns": "المرتجعات",
+  "customers.tab.receipts": "سندات القبض",
+  "customers.tab.statement": "كشف الحساب",
+  "customers.tab.activity": "النشاط",
+  "customers.kpi.invoiced": "فواتير مرحّلة",
+  "customers.kpi.returned": "ائتمان المرتجعات",
+  "customers.kpi.receipts": "المقبوضات",
+  "customers.kpi.outstanding": "المستحق",
+  "customers.address": "العنوان",
+  "customers.whatsapp": "واتساب",
+  "customers.deactivate": "تعطيل",
+  "customers.activate": "تفعيل",
+  "customers.statement.note":
+    "مستخرج من الفواتير والمرتجعات وسندات القبض المرحّلة. محلي في المتصفح — ليس دفتر ذمم خادميًا.",
+  "customers.empty.invoices": "لا توجد فواتير بيع مرحّلة لهذا العميل.",
+  "customers.empty.returns": "لا توجد مرتجعات مبيعات مرحّلة لهذا العميل.",
+  "customers.empty.receipts": "لا توجد سندات قبض مرحّلة لهذا العميل.",
+  "customers.empty.statement": "لا توجد بنود كشف حساب بعد.",
+  "customers.empty.activity": "لا توجد أحداث نشاط لهذا العميل بعد.",
+  "customers.statement.debit": "مدين",
+  "customers.statement.credit": "دائن",
+  "customers.col.status": "الحالة",
   "po.title": "أوامر الشراء",
   "po.subtitle":
     "إدارة دورة المشتريات من إنشاء أوامر الشراء حتى الاستلام وربطها بالمخزون.",
@@ -1220,9 +1305,13 @@ const ar: Record<OpsKey, string> = {
   "stock.reason": "السبب",
   "stock.insufficient": "رصيد غير كافٍ في المخزن المصدر.",
   "stock.transferSuccess": "تم تسجيل التحويل.",
+  "stock.copyRef": "نسخ المرجع",
+  "stock.copyOk": "تم نسخ المرجع",
+  "stock.copyFail": "تعذر النسخ",
   "ops.import": "استيراد",
   "ops.export": "تصدير",
   "ops.exportSuccess": "تم التصدير.",
+  "ops.resultCount": "{count} سجل",
   "stock.kpi.total": "الحركات",
   "stock.kpi.in": "كمية واردة",
   "stock.kpi.out": "كمية صادرة",
@@ -1251,7 +1340,10 @@ export function to(locale: Locale, key: OpsKey): string {
 
 export function toCount(
   locale: Locale,
-  key: Extract<OpsKey, "warehouses.wizard.stepLabel" | "po.showingRange">,
+  key: Extract<
+    OpsKey,
+    "warehouses.wizard.stepLabel" | "po.showingRange" | "ops.resultCount"
+  >,
   vars: Record<string, string | number>,
 ): string {
   let out = to(locale, key);

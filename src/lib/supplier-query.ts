@@ -1,3 +1,4 @@
+import { postedPurchaseInvoiceOutstandingByCurrency } from "@/lib/accounts-payable";
 import type { Locale } from "@/types/i18n";
 import type {
   SupplierCategoryId,
@@ -5,6 +6,12 @@ import type {
   SupplierRecord,
   SupplierStatus,
 } from "@/types/supplier";
+
+/** Derived AP SoT (USD+EGP). Never use legacy `supplier.balance` for finance filters. */
+function derivedApTotal(supplierId: string): number {
+  const ap = postedPurchaseInvoiceOutstandingByCurrency(supplierId);
+  return ap.USD + ap.EGP;
+}
 
 export type BalanceFilter = "all" | "withBalance" | "zeroBalance";
 
@@ -73,8 +80,9 @@ export function filterSuppliers(
     if (filters.status !== "all" && s.status !== filters.status) {
       return false;
     }
-    if (filters.balance === "withBalance" && s.balance <= 0) return false;
-    if (filters.balance === "zeroBalance" && s.balance !== 0) return false;
+    const ap = derivedApTotal(s.id);
+    if (filters.balance === "withBalance" && ap <= 0.009) return false;
+    if (filters.balance === "zeroBalance" && ap > 0.009) return false;
 
     if (periodStart && periodEnd) {
       const tx = new Date(`${s.lastTransactionDate}T12:00:00`);
@@ -108,7 +116,7 @@ export function filterSuppliers(
         return bn.localeCompare(an, locale === "ar" ? "ar" : "en");
       }
       case "balanceDesc":
-        return b.balance - a.balance;
+        return derivedApTotal(b.id) - derivedApTotal(a.id);
       case "purchasesDesc":
         return b.totalPurchases - a.totalPurchases;
       case "lastTxDesc":
@@ -171,7 +179,8 @@ export function exportSuppliersCsv(
       s.email,
       s.status,
       String(s.totalPurchases),
-      String(s.balance),
+      // Derived AP USD SoT — not legacy master scalar
+      String(postedPurchaseInvoiceOutstandingByCurrency(s.id).USD),
       s.lastTransactionDate,
     ];
     lines.push(cells.join(","));

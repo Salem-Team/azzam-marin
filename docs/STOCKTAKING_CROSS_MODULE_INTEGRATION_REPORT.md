@@ -184,8 +184,8 @@ Automated EN/AR browser pass was **not** re-executed in this session after UI wi
 |-------|--------|
 | Server RBAC / multi-user locks | Not in FE architecture |
 | ACID multi-line post | Line-by-line resume only |
-| Dedicated `/reports/inventory` stocktaking tab | PARTIAL — module CSV + ledger movements cover data; no new annex report tab |
-| Main dashboard KPI tile | PARTIAL — ops KPIs on `/stocktaking`; main dashboard KPI set unchanged |
+| Dedicated `/reports/inventory` stocktaking tab | **PASS** (FE) — closed 2026-12-03; see `STOCKTAKING_DASHBOARD_REPORTS_COMPLETION.md` |
+| Main dashboard KPI tile | **PASS** (FE) — closed 2026-12-03; `StocktakingOpsCard` on main dashboard |
 | GR/SI/xfer detail pages | List deep-links only (existing route conventions) |
 | GL / cash / AP / AR from stocktaking | BLOCKED / intentionally out of scope |
 | Opaque mid-count adjustments | Block post (safe) |
@@ -202,9 +202,11 @@ Automated EN/AR browser pass was **not** re-executed in this session after UI wi
 | Item + warehouse surfaces | **PASS** (FE) |
 | Cross-module navigation by real IDs | **PASS** (FE; list deep-links where no detail route) |
 | Finance isolation | **PASS** |
-| Inventory report pack stocktaking tab | **PARTIAL** |
-| Main dashboard stocktaking KPI | **PARTIAL** |
+| Inventory report pack stocktaking tab | **PASS** (FE) |
+| Main dashboard stocktaking KPI | **PASS** (FE) |
 | Server audit / RBAC / ACID | **BLOCKED** until backend |
 | GL accounting posting | **BLOCKED** |
 
-**Overall complementary integration:** **PARTIAL** (frontend operational integration complete with evidence; production/server/GL still open).
+**Overall complementary integration:** **PASS** for frontend operational + dashboard/reports surfaces; production/server/GL still **BLOCKED**.
+
+Gap-closure detail: [`STOCKTAKING_DASHBOARD_REPORTS_COMPLETION.md`](./STOCKTAKING_DASHBOARD_REPORTS_COMPLETION.md).

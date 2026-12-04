@@ -63,6 +63,14 @@ function Inner() {
     insurance: "0",
     other: "0",
   });
+  const [chargeMethods, setChargeMethods] = useState<
+    Record<ImportCostChargeKind, ImportCostAllocationMethod | "">
+  >({
+    freight: "",
+    customs: "",
+    insurance: "",
+    other: "",
+  });
   const [manualShares, setManualShares] = useState<Record<string, string>>({});
   const [preview, setPreview] = useState<ImportCostAllocationPreview | null>(
     null,
@@ -90,6 +98,7 @@ function Inner() {
         descriptionEn: kind,
         descriptionAr: kind,
         amount: charges[kind] || "0",
+        allocationMethod: chargeMethods[kind] || undefined,
       })).filter((c) => Number(c.amount) > 0);
 
       if (!chargeForms.length) {
@@ -263,17 +272,40 @@ function Inner() {
             </select>
           </label>
           {CHARGE_KINDS.map((kind) => (
-            <label key={kind} className="grid gap-1 text-sm">
-              {tif(locale, `ic.charge.${kind}` as "ic.charge.freight")}
-              <input
-                className="am-input w-24"
-                value={charges[kind]}
-                onChange={(e) =>
-                  setCharges((prev) => ({ ...prev, [kind]: e.target.value }))
-                }
-                dir="ltr"
-              />
-            </label>
+            <div key={kind} className="grid gap-1 text-sm">
+              <span>{tif(locale, `ic.charge.${kind}` as "ic.charge.freight")}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  className="am-input w-24"
+                  value={charges[kind]}
+                  onChange={(e) =>
+                    setCharges((prev) => ({ ...prev, [kind]: e.target.value }))
+                  }
+                  dir="ltr"
+                  aria-label={tif(locale, `ic.charge.${kind}` as "ic.charge.freight")}
+                />
+                <select
+                  className="am-input min-w-[8rem]"
+                  value={chargeMethods[kind]}
+                  onChange={(e) => {
+                    setChargeMethods((prev) => ({
+                      ...prev,
+                      [kind]: e.target.value as ImportCostAllocationMethod | "",
+                    }));
+                    setPreview(null);
+                  }}
+                  aria-label={tif(locale, "ic.chargeMethod")}
+                >
+                  <option value="">{tif(locale, "ic.chargeMethod.default")}</option>
+                  <option value="value">{tif(locale, "ic.method.value")}</option>
+                  <option value="quantity">
+                    {tif(locale, "ic.method.quantity")}
+                  </option>
+                  <option value="weight">{tif(locale, "ic.method.weight")}</option>
+                  <option value="manual">{tif(locale, "ic.method.manual")}</option>
+                </select>
+              </div>
+            </div>
           ))}
         </div>
 

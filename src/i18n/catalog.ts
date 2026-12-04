@@ -92,6 +92,8 @@ export type CatalogKey =
   | "items.col.margin"
   | "items.col.fxRate"
   | "items.col.fxSource"
+  | "items.col.excludeFromFxReprice"
+  | "items.col.excludeFromFxRepriceHint"
   | "items.col.priceUpdated"
   | "items.col.status"
   | "items.col.stock"
@@ -208,6 +210,8 @@ export type CatalogKey =
   | "items.purchaseHistory.empty"
   | "items.purchaseHistory.note"
   | "items.purchaseHistory.receipts"
+  | "items.purchaseHistory.invoices"
+  | "items.purchaseHistory.landed"
   | "items.purchaseHistory.priceNote"
   | "items.actions"
   | "items.header.availableQty"
@@ -297,6 +301,10 @@ export type CatalogKey =
   | "items.inventory.available"
   | "items.inventory.total"
   | "items.inventory.reserved"
+  | "items.inventory.reservedNotTracked"
+  | "items.inventory.movements"
+  | "items.inventory.movementsEmpty"
+  | "items.inventory.viewAllMovements"
   | "items.inventory.viewDetails"
   | "items.inventory.demoNote"
   | "items.inventory.ledgerNote"
@@ -876,6 +884,9 @@ const en: Record<CatalogKey, string> = {
   "items.col.margin": "Target margin %",
   "items.col.fxRate": "Exchange rate used",
   "items.col.fxSource": "FX source / type",
+  "items.col.excludeFromFxReprice": "Exclude from FX repricing",
+  "items.col.excludeFromFxRepriceHint":
+    "When enabled, automatic and bulk FX-linked repricing skip this item. Manual price edits stay allowed.",
   "items.col.priceUpdated": "Last price update",
   "items.col.status": "Status",
   "items.col.stock": "On hand",
@@ -1002,6 +1013,8 @@ const en: Record<CatalogKey, string> = {
   "items.purchaseHistory.note":
     "Lines from live purchase orders for this catalog item. Historical unit prices are preserved per order.",
   "items.purchaseHistory.receipts": "Receipts",
+  "items.purchaseHistory.invoices": "Invoices",
+  "items.purchaseHistory.landed": "Last landed (USD)",
   "items.purchaseHistory.priceNote":
     "Unit prices are historical order values — they do not overwrite the item master cost.",
   "items.actions": "Actions",
@@ -1102,6 +1115,10 @@ const en: Record<CatalogKey, string> = {
   "items.inventory.available": "Available",
   "items.inventory.total": "Total",
   "items.inventory.reserved": "Reserved",
+  "items.inventory.reservedNotTracked": "Not tracked",
+  "items.inventory.movements": "Stock movements",
+  "items.inventory.movementsEmpty": "No ledger movements for this item yet.",
+  "items.inventory.viewAllMovements": "View all movements",
   "items.inventory.viewDetails": "View inventory details",
   "items.inventory.demoNote":
     "No warehouse ledger rows yet — showing catalog demo qty (not a verified count).",
@@ -1729,6 +1746,9 @@ const ar: Record<CatalogKey, string> = {
   "items.col.margin": "نسبة الربح المستهدفة",
   "items.col.fxRate": "سعر الصرف المستخدم",
   "items.col.fxSource": "مصدر / نوع سعر الصرف",
+  "items.col.excludeFromFxReprice": "استثناء من إعادة التسعير بسعر الصرف",
+  "items.col.excludeFromFxRepriceHint":
+    "عند التفعيل، تتخطى إعادة التسعير التلقائية والجماعية المرتبطة بسعر الصرف هذا الصنف. التعديل اليدوي يبقى متاحًا.",
   "items.col.priceUpdated": "تاريخ آخر تحديث للسعر",
   "items.col.status": "حالة الصنف",
   "items.col.stock": "الرصيد",
@@ -1854,6 +1874,8 @@ const ar: Record<CatalogKey, string> = {
   "items.purchaseHistory.note":
     "بنود من أوامر الشراء الحية لهذا الصنف. أسعار الوحدة التاريخية محفوظة لكل أمر.",
   "items.purchaseHistory.receipts": "الاستلامات",
+  "items.purchaseHistory.invoices": "الفواتير",
+  "items.purchaseHistory.landed": "آخر تكلفة وصول (دولار)",
   "items.purchaseHistory.priceNote":
     "أسعار الوحدة قيم تاريخية للأمر — ولا تستبدل تكلفة الصنف الأساسية.",
   "items.actions": "إجراءات",
@@ -1953,6 +1975,10 @@ const ar: Record<CatalogKey, string> = {
   "items.inventory.available": "المتاح",
   "items.inventory.total": "الإجمالي",
   "items.inventory.reserved": "المحجوز",
+  "items.inventory.reservedNotTracked": "غير متتبع",
+  "items.inventory.movements": "حركات المخزون",
+  "items.inventory.movementsEmpty": "لا توجد حركات دفتر لهذا الصنف بعد.",
+  "items.inventory.viewAllMovements": "عرض كل الحركات",
   "items.inventory.viewDetails": "عرض تفاصيل المخزون",
   "items.inventory.demoNote":
     "لا توجد صفوف دفتر مخزن بعد — تُعرض كمية الكتالوج التجريبية (ليست جردًا مؤكدًا).",

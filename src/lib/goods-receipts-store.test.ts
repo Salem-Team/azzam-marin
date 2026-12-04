@@ -20,8 +20,11 @@ import {
 } from "@/lib/inventory-stock-store";
 import { __resetItemsStoreForTests } from "@/lib/items-store";
 import {
+  applyReceiptToPurchaseOrder,
+  capturePurchaseOrdersState,
   createPurchaseOrder,
   getPurchaseOrderById,
+  restorePurchaseOrdersState,
   setPurchaseOrderStatus,
   __resetPurchaseOrdersStoreForTests,
 } from "@/lib/purchase-orders-store";
@@ -136,7 +139,34 @@ describe("goods-receipts-store", () => {
     for (const m of receiptMoves) {
       assert.equal(m.referenceId, gr.id);
       assert.notEqual(m.referenceId, "pending");
+      assert.equal(m.referenceLineId, po.lines[0]!.id);
     }
+  });
+
+  it("PO snapshot restore undoes receivedQty after apply (GR failure path)", () => {
+    const draft = createPurchaseOrder(approvedPo());
+    setPurchaseOrderStatus(draft.id, "submitted");
+    setPurchaseOrderStatus(draft.id, "approved");
+    const whId = INITIAL_WAREHOUSES[0]!.id;
+    const beforePo = getPurchaseOrderById(draft.id)!;
+
+    const poSnap = capturePurchaseOrdersState();
+    applyReceiptToPurchaseOrder(draft.id, [{ itemId: "item-001", qty: 3 }]);
+    assert.equal(getPurchaseOrderById(draft.id)!.lines[0]!.receivedQty, 3);
+    restorePurchaseOrdersState(poSnap);
+    const restored = getPurchaseOrderById(draft.id)!;
+    assert.equal(restored.lines[0]!.receivedQty, beforePo.lines[0]!.receivedQty);
+    assert.equal(restored.status, beforePo.status);
+
+    createGoodsReceipt({
+      purchaseOrderId: draft.id,
+      warehouseId: whId,
+      receiptDate: "2026-03-02",
+      notes: "",
+      lines: [{ itemId: "item-001", quantity: "2" }],
+      clientRequestId: "gr-rollback-ok",
+    });
+    assert.equal(getPurchaseOrderById(draft.id)!.lines[0]!.receivedQty, 2);
   });
 
   it("rejects over-receipt", () => {

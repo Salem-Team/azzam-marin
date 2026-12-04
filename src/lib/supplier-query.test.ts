@@ -1,11 +1,41 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { beforeEach, describe, it } from "node:test";
 
 import {
   DEFAULT_SUPPLIER_FILTERS,
+  exportSuppliersCsv,
   filterSuppliers,
 } from "@/lib/supplier-query";
+import { __resetPurchaseInvoicesStoreForTests } from "@/lib/purchase-invoices-store";
 import type { SupplierRecord } from "@/types/supplier";
+
+function ensureLocalStorage() {
+  if (typeof globalThis.localStorage !== "undefined") {
+    globalThis.localStorage.clear();
+    return;
+  }
+  const map = new Map<string, string>();
+  globalThis.localStorage = {
+    get length() {
+      return map.size;
+    },
+    clear() {
+      map.clear();
+    },
+    getItem(key: string) {
+      return map.has(key) ? map.get(key)! : null;
+    },
+    key(index: number) {
+      return [...map.keys()][index] ?? null;
+    },
+    removeItem(key: string) {
+      map.delete(key);
+    },
+    setItem(key: string, value: string) {
+      map.set(key, value);
+    },
+  };
+}
 
 const rows: SupplierRecord[] = [
   {
@@ -29,10 +59,11 @@ const rows: SupplierRecord[] = [
     status: "active",
     totalPurchases: 5000,
     totalPayments: 2000,
-    balance: 3000,
+    // Stale scalar — must NOT drive filters/sort/CSV
+    balance: 9999,
     lastTransactionDate: "2026-09-01",
     purchaseOrderIds: [],
-    purchaseIds: [],
+    purchaseIds: ["pi-a"],
     paymentIds: [],
   },
   {
@@ -65,6 +96,42 @@ const rows: SupplierRecord[] = [
 ];
 
 describe("filterSuppliers", () => {
+  beforeEach(() => {
+    ensureLocalStorage();
+    __resetPurchaseInvoicesStoreForTests([
+      {
+        id: "pi-a",
+        number: "PI-A",
+        supplierId: "sup-a",
+        purchaseOrderId: "po-seed",
+        goodsReceiptIds: [],
+        supplierInvoiceNumber: "V-1",
+        invoiceDate: "2026-01-01",
+        dueDate: "2026-01-31",
+        currency: "USD",
+        status: "posted",
+        notes: "",
+        lines: [
+          {
+            id: "pi-a-l1",
+            itemId: "item-1",
+            itemCode: "ITM",
+            descriptionEn: "x",
+            descriptionAr: "x",
+            quantity: 1,
+            unitPrice: 3000,
+            goodsReceiptId: "",
+          },
+        ],
+        outstandingAmount: 3000,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        postedAt: "2026-01-01T00:00:00.000Z",
+        voidedAt: null,
+      },
+    ]);
+  });
+
   it("searches by name, email, and tax id", () => {
     const byName = filterSuppliers(
       rows,
@@ -101,7 +168,7 @@ describe("filterSuppliers", () => {
     assert.equal(filtered[0]?.id, "sup-a");
   });
 
-  it("filters by balance", () => {
+  it("filters by derived AP — ignores stale master balance scalar", () => {
     const withBal = filterSuppliers(
       rows,
       { ...DEFAULT_SUPPLIER_FILTERS, balance: "withBalance" },
@@ -121,9 +188,27 @@ describe("filterSuppliers", () => {
       zero.map((s) => s.id),
       ["sup-b"],
     );
+
+    // Stale scalar alone must not create a "with balance" hit
+    const scalarOnly: SupplierRecord[] = [
+      {
+        ...rows[1]!,
+        id: "sup-stale",
+        code: "STALE",
+        balance: 5000,
+        purchaseIds: [],
+      },
+    ];
+    __resetPurchaseInvoicesStoreForTests([]);
+    const staleHit = filterSuppliers(
+      scalarOnly,
+      { ...DEFAULT_SUPPLIER_FILTERS, balance: "withBalance" },
+      "en",
+    );
+    assert.equal(staleHit.length, 0);
   });
 
-  it("sorts by balance descending", () => {
+  it("sorts by derived AP descending", () => {
     const sorted = filterSuppliers(
       rows,
       { ...DEFAULT_SUPPLIER_FILTERS, sort: "balanceDesc" },
@@ -133,6 +218,12 @@ describe("filterSuppliers", () => {
       sorted.map((s) => s.id),
       ["sup-a", "sup-b"],
     );
+  });
+
+  it("CSV balanceUSD uses derived AP not master scalar", () => {
+    const csv = exportSuppliersCsv(rows, "en");
+    assert.match(csv, /3000/);
+    assert.doesNotMatch(csv, /,9999,/);
   });
 
   it("supports pagination over filtered results", () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { ArrowLeftRight, ChevronDown, ChevronUp } from "lucide-react";
 
 import { CurrencyFlag } from "@/components/dashboard/currency-flag";
@@ -14,24 +15,30 @@ import { useLocale } from "@/providers/locale-provider";
 
 /**
  * Dashboard FX strip matches the reference composition (USD / EUR / GBP).
- * Live USD rate from the store overrides the demo USD row when available.
+ * Live USD rate overrides the demo USD row when available.
  */
 export function ExchangeRatesCard() {
   const { locale } = useLocale();
   const liveRates = useExchangeRates();
-  const liveUsd = [...liveRates].sort((a, b) =>
-    b.effectiveDate.localeCompare(a.effectiveDate),
-  )[0];
 
-  const rows = EXCHANGE_RATES.map((row) => {
-    if (row.code === "USD" && liveUsd?.egpPerUsd) {
-      return {
-        ...row,
-        rate: liveUsd.egpPerUsd,
-      };
-    }
-    return row;
-  });
+  const rows = useMemo(() => {
+    const sorted = [...liveRates].sort((a, b) =>
+      b.effectiveDate.localeCompare(a.effectiveDate),
+    );
+    const liveUsd = sorted[0];
+    return EXCHANGE_RATES.map((row) => {
+      if (row.code === "USD" && liveUsd?.egpPerUsd) {
+        const previous = sorted[1];
+        const changePct =
+          previous && previous.egpPerUsd > 0
+            ? ((liveUsd.egpPerUsd - previous.egpPerUsd) / previous.egpPerUsd) *
+              100
+            : row.changePct;
+        return { ...row, rate: liveUsd.egpPerUsd, changePct };
+      }
+      return row;
+    });
+  }, [liveRates]);
 
   return (
     <DashboardCard
@@ -65,7 +72,7 @@ export function ExchangeRatesCard() {
                 </p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-0.5">
-                <p className="text-[14px] font-bold tabular-nums text-[var(--am-navy-900)]">
+                <p className="text-[14px] font-bold tabular-nums text-[var(--am-text-primary)]">
                   <span dir="ltr">{row.rate.toFixed(2)}</span>
                   <span className="ms-1 text-[10.5px] font-semibold text-[var(--am-text-secondary)]">
                     EGP

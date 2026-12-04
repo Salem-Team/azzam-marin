@@ -92,11 +92,17 @@ export type DashboardKey =
   | "shortcut.stockMovement"
   | "lowStock.title"
   | "lowStock.viewAll"
+  | "lowStock.pageNote"
+  | "lowStock.allWarehouses"
+  | "lowStock.importUnavailable"
+  | "lowStock.slowMovingLink"
   | "lowStock.col.index"
   | "lowStock.col.part"
   | "lowStock.col.name"
+  | "lowStock.col.warehouse"
   | "lowStock.col.current"
   | "lowStock.col.min"
+  | "lowStock.col.deficit"
   | "lowStock.col.stock"
   | "lowStock.col.status"
   | "lowStock.status.low"
@@ -236,11 +242,19 @@ const en: Record<DashboardKey, string> = {
   "shortcut.stockMovement": "Stock movement",
   "lowStock.title": "Low Stock Items",
   "lowStock.viewAll": "View All",
+  "lowStock.pageNote":
+    "Warehouse ledger balances at or below minimum. Period filters by last movement (or item update).",
+  "lowStock.allWarehouses": "All warehouses",
+  "lowStock.importUnavailable":
+    "Bulk low-stock import is not available in this frontend demo.",
+  "lowStock.slowMovingLink": "Slow-moving report",
   "lowStock.col.index": "#",
   "lowStock.col.part": "Part Number",
   "lowStock.col.name": "Item Name",
+  "lowStock.col.warehouse": "Warehouse",
   "lowStock.col.current": "Current Stock",
   "lowStock.col.min": "Min. Stock",
+  "lowStock.col.deficit": "Deficit",
   "lowStock.col.stock": "Stock",
   "lowStock.col.status": "Status",
   "lowStock.status.low": "Low Stock",
@@ -381,11 +395,19 @@ const ar: Record<DashboardKey, string> = {
   "shortcut.stockMovement": "حركة مخزون",
   "lowStock.title": "أصناف منخفضة المخزون",
   "lowStock.viewAll": "عرض الكل",
+  "lowStock.pageNote":
+    "أرصدة دفتر المخزن عند الحد الأدنى أو أقل. الفترة تُرشّح بآخر حركة (أو تحديث الصنف).",
+  "lowStock.allWarehouses": "كل المخازن",
+  "lowStock.importUnavailable":
+    "استيراد نقص المخزون غير متاح في هذه النسخة التجريبية.",
+  "lowStock.slowMovingLink": "تقرير الأصناف الراكدة",
   "lowStock.col.index": "#",
   "lowStock.col.part": "رقم القطعة",
   "lowStock.col.name": "اسم الصنف",
+  "lowStock.col.warehouse": "المخزن",
   "lowStock.col.current": "المخزون الحالي",
   "lowStock.col.min": "الحد الأدنى",
+  "lowStock.col.deficit": "العجز",
   "lowStock.col.stock": "المخزون",
   "lowStock.col.status": "الحالة",
   "lowStock.status.low": "مخزون منخفض",

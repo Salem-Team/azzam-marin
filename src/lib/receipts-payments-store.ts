@@ -10,8 +10,16 @@ import {
   saveJsonRecords,
   todayIsoDate,
 } from "@/lib/browser-entity-store";
-import { __applyBankMovement } from "@/lib/bank-accounts-store";
-import { __applyCashboxMovement } from "@/lib/cashboxes-store";
+import {
+  __applyBankMovement,
+  BankAccountError,
+  getBankAccountById,
+} from "@/lib/bank-accounts-store";
+import {
+  __applyCashboxMovement,
+  CashboxError,
+  getCashboxById,
+} from "@/lib/cashboxes-store";
 import {
   applyCustomerReceiptPosting,
   getCustomerById,
@@ -24,6 +32,14 @@ import {
   PurchaseInvoiceError,
   reversePaymentOnPurchaseInvoice,
 } from "@/lib/purchase-invoices-store";
+import {
+  __clearSalesInvoiceSettlementReceipt,
+  getSalesInvoiceById,
+  listSalesInvoices,
+  salesInvoiceLineNet,
+  salesInvoiceTotal,
+} from "@/lib/sales-invoices-store";
+import { listSalesReturns } from "@/lib/sales-returns-store";
 import {
   applySupplierPaymentPosting,
   getSupplierById,
@@ -78,6 +94,7 @@ function normalize(raw: ReceiptPaymentRecord): ReceiptPaymentRecord {
     documentDate: raw.documentDate || todayIsoDate(),
     notes: raw.notes?.trim() ?? "",
     purchaseInvoiceId: raw.purchaseInvoiceId?.trim() || null,
+    salesInvoiceId: raw.salesInvoiceId?.trim() || null,
     postedAt: raw.postedAt ?? null,
     voidedAt: raw.voidedAt ?? null,
     partyBalanceApplied: Boolean(raw.partyBalanceApplied),
@@ -86,8 +103,17 @@ function normalize(raw: ReceiptPaymentRecord): ReceiptPaymentRecord {
   };
 }
 
-function persist() {
-  saveJsonRecords(STORAGE_KEY, vouchers, normalize);
+/** Soft persist — hydrate / best-effort paths. */
+function persist(): ReturnType<typeof saveJsonRecords> {
+  return saveJsonRecords(STORAGE_KEY, vouchers, normalize);
+}
+
+/** Hard persist — posting must not leave in-memory posted without storage. */
+function persistOrThrow(): void {
+  const result = persist();
+  if (!result.ok) {
+    throw new ReceiptPaymentError("persist-failed");
+  }
 }
 
 function applyStored() {
@@ -161,6 +187,53 @@ function validateParty(values: ReceiptPaymentFormValues) {
   }
 }
 
+function returnCreditForSalesInvoice(invoiceId: string, customerId: string): number {
+  const invoice = getSalesInvoiceById(invoiceId);
+  if (!invoice || invoice.customerId !== customerId || invoice.status !== "posted") {
+    return 0;
+  }
+  let credit = 0;
+  for (const ret of listSalesReturns()) {
+    if (ret.invoiceId !== invoiceId || ret.status !== "posted") continue;
+    for (const line of ret.lines) {
+      const invLine = invoice.lines.find((l) => l.itemId === line.itemId);
+      if (!invLine) continue;
+      const unitNet =
+        invLine.quantity > 0
+          ? salesInvoiceLineNet(invLine) / invLine.quantity
+          : 0;
+      credit += unitNet * line.quantity;
+    }
+  }
+  return credit;
+}
+
+function allocatedReceiptsForSalesInvoice(
+  invoiceId: string,
+  excludeVoucherId?: string,
+): number {
+  return vouchers
+    .filter(
+      (v) =>
+        v.status === "posted" &&
+        v.type === "receipt" &&
+        v.salesInvoiceId === invoiceId &&
+        v.id !== excludeVoucherId,
+    )
+    .reduce((s, v) => s + v.amount, 0);
+}
+
+/** Remaining on a posted sales invoice after returns and invoice-linked receipts. */
+export function salesInvoiceReceiptOutstanding(invoiceId: string): number {
+  ensureHydrated();
+  const inv = getSalesInvoiceById(invoiceId);
+  if (!inv || inv.status !== "posted") return 0;
+  const total = salesInvoiceTotal(inv);
+  const returned = returnCreditForSalesInvoice(inv.id, inv.customerId);
+  const allocated = allocatedReceiptsForSalesInvoice(inv.id);
+  return Math.max(0, total - returned - allocated);
+}
+
 function resolvePurchaseInvoiceId(
   values: ReceiptPaymentFormValues,
 ): string | null {
@@ -183,6 +256,41 @@ function resolvePurchaseInvoiceId(
     throw new ReceiptPaymentError("overpayment");
   }
   return inv.id;
+}
+
+function resolveSalesInvoiceId(
+  values: ReceiptPaymentFormValues,
+): string | null {
+  const id = values.salesInvoiceId?.trim() || "";
+  if (!id) return null;
+  if (values.type !== "receipt" || values.partyType !== "customer") {
+    throw new ReceiptPaymentError("invoice-link-invalid");
+  }
+  const inv = getSalesInvoiceById(id);
+  if (!inv) throw new ReceiptPaymentError("unknown-invoice");
+  if (inv.status !== "posted") throw new ReceiptPaymentError("invoice-not-posted");
+  if (inv.customerId !== values.partyId.trim()) {
+    throw new ReceiptPaymentError("invoice-customer-mismatch");
+  }
+  if (inv.currency !== values.currency) {
+    throw new ReceiptPaymentError("invoice-currency-mismatch");
+  }
+  const outstanding = salesInvoiceReceiptOutstanding(inv.id);
+  const amount = Number(values.amount);
+  if (Number.isFinite(amount) && amount > outstanding + 0.009) {
+    throw new ReceiptPaymentError("overpayment");
+  }
+  return inv.id;
+}
+
+/** Posted credit invoices with remaining amount for a customer (receipt allocation UI). */
+export function listAllocatableSalesInvoices(customerId: string) {
+  ensureHydrated();
+  return listSalesInvoices().filter((inv) => {
+    if (inv.customerId !== customerId || inv.status !== "posted") return false;
+    if (inv.paymentMethod !== "credit") return false;
+    return salesInvoiceReceiptOutstanding(inv.id) > 0.009;
+  });
 }
 
 function parseFunding(values: ReceiptPaymentFormValues) {
@@ -215,6 +323,7 @@ export function createReceiptPayment(
   }
   const funding = parseFunding(values);
   const purchaseInvoiceId = resolvePurchaseInvoiceId(values);
+  const salesInvoiceId = resolveSalesInvoiceId(values);
   const now = nowIso();
   const record = normalize({
     id: generatePrefixedId("rp", vouchers.map((v) => v.id)),
@@ -229,6 +338,7 @@ export function createReceiptPayment(
     documentDate: values.documentDate || todayIsoDate(),
     notes: values.notes,
     purchaseInvoiceId,
+    salesInvoiceId,
     postedAt: null,
     voidedAt: null,
     partyBalanceApplied: false,
@@ -263,47 +373,85 @@ function cashDeltaForPost(record: ReceiptPaymentRecord): number {
  */
 export function postReceiptPayment(id: string): ReceiptPaymentRecord {
   ensureHydrated();
-  const existing = getReceiptPaymentById(id);
-  if (!existing) throw new ReceiptPaymentError("not-found");
-  if (existing.status === "posted") return existing;
-  if (existing.status === "void") throw new ReceiptPaymentError("voided");
+  const found = getReceiptPaymentById(id);
+  if (!found) throw new ReceiptPaymentError("not-found");
+  if (found.status === "posted") return found;
+  if (found.status === "void") throw new ReceiptPaymentError("voided");
+  const voucher: ReceiptPaymentRecord = found;
 
-  const delta = cashDeltaForPost(existing);
-  const noteEn = `${existing.type} ${existing.number}`;
-  const noteAr =
-    existing.type === "receipt"
-      ? `مقبوض ${existing.number}`
-      : `مدفوع ${existing.number}`;
+  if (voucher.salesInvoiceId) {
+    const outstanding = salesInvoiceReceiptOutstanding(voucher.salesInvoiceId);
+    if (voucher.amount > outstanding + 0.009) {
+      throw new ReceiptPaymentError("overpayment");
+    }
+  }
+  if (voucher.purchaseInvoiceId) {
+    const inv = getPurchaseInvoiceById(voucher.purchaseInvoiceId);
+    if (!inv || inv.status !== "posted") {
+      throw new ReceiptPaymentError("invoice-not-posted");
+    }
+    if (voucher.amount > inv.outstandingAmount + 0.009) {
+      throw new ReceiptPaymentError("overpayment");
+    }
+  }
 
-  if (existing.cashboxId) {
-    __applyCashboxMovement(
-      existing.cashboxId,
-      delta,
-      existing.id,
-      noteEn,
-      noteAr,
-    );
-  } else if (existing.bankAccountId) {
-    __applyBankMovement(
-      existing.bankAccountId,
-      delta,
-      existing.id,
-      noteEn,
-      noteAr,
-    );
+  if (voucher.cashboxId) {
+    const box = getCashboxById(voucher.cashboxId);
+    if (!box) throw new ReceiptPaymentError("cashbox-required");
+    if (box.currency !== voucher.currency) {
+      throw new ReceiptPaymentError("currency-mismatch");
+    }
+  } else if (voucher.bankAccountId) {
+    const bank = getBankAccountById(voucher.bankAccountId);
+    if (!bank) throw new ReceiptPaymentError("bank-required");
+    if (bank.currency !== voucher.currency) {
+      throw new ReceiptPaymentError("currency-mismatch");
+    }
   } else {
     throw new ReceiptPaymentError("no-funding");
   }
 
-  if (!existing.partyBalanceApplied) {
-    if (existing.type === "receipt" && existing.partyType === "customer") {
-      applyCustomerReceiptPosting(existing.partyId, existing.amount);
-    } else if (existing.type === "payment" && existing.partyType === "supplier") {
-      if (existing.purchaseInvoiceId) {
+  const delta = cashDeltaForPost(voucher);
+  const noteEn = `${voucher.type} ${voucher.number}`;
+  const noteAr =
+    voucher.type === "receipt"
+      ? `مقبوض ${voucher.number}`
+      : `مدفوع ${voucher.number}`;
+
+  function applyTreasury(movementDelta: number, labelEn: string, labelAr: string) {
+    if (voucher.cashboxId) {
+      __applyCashboxMovement(
+        voucher.cashboxId,
+        movementDelta,
+        voucher.id,
+        labelEn,
+        labelAr,
+      );
+    } else if (voucher.bankAccountId) {
+      __applyBankMovement(
+        voucher.bankAccountId,
+        movementDelta,
+        voucher.id,
+        labelEn,
+        labelAr,
+      );
+    } else {
+      throw new ReceiptPaymentError("no-funding");
+    }
+  }
+
+  function applyPartySide() {
+    if (voucher.partyBalanceApplied) return;
+    if (voucher.type === "receipt" && voucher.partyType === "customer") {
+      applyCustomerReceiptPosting(voucher.partyId, voucher.amount);
+      return;
+    }
+    if (voucher.type === "payment" && voucher.partyType === "supplier") {
+      if (voucher.purchaseInvoiceId) {
         try {
           applyPaymentToPurchaseInvoice(
-            existing.purchaseInvoiceId,
-            existing.amount,
+            voucher.purchaseInvoiceId,
+            voucher.amount,
           );
         } catch (e) {
           if (e instanceof PurchaseInvoiceError) {
@@ -312,100 +460,217 @@ export function postReceiptPayment(id: string): ReceiptPaymentRecord {
           throw e;
         }
       }
-      applySupplierPaymentPosting(
-        existing.partyId,
-        existing.amount,
-        existing.id,
-      );
+      applySupplierPaymentPosting(voucher.partyId, voucher.amount, voucher.id);
     }
   }
 
-  const now = nowIso();
-  const posted = normalize({
-    ...existing,
-    status: "posted",
-    postedAt: now,
-    partyBalanceApplied: true,
-    updatedAt: now,
-  });
-  vouchers = vouchers.map((v) => (v.id === existing.id ? posted : v));
-  persist();
-  emit();
-  try {
-    logClientActivity({
-      entityType: "receipt-payment",
-      entityId: posted.id,
-      action: "post",
-      summaryEn: `Posted ${posted.type} ${posted.number}`,
-      summaryAr: `ترحيل ${posted.type === "receipt" ? "مقبوض" : "مدفوع"} ${posted.number}`,
-    });
-  } catch {
-    /* ignore */
+  function reversePartySide() {
+    if (voucher.partyBalanceApplied) return;
+    if (voucher.type === "receipt" && voucher.partyType === "customer") {
+      reverseCustomerReceiptPosting(voucher.partyId, voucher.amount);
+      return;
+    }
+    if (voucher.type === "payment" && voucher.partyType === "supplier") {
+      if (voucher.purchaseInvoiceId) {
+        try {
+          reversePaymentOnPurchaseInvoice(
+            voucher.purchaseInvoiceId,
+            voucher.amount,
+          );
+        } catch {
+          /* best-effort compensate */
+        }
+      }
+      reverseSupplierPaymentPosting(voucher.partyId, voucher.amount);
+    }
   }
-  return posted;
+
+  let treasuryApplied = false;
+  let partyAppliedThisCall = false;
+  try {
+    // Party first so a failed PI/customer apply never leaves orphan cash/bank.
+    applyPartySide();
+    if (!voucher.partyBalanceApplied) partyAppliedThisCall = true;
+
+    try {
+      applyTreasury(delta, noteEn, noteAr);
+      treasuryApplied = true;
+    } catch (e) {
+      if (
+        (e instanceof CashboxError || e instanceof BankAccountError) &&
+        e.code === "insufficient-funds"
+      ) {
+        throw new ReceiptPaymentError("insufficient-funds");
+      }
+      throw e;
+    }
+
+    const now = nowIso();
+    const posted = normalize({
+      ...voucher,
+      status: "posted",
+      postedAt: now,
+      partyBalanceApplied: true,
+      updatedAt: now,
+    });
+    vouchers = vouchers.map((v) => (v.id === voucher.id ? posted : v));
+    try {
+      persistOrThrow();
+    } catch (persistErr) {
+      // Persist failed after in-memory party/treasury — roll back voucher row;
+      // catch below reverses party/treasury mutations.
+      vouchers = vouchers.map((v) => (v.id === voucher.id ? voucher : v));
+      throw persistErr;
+    }
+    emit();
+    try {
+      logClientActivity({
+        entityType: "receipt-payment",
+        entityId: posted.id,
+        action: "post",
+        summaryEn: `Posted ${posted.type} ${posted.number}`,
+        summaryAr: `ترحيل ${posted.type === "receipt" ? "مقبوض" : "مدفوع"} ${posted.number}`,
+      });
+    } catch {
+      /* ignore */
+    }
+    return posted;
+  } catch (e) {
+    // Compensating FE rollback — not server ACID / multi-user isolation.
+    // Does not cover process crash between store writes (BLOCKED for FE-only).
+    if (treasuryApplied) {
+      try {
+        applyTreasury(
+          -delta,
+          `Rollback ${voucher.type} ${voucher.number}`,
+          `تراجع ${voucher.number}`,
+        );
+      } catch {
+        /* best-effort */
+      }
+    }
+    if (partyAppliedThisCall) {
+      try {
+        reversePartySide();
+      } catch {
+        /* best-effort */
+      }
+    }
+    throw e;
+  }
 }
 
 /** Void posted voucher — reverses balances once. */
 export function voidReceiptPayment(id: string): ReceiptPaymentRecord {
   ensureHydrated();
-  const existing = getReceiptPaymentById(id);
-  if (!existing) throw new ReceiptPaymentError("not-found");
-  if (existing.status === "void") return existing;
-  if (existing.status !== "posted") {
+  const found = getReceiptPaymentById(id);
+  if (!found) throw new ReceiptPaymentError("not-found");
+  if (found.status === "void") return found;
+  if (found.status !== "posted") {
     throw new ReceiptPaymentError("not-posted");
   }
+  const voucher: ReceiptPaymentRecord = found;
 
-  const delta = -cashDeltaForPost(existing);
-  const noteEn = `Void ${existing.type} ${existing.number}`;
-  const noteAr = `إلغاء ${existing.number}`;
+  const delta = -cashDeltaForPost(voucher);
+  const noteEn = `Void ${voucher.type} ${voucher.number}`;
+  const noteAr = `إلغاء ${voucher.number}`;
 
-  if (existing.cashboxId) {
-    __applyCashboxMovement(
-      existing.cashboxId,
-      delta,
-      existing.id,
-      noteEn,
-      noteAr,
-    );
-  } else if (existing.bankAccountId) {
-    __applyBankMovement(
-      existing.bankAccountId,
-      delta,
-      existing.id,
-      noteEn,
-      noteAr,
-    );
+  function applyTreasury(movementDelta: number, labelEn: string, labelAr: string) {
+    if (voucher.cashboxId) {
+      __applyCashboxMovement(
+        voucher.cashboxId,
+        movementDelta,
+        voucher.id,
+        labelEn,
+        labelAr,
+      );
+    } else if (voucher.bankAccountId) {
+      __applyBankMovement(
+        voucher.bankAccountId,
+        movementDelta,
+        voucher.id,
+        labelEn,
+        labelAr,
+      );
+    }
   }
 
-  if (existing.partyBalanceApplied) {
-    if (existing.type === "receipt" && existing.partyType === "customer") {
-      reverseCustomerReceiptPosting(existing.partyId, existing.amount);
-    } else if (existing.type === "payment" && existing.partyType === "supplier") {
-      if (existing.purchaseInvoiceId) {
+  function reversePartySide() {
+    if (!voucher.partyBalanceApplied) return;
+    if (voucher.type === "receipt" && voucher.partyType === "customer") {
+      reverseCustomerReceiptPosting(voucher.partyId, voucher.amount);
+      return;
+    }
+    if (voucher.type === "payment" && voucher.partyType === "supplier") {
+      if (voucher.purchaseInvoiceId) {
         try {
           reversePaymentOnPurchaseInvoice(
-            existing.purchaseInvoiceId,
-            existing.amount,
+            voucher.purchaseInvoiceId,
+            voucher.amount,
           );
         } catch {
           /* invoice may already be voided */
         }
       }
-      reverseSupplierPaymentPosting(existing.partyId, existing.amount);
+      reverseSupplierPaymentPosting(voucher.partyId, voucher.amount);
     }
+  }
+
+  let treasuryReversed = false;
+  try {
+    try {
+      applyTreasury(delta, noteEn, noteAr);
+      treasuryReversed = true;
+    } catch (e) {
+      if (
+        (e instanceof CashboxError || e instanceof BankAccountError) &&
+        e.code === "insufficient-funds"
+      ) {
+        throw new ReceiptPaymentError("insufficient-funds");
+      }
+      throw e;
+    }
+
+    try {
+      reversePartySide();
+    } catch (e) {
+      if (treasuryReversed) {
+        try {
+          applyTreasury(
+            -delta,
+            `Rollback void ${voucher.type} ${voucher.number}`,
+            `تراجع إلغاء ${voucher.number}`,
+          );
+        } catch {
+          /* best-effort FE compensate */
+        }
+      }
+      throw e;
+    }
+  } catch (e) {
+    throw e;
   }
 
   const now = nowIso();
   const voided = normalize({
-    ...existing,
+    ...voucher,
     status: "void",
     voidedAt: now,
     partyBalanceApplied: false,
     updatedAt: now,
   });
-  vouchers = vouchers.map((v) => (v.id === existing.id ? voided : v));
+  vouchers = vouchers.map((v) => (v.id === voucher.id ? voided : v));
   persist();
   emit();
+
+  if (voucher.salesInvoiceId) {
+    try {
+      __clearSalesInvoiceSettlementReceipt(voucher.salesInvoiceId, voucher.id);
+    } catch {
+      /* best-effort SoT sync */
+    }
+  }
+
   try {
     logClientActivity({
       entityType: "receipt-payment",
@@ -439,13 +704,17 @@ export function exportReceiptsPaymentsCsv(
   return [header, ...body].join("\n");
 }
 
-export function __resetReceiptsPaymentsStoreForTests(): void {
-  vouchers = [];
+export function __resetReceiptsPaymentsStoreForTests(
+  seed: readonly ReceiptPaymentRecord[] = [],
+): void {
+  vouchers = seed.map(normalize);
   hydrated = true;
   hydrateScheduled = true;
   if (canUseBrowserStorage()) {
     try {
-      getBrowserLocalStorage()?.removeItem(STORAGE_KEY);
+      if (seed.length === 0) {
+        getBrowserLocalStorage()?.removeItem(STORAGE_KEY);
+      }
     } catch {
       /* ignore */
     }

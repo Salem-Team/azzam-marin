@@ -62,6 +62,8 @@ export type WhDetailKey =
   | "whd.col.image"
   | "whd.col.type"
   | "whd.col.uom"
+  | "whd.col.ref"
+  | "whd.openDocument"
   | "whd.demoPersist"
   | "whd.inactiveOpsBlocked"
   | "whd.openSpare"
@@ -73,7 +75,8 @@ export type WhDetailKey =
   | "whd.stk.posted"
   | "whd.stk.last"
   | "whd.stk.empty"
-  | "whd.stk.openList";
+  | "whd.stk.openList"
+  | "whd.stk.newSession";
 
 const en: Record<WhDetailKey, string> = {
   "whd.back": "Warehouses",
@@ -137,6 +140,8 @@ const en: Record<WhDetailKey, string> = {
   "whd.col.image": "Image",
   "whd.col.type": "Type",
   "whd.col.uom": "UoM",
+  "whd.col.ref": "Reference",
+  "whd.openDocument": "Open source document",
   "whd.demoPersist":
     "Browser-local warehouse data. Not multi-user. Not a production database.",
   "whd.inactiveOpsBlocked":
@@ -151,6 +156,7 @@ const en: Record<WhDetailKey, string> = {
   "whd.stk.last": "Last stocktaking",
   "whd.stk.empty": "No stocktaking sessions for this warehouse.",
   "whd.stk.openList": "Open stocktaking directory",
+  "whd.stk.newSession": "New stocktaking session",
 };
 
 const ar: Record<WhDetailKey, string> = {
@@ -216,6 +222,8 @@ const ar: Record<WhDetailKey, string> = {
   "whd.col.image": "صورة",
   "whd.col.type": "النوع",
   "whd.col.uom": "الوحدة",
+  "whd.col.ref": "المرجع",
+  "whd.openDocument": "فتح المستند المصدر",
   "whd.demoPersist":
     "بيانات مخزن محلية في المتصفح. ليست متعددة المستخدمين وليست قاعدة إنتاج.",
   "whd.inactiveOpsBlocked":
@@ -230,6 +238,7 @@ const ar: Record<WhDetailKey, string> = {
   "whd.stk.last": "آخر جرد",
   "whd.stk.empty": "لا توجد جلسات جرد لهذا المخزن.",
   "whd.stk.openList": "فتح دليل الجرد",
+  "whd.stk.newSession": "جلسة جرد جديدة",
 };
 
 export function twd(locale: Locale, key: WhDetailKey): string {

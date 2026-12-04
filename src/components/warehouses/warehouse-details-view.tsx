@@ -8,8 +8,11 @@ import {
   AlertTriangle,
   ArrowLeft,
   Boxes,
+  CheckCircle2,
   ChevronDown,
+  ClipboardList,
   Coins,
+  Eye,
   Package,
   Pencil,
   Power,
@@ -59,8 +62,18 @@ import {
   stocktakingDetailsHref,
   warehouseDetailsHref,
 } from "@/lib/record-routes";
-import { buildWarehouseStocktakingSummary } from "@/lib/stocktaking-integration";
+import { OpsKpiStrip } from "@/components/inventory/ops-kpi-strip";
+import {
+  buildWarehouseStocktakingSummary,
+  resolveMovementDocumentLink,
+  stockMovementsHref,
+} from "@/lib/stocktaking-integration";
 import { useStocktakingSessions } from "@/lib/stocktaking-store";
+import {
+  stocktakingStatusLabel,
+  stocktakingStatusTone,
+} from "@/lib/stocktaking-ui";
+import { tst } from "@/i18n/stocktaking";
 import { useItems, useItemsHydrated } from "@/lib/items-store";
 import { useMarineEngines } from "@/lib/marine-engines-store";
 import { useSpareParts } from "@/lib/spare-parts-store";
@@ -451,7 +464,10 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
                     ["/goods-receipts", "whd.tab.receipts"],
                     ["/stock-adjustments", "whd.tab.adjustments"],
                     ["/stock-transfers", "whd.tab.transfers"],
-                    ["/stock-movements", "whd.tab.movements"],
+                    [
+                      stockMovementsHref({ warehouse: warehouse.id }),
+                      "whd.tab.movements",
+                    ],
                   ] as const
                 ).map(([href, key]) => (
                   <Link
@@ -986,7 +1002,7 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
                 {twd(locale, "whd.recentMovements")}
               </h2>
               <Link
-                href="/stock-movements"
+                href={stockMovementsHref({ warehouse: warehouse.id })}
                 className="am-focus-ring text-[12px] font-semibold text-[var(--am-blue-700)]"
               >
                 {twd(locale, "whd.movementsAll")}
@@ -1010,6 +1026,7 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
                   <tbody>
                     {recentMovements.map((m) => {
                       const item = itemsById.get(m.itemId);
+                      const doc = resolveMovementDocumentLink(m);
                       return (
                         <tr
                           key={m.id}
@@ -1022,15 +1039,41 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
                             />
                           </td>
                           <td className="px-3 py-2 font-mono" dir="ltr">
-                            {item?.itemCode ?? m.itemId}
+                            {item ? (
+                              <Link
+                                href={itemDetailsHref(item.itemCode)}
+                                className="am-focus-ring text-[var(--am-blue-700)] hover:underline"
+                              >
+                                {item.itemCode}
+                              </Link>
+                            ) : (
+                              m.itemId
+                            )}
                           </td>
                           <td className="px-3 py-2 tabular-nums" dir="ltr">
-                            {m.type === "issue" || m.type === "transfer_out"
-                              ? `−${m.qty}`
-                              : `+${m.qty}`}
+                            <Link
+                              href={stockMovementsHref({
+                                warehouse: warehouse.id,
+                                highlight: m.id,
+                              })}
+                              className="am-focus-ring text-[var(--am-blue-700)] hover:underline"
+                            >
+                              {m.type === "issue" || m.type === "transfer_out"
+                                ? `−${m.qty}`
+                                : `+${m.qty}`}
+                            </Link>
                           </td>
                           <td className="px-3 py-2 whitespace-nowrap text-[var(--am-text-secondary)]" dir="ltr">
-                            {formatDateTime(m.createdAt, locale)}
+                            {doc?.href ? (
+                              <Link
+                                href={doc.href}
+                                className="am-focus-ring text-[var(--am-blue-700)] hover:underline"
+                              >
+                                {formatDateTime(m.createdAt, locale)}
+                              </Link>
+                            ) : (
+                              formatDateTime(m.createdAt, locale)
+                            )}
                           </td>
                         </tr>
                       );
@@ -1147,7 +1190,7 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
                     ? "/stock-transfers"
                     : tab === "adjustments"
                       ? "/stock-adjustments"
-                      : "/stock-movements"
+                      : stockMovementsHref({ warehouse: warehouse.id })
               }
               className="am-focus-ring text-[12px] font-semibold text-[var(--am-blue-700)]"
             >
@@ -1166,13 +1209,14 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
                     <th className="px-3 py-2.5">{to(locale, "warehouses.col.status")}</th>
                     <th className="px-3 py-2.5">{to(locale, "warehouses.col.itemCode")}</th>
                     <th className="px-3 py-2.5">{to(locale, "warehouses.col.qty")}</th>
-                    <th className="px-3 py-2.5">Ref</th>
+                    <th className="px-3 py-2.5">{twd(locale, "whd.col.ref")}</th>
                     <th className="px-3 py-2.5">{twd(locale, "whd.info.updated")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {scopedMovements.slice(0, 50).map((m) => {
                     const item = itemsById.get(m.itemId);
+                    const doc = resolveMovementDocumentLink(m);
                     return (
                       <tr
                         key={m.id}
@@ -1202,7 +1246,17 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
                             : `+${m.qty}`}
                         </td>
                         <td className="px-3 py-2.5 font-mono text-[11px]" dir="ltr">
-                          {m.referenceId ?? m.id}
+                          {doc?.href ? (
+                            <Link
+                              href={doc.href}
+                              className="am-focus-ring font-semibold text-[var(--am-blue-700)] hover:underline"
+                              title={twd(locale, "whd.openDocument")}
+                            >
+                              {doc.id}
+                            </Link>
+                          ) : (
+                            (m.referenceId ?? m.id)
+                          )}
                         </td>
                         <td className="px-3 py-2.5 whitespace-nowrap" dir="ltr">
                           {formatDateTime(m.createdAt, locale)}
@@ -1305,26 +1359,46 @@ function WarehouseStocktakingPanel({
 
   return (
     <div className="grid gap-3">
-      <div className="am-kpi-grid">
-        {(
-          [
-            ["whd.stk.sessions", summary.sessionCount],
-            ["whd.stk.open", summary.openSessions],
-            ["whd.stk.review", summary.underReview],
-            ["whd.stk.unresolved", summary.unresolvedVarianceLines],
-            ["whd.stk.posted", summary.postedAdjustments],
-          ] as const
-        ).map(([key, value]) => (
-          <PageSurface key={key} fill={false} className="p-3">
-            <p className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
-              {twd(locale, key)}
-            </p>
-            <p className="mt-1 text-[18px] font-semibold tabular-nums" dir="ltr">
-              {value}
-            </p>
-          </PageSurface>
-        ))}
-      </div>
+      <OpsKpiStrip
+        columns={5}
+        items={[
+          {
+            id: "sessions",
+            label: twd(locale, "whd.stk.sessions"),
+            value: formatCount(summary.sessionCount, locale),
+            tone: "navy",
+            Icon: ClipboardList,
+          },
+          {
+            id: "open",
+            label: twd(locale, "whd.stk.open"),
+            value: formatCount(summary.openSessions, locale),
+            tone: "blue",
+            Icon: ClipboardList,
+          },
+          {
+            id: "review",
+            label: twd(locale, "whd.stk.review"),
+            value: formatCount(summary.underReview, locale),
+            tone: "amber",
+            Icon: Eye,
+          },
+          {
+            id: "unresolved",
+            label: twd(locale, "whd.stk.unresolved"),
+            value: formatCount(summary.unresolvedVarianceLines, locale),
+            tone: "red",
+            Icon: AlertTriangle,
+          },
+          {
+            id: "posted",
+            label: twd(locale, "whd.stk.posted"),
+            value: formatCount(summary.postedAdjustments, locale),
+            tone: "green",
+            Icon: CheckCircle2,
+          },
+        ]}
+      />
       {summary.lastStocktakingAt ? (
         <p className="text-[12px] text-[var(--am-text-secondary)]" dir="ltr">
           {twd(locale, "whd.stk.last")}:{" "}
@@ -1341,9 +1415,15 @@ function WarehouseStocktakingPanel({
             <table className="w-full min-w-[36rem] text-start text-[12.5px]">
               <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
                 <tr>
-                  <th className="px-3 py-2.5">#</th>
-                  <th className="px-3 py-2.5">Status</th>
-                  <th className="px-3 py-2.5">Created</th>
+                  <th className="px-3 py-2.5">
+                    {tst(locale, "stk.col.number")}
+                  </th>
+                  <th className="px-3 py-2.5">
+                    {twd(locale, "whd.info.status")}
+                  </th>
+                  <th className="px-3 py-2.5">
+                    {twd(locale, "whd.info.created")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -1357,7 +1437,12 @@ function WarehouseStocktakingPanel({
                         {s.number}
                       </StretchedRecordLink>
                     </td>
-                    <td className="relative z-[1] px-3 py-2.5">{s.status}</td>
+                    <td className="relative z-[1] px-3 py-2.5">
+                      <StatusBadge
+                        label={stocktakingStatusLabel(locale, s.status)}
+                        tone={stocktakingStatusTone(s.status)}
+                      />
+                    </td>
                     <td
                       className="relative z-[1] px-3 py-2.5 whitespace-nowrap"
                       dir="ltr"
@@ -1370,10 +1455,16 @@ function WarehouseStocktakingPanel({
             </table>
           </div>
         )}
-        <div className="border-t border-[var(--am-border-default)] p-3">
+        <div className="flex flex-wrap gap-2 border-t border-[var(--am-border-default)] p-3">
           <Link
-            href="/stocktaking"
+            href={`/stocktaking?warehouse=${encodeURIComponent(warehouseId)}&create=1`}
             className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-semibold text-white"
+          >
+            {twd(locale, "whd.stk.newSession")}
+          </Link>
+          <Link
+            href={`/stocktaking?warehouse=${encodeURIComponent(warehouseId)}`}
+            className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-4 text-[12.5px] font-semibold"
           >
             {twd(locale, "whd.stk.openList")}
           </Link>

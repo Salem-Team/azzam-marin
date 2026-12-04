@@ -3,6 +3,7 @@ import type { Locale } from "@/types/i18n";
 export type SalesKey =
   | "si.title"
   | "si.create"
+  | "si.edit"
   | "si.import"
   | "si.export"
   | "si.importUnavailable"
@@ -31,9 +32,12 @@ export type SalesKey =
   | "si.discount"
   | "si.post"
   | "si.cancel"
+  | "si.receive"
   | "si.toast.created"
+  | "si.toast.updated"
   | "si.toast.posted"
   | "si.toast.cancelled"
+  | "si.err.settlement-funding-missing"
   | "si.status.draft"
   | "si.status.posted"
   | "si.status.cancelled"
@@ -111,6 +115,7 @@ export type SalesKey =
 const en: Record<SalesKey, string> = {
   "si.title": "Sales invoices",
   "si.create": "Create invoice",
+  "si.edit": "Edit draft",
   "si.import": "Import",
   "si.export": "Export",
   "si.importUnavailable":
@@ -141,7 +146,9 @@ const en: Record<SalesKey, string> = {
   "si.discount": "Discount",
   "si.post": "Post",
   "si.cancel": "Cancel",
+  "si.receive": "Record receipt",
   "si.toast.created": "Draft invoice created.",
+  "si.toast.updated": "Draft invoice updated.",
   "si.toast.posted": "Invoice posted — stock issued.",
   "si.toast.cancelled": "Invoice cancelled.",
   "si.status.draft": "Draft",
@@ -163,6 +170,8 @@ const en: Record<SalesKey, string> = {
   "si.err.not-draft": "Only draft invoices can be edited.",
   "si.err.cancelled": "Invoice is already cancelled.",
   "si.err.insufficient-stock": "Insufficient stock to post.",
+  "si.err.settlement-funding-missing":
+    "No active cashbox/bank account available to settle this payment method.",
   "si.err.generic": "Could not complete the action.",
   "sr.title": "Sales returns",
   "sr.create": "Create return",
@@ -224,6 +233,7 @@ const en: Record<SalesKey, string> = {
 const ar: Record<SalesKey, string> = {
   "si.title": "فواتير البيع",
   "si.create": "إنشاء فاتورة",
+  "si.edit": "تعديل المسودة",
   "si.import": "استيراد",
   "si.export": "تصدير",
   "si.importUnavailable":
@@ -254,7 +264,9 @@ const ar: Record<SalesKey, string> = {
   "si.discount": "الخصم",
   "si.post": "ترحيل",
   "si.cancel": "إلغاء",
+  "si.receive": "تسجيل مقبوض",
   "si.toast.created": "تم إنشاء مسودة الفاتورة.",
+  "si.toast.updated": "تم تحديث مسودة الفاتورة.",
   "si.toast.posted": "تم ترحيل الفاتورة — صرف مخزون.",
   "si.toast.cancelled": "تم إلغاء الفاتورة.",
   "si.status.draft": "مسودة",
@@ -276,6 +288,8 @@ const ar: Record<SalesKey, string> = {
   "si.err.not-draft": "يمكن تعديل المسودات فقط.",
   "si.err.cancelled": "الفاتورة ملغاة بالفعل.",
   "si.err.insufficient-stock": "مخزون غير كافٍ للترحيل.",
+  "si.err.settlement-funding-missing":
+    "لا يوجد صندوق/حساب بنكي نشط لتسوية طريقة الدفع هذه.",
   "si.err.generic": "تعذّر إتمام الإجراء.",
   "sr.title": "مرتجعات البيع",
   "sr.create": "إنشاء مرتجع",

@@ -6,10 +6,27 @@ import { SupplierActionsMenu } from "@/components/suppliers/supplier-actions-men
 import { RecordTableRow } from "@/components/ui/record-row";
 import { SUPPLIER_COUNTRY_LABELS } from "@/config/mock-suppliers";
 import { ts, type SupplierKey } from "@/i18n/suppliers";
+import { postedPurchaseInvoiceOutstandingByCurrency } from "@/lib/accounts-payable";
 import { cn } from "@/lib/cn";
 import { formatIsoDate, formatMoney } from "@/lib/format";
 import type { Locale } from "@/types/i18n";
 import type { SupplierRecord } from "@/types/supplier";
+
+function derivedApLabel(supplierId: string, locale: Locale): {
+  text: string;
+  outstanding: number;
+} {
+  const ap = postedPurchaseInvoiceOutstandingByCurrency(supplierId);
+  const outstanding = ap.USD + ap.EGP;
+  const parts = [
+    ap.USD > 0.009 ? formatMoney(ap.USD, "USD", locale) : null,
+    ap.EGP > 0.009 ? formatMoney(ap.EGP, "EGP", locale) : null,
+  ].filter(Boolean);
+  return {
+    outstanding,
+    text: parts.length > 0 ? parts.join(" · ") : formatMoney(0, "USD", locale),
+  };
+}
 
 interface SuppliersTableProps {
   rows: readonly SupplierRecord[];
@@ -129,12 +146,13 @@ export function SuppliersTable({
                   <p
                     className={cn(
                       "text-[12px] font-bold tabular-nums",
-                      s.balance > 0
+                      derivedApLabel(s.id, locale).outstanding > 0.009
                         ? "text-[var(--am-danger-600)]"
                         : "text-[var(--am-text-primary)]",
                     )}
+                    dir="ltr"
                   >
-                    {formatMoney(s.balance, "USD", locale)}
+                    {derivedApLabel(s.id, locale).text}
                   </p>
                 </div>
               </button>
@@ -294,12 +312,13 @@ export function SuppliersTable({
                     <td
                       className={cn(
                         "px-3 py-2.5 text-end font-semibold tabular-nums",
-                        s.balance > 0
+                        derivedApLabel(s.id, locale).outstanding > 0.009
                           ? "text-[var(--am-danger-600)]"
                           : "text-[var(--am-text-primary)]",
                       )}
+                      dir="ltr"
                     >
-                      {formatMoney(s.balance, "USD", locale)}
+                      {derivedApLabel(s.id, locale).text}
                     </td>
                     <td className="px-3 py-2.5">
                       <StatusBadge

@@ -22,8 +22,10 @@ import {
   markQuotationAccepted,
   markQuotationRejected,
   markQuotationSent,
+  quotationToForm,
   quotationTotal,
   QuotationError,
+  updateQuotation,
 } from "./quotations-store";
 
 function ensureLocalStorage() {
@@ -148,5 +150,16 @@ describe("quotations-store", () => {
     const q = createQuotation(qtForm());
     const rejected = markQuotationRejected(q.id);
     assert.equal(rejected.status, "rejected");
+  });
+
+  it("updates draft quotation lines", () => {
+    const q = createQuotation(qtForm());
+    const form = quotationToForm(q);
+    form.lines = [
+      { itemId: "item-001", quantity: "1", unitPrice: "40", discount: "0" },
+    ];
+    const updated = updateQuotation(q.id, form);
+    assert.equal(updated.lines.length, 1);
+    assert.equal(quotationTotal(updated), 40);
   });
 });

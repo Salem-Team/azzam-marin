@@ -16,12 +16,14 @@ import { WizardStepper } from "@/components/ui/wizard-stepper";
 import { to } from "@/i18n/ops";
 import { todayIsoDate } from "@/lib/browser-entity-store";
 import { cn } from "@/lib/cn";
+import { postedPurchaseInvoiceOutstandingByCurrency } from "@/lib/accounts-payable";
 import { formatMoney } from "@/lib/format";
 import {
   createPurchaseOrder,
   purchaseOrderTotal,
 } from "@/lib/purchase-orders-store";
 import { supplierDetailsHref } from "@/lib/record-routes";
+import type { Locale } from "@/types/i18n";
 import { useLocale } from "@/providers/locale-provider";
 import type { CatalogItem } from "@/types/catalog";
 import type {
@@ -32,6 +34,15 @@ import type {
 } from "@/types/purchase-order";
 import type { SupplierRecord } from "@/types/supplier";
 import type { WarehouseRecord } from "@/types/warehouse";
+
+function formatSupplierDerivedAp(supplierId: string, locale: Locale): string {
+  const ap = postedPurchaseInvoiceOutstandingByCurrency(supplierId);
+  const parts = [
+    ap.USD > 0.009 ? formatMoney(ap.USD, "USD", locale) : null,
+    ap.EGP > 0.009 ? formatMoney(ap.EGP, "EGP", locale) : null,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : formatMoney(0, "USD", locale);
+}
 
 type StepId = 1 | 2 | 3 | 4;
 
@@ -60,6 +71,13 @@ function emptyForm(): PurchaseOrderFormValues {
   };
 }
 
+/** Drop blank/extra lines so "Add line" accidents do not block Continue. */
+export function pruneEmptyPoLines(
+  lines: PurchaseOrderFormValues["lines"],
+): PurchaseOrderFormValues["lines"] {
+  return lines.filter((line) => line.itemId.trim() !== "");
+}
+
 function validateForm(
   form: PurchaseOrderFormValues,
   locale: import("@/types/i18n").Locale,
@@ -74,10 +92,11 @@ function validateForm(
   if (!form.warehouseId?.trim()) {
     errors.warehouseId = to(locale, "po.validation.warehouse");
   }
-  if (!form.lines.length) {
+  const lines = pruneEmptyPoLines(form.lines);
+  if (!lines.length) {
     errors.lines = to(locale, "po.validation.lines");
   }
-  const lineErrors = form.lines.map((line) => {
+  const lineErrors = lines.map((line) => {
     const row: { itemId?: string; quantity?: string; unitPrice?: string } = {};
     if (!line.itemId.trim()) row.itemId = to(locale, "po.validation.item");
     const qty = Number(line.quantity);
@@ -235,30 +254,40 @@ export function PurchaseOrderCreateDialog({
       return;
     }
     if (step === 3) {
-      const nextErrors = validateForm(form, locale);
+      const pruned = {
+        ...form,
+        lines: pruneEmptyPoLines(form.lines),
+      };
+      const nextErrors = validateForm(pruned, locale);
       if (nextErrors.lineErrors || nextErrors.lines) {
         setErrors(nextErrors);
         return;
       }
+      setForm(pruned);
       setErrors({});
       setStep(4);
     }
   }
 
   function save() {
-    const nextErrors = validateForm(form, locale);
+    const pruned = {
+      ...form,
+      lines: pruneEmptyPoLines(form.lines),
+    };
+    const nextErrors = validateForm(pruned, locale);
     setErrors(nextErrors);
     if (
       nextErrors.supplierId ||
       nextErrors.currency ||
       nextErrors.warehouseId ||
-      nextErrors.lineErrors
+      nextErrors.lineErrors ||
+      nextErrors.lines
     ) {
       onError();
       return;
     }
     try {
-      const po = createPurchaseOrder(form);
+      const po = createPurchaseOrder(pruned);
       void purchaseOrderTotal(po);
       reset();
       onCreated(po);
@@ -403,7 +432,7 @@ export function PurchaseOrderCreateDialog({
                       {to(locale, "po.supplierBalance")}
                     </dt>
                     <dd className="font-medium tabular-nums" dir="ltr">
-                      {formatMoney(selectedSupplier.balance, "USD", locale)}
+                      {formatSupplierDerivedAp(selectedSupplier.id, locale)}
                     </dd>
                   </div>
                 </dl>

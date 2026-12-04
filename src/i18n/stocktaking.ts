@@ -6,6 +6,7 @@ export type StocktakingKey =
   | "stk.search"
   | "stk.empty"
   | "stk.loading"
+  | "stk.resultCount"
   | "stk.col.number"
   | "stk.col.warehouse"
   | "stk.col.kind"
@@ -136,13 +137,61 @@ export type StocktakingKey =
   | "stk.recon.blocked"
   | "stk.recon.empty"
   | "stk.link.warehouse"
-  | "stk.link.movement";
+  | "stk.link.movement"
+  | "stk.toast.started"
+  | "stk.recon.live"
+  | "stk.recon.lines"
+  | "stk.recon.none"
+  | "stk.apply.pending"
+  | "stk.apply.applied"
+  | "stk.apply.skipped"
+  | "stk.apply.failed"
+  | "stk.empty.lines"
+  | "stk.page.prev"
+  | "stk.page.next"
+  | "stk.step.back"
+  | "stk.step.next"
+  | "stk.aria.search"
+  | "stk.aria.warehouse"
+  | "stk.aria.kind"
+  | "stk.aria.status"
+  | "stk.aria.lineFilter"
+  | "stk.aria.physicalQty"
+  | "stk.aria.tabs"
+  | "stk.error.generic"
+  | "stk.error.uncounted-lines"
+  | "stk.error.empty-scope"
+  | "stk.error.inactive-warehouse"
+  | "stk.error.invalid-qty"
+  | "stk.error.unresolved-recounts"
+  | "stk.error.incomplete-counts"
+  | "stk.error.not-found"
+  | "stk.error.invalid-transition"
+  | "stk.error.session-immutable"
+  | "stk.mov.receipt"
+  | "stk.mov.issue"
+  | "stk.mov.transfer_out"
+  | "stk.mov.transfer_in"
+  | "stk.mov.adjustment"
+  | "stk.dash.title"
+  | "stk.dash.viewReports"
+  | "stk.dash.active"
+  | "stk.dash.inProgress"
+  | "stk.dash.underReview"
+  | "stk.dash.completed"
+  | "stk.dash.unresolvedSessions"
+  | "stk.dash.countedItems"
+  | "stk.dash.positiveVariance"
+  | "stk.dash.negativeVariance"
+  | "stk.dash.postedAdjustments"
+  | "stk.dash.lastDate";
 
 const en: Record<StocktakingKey, string> = {
   "stk.title": "Stocktaking",
   "stk.create": "New stocktaking",
   "stk.search": "Search by number or warehouse",
   "stk.empty": "No stocktaking sessions yet.",
+  "stk.resultCount": "{count} sessions",
   "stk.loading": "Loading…",
   "stk.col.number": "Session",
   "stk.col.warehouse": "Warehouse",
@@ -286,6 +335,53 @@ const en: Record<StocktakingKey, string> = {
   "stk.recon.empty": "No post-snapshot movements for this line.",
   "stk.link.warehouse": "Warehouse",
   "stk.link.movement": "Ledger movement",
+  "stk.toast.started": "Counting started.",
+  "stk.recon.live": "Live qty",
+  "stk.recon.lines": "variance lines",
+  "stk.recon.none": "No variance lines to reconcile.",
+  "stk.apply.pending": "Pending",
+  "stk.apply.applied": "Posted",
+  "stk.apply.skipped": "Skipped",
+  "stk.apply.failed": "Failed",
+  "stk.empty.lines": "No lines match the current filter.",
+  "stk.page.prev": "Previous",
+  "stk.page.next": "Next",
+  "stk.step.back": "Back",
+  "stk.step.next": "Next",
+  "stk.aria.search": "Search stocktaking",
+  "stk.aria.warehouse": "Filter by warehouse",
+  "stk.aria.kind": "Filter by type",
+  "stk.aria.status": "Filter by status",
+  "stk.aria.lineFilter": "Filter count lines",
+  "stk.aria.physicalQty": "Physical quantity",
+  "stk.aria.tabs": "Stocktaking detail tabs",
+  "stk.error.generic": "Could not complete the action.",
+  "stk.error.uncounted-lines": "Count all ledger lines first.",
+  "stk.error.empty-scope": "No items in scope.",
+  "stk.error.inactive-warehouse": "Warehouse is inactive.",
+  "stk.error.invalid-qty": "Quantity must be zero or greater.",
+  "stk.error.unresolved-recounts": "Resolve recounts first.",
+  "stk.error.incomplete-counts": "Some ledger lines are uncounted.",
+  "stk.error.not-found": "Session not found.",
+  "stk.error.invalid-transition": "This action is not allowed in the current status.",
+  "stk.error.session-immutable": "This session can no longer be edited.",
+  "stk.mov.receipt": "Receipt",
+  "stk.mov.issue": "Issue",
+  "stk.mov.transfer_out": "Transfer out",
+  "stk.mov.transfer_in": "Transfer in",
+  "stk.mov.adjustment": "Adjustment",
+  "stk.dash.title": "Stocktaking",
+  "stk.dash.viewReports": "Reports",
+  "stk.dash.active": "Active sessions",
+  "stk.dash.inProgress": "In progress",
+  "stk.dash.underReview": "Under review",
+  "stk.dash.completed": "Completed",
+  "stk.dash.unresolvedSessions": "Unresolved variance sessions",
+  "stk.dash.countedItems": "Items counted",
+  "stk.dash.positiveVariance": "Positive variance items",
+  "stk.dash.negativeVariance": "Negative variance items",
+  "stk.dash.postedAdjustments": "Posted adjustments",
+  "stk.dash.lastDate": "Last stocktaking",
 };
 
 const ar: Record<StocktakingKey, string> = {
@@ -293,6 +389,7 @@ const ar: Record<StocktakingKey, string> = {
   "stk.create": "جرد جديد",
   "stk.search": "بحث بالرقم أو المخزن",
   "stk.empty": "لا توجد جلسات جرد بعد.",
+  "stk.resultCount": "{count} جلسة",
   "stk.loading": "جاري التحميل…",
   "stk.col.number": "الجلسة",
   "stk.col.warehouse": "المخزن",
@@ -436,6 +533,53 @@ const ar: Record<StocktakingKey, string> = {
   "stk.recon.empty": "لا توجد حركات بعد اللقطة لهذا البند.",
   "stk.link.warehouse": "المخزن",
   "stk.link.movement": "حركة الدفتر",
+  "stk.toast.started": "بدأ العد.",
+  "stk.recon.live": "الرصيد الحالي",
+  "stk.recon.lines": "بنود بفروقات",
+  "stk.recon.none": "لا توجد بنود فروقات للمطابقة.",
+  "stk.apply.pending": "قيد الانتظار",
+  "stk.apply.applied": "مُرحَّل",
+  "stk.apply.skipped": "متخطى",
+  "stk.apply.failed": "فشل",
+  "stk.empty.lines": "لا توجد بنود مطابقة للفلتر الحالي.",
+  "stk.page.prev": "السابق",
+  "stk.page.next": "التالي",
+  "stk.step.back": "رجوع",
+  "stk.step.next": "التالي",
+  "stk.aria.search": "بحث الجرد",
+  "stk.aria.warehouse": "تصفية بالمخزن",
+  "stk.aria.kind": "تصفية بالنوع",
+  "stk.aria.status": "تصفية بالحالة",
+  "stk.aria.lineFilter": "تصفية بنود العد",
+  "stk.aria.physicalQty": "الكمية الفعلية",
+  "stk.aria.tabs": "تبويبات تفاصيل الجرد",
+  "stk.error.generic": "تعذر إكمال الإجراء.",
+  "stk.error.uncounted-lines": "أكمل عد كل بنود الدفتر أولاً.",
+  "stk.error.empty-scope": "لا توجد أصناف ضمن النطاق.",
+  "stk.error.inactive-warehouse": "المخزن غير نشط.",
+  "stk.error.invalid-qty": "الكمية يجب أن تكون صفرًا أو أكثر.",
+  "stk.error.unresolved-recounts": "احسم طلبات إعادة العد أولاً.",
+  "stk.error.incomplete-counts": "بعض بنود الدفتر غير معدودة.",
+  "stk.error.not-found": "الجلسة غير موجودة.",
+  "stk.error.invalid-transition": "هذا الإجراء غير مسموح في الحالة الحالية.",
+  "stk.error.session-immutable": "لم يعد يمكن تعديل هذه الجلسة.",
+  "stk.mov.receipt": "استلام",
+  "stk.mov.issue": "صرف",
+  "stk.mov.transfer_out": "تحويل صادر",
+  "stk.mov.transfer_in": "تحويل وارد",
+  "stk.mov.adjustment": "تسوية",
+  "stk.dash.title": "الجرد",
+  "stk.dash.viewReports": "التقارير",
+  "stk.dash.active": "جلسات نشطة",
+  "stk.dash.inProgress": "قيد التنفيذ",
+  "stk.dash.underReview": "قيد المراجعة",
+  "stk.dash.completed": "مكتملة",
+  "stk.dash.unresolvedSessions": "جلسات بفروقات غير محسومة",
+  "stk.dash.countedItems": "أصناف معدودة",
+  "stk.dash.positiveVariance": "فروقات موجبة",
+  "stk.dash.negativeVariance": "فروقات سالبة",
+  "stk.dash.postedAdjustments": "تسويات مُرحّلة",
+  "stk.dash.lastDate": "آخر جرد",
 };
 
 export function tst(locale: Locale, key: StocktakingKey): string {

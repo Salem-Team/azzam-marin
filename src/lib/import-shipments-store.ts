@@ -92,6 +92,9 @@ function normalize(raw: ImportShipmentRecord): ImportShipmentRecord {
       sealNumber: raw.container?.sealNumber?.trim() ?? "",
       vesselName: raw.container?.vesselName?.trim() ?? "",
       billOfLading: raw.container?.billOfLading?.trim() ?? "",
+      shippingCompany: raw.container?.shippingCompany?.trim() ?? "",
+      loadingPort: raw.container?.loadingPort?.trim() ?? "",
+      arrivalPort: raw.container?.arrivalPort?.trim() ?? "",
     },
     documentNotes: raw.documentNotes?.trim() ?? "",
     lines: (raw.lines ?? []).map(normalizeLine),
@@ -150,6 +153,32 @@ export function getImportShipmentById(
 ): ImportShipmentRecord | undefined {
   ensureHydrated();
   return shipments.find((s) => s.id === id || s.number === id);
+}
+
+export function importShipmentToForm(
+  s: ImportShipmentRecord,
+): ImportShipmentFormValues {
+  return {
+    supplierId: s.supplierId,
+    purchaseOrderId: s.purchaseOrderId ?? "",
+    status: s.status,
+    expectedArrivalDate: s.expectedArrivalDate,
+    actualArrivalDate: s.actualArrivalDate,
+    containerNumber: s.container.containerNumber,
+    sealNumber: s.container.sealNumber,
+    vesselName: s.container.vesselName,
+    billOfLading: s.container.billOfLading,
+    shippingCompany: s.container.shippingCompany,
+    loadingPort: s.container.loadingPort,
+    arrivalPort: s.container.arrivalPort,
+    documentNotes: s.documentNotes,
+    lines: s.lines.map((l) => ({
+      itemId: l.itemId,
+      quantity: String(l.quantity),
+      unitCost: String(l.unitCost),
+      weightKg: String(l.weightKg),
+    })),
+  };
 }
 
 export class ImportShipmentError extends Error {
@@ -234,6 +263,9 @@ export function createImportShipment(
       sealNumber: values.sealNumber,
       vesselName: values.vesselName,
       billOfLading: values.billOfLading,
+      shippingCompany: values.shippingCompany ?? "",
+      loadingPort: values.loadingPort ?? "",
+      arrivalPort: values.arrivalPort ?? "",
     },
     documentNotes: values.documentNotes,
     lines,
@@ -294,6 +326,9 @@ export function updateImportShipment(
       sealNumber: values.sealNumber,
       vesselName: values.vesselName,
       billOfLading: values.billOfLading,
+      shippingCompany: values.shippingCompany ?? "",
+      loadingPort: values.loadingPort ?? "",
+      arrivalPort: values.arrivalPort ?? "",
     },
     documentNotes: values.documentNotes,
     lines: mergedLines,

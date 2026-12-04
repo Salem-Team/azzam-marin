@@ -108,6 +108,9 @@ function AdjustmentsInner() {
         period,
         query: listQuery,
         direction: dirFilter,
+        // Receive / Issue / Adjust / Opening tabs all post here — list must match.
+        types: ["receipt", "issue", "adjustment"],
+        workspaceOnly: true,
       }),
     [movements, allWarehouses, allItems, period, listQuery, dirFilter],
   );

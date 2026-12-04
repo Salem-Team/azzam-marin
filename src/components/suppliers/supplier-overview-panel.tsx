@@ -32,8 +32,18 @@ import {
 } from "@/config/mock-supplier-analytics";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { ts, type SupplierKey } from "@/i18n/suppliers";
+import { postedPurchaseInvoiceOutstandingByCurrency } from "@/lib/accounts-payable";
 import { cn } from "@/lib/cn";
 import { formatIsoDate, formatMoney } from "@/lib/format";
+import {
+  listPurchaseInvoices,
+  purchaseInvoiceTotal,
+  usePurchaseInvoices,
+} from "@/lib/purchase-invoices-store";
+import {
+  listReceiptsPayments,
+  useReceiptsPayments,
+} from "@/lib/receipts-payments-store";
 import {
   purchaseInvoiceDetailsHref,
   purchaseOrderDetailsHref,
@@ -155,6 +165,8 @@ export function SupplierOverviewPanel({
   onNavigateTab,
 }: SupplierOverviewPanelProps) {
   const reduceMotion = usePrefersReducedMotion();
+  void usePurchaseInvoices();
+  void useReceiptsPayments();
   const analytics = useMemo(
     () => getSupplierAnalytics(supplier),
     [supplier],
@@ -204,25 +216,64 @@ export function SupplierOverviewPanel({
   const recentPurchases = analytics.recentPurchases;
   const recentPayments = analytics.recentPayments;
 
+  const apOut = postedPurchaseInvoiceOutstandingByCurrency(supplier.id);
+  const paymentsCur = {
+    USD: 0,
+    EGP: 0,
+  };
+  for (const v of listReceiptsPayments()) {
+    if (v.status !== "posted") continue;
+    if (v.type !== "payment" || v.partyType !== "supplier") continue;
+    if (v.partyId !== supplier.id) continue;
+    paymentsCur[v.currency] += v.amount;
+  }
+  const postedInvTotal = {
+    USD: 0,
+    EGP: 0,
+  };
+  for (const inv of listPurchaseInvoices()) {
+    if (inv.supplierId !== supplier.id || inv.status !== "posted") continue;
+    postedInvTotal[inv.currency] += purchaseInvoiceTotal(inv);
+  }
+
   const kpiCards = [
     {
       id: "purchases",
       label: ts(locale, "suppliers.kpi.purchases"),
-      value: formatMoney(supplier.totalPurchases, "USD", locale),
+      value: [
+        formatMoney(postedInvTotal.USD, "USD", locale),
+        postedInvTotal.EGP > 0
+          ? formatMoney(postedInvTotal.EGP, "EGP", locale)
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
       icon: ShoppingCart,
       tone: "orange" as const,
     },
     {
       id: "payments",
       label: ts(locale, "suppliers.kpi.payments"),
-      value: formatMoney(supplier.totalPayments, "USD", locale),
+      value: [
+        formatMoney(paymentsCur.USD, "USD", locale),
+        paymentsCur.EGP > 0
+          ? formatMoney(paymentsCur.EGP, "EGP", locale)
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
       icon: Banknote,
       tone: "blue" as const,
     },
     {
       id: "balance",
       label: ts(locale, "suppliers.kpi.outstanding"),
-      value: formatMoney(supplier.balance, "USD", locale),
+      value: [
+        formatMoney(apOut.USD, "USD", locale),
+        apOut.EGP > 0 ? formatMoney(apOut.EGP, "EGP", locale) : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
       icon: Wallet,
       tone: "teal" as const,
     },

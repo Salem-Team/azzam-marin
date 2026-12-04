@@ -155,17 +155,34 @@ export function createBankAccount(
     throw new BankAccountError("duplicate-code");
   }
   const now = nowIso();
+  const opening = Math.max(0, Number(values.openingBalance) || 0);
+  const id = generatePrefixedId("bank", accounts.map((a) => a.id));
+  const openingMovement =
+    opening > 0
+      ? [
+          normalizeMovement({
+            id: generatePrefixedId("bnkm", []),
+            at: now,
+            amount: opening,
+            balanceAfter: opening,
+            referenceType: "adjustment",
+            referenceId: id,
+            noteEn: "Opening balance",
+            noteAr: "رصيد افتتاحي",
+          }),
+        ]
+      : [];
   const record = normalize({
-    id: generatePrefixedId("bank", accounts.map((a) => a.id)),
+    id,
     code,
     nameEn: values.nameEn,
     nameAr: values.nameAr,
     bankName: values.bankName,
     accountNumber: values.accountNumber,
     currency: values.currency,
-    balance: 0,
+    balance: opening,
     status: values.status,
-    movements: [],
+    movements: openingMovement,
     createdAt: now,
     updatedAt: now,
   });
@@ -192,18 +209,22 @@ export function __applyBankMovement(
   referenceId: string,
   noteEn: string,
   noteAr: string,
+  referenceType: CashMovement["referenceType"] = "receipt-payment",
 ): BankAccountRecord {
   ensureHydrated();
   const account = getBankAccountById(bankId);
   if (!account) throw new BankAccountError("not-found");
   if (account.status !== "active") throw new BankAccountError("inactive");
   const nextBalance = account.balance + amount;
+  if (nextBalance < -0.009) {
+    throw new BankAccountError("insufficient-funds");
+  }
   const movement = normalizeMovement({
     id: generatePrefixedId("bnkm", account.movements.map((m) => m.id)),
     at: nowIso(),
     amount,
     balanceAfter: nextBalance,
-    referenceType: "receipt-payment",
+    referenceType,
     referenceId,
     noteEn,
     noteAr,
@@ -218,6 +239,81 @@ export function __applyBankMovement(
   persist();
   emit();
   return updated;
+}
+
+/**
+ * Same-currency bank transfer. Dual movements share one transfer id.
+ * No silent FX conversion — currencies must match.
+ */
+export function transferBetweenBankAccounts(input: {
+  fromBankAccountId: string;
+  toBankAccountId: string;
+  amount: number;
+  notes?: string;
+}): { transferId: string; from: BankAccountRecord; to: BankAccountRecord } {
+  ensureHydrated();
+  const amount = Number(input.amount);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new BankAccountError("invalid-amount");
+  }
+  const fromId = input.fromBankAccountId.trim();
+  const toId = input.toBankAccountId.trim();
+  if (!fromId || !toId) throw new BankAccountError("required");
+  if (fromId === toId) throw new BankAccountError("same-account");
+
+  const from = getBankAccountById(fromId);
+  const to = getBankAccountById(toId);
+  if (!from || !to) throw new BankAccountError("not-found");
+  if (from.status !== "active" || to.status !== "active") {
+    throw new BankAccountError("inactive");
+  }
+  if (from.currency !== to.currency) {
+    throw new BankAccountError("currency-mismatch");
+  }
+  if (from.balance + 0.009 < amount) {
+    throw new BankAccountError("insufficient-funds");
+  }
+
+  const transferId = generatePrefixedId(
+    "xfer",
+    accounts.flatMap((a) => a.movements.map((m) => m.referenceId)),
+  );
+  const noteExtra = input.notes?.trim() ? ` — ${input.notes.trim()}` : "";
+  const outNoteEn = `Transfer to ${to.code}${noteExtra}`;
+  const outNoteAr = `تحويل إلى ${to.code}${noteExtra}`;
+  const inNoteEn = `Transfer from ${from.code}${noteExtra}`;
+  const inNoteAr = `تحويل من ${from.code}${noteExtra}`;
+
+  const updatedFrom = __applyBankMovement(
+    from.id,
+    -amount,
+    transferId,
+    outNoteEn,
+    outNoteAr,
+    "transfer",
+  );
+  const updatedTo = __applyBankMovement(
+    to.id,
+    amount,
+    transferId,
+    inNoteEn,
+    inNoteAr,
+    "transfer",
+  );
+
+  try {
+    logClientActivity({
+      entityType: "bank-account",
+      entityId: transferId,
+      action: "transfer",
+      summaryEn: `Bank transfer ${amount} ${from.currency} ${from.code} → ${to.code}`,
+      summaryAr: `تحويل بنكي ${amount} ${from.currency} ${from.code} ← ${to.code}`,
+    });
+  } catch {
+    /* ignore */
+  }
+
+  return { transferId, from: updatedFrom, to: updatedTo };
 }
 
 export function exportBankAccountsCsv(

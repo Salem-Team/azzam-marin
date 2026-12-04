@@ -216,14 +216,19 @@ html[data-theme="dark"] {
   --am-ink-500: #9aabc2;
   --am-ink-400: #8496ae;
 
-  --am-text-primary: #f1f5f9;
-  --am-text-secondary: #b6c3d6;
-  --am-text-muted: #9aabc2;
-  --am-text-disabled: #73849c;
-  --am-text-link: #6eabff;
+  --am-text-primary: #f5f8fc;
+  --am-text-secondary: #c5d0e0;
+  --am-text-muted: #a8b8cd;
+  --am-text-disabled: #8091a8;
+  --am-text-link: #7eb4ff;
 
-  --am-border-default: #2f4a6c;
-  --am-border-strong: #456489;
+  --am-nav-label: rgba(255, 255, 255, 0.82);
+  --am-nav-icon-default: rgba(255, 255, 255, 0.7);
+  --am-text-on-navy-muted: rgba(255, 255, 255, 0.68);
+  --am-text-on-navy-subtle: rgba(255, 255, 255, 0.52);
+
+  --am-border-default: #36557a;
+  --am-border-strong: #4a6d94;
   --am-focus-ring: #5b9bff;
   --am-focus-ring-offset: #121f33;
 
@@ -1465,13 +1470,17 @@ a.am-activity-item {
 
 .am-chart-legend-label {
   min-width: 0;
-  max-width: 11.5rem;
+  max-width: 100%;
   font-size: 11.5px;
   line-height: 1.35;
   color: var(--am-text-secondary);
   overflow-wrap: anywhere;
   word-break: break-word;
   text-align: start;
+}
+
+.am-donut-panel .am-chart-legend {
+  overflow: hidden;
 }
 
 .am-chart-legend-value {
@@ -1722,6 +1731,12 @@ a.am-activity-item {
   height: 100%;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+.am-dash-mid-grid > * > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (min-width: 768px) and (max-width: 1279px) {
@@ -1736,7 +1751,7 @@ a.am-activity-item {
 
 @media (min-width: 1280px) {
   .am-dash-mid-grid {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(0, 0.95fr);
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr) minmax(0, 0.9fr);
     gap: 0.875rem;
   }
 
@@ -1805,6 +1820,32 @@ a.am-activity-item {
 
   .am-kpi-grid--quad > *,
   .am-kpi-grid[data-count="4"] > * {
+    grid-column: auto;
+  }
+}
+
+/* Dense 5-up KPI strip (stocktaking ops) — must beat default 6-col span rules. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .am-kpi-grid[data-count="5"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .am-kpi-grid[data-count="5"] > * {
+    grid-column: auto;
+  }
+
+  .am-kpi-grid[data-count="5"] > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .am-kpi-grid[data-count="5"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .am-kpi-grid[data-count="5"] > * {
     grid-column: auto;
   }
 }

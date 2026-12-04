@@ -549,6 +549,8 @@ export function computeSupplierSummary(suppliers: readonly SupplierRecord[]) {
     else inactive += 1;
     totalPurchases += s.totalPurchases;
     totalPayments += s.totalPayments;
+    // Legacy scalar — callers that need finance SoT must replace with derived AP
+    // (see useSupplierSummary in suppliers-store).
     outstanding += s.balance;
   }
 

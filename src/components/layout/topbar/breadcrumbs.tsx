@@ -53,9 +53,9 @@ export function TopbarBreadcrumbs() {
   return (
     <nav
       aria-label="Breadcrumb"
-      className="hidden min-w-0 md:block"
+      className="hidden min-w-0 max-w-full md:block"
     >
-      <ol className="flex min-w-0 items-center gap-1 text-[12.5px]">
+      <ol className="flex min-w-0 max-w-full items-center gap-1 overflow-hidden text-[12.5px]">
         <li className="shrink-0">
           <Link
             href="/dashboard"
@@ -67,10 +67,10 @@ export function TopbarBreadcrumbs() {
 
         {group && item && item.href !== "/dashboard" ? (
           <>
-            <li aria-hidden className="shrink-0 text-[var(--color-text-secondary)]/50">
+            <li aria-hidden className="hidden shrink-0 text-[var(--color-text-secondary)]/50 xl:block">
               <Separator className="size-3.5" />
             </li>
-            <li className="hidden min-w-0 truncate text-[var(--color-text-secondary)] lg:block">
+            <li className="hidden min-w-0 truncate text-[var(--color-text-secondary)] xl:block">
               {t(group.labelKey)}
             </li>
             <li aria-hidden className="shrink-0 text-[var(--color-text-secondary)]/50">

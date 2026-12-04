@@ -18,11 +18,21 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { CountryFlag } from "@/components/suppliers/country-flag";
 import { SUPPLIER_COUNTRY_LABELS } from "@/config/mock-suppliers";
 import { ts, type SupplierKey } from "@/i18n/suppliers";
+import { postedPurchaseInvoiceOutstandingByCurrency } from "@/lib/accounts-payable";
 import { cn } from "@/lib/cn";
 import { formatMoney, maskAccountNumber } from "@/lib/format";
 import { supplierDetailsHref } from "@/lib/record-routes";
 import type { Locale } from "@/types/i18n";
 import type { SupplierRecord } from "@/types/supplier";
+
+function formatDerivedAp(supplierId: string, locale: Locale): string {
+  const ap = postedPurchaseInvoiceOutstandingByCurrency(supplierId);
+  const parts = [
+    ap.USD > 0.009 ? formatMoney(ap.USD, "USD", locale) : null,
+    ap.EGP > 0.009 ? formatMoney(ap.EGP, "EGP", locale) : null,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : formatMoney(0, "USD", locale);
+}
 
 type PreviewTab =
   | "overview"
@@ -266,7 +276,7 @@ function PreviewBody({
                 },
                 {
                   label: ts(locale, "suppliers.col.balance"),
-                  value: formatMoney(supplier.balance, "USD", locale),
+                  value: formatDerivedAp(supplier.id, locale),
                 },
                 {
                   label: ts(locale, "suppliers.details.orders"),

@@ -332,4 +332,28 @@ describe("inventory-reports", () => {
     });
     assert.equal(listStockMovements().length, before);
   });
+
+  it("filters stock movement report by itemId without treating code as reference", () => {
+    const wh = createWarehouse(whForm());
+    const a = createItem(itemForm({ itemCode: "ITM-A" }));
+    const b = createItem(itemForm({ itemCode: "ITM-B" }));
+    receiveStock({ warehouseId: wh.id, itemId: a.id, qty: 5 });
+    receiveStock({ warehouseId: wh.id, itemId: b.id, qty: 7 });
+    const movements = listStockMovements();
+    const byItem = buildStockMovementReport(movements, [wh], [a, b], {
+      itemId: a.id,
+      period: WIDE_PERIOD,
+    });
+    assert.ok(byItem.length >= 1);
+    assert.ok(byItem.every((r) => r.itemId === a.id));
+    const byRef = buildStockMovementReport(movements, [wh], [a, b], {
+      referenceQuery: a.itemCode,
+      period: WIDE_PERIOD,
+    });
+    assert.equal(
+      byRef.filter((r) => r.itemId === a.id && !`${r.referenceId} ${r.reason}`.includes(a.itemCode)).length,
+      0,
+      "item code alone must not match referenceQuery unless present in ref fields",
+    );
+  });
 });

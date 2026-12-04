@@ -2,12 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
 
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/cn";
 import { useLocale } from "@/providers/locale-provider";
 import { useShell } from "@/providers/shell-provider";
 import type { NavItem } from "@/types/navigation";
+
+const subscribeNoop = () => () => {};
+const getClientMounted = () => true;
+const getServerMounted = () => false;
 
 interface NavigationItemProps {
   item: NavItem;
@@ -21,7 +26,14 @@ export function NavigationItem({
   const pathname = usePathname();
   const { t } = useLocale();
   const { collapsed, closeMobile } = useShell();
-  const isCompact = collapsed && !forceExpanded;
+  // Defer compact chrome until after mount so SSR/client sidebar prefs cannot
+  // change label vs icon-only structure during hydration.
+  const mounted = useSyncExternalStore(
+    subscribeNoop,
+    getClientMounted,
+    getServerMounted,
+  );
+  const isCompact = mounted && collapsed && !forceExpanded;
   const label = t(item.labelKey);
   const Icon = item.icon;
   const active =

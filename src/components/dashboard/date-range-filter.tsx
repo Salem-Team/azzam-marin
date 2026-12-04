@@ -458,7 +458,14 @@ export function DateRangeFilter({
           className="size-3.5 shrink-0 text-[var(--am-blue-700)]"
           aria-hidden
         />
-        <span className="min-w-0 truncate">{triggerLabel}</span>
+        {/*
+          Locale/timezone `Intl` labels can differ between SSR and first client paint
+          (preset bounds use `new Date()`). Defer the formatted range until mounted
+          so the trigger does not hydrate-mismatch; aria-label stays on the button.
+        */}
+        <span className="min-w-0 truncate" suppressHydrationWarning>
+          {mounted ? triggerLabel : td(locale, "period.selectTitle")}
+        </span>
         <ChevronDown
           className={cn(
             "size-3.5 shrink-0 text-[var(--am-text-secondary)] am-transition-transform",
