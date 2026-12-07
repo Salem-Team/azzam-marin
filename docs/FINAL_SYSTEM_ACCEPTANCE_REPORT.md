@@ -24,7 +24,7 @@ The ERP operates as one integrated frontend system for authorized Annex 01 + Ann
 | Performance | Not claimed for 100k items / 20 users | No load test this pass |
 | Annex 01 FE-deliverable | **307/307** inherited + stock/low-stock revalidated | Matrix + this audit |
 | Annex 02 FE-deliverable | **293/293** including labeled DEC interim | Matrix; DEC remain OPEN |
-| Production | Pending redeploy of *this* pass fixes until release section below | Health was live for prior build |
+| Production | PASS for stock identity on live (non-destructive) after deploy `28f8998` | `PRODUCTION_RELEASE_VERIFICATION.md` + live Chrome ITM-0001 |
 | Contractual Overall | **Not 100%** | CR + DEC + purchase return gap |
 
 ### Annex denominators (re-stated, not invented)
