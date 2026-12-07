@@ -11,19 +11,24 @@
 | `npm run lint` | pass |
 | `npm run build` | pass (Next.js 16.4.5, 161 pages) |
 
-## Browser QA
+## Browser QA — Chrome
 
-Server: `npx next start --hostname 127.0.0.1 --port 3471` on the build above. UI language Arabic.
+Tool: Chrome DevTools on real Chrome. Server: `http://127.0.0.1:3471` (the production build above). Console filter `error` on item, transfer, and inventory report: **no messages**.
+
+Screenshots: `docs/_qa-artifacts/chrome-integration/`.
 
 | Check | Result |
 |---|---|
-| `/items/ITM-0001` available qty | **0 L** |
-| Catalog disclosure | **48 L**, labeled as not warehouse stock |
-| `/stock-transfers` main warehouse + ITM-0001 | available in source **0 L**, same catalog note |
-| Confirm 1 L | «رصيد غير كافٍ في المخزن المصدر». Transfer list stayed empty. |
-| Visible console / hydration crash | none observed on these two routes |
-
-Not repeated in this session: every route in English, light theme, and a 390px layout pass. The transfer confirm button sits under the mobile bottom bar in the narrow browser viewport; submit was completed with the form’s `requestSubmit` after the click was intercepted. That overlap is existing shell behavior, not a stock calculation defect.
+| Fresh ledger, `/items/ITM-0001` | Available **0 L**. Catalog note **48 L** is not warehouse stock. |
+| Fresh ledger, transfer from main warehouse | Available in source **0 L**. Same catalog note. |
+| Receipt 10 L into main warehouse | One receipt movement. Balance `wh-main` = 10. |
+| Transfer form after receipt | Available in source **10 L**. Catalog note still 48. |
+| Confirm 2.5 L, button clicked twice | One transfer out and one transfer in. Main **7.5**, new parts **2.5**. Total **10**. |
+| Item inventory tab | Available 10, total 10, main 7.5, new parts 2.5. Movements use 12-hour time. |
+| Reload the item page | Same balances from `localStorage`. |
+| `/reports/inventory` | `WH-MAIN 7.5` and `WH-NEW 2.5`, item total 10, status low (min 20). |
+| Mobile 390×844, Arabic RTL | Available **10 L**, catalog note 48. |
+| English LTR, light scheme, 390px | Available qty **10 L**, warehouse qty **10**, catalog qty **48**, reserved “Not tracked”. `lang=en`, `dir=ltr`. |
 
 ## Resolved defect
 
@@ -45,8 +50,8 @@ Backend, SQL, Prisma, server RBAC, durable cloud files, SMS/WhatsApp/email, and 
 |---|---|
 | UI for ITM-0001 available qty | PASS |
 | Domain stock identity | PASS |
-| Transfer business process | PASS (unit + browser rejection of qty above ledger) |
-| Cross-module stock identity | PASS |
-| Browser QA of this defect | PASS on the two routes above |
+| Transfer business process | PASS (unit + Chrome receipt, double-click, and conserved transfer) |
+| Cross-module stock identity | PASS (item, transfer, report, refresh) |
+| Browser QA of this defect | PASS in Chrome (AR/EN, desktop/390, light) |
 | Frontend deliverable for this defect | PASS |
 | Contractual overall | Not complete. Open decisions and backend CRs remain. |
