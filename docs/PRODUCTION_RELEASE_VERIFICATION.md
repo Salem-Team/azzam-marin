@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07  
 **Package version:** `0.7.1`  
-**Git commits in this pass (to be pushed with deploy):** stock-identity consumers + low-stock unify + party idempotency + submit locks + acceptance docs
+**Git HEAD deployed:** `28f8998` — Harden cross-module stock and posting integrity for final system acceptance.
 
 ## Pre-deploy local
 
@@ -14,7 +14,7 @@
 | Build | PASS |
 | Local Chrome `:3472` | PASS for ITM-0001 / transfer / low-stock |
 
-## Deploy target
+## Deploy
 
 | Field | Value |
 |---|---|
@@ -23,23 +23,23 @@
 | Domain | `https://azzam.rootk-eg.com` |
 | PM2 | `azzam-marine-web` :3050 |
 | Script | `./scripts/deploy-rootk.sh` |
+| Deploy result | **SUCCESS** (`remote deploy done`) |
 
-## Live verification policy
-
-- No experimental stock transfers, payments, or destructive posts against customer browser data.
-- Route smoke + health + presence of stock-identity strings in built assets.
-- Local PASS ≠ Production PASS until this build is on the VPS.
-
-## Live checklist (fill after deploy)
+## Live verification (non-destructive)
 
 | Check | Result |
 |---|---|
-| `/api/health` | _pending deploy_ |
-| `/` HTTP | _pending deploy_ |
-| `/items/ITM-0001` HTTP | _pending deploy_ |
-| `/stock-transfers` HTTP | _pending deploy_ |
-| Built asset contains `catalogNotWarehouse` / company low-stock | _pending deploy_ |
-| Rollback | Redeploy previous git SHA via same script |
+| `/api/health` | `{"ok":true,"mode":"frontend-only","persistence":"browser-localStorage"}` |
+| `/` HTTP | **200** |
+| `/items/ITM-0001` HTTP | **200** |
+| `/stock-transfers` HTTP | **200** |
+| `/low-stock` HTTP | **200** |
+| Built assets include company low-stock / catalog disclosure strings | **Yes** (`.next` grep hits) |
+| Destructive stock/payment tests on customer data | **Not run** |
+
+## Rollback
+
+Redeploy previous git SHA with the same `./scripts/deploy-rootk.sh` after checkout.
 
 ## Known exclusions on production
 
@@ -47,3 +47,4 @@
 - Approvals ≠ server RBAC.
 - Gross profit estimate ≠ statutory net profit.
 - Catalog seed is not warehouse stock.
+- Opening balances from catalog seed remain **WAITING_FOR_DATA_CONFIRMATION**.
