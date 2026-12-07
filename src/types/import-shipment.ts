@@ -6,6 +6,13 @@ export type ImportShipmentStatus =
   | "closed"
   | "cancelled";
 
+/** Status timeline entry (Annex 02 TA2-CSM-02-02). */
+export interface ImportShipmentStatusHistoryEntry {
+  status: ImportShipmentStatus;
+  at: string;
+  note?: string;
+}
+
 export interface ImportShipmentLine {
   itemId: string;
   quantity: number;
@@ -43,6 +50,8 @@ export interface ImportShipmentRecord {
   supplierId: string;
   purchaseOrderId: string | null;
   status: ImportShipmentStatus;
+  /** Append-only status changes when available; baseline synthesized in ops helpers. */
+  statusHistory: ImportShipmentStatusHistoryEntry[];
   /** Annex 6.2 — تاريخ الشحن (ship date). Distinct from expected arrival. */
   shipDate: string;
   expectedArrivalDate: string;

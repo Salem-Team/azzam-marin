@@ -23,6 +23,7 @@ const ROLE_PERMISSIONS: Record<Exclude<DemoPersonaId, "all">, readonly string[]>
     admin: [], // empty + null semantics = show all via special case
     warehouse_manager: [
       "dashboard.view",
+      "alerts.view",
       "products.view",
       "spare_parts.view",
       "engines.view",
@@ -48,6 +49,7 @@ const ROLE_PERMISSIONS: Record<Exclude<DemoPersonaId, "all">, readonly string[]>
     ],
     sales: [
       "dashboard.view",
+      "alerts.view",
       "products.view",
       "spare_parts.view",
       "engines.view",
@@ -62,6 +64,9 @@ const ROLE_PERMISSIONS: Record<Exclude<DemoPersonaId, "all">, readonly string[]>
     ],
     accounts: [
       "dashboard.view",
+      "alerts.view",
+      "purchasing.prices.view",
+      "settings.cost_visibility.view",
       "finance.overview.view",
       "finance.cashboxes.view",
       "finance.banks.view",
@@ -75,8 +80,10 @@ const ROLE_PERMISSIONS: Record<Exclude<DemoPersonaId, "all">, readonly string[]>
     ],
     purchasing: [
       "dashboard.view",
+      "alerts.view",
       "products.view",
       "suppliers.view",
+      "purchasing.prices.view",
       "purchasing.orders.view",
       "purchasing.receipts.view",
       "import.shipments.view",

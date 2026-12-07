@@ -33,9 +33,9 @@ export function BestSellersCard({ period }: { period?: DateRangeValue }) {
 
   return (
     <DashboardCard
-      title={locale === "ar" ? "الأصناف الأكثر مبيعًا" : "Best-selling items"}
+      title={td(locale, "bestSellers.title")}
       href="/reports/inventory?tab=best-selling"
-      hrefLabel={`${td(locale, "dash.goTo")} ${locale === "ar" ? "التقرير" : "report"}`}
+      hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "bestSellers.report")}`}
       icon={<Trophy className="size-3.5" aria-hidden />}
       bodyClassName="flex flex-col gap-2 p-3.5"
       action={
@@ -47,9 +47,7 @@ export function BestSellersCard({ period }: { period?: DateRangeValue }) {
     >
       {rows.length === 0 ? (
         <p className="text-[12.5px] text-[var(--am-text-secondary)]">
-          {locale === "ar"
-            ? "لا مبيعات مرحّلة في الفترة."
-            : "No posted sales in period."}
+          {td(locale, "bestSellers.empty")}
         </p>
       ) : (
         <ul className="flex flex-col gap-2">

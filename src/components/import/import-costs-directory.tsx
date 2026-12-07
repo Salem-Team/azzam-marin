@@ -8,8 +8,9 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ToastProvider, useToast } from "@/components/ui/toast";
-import { tif } from "@/i18n/import-finance";
+import { importCostErrorMessage, tif } from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
+import { todayIsoDate } from "@/lib/browser-entity-store";
 import type { DateRangeValue } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
 import { formatDateTime, formatMoney } from "@/lib/format";
@@ -17,6 +18,7 @@ import {
   approveImportCostAllocation,
   ImportCostError,
   importCostChargeTotal,
+  listImportCosts,
   previewImportCostAllocation,
   upsertImportCost,
   useImportCosts,
@@ -35,6 +37,7 @@ import type {
   ImportCostAllocationMethod,
   ImportCostAllocationPreview,
   ImportCostChargeKind,
+  ImportCostRecord,
 } from "@/types/import-cost";
 
 const CHARGE_KINDS: ImportCostChargeKind[] = [
@@ -43,6 +46,51 @@ const CHARGE_KINDS: ImportCostChargeKind[] = [
   "insurance",
   "other",
 ];
+
+function csvCell(value: string): string {
+  return `"${value.replace(/"/g, '""')}"`;
+}
+
+function exportImportCostsCsv(
+  rows: readonly ImportCostRecord[],
+  locale: import("@/types/i18n").Locale,
+): string {
+  const headers =
+    locale === "ar"
+      ? [
+          "الشحنة",
+          "طريقة التوزيع",
+          "إجمالي المصاريف",
+          "تاريخ التوزيع",
+          "تطبيق التكلفة",
+          "التحديث",
+        ]
+      : [
+          "Shipment",
+          "Allocation method",
+          "Total charges",
+          "Allocated at",
+          "Catalog applied",
+          "Updated",
+        ];
+  const lines = [headers.map(csvCell).join(",")];
+  for (const row of rows) {
+    const shipment = getImportShipmentById(row.shipmentId);
+    lines.push(
+      [
+        shipment?.number ?? row.shipmentId,
+        row.allocationMethod,
+        String(importCostChargeTotal(row)),
+        row.allocatedAt ?? "",
+        row.catalogCostAppliedAt ?? "",
+        row.updatedAt,
+      ]
+        .map(csvCell)
+        .join(","),
+    );
+  }
+  return lines.join("\n");
+}
 
 function Inner() {
   const { locale } = useLocale();
@@ -95,8 +143,8 @@ function Inner() {
     try {
       const chargeForms = CHARGE_KINDS.map((kind) => ({
         kind,
-        descriptionEn: kind,
-        descriptionAr: kind,
+        descriptionEn: tif("en", `ic.charge.${kind}`),
+        descriptionAr: tif("ar", `ic.charge.${kind}`),
         amount: charges[kind] || "0",
         allocationMethod: chargeMethods[kind] || undefined,
       })).filter((c) => Number(c.amount) > 0);
@@ -123,7 +171,9 @@ function Inner() {
       return true;
     } catch (e) {
       toast.push(
-        e instanceof ImportCostError ? e.code : to(locale, "ops.saveError"),
+        e instanceof ImportCostError
+          ? importCostErrorMessage(locale, e.code)
+          : to(locale, "ops.saveError"),
         "error",
       );
       return false;
@@ -139,7 +189,9 @@ function Inner() {
     } catch (e) {
       setPreview(null);
       toast.push(
-        e instanceof ImportCostError ? e.code : to(locale, "ops.saveError"),
+        e instanceof ImportCostError
+          ? importCostErrorMessage(locale, e.code)
+          : to(locale, "ops.saveError"),
         "error",
       );
     }
@@ -147,16 +199,36 @@ function Inner() {
 
   function allocate() {
     try {
+      if (!saveCharges()) return;
       const next = previewImportCostAllocation(shipmentId);
       setPreview(next);
       approveImportCostAllocation(shipmentId);
       toast.push(tif(locale, "ic.toast.allocated"));
     } catch (e) {
       toast.push(
-        e instanceof ImportCostError ? e.code : to(locale, "ops.saveError"),
+        e instanceof ImportCostError
+          ? importCostErrorMessage(locale, e.code)
+          : to(locale, "ops.saveError"),
         "error",
       );
     }
+  }
+
+  function handleExport() {
+    const rows = filtered.length ? filtered : listImportCosts();
+    if (!rows.length) {
+      toast.push(tif(locale, "ic.empty"), "error");
+      return;
+    }
+    const csv = exportImportCostsCsv(rows, locale);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `azzam-marine-import-costs-${todayIsoDate()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.push(tif(locale, "ic.toast.exported"));
   }
 
   function grDraft() {
@@ -221,7 +293,8 @@ function Inner() {
           <button
             type="button"
             className="am-btn am-btn--secondary"
-            onClick={() => toast.push(tif(locale, "ic.toast.exported"))}
+            onClick={handleExport}
+            disabled={filtered.length === 0 && costs.length === 0}
           >
             <Download className="size-3.5" aria-hidden />
             {tif(locale, "ic.export")}

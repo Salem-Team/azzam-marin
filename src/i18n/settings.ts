@@ -41,6 +41,8 @@ export type SettingsKey =
   | "set.users.phone"
   | "set.users.status"
   | "set.users.pendingSync"
+  | "set.users.browserLocal"
+  | "set.users.rolePreviewNote"
   | "set.users.serverId"
   | "set.users.empty"
   | "set.users.saved"
@@ -114,7 +116,7 @@ const en: Record<SettingsKey, string> = {
   "set.users.hint":
     "Directory for annex roles — stored in this browser until user APIs are connected.",
   "set.users.syncNote":
-    "Records with “pending server sync” will reconcile when the SQLite backend user module is enabled.",
+    "Users and roles are stored in this browser only. Role selection previews annex navigation — it does not enforce server permissions.",
   "set.users.add": "Add user",
   "set.users.email": "Email",
   "set.users.nameEn": "Name (English)",
@@ -122,7 +124,9 @@ const en: Record<SettingsKey, string> = {
   "set.users.role": "Role",
   "set.users.phone": "Phone",
   "set.users.status": "Status",
-  "set.users.pendingSync": "Pending server sync",
+  "set.users.pendingSync": "Browser-local only",
+  "set.users.browserLocal": "Browser-local",
+  "set.users.rolePreviewNote": "Roles preview nav for this session. Server RBAC requires CR-AUTH-01.",
   "set.users.serverId": "Server user ID",
   "set.users.empty": "No users yet.",
   "set.users.saved": "User saved.",
@@ -200,7 +204,7 @@ const ar: Record<SettingsKey, string> = {
   "set.users.title": "المستخدمون والأدوار",
   "set.users.hint": "دليل أدوار الملحق — يُخزَّن في هذا المتصفح حتى ربط واجهات المستخدم.",
   "set.users.syncNote":
-    "السجلات «بانتظار مزامنة الخادم» ستُسوّى عند تفعيل وحدة المستخدم في SQLite.",
+    "المستخدمون والأدوار يُحفظون في هذا المتصفح فقط. اختيار الدور يعرض معاينة للتنقل وفق الملحق — ولا يفرض صلاحيات خادم.",
   "set.users.add": "إضافة مستخدم",
   "set.users.email": "البريد",
   "set.users.nameEn": "الاسم (إنجليزي)",
@@ -208,7 +212,9 @@ const ar: Record<SettingsKey, string> = {
   "set.users.role": "الدور",
   "set.users.phone": "الهاتف",
   "set.users.status": "الحالة",
-  "set.users.pendingSync": "بانتظار مزامنة الخادم",
+  "set.users.pendingSync": "محلي في المتصفح فقط",
+  "set.users.browserLocal": "محلي في المتصفح",
+  "set.users.rolePreviewNote": "الأدوار تعاين التنقل لهذه الجلسة. RBAC الخادم يتطلب CR-AUTH-01.",
   "set.users.serverId": "معرّف المستخدم في الخادم",
   "set.users.empty": "لا مستخدمين بعد.",
   "set.users.saved": "تم حفظ المستخدم.",

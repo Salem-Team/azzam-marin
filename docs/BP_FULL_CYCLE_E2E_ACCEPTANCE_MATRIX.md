@@ -12,7 +12,7 @@
 | Gate | Command / method | Result |
 |------|------------------|--------|
 | Domain six-cycle suite | `annex-six-cycles-acceptance.test.ts` | **6/6 PASS** (A–F) |
-| Full automated suite | `npm test` | **466/466 PASS** |
+| Full automated suite | `npm test` | **470/470 PASS** |
 | Typecheck / lint / build | `npm run typecheck` · `lint` · `build` | **PASS** |
 | Chrome production | DevTools MCP against `:3460` | C1–C7 below |
 

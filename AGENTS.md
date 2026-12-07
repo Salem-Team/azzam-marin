@@ -14,9 +14,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 The Technical Annex is the authoritative contractual scope for this project. Design-system rules govern UI; they do **not** replace or narrow annex requirements.
 
-1. Before any feature work or module change, read [`docs/TECHNICAL_ANNEX.md`](docs/TECHNICAL_ANNEX.md) for the affected sections.
+1. Before any feature work or module change, read [`docs/TECHNICAL_ANNEX.md`](docs/TECHNICAL_ANNEX.md) for the affected sections. For next-phase Financial Intelligence, Cash Flow, Fiscal Year, Partners Capital, Container depth, Approvals, and Item Documents, also read [`docs/TECHNICAL_ANNEX_02.md`](docs/TECHNICAL_ANNEX_02.md) (`TA2-*`). Annex 02 does not replace Annex 01.
 2. Follow the pre-work compliance workflow in [`docs/PROJECT_COMPLIANCE_RULES.md`](docs/PROJECT_COMPLIANCE_RULES.md) (identify → read annex → inspect code → compare → detect conflicts → implement or escalate → update traceability → verify).
-3. Consult and update [`docs/REQUIREMENTS_TRACEABILITY.md`](docs/REQUIREMENTS_TRACEABILITY.md) and the full-system [`docs/TECHNICAL_ANNEX_COMPLIANCE_MATRIX.md`](docs/TECHNICAL_ANNEX_COMPLIANCE_MATRIX.md) for requirement IDs (`TA-*`), status, related files, verification evidence, gaps, and conflicts. Follow [`docs/FRONTEND_IMPLEMENTATION_ROADMAP.md`](docs/FRONTEND_IMPLEMENTATION_ROADMAP.md) for implementation order.
+3. Consult and update [`docs/REQUIREMENTS_TRACEABILITY.md`](docs/REQUIREMENTS_TRACEABILITY.md) and the full-system [`docs/TECHNICAL_ANNEX_COMPLIANCE_MATRIX.md`](docs/TECHNICAL_ANNEX_COMPLIANCE_MATRIX.md) for requirement IDs (`TA-*` / `TA2-*`), status, related files, verification evidence, gaps, and conflicts. Follow [`docs/FRONTEND_IMPLEMENTATION_ROADMAP.md`](docs/FRONTEND_IMPLEMENTATION_ROADMAP.md) for implementation order.
 4. Do **not** treat route shells, placeholders, mock data, visible buttons, or screenshot similarity as completion or `VERIFIED` status.
 5. Do **not** silently absorb out-of-scope work; flag Change Requests against the annex.
 6. Frontend-only work is allowed, but never claim Backend/Database/APIs/authz/hardware/backup/financial persistence as complete unless they actually exist and are verified.

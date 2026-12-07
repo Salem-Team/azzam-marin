@@ -19,6 +19,7 @@ import { getItemById } from "@/lib/items-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import { getPurchaseOrderById } from "@/lib/purchase-orders-store";
 import { getSupplierById } from "@/lib/suppliers-store";
+import { canTransitionImportShipmentStatus } from "@/lib/import-shipment-status-workflow";
 import { getWarehouseById } from "@/lib/warehouses-store";
 import type {
   ImportShipmentFormValues,
@@ -26,6 +27,7 @@ import type {
   ImportShipmentLine,
   ImportShipmentRecord,
   ImportShipmentStatus,
+  ImportShipmentStatusHistoryEntry,
 } from "@/types/import-shipment";
 
 const STORAGE_KEY = "azzam-marine:import-shipments:v1";
@@ -77,14 +79,50 @@ function normalizeLine(line: ImportShipmentLine): ImportShipmentLine {
   };
 }
 
+function normalizeStatusHistory(
+  raw: ImportShipmentRecord,
+  status: ImportShipmentStatus,
+): ImportShipmentStatusHistoryEntry[] {
+  const fromRaw = Array.isArray(raw.statusHistory)
+    ? raw.statusHistory
+        .filter(
+          (e) =>
+            e &&
+            STATUSES.includes(e.status as ImportShipmentStatus) &&
+            typeof e.at === "string",
+        )
+        .map((e) => ({
+          status: e.status as ImportShipmentStatus,
+          at: e.at,
+          note: e.note?.trim() || undefined,
+        }))
+    : [];
+  if (fromRaw.length > 0) return fromRaw;
+  const at = raw.updatedAt || raw.createdAt || nowIso();
+  return [{ status, at }];
+}
+
+function appendStatusIfChanged(
+  history: readonly ImportShipmentStatusHistoryEntry[],
+  status: ImportShipmentStatus,
+  at: string,
+  note?: string,
+): ImportShipmentStatusHistoryEntry[] {
+  const last = history[history.length - 1];
+  if (last?.status === status && !note) return [...history];
+  return [...history, { status, at, note: note?.trim() || undefined }];
+}
+
 function normalize(raw: ImportShipmentRecord): ImportShipmentRecord {
   const status = STATUSES.includes(raw.status) ? raw.status : "draft";
+  const statusHistory = normalizeStatusHistory(raw, status);
   return {
     ...raw,
     number: raw.number.trim(),
     supplierId: raw.supplierId.trim(),
     purchaseOrderId: raw.purchaseOrderId?.trim() || null,
     status,
+    statusHistory,
     shipDate: raw.shipDate || "",
     expectedArrivalDate: raw.expectedArrivalDate || "",
     actualArrivalDate: raw.actualArrivalDate || "",
@@ -265,6 +303,7 @@ export function createImportShipment(
     supplierId: values.supplierId.trim(),
     purchaseOrderId: values.purchaseOrderId.trim() || null,
     status: values.status,
+    statusHistory: [{ status: values.status, at: now }],
     shipDate: values.shipDate || "",
     expectedArrivalDate: values.expectedArrivalDate || "",
     actualArrivalDate: values.actualArrivalDate || "",
@@ -324,11 +363,24 @@ export function updateImportShipment(
     }
     return l;
   });
+  const now = nowIso();
+  const nextStatus = values.status;
+  if (
+    nextStatus !== existing.status &&
+    !canTransitionImportShipmentStatus(existing.status, nextStatus)
+  ) {
+    throw new ImportShipmentError("invalid-status-transition");
+  }
+  const statusHistory =
+    nextStatus !== existing.status
+      ? appendStatusIfChanged(existing.statusHistory, nextStatus, now)
+      : existing.statusHistory;
   const updated = normalize({
     ...existing,
     supplierId: values.supplierId.trim(),
     purchaseOrderId: values.purchaseOrderId.trim() || null,
-    status: values.status,
+    status: nextStatus,
+    statusHistory,
     shipDate: values.shipDate ?? existing.shipDate,
     expectedArrivalDate: values.expectedArrivalDate,
     actualArrivalDate: values.actualArrivalDate,
@@ -343,7 +395,7 @@ export function updateImportShipment(
     },
     documentNotes: values.documentNotes,
     lines: mergedLines,
-    updatedAt: nowIso(),
+    updatedAt: now,
   });
   shipments = shipments.map((s) => (s.id === existing.id ? updated : s));
   persist();
@@ -372,8 +424,22 @@ export function setImportShipmentStatus(
   if (existing.status === "closed" || existing.status === "cancelled") {
     throw new ImportShipmentError("not-editable");
   }
+  if (!canTransitionImportShipmentStatus(existing.status, status)) {
+    throw new ImportShipmentError("invalid-status-transition");
+  }
   const previous = existing.status;
-  const updated = normalize({ ...existing, status, updatedAt: nowIso() });
+  const at = nowIso();
+  const statusHistory = appendStatusIfChanged(
+    existing.statusHistory,
+    status,
+    at,
+  );
+  const updated = normalize({
+    ...existing,
+    status,
+    statusHistory,
+    updatedAt: at,
+  });
   shipments = shipments.map((s) => (s.id === existing.id ? updated : s));
   persist();
   emit();
@@ -593,8 +659,10 @@ export function exportImportShipmentsCsv(
   return [header, ...body].join("\n");
 }
 
-export function __resetImportShipmentsStoreForTests(): void {
-  shipments = [];
+export function __resetImportShipmentsStoreForTests(
+  seed: readonly ImportShipmentRecord[] = [],
+): void {
+  shipments = seed.map((s) => normalize(s));
   hydrated = true;
   hydrateScheduled = true;
   if (canUseBrowserStorage()) {

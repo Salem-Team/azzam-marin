@@ -395,12 +395,7 @@ function PurchaseOrdersInner() {
             <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-raised))] text-[var(--am-blue-700)]">
               <ShoppingCart className="size-4" aria-hidden />
             </span>
-            <div className="min-w-0">
-              <h1 className="am-text-page-title">{to(locale, "po.title")}</h1>
-              <p className="mt-0.5 max-w-2xl text-[12px] text-[var(--am-text-secondary)]">
-                {to(locale, "po.subtitle")}
-              </p>
-            </div>
+            <h1 className="am-text-page-title min-w-0">{to(locale, "po.title")}</h1>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">

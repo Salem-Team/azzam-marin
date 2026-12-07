@@ -1,7 +1,8 @@
 /**
  * Dashboard KPIs from real browser stores (not mock-dashboard fabrications).
  * Currency: totals converted to EGP via stored FX when possible; otherwise null.
- * Gross profit uses catalog-cost estimate — same honesty as inventory valuation.
+ * Gross profit uses estimate COGS (last landed when present, else catalog) —
+ * same honesty as inventory valuation / profit reports. Not FIFO/WAC.
  */
 
 import type { DateRangeValue } from "@/lib/date-range";
@@ -12,6 +13,7 @@ import { listLowStockRows } from "@/lib/inventory-low-stock";
 import { buildInventoryValueReport } from "@/lib/inventory-reports";
 import { listStockBalances } from "@/lib/inventory-stock-store";
 import { listItems } from "@/lib/items-store";
+import { resolveUnitCostEstimate } from "@/lib/profitability-math";
 import {
   getSalesInvoiceById,
   listSalesInvoices,
@@ -189,8 +191,8 @@ function grossProfitEstimateEgp(
     revenue += rev;
     for (const line of inv.lines) {
       const item = items.get(line.itemId);
-      const costUsd = item?.costUsd ?? 0;
-      const lineCostUsd = costUsd * line.quantity;
+      const { unitCost } = resolveUnitCostEstimate(item);
+      const lineCostUsd = unitCost * line.quantity;
       const costEgp = convertUsdToEgp(lineCostUsd, inv.invoiceDate);
       if (costEgp == null) {
         missingFx = true;
@@ -218,7 +220,8 @@ function grossProfitEstimateEgp(
     for (const line of ret.lines) {
       if (line.condition !== "sellable") continue;
       const item = items.get(line.itemId);
-      const costUsd = (item?.costUsd ?? 0) * line.quantity;
+      const { unitCost } = resolveUnitCostEstimate(item);
+      const costUsd = unitCost * line.quantity;
       const costEgp = convertUsdToEgp(costUsd, credit.date);
       if (costEgp == null) {
         missingFx = true;
@@ -349,9 +352,9 @@ export function buildDashboardKpis(
       tone: "green",
       href: "/reports/profit",
       basisEn:
-        "Estimate: net posted revenue (invoices − returns) − catalog cost × qty. Not FIFO/WAC/landed.",
+        "Gross profit estimate: posted revenue (invoices − returns) − (last landed when present, else catalog cost) × qty. Not net profit; not FIFO/WAC.",
       basisAr:
-        "تقديري: صافي الإيراد المرحّل (فواتير − مرتجعات) − تكلفة الكتالوج × الكمية. ليست FIFO/متوسط/وصول.",
+        "إجمالي ربح تقديري: إيراد مرحّل (فواتير − مرتجعات) − (آخر تكلفة وصول إن وُجدت وإلا تكلفة الكتالوج) × الكمية. ليس صافي ربح؛ ليست FIFO/متوسط.",
     },
     {
       id: "shipments",

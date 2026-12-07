@@ -35,6 +35,7 @@ import {
 
 import { StatusBadge, type StatusTone } from "@/components/dashboard/status-badge";
 import { ItemCountryFlag } from "@/components/items/item-country-flag";
+import { ItemDocumentsPanel } from "@/components/items/item-documents-panel";
 import {
   ItemSuppliersOverviewCard,
   ItemSuppliersPanel,
@@ -1481,29 +1482,31 @@ function AttachmentsTab({
   }
 
   return (
-    <PanelCard title={tc(locale, "spare.tab.attachments")}>
-      <div className="flex flex-col items-center gap-3 px-4 py-6 sm:flex-row sm:items-start">
-        <div className="flex size-40 items-center justify-center overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)]">
-          {resolved ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={resolved}
-              alt=""
-              className="size-full object-contain p-3"
-            />
-          ) : (
-            <Package className="size-12 opacity-40" aria-hidden />
-          )}
-        </div>
-        <div className="min-w-0 flex-1 space-y-2 text-center sm:text-start">
-          <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
+    <div className="grid gap-3 lg:grid-cols-2">
+      <PanelCard title={tc(locale, "items.form.image")}>
+        <div className="flex flex-col items-center gap-3 px-4 py-6">
+          <div className="flex size-40 items-center justify-center overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)]">
+            {resolved ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={resolved}
+                alt=""
+                className="size-full object-contain p-3"
+              />
+            ) : (
+              <Package className="size-12 opacity-40" aria-hidden />
+            )}
+          </div>
+          <div className="flex flex-wrap justify-center gap-2">
             <button
               type="button"
               className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-navy-900)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
               disabled={busy}
               onClick={() => inputRef.current?.click()}
             >
-              {tc(locale, "items.attachments.choose")}
+              {item.imageSrc
+                ? tc(locale, "items.attachments.replace")
+                : tc(locale, "items.attachments.choose")}
             </button>
             {item.imageSrc ? (
               <button
@@ -1523,9 +1526,22 @@ function AttachmentsTab({
             className="sr-only"
             onChange={(e) => void onPick(e.target.files?.[0] ?? null)}
           />
+          <p className="text-center text-[11.5px] text-[var(--am-text-muted)]">
+            {tc(locale, "items.attachments.localNote")}
+          </p>
         </div>
-      </div>
-    </PanelCard>
+      </PanelCard>
+      <PanelCard title={tc(locale, "items.attachments.title")}>
+        <div className="px-4 pb-4">
+          <ItemDocumentsPanel
+            itemId={item.id}
+            locale={locale}
+            onToast={onToast}
+            showTitle={false}
+          />
+        </div>
+      </PanelCard>
+    </div>
   );
 }
 

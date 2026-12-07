@@ -58,6 +58,17 @@ export type ImportFinanceKey =
   | "ic.importUnavailable"
   | "ic.toast.exported"
   | "ic.toast.allocated"
+  | "ic.err.charges-required"
+  | "ic.err.unknown-shipment"
+  | "ic.err.already-allocated"
+  | "ic.err.missing-weight"
+  | "ic.err.cost-not-found"
+  | "ic.err.no-lines"
+  | "ic.err.no-charges"
+  | "ic.err.unbalanced-manual"
+  | "ic.err.zero-basis"
+  | "ic.err.not-allocated"
+  | "ic.err.generic"
   | "ic.grDraft"
   | "ic.postStock"
   | "ic.toast.stockPosted"
@@ -174,6 +185,74 @@ export type ImportFinanceKey =
   | "rpt.pi.title"
   | "rpt.profit.title"
   | "rpt.profit.estimate"
+  | "rpt.profit.sales"
+  | "rpt.profit.cogs"
+  | "rpt.profit.gross"
+  | "rpt.profit.margin"
+  | "rpt.profit.markup"
+  | "rpt.profit.netBlocked"
+  | "rpt.profit.col.doc"
+  | "rpt.profit.col.date"
+  | "rpt.profit.col.sales"
+  | "rpt.profit.col.cogs"
+  | "rpt.profit.col.gross"
+  | "rpt.profit.col.margin"
+  | "rpt.profit.col.markup"
+  | "rpt.profit.empty"
+  | "rpt.profit.kind.invoice"
+  | "rpt.profit.kind.return"
+  | "rpt.profit.incomplete"
+  | "rpt.profit.view.documents"
+  | "rpt.profit.view.items"
+  | "rpt.profit.view.customers"
+  | "rpt.profit.view.suppliers"
+  | "rpt.profit.col.supplier"
+  | "rpt.profit.col.attribution"
+  | "rpt.profit.col.mixed"
+  | "rpt.profit.attr.shipment"
+  | "rpt.profit.attr.primary"
+  | "rpt.pfd.title"
+  | "rpt.pfd.estimate"
+  | "rpt.pfd.granularity"
+  | "rpt.pfd.daily"
+  | "rpt.pfd.monthly"
+  | "rpt.pfd.annual"
+  | "rpt.pfd.dim.items"
+  | "rpt.pfd.dim.customers"
+  | "rpt.pfd.dim.suppliers"
+  | "rpt.pfd.dim.containers"
+  | "rpt.pfd.link.profit"
+  | "rpt.pfd.link.containers"
+  | "rpt.pfd.col.period"
+  | "rpt.pfd.col.docs"
+  | "rpt.csm.title"
+  | "rpt.csm.summary"
+  | "rpt.csm.col.container"
+  | "rpt.csm.col.status"
+  | "rpt.csm.col.expected"
+  | "rpt.csm.col.actual"
+  | "rpt.csm.col.goods"
+  | "rpt.csm.col.profit"
+  | "rpt.csm.profit.unavailable"
+  | "rpt.csm.delayed"
+  | "rpt.csm.expected"
+  | "rpt.fin.cf.granularity"
+  | "rpt.fin.cf.periodIn"
+  | "rpt.fin.cf.periodOut"
+  | "rpt.fin.cf.periodNet"
+  | "rpt.profit.col.item"
+  | "rpt.profit.col.qty"
+  | "rpt.profit.col.customer"
+  | "rpt.profit.col.ar"
+  | "rpt.profit.noSupplierExact"
+  | "rpt.fin.tab.cashFlow"
+  | "rpt.fin.cf.opening"
+  | "rpt.fin.cf.inflows"
+  | "rpt.fin.cf.outflows"
+  | "rpt.fin.cf.closing"
+  | "rpt.fin.cf.transfers"
+  | "rpt.fin.cf.note"
+  | "rpt.fin.cf.empty"
   | "rpt.fin.title"
   | "rpt.export"
   | "rpt.fin.tab.snapshot"
@@ -315,6 +394,17 @@ const en: Record<ImportFinanceKey, string> = {
   "ic.importUnavailable": "Import is not available in this demo build.",
   "ic.toast.exported": "Import costs exported.",
   "ic.toast.allocated": "Costs allocated to shipment lines.",
+  "ic.err.charges-required": "Add at least one charge amount.",
+  "ic.err.unknown-shipment": "Shipment not found.",
+  "ic.err.already-allocated": "Costs already allocated for this shipment.",
+  "ic.err.missing-weight": "Shipment lines need weight for this method.",
+  "ic.err.cost-not-found": "Import cost record not found.",
+  "ic.err.no-lines": "Shipment has no lines to allocate.",
+  "ic.err.no-charges": "No charges to allocate.",
+  "ic.err.unbalanced-manual": "Manual shares must equal total charges.",
+  "ic.err.zero-basis": "Allocation basis is zero.",
+  "ic.err.not-allocated": "Allocate costs before posting.",
+  "ic.err.generic": "Could not complete import-cost action.",
   "ic.grDraft": "Prepare GR draft reference",
   "ic.postStock": "Post to warehouse stock",
   "ic.toast.stockPosted": "Import lines posted to warehouse stock.",
@@ -436,7 +526,80 @@ const en: Record<ImportFinanceKey, string> = {
   "ar.col.bucket": "Bucket",
   "rpt.pi.title": "Purchasing & import",
   "rpt.profit.title": "Profit estimate",
-  "rpt.profit.estimate": "Catalog unit cost × qty — estimate only.",
+  "rpt.profit.estimate":
+    "Gross estimate: posted revenue − (last landed cost when present, else catalog cost) × qty. Not FIFO/WAC. Markup ≠ margin. Net profit unavailable without full expenses.",
+  "rpt.profit.sales": "Sales total",
+  "rpt.profit.cogs": "Estimated COGS",
+  "rpt.profit.gross": "Estimated gross profit",
+  "rpt.profit.margin": "Gross margin %",
+  "rpt.profit.markup": "Markup %",
+  "rpt.profit.netBlocked": "Net profit: not available (expenses incomplete)",
+  "rpt.profit.col.doc": "Document",
+  "rpt.profit.col.date": "Date",
+  "rpt.profit.col.sales": "Sales",
+  "rpt.profit.col.cogs": "Est. COGS",
+  "rpt.profit.col.gross": "Est. gross",
+  "rpt.profit.col.margin": "Margin %",
+  "rpt.profit.col.markup": "Markup %",
+  "rpt.profit.empty": "Posted sales / returns in range: 0",
+  "rpt.profit.kind.invoice": "Invoice",
+  "rpt.profit.kind.return": "Return",
+  "rpt.profit.incomplete": "Some lines missing cost",
+  "rpt.profit.view.documents": "By document",
+  "rpt.profit.view.items": "By item",
+  "rpt.profit.view.customers": "By customer",
+  "rpt.profit.view.suppliers": "By supplier (estimate)",
+  "rpt.profit.col.supplier": "Supplier",
+  "rpt.profit.col.attribution": "Attribution",
+  "rpt.profit.col.mixed": "Mixed stock",
+  "rpt.profit.attr.shipment": "Shipment / PO link",
+  "rpt.profit.attr.primary": "Primary item supplier (estimate)",
+  "rpt.pfd.title": "Profitability dashboard",
+  "rpt.pfd.estimate":
+    "Gross estimate buckets by period. Cash collections are not profit. Net profit blocked until full expenses.",
+  "rpt.pfd.granularity": "Period view",
+  "rpt.pfd.daily": "Daily",
+  "rpt.pfd.monthly": "Monthly",
+  "rpt.pfd.annual": "Annual",
+  "rpt.pfd.dim.items": "Items",
+  "rpt.pfd.dim.customers": "Customers",
+  "rpt.pfd.dim.suppliers": "Suppliers",
+  "rpt.pfd.dim.containers": "Containers",
+  "rpt.pfd.link.profit": "Profit reports",
+  "rpt.pfd.link.containers": "Container summary",
+  "rpt.pfd.col.period": "Period",
+  "rpt.pfd.col.docs": "Documents",
+  "rpt.csm.title": "Containers & shipments",
+  "rpt.csm.summary":
+    "Operational container summary from import shipments. Sell-through profit unavailable without inventory lot trace (DEC-TA2-CSM-TRACE).",
+  "rpt.csm.col.container": "Container / shipment",
+  "rpt.csm.col.status": "Status",
+  "rpt.csm.col.expected": "Expected arrival",
+  "rpt.csm.col.actual": "Actual arrival",
+  "rpt.csm.col.goods": "Goods value",
+  "rpt.csm.col.profit": "Container profit",
+  "rpt.csm.profit.unavailable": "Unavailable (no sales trace)",
+  "rpt.csm.delayed": "Delayed",
+  "rpt.csm.expected": "Expected arrivals",
+  "rpt.fin.cf.granularity": "Cash flow by period",
+  "rpt.fin.cf.periodIn": "In",
+  "rpt.fin.cf.periodOut": "Out",
+  "rpt.fin.cf.periodNet": "Net",
+  "rpt.profit.col.item": "Item",
+  "rpt.profit.col.qty": "Qty sold (−ret)",
+  "rpt.profit.col.customer": "Customer",
+  "rpt.profit.col.ar": "AR outstanding (separate)",
+  "rpt.profit.noSupplierExact":
+    "Exact supplier profitability requires inventory lot traceability (pending DEC-TA2-PFI-SUP / CR-ANNEX-02).",
+  "rpt.fin.tab.cashFlow": "Cash flow",
+  "rpt.fin.cf.opening": "Opening",
+  "rpt.fin.cf.inflows": "External inflows",
+  "rpt.fin.cf.outflows": "External outflows",
+  "rpt.fin.cf.closing": "Closing",
+  "rpt.fin.cf.transfers": "Internal transfers (excluded from P&L cash)",
+  "rpt.fin.cf.note":
+    "Closing = Opening + Inflows − Outflows. Credit sales / unpaid AP excluded until cash posts. Transfers are not external income/expense.",
+  "rpt.fin.cf.empty": "No treasury movements in range.",
   "rpt.fin.title": "Financial reports",
   "rpt.export": "Export",
   "rpt.fin.tab.snapshot": "Snapshot",
@@ -581,6 +744,17 @@ const ar: Record<ImportFinanceKey, string> = {
   "ic.importUnavailable": "الاستيراد غير متاح في هذا الإصدار التجريبي.",
   "ic.toast.exported": "تم تصدير التكاليف.",
   "ic.toast.allocated": "تم توزيع التكاليف على بنود الشحنة.",
+  "ic.err.charges-required": "أضف مبلغ مصروف واحدًا على الأقل.",
+  "ic.err.unknown-shipment": "الشحنة غير موجودة.",
+  "ic.err.already-allocated": "تم توزيع التكاليف مسبقًا لهذه الشحنة.",
+  "ic.err.missing-weight": "بنود الشحنة تحتاج وزنًا لهذه الطريقة.",
+  "ic.err.cost-not-found": "سجل تكاليف الاستيراد غير موجود.",
+  "ic.err.no-lines": "الشحنة بلا بنود للتوزيع.",
+  "ic.err.no-charges": "لا توجد مصاريف للتوزيع.",
+  "ic.err.unbalanced-manual": "الحصص اليدوية يجب أن تساوي إجمالي المصاريف.",
+  "ic.err.zero-basis": "أساس التوزيع يساوي صفر.",
+  "ic.err.not-allocated": "وزّع التكاليف قبل الترحيل.",
+  "ic.err.generic": "تعذّر إتمام إجراء تكاليف الاستيراد.",
   "ic.grDraft": "إعداد مرجع مسودة استلام",
   "ic.postStock": "ترحيل إلى مخزون المخزن",
   "ic.toast.stockPosted": "تم ترحيل بنود الشحنة إلى مخزون المخزن.",
@@ -702,7 +876,80 @@ const ar: Record<ImportFinanceKey, string> = {
   "ar.col.bucket": "الفئة",
   "rpt.pi.title": "المشتريات والاستيراد",
   "rpt.profit.title": "تقدير الربح",
-  "rpt.profit.estimate": "تكلفة الوحدة في الكتالوج × الكمية — تقدير فقط.",
+  "rpt.profit.estimate":
+    "تقدير إجمالي: إيراد مرحّل − (آخر تكلفة وصول إن وُجدت وإلا تكلفة الكتالوج) × الكمية. ليست FIFO/متوسط. الهامش ≠ المارك أب. صافي الربح غير متاح بدون مصروفات كاملة.",
+  "rpt.profit.sales": "إجمالي المبيعات",
+  "rpt.profit.cogs": "تكلفة تقديرية (COGS)",
+  "rpt.profit.gross": "ربح إجمالي مقدّر",
+  "rpt.profit.margin": "هامش الربح الإجمالي %",
+  "rpt.profit.markup": "المارك أب %",
+  "rpt.profit.netBlocked": "صافي الربح: غير متاح (المصروفات غير مكتملة)",
+  "rpt.profit.col.doc": "المستند",
+  "rpt.profit.col.date": "التاريخ",
+  "rpt.profit.col.sales": "المبيعات",
+  "rpt.profit.col.cogs": "تكلفة مقدّرة",
+  "rpt.profit.col.gross": "إجمالي مقدّر",
+  "rpt.profit.col.margin": "الهامش %",
+  "rpt.profit.col.markup": "مارك أب %",
+  "rpt.profit.empty": "فواتير/مرتجعات مرحّلة في النطاق: 0",
+  "rpt.profit.kind.invoice": "فاتورة",
+  "rpt.profit.kind.return": "مرتجع",
+  "rpt.profit.incomplete": "بعض الأسطر بلا تكلفة",
+  "rpt.profit.view.documents": "حسب المستند",
+  "rpt.profit.view.items": "حسب الصنف",
+  "rpt.profit.view.customers": "حسب العميل",
+  "rpt.profit.view.suppliers": "حسب المورد (تقديري)",
+  "rpt.profit.col.supplier": "المورد",
+  "rpt.profit.col.attribution": "الإسناد",
+  "rpt.profit.col.mixed": "مخزون مختلط",
+  "rpt.profit.attr.shipment": "رابط شحنة / أمر شراء",
+  "rpt.profit.attr.primary": "المورد الأساسي للصنف (تقديري)",
+  "rpt.pfd.title": "لوحة الربحية",
+  "rpt.pfd.estimate":
+    "مجاميع ربح إجمالي تقديرية حسب الفترة. التحصيلات النقدية ليست ربحًا. صافي الربح معطل حتى اكتمال المصروفات.",
+  "rpt.pfd.granularity": "عرض الفترة",
+  "rpt.pfd.daily": "يومي",
+  "rpt.pfd.monthly": "شهري",
+  "rpt.pfd.annual": "سنوي",
+  "rpt.pfd.dim.items": "الأصناف",
+  "rpt.pfd.dim.customers": "العملاء",
+  "rpt.pfd.dim.suppliers": "الموردون",
+  "rpt.pfd.dim.containers": "الحاويات",
+  "rpt.pfd.link.profit": "تقارير الأرباح",
+  "rpt.pfd.link.containers": "ملخص الحاويات",
+  "rpt.pfd.col.period": "الفترة",
+  "rpt.pfd.col.docs": "المستندات",
+  "rpt.csm.title": "الحاويات والشحنات",
+  "rpt.csm.summary":
+    "ملخص تشغيلي من شحنات الاستيراد. ربح البيع من الحاوية غير متاح بدون تتبع دفعة مخزون (DEC-TA2-CSM-TRACE).",
+  "rpt.csm.col.container": "حاوية / شحنة",
+  "rpt.csm.col.status": "الحالة",
+  "rpt.csm.col.expected": "الوصول المتوقع",
+  "rpt.csm.col.actual": "الوصول الفعلي",
+  "rpt.csm.col.goods": "قيمة البضاعة",
+  "rpt.csm.col.profit": "ربح الحاوية",
+  "rpt.csm.profit.unavailable": "غير متاح (لا تتبع مبيعات)",
+  "rpt.csm.delayed": "متأخرة",
+  "rpt.csm.expected": "وصولات متوقعة",
+  "rpt.fin.cf.granularity": "التدفق النقدي حسب الفترة",
+  "rpt.fin.cf.periodIn": "داخل",
+  "rpt.fin.cf.periodOut": "خارج",
+  "rpt.fin.cf.periodNet": "صافي",
+  "rpt.profit.col.item": "الصنف",
+  "rpt.profit.col.qty": "كمية مباعة (−مرتجع)",
+  "rpt.profit.col.customer": "العميل",
+  "rpt.profit.col.ar": "ذمم مدينة (منفصلة)",
+  "rpt.profit.noSupplierExact":
+    "ربحية المورد الدقيقة تتطلب تتبّع دفعات المخزون (معلق DEC-TA2-PFI-SUP / CR-ANNEX-02).",
+  "rpt.fin.tab.cashFlow": "التدفق النقدي",
+  "rpt.fin.cf.opening": "افتتاحي",
+  "rpt.fin.cf.inflows": "تدفقات داخلة",
+  "rpt.fin.cf.outflows": "تدفقات خارجة",
+  "rpt.fin.cf.closing": "ختامي",
+  "rpt.fin.cf.transfers": "تحويلات داخلية (مستبعدة من الدخل/المصروف)",
+  "rpt.fin.cf.note":
+    "الختامي = الافتتاحي + الداخل − الخارج. المبيعات الآجلة / فواتير الموردين غير المدفوعة لا تُحتسب حتى الترحيل النقدي. التحويلات ليست دخلًا/مصروفًا خارجيًا.",
+  "rpt.fin.cf.empty": "لا حركات خزينة في النطاق.",
   "rpt.fin.title": "التقارير المالية",
   "rpt.export": "تصدير",
   "rpt.fin.tab.snapshot": "لمحة",
@@ -793,4 +1040,10 @@ const packs: Record<Locale, Record<ImportFinanceKey, string>> = { en, ar };
 
 export function tif(locale: Locale, key: ImportFinanceKey): string {
   return packs[locale][key] ?? packs.en[key] ?? key;
+}
+
+export function importCostErrorMessage(locale: Locale, code: string): string {
+  const key = `ic.err.${code}` as ImportFinanceKey;
+  if (key in packs.en) return tif(locale, key);
+  return tif(locale, "ic.err.generic");
 }

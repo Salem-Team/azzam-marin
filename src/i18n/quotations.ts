@@ -36,7 +36,9 @@ export type QuotationKey =
   | "qt.accept"
   | "qt.reject"
   | "qt.convert"
+  | "qt.openInvoice"
   | "qt.delete"
+  | "qt.toast.pdfDownloaded"
   | "qt.warehouse"
   | "qt.payment"
   | "qt.convertTitle"
@@ -108,7 +110,9 @@ const en: Record<QuotationKey, string> = {
   "qt.accept": "Accept",
   "qt.reject": "Reject",
   "qt.convert": "To invoice",
+  "qt.openInvoice": "Open invoice",
   "qt.delete": "Delete",
+  "qt.toast.pdfDownloaded": "PDF downloaded.",
   "qt.warehouse": "Warehouse (for invoice)",
   "qt.payment": "Payment method",
   "qt.convertTitle": "Convert to sales invoice",
@@ -181,7 +185,9 @@ const ar: Record<QuotationKey, string> = {
   "qt.accept": "قبول",
   "qt.reject": "رفض",
   "qt.convert": "إلى فاتورة",
+  "qt.openInvoice": "فتح الفاتورة",
   "qt.delete": "حذف",
+  "qt.toast.pdfDownloaded": "تم تنزيل ملف PDF.",
   "qt.warehouse": "المخزن (للفاتورة)",
   "qt.payment": "طريقة الدفع",
   "qt.convertTitle": "تحويل إلى فاتورة بيع",

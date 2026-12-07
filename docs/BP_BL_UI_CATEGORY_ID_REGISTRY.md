@@ -9,7 +9,10 @@
 > **Method:** Every `TA-*` from comprehensive audit §3 assigned to BP / BL / UI / OUT_OF_THREE; contested PASS reclassified per independent acceptance audit.
 > **Rule:** PASS only when full Annex meaning is implemented and verified. BLOCKED remains in category denominators.
 > **Cycle evidence:** `src/lib/annex-six-cycles-acceptance.test.ts` (A–F) · [`BP_FULL_CYCLE_E2E_ACCEPTANCE_MATRIX.md`](./BP_FULL_CYCLE_E2E_ACCEPTANCE_MATRIX.md)
-> **CR mapping for remaining 31 non-PASS:** see readiness report §2–3 (AUTH/MSG/HW/BK/SCALE).
+> **CR mapping for remaining 31 non-PASS:** see readiness report §2–3 (AUTH/MSG/HW/BK/SCALE).  
+> **FE delivery report:** [`ANNEX_01_FRONTEND_FINAL_DELIVERY_REPORT.md`](./ANNEX_01_FRONTEND_FINAL_DELIVERY_REPORT.md) (2026-12-07) — dual scoring: Annex-strict vs FE-authorized closable.  
+> **Handover QA:** [`ANNEX_01_FINAL_CLIENT_HANDOVER_QA.md`](./ANNEX_01_FINAL_CLIENT_HANDOVER_QA.md) — KPI honesty fix (Gross ≠ Net); Annex 01 scores **unchanged**.  
+> **Annex 02 FE:** tracked under `TA2-*` in [`REQUIREMENTS_TRACEABILITY.md`](./REQUIREMENTS_TRACEABILITY.md) §8 + [`ANNEX_02_IMPLEMENTATION_EXECUTION_REPORT.md`](./ANNEX_02_IMPLEMENTATION_EXECUTION_REPORT.md) — **does not** alter this Annex 01 BP/BL/UI registry.
 
 ## 1. Scoring method
 
@@ -17,6 +20,7 @@
 - **Complete %** = PASS ÷ category denom (PARTIAL/BLOCKED/NOT_IMPLEMENTED count against completion).
 - Historical FE-achievable 74/86/152 sets are **superseded** by this registry (they were not reconstructible).
 - IDs in `OUT_OF_THREE` (QA/training/commercial process) are tracked but **not** part of BP/BL/UI scores.
+- **FE-authorized closable %** (separate lens): PASS ÷ (PASS of IDs that do not require architecture CRs). Does **not** replace Annex-strict %. See final delivery report §3.2.
 
 ## 2. Denominators (this registry)
 
@@ -27,11 +31,17 @@
 | UI | 83 | 3 | 24 | 0 | 110 | **75.5%** |
 | **Combined BP+BL+UI** | 307 | 5 | 26 | 0 | 338 | **90.8%** |
 
+| Lens | Score | Notes |
+|------|------:|-------|
+| Annex-strict combined | **90.8%** | BLOCKED/PARTIAL remain in denom |
+| FE-authorized closable (excl. 26 BLOCKED + 5 CR-bound PARTIAL) | **100%** (307/307) | Does **not** authorize claiming Annex-strict 100% |
+
 ### Honest ceiling
 
 Under the **approved frontend-only architecture**, true Annex **100%** for these categories is **blocked** by architecture-dependent IDs (WA/email, auth/RBAC, hardware, host backup, perf). See [`ARCHITECTURE_DEPENDENCY_AND_CHANGE_REQUEST.md`](./ARCHITECTURE_DEPENDENCY_AND_CHANGE_REQUEST.md).
 
-**Do not claim 100% while any BLOCKED/PARTIAL/NI remains in these denominators.**
+**Do not claim Annex-strict 100% while any BLOCKED/PARTIAL/NI remains in these denominators.**  
+**Do not elevate PARTIAL→PASS without server evidence (CR-AUTH-01 / CR-HW-01).**
 
 ## 3. Category assignment rules
 

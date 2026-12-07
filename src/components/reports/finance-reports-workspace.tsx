@@ -26,6 +26,12 @@ import { useCustomers } from "@/lib/customers-store";
 import { resolveDatePreset, type DateRangeValue } from "@/lib/date-range";
 import { buildFinanceOverviewKpis } from "@/lib/finance-balances";
 import {
+  aggregateCashFlowByPeriod,
+  buildCashFlowStatement,
+  exportCashFlowCsv,
+  type CashFlowGranularity,
+} from "@/lib/cash-flow-statement";
+import {
   exportAgingCsv,
   exportCustomerStatementCsv,
   exportSupplierStatementCsv,
@@ -54,6 +60,7 @@ import { useLocale } from "@/providers/locale-provider";
 
 const TABS: FinanceReportTab[] = [
   "snapshot",
+  "cash-flow",
   "cash-movement",
   "bank-movement",
   "ar-aging",
@@ -68,6 +75,7 @@ function tabLabel(
 ): string {
   const map: Record<FinanceReportTab, Parameters<typeof tif>[1]> = {
     snapshot: "rpt.fin.tab.snapshot",
+    "cash-flow": "rpt.fin.tab.cashFlow",
     "cash-movement": "rpt.fin.tab.cash",
     "bank-movement": "rpt.fin.tab.bank",
     "ar-aging": "rpt.fin.tab.arAging",
@@ -112,6 +120,8 @@ function ReportsInner() {
   const [agingAsOf, setAgingAsOf] = useState(() => todayIsoDate());
   const [customerId, setCustomerId] = useState("");
   const [supplierId, setSupplierId] = useState("");
+  const [cfGranularity, setCfGranularity] =
+    useState<CashFlowGranularity>("monthly");
 
   const kpis = useMemo(() => {
     void cashboxes;
@@ -157,6 +167,22 @@ function ReportsInner() {
     void vouchers;
     return mounted ? listBankMovementRows(period) : [];
   }, [mounted, period, banks, vouchers]);
+  const cashFlow = useMemo(() => {
+    void cashboxes;
+    void banks;
+    void vouchers;
+    return mounted
+      ? buildCashFlowStatement(period)
+      : { period, lines: [], byCurrency: [] };
+  }, [mounted, period, cashboxes, banks, vouchers]);
+  const cfPeriodUsd = useMemo(
+    () => aggregateCashFlowByPeriod(cashFlow, cfGranularity, "USD"),
+    [cashFlow, cfGranularity],
+  );
+  const cfPeriodEgp = useMemo(
+    () => aggregateCashFlowByPeriod(cashFlow, cfGranularity, "EGP"),
+    [cashFlow, cfGranularity],
+  );
   const arAging = useMemo(() => {
     void salesInvoices;
     void salesReturns;
@@ -191,7 +217,9 @@ function ReportsInner() {
 
   function handleExport() {
     try {
-      if (tab === "cash-movement") {
+      if (tab === "cash-flow") {
+        downloadCsv("cash-flow.csv", exportCashFlowCsv(cashFlow));
+      } else if (tab === "cash-movement") {
         downloadCsv("cash-movement.csv", exportTreasuryMovementsCsv(cashRows));
       } else if (tab === "bank-movement") {
         downloadCsv("bank-movement.csv", exportTreasuryMovementsCsv(bankRows));
@@ -239,7 +267,9 @@ function ReportsInner() {
           <h1 className="am-text-page-title">{tif(locale, "rpt.fin.title")}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {tab === "cash-movement" || tab === "bank-movement" ? (
+          {tab === "cash-flow" ||
+          tab === "cash-movement" ||
+          tab === "bank-movement" ? (
             <DateRangeFilter value={period} onChange={setPeriod} />
           ) : null}
           <button
@@ -270,6 +300,184 @@ function ReportsInner() {
           </button>
         ))}
       </div>
+
+      {tab === "cash-flow" ? (
+        <div className="flex flex-col gap-3">
+          <p className="text-[12px] text-[var(--am-text-secondary)]">
+            {tif(locale, "rpt.fin.cf.note")}
+          </p>
+          <div className="am-kpi-grid">
+            {cashFlow.byCurrency.map((c) => (
+              <PageSurface key={c.currency} fill={false} className="p-4">
+                <p className="text-[12px] font-semibold" dir="ltr">
+                  {c.currency}
+                </p>
+                <dl className="mt-2 space-y-1 text-[12.5px]">
+                  <div className="flex justify-between gap-2">
+                    <dt>{tif(locale, "rpt.fin.cf.opening")}</dt>
+                    <dd className="font-mono" dir="ltr">
+                      {formatMoney(c.opening, c.currency, locale)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt>{tif(locale, "rpt.fin.cf.inflows")}</dt>
+                    <dd className="font-mono" dir="ltr">
+                      {formatMoney(c.inflows, c.currency, locale)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt>{tif(locale, "rpt.fin.cf.outflows")}</dt>
+                    <dd className="font-mono" dir="ltr">
+                      {formatMoney(c.outflows, c.currency, locale)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt>{tif(locale, "rpt.fin.cf.closing")}</dt>
+                    <dd className="font-mono font-bold" dir="ltr">
+                      {formatMoney(c.closing, c.currency, locale)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2 text-[var(--am-text-secondary)]">
+                    <dt>{tif(locale, "rpt.fin.cf.transfers")}</dt>
+                    <dd className="font-mono" dir="ltr">
+                      +{formatMoney(c.transferIn, c.currency, locale)} / −
+                      {formatMoney(c.transferOut, c.currency, locale)}
+                    </dd>
+                  </div>
+                </dl>
+              </PageSurface>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[12px] text-[var(--am-text-secondary)]">
+              {tif(locale, "rpt.fin.cf.granularity")}
+            </span>
+            {(["daily", "monthly", "annual"] as const).map((g) => (
+              <button
+                key={g}
+                type="button"
+                className={cn(
+                  "am-btn am-btn--secondary text-[12px]",
+                  cfGranularity === g && "am-btn--primary",
+                )}
+                onClick={() => setCfGranularity(g)}
+              >
+                {tif(
+                  locale,
+                  g === "daily"
+                    ? "rpt.pfd.daily"
+                    : g === "monthly"
+                      ? "rpt.pfd.monthly"
+                      : "rpt.pfd.annual",
+                )}
+              </button>
+            ))}
+          </div>
+          {(cfPeriodUsd.length > 0 || cfPeriodEgp.length > 0) ? (
+            <PageSurface fill={false} className="overflow-x-auto">
+              <table className={financeTableClass}>
+                <thead className={financeTheadClass}>
+                  <tr>
+                    <th className={financeThClass}>
+                      {tif(locale, "rpt.pfd.col.period")}
+                    </th>
+                    <th className={financeThClass}>USD</th>
+                    <th className={financeThClass}>
+                      {tif(locale, "rpt.fin.cf.periodIn")}
+                    </th>
+                    <th className={financeThClass}>
+                      {tif(locale, "rpt.fin.cf.periodOut")}
+                    </th>
+                    <th className={financeThClass}>
+                      {tif(locale, "rpt.fin.cf.periodNet")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cfPeriodUsd.map((b) => (
+                    <tr key={`usd-${b.key}`}>
+                      <td className={financeTdClass} dir="ltr">
+                        {b.key}
+                      </td>
+                      <td className={financeTdClass} dir="ltr">
+                        USD
+                      </td>
+                      <td className={financeTdClass} dir="ltr">
+                        {formatMoney(b.inflows, "USD", locale)}
+                      </td>
+                      <td className={financeTdClass} dir="ltr">
+                        {formatMoney(b.outflows, "USD", locale)}
+                      </td>
+                      <td className={financeTdClass} dir="ltr">
+                        {formatMoney(b.net, "USD", locale)}
+                      </td>
+                    </tr>
+                  ))}
+                  {cfPeriodEgp.map((b) => (
+                    <tr key={`egp-${b.key}`}>
+                      <td className={financeTdClass} dir="ltr">
+                        {b.key}
+                      </td>
+                      <td className={financeTdClass} dir="ltr">
+                        EGP
+                      </td>
+                      <td className={financeTdClass} dir="ltr">
+                        {formatMoney(b.inflows, "EGP", locale)}
+                      </td>
+                      <td className={financeTdClass} dir="ltr">
+                        {formatMoney(b.outflows, "EGP", locale)}
+                      </td>
+                      <td className={financeTdClass} dir="ltr">
+                        {formatMoney(b.net, "EGP", locale)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </PageSurface>
+          ) : null}
+          <PageSurface fill={false} className="overflow-x-auto">
+            {cashFlow.lines.length === 0 ? (
+              <FinanceEmptyState message={tif(locale, "rpt.fin.cf.empty")} />
+            ) : (
+              <table className={financeTableClass}>
+                <thead className={financeTheadClass}>
+                  <tr>
+                    <th className={financeThClass}>
+                      {tif(locale, "rpt.profit.col.date")}
+                    </th>
+                    <th className={financeThClass}>
+                      {tif(locale, "rpt.fin.col.account")}
+                    </th>
+                    <th className={financeThClass}>Bucket</th>
+                    <th className={financeThClass}>
+                      {tif(locale, "rpt.fin.col.debit")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cashFlow.lines.slice(0, 200).map((l, i) => (
+                    <tr key={`${l.referenceId}-${l.at}-${i}`}>
+                      <td className={financeTdClass} dir="ltr">
+                        {formatDateTime(l.at, locale)}
+                      </td>
+                      <td className={financeTdClass}>
+                        <span className="font-mono" dir="ltr">
+                          {l.accountCode}
+                        </span>
+                      </td>
+                      <td className={financeTdClass}>{l.bucket}</td>
+                      <td className={financeTdClass} dir="ltr">
+                        {formatMoney(l.amount, l.currency, locale)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </PageSurface>
+        </div>
+      ) : null}
 
       {tab === "snapshot" ? (
         <div className="am-kpi-grid">

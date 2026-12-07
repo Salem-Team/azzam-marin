@@ -134,7 +134,13 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
             positive={positive}
             className="hidden shrink-0 min-[380px]:block"
           />
-        ) : null}
+        ) : (
+          /* Reserve sparkline slot so same-row KPI cards keep equal rhythm. */
+          <span
+            className="hidden h-[28px] w-[56px] shrink-0 min-[380px]:block"
+            aria-hidden
+          />
+        )}
       </div>
     </Link>
   );
@@ -238,7 +244,7 @@ export function DashboardKpiRow({
       aria-label="KPIs"
     >
       {kpis.map((kpi) => (
-        <div key={kpi.id} role="listitem" className="min-w-0">
+        <div key={kpi.id} role="listitem" className="min-h-0 min-w-0 h-full">
           <DashboardKpiCard kpi={kpi} />
         </div>
       ))}

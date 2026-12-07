@@ -238,7 +238,7 @@ function UsersInner() {
                     </td>
                     <td className="px-3 py-2">
                       {user.pendingServerSync ? (
-                        <StatusBadge tone="pending" label="Sync" />
+                        <StatusBadge tone="pending" label={ts(locale, "set.users.browserLocal")} />
                       ) : (
                         "—"
                       )}

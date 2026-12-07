@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { Download, Plus, Trash2, Upload } from "lucide-react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
@@ -24,6 +25,7 @@ import { isoDateInRange } from "@/lib/date-range";
 import { formatIsoDate, formatMoney } from "@/lib/format";
 import { getItemById, useItems } from "@/lib/items-store";
 import { listRowClassName } from "@/lib/list-row-highlight";
+import { isQuotationDraftValid } from "@/lib/sales-draft-validation";
 import { downloadQuotationPdf } from "@/lib/quotation-pdf";
 import {
   applyQuotationExpiryRules,
@@ -39,6 +41,7 @@ import {
   updateQuotation,
   useQuotations,
 } from "@/lib/quotations-store";
+import { salesInvoicesHref } from "@/lib/record-routes";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type {
@@ -115,12 +118,13 @@ const EMPTY_FORM: QuotationFormValues = {
   validUntil: "",
   currency: "USD",
   notes: "",
-  lines: [{ itemId: "", quantity: "1", unitPrice: "0", discount: "0" }],
+  lines: [{ itemId: "", quantity: "1", unitPrice: "", discount: "0" }],
 };
 
 function QuotationsInner() {
   const { locale } = useLocale();
   const toast = useToast();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const rows = useQuotations();
   const customers = useCustomers();
@@ -148,13 +152,17 @@ function QuotationsInner() {
 
   useEffect(() => {
     if (!highlightId) return;
-    const el = document.getElementById(`qt-row-${highlightId}`);
+    const target = rows.find(
+      (q) => q.id === highlightId || q.number === highlightId,
+    );
+    const el = document.getElementById(`qt-row-${target?.id ?? highlightId}`);
     el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [highlightId, rows]);
 
   const activeCustomers = customers.filter((c) => c.status === "active");
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
   const activeItems = items.filter((i) => i.status === "active");
+  const canSaveDraft = isQuotationDraftValid(form);
 
   const filtered = useMemo(() => {
     return [...rows]
@@ -212,7 +220,7 @@ function QuotationsInner() {
           discount: l.discount,
         })),
       });
-      toast.push(locale === "ar" ? "تم تنزيل ملف PDF" : "PDF downloaded");
+      toast.push(tq(locale, "qt.toast.pdfDownloaded"));
     } catch {
       toast.push(tq(locale, "qt.err.generic"), "error");
     }
@@ -314,13 +322,14 @@ function QuotationsInner() {
   function confirmConvert() {
     if (!convertTarget) return;
     try {
-      convertAcceptedQuotationToInvoice(convertTarget.id, {
+      const { invoice } = convertAcceptedQuotationToInvoice(convertTarget.id, {
         warehouseId: convertWarehouseId,
         paymentMethod: convertPaymentMethod,
       });
       toast.push(tq(locale, "qt.toast.converted"));
       setConvertOpen(false);
       setConvertTarget(null);
+      router.push(salesInvoicesHref({ highlight: invoice.id }));
     } catch (err) {
       toast.push(errToast(err), "error");
     }
@@ -403,7 +412,8 @@ function QuotationsInner() {
               <tbody>
                 {filtered.map((q) => {
                   const customer = getCustomerById(q.customerId);
-                  const highlighted = highlightId === q.id;
+                  const highlighted =
+                    highlightId === q.id || highlightId === q.number;
                   return (
                     <tr
                       key={q.id}
@@ -521,6 +531,16 @@ function QuotationsInner() {
                               {tq(locale, "qt.convert")}
                             </button>
                           ) : null}
+                          {q.convertToInvoiceId ? (
+                            <Link
+                              href={salesInvoicesHref({
+                                highlight: q.convertToInvoiceId,
+                              })}
+                              className="text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
+                            >
+                              {tq(locale, "qt.openInvoice")}
+                            </Link>
+                          ) : null}
                         </div>
                       </td>
                     </tr>
@@ -551,8 +571,10 @@ function QuotationsInner() {
             </button>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
               onClick={saveDraft}
+              disabled={!canSaveDraft}
+              aria-disabled={!canSaveDraft}
             >
               {to(locale, "ops.save")}
             </button>
@@ -659,7 +681,7 @@ function QuotationsInner() {
                       {
                         itemId: "",
                         quantity: "1",
-                        unitPrice: "0",
+                        unitPrice: "",
                         discount: "0",
                       },
                     ],

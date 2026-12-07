@@ -396,6 +396,8 @@ export type OpsKey =
   | "stock.openingDuplicate"
   | "stock.reason"
   | "stock.insufficient"
+  | "stock.sameWarehouse"
+  | "stock.duplicateItem"
   | "stock.transferSuccess"
   | "stock.copyRef"
   | "stock.copyOk"
@@ -849,6 +851,8 @@ const en: Record<OpsKey, string> = {
   "stock.openingDuplicate": "Opening balance already posted for this item and warehouse.",
   "stock.reason": "Reason",
   "stock.insufficient": "Insufficient stock at source warehouse.",
+  "stock.sameWarehouse": "Source and destination warehouses must differ.",
+  "stock.duplicateItem": "Duplicate item in transfer lines.",
   "stock.transferSuccess": "Transfer recorded.",
   "stock.copyRef": "Copy reference",
   "stock.copyOk": "Reference copied",
@@ -1304,6 +1308,8 @@ const ar: Record<OpsKey, string> = {
   "stock.openingDuplicate": "الرصيد الافتتاحي مُرحّل مسبقاً لهذا الصنف والمخزن.",
   "stock.reason": "السبب",
   "stock.insufficient": "رصيد غير كافٍ في المخزن المصدر.",
+  "stock.sameWarehouse": "المخزن المصدر والوجهة يجب أن يختلفا.",
+  "stock.duplicateItem": "صنف مكرر في بنود التحويل.",
   "stock.transferSuccess": "تم تسجيل التحويل.",
   "stock.copyRef": "نسخ المرجع",
   "stock.copyOk": "تم نسخ المرجع",

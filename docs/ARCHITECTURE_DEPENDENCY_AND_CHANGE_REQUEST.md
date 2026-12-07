@@ -33,6 +33,7 @@ Per [`BP_BL_UI_CATEGORY_ID_REGISTRY.md`](./BP_BL_UI_CATEGORY_ID_REGISTRY.md):
 | **CR-HW-01** | [`change-requests/CR-HW-01.md`](./change-requests/CR-HW-01.md) | TA-HW-*, TA-DEL-*, TA-AC-25, TA-01-15 |
 | **CR-BK-01** | [`change-requests/CR-BK-01.md`](./change-requests/CR-BK-01.md) | TA-BK-01/02/04, TA-AC-23 |
 | **CR-SCALE-01** | [`change-requests/CR-SCALE-01.md`](./change-requests/CR-SCALE-01.md) | TA-PERF-*, TA-03-02-07 |
+| **CR-ANNEX-02** | [`change-requests/CR-ANNEX-02.md`](./change-requests/CR-ANNEX-02.md) | Adopt [`TECHNICAL_ANNEX_02.md`](./TECHNICAL_ANNEX_02.md) (`TA2-*`) — commercial/scope approval; not an Annex 01 100% closer |
 
 Each plan includes: justification, IDs, current/proposed architecture, components, data model, security, dependencies, migration, rollback, tests, acceptance, phases, risks.
 

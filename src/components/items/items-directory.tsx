@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 
+import { CatalogImportDialog } from "@/components/annex02/catalog-import-dialog";
 import { CatalogKpiStrip } from "@/components/catalog/catalog-kpi-strip";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { ItemCreateWizard } from "@/components/items/item-create-drawer";
@@ -28,6 +29,7 @@ import { ModalDialog } from "@/components/ui/modal-dialog";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { useMarineEngines } from "@/lib/marine-engines-store";
+import { ta2 } from "@/i18n/annex02";
 import { tc, tcCount, type CatalogKey } from "@/i18n/catalog";
 import {
   DEFAULT_ITEM_FILTERS,
@@ -823,25 +825,15 @@ function ItemsDirectoryInner() {
         onConfirm={confirmDelete}
       />
 
-      <ModalDialog
-        open={ioNote != null}
+      <CatalogImportDialog
+        open={ioNote === "import"}
+        locale={locale}
         onClose={() => setIoNote(null)}
-        title={tc(locale, "items.import")}
-        size="md"
-        footer={
-          <button
-            type="button"
-            className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-3.5 text-[12.5px] font-semibold"
-            onClick={() => setIoNote(null)}
-          >
-            {tc(locale, "catalog.form.close")}
-          </button>
-        }
-      >
-        <p className="text-[13px] text-[var(--am-text-secondary)]">
-          {tc(locale, "catalog.importSoon")}
-        </p>
-      </ModalDialog>
+        onImported={() => {
+          toast.push(ta2(locale, "annex02.import.toast.done"));
+          setIoNote(null);
+        }}
+      />
 
       <ModalDialog
         open={bulkStatus != null}

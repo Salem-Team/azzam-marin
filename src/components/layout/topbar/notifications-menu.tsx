@@ -19,20 +19,18 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
 
 import { TopbarControl } from "@/components/layout/topbar/topbar-control";
 import { DropdownBackdrop } from "@/components/ui/dropdown-panel";
-import {
-  MOCK_NOTIFICATIONS,
-  type NotificationTone,
-} from "@/config/mock-shell";
+import type { NotificationTone } from "@/config/mock-shell";
 import { useClientActivity } from "@/lib/client-activity-store";
+import { listSmartAlertsForTopbar } from "@/lib/smart-alerts";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
 import { activityEntityHref } from "@/lib/purchasing-cross-module";
+import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 
 const PURCHASING_ENTITY_TYPES = new Set([
@@ -75,10 +73,6 @@ const PANEL_WIDTH = 380;
 const PANEL_GAP = 8;
 const VIEWPORT_PAD = 8;
 
-const subscribeNoop = () => () => {};
-const getClientMounted = () => true;
-const getServerMounted = () => false;
-
 type PanelCoords = { top: number; left: number; width: number };
 
 function computePanelCoords(trigger: HTMLElement): PanelCoords {
@@ -101,35 +95,59 @@ export function NotificationsMenu() {
   const { t, locale } = useLocale();
   const liveActivity = useClientActivity();
   const [open, setOpen] = useState(false);
-  const mounted = useSyncExternalStore(
-    subscribeNoop,
-    getClientMounted,
-    getServerMounted,
-  );
-  const livePurchasing = useMemo(
-    () =>
-      liveActivity
-        .filter((e) => PURCHASING_ENTITY_TYPES.has(e.entityType))
-        .slice(0, 12)
-        .map((e) => {
-          const href = activityEntityHref(e.entityType, e.entityId) ?? "/audit-log";
-          const stamped = formatDateTime(e.createdAt, locale);
-          return {
-            id: e.id,
-            tone: toneForActivity(e.action),
-            unread: true as boolean,
-            href,
-            titleEn: e.summaryEn,
-            titleAr: e.summaryAr,
-            bodyEn: `${e.entityType} · ${e.action}`,
-            bodyAr: `${e.entityType} · ${e.action}`,
-            timeEn: stamped,
-            timeAr: stamped,
-          };
-        }),
-    [liveActivity, locale],
-  );
-  const useLive = livePurchasing.length > 0;
+  const mounted = useClientMounted();
+  /** Live domain alerts only — never decorative mock rows (TA2-SAN honesty). */
+  const smartAlerts = useMemo(() => {
+    if (!mounted) return [];
+    return listSmartAlertsForTopbar(10).map((a) => {
+      const stamped = formatDateTime(a.generatedAt, locale);
+      const tone: NotificationTone =
+        a.severity === "critical"
+          ? "alert"
+          : a.type === "container_arrival"
+            ? "shipping"
+            : a.type === "overdue_ar" || a.type === "due_invoice"
+              ? "finance"
+              : "alert";
+      return {
+        id: a.key,
+        tone,
+        unread: a.disposition === "open",
+        href: a.href,
+        titleEn: a.titleEn,
+        titleAr: a.titleAr,
+        bodyEn: a.bodyEn,
+        bodyAr: a.bodyAr,
+        timeEn: stamped,
+        timeAr: stamped,
+      };
+    });
+  }, [locale, mounted]);
+
+  const livePurchasing = useMemo(() => {
+    if (!mounted) return [];
+    return liveActivity
+      .filter((e) => PURCHASING_ENTITY_TYPES.has(e.entityType))
+      .slice(0, 12)
+      .map((e) => {
+        const href = activityEntityHref(e.entityType, e.entityId) ?? "/audit-log";
+        const stamped = formatDateTime(e.createdAt, locale);
+        return {
+          id: e.id,
+          tone: toneForActivity(e.action),
+          unread: true as boolean,
+          href,
+          titleEn: e.summaryEn,
+          titleAr: e.summaryAr,
+          bodyEn: `${e.entityType} · ${e.action}`,
+          bodyAr: `${e.entityType} · ${e.action}`,
+          timeEn: stamped,
+          timeAr: stamped,
+        };
+      });
+  }, [liveActivity, locale, mounted]);
+  const items =
+    smartAlerts.length > 0 ? smartAlerts : livePurchasing;
   const [readIds, setReadIds] = useState(() => new Set<string>());
   const [coords, setCoords] = useState<PanelCoords | null>(null);
   const menuId = useId();
@@ -187,19 +205,14 @@ export function NotificationsMenu() {
     };
   }, [open, close, updateCoords]);
 
-  const items = useMemo(
-    () => (useLive ? livePurchasing : MOCK_NOTIFICATIONS),
-    [useLive, livePurchasing],
-  );
-
   const unreadIds = useMemo(() => {
     const next = new Set<string>();
     for (const item of items) {
       if (readIds.has(item.id)) continue;
-      if (useLive || item.unread) next.add(item.id);
+      if (item.unread) next.add(item.id);
     }
     return next;
-  }, [items, useLive, readIds]);
+  }, [items, readIds]);
 
   const unreadCount = unreadIds.size;
 
@@ -242,6 +255,9 @@ export function NotificationsMenu() {
                 </span>
                 <p className="text-[13px] font-semibold text-[var(--am-text-primary)]">
                   {t("shell.notificationsEmpty")}
+                </p>
+                <p className="max-w-[240px] text-[12px] text-[var(--am-text-secondary)]">
+                  {t("shell.notificationsEmptyHint")}
                 </p>
               </div>
             ) : (
@@ -328,7 +344,7 @@ export function NotificationsMenu() {
 
             <footer className="shrink-0 border-t border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2">
               <Link
-                href="/audit-log"
+                href="/alerts"
                 onClick={close}
                 className="am-transition-colors inline-flex w-full items-center justify-center gap-1.5 rounded-[10px] px-3 py-2 text-[12px] font-semibold text-[var(--am-blue-700)] outline-none hover:bg-[color-mix(in_srgb,var(--am-blue-700)_8%,transparent)] focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]"
               >

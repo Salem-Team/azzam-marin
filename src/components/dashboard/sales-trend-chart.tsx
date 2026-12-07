@@ -18,10 +18,7 @@ import { ChartFrame } from "@/components/dashboard/chart-frame";
 import { ChartMenuSelect } from "@/components/dashboard/chart-menu-select";
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { AM_CHART_PALETTE } from "@/config/chart-palette";
-import {
-  SALES_TREND_MONTHS,
-  type SalesMetric,
-} from "@/config/mock-dashboard";
+import type { SalesMetric } from "@/config/mock-dashboard";
 import { td } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
 import type { DateRangeValue } from "@/lib/date-range";
@@ -32,6 +29,7 @@ import {
 import { formatEgp } from "@/lib/format";
 import { usePurchaseInvoices } from "@/lib/purchase-invoices-store";
 import { useSalesInvoices } from "@/lib/sales-invoices-store";
+import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 
 const METRICS: SalesMetric[] = ["sales", "purchases", "profit"];
@@ -93,6 +91,7 @@ export function SalesTrendChart({
   dateRange?: DateRangeValue;
 }) {
   const { locale } = useLocale();
+  const mounted = useClientMounted();
   const salesInvoices = useSalesInvoices();
   const purchaseInvoices = usePurchaseInvoices();
   const [metric, setMetric] = useState<SalesMetric>("sales");
@@ -101,33 +100,22 @@ export function SalesTrendChart({
   const months = useMemo(() => {
     void salesInvoices;
     void purchaseInvoices;
+    // Stable empty until mount — avoids SSR seed vs localStorage #418.
+    if (!mounted) return [] as SalesTrendMonthRow[];
     const asOf = dateRange?.end
       ? dateRange.end.toISOString().slice(0, 10)
       : undefined;
     const live = buildSalesTrendMonths(asOf);
-    const filtered = dateRange
-      ? live.filter((row) => {
-          const [y, m] = row.key.split("-").map(Number);
-          if (!y || !m) return false;
-          const monthStart = new Date(Date.UTC(y, m - 1, 1));
-          const monthEnd = new Date(Date.UTC(y, m, 0, 23, 59, 59, 999));
-          return monthEnd >= dateRange.start && monthStart <= dateRange.end;
-        })
-      : live;
-    const hasSignal = filtered.some(
-      (row) => row.sales > 0 || row.purchases > 0 || row.profit !== 0,
-    );
-    if (hasSignal || dateRange) return filtered;
-    // Demo composition only when no dashboard period and no posted signal.
-    return SALES_TREND_MONTHS.map((row) => ({
-      key: row.key,
-      labelEn: row.labelEn,
-      labelAr: row.labelAr,
-      sales: row.sales,
-      purchases: row.purchases,
-      profit: row.profit,
-    })) satisfies SalesTrendMonthRow[];
-  }, [salesInvoices, purchaseInvoices, dateRange]);
+    // Live posted docs only — never fabricate demo series when empty.
+    if (!dateRange) return live;
+    return live.filter((row) => {
+      const [y, m] = row.key.split("-").map(Number);
+      if (!y || !m) return false;
+      const monthStart = new Date(Date.UTC(y, m - 1, 1));
+      const monthEnd = new Date(Date.UTC(y, m, 0, 23, 59, 59, 999));
+      return monthEnd >= dateRange.start && monthStart <= dateRange.end;
+    });
+  }, [salesInvoices, purchaseInvoices, dateRange, mounted]);
 
   const data = useMemo(
     () => aggregatePeriod(months, period, locale),

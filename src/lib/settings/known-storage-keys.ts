@@ -38,4 +38,6 @@ export const KNOWN_ERP_STORAGE_KEYS: readonly string[] = [
   "azzam-marine:settings:document-numbering:v1",
   "azzam-marine:settings:users:v1",
   "azzam-marine:settings:hardware:v1",
+  "azzam-marine:smart-alerts-state:v1",
+  "azzam-marine:cost-visibility-prefs:v1",
 ] as const;

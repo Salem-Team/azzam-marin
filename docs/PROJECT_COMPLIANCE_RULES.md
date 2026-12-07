@@ -1,6 +1,6 @@
 # Project Compliance Rules — AZZAM MARINE ERP
 
-> **Authority:** These rules bind all current and future development to [`TECHNICAL_ANNEX.md`](./TECHNICAL_ANNEX.md).  
+> **Authority:** These rules bind all current and future development to [`TECHNICAL_ANNEX.md`](./TECHNICAL_ANNEX.md) (Annex 01). Additional next-phase scope is defined in [`TECHNICAL_ANNEX_02.md`](./TECHNICAL_ANNEX_02.md) (`TA2-*`) and becomes binding for implementation only after written commercial / client approval.  
 > **Traceability:** Implementation status lives in [`REQUIREMENTS_TRACEABILITY.md`](./REQUIREMENTS_TRACEABILITY.md).  
 > **Full-system audit matrix:** [`TECHNICAL_ANNEX_COMPLIANCE_MATRIX.md`](./TECHNICAL_ANNEX_COMPLIANCE_MATRIX.md).  
 > **Frontend roadmap:** [`FRONTEND_IMPLEMENTATION_ROADMAP.md`](./FRONTEND_IMPLEMENTATION_ROADMAP.md).  
@@ -24,7 +24,7 @@ Determine the module, user workflow, requirements, and expected deliverables aff
 
 ### STEP 2 — Read the relevant annex sections
 
-Consult [`TECHNICAL_ANNEX.md`](./TECHNICAL_ANNEX.md). Do not rely exclusively on memory, previous prompts, screenshots, or assumptions.
+Consult [`TECHNICAL_ANNEX.md`](./TECHNICAL_ANNEX.md). For next-phase Financial Intelligence / Partners / Fiscal Year / Container depth / Approvals / Attachments work, also consult [`TECHNICAL_ANNEX_02.md`](./TECHNICAL_ANNEX_02.md). Do not rely exclusively on memory, previous prompts, screenshots, or assumptions.
 
 ### STEP 3 — Inspect the existing implementation
 
@@ -168,6 +168,8 @@ If the client explicitly approves a scope change:
 - Document the approval separately
 - Preserve the original annex text
 - Do not treat informal technical assumptions as contractual amendments
+
+**Technical Annex 02:** When Annex 02 modules are approved for delivery, track them under `TA2-*` IDs. Do not merge Annex 02 text into Annex 01. Do not mark `TA2-*` complete via UI shells alone. FE-only limitations and backend/CR dependencies in Annex 02 remain in force.
 
 ---
 

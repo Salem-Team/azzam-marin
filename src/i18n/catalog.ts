@@ -282,13 +282,33 @@ export type CatalogKey =
   | "items.attachments.title"
   | "items.attachments.empty"
   | "items.attachments.galleryEmpty"
-  | "items.attachments.uploadUnavailable"
   | "items.attachments.choose"
   | "items.attachments.replace"
   | "items.attachments.remove"
   | "items.attachments.localNote"
+  | "items.attachments.browserStorageHonesty"
+  | "items.attachments.categoryLabel"
+  | "items.attachments.filterLabel"
+  | "items.attachments.filterAll"
+  | "items.attachments.category.pdf_catalogue"
+  | "items.attachments.category.certificate"
+  | "items.attachments.category.supplier_invoice"
+  | "items.attachments.chooseDocument"
+  | "items.attachments.browseDocuments"
+  | "items.attachments.uploading"
+  | "items.attachments.uploadedBy"
+  | "items.attachments.preview"
+  | "items.attachments.download"
+  | "items.attachments.removeDocument"
+  | "items.attachments.confirmRemoveTitle"
+  | "items.attachments.confirmRemove"
+  | "items.attachments.confirmRemoveBody"
+  | "items.attachments.docAdded"
+  | "items.attachments.docRemoved"
   | "items.attachments.error.tooLarge"
   | "items.attachments.error.invalidType"
+  | "items.attachments.error.docTooLarge"
+  | "items.attachments.error.docInvalidType"
   | "items.attachments.error.storage"
   | "items.attachments.success"
   | "items.attachments.removed"
@@ -1089,20 +1109,40 @@ const en: Record<CatalogKey, string> = {
   "items.link.priceNote":
     "Supplier price is a quoted/agreed purchase price — not the item master cost and not a purchase order.",
   "items.link.selectSupplier": "Choose a supplier",
-  "items.attachments.title": "Files & images",
-  "items.attachments.empty":
-    "No general documents attached. Product documents require backend storage.",
+  "items.attachments.title": "Files & documents",
+  "items.attachments.empty": "No documents attached for this item yet.",
   "items.attachments.galleryEmpty": "No product images uploaded yet.",
-  "items.attachments.uploadUnavailable":
-    "General document upload requires backend storage — not available here.",
   "items.attachments.choose": "Choose image",
   "items.attachments.replace": "Replace image",
   "items.attachments.remove": "Remove image",
   "items.attachments.localNote":
     "Images are stored in this browser only (IndexedDB) — not shared across users or devices.",
+  "items.attachments.browserStorageHonesty":
+    "Documents and images are stored locally in this browser (IndexedDB). They are not backed up centrally, not shared across users or devices, and can be cleared with browser data. Server object storage requires a future change request (CR-DOC-01).",
+  "items.attachments.categoryLabel": "Category",
+  "items.attachments.filterLabel": "Show",
+  "items.attachments.filterAll": "All categories",
+  "items.attachments.category.pdf_catalogue": "PDF catalogue",
+  "items.attachments.category.certificate": "Product certificate",
+  "items.attachments.category.supplier_invoice": "Supplier invoice",
+  "items.attachments.chooseDocument": "Attach PDF catalogue, certificate, or supplier invoice copies.",
+  "items.attachments.browseDocuments": "Browse files",
+  "items.attachments.uploading": "Uploading…",
+  "items.attachments.uploadedBy": "By",
+  "items.attachments.preview": "Preview",
+  "items.attachments.download": "Download",
+  "items.attachments.removeDocument": "Remove",
+  "items.attachments.confirmRemoveTitle": "Remove document?",
+  "items.attachments.confirmRemove": "Remove",
+  "items.attachments.confirmRemoveBody":
+    "This deletes the file from local browser storage only. It cannot be restored from the server.",
+  "items.attachments.docAdded": "Document attached.",
+  "items.attachments.docRemoved": "Document removed.",
   "items.attachments.error.tooLarge": "Image must be 2 MB or smaller.",
   "items.attachments.error.invalidType": "Use PNG, JPG, or WebP only.",
-  "items.attachments.error.storage": "Could not save the image in this browser.",
+  "items.attachments.error.docTooLarge": "Each document must be 2 MB or smaller.",
+  "items.attachments.error.docInvalidType": "Use PDF, PNG, JPG, or WebP only.",
+  "items.attachments.error.storage": "Could not save in this browser.",
   "items.attachments.success": "Item image saved.",
   "items.attachments.removed": "Item image removed.",
   "items.overview.features": "Key features",
@@ -1949,20 +1989,41 @@ const ar: Record<CatalogKey, string> = {
   "items.link.priceNote":
     "سعر المورد هو سعر شراء متفق عليه — وليس تكلفة الصنف الرئيسية وليس أمر شراء.",
   "items.link.selectSupplier": "اختر مورداً",
-  "items.attachments.title": "الملفات والصور",
-  "items.attachments.empty":
-    "لا توجد مستندات عامة. مستندات المنتج تتطلب تخزين خادم.",
+  "items.attachments.title": "الملفات والمستندات",
+  "items.attachments.empty": "لا توجد مستندات مرفقة لهذا الصنف بعد.",
   "items.attachments.galleryEmpty": "لا توجد صور منتج مرفوعة بعد.",
-  "items.attachments.uploadUnavailable":
-    "رفع المستندات العامة يتطلب تخزين خادم — غير متاح هنا.",
   "items.attachments.choose": "اختيار صورة",
   "items.attachments.replace": "استبدال الصورة",
   "items.attachments.remove": "إزالة الصورة",
   "items.attachments.localNote":
     "الصور تُخزَّن في هذا المتصفح فقط (IndexedDB) — وليست مشتركة بين المستخدمين أو الأجهزة.",
+  "items.attachments.browserStorageHonesty":
+    "المستندات والصور تُخزَّن محلياً في هذا المتصفح (IndexedDB). ليست نسخاً احتياطياً مركزية، ولا تُشارك بين المستخدمين أو الأجهزة، وقد تُمسح مع بيانات المتصفح. التخزين على الخادم يتطلب طلب تغيير لاحقاً (CR-DOC-01).",
+  "items.attachments.categoryLabel": "الفئة",
+  "items.attachments.filterLabel": "عرض",
+  "items.attachments.filterAll": "كل الفئات",
+  "items.attachments.category.pdf_catalogue": "كتالوج PDF",
+  "items.attachments.category.certificate": "شهادة منتج",
+  "items.attachments.category.supplier_invoice": "فاتورة مورد",
+  "items.attachments.chooseDocument":
+    "أرفق كتالوج PDF أو شهادة أو نسخة فاتورة مورد.",
+  "items.attachments.browseDocuments": "استعراض الملفات",
+  "items.attachments.uploading": "جارٍ الرفع…",
+  "items.attachments.uploadedBy": "بواسطة",
+  "items.attachments.preview": "معاينة",
+  "items.attachments.download": "تنزيل",
+  "items.attachments.removeDocument": "إزالة",
+  "items.attachments.confirmRemoveTitle": "إزالة المستند؟",
+  "items.attachments.confirmRemove": "إزالة",
+  "items.attachments.confirmRemoveBody":
+    "يُحذف الملف من تخزين المتصفح المحلي فقط ولا يمكن استعادته من الخادم.",
+  "items.attachments.docAdded": "تم إرفاق المستند.",
+  "items.attachments.docRemoved": "تم إزالة المستند.",
   "items.attachments.error.tooLarge": "يجب ألا تزيد الصورة عن 2 ميجابايت.",
   "items.attachments.error.invalidType": "استخدم PNG أو JPG أو WebP فقط.",
-  "items.attachments.error.storage": "تعذر حفظ الصورة في هذا المتصفح.",
+  "items.attachments.error.docTooLarge": "يجب ألا يزيد كل مستند عن 2 ميجابايت.",
+  "items.attachments.error.docInvalidType": "استخدم PDF أو PNG أو JPG أو WebP فقط.",
+  "items.attachments.error.storage": "تعذر الحفظ في هذا المتصفح.",
   "items.attachments.success": "تم حفظ صورة الصنف.",
   "items.attachments.removed": "تم إزالة صورة الصنف.",
   "items.overview.features": "أهم المميزات",

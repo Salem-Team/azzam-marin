@@ -1,12 +1,14 @@
 import {
   ArrowLeftRight,
   ArrowRightLeft,
+  Bell,
   Banknote,
   Building2,
   Calculator,
   ChartBar,
   ChartColumnIncreasing,
   ChartNoAxesCombined,
+  CalendarRange,
   CircleDollarSign,
   ClipboardCheck,
   ClipboardList,
@@ -41,6 +43,7 @@ import {
   Wallet,
   Warehouse,
   Handshake,
+  BadgeCheck,
 } from "lucide-react";
 
 import type { NavGroup, NavItem, NavItemId } from "@/types/navigation";
@@ -57,6 +60,13 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
         icon: LayoutDashboard,
         labelKey: "nav.item.dashboard",
         permissionKey: "dashboard.view",
+      },
+      {
+        id: "alerts",
+        href: "/alerts",
+        icon: Bell,
+        labelKey: "nav.item.alerts",
+        permissionKey: "alerts.view",
       },
     ],
   },
@@ -148,6 +158,13 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
         permissionKey: "suppliers.view",
       },
       {
+        id: "supplier-purchase-prices",
+        href: "/supplier-purchase-prices",
+        icon: Tags,
+        labelKey: "nav.item.supplier-purchase-prices",
+        permissionKey: "purchasing.prices.view",
+      },
+      {
         id: "purchase-orders",
         href: "/purchase-orders",
         icon: ClipboardList,
@@ -167,6 +184,13 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
         icon: Container,
         labelKey: "nav.item.import-shipments",
         permissionKey: "import.shipments.view",
+      },
+      {
+        id: "containers",
+        href: "/containers",
+        icon: Ship,
+        labelKey: "nav.item.containers",
+        permissionKey: "import.containers.view",
       },
       {
         id: "import-costs",
@@ -298,6 +322,27 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
         labelKey: "nav.item.supplier-balances",
         permissionKey: "finance.supplier_balances.view",
       },
+      {
+        id: "fiscal-years",
+        href: "/fiscal-years",
+        icon: CalendarRange,
+        labelKey: "nav.item.fiscal-years",
+        permissionKey: "finance.fiscal_years.view",
+      },
+      {
+        id: "partners",
+        href: "/partners",
+        icon: UsersRound,
+        labelKey: "nav.item.partners",
+        permissionKey: "finance.partners.view",
+      },
+      {
+        id: "approvals",
+        href: "/approvals",
+        icon: BadgeCheck,
+        labelKey: "nav.item.approvals",
+        permissionKey: "finance.approvals.view",
+      },
     ],
   },
   {
@@ -333,6 +378,13 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
         permissionKey: "reports.profit.view",
       },
       {
+        id: "profitability-dashboard",
+        href: "/reports/profitability-dashboard",
+        icon: ChartNoAxesCombined,
+        labelKey: "nav.item.profitability-dashboard",
+        permissionKey: "reports.profitability_dashboard.view",
+      },
+      {
         id: "financial-reports",
         href: "/reports/financial",
         icon: FileChartColumn,
@@ -358,6 +410,13 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
         icon: ShieldUser,
         labelKey: "nav.item.users-permissions",
         permissionKey: "settings.users.view",
+      },
+      {
+        id: "cost-visibility",
+        href: "/settings/cost-visibility",
+        icon: SlidersHorizontal,
+        labelKey: "nav.item.cost-visibility",
+        permissionKey: "settings.cost_visibility.view",
       },
       {
         id: "company-settings",
@@ -422,7 +481,7 @@ export function findNavItemById(itemId: NavItemId) {
 
 /**
  * Leaf navigation count.
- * Annex lists Spare Parts Management separately from the item catalog;
- * inventory group is 10 leaves → **43** total (was 42 when items+spares were merged).
+ * Annex 01 baseline was 43 leaves; Annex 02 (owner-authorized FE implementation)
+ * adds operational leaves (alerts, containers, FY, partners, approvals, PFD, SPH, CVP).
  */
 export const NAV_ITEM_COUNT = ALL_NAV_ITEMS.length;

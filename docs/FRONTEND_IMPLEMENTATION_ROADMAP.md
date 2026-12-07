@@ -2,7 +2,8 @@
 
 > **Audit date:** 2026-10-21  
 > **Compliance matrix:** [`TECHNICAL_ANNEX_COMPLIANCE_MATRIX.md`](./TECHNICAL_ANNEX_COMPLIANCE_MATRIX.md)  
-> **Contract:** [`TECHNICAL_ANNEX.md`](./TECHNICAL_ANNEX.md)  
+> **Contract:** [`TECHNICAL_ANNEX.md`](./TECHNICAL_ANNEX.md) (Annex 01)  
+> **Next-phase scope (not yet in this roadmap execution):** [`TECHNICAL_ANNEX_02.md`](./TECHNICAL_ANNEX_02.md) (`TA2-*`) — await written approval before scheduling implementation  
 > **Traceability IDs:** [`REQUIREMENTS_TRACEABILITY.md`](./REQUIREMENTS_TRACEABILITY.md)  
 > **Design system:** [`design-system/README.md`](./design-system/README.md) (mandatory; do not redesign)  
 > **Constraint:** Frontend-only until backend is explicitly authorized. No Prisma / API routes / server auth in roadmap execution unless requested.
@@ -244,3 +245,5 @@ Every demo store must remain **labeled** in UI/docs. Never present mock balances
 **Next authorized spine:** Backend/auth / hardware / host backup when explicitly requested — required to unblock the 26 BLOCKED annex items. Do not invent CoA/GL or fake gateways.
 
 Auth/Users remains FE directory + demo persona preview until a real auth module is authorized.
+
+**Priority-1 (2026-12-07):** UI honesty + draft Save guards + sales number deep-links + import-cost Approve/save + users browser-local copy. Suite **470**. Scores unchanged. Report: `PRIORITY_1_ANNEX_UI_UX_BP_BL_CLOSURE_REPORT.md`.

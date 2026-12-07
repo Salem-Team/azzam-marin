@@ -443,6 +443,9 @@ function SuppliersDirectoryInner() {
             {ts(locale, "suppliers.listTitle")}
           </h1>
         </div>
+        <h1 className="am-text-page-title lg:hidden">
+          {ts(locale, "suppliers.listTitle")}
+        </h1>
         <DateRangeFilter
           value={period}
           onChange={(range) => {
@@ -459,54 +462,58 @@ function SuppliersDirectoryInner() {
         className="min-w-0 max-w-full overflow-x-clip p-0 shadow-[var(--am-shadow-card)]"
       >
         <div className="flex flex-col gap-2.5 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,var(--am-surface-raised))] px-3 py-3 sm:px-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              className="am-btn am-btn--primary am-focus-ring"
-              onClick={openAdd}
-            >
-              <Plus className="size-3.5" aria-hidden />
-              {ts(locale, "suppliers.add")}
-            </button>
-            <button
-              type="button"
-              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-dashed border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-3 text-[12.5px] font-semibold text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-raised)] hover:text-[var(--am-text-primary)]"
-              title={ts(locale, "suppliers.importSoon")}
-              aria-haspopup="dialog"
-              onClick={() => setImportNoteOpen(true)}
-            >
-              <Upload className="size-3.5" aria-hidden />
-              {ts(locale, "suppliers.import")}
-            </button>
-            <button
-              type="button"
-              className="am-btn am-btn--secondary am-focus-ring"
-              onClick={handleExport}
-            >
-              <Download className="size-3.5" aria-hidden />
-              {ts(locale, "suppliers.export")}
-            </button>
-            <label className="relative min-w-0 flex-1 basis-[14rem]">
-              <Search
-                className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[var(--am-text-muted)]"
-                aria-hidden
-              />
-              <input
-                type="search"
-                value={draftQuery}
-                onChange={(e) => setDraftQuery(e.target.value)}
-                placeholder={ts(locale, "suppliers.searchPlaceholder")}
-                className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] pe-3 ps-8 text-[13px] text-[var(--am-text-primary)] placeholder:text-[var(--am-text-muted)]"
-              />
-            </label>
-            <p className="w-full text-[12px] font-medium tabular-nums text-[var(--am-text-secondary)] sm:ms-auto sm:w-auto">
-              {tsCount(locale, "suppliers.resultCount", {
-                count: filtered.length,
-              })}
-              {selectedIds.size > 0
-                ? ` · ${tsCount(locale, "suppliers.selected", { count: selectedIds.size })}`
-                : null}
-            </p>
+          <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+              <button
+                type="button"
+                className="am-btn am-btn--primary am-focus-ring col-span-2 sm:col-auto"
+                onClick={openAdd}
+              >
+                <Plus className="size-3.5" aria-hidden />
+                {ts(locale, "suppliers.add")}
+              </button>
+              <button
+                type="button"
+                className="am-focus-ring inline-flex h-9 items-center justify-center gap-1.5 rounded-[var(--am-radius-md)] border border-dashed border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-3 text-[12.5px] font-semibold text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-raised)] hover:text-[var(--am-text-primary)]"
+                title={ts(locale, "suppliers.importSoon")}
+                aria-haspopup="dialog"
+                onClick={() => setImportNoteOpen(true)}
+              >
+                <Upload className="size-3.5" aria-hidden />
+                {ts(locale, "suppliers.import")}
+              </button>
+              <button
+                type="button"
+                className="am-btn am-btn--secondary am-focus-ring justify-center"
+                onClick={handleExport}
+              >
+                <Download className="size-3.5" aria-hidden />
+                {ts(locale, "suppliers.export")}
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="relative min-w-0 flex-1 basis-[12rem]">
+                <Search
+                  className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[var(--am-text-muted)]"
+                  aria-hidden
+                />
+                <input
+                  type="search"
+                  value={draftQuery}
+                  onChange={(e) => setDraftQuery(e.target.value)}
+                  placeholder={ts(locale, "suppliers.searchPlaceholder")}
+                  className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] pe-3 ps-8 text-[13px] text-[var(--am-text-primary)] placeholder:text-[var(--am-text-muted)]"
+                />
+              </label>
+              <p className="text-[12px] font-medium tabular-nums text-[var(--am-text-secondary)] sm:ms-auto">
+                {tsCount(locale, "suppliers.resultCount", {
+                  count: filtered.length,
+                })}
+                {selectedIds.size > 0
+                  ? ` · ${tsCount(locale, "suppliers.selected", { count: selectedIds.size })}`
+                  : null}
+              </p>
+            </div>
           </div>
 
           {/* Filter row */}

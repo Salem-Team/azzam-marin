@@ -22,6 +22,7 @@ import { isoDateInRange } from "@/lib/date-range";
 import { formatIsoDate } from "@/lib/format";
 import { getItemById } from "@/lib/items-store";
 import { listRowClassName } from "@/lib/list-row-highlight";
+import { isSalesReturnDraftValid } from "@/lib/sales-draft-validation";
 import {
   getSalesInvoiceById,
   useSalesInvoices,
@@ -126,6 +127,7 @@ function SalesReturnsInner() {
     [invoices],
   );
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
+  const canSaveDraft = isSalesReturnDraftValid(form);
 
   const filtered = useMemo(() => {
     return [...returns]
@@ -138,7 +140,10 @@ function SalesReturnsInner() {
 
   useEffect(() => {
     if (!highlightId) return;
-    const el = document.getElementById(`sr-row-${highlightId}`);
+    const target = returns.find(
+      (ret) => ret.id === highlightId || ret.number === highlightId,
+    );
+    const el = document.getElementById(`sr-row-${target?.id ?? highlightId}`);
     el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [highlightId, returns]);
 
@@ -351,7 +356,8 @@ function SalesReturnsInner() {
                     ? getCustomerById(inv.customerId)
                     : undefined;
                   const wh = warehouses.find((w) => w.id === ret.warehouseId);
-                  const highlighted = highlightId === ret.id;
+                  const highlighted =
+                    highlightId === ret.id || highlightId === ret.number;
                   return (
                     <tr
                       key={ret.id}
@@ -463,8 +469,10 @@ function SalesReturnsInner() {
             </button>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
               onClick={saveDraft}
+              disabled={!canSaveDraft}
+              aria-disabled={!canSaveDraft}
             >
               {to(locale, "ops.save")}
             </button>

@@ -17,7 +17,7 @@ Preserve Precision Marine Enterprise:
 
 1. **Mobile top app bar** — menu, page title, search, notifications, user  
 2. **Scrollable main** — flex-1 column sibling above bottom nav (in-flow chrome)  
-3. **Bottom navigation** — in-flow shell chrome (not `position: fixed`); up to five primary destinations + safe-area inset  
+3. **Bottom navigation** — in-flow shell chrome (not `position: fixed`); primary destinations from `mobile-navigation.ts` + safe-area inset  
 4. **Full module drawer** — “More” / menu opens the complete approved IA  
 
 **MUST NOT** keep the desktop sidebar permanently visible on mobile.  
@@ -30,10 +30,11 @@ Primary destinations (source of truth: `src/config/mobile-navigation.ts`):
 | Slot | Destination | Route |
 |------|-------------|-------|
 | 1 | Dashboard | `/dashboard` |
-| 2 | Inventory | `/products` |
+| 2 | Inventory | `/warehouses` |
 | 3 | Sales | `/customers` |
 | 4 | Purchasing | `/purchase-orders` |
-| 5 | More | Opens mobile drawer |
+| 5 | Suppliers | `/suppliers` |
+| 6 | More | Opens mobile drawer |
 
 “More” **MUST** expose the full centralized navigation (`src/config/navigation.ts`) via the existing drawer.  
 **MUST NOT** invent routes or remove approved destinations.

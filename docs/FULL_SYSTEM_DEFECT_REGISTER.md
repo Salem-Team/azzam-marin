@@ -82,6 +82,18 @@
 - **Fix:** After hydrate, store miss → not-found only
 - **Status:** **CLOSED**
 
+### DEF-FS-013 — Import costs Export toast-only (no CSV)
+- **Fix:** Real CSV download from filtered/list rows
+- **Status:** **CLOSED**
+
+### DEF-FS-014 — Quotation convert no navigation / no open-invoice link
+- **Fix:** Navigate to SI highlight after convert; show Open invoice when linked
+- **Status:** **CLOSED**
+
+### DEF-FS-015 — Import-cost / transfer / PDF raw or hardcoded strings
+- **Fix:** i18n error messages + charge bilingual labels + PDF toast key + transfer same/duplicate keys
+- **Status:** **CLOSED**
+
 ## Open / residual (non-blocking)
 
 None at P2+. Documented PARTIAL product gaps (not defects):

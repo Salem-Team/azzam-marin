@@ -441,7 +441,7 @@ function ReportsInner() {
       }
       if (!csv) return;
       downloadCsv(name, csv);
-      toast.push(to(locale, "ops.saveSuccess"));
+      toast.push(to(locale, "ops.exportSuccess"));
     } catch {
       toast.push(to(locale, "ops.saveError"), "error");
     }

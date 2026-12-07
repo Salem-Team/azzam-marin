@@ -147,13 +147,9 @@ function StockTransfersInner() {
         code === "insufficient-stock"
           ? to(locale, "stock.insufficient")
           : code === "same-warehouse"
-            ? locale === "ar"
-              ? "المخزن المصدر والوجهة يجب أن يختلفا"
-              : "Source and destination must differ"
+            ? to(locale, "stock.sameWarehouse")
             : code === "duplicate-item"
-              ? locale === "ar"
-                ? "صنف مكرر في التحويل"
-                : "Duplicate item in transfer"
+              ? to(locale, "stock.duplicateItem")
               : to(locale, "ops.saveError");
       setError(msg);
       toast.push(msg, "error");

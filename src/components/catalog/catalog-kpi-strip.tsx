@@ -66,10 +66,16 @@ export function CatalogKpiStrip({ cards }: { cards: readonly CatalogKpiCard[] })
                 <Icon className="size-4" aria-hidden />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                <p
+                  className="line-clamp-2 text-[11px] font-semibold leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
+                  title={card.label}
+                >
                   {card.label}
                 </p>
-                <p className="mt-0.5 truncate text-[20px] font-bold leading-none tabular-nums tracking-tight text-[var(--am-text-primary)]">
+                <p
+                  className="mt-0.5 truncate text-[20px] font-bold leading-none tabular-nums tracking-tight text-[var(--am-text-primary)]"
+                  title={card.value}
+                >
                   {card.value}
                 </p>
               </div>

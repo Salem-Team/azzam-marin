@@ -18,6 +18,7 @@ import type { CashMovement } from "@/types/finance";
 
 export type FinanceReportTab =
   | "snapshot"
+  | "cash-flow"
   | "cash-movement"
   | "bank-movement"
   | "ar-aging"

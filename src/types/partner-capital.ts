@@ -1,0 +1,117 @@
+/** TA2-PIC-* — Partners & investors capital (browser-local demo). */
+
+export type PartnerStatus = "active" | "inactive";
+
+export type ContributionStatus = "draft" | "posted" | "void";
+
+export type OwnershipMethod = "manual_schedule" | "capital_pro_rata";
+
+export type WithdrawalClassification =
+  | "current_account_draw"
+  | "advance_against_profit"
+  | "capital_reduction"
+  | "approved_profit_distribution";
+
+export type WithdrawalStatus = "draft" | "posted" | "void";
+
+export interface PartnerRecord {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  phone: string;
+  email: string;
+  addressEn: string;
+  addressAr: string;
+  entryDate: string;
+  status: PartnerStatus;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PartnerFormValues {
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  phone: string;
+  email: string;
+  addressEn: string;
+  addressAr: string;
+  entryDate: string;
+  status: PartnerStatus;
+  notes: string;
+}
+
+export interface CapitalContributionRecord {
+  id: string;
+  partnerId: string;
+  amount: number;
+  currency: "USD" | "EGP";
+  contributionDate: string;
+  paymentMethod: string;
+  cashboxId?: string | null;
+  bankAccountId?: string | null;
+  reference: string;
+  notes: string;
+  status: ContributionStatus;
+  createdAt: string;
+}
+
+export interface OwnershipScheduleEntry {
+  id: string;
+  effectiveDate: string;
+  /** partnerId → percent 0–100 */
+  partnerPercentages: Record<string, number>;
+  notes: string;
+  createdAt: string;
+}
+
+export interface PartnerWithdrawalRecord {
+  id: string;
+  partnerId: string;
+  amount: number;
+  currency: "USD" | "EGP";
+  withdrawalDate: string;
+  paymentMethod: string;
+  classification: WithdrawalClassification;
+  reference: string;
+  notes: string;
+  status: WithdrawalStatus;
+  approvalRequestId?: string | null;
+  createdAt: string;
+}
+
+export interface ProfitDistributionLine {
+  partnerId: string;
+  ownershipPercent: number;
+  allocatedAmount: number;
+}
+
+export interface ProfitDistributionRecord {
+  id: string;
+  fiscalYearId: string;
+  fiscalYearCode: string;
+  distributableProfit: number;
+  currency: "USD" | "EGP";
+  distributionDate: string;
+  lines: ProfitDistributionLine[];
+  notes: string;
+  approvalRequestId?: string | null;
+  createdAt: string;
+}
+
+export interface PartnerStatementRow {
+  partnerId: string;
+  partnerCode: string;
+  nameEn: string;
+  nameAr: string;
+  openingBalance: number;
+  capitalContributions: number;
+  ownershipPercent: number | null;
+  allocatedProfit: number;
+  approvedDistributions: number;
+  withdrawals: number;
+  adjustments: number;
+  closingBalance: number;
+}

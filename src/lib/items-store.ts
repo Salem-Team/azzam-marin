@@ -489,6 +489,25 @@ export function createItem(values: ItemFormValues): CatalogItem {
   return record;
 }
 
+/** Append a local activity row on an item (e.g. document attach/remove). */
+export function appendItemActivityEntry(
+  itemId: string,
+  entry: Omit<ItemActivityEntry, "id" | "at"> & { at?: string },
+): CatalogItem | null {
+  ensureHydrated();
+  const existing = getItemById(itemId);
+  if (!existing) return null;
+  const next = normalizeCatalogItem({
+    ...existing,
+    activity: pushActivity(existing.activity ?? [], entry),
+    updatedAt: activityTimestampIso(),
+  });
+  items = items.map((i) => (i.id === existing.id ? next : cloneItem(i)));
+  persist();
+  emit();
+  return next;
+}
+
 export function updateItem(
   id: string,
   values: ItemFormValues,

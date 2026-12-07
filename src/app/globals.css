@@ -447,6 +447,14 @@ html[dir="rtl"] body {
   will-change: transform;
 }
 
+/* Mobile: meet ≥44px touch targets without enlarging desktop chrome. */
+@media (max-width: 1023px) {
+  .am-topbar-control {
+    min-height: var(--am-touch-min);
+    min-width: var(--am-touch-min);
+  }
+}
+
 .am-topbar-control:hover {
   transform: translateY(-1px);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--am-navy-950) 8%, transparent);

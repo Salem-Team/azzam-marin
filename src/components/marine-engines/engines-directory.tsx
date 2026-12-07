@@ -352,9 +352,6 @@ function EnginesDirectoryInner() {
             <h1 className="am-text-page-title truncate">
               {tc(locale, "engines.title")}
             </h1>
-            <p className="mt-0.5 max-w-xl text-[12.5px] leading-snug text-[var(--am-text-secondary)]">
-              {tc(locale, "engines.subtitle")}
-            </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 lg:justify-end">

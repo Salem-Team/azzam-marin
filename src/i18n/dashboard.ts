@@ -98,6 +98,9 @@ export type DashboardKey =
   | "lowStock.allWarehouses"
   | "lowStock.importUnavailable"
   | "lowStock.slowMovingLink"
+  | "bestSellers.title"
+  | "bestSellers.empty"
+  | "bestSellers.report"
   | "lowStock.col.index"
   | "lowStock.col.part"
   | "lowStock.col.name"
@@ -187,7 +190,7 @@ const en: Record<DashboardKey, string> = {
   "period.close": "Close",
   "kpi.liquidity": "Available Liquidity",
   "kpi.totalSales": "Total Sales",
-  "kpi.grossProfit": "Net Profit",
+  "kpi.grossProfit": "Gross Profit (est.)",
   "kpi.inventoryValue": "Inventory Value",
   "kpi.upcomingShipments": "Upcoming Shipments",
   "kpi.stockShortages": "Stock Shortages",
@@ -252,6 +255,9 @@ const en: Record<DashboardKey, string> = {
   "lowStock.importUnavailable":
     "Bulk low-stock import is not available in this frontend demo.",
   "lowStock.slowMovingLink": "Slow-moving report",
+  "bestSellers.title": "Best-selling items",
+  "bestSellers.empty": "No posted sales in period.",
+  "bestSellers.report": "report",
   "lowStock.col.index": "#",
   "lowStock.col.part": "Part Number",
   "lowStock.col.name": "Item Name",
@@ -342,7 +348,7 @@ const ar: Record<DashboardKey, string> = {
   "period.close": "إغلاق",
   "kpi.liquidity": "السيولة المتاحة",
   "kpi.totalSales": "إجمالي المبيعات",
-  "kpi.grossProfit": "صافي الربح",
+  "kpi.grossProfit": "إجمالي الربح (تقديري)",
   "kpi.inventoryValue": "قيمة المخزون",
   "kpi.upcomingShipments": "شحنات قادمة",
   "kpi.stockShortages": "نواقص المخزون",
@@ -407,6 +413,9 @@ const ar: Record<DashboardKey, string> = {
   "lowStock.importUnavailable":
     "استيراد نقص المخزون غير متاح في هذه النسخة التجريبية.",
   "lowStock.slowMovingLink": "تقرير الأصناف الراكدة",
+  "bestSellers.title": "الأصناف الأكثر مبيعًا",
+  "bestSellers.empty": "لا مبيعات مرحّلة في الفترة.",
+  "bestSellers.report": "التقرير",
   "lowStock.col.index": "#",
   "lowStock.col.part": "رقم القطعة",
   "lowStock.col.name": "اسم الصنف",

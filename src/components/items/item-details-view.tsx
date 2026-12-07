@@ -40,6 +40,7 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { ItemCountryFlag } from "@/components/items/item-country-flag";
 import { ItemCreateWizard } from "@/components/items/item-create-drawer";
 import { ItemDeleteDialog } from "@/components/items/item-delete-dialog";
+import { ItemDocumentsPanel } from "@/components/items/item-documents-panel";
 import { ItemPurchaseHistoryPanel } from "@/components/items/item-purchase-history-panel";
 import {
   ItemSuppliersOverviewCard,
@@ -1797,11 +1798,13 @@ function AttachmentsPanel({
       </PageSurface>
       <PageSurface fill={false} className="overflow-hidden !shadow-none">
         <CardHeader title={tc(locale, "items.attachments.title")} />
-        <div className="space-y-2 px-4 py-8 text-center">
-          <EmptyNote>{tc(locale, "items.attachments.empty")}</EmptyNote>
-          <EmptyNote>
-            {tc(locale, "items.attachments.uploadUnavailable")}
-          </EmptyNote>
+        <div className="px-4 pb-4">
+          <ItemDocumentsPanel
+            itemId={item.id}
+            locale={locale}
+            onToast={onToast}
+            showTitle={false}
+          />
         </div>
       </PageSurface>
     </div>

@@ -24,6 +24,7 @@ import { isoDateInRange } from "@/lib/date-range";
 import { formatIsoDate, formatMoney } from "@/lib/format";
 import { getItemById, useItems } from "@/lib/items-store";
 import { listRowClassName } from "@/lib/list-row-highlight";
+import { isSalesInvoiceDraftValid } from "@/lib/sales-draft-validation";
 import {
   salesInvoiceReceiptOutstanding,
   useReceiptsPayments,
@@ -109,7 +110,7 @@ const EMPTY_FORM: SalesInvoiceFormValues = {
   paymentMethod: "cash",
   currency: "USD",
   notes: "",
-  lines: [{ itemId: "", quantity: "1", unitPrice: "0", discount: "0" }],
+  lines: [{ itemId: "", quantity: "1", unitPrice: "", discount: "0" }],
 };
 
 function SalesInvoicesInner() {
@@ -132,6 +133,7 @@ function SalesInvoicesInner() {
   const activeCustomers = customers.filter((c) => c.status === "active");
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
   const activeItems = items.filter((i) => i.status === "active");
+  const canSaveDraft = isSalesInvoiceDraftValid(form);
 
   const filtered = useMemo(() => {
     return [...invoices]
@@ -144,7 +146,10 @@ function SalesInvoicesInner() {
 
   useEffect(() => {
     if (!highlightId) return;
-    const el = document.getElementById(`si-row-${highlightId}`);
+    const target = invoices.find(
+      (inv) => inv.id === highlightId || inv.number === highlightId,
+    );
+    const el = document.getElementById(`si-row-${target?.id ?? highlightId}`);
     el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [highlightId, invoices]);
 
@@ -330,7 +335,8 @@ function SalesInvoicesInner() {
                 {filtered.map((inv) => {
                   const customer = getCustomerById(inv.customerId);
                   const wh = warehouses.find((w) => w.id === inv.warehouseId);
-                  const highlighted = highlightId === inv.id;
+                  const highlighted =
+                    highlightId === inv.id || highlightId === inv.number;
                   return (
                     <tr
                       key={inv.id}
@@ -451,8 +457,10 @@ function SalesInvoicesInner() {
             </button>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
               onClick={saveDraft}
+              disabled={!canSaveDraft}
+              aria-disabled={!canSaveDraft}
             >
               {to(locale, "ops.save")}
             </button>
@@ -589,7 +597,7 @@ function SalesInvoicesInner() {
                       {
                         itemId: "",
                         quantity: "1",
-                        unitPrice: "0",
+                        unitPrice: "",
                         discount: "0",
                       },
                     ],

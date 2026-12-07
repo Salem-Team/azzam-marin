@@ -1,6 +1,7 @@
 # Requirements Traceability Matrix — AZZAM MARINE ERP
 
-> **Source of truth (contract):** [`TECHNICAL_ANNEX.md`](./TECHNICAL_ANNEX.md)  
+> **Source of truth (contract):** [`TECHNICAL_ANNEX.md`](./TECHNICAL_ANNEX.md) (Annex 01 · `TA-*`)  
+> **Next-phase scope definition:** [`TECHNICAL_ANNEX_02.md`](./TECHNICAL_ANNEX_02.md) (Annex 02 · `TA2-*`) — FE implementation authorized by project owner 2026-12-07; **commercial** binding of `CR-ANNEX-02` still PENDING. Decision register: [`ANNEX_02_DECISION_REGISTER.md`](./ANNEX_02_DECISION_REGISTER.md). Execution: [`ANNEX_02_IMPLEMENTATION_EXECUTION_REPORT.md`](./ANNEX_02_IMPLEMENTATION_EXECUTION_REPORT.md)  
 > **Compliance process:** [`PROJECT_COMPLIANCE_RULES.md`](./PROJECT_COMPLIANCE_RULES.md)  
 > **Full-system audit matrix (PASS/PARTIAL/MISSING…):** [`TECHNICAL_ANNEX_COMPLIANCE_MATRIX.md`](./TECHNICAL_ANNEX_COMPLIANCE_MATRIX.md)  
 > **Frontend roadmap:** [`FRONTEND_IMPLEMENTATION_ROADMAP.md`](./FRONTEND_IMPLEMENTATION_ROADMAP.md)  
@@ -323,9 +324,9 @@
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
 | TA-11-01 | تقارير المبيعات | Daily/weekly/monthly/yearly sales reports | Reports | PARTIALLY_IMPLEMENTED | sales reports workspace 2026-12-03 | `/reports/sales` | From posted invoices; FE |
 | TA-11-02 | تقارير المبيعات | Sales by customer / by item | Reports | PARTIALLY_IMPLEMENTED | sales reports 2026-12-03 | `/reports/sales` | Grouped selectors; FE |
-| TA-11-03 | تقارير الأرباح | Sales total, COGS, gross profit, net profit | Reports | PARTIALLY_IMPLEMENTED | profit report honesty | `/reports/profit` | Gross when cost known; net blocked if expenses missing |
+| TA-11-03 | تقارير الأرباح | Sales total, COGS, gross profit, net profit | Reports | PARTIALLY_IMPLEMENTED | profitability-math + by item/customer views 2026-12-07; tests pass | `/reports/profit`, `profitability-math.ts`, `profit-reports.ts` | Gross + margin% + markup%; docs/items/customers; AR separate; **net** unavailable; no exact supplier profit; not FIFO/WAC |
 | TA-11-04 | تقارير المخزون | Inventory value, low/slow/fast, movements, warehouse balances | Reports | PARTIALLY_IMPLEMENTED | Gap closure 2026-12-02 | `/reports/inventory` | Best-seller blocked; FE-only |
-| TA-11-05 | التقارير المالية | Customer/supplier statements, cash/bank movement, aging | Reports | VERIFIED (FE) | Chrome KPIs+export reconcile 2026-12-05 | `/reports/financial`, `finance-reports.ts` | Annex tabs + CSV; not CoA/GL statements |
+| TA-11-05 | التقارير المالية | Customer/supplier statements, cash/bank movement, aging | Reports | VERIFIED (FE) | Chrome KPIs+export 2026-12-05; cash-flow statement + unit test 2026-12-07 | `/reports/financial`, `finance-reports.ts`, `cash-flow-statement.ts` | + Cash flow tab (open+in−out; transfers excluded); not CoA/GL |
 | TA-11-06 | التقارير | Purchasing/import reports route | Reports | NOT_IMPLEMENTED | Repo inspection | `/reports/purchasing-import` | Placeholder (nav exists) |
 
 ---
@@ -735,7 +736,7 @@ When implementing or verifying a requirement:
 Authoritative registry: [`BP_BL_UI_CATEGORY_ID_REGISTRY.md`](./BP_BL_UI_CATEGORY_ID_REGISTRY.md).  
 Independent acceptance of prior FE-achievable 100%: **NOT ACCEPTED**. Remediation: [`BP_BL_UI_REMEDIATION_RESUBMISSION.md`](./BP_BL_UI_REMEDIATION_RESUBMISSION.md).  
 Final gap closure: [`FINAL_GAP_CLOSURE_AND_ACCEPTANCE_REPORT.md`](./FINAL_GAP_CLOSURE_AND_ACCEPTANCE_REPORT.md) · E2E: [`BP_FULL_CYCLE_E2E_ACCEPTANCE_MATRIX.md`](./BP_FULL_CYCLE_E2E_ACCEPTANCE_MATRIX.md) · suite **461/461**.  
-**Final annex compliance + implementation:** [`FINAL_ANNEX_COMPLIANCE_AND_IMPLEMENTATION_REPORT.md`](./FINAL_ANNEX_COMPLIANCE_AND_IMPLEMENTATION_REPORT.md) — Chrome A–F + `:3465` deep-links · hydrate batch · QT/PI price gates · PO mock removed · gates **466**/lint/typecheck/build · Annex 100% still **NOT ACCEPTED**.  
+**Final annex compliance + implementation:** [`FINAL_ANNEX_COMPLIANCE_AND_IMPLEMENTATION_REPORT.md`](./FINAL_ANNEX_COMPLIANCE_AND_IMPLEMENTATION_REPORT.md) — Chrome A–F + `:3465` deep-links · hydrate batch · QT/PI price gates · PO mock removed · gates **466**/lint/typecheck/build · Annex 100% still **NOT ACCEPTED**. Priority-1 UI/BP/BL: [`PRIORITY_1_ANNEX_UI_UX_BP_BL_CLOSURE_REPORT.md`](./PRIORITY_1_ANNEX_UI_UX_BP_BL_CLOSURE_REPORT.md) · suite **470**.  
 Next-phase CR readiness (no PASS elevation): [`NEXT_PHASE_ARCHITECTURE_READINESS_REPORT.md`](./NEXT_PHASE_ARCHITECTURE_READINESS_REPORT.md) · plans in [`change-requests/`](./change-requests/).
 
 | Category | Annex-strict (PASS ÷ denom, blockers in denom) |
@@ -746,3 +747,239 @@ Next-phase CR readiness (no PASS elevation): [`NEXT_PHASE_ARCHITECTURE_READINESS
 | Combined BP+BL+UI | **90.8%** (307/338) |
 
 `TA-RBAC-01` = **BLOCKED** (CR-AUTH-01). Do not declare Annex 100% while BLOCKED/PARTIAL remain. Scores unchanged after compliance pass (evidence + FE UI hardening only).
+
+---
+
+## 8. Technical Annex 02 — next-phase registry (`TA2-*`)
+
+> **Spec:** [`TECHNICAL_ANNEX_02.md`](./TECHNICAL_ANNEX_02.md)  
+> **Seeded:** 2026-12-07 · **Completeness correction:** 2026-12-07 · **FE implementation pass:** 2026-12-07  
+> **Implementation:** **FE modules implemented under project-owner authorization** — see [`ANNEX_02_IMPLEMENTATION_EXECUTION_REPORT.md`](./ANNEX_02_IMPLEMENTATION_EXECUTION_REPORT.md)  
+> **Commercial adoption:** Pending written client sign-off on `CR-ANNEX-02` (implementation ≠ commercial approval)  
+> **Decisions:** [`ANNEX_02_DECISION_REGISTER.md`](./ANNEX_02_DECISION_REGISTER.md) — exact acceptance still gated where marked OPEN  
+> **Rule:** Annex 02 does not alter Annex 01 `TA-*` statuses. Overlaps remain Annex 01 obligations; Annex 02 adds depth and new modules.  
+> **ID uniqueness:** Prefixes are `PFI|CFM|FY|FYC|PIC|CSM|APW|IDA|SAN|XIE|SPH|CVP|PFD` — no collisions with Annex 01 `TA-*`.
+
+### 8.1 Capability rollup (all 13)
+
+| # | Capability | Prefix | Annex § | Current Status | Classification summary | Backend / CR | Notes |
+|---|------------|--------|---------|----------------|------------------------|--------------|-------|
+| 1 | Profitability & Financial Intelligence | `TA2-PFI-*` | §2 | **IMPLEMENTED_FE** (estimate) | Shared math + item/customer/supplier tabs | `DEC-TA2-COST-01`, `DEC-TA2-PFI-SUP` | Exact supplier still WAITING_FOR_DECISION |
+| 2 | Cash Flow Management | `TA2-CFM-*` | §3 | **IMPLEMENTED_FE** | `cash-flow-statement` + period buckets + finance tab | CR-SCALE-01 | Transfers excluded; AR≠cash |
+| 3 | Fiscal Year Management | `TA2-FY-*` | §4 | **IMPLEMENTED_FE** | `/fiscal-years` store + UI | CR-AUTH-01 + CR-SCALE-01 | Soft controls; hard close → DEC |
+| 4 | FY Closing & Opening Balances | `TA2-FYC-*` | §5 | **IMPLEMENTED_FE** (ops snapshot) | Closing snapshot + opening link; no GL | `DEC-TA2-FY-CLOSE`, `DEC-TA2-GL-01`, CR-GL-01 | Reopen blocked by default |
+| 5 | Partners & Investors Capital | `TA2-PIC-*` | §6 | **IMPLEMENTED_FE** | `/partners` ledger + statement | `DEC-TA2-PIC-OWN/WD`, `DEC-TA2-PFI-DIST` | Manual ownership default |
+| 6 | Containers & Shipments | `TA2-CSM-*` | §7 | **IMPLEMENTED_FE** (ops) | `/containers` + shipment history | `DEC-TA2-CSM-TRACE` | Exact profit unavailable |
+| 7 | Approval Workflow | `TA2-APW-*` | §8 | **IMPLEMENTED_FE** (local) | `/approvals` FE workflow | **CR-AUTH-01** | Explicitly not server RBAC |
+| 8 | Item Documents & Attachments | `TA2-IDA-*` | §9 | **IMPLEMENTED_FE** (browser) | Photos + PDF/cert/invoice IDB | CR-DOC-01, `DEC-TA2-IDA-PERSIST` | Honesty banner |
+| 9 | Smart Alerts & Notifications | `TA2-SAN-*` | §10 | **IMPLEMENTED_FE** (in-app) | `/alerts` live generators | CR-MSG-01 for push; `DEC-TA2-SAN-THR` | No external push claimed |
+| 10 | Excel Import & Export | `TA2-XIE-*` | §11 | **IMPLEMENTED_FE** (CSV) | Catalog import preview + filtered CSV export | CR-SCALE-01; `DEC-TA2-XIE-DUP` | Explicit dup policy at commit |
+| 11 | Supplier Price History | `TA2-SPH-*` | §12 | **IMPLEMENTED_FE** | `/supplier-purchase-prices` derived | CR-SCALE-01; CVP | Distinct from sell-price history |
+| 12 | Cost Visibility & Financial Permissions | `TA2-CVP-*` | §13 | **IMPLEMENTED_FE** (mask) | `/settings/cost-visibility` | **CR-AUTH-01**; `DEC-TA2-CVP-AUTH` | Presentation ≠ server AuthZ |
+| 13 | Profitability Dashboard | `TA2-PFD-*` | §14 | **IMPLEMENTED_FE** | `/reports/profitability-dashboard` | CR-SCALE-01, CR-AUTH-01 | Shared selectors; net profit blocked |
+
+### 8.2 Full requirement ID registry
+
+> **Verification refresh 2026-12-07 (final delivery):** FE implementation under owner authorization. **Capability-level status is §8.1**. Per-ID Final Status is authoritative in [`FINAL_ANNEX_01_02_COMPLETION_MATRIX.md`](./FINAL_ANNEX_01_02_COMPLETION_MATRIX.md) (supersedes stale NOT_IMPLEMENTED seed rows below for FE-deliverable IDs). Exact financial acceptance remains gated by open `DEC-TA2-*` and architecture CRs. Handover: [`FINAL_ANNEX_01_02_CLIENT_HANDOVER_REPORT.md`](./FINAL_ANNEX_01_02_CLIENT_HANDOVER_REPORT.md).  
+> **FE-deliverable score (Annex 02):** **293 / 293** PASS within authorized FE set; **9** backend/CR BLOCKED; **52** DEC-interim PARTIAL (labeled estimates / soft policies). Reclassified FE PASS: `TA2-APW-AC-04`, `TA2-IDA-02-06`.
+
+#### 8.2.1 Module 01 — `TA2-PFI-*` (Annex §2)
+
+| ID | Requirement (short) | Status | Classification | Notes |
+|----|---------------------|--------|----------------|-------|
+| TA2-PFI-01-01 | Gross profit amount per item | NOT_IMPLEMENTED | Partial FE | — |
+| TA2-PFI-01-02 | Gross margin % + markup % labeled | NOT_IMPLEMENTED | Partial FE | 40% example = markup |
+| TA2-PFI-01-03 | Approved cost basis | BLOCKED (design) | Awaiting decision | `DEC-TA2-COST-01` |
+| TA2-PFI-01-04 | Filters item/category/date | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-PFI-01-05 | Qty/revenue/COGS/profit columns | NOT_IMPLEMENTED | Partial FE | — |
+| TA2-PFI-01-06 | Drill-down to SI/SR | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-PFI-02-01 | Customer profitability report | NOT_IMPLEMENTED | Partial FE | — |
+| TA2-PFI-02-02 | Revenue ≠ profit | NOT_IMPLEMENTED | Frontend-compatible | Honesty |
+| TA2-PFI-02-03 | Filters customer/item/dims | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-PFI-DIM` |
+| TA2-PFI-02-04 | AR outstanding separate | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-PFI-02-05 | Returns/discounts/expenses treatment | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-PFI-RET/DISC` |
+| TA2-PFI-03-01 | Supplier-associated profitability | NOT_IMPLEMENTED | Awaiting decision | Method A/B/C |
+| TA2-PFI-03-02 | Mixed-stock behavior | NOT_IMPLEMENTED | Awaiting decision | — |
+| TA2-PFI-03-03 | No fabricated exact supplier profit | BLOCKED (design) | Awaiting decision | `DEC-TA2-PFI-SUP` |
+| TA2-PFI-AC-01…05 | Acceptance set | NOT_IMPLEMENTED | — | See Annex §2.8 |
+
+#### 8.2.2 Module 02 — `TA2-CFM-*` (Annex §3)
+
+| ID | Requirement (short) | Status | Classification | Notes |
+|----|---------------------|--------|----------------|-------|
+| TA2-CFM-01-01…04 | Cash inflows classes | NOT_IMPLEMENTED | Partial FE | Inputs: receipts |
+| TA2-CFM-02-01…05 | Cash outflows classes | NOT_IMPLEMENTED | Partial FE | Inputs: payments |
+| TA2-CFM-03-01 | Opening cash | NOT_IMPLEMENTED | Partial FE | — |
+| TA2-CFM-03-02 | Total in/out | NOT_IMPLEMENTED | Partial FE | — |
+| TA2-CFM-03-03 | Closing = open + in − out | NOT_IMPLEMENTED | Frontend-compatible | Formula |
+| TA2-CFM-03-04 | Daily/monthly/annual views | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-CFM-03-05 | Account breakdown | NOT_IMPLEMENTED | Partial FE | — |
+| TA2-CFM-03-06 | Date filtering | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-CFM-03-07 | Drill-down | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-CFM-04-01…03 | Internal transfer treatment | NOT_IMPLEMENTED | Frontend-compatible | Not external income |
+| TA2-CFM-AC-01…05 | Acceptance set | NOT_IMPLEMENTED | — | See Annex §3.8 |
+
+#### 8.2.3 Module 03 — `TA2-FY-*` (Annex §4)
+
+| ID | Requirement (short) | Status | Classification | Notes |
+|----|---------------------|--------|----------------|-------|
+| TA2-FY-01 | Create FY dates | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-FY-02 | Display current FY | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-FY-03 | View previous FYs | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-FY-04 | Associate transactions to period | NOT_IMPLEMENTED | Partial FE | — |
+| TA2-FY-05 | Reject end &lt; start | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-FY-06 | Prevent overlaps | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-FY-07 | Reports by FY | NOT_IMPLEMENTED | Partial FE | — |
+| TA2-FY-08 | Open vs closed | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-FY-09 | Post-close controls | NOT_IMPLEMENTED | Awaiting decision + CR-AUTH-01 | `DEC-TA2-FY-CLOSE` |
+| TA2-FY-10 | Outside-FY handling | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-FY-PERIOD` |
+| TA2-FY-AC-01…04 | Acceptance set | NOT_IMPLEMENTED | — | — |
+
+#### 8.2.4 Module 04 — `TA2-FYC-*` (Annex §5)
+
+| ID | Requirement (short) | Status | Classification | Notes |
+|----|---------------------|--------|----------------|-------|
+| TA2-FYC-01-01…11 | Closing snapshot elements | NOT_IMPLEMENTED | Partial FE / Awaiting | Valuation → COST-01 |
+| TA2-FYC-02-01…06 | Opening balances + link/verify/dedupe/audit | NOT_IMPLEMENTED | Partial FE | — |
+| TA2-FYC-03 | Pre-close / reconcile / reopen process | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-FY-CLOSE/REOPEN` |
+| TA2-FYC-AC-01…05 | Acceptance set | NOT_IMPLEMENTED | — | GL not invented |
+
+#### 8.2.5 Module 05 — `TA2-PIC-*` (Annex §6)
+
+| ID | Requirement (short) | Status | Classification | Notes |
+|----|---------------------|--------|----------------|-------|
+| TA2-PIC-01-01…09 | Partner profile fields | NOT_IMPLEMENTED | Frontend-compatible | Docs → IDA |
+| TA2-PIC-02-01…11 | Capital contributions ledger | NOT_IMPLEMENTED | Partial FE | Append-only |
+| TA2-PIC-03-01…05 | Ownership % + history + effective dates | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-PIC-OWN` |
+| TA2-PIC-04-01…08 | Profit allocation / distributable profit | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-PFI-DIST` |
+| TA2-PIC-05-01…05 | Withdrawals + classification | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-PIC-WD` |
+| TA2-PIC-06 | Partner statement | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-PIC-07-01…08 | Partner reports | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-PIC-AC-01…06 | Acceptance set | NOT_IMPLEMENTED | — | — |
+
+#### 8.2.6 Module 06 — `TA2-CSM-*` (Annex §7)
+
+| ID | Requirement (short) | Status | Classification | Related Files | Notes |
+|----|---------------------|--------|----------------|---------------|-------|
+| TA2-CSM-01-01…14 | Container profile | PARTIALLY_IMPLEMENTED | Partial FE | `import-shipments-store` | Annex 01 subset exists |
+| TA2-CSM-02-01…04 | Status workflow + history + invalid transitions | NOT_IMPLEMENTED | Partial FE | status enum shorter today | `DEC-TA2-CSM-MAP/WF` |
+| TA2-CSM-03-01…07 | Contents expected/received/damage | PARTIALLY_IMPLEMENTED | Partial FE | shipment lines | — |
+| TA2-CSM-04-01…04 | Costs + allocation methods | PARTIALLY_IMPLEMENTED | Partial FE | `import-costs-store` | Annex 01 §33 methods |
+| TA2-CSM-05-01…02 | Container profitability + no fabrication | BLOCKED (design) | Awaiting decision | — | `DEC-TA2-CSM-TRACE` |
+| TA2-CSM-06-01…09 | Container reports | NOT_IMPLEMENTED | Partial FE | — | — |
+| TA2-CSM-AC-01…06 | Acceptance set | NOT_IMPLEMENTED | — | — | — |
+
+#### 8.2.7 Module 07 — `TA2-APW-*` (Annex §8)
+
+| ID | Requirement (short) | Status | Classification | Notes |
+|----|---------------------|--------|----------------|-------|
+| TA2-APW-01-01…07 | Configurable approval rules / thresholds | NOT_IMPLEMENTED | Partial FE | `DEC-TA2-APW-OPS` |
+| TA2-APW-02 | Status model | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-APW-03 | Approval records / history | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-APW-04 | FE vs server enforcement honesty | NOT_IMPLEMENTED | Backend for real AuthZ | **CR-AUTH-01** |
+| TA2-APW-05 | Approval reports | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-APW-AC-01…05 | Acceptance set | NOT_IMPLEMENTED | — | — |
+
+#### 8.2.8 Module 08 — `TA2-IDA-*` (Annex §9)
+
+| ID | Requirement (short) | Status | Classification | Related Files | Notes |
+|----|---------------------|--------|----------------|---------------|-------|
+| TA2-IDA-01-01 | Item photos | PARTIALLY_IMPLEMENTED | Partial FE | item/spare details | Annex 01 photo |
+| TA2-IDA-01-02 | PDF catalogues | NOT_IMPLEMENTED | Partial FE | — | Mandated category |
+| TA2-IDA-01-03 | Product certificates | NOT_IMPLEMENTED | Partial FE | — | Mandated category |
+| TA2-IDA-01-04 | Supplier invoices (attachments) | NOT_IMPLEMENTED | Partial FE | — | Mandated category |
+| TA2-IDA-01-05 | Extra categories | NOT_IMPLEMENTED | Awaiting decision | — | `DEC-TA2-IDA-CAT` |
+| TA2-IDA-02-01…04 | Upload/list/metadata/limits | PARTIALLY_IMPLEMENTED | Partial FE | attachments panels | Limits pending |
+| TA2-IDA-02-05 | No false durable storage claim | PARTIALLY_IMPLEMENTED | Frontend-compatible | — | Honesty |
+| TA2-IDA-02-06 | Activity log attach/remove | PARTIALLY_IMPLEMENTED | Partial FE | activity helpers | — |
+| TA2-IDA-02-07 | Multiple per category | PARTIALLY_IMPLEMENTED | Partial FE | — | — |
+| TA2-IDA-02-08 | Durable multi-user persistence | NOT_IMPLEMENTED | Backend / CR | — | CR-DOC-01 |
+| TA2-IDA-AC-01…05 | Acceptance set | NOT_IMPLEMENTED | — | — | — |
+
+#### 8.2.9 Module 09 — `TA2-SAN-*` (Annex §10)
+
+| ID | Requirement (short) | Status | Classification | Notes |
+|----|---------------------|--------|----------------|-------|
+| TA2-SAN-01-01 | Low stock alert | PARTIALLY_IMPLEMENTED | Partial FE | `/low-stock` signals exist; not alert center |
+| TA2-SAN-01-02 | Overdue customer balances | NOT_IMPLEMENTED | Partial FE | AR aging inputs exist |
+| TA2-SAN-01-03 | Due invoices | NOT_IMPLEMENTED | Partial FE | — |
+| TA2-SAN-01-04 | Container arrival | NOT_IMPLEMENTED | Partial FE | shipment ETA exists |
+| TA2-SAN-02-01…05 | In-app center, deep-link, ack, refresh, thresholds | NOT_IMPLEMENTED | Partial / Awaiting | `DEC-TA2-SAN-THR` |
+| TA2-SAN-02-06 | Role-based alert visibility | NOT_IMPLEMENTED | Backend enforce | CR-AUTH-01 |
+| TA2-SAN-02-07 | External push delivery | NOT_IMPLEMENTED | Backend / CR | CR-MSG-01 patterns |
+| TA2-SAN-02-08 | Shared multi-user alert state | NOT_IMPLEMENTED | Backend / CR | CR-SCALE-01 |
+| TA2-SAN-AC-01…05 | Acceptance set | NOT_IMPLEMENTED | — | — |
+
+#### 8.2.10 Module 10 — `TA2-XIE-*` (Annex §11)
+
+| ID | Requirement (short) | Status | Classification | Notes |
+|----|---------------------|--------|----------------|-------|
+| TA2-XIE-01-01…04 | Filtered export + honesty + i18n + CVP columns | PARTIALLY_IMPLEMENTED | Partial FE | Dense-list CSV patterns exist |
+| TA2-XIE-02-01…05 | Template/validate/preview/confirm + ~5k use case | NOT_IMPLEMENTED | Partial FE | 5k durable → CR-SCALE-01 |
+| TA2-XIE-02-06 | Duplicate handling policy | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-XIE-DUP` |
+| TA2-XIE-02-07 | No fake import success | PARTIALLY_IMPLEMENTED | Frontend-compatible | Design-system rule |
+| TA2-XIE-02-08 | Import batch activity log | NOT_IMPLEMENTED | Partial FE | — |
+| TA2-XIE-02-09 | Server-validated import API | NOT_IMPLEMENTED | Backend / CR | CR-SCALE-01 + CR-AUTH-01 |
+| TA2-XIE-03-01…03 | Supported entities | NOT_IMPLEMENTED | Awaiting for extras | Catalog primary |
+| TA2-XIE-AC-01…05 | Acceptance set | NOT_IMPLEMENTED | — | — |
+
+#### 8.2.11 Module 11 — `TA2-SPH-*` (Annex §12)
+
+| ID | Requirement (short) | Status | Classification | Notes |
+|----|---------------------|--------|----------------|-------|
+| TA2-SPH-01-01…08 | Supplier price history fields | NOT_IMPLEMENTED | Frontend-compatible | ≠ `TA-31` sell history |
+| TA2-SPH-02-01…02 | Append-only + auto-capture from purchasing | NOT_IMPLEMENTED | Partial FE | — |
+| TA2-SPH-02-03 | Manual observations | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-SPH-MAN` |
+| TA2-SPH-02-04…06 | Query/trend + distinguish landed/sell | NOT_IMPLEMENTED | Frontend-compatible | — |
+| TA2-SPH-02-07 | CVP visibility | NOT_IMPLEMENTED | Partial FE / CR-AUTH-01 | Module 12 |
+| TA2-SPH-02-08 | Durable shared history | NOT_IMPLEMENTED | Backend / CR | CR-SCALE-01 |
+| TA2-SPH-AC-01…05 | Acceptance set | NOT_IMPLEMENTED | — | — |
+
+#### 8.2.12 Module 12 — `TA2-CVP-*` (Annex §13)
+
+| ID | Requirement (short) | Status | Classification | Notes |
+|----|---------------------|--------|----------------|-------|
+| TA2-CVP-01-01…05 | Protected data classes | NOT_IMPLEMENTED | Spec | Cost/profit/supplier/partner/cash? |
+| TA2-CVP-02-01…04 | Permission keys + UI mask + export omit + nav deny | NOT_IMPLEMENTED | Partial FE | — |
+| TA2-CVP-02-05 | Honesty: FE ≠ server security | NOT_IMPLEMENTED | Frontend-compatible | Mandatory |
+| TA2-CVP-02-06 | Grant authority | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-CVP-AUTH` |
+| TA2-CVP-02-07 | Server-side enforcement | NOT_IMPLEMENTED | Backend / CR | **CR-AUTH-01** |
+| TA2-CVP-AC-01…05 | Acceptance set | NOT_IMPLEMENTED | — | — |
+
+#### 8.2.13 Module 13 — `TA2-PFD-*` (Annex §14)
+
+| ID | Requirement (short) | Status | Classification | Notes |
+|----|---------------------|--------|----------------|-------|
+| TA2-PFD-01-01 | Daily profitability | NOT_IMPLEMENTED | Partial FE | — |
+| TA2-PFD-01-02 | Monthly profitability | NOT_IMPLEMENTED | Partial FE | — |
+| TA2-PFD-01-03 | Annual / FY profitability | NOT_IMPLEMENTED | Partial FE | Needs Module 03 |
+| TA2-PFD-02-01 | Item dimension | NOT_IMPLEMENTED | Partial FE | `TA2-PFI-01` |
+| TA2-PFD-02-02 | Supplier dimension | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-PFI-SUP` |
+| TA2-PFD-02-03 | Customer dimension | NOT_IMPLEMENTED | Partial FE | `TA2-PFI-02` |
+| TA2-PFD-02-04 | Container dimension | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-CSM-TRACE` |
+| TA2-PFD-03-01…08 | Labels, filters, drill-down, CVP, honesty, charts, durability | NOT_IMPLEMENTED | Mixed | CR-SCALE-01 / CR-AUTH-01 |
+| TA2-PFD-AC-01…05 | Acceptance set | NOT_IMPLEMENTED | — | — |
+
+### 8.3 Open decisions (`DEC-TA2-*`) — authoritative list in Annex 02 §16
+
+Highest blockers for exact financial / security acceptance:
+
+`DEC-TA2-COST-01`, `DEC-TA2-PFI-SUP`, `DEC-TA2-CSM-TRACE`, `DEC-TA2-PIC-OWN`, `DEC-TA2-PIC-WD`, `DEC-TA2-PFI-DIST`, `DEC-TA2-FY-CLOSE`, `DEC-TA2-GL-01`, `DEC-TA2-XIE-DUP`, `DEC-TA2-CVP-AUTH`, `DEC-TA2-IDA-PERSIST`, `DEC-TA2-APW-OPS`.
+
+### 8.4 Duplicate-ID / missing-reference check (2026-12-07)
+
+| Check | Result |
+|-------|--------|
+| Annex 02 prefixes vs Annex 01 `TA-*` | **No collision** (`TA2-` prefix) |
+| New module prefixes | `SAN`, `XIE`, `SPH`, `CVP`, `PFD` added; Modules 01–08 prefixes preserved |
+| Modules 01–08 existing IDs | **Preserved** (no renumber) |
+| Coverage matrix | Annex 02 §19 — all 13 capabilities |
+| Missing Modules 09–13 (pre-correction) | **Corrected** this pass |
+
+### 8.5 Maintenance for `TA2-*`
+
+1. Implement only after Annex 02 written approval (`CR-ANNEX-02`) and any required architecture CRs.  
+2. Update rows here with status / files / evidence.  
+3. Never rewrite Annex 01 to absorb Annex 02.  
+4. Never mark server security satisfied by FE approval UI or FE cost masking.  
+5. Do not invent accounting policies to clear `DEC-TA2-*` rows.

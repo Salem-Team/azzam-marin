@@ -1,9 +1,9 @@
 # الملحق رقم (1) — الملحق الفني ونطاق العمل
 
-> **Status:** Authoritative contractual source (Technical Annex).  
+> **Status:** Authoritative contractual source (Technical Annex 01 / الملحق رقم 1).  
 > **Language:** Original Arabic text preserved.  
 > **Governance:** All current and future development must remain compliant with this annex.  
-> **Related:** [`REQUIREMENTS_TRACEABILITY.md`](./REQUIREMENTS_TRACEABILITY.md) · [`PROJECT_COMPLIANCE_RULES.md`](./PROJECT_COMPLIANCE_RULES.md)  
+> **Related:** [`REQUIREMENTS_TRACEABILITY.md`](./REQUIREMENTS_TRACEABILITY.md) · [`PROJECT_COMPLIANCE_RULES.md`](./PROJECT_COMPLIANCE_RULES.md) · [`TECHNICAL_ANNEX_02.md`](./TECHNICAL_ANNEX_02.md) (additional next-phase scope — does **not** replace this file)  
 > **Do not** rewrite, summarize away, or silently amend requirements in this file. Scope changes require a documented Change Request / written approval; keep the original text here.
 
 ---
