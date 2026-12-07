@@ -7,6 +7,10 @@ import {
   filterSpareParts,
   summarizeSparePartsKpis,
 } from "@/lib/catalog-query";
+import {
+  __resetInventoryStockStoreForTests,
+  restoreInventoryStockState,
+} from "@/lib/inventory-stock-store";
 import type { CatalogItem, SparePartRecord } from "@/types/catalog";
 
 const items: CatalogItem[] = [
@@ -211,8 +215,32 @@ describe("filterSpareParts", () => {
         { ...DEFAULT_SPARE_FILTERS, stockLevel: "below_min" },
         null,
       ).map((p) => p.id),
-      ["sp-a"],
+      [],
     );
+    restoreInventoryStockState({
+      balances: [
+        {
+          warehouseId: "wh-test",
+          itemId: "item-a",
+          qty: 5,
+          updatedAt: "2026-10-20T00:00:00.000Z",
+        },
+      ],
+      movements: [],
+    });
+    try {
+      assert.deepEqual(
+        filterSpareParts(
+          parts,
+          byId,
+          { ...DEFAULT_SPARE_FILTERS, stockLevel: "below_min" },
+          null,
+        ).map((p) => p.id),
+        ["sp-a"],
+      );
+    } finally {
+      __resetInventoryStockStoreForTests();
+    }
     assert.deepEqual(
       filterSpareParts(
         parts,
@@ -247,12 +275,30 @@ describe("filterSpareParts", () => {
 
 describe("summarizeSparePartsKpis / countActiveSpareFilters", () => {
   it("derives KPIs from linked items and other category", () => {
-    const kpi = summarizeSparePartsKpis(parts, mapOf(items));
-    assert.equal(kpi.total, 3);
-    assert.equal(kpi.active, 2);
-    assert.equal(kpi.lowStock, 1);
-    assert.equal(kpi.uncategorized, 1);
-    assert.equal(kpi.inactive, 1);
+    const emptyLedger = summarizeSparePartsKpis(parts, mapOf(items));
+    assert.equal(emptyLedger.total, 3);
+    assert.equal(emptyLedger.active, 2);
+    assert.equal(emptyLedger.lowStock, 0);
+    assert.equal(emptyLedger.uncategorized, 1);
+    assert.equal(emptyLedger.inactive, 1);
+
+    restoreInventoryStockState({
+      balances: [
+        {
+          warehouseId: "wh-test",
+          itemId: "item-a",
+          qty: 5,
+          updatedAt: "2026-10-20T00:00:00.000Z",
+        },
+      ],
+      movements: [],
+    });
+    try {
+      const kpi = summarizeSparePartsKpis(parts, mapOf(items));
+      assert.equal(kpi.lowStock, 1);
+    } finally {
+      __resetInventoryStockStoreForTests();
+    }
   });
 
   it("counts active spare filters", () => {

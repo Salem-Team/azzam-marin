@@ -11,8 +11,8 @@ export type SpareStockBadgeId =
   | "active";
 
 /**
- * Prefer live warehouse balances when any exist for the item; otherwise
- * fall back to CatalogItem demo `qtyOnHand`. Never invent warehouse rows.
+ * Operational on-hand is the warehouse ledger (0 when no balance rows).
+ * Never treats CatalogItem.qtyOnHand as stock and never invents warehouse rows.
  * Delegates to shared `effectiveItemOnHandQty` (see item-on-hand.ts).
  */
 export function effectiveSpareOnHandQty(

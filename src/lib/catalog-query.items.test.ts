@@ -7,6 +7,10 @@ import {
   filterItems,
   summarizeItemsKpis,
 } from "@/lib/catalog-query";
+import {
+  __resetInventoryStockStoreForTests,
+  restoreInventoryStockState,
+} from "@/lib/inventory-stock-store";
 import type { CatalogItem, MarineEngineRecord } from "@/types/catalog";
 
 const sample: CatalogItem[] = [
@@ -156,14 +160,44 @@ describe("filterItems", () => {
   });
 
   it("filters by type, status, stock level, and sorts by code", () => {
-    const below = filterItems(
+    const catalogOnly = filterItems(
       sample,
       { ...DEFAULT_ITEM_FILTERS, stockLevel: "below_min" },
       "en",
       null,
     );
-    assert.equal(below.length, 1);
-    assert.equal(below[0]?.itemCode, "ITM-0001");
+    assert.equal(catalogOnly.length, 0);
+    const out = filterItems(
+      sample,
+      { ...DEFAULT_ITEM_FILTERS, stockLevel: "out" },
+      "en",
+      null,
+    );
+    assert.equal(out.some((row) => row.itemCode === "ITM-0001"), true);
+
+    restoreInventoryStockState({
+      balances: [
+        {
+          warehouseId: "wh-test",
+          itemId: "item-a",
+          qty: 5,
+          updatedAt: "2026-03-15T00:00:00.000Z",
+        },
+      ],
+      movements: [],
+    });
+    try {
+      const below = filterItems(
+        sample,
+        { ...DEFAULT_ITEM_FILTERS, stockLevel: "below_min" },
+        "en",
+        null,
+      );
+      assert.equal(below.length, 1);
+      assert.equal(below[0]?.itemCode, "ITM-0001");
+    } finally {
+      __resetInventoryStockStoreForTests();
+    }
 
     const inactive = filterItems(
       sample,

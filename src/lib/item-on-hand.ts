@@ -1,21 +1,25 @@
 /**
  * Shared item on-hand quantity rule (frontend inventory ledger).
  *
- * Rule:
- * - If any warehouse balance row exists for the item → use the sum of those
- *   rows (ledger). A ledger sum of 0 is a real recorded quantity.
- * - If no balance rows exist → fall back to CatalogItem.qtyOnHand as
- *   catalog-demo only. That fallback is NOT a verified physical count of zero
- *   and must never invent warehouse rows.
- * - Viewing / rendering never mutates inventory.
+ * Operational quantity (qty / availableQty) is the warehouse ledger only:
+ * - Balance rows exist → sum of those rows, including a real zero.
+ * - No balance rows → operational qty is 0. Source stays `catalog-demo`
+ *   so the UI can disclose CatalogItem.qtyOnHand as catalogSeedQty.
+ *   That seed is not stock in any warehouse and must never be treated as
+ *   transferable, sellable, or on-hand.
+ * - Viewing / rendering never mutates inventory and never invents warehouse rows.
  */
 
-import { sumStockQtyForItem } from "@/lib/inventory-stock-store";
+import {
+  getStockQty,
+  sumStockQtyForItem,
+} from "@/lib/inventory-stock-store";
 import type { CatalogItem } from "@/types/catalog";
 
 export type ItemOnHandSource = "ledger" | "catalog-demo";
 
 export interface ItemOnHandResolution {
+  /** Operational on-hand: ledger sum, or 0 when the item has no ledger rows. */
   qty: number;
   source: ItemOnHandSource;
   /**
@@ -23,15 +27,30 @@ export interface ItemOnHandResolution {
    * Always 0 with an honest disclosure — never invent reservations.
    */
   reservedQty: number;
+  /** Same as qty. Reserved is not subtracted because it is not tracked. */
   availableQty: number;
+  /** Ledger sum, or 0 when no rows exist. */
+  ledgerQty: number;
+  /** Catalog master qtyOnHand. Informational only — not warehouse stock. */
+  catalogSeedQty: number;
+}
+
+function emptyResolution(): ItemOnHandResolution {
+  return {
+    qty: 0,
+    source: "catalog-demo",
+    reservedQty: 0,
+    availableQty: 0,
+    ledgerQty: 0,
+    catalogSeedQty: 0,
+  };
 }
 
 export function resolveItemOnHand(
   item: CatalogItem | undefined,
 ): ItemOnHandResolution {
-  if (!item) {
-    return { qty: 0, source: "catalog-demo", reservedQty: 0, availableQty: 0 };
-  }
+  if (!item) return emptyResolution();
+  const catalogSeedQty = item.qtyOnHand;
   const ledgerSum = sumStockQtyForItem(item.id);
   if (ledgerSum != null) {
     return {
@@ -39,14 +58,27 @@ export function resolveItemOnHand(
       source: "ledger",
       reservedQty: 0,
       availableQty: ledgerSum,
+      ledgerQty: ledgerSum,
+      catalogSeedQty,
     };
   }
   return {
-    qty: item.qtyOnHand,
+    qty: 0,
     source: "catalog-demo",
     reservedQty: 0,
-    availableQty: item.qtyOnHand,
+    availableQty: 0,
+    ledgerQty: 0,
+    catalogSeedQty,
   };
+}
+
+/** Qty that can leave this warehouse. Ledger row only — never catalog seed. */
+export function availableQtyInWarehouse(
+  warehouseId: string,
+  itemId: string,
+): number {
+  if (!warehouseId || !itemId) return 0;
+  return getStockQty(warehouseId, itemId);
 }
 
 /** Numeric on-hand for badges, filters, and cross-module display. */

@@ -1,7 +1,10 @@
 # Final QA and Regression Report — Annex 01 + 02
 
 > **Date:** 2026-12-07  
-> **Evidence folder:** [`qa-evidence/final-annex-completion/`](./qa-evidence/final-annex-completion/)
+> **Fresh re-run:** `npm test` **512/512 PASS** (same suite count as prior baseline — no tests removed).  
+> **Runtime:** local `:3467` HTTP 200 · live `https://azzam.rootk-eg.com` Playwright **26/26** (`docs/_qa-artifacts/production-acceptance.json`).  
+> **Evidence folder:** [`qa-evidence/final-annex-completion/`](./qa-evidence/final-annex-completion/)  
+> **Canonical handover:** [`FINAL_CLIENT_HANDOVER_REPORT.md`](./FINAL_CLIENT_HANDOVER_REPORT.md)
 
 ---
 

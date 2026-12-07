@@ -12,7 +12,7 @@ import type { Locale } from "@/types/i18n";
 import type { DateRangeValue } from "@/lib/date-range";
 import { effectiveItemOnHandQty } from "@/lib/item-on-hand";
 
-/** Shared on-hand rule (ledger when rows exist; else catalog-demo). */
+/** Operational on-hand: warehouse ledger sum, or 0 when no ledger rows. */
 function effectiveOnHand(item: CatalogItem): number {
   return effectiveItemOnHandQty(item);
 }
@@ -471,7 +471,7 @@ export function countActiveSpareFilters(
 
 /**
  * Spare Parts directory KPIs from specialized records + linked item spine.
- * Stock thresholds use shared item-on-hand (ledger or catalog-demo fallback).
+ * Stock thresholds use operational ledger qty (0 when the item has no ledger rows).
  */
 export function summarizeSparePartsKpis(
   parts: readonly SparePartRecord[],

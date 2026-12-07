@@ -611,7 +611,7 @@ describe("cross-module acceptance (isolated fixture)", () => {
       assert.notEqual(r.source, "catalog-demo");
     });
 
-    it("Case 3: no ledger rows → catalog-demo (qty 40)", () => {
+    it("Case 3: no ledger rows → operational 0 and catalog seed 40", () => {
       assert.equal(sumStockQtyForItem(fx.itemD.id), null);
       assert.equal(
         balancesForCatalogItem(listStockBalances(), fx.itemD.id).length,
@@ -619,7 +619,8 @@ describe("cross-module acceptance (isolated fixture)", () => {
       );
       const r = resolveItemOnHand(fx.itemD);
       assert.equal(r.source, "catalog-demo");
-      assert.equal(r.qty, 40);
+      assert.equal(r.qty, 0);
+      assert.equal(r.catalogSeedQty, 40);
     });
   });
 

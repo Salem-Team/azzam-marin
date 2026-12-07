@@ -547,6 +547,16 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
               </div>
             </div>
 
+            {onHand.catalogSeedQty !== onHand.qty ? (
+              <p className="text-[12px] text-[var(--am-text-secondary)]">
+                {tc(locale, "items.header.catalogNotWarehouse")}{" "}
+                <span dir="ltr">
+                  {tc(locale, "items.header.catalogQty")}: {onHand.catalogSeedQty}{" "}
+                  {item.unitOfMeasure}
+                </span>
+              </p>
+            ) : null}
+
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
               <HeaderStat
                 label={tc(locale, "items.header.availableQty")}
@@ -1080,13 +1090,13 @@ function OverviewPanel({
           <CardHeader title={tc(locale, "items.section.stock")} />
           <div className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-4">
             <MiniStock
-              label={tc(locale, "items.inventory.available")}
+              label={tc(locale, "items.header.warehouseQty")}
               value={String(resolveItemOnHand(item).qty)}
               tone="green"
             />
             <MiniStock
-              label={tc(locale, "items.inventory.total")}
-              value={String(resolveItemOnHand(item).qty)}
+              label={tc(locale, "items.header.catalogQty")}
+              value={String(resolveItemOnHand(item).catalogSeedQty)}
               tone="blue"
             />
             <MiniStock
@@ -1428,7 +1438,7 @@ function InventoryPanel({
         />
         <MiniStock
           label={tc(locale, "items.inventory.total")}
-          value={String(onHand.qty)}
+          value={String(onHand.ledgerQty)}
           tone="blue"
           large
         />
@@ -1449,6 +1459,14 @@ function InventoryPanel({
         <h3 className="px-4 pt-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]">
           {tc(locale, "items.inventory.warehouseBalances")}
         </h3>
+        {onHand.catalogSeedQty !== onHand.ledgerQty ? (
+          <p className="px-4 pt-2 text-[12px] text-[var(--am-text-secondary)]">
+            {tc(locale, "items.header.catalogNotWarehouse")}{" "}
+            <span dir="ltr">
+              {onHand.catalogSeedQty} {item.unitOfMeasure}
+            </span>
+          </p>
+        ) : null}
         {itemBalances.length === 0 ? (
           <p className="px-4 py-3 text-[12.5px] text-[var(--am-text-secondary)]">
             {tc(locale, "items.inventory.noBalances")}

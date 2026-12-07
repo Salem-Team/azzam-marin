@@ -1,6 +1,6 @@
 /**
  * Low-stock rows derived from CatalogItem + warehouse balances.
- * Uses shared item-on-hand rule (ledger when rows exist; else catalog-demo).
+ * Uses operational ledger qty (0 when the item has no warehouse balance rows).
  */
 
 import { effectiveItemOnHandQty } from "@/lib/item-on-hand";

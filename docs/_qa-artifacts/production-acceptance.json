@@ -1,170 +1,222 @@
 {
-  "at": "2026-12-04T12:12:34.497Z",
+  "base": "https://azzam.rootk-eg.com",
+  "at": "2026-12-07T06:56:31.174Z",
   "passed": 26,
   "failed": 0,
   "results": [
     {
-      "r": "/dashboard",
+      "route": "/dashboard",
       "status": 200,
+      "ms": 4451,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/items",
+      "route": "/items",
       "status": 200,
+      "ms": 2114,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/warehouses",
+      "route": "/warehouses",
       "status": 200,
+      "ms": 992,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/warehouses/wh-main",
+      "route": "/warehouses/wh-main",
       "status": 200,
+      "ms": 1719,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/stock-movements",
+      "route": "/stock-movements",
       "status": 200,
+      "ms": 876,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/stock-transfers",
+      "route": "/stock-transfers",
       "status": 200,
+      "ms": 971,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/stock-adjustments",
+      "route": "/stock-adjustments",
       "status": 200,
+      "ms": 779,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/stocktaking",
+      "route": "/stocktaking",
       "status": 200,
+      "ms": 902,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/low-stock",
+      "route": "/low-stock",
       "status": 200,
+      "ms": 749,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/reports/inventory",
+      "route": "/reports/inventory",
       "status": 200,
+      "ms": 751,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/suppliers",
+      "route": "/suppliers",
       "status": 200,
+      "ms": 842,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/purchase-orders",
+      "route": "/purchase-orders",
       "status": 200,
+      "ms": 834,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/goods-receipts",
+      "route": "/goods-receipts",
       "status": 200,
+      "ms": 867,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/import-shipments",
+      "route": "/import-shipments",
       "status": 200,
+      "ms": 776,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/import-costs",
+      "route": "/import-costs",
       "status": 200,
+      "ms": 847,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/purchase-invoices",
+      "route": "/purchase-invoices",
       "status": 200,
+      "ms": 861,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/supplier-balances",
+      "route": "/supplier-balances",
       "status": 200,
+      "ms": 694,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/customers",
+      "route": "/customers",
       "status": 200,
+      "ms": 828,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/quotations",
+      "route": "/quotations",
       "status": 200,
+      "ms": 646,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/sales-invoices",
+      "route": "/sales-invoices",
       "status": 200,
+      "ms": 685,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/sales-returns",
+      "route": "/sales-returns",
       "status": 200,
+      "ms": 901,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/customer-balances",
+      "route": "/customer-balances",
       "status": 200,
+      "ms": 598,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/receipts-payments",
+      "route": "/receipts-payments",
       "status": 200,
+      "ms": 653,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/quotations?qt=x",
+      "route": "/quotations?qt=missing-id",
       "status": 200,
+      "ms": 701,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/sales-invoices?si=x",
+      "route": "/sales-invoices?si=missing-id",
       "status": 200,
+      "ms": 1275,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     },
     {
-      "r": "/sales-returns?sr=x",
+      "route": "/sales-returns?sr=missing-id",
       "status": 200,
+      "ms": 858,
+      "title": "AZZAM MARINE ERP",
+      "hasErrorBoundary": false,
       "ok": true
     }
   ],
-  "errors": [
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
-    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
-  ],
-  "dir": "rtl"
+  "consoleErrors": [],
+  "localeTheme": {
+    "dir": "rtl",
+    "theme": "light",
+    "classTheme": "O33Dwq_variable P96wva_variable h-full antialiased"
+  }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { Download, Plus, Trash2, Upload } from "lucide-react";
 
@@ -18,12 +18,16 @@ import {
 } from "@/lib/inventory-operations";
 import { exportTransferReportCsv } from "@/lib/inventory-reports";
 import {
-  getStockQty,
+  availableQtyInWarehouse,
+  resolveItemOnHand,
+} from "@/lib/item-on-hand";
+import {
   StockError,
   transferStockBatch,
   useStockMovements,
   useWarehouseStock,
 } from "@/lib/inventory-stock-store";
+import { createSubmitLock } from "@/lib/submit-lock";
 import { useItems } from "@/lib/items-store";
 import { listRowClassName } from "@/lib/list-row-highlight";
 import { useWarehouses } from "@/lib/warehouses-store";
@@ -53,6 +57,8 @@ function StockTransfersInner() {
   const [query, setQuery] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const submitLock = useRef(createSubmitLock());
+  const batchOpId = useRef<string | null>(null);
 
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
   const activeItems = items.filter((i) => i.status === "active");
@@ -117,7 +123,7 @@ function StockTransfersInner() {
   function submit(e: FormEvent) {
     e.preventDefault();
     setError("");
-    if (submitting) return;
+    if (!submitLock.current.tryAcquire()) return;
     setSubmitting(true);
     try {
       const parsed = lines
@@ -126,13 +132,17 @@ function StockTransfersInner() {
       if (!fromWarehouseId || !toWarehouseId || parsed.length === 0) {
         throw new StockError("no-lines");
       }
+      if (!batchOpId.current) {
+        batchOpId.current = `ui-batch-${crypto.randomUUID()}`;
+      }
       transferStockBatch({
         fromWarehouseId,
         toWarehouseId,
         lines: parsed,
         reason,
-        operationId: `ui-batch-${fromWarehouseId}-${toWarehouseId}-${Date.now()}`,
+        operationId: batchOpId.current,
       });
+      batchOpId.current = null;
       toast.push(to(locale, "stock.transferSuccess"));
       setLines([newLine()]);
       setReason("");
@@ -154,7 +164,7 @@ function StockTransfersInner() {
       setError(msg);
       toast.push(msg, "error");
     } finally {
-      setSubmitting(false);
+      submitLock.current.release(() => setSubmitting(false));
     }
   }
 
@@ -263,10 +273,17 @@ function StockTransfersInner() {
 
           <div className="space-y-2">
             {lines.map((line) => {
+              const item = items.find((row) => row.id === line.itemId);
+              const onHand = item ? resolveItemOnHand(item) : null;
               const available =
                 fromWarehouseId && line.itemId
-                  ? getStockQty(fromWarehouseId, line.itemId)
+                  ? availableQtyInWarehouse(fromWarehouseId, line.itemId)
                   : 0;
+              const showTotal =
+                onHand != null && onHand.ledgerQty !== available;
+              const showCatalog =
+                onHand != null &&
+                onHand.catalogSeedQty !== onHand.ledgerQty;
               return (
                 <div
                   key={line.key}
@@ -307,11 +324,34 @@ function StockTransfersInner() {
                       }
                       required
                     />
-                    {fromWarehouseId && line.itemId ? (
-                      <p className="mt-1 text-[11px] text-[var(--am-text-secondary)]">
-                        {to(locale, "stock.available")}:{" "}
-                        <span dir="ltr">{available}</span>
-                      </p>
+                    {fromWarehouseId && line.itemId && onHand ? (
+                      <div className="mt-1 space-y-0.5 text-[11px] text-[var(--am-text-secondary)]">
+                        <p>
+                          {to(locale, "stock.availableInSource")}:{" "}
+                          <span dir="ltr">
+                            {available}
+                            {item ? ` ${item.unitOfMeasure}` : ""}
+                          </span>
+                        </p>
+                        {showTotal && onHand ? (
+                          <p>
+                            {to(locale, "stock.itemTotal")}:{" "}
+                            <span dir="ltr">
+                              {onHand.ledgerQty}
+                              {item ? ` ${item.unitOfMeasure}` : ""}
+                            </span>
+                          </p>
+                        ) : null}
+                        {showCatalog && onHand ? (
+                          <p>
+                            {to(locale, "stock.catalogSeedNote")}{" "}
+                            <span dir="ltr">
+                              {onHand.catalogSeedQty}
+                              {item ? ` ${item.unitOfMeasure}` : ""}
+                            </span>
+                          </p>
+                        ) : null}
+                      </div>
                     ) : null}
                   </label>
                   <div className="flex items-end">

@@ -388,6 +388,9 @@ export type OpsKey =
   | "stock.filterTypeAll"
   | "stock.filterWarehouseAll"
   | "stock.available"
+  | "stock.availableInSource"
+  | "stock.itemTotal"
+  | "stock.catalogSeedNote"
   | "stock.systemQty"
   | "stock.countedQty"
   | "stock.difference"
@@ -843,6 +846,10 @@ const en: Record<OpsKey, string> = {
   "stock.filterTypeAll": "All types",
   "stock.filterWarehouseAll": "All warehouses",
   "stock.available": "Available",
+  "stock.availableInSource": "Available in source warehouse",
+  "stock.itemTotal": "Total in all warehouses",
+  "stock.catalogSeedNote":
+    "Catalog quantity is not stock in a warehouse.",
   "stock.systemQty": "System qty",
   "stock.countedQty": "Counted qty",
   "stock.difference": "Difference",
@@ -1300,6 +1307,9 @@ const ar: Record<OpsKey, string> = {
   "stock.filterTypeAll": "كل الأنواع",
   "stock.filterWarehouseAll": "كل المخازن",
   "stock.available": "المتاح",
+  "stock.availableInSource": "المتاح في مخزن المصدر",
+  "stock.itemTotal": "الإجمالي في كل المخازن",
+  "stock.catalogSeedNote": "كمية الكتالوج ليست رصيد مخزن.",
   "stock.systemQty": "رصيد النظام",
   "stock.countedQty": "الكمية المعدودة",
   "stock.difference": "الفرق",

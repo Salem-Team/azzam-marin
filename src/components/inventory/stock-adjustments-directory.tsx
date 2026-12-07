@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Download, Upload } from "lucide-react";
 
@@ -20,8 +20,9 @@ import {
   buildAdjustmentReport,
   exportAdjustmentReportCsv,
 } from "@/lib/inventory-operations";
+import { availableQtyInWarehouse, resolveItemOnHand } from "@/lib/item-on-hand";
+import { createSubmitLock } from "@/lib/submit-lock";
 import {
-  getStockQty,
   hasOpeningBalance,
   issueStock,
   postOpeningBalance,
@@ -87,12 +88,18 @@ function AdjustmentsInner() {
   const [unitCost, setUnitCost] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const submitLock = useRef(createSubmitLock());
+  const opId = useRef<string | null>(null);
 
   const inputClass =
     "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
 
+  const selectedItem = allItems.find((row) => row.id === itemId);
+  const onHand = selectedItem ? resolveItemOnHand(selectedItem) : null;
   const available =
-    warehouseId && itemId ? getStockQty(warehouseId, itemId) : 0;
+    warehouseId && itemId
+      ? availableQtyInWarehouse(warehouseId, itemId)
+      : 0;
   const openingExists =
     warehouseId && itemId ? hasOpeningBalance(warehouseId, itemId) : false;
 
@@ -155,7 +162,7 @@ function AdjustmentsInner() {
   }
 
   function submit() {
-    if (submitting) return;
+    if (!submitLock.current.tryAcquire()) return;
     setSubmitting(true);
     try {
       if (!warehouseId || !itemId) {
@@ -199,7 +206,8 @@ function AdjustmentsInner() {
           );
           return;
         }
-        const operationId = `ui-adjust-${Date.now()}-${warehouseId}-${itemId}-${counted}-${ref}`;
+        if (!opId.current) opId.current = `ui-adjust-${crypto.randomUUID()}`;
+        const operationId = opId.current;
         const why = `${resolveReason()} diff=${diff > 0 ? "+" : ""}${diff}`;
         if (diff > 0) {
           receiveStock({
@@ -224,6 +232,7 @@ function AdjustmentsInner() {
             operationId,
           });
         }
+        opId.current = null;
         toast.push(to(locale, "ops.saveSuccess"));
         setCountedQty("");
         setReason("");
@@ -236,7 +245,8 @@ function AdjustmentsInner() {
         toast.push(to(locale, "ops.required"), "error");
         return;
       }
-      const operationId = `ui-${mode}-${Date.now()}-${warehouseId}-${itemId}-${n}-${ref}`;
+      if (!opId.current) opId.current = `ui-${mode}-${crypto.randomUUID()}`;
+      const operationId = opId.current;
       if (mode === "receive") {
         receiveStock({
           warehouseId,
@@ -260,6 +270,7 @@ function AdjustmentsInner() {
           operationId,
         });
       }
+      opId.current = null;
       toast.push(to(locale, "ops.saveSuccess"));
       setQty("1");
       setReason("");
@@ -277,7 +288,7 @@ function AdjustmentsInner() {
               : to(locale, "ops.saveError");
       toast.push(msg, "error");
     } finally {
-      setSubmitting(false);
+      submitLock.current.release(() => setSubmitting(false));
     }
   }
 
@@ -418,7 +429,19 @@ function AdjustmentsInner() {
                 </span>
                 <strong className="tabular-nums" dir="ltr">
                   {available}
+                  {selectedItem ? ` ${selectedItem.unitOfMeasure}` : ""}
                 </strong>
+                {onHand && onHand.ledgerQty !== available ? (
+                  <span className="text-[var(--am-text-secondary)]" dir="ltr">
+                    {to(locale, "stock.itemTotal")}: {onHand.ledgerQty}
+                  </span>
+                ) : null}
+                {onHand && onHand.catalogSeedQty !== onHand.ledgerQty ? (
+                  <span className="text-[var(--am-text-secondary)]">
+                    {to(locale, "stock.catalogSeedNote")}{" "}
+                    <span dir="ltr">{onHand.catalogSeedQty}</span>
+                  </span>
+                ) : null}
                 {mode === "opening" && openingExists ? (
                   <StatusBadge
                     label={to(locale, "stock.openingDuplicate")}

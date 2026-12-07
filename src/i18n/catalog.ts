@@ -215,6 +215,9 @@ export type CatalogKey =
   | "items.purchaseHistory.priceNote"
   | "items.actions"
   | "items.header.availableQty"
+  | "items.header.catalogQty"
+  | "items.header.warehouseQty"
+  | "items.header.catalogNotWarehouse"
   | "items.header.minStock"
   | "items.pricing.currencyEgp"
   | "items.pricing.currencyUsd"
@@ -1039,6 +1042,10 @@ const en: Record<CatalogKey, string> = {
     "Unit prices are historical order values — they do not overwrite the item master cost.",
   "items.actions": "Actions",
   "items.header.availableQty": "Available qty",
+  "items.header.catalogQty": "Catalog qty",
+  "items.header.warehouseQty": "Warehouse qty",
+  "items.header.catalogNotWarehouse":
+    "Catalog quantity is not stock in a warehouse. Transfers use the warehouse ledger (0 until a receipt or adjustment is posted).",
   "items.header.minStock": "Min. stock",
   "items.pricing.currencyEgp": "EGP",
   "items.pricing.currencyUsd": "USD",
@@ -1920,6 +1927,10 @@ const ar: Record<CatalogKey, string> = {
     "أسعار الوحدة قيم تاريخية للأمر — ولا تستبدل تكلفة الصنف الأساسية.",
   "items.actions": "إجراءات",
   "items.header.availableQty": "الكمية المتاحة",
+  "items.header.catalogQty": "كمية الكتالوج",
+  "items.header.warehouseQty": "كمية المخازن",
+  "items.header.catalogNotWarehouse":
+    "كمية الكتالوج ليست رصيد مخزن. التحويل يستخدم دفتر المخزن (صفر حتى يُرحّل استلام أو تسوية).",
   "items.header.minStock": "حد المخزون الأدنى",
   "items.pricing.currencyEgp": "الجنيه المصري",
   "items.pricing.currencyUsd": "الدولار الأمريكي",

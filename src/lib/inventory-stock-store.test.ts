@@ -380,8 +380,9 @@ describe("inventory-stock-store", () => {
   it("shared on-hand helpers stay consistent across modules", () => {
     const item = createItem(itemForm({ minStock: "20" }));
     assert.equal(resolveItemOnHand(item).source, "catalog-demo");
-    assert.equal(effectiveItemOnHandQty(item), item.qtyOnHand);
-    assert.equal(effectiveSpareOnHandQty(item), item.qtyOnHand);
+    assert.equal(effectiveItemOnHandQty(item), 0);
+    assert.equal(effectiveSpareOnHandQty(item), 0);
+    assert.equal(resolveItemOnHand(item).catalogSeedQty, item.qtyOnHand);
     assert.equal(sumStockQtyForItem(item.id), null);
 
     const wh = createWarehouse(whForm());
