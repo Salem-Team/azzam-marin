@@ -1,8 +1,9 @@
 # AZZAM MARINE ERP — Continuation Closure Report
 
-**Continuation date:** 2026-12-07 (afternoon verification)  
+**Continuation date:** 2026-12-07 (evening re-verification)  
 **Baseline walk (authoritative):** `walk-1796651762835`  
 **QA base URL:** `http://127.0.0.1:3475`  
+**Git HEAD / deployed commit:** `47fdf78`  
 **App version:** `0.7.2`  
 **Architecture:** Frontend-only (Next.js · React · TypeScript · localStorage stores)
 
@@ -10,19 +11,20 @@
 
 ## 1. Work completed in this continuation
 
-Continued from the confirmed post-rebuild state. Did **not** restart acceptance from zero.
+Continued from the confirmed post-rebuild / post-deploy state. Did **not** restart acceptance from zero. Did **not** re-run the full browser walk (baseline already clean).
 
 | Activity | Result |
 |---|---|
-| Confirm server/process on `:3475` | **PASS** — `next-server` PID listening; `/dashboard` HTTP **200** |
+| Confirm server/process on `:3475` | **PASS** — listening; `/dashboard` HTTP **200** |
 | Treat prior Exit **137** | **Not a defect** — intentional SIGKILL during hydration rebuild / process replacement |
-| Inspect walk `walk-1796651762835` + console log | **PASS** — `ok=true`, 58 steps, **0** defects, **0** console errors |
-| Live soft-nav probe for React `#418` (SPH → profit → profitability) | **PASS** — **0** `#418` / hydration errors captured |
-| Audit `RCT-0001` funding scenario | Classified as **historical test fixture / bad funding path** (see §4) |
-| Verify quotation PDF control (was PARTIAL) | **PASS** on baseline walk + PDF artifact (number + total) |
-| Quality gates (this continuation) | `npm test` **534/534**; `typecheck` PASS; `lint` PASS |
+| Inspect walk `walk-1796651762835` + console | **PASS** — `ok=true`, 58 steps, **0** defects, **0** console errors |
+| Soft-nav probe for React `#418` (SPH → profit → profitability → quotations → cashboxes) | **PASS** — **0** `#418` / hydration hits |
+| Audit `RCT-0001` vs baseline funding | Historical fixture only; **absent** from baseline walk |
+| Quotation PDF (was PARTIAL) | **PASS** on baseline (`D.qt.pdf` + `D.qt.pdf.after_convert`) |
+| Domain + integrity regression (this continuation) | **8/8 PASS** |
+| Production deploy status | Commit `47fdf78` deployed to `https://azzam.rootk-eg.com` — health `ok`; AuthN still **NOT_RUN** |
 
-No new annex-scope code change was required in this continuation: hydration fix, funding integrity, and PDF control were already applied and evidenced by the baseline walk.
+No new annex-scope code change was required in this continuation: hydration fix, funding integrity, and PDF control were already in `47fdf78` and evidenced by the baseline walk.
 
 ---
 
@@ -30,9 +32,9 @@ No new annex-scope code change was required in this continuation: hydration fix,
 
 | Topic | Status | Files / evidence |
 |---|---|---|
-| React `#418` on SPH / profit routes | **Resolved** | `useClientMounted` in `supplier-purchase-prices-workspace.tsx`, `profit-report-workspace.tsx`, `profitability-dashboard-workspace.tsx`; walk console `[]`; live soft-nav probe `errors=[]` |
+| React `#418` on SPH / profit routes | **Resolved** | `useClientMounted` in `supplier-purchase-prices-workspace.tsx`, `profit-report-workspace.tsx`, `profitability-dashboard-workspace.tsx`; walk console `[]`; soft-nav probe `hits=[]` |
 | Supplier payment funding integrity | **Resolved** | Opening-balance cashbox path in walk + `financial-integrity-funding.test.ts`; no customer receipt used to fund AP |
-| Quotation PDF after convert | **Resolved** (was PARTIAL) | Walk steps `D.qt.pdf` + `D.qt.pdf.after_convert`; artifact `walk-1796651762835-QT-2026-0001.pdf` (947 bytes; contains `QT-2026-0001` + `Total: 78 USD`) |
+| Quotation PDF after convert | **Resolved** (was PARTIAL) | Walk steps `D.qt.pdf` + `D.qt.pdf.after_convert`; artifact `walk-1796651762835-QT-2026-0001.pdf` (947 bytes; number + total) |
 
 ---
 
@@ -41,12 +43,12 @@ No new annex-scope code change was required in this continuation: hydration fix,
 | Check | Evidence |
 |---|---|
 | Baseline walk console | `docs/.../console/walk-1796651762835.json` = `[]` |
-| Prior walks with `#418` | e.g. `walk-1796651490036`, `walk-1796651467221` (pre-fix) |
-| Root cause (documented) | Soft-nav SSR empty `getServerSnapshot` vs already-hydrated client stores |
-| Live continuation probe | Soft-nav SPH → `/reports/profit` → `/reports/profitability-dashboard` → **no** `#418` |
-| Dashboard functional | HTTP 200 + interactive shell rendered |
+| Prior walks with `#418` | e.g. `walk-1796651490036` (pre-fix) |
+| Root cause | Soft-nav SSR empty `getServerSnapshot` vs already-hydrated client stores |
+| Evening soft-nav probe | SPH → profit → profitability → quotations → cashboxes → **0** `#418` |
+| Dashboard | HTTP 200 on `:3475` |
 
-**Acceptance target met:** no unexplained hydration errors on the previously affected journey routes; no new runtime regression observed in this probe.
+**Acceptance target met:** no unexplained hydration errors on previously affected routes; no new runtime regression in this probe.
 
 ---
 
@@ -54,7 +56,7 @@ No new annex-scope code change was required in this continuation: hydration fix,
 
 ### What `RCT-0001` was
 
-Seen in **older** walk `walk-1796650449390` step `A.fund.draft`:
+Seen in **older** walk `walk-1796650449390` step `A.fund.draft` only:
 
 | Field | Value |
 |---|---|
@@ -63,31 +65,33 @@ Seen in **older** walk `walk-1796650449390` step `A.fund.draft`:
 | Party | `partyType: customer`, `partyId: cus-alexandria-marine` |
 | Amount | `450 USD` |
 | Links | `salesInvoiceId: null`, `purchaseInvoiceId: null` |
-| `partyBalanceApplied` | `false` (at draft capture) |
+| `partyBalanceApplied` | `false` at draft capture (would become true if posted) |
 
-**Classification:** **Test fixture / journey shortcut** — a customer receipt invented only to inflate cashbox balance before a **supplier** payment. It is **not** proof of a legitimate end-to-end business treasury-funding process.
+**Classification:** **Test fixture / journey shortcut** — a customer receipt invented only to inflate cashbox balance before a **supplier** payment. It is **not** an actual legitimate treasury-funding business process and is **excluded** from proof of E2E funding integrity.
 
 ### Financial meaning if that path is used
 
 Under FE finance-balance rules, posting such a receipt would:
 
 - Increase cashbox / cash movements  
-- Affect customer receipt history / AR credit surplus semantics  
-- **Misclassify** cash as customer collection when no SI exists  
+- Affect customer receipt history / AR credit-surplus semantics  
+- Appear in receipt voucher register as a customer collection without an SI  
+- **Misclassify** cash as customer collection  
 
-That is **wrong business meaning** even if cash arithmetic “nets” after the supplier payment.
+That is wrong business meaning even if cash arithmetic later “nets” after the supplier payment.
 
-### Corrected path (baseline walk)
+### Corrected path (baseline walk — authoritative)
 
 | Check | Result |
 |---|---|
-| Funding | Disposable cashbox `WALK*` with **`cashbox_opening_balance`** = 450 USD |
+| Mentions of `RCT-0001` in baseline JSON | **false** |
+| Funding | Disposable cashbox with **`cashbox_opening_balance`** = 450 USD |
 | New RP vouchers at fund time | **0** |
-| Customer AR / receipts unchanged by funding | **PASS** (walk assertions) |
-| Supplier payment | `PAY-0001` linked to PI + opening-funded cashbox, USD 450 |
-| SI collection (Cycle B) | Separate **SI-linked** customer receipt on `cb-main` (real collection) |
+| Customer AR / receipts unchanged by funding | **PASS** |
+| Supplier payment | `PAY-0001` → PI + opening-funded cashbox, USD 450 |
+| SI collection (Cycle B) | Separate **SI-linked** customer receipt on `cb-main` |
 
-**Do not** treat `RCT-0001` from the prior walk as legitimate funding evidence.
+**Do not** treat historical `RCT-0001` as legitimate funding evidence.
 
 ---
 
@@ -95,9 +99,9 @@ That is **wrong business meaning** even if cash arithmetic “nets” after the 
 
 | Item | Status |
 |---|---|
-| Prior PARTIAL | Convert navigated away; PDF check incomplete |
-| Baseline walk | PDF downloaded on accepted list **before** convert; still available after return |
-| Content | Number + total present; minimal text PDF (no logo chrome) — annex FE path |
+| Prior PARTIAL | Convert navigated to SI list; PDF check incomplete |
+| Baseline | PDF on accepted list **before** convert; still on list after return |
+| Content | Number + total; minimal text PDF (no logo) — annex FE path |
 
 ---
 
@@ -105,13 +109,13 @@ That is **wrong business meaning** even if cash arithmetic “nets” after the 
 
 | Gate | Result |
 |---|---|
-| `npm test` | **534 pass / 0 fail** (109 suites) |
-| `npm run typecheck` | PASS |
-| `npm run lint` | PASS |
-| Browser walk `walk-1796651762835` | **ok=true** · **58** steps · **0** consoleErrors · **0** defects · **0** partials · **0** hardFails |
-| Live soft-nav hydration probe (continuation) | **0** `#418` |
+| Prior full `npm test` (closure tree) | **534 pass / 0 fail** |
+| Domain journeys + integrity (this continuation) | **8/8 PASS** |
+| Soft-nav hydration probe | **0** `#418` |
+| Browser walk `walk-1796651762835` | **ok=true** · **58** steps · **0** consoleErrors · **0** defects |
+| Production health (`azzam.rootk-eg.com`) | `{"ok":true,"mode":"frontend-only",...}` · home **200** |
 
-Build was already proven in the prior closure pass for this tree; not re-run in this continuation (no code delta).
+Full suite / typecheck / lint / build were green for `47fdf78` before deploy; this continuation did not re-run the full suite (no code delta).
 
 ---
 
@@ -119,12 +123,12 @@ Build was already proven in the prior closure pass for this tree; not re-run in 
 
 | Item | Status |
 |---|---|
-| Authentication / AuthN–AuthZ | **NOT_RUN** / not verified (`CR-AUTH-01`) — do not claim server-side auth |
-| Purchase-to-supplier return | **OUT_OF_ANNEX** / `CR-PURCHASE-RETURN-01` — `/purchase-returns` 404; not an in-scope defect |
+| Authentication / AuthN–AuthZ | **NOT_RUN** (`CR-AUTH-01`) — deploy does **not** equal auth verification |
+| Purchase-to-supplier return | **OUT_OF_ANNEX** / `CR-PURCHASE-RETURN-01` |
 | Catalog seed auto-migration | **WAITING_FOR_DATA_CONFIRMATION** |
-| All `DEC-TA2-*` decisions | **OPEN** |
-| Net profit / GL / messaging / hardware / backup | BLOCKED / out of FE annex claims |
-| Production redeploy of this verified tree | **Not done** — local `:3475` only |
+| All `DEC-TA2-*` | **OPEN** |
+| Net profit / GL / messaging / hardware / backup | BLOCKED / out of FE claims |
+| Exit 137 | Intentional process kill — **not** an unresolved defect |
 
 ---
 
@@ -145,13 +149,13 @@ These figures are **not** total contractual acceptance.
 
 **GO** — with documented exclusions above.
 
-Evidence: clean baseline walk after hydration rebuild, funding integrity corrected, PDF control closed, quality gates green, live `#418` probe clean.
+Evidence: clean baseline walk after hydration rebuild, funding integrity corrected (no `RCT-0001` fund), PDF control closed, soft-nav `#418` probe clean, domain/integrity green.
 
 ### Production readiness / total contractual acceptance
 
-**NO-GO for production / 100% contractual claim.**
+**NO-GO for 100% contractual / full production readiness claim.**
 
-Still unverified or excluded: server AuthN/AuthZ, production redeploy of this tree, purchase-to-supplier return (CR), catalog seed confirmation, all DEC-TA2 decisions, GL/net profit, messaging, hardware, backup.
+Deployed commit `47fdf78` is live and healthy, but still unverified or excluded: server AuthN/AuthZ, purchase-to-supplier return (CR), catalog seed confirmation, all DEC-TA2 decisions, GL/net profit, messaging, hardware, backup.
 
 ---
 
@@ -163,4 +167,4 @@ Still unverified or excluded: server AuthN/AuthZ, production redeploy of this tr
 - `FULL_PROCESS_JOURNEY_INTEGRATION_EVIDENCE.md`  
 - `FINAL_SYSTEM_ACCEPTANCE_REPORT.md`  
 - `BROWSER_BUSINESS_E2E_ACCEPTANCE_MATRIX.md`  
-- Historical (non-baseline) funding defect sample: `FULL_PROCESS_CHROME_WALK_RESULT-walk-1796650449390.json` (`RCT-0001`)
+- Historical (non-baseline) funding sample: `FULL_PROCESS_CHROME_WALK_RESULT-walk-1796650449390.json` (`RCT-0001`)

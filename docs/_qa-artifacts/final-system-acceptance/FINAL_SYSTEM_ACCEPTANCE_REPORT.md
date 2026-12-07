@@ -18,7 +18,7 @@ Frontend-deliverable Annex 01 + Annex 02 scope remains evidence-backed. This clo
 - Sales return path = annex return; purchase-to-supplier return = **OUT_OF_ANNEX**.  
 - AuthN = **NOT_RUN**.  
 
-**Frontend-deliverable GO** (with exclusions). **Contractual overall acceptance is not 100%** (CR / DEC / backend exclusions remain). **Production readiness = NO-GO** until AuthN, DEC, CR, and redeploy evidence exist.
+**Frontend-deliverable GO** (with exclusions). **Contractual overall acceptance is not 100%** (CR / DEC / backend exclusions remain). **Full production readiness = NO-GO** until AuthN, DEC, and CR items are resolved — deploy health alone is insufficient.
 
 ## Scorecard (separate lenses)
 
@@ -32,7 +32,7 @@ Frontend-deliverable Annex 01 + Annex 02 scope remains evidence-backed. This clo
 | 6 | Browser Business E2E | PASS (`ok=true`, 58 steps, **0** console errors) | JSON |
 | 7 | Annex 01 FE-deliverable | **307/307** | Matrix |
 | 8 | Annex 02 FE-deliverable | **293/293** interim | DEC OPEN |
-| 9 | Production Verification | Prior stock-identity verified; **this tree not redeployed** | PRODUCTION doc |
+| 9 | Production Verification | Commit `47fdf78` deployed · health ok · AuthN **NOT_RUN** | `azzam.rootk-eg.com` |
 | 10 | Contractual Acceptance | **Not 100%** | CR + DEC + WAITING opening |
 
 ## Financial integrity section
@@ -68,7 +68,7 @@ Frontend-deliverable Annex 01 + Annex 02 scope remains evidence-backed. This clo
 | Purchase-to-supplier return | **OUT_OF_ANNEX** / `CR-PURCHASE-RETURN-01` |
 | Server AuthN/AuthZ, GL, messaging, hardware, backup | BLOCKED / CR |
 | All `DEC-TA2-*` | OPEN |
-| Production redeploy of this tree | Not done |
+| Production deploy of `47fdf78` | Done (health ok) — AuthN / contractual readiness still NO-GO |
 
 ## Quality gates (actual this pass)
 
