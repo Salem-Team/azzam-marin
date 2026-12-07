@@ -1,0 +1,170 @@
+{
+  "runId": "walk-1796650191552",
+  "base": "http://127.0.0.1:3475",
+  "architecture": "frontend-only",
+  "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)",
+  "processKill137": "Intentional server SIGKILL during rebuild is NOT a test failure",
+  "startedAt": "2026-12-07T13:29:51.552Z",
+  "steps": [
+    {
+      "step": "enter.dashboard",
+      "at": "2026-12-07T13:29:52.537Z",
+      "level": "screen_loaded",
+      "note": "Opened /dashboard without login flow",
+      "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)"
+    },
+    {
+      "step": "A.stock.before",
+      "at": "2026-12-07T13:29:52.961Z",
+      "warehouseId": "wh-main",
+      "itemId": "item-sp-003",
+      "qty": 0
+    },
+    {
+      "step": "A.po.status.draft",
+      "at": "2026-12-07T13:29:53.523Z",
+      "expected": "draft",
+      "actual": "draft",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PO-0040-2026"
+    },
+    {
+      "step": "A.po.status.confirmed",
+      "at": "2026-12-07T13:29:54.476Z",
+      "expected": "approved",
+      "actual": "approved",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PO-0040-2026",
+      "note": "UI Confirm → store status approved"
+    },
+    {
+      "step": "A.gr.stock.delta",
+      "at": "2026-12-07T13:29:54.653Z",
+      "expected": 10,
+      "actual": 10,
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "GR-0012-2026",
+      "before": 0,
+      "after": 10,
+      "store": "warehouse-stock"
+    },
+    {
+      "step": "A.pi.eligible.debug",
+      "at": "2026-12-07T13:29:55.521Z",
+      "poStatus": "received",
+      "poSupplierId": "sup-volvo-penta",
+      "formSupplierId": "sup-volvo-penta",
+      "match": true
+    },
+    {
+      "step": "A.pi.poOptions",
+      "at": "2026-12-07T13:29:55.530Z",
+      "count": 2,
+      "options": [
+        {
+          "value": "",
+          "text": "—"
+        },
+        {
+          "value": "po-0001",
+          "text": "PO-0040-2026"
+        }
+      ]
+    },
+    {
+      "step": "A.pi.status.draft",
+      "at": "2026-12-07T13:29:56.291Z",
+      "expected": "draft",
+      "actual": "draft",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PI-2026-0001"
+    },
+    {
+      "step": "A.pi.status.posted",
+      "at": "2026-12-07T13:29:56.919Z",
+      "expected": "posted",
+      "actual": "posted",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PI-2026-0001"
+    },
+    {
+      "step": "A.pi.outstanding",
+      "at": "2026-12-07T13:29:56.919Z",
+      "expected": 450,
+      "actual": 450,
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PI-2026-0001"
+    },
+    {
+      "step": "A.ap.afterPi",
+      "at": "2026-12-07T13:29:56.920Z",
+      "expected": 450,
+      "actual": 450,
+      "assertion": true,
+      "level": "pass",
+      "store": "purchase-invoices outstanding"
+    }
+  ],
+  "transactions": [
+    {
+      "at": "2026-12-07T13:29:53.523Z",
+      "cycle": "A",
+      "action": "create_po",
+      "transactionId": "PO-0040-2026",
+      "store": "purchase-orders",
+      "status": "draft",
+      "lines": [
+        {
+          "id": "pol-1",
+          "itemId": "item-sp-003",
+          "itemCode": "ITM-IMP-IP",
+          "descriptionEn": "Impeller Kit — Volvo Penta",
+          "descriptionAr": "طقم مروحة تبريد — فولفو بنتا",
+          "quantity": 10,
+          "unitPrice": 45,
+          "receivedQty": 0
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:29:54.653Z",
+      "cycle": "A",
+      "action": "goods_receipt",
+      "transactionId": "GR-0012-2026",
+      "before": 0,
+      "after": 10,
+      "expectedDelta": 10
+    },
+    {
+      "at": "2026-12-07T13:29:56.920Z",
+      "cycle": "A",
+      "action": "post_pi",
+      "transactionId": "PI-2026-0001",
+      "beforeAp": 0,
+      "afterAp": 450
+    }
+  ],
+  "defects": [
+    {
+      "step": "fatal",
+      "error": "TimeoutError: locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /^Post$/i }).first() to be visible\n",
+      "stack": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /^Post$/i }).first() to be visible\n\n    at postLatestDraftVoucher (/Users/salem/Desktop/projects/azzam-marin/scripts/full-process-chrome-walk.mjs:181:17)\n    at main (/Users/salem/Desktop/projects/azzam-marin/scripts/full-process-chrome-walk.mjs:430:11)"
+    }
+  ],
+  "consoleErrors": [],
+  "ok": false,
+  "finishedAt": "2026-12-07T13:30:07.812Z",
+  "summary": {
+    "ok": false,
+    "steps": 11,
+    "transactions": 3,
+    "defects": 1,
+    "consoleErrors": 0
+  }
+}

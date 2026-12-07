@@ -1,0 +1,394 @@
+{
+  "runId": "walk-1796650273026",
+  "base": "http://127.0.0.1:3475",
+  "architecture": "frontend-only",
+  "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)",
+  "processKill137": "Intentional server SIGKILL during rebuild is NOT a test failure",
+  "startedAt": "2026-12-07T13:31:13.026Z",
+  "steps": [
+    {
+      "step": "enter.dashboard",
+      "at": "2026-12-07T13:31:14.253Z",
+      "level": "screen_loaded",
+      "note": "Opened /dashboard without login flow",
+      "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)"
+    },
+    {
+      "step": "A.stock.before",
+      "at": "2026-12-07T13:31:14.684Z",
+      "warehouseId": "wh-main",
+      "itemId": "item-sp-003",
+      "qty": 0
+    },
+    {
+      "step": "A.po.status.draft",
+      "at": "2026-12-07T13:31:15.256Z",
+      "expected": "draft",
+      "actual": "draft",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PO-0040-2026"
+    },
+    {
+      "step": "A.po.status.confirmed",
+      "at": "2026-12-07T13:31:16.208Z",
+      "expected": "approved",
+      "actual": "approved",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PO-0040-2026",
+      "note": "UI Confirm → store status approved"
+    },
+    {
+      "step": "A.gr.stock.delta",
+      "at": "2026-12-07T13:31:16.384Z",
+      "expected": 10,
+      "actual": 10,
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "GR-0012-2026",
+      "before": 0,
+      "after": 10,
+      "store": "warehouse-stock"
+    },
+    {
+      "step": "A.pi.eligible.debug",
+      "at": "2026-12-07T13:31:17.266Z",
+      "poStatus": "received",
+      "poSupplierId": "sup-volvo-penta",
+      "formSupplierId": "sup-volvo-penta",
+      "match": true
+    },
+    {
+      "step": "A.pi.poOptions",
+      "at": "2026-12-07T13:31:17.272Z",
+      "count": 2,
+      "options": [
+        {
+          "value": "",
+          "text": "—"
+        },
+        {
+          "value": "po-0001",
+          "text": "PO-0040-2026"
+        }
+      ]
+    },
+    {
+      "step": "A.pi.status.draft",
+      "at": "2026-12-07T13:31:18.075Z",
+      "expected": "draft",
+      "actual": "draft",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PI-2026-0001"
+    },
+    {
+      "step": "A.pi.status.posted",
+      "at": "2026-12-07T13:31:18.700Z",
+      "expected": "posted",
+      "actual": "posted",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PI-2026-0001"
+    },
+    {
+      "step": "A.pi.outstanding",
+      "at": "2026-12-07T13:31:18.700Z",
+      "expected": 450,
+      "actual": 450,
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PI-2026-0001"
+    },
+    {
+      "step": "A.ap.afterPi",
+      "at": "2026-12-07T13:31:18.701Z",
+      "expected": 450,
+      "actual": 450,
+      "assertion": true,
+      "level": "pass",
+      "store": "purchase-invoices outstanding"
+    },
+    {
+      "step": "A.fund.draft",
+      "at": "2026-12-07T13:31:20.372Z",
+      "count": 1,
+      "latest": {
+        "id": "rp-0001",
+        "number": "RCT-0001",
+        "type": "receipt",
+        "partyType": "customer",
+        "partyId": "cus-alexandria-marine",
+        "cashboxId": "cb-main",
+        "bankAccountId": null,
+        "amount": 450,
+        "currency": "USD",
+        "status": "draft",
+        "documentDate": "2026-12-07",
+        "notes": "",
+        "purchaseInvoiceId": null,
+        "salesInvoiceId": null,
+        "postedAt": null,
+        "voidedAt": null,
+        "partyBalanceApplied": false,
+        "createdAt": "2026-12-07T13:31:19.662Z",
+        "updatedAt": "2026-12-07T13:31:19.662Z"
+      },
+      "assertion": true
+    },
+    {
+      "step": "A.cash.funded",
+      "at": "2026-12-07T13:31:21.320Z",
+      "expected": 450,
+      "actual": 450,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.cash.afterPay",
+      "at": "2026-12-07T13:31:23.812Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.ap.afterPay",
+      "at": "2026-12-07T13:31:23.813Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass",
+      "note": "supplier AP cleared to pre-journey baseline"
+    },
+    {
+      "step": "A.pi.outstanding.afterPay",
+      "at": "2026-12-07T13:31:23.815Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A02.sph.data",
+      "at": "2026-12-07T13:31:24.319Z",
+      "assertion": true,
+      "level": "cross_module",
+      "note": "SPH UI reflects PO/unit price after procurement"
+    },
+    {
+      "step": "B.si.status.posted",
+      "at": "2026-12-07T13:31:26.211Z",
+      "expected": "posted",
+      "actual": "posted",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "SI-2026-0001"
+    },
+    {
+      "step": "B.si.stock.delta",
+      "at": "2026-12-07T13:31:26.212Z",
+      "expected": 7,
+      "actual": 7,
+      "assertion": true,
+      "level": "pass",
+      "before": 10,
+      "after": 7
+    },
+    {
+      "step": "B.ar.afterSi",
+      "at": "2026-12-07T13:31:26.215Z",
+      "before": 0,
+      "after": 234,
+      "siTotal": 234,
+      "assertion": true,
+      "level": "cross_module",
+      "note": "AR should rise by SI total after post (before receipt)"
+    },
+    {
+      "step": "B.cash.afterReceipt",
+      "at": "2026-12-07T13:31:29.233Z",
+      "expected": 234,
+      "actual": 234,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "B.ar.afterReceipt",
+      "at": "2026-12-07T13:31:29.236Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass",
+      "note": "AR returned to baseline after full receipt"
+    },
+    {
+      "step": "C.sr.status.posted",
+      "at": "2026-12-07T13:31:31.179Z",
+      "expected": "posted",
+      "actual": "posted",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "SR-2026-0001"
+    },
+    {
+      "step": "C.sr.stock.delta",
+      "at": "2026-12-07T13:31:31.184Z",
+      "expected": 8,
+      "actual": 8,
+      "assertion": true,
+      "level": "pass",
+      "before": 7,
+      "after": 8
+    },
+    {
+      "step": "C.purchase_return",
+      "at": "2026-12-07T13:31:31.184Z",
+      "level": "OUT_OF_ANNEX",
+      "status": "NOT_RUN",
+      "note": "Purchase-to-supplier return OUT_OF_ANNEX (CR-PURCHASE-RETURN-01); /purchase-returns → 404",
+      "cr": "CR-PURCHASE-RETURN-01"
+    },
+    {
+      "step": "D.qt.created",
+      "at": "2026-12-07T13:31:32.085Z",
+      "transactionId": "QT-2026-0001",
+      "status": "draft",
+      "lines": 1,
+      "assertion": true
+    },
+    {
+      "step": "D.qt.converted",
+      "at": "2026-12-07T13:31:32.753Z",
+      "transactionId": "QT-2026-0001",
+      "assertion": false,
+      "level": "fail"
+    },
+    {
+      "step": "D.qt.stock.unchanged_until_post",
+      "at": "2026-12-07T13:31:32.754Z",
+      "expected": 8,
+      "actual": 8,
+      "assertion": true,
+      "level": "pass",
+      "note": "Conversion creates draft SI; stock moves only on post"
+    },
+    {
+      "step": "D.qt.pdf",
+      "at": "2026-12-07T13:31:32.784Z",
+      "level": "ui_interaction",
+      "note": "PDF control clicked if present"
+    },
+    {
+      "step": "E.xfer.source",
+      "at": "2026-12-07T13:31:33.804Z",
+      "expected": 6,
+      "actual": 6,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "E.xfer.dest",
+      "at": "2026-12-07T13:31:33.804Z",
+      "expected": 2,
+      "actual": 2,
+      "assertion": true,
+      "level": "pass"
+    }
+  ],
+  "transactions": [
+    {
+      "at": "2026-12-07T13:31:15.256Z",
+      "cycle": "A",
+      "action": "create_po",
+      "transactionId": "PO-0040-2026",
+      "store": "purchase-orders",
+      "status": "draft",
+      "lines": [
+        {
+          "id": "pol-1",
+          "itemId": "item-sp-003",
+          "itemCode": "ITM-IMP-IP",
+          "descriptionEn": "Impeller Kit — Volvo Penta",
+          "descriptionAr": "طقم مروحة تبريد — فولفو بنتا",
+          "quantity": 10,
+          "unitPrice": 45,
+          "receivedQty": 0
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:31:16.384Z",
+      "cycle": "A",
+      "action": "goods_receipt",
+      "transactionId": "GR-0012-2026",
+      "before": 0,
+      "after": 10,
+      "expectedDelta": 10
+    },
+    {
+      "at": "2026-12-07T13:31:18.701Z",
+      "cycle": "A",
+      "action": "post_pi",
+      "transactionId": "PI-2026-0001",
+      "beforeAp": 0,
+      "afterAp": 450
+    },
+    {
+      "at": "2026-12-07T13:31:29.236Z",
+      "cycle": "B",
+      "action": "si_post_and_receipt",
+      "transactionId": "SI-2026-0001",
+      "stockBefore": 10,
+      "stockAfter": 7,
+      "siTotal": 234
+    },
+    {
+      "at": "2026-12-07T13:31:31.184Z",
+      "cycle": "C",
+      "action": "sales_return_post",
+      "transactionId": "SR-2026-0001",
+      "stockBefore": 7,
+      "stockAfter": 8
+    },
+    {
+      "at": "2026-12-07T13:31:33.804Z",
+      "cycle": "E",
+      "action": "transfer",
+      "srcBefore": 8,
+      "srcAfter": 6,
+      "dstBefore": 0,
+      "dstAfter": 2
+    }
+  ],
+  "defects": [
+    {
+      "step": "D.qt.converted",
+      "at": "2026-12-07T13:31:32.753Z",
+      "transactionId": "QT-2026-0001",
+      "assertion": false,
+      "level": "fail"
+    },
+    {
+      "step": "fatal",
+      "error": "Error: option not found for /New spare parts/i in […]",
+      "stack": "Error: option not found for /New spare parts/i in […]\n    at selectByLabelMatch (file:///Users/salem/Desktop/projects/azzam-marin/scripts/full-process-chrome-walk.mjs:102:19)\n    at runNextTicks (node:internal/process/task_queues:64:5)\n    at process.processImmediate (node:internal/timers:452:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)\n    at async file:///Users/salem/Desktop/projects/azzam-marin/scripts/full-process-chrome-walk.mjs:849:7\n    at async main (file:///Users/salem/Desktop/projects/azzam-marin/scripts/full-process-chrome-walk.mjs:843:5)"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "text": "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+      "at": "2026-12-07T13:31:23.975Z"
+    }
+  ],
+  "ok": false,
+  "finishedAt": "2026-12-07T13:31:34.212Z",
+  "summary": {
+    "ok": false,
+    "steps": 31,
+    "transactions": 6,
+    "defects": 2,
+    "consoleErrors": 1
+  }
+}

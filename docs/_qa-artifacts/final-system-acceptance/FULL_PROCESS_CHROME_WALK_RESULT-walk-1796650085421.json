@@ -1,0 +1,103 @@
+{
+  "runId": "walk-1796650085421",
+  "base": "http://127.0.0.1:3475",
+  "architecture": "frontend-only",
+  "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)",
+  "processKill137": "Intentional server SIGKILL during rebuild is NOT a test failure",
+  "startedAt": "2026-12-07T13:28:05.421Z",
+  "steps": [
+    {
+      "step": "enter.dashboard",
+      "at": "2026-12-07T13:28:06.482Z",
+      "level": "screen_loaded",
+      "note": "Opened /dashboard without login flow",
+      "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)"
+    },
+    {
+      "step": "A.stock.before",
+      "at": "2026-12-07T13:28:06.961Z",
+      "warehouseId": "wh-main",
+      "itemId": "item-sp-003",
+      "qty": 0
+    },
+    {
+      "step": "A.po.status.draft",
+      "at": "2026-12-07T13:28:07.614Z",
+      "expected": "draft",
+      "actual": "draft",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PO-0040-2026"
+    },
+    {
+      "step": "A.po.status.confirmed",
+      "at": "2026-12-07T13:28:08.737Z",
+      "expected": "approved",
+      "actual": "approved",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PO-0040-2026",
+      "note": "UI Confirm → store status approved"
+    },
+    {
+      "step": "A.gr.stock.delta",
+      "at": "2026-12-07T13:28:08.925Z",
+      "expected": 10,
+      "actual": 10,
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "GR-0012-2026",
+      "before": 0,
+      "after": 10,
+      "store": "warehouse-stock"
+    }
+  ],
+  "transactions": [
+    {
+      "at": "2026-12-07T13:28:07.614Z",
+      "cycle": "A",
+      "action": "create_po",
+      "transactionId": "PO-0040-2026",
+      "store": "purchase-orders",
+      "status": "draft",
+      "lines": [
+        {
+          "id": "pol-1",
+          "itemId": "item-sp-003",
+          "itemCode": "ITM-IMP-IP",
+          "descriptionEn": "Impeller Kit — Volvo Penta",
+          "descriptionAr": "طقم مروحة تبريد — فولفو بنتا",
+          "quantity": 10,
+          "unitPrice": 45,
+          "receivedQty": 0
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:28:08.925Z",
+      "cycle": "A",
+      "action": "goods_receipt",
+      "transactionId": "GR-0012-2026",
+      "before": 0,
+      "after": 10,
+      "expectedDelta": 10
+    }
+  ],
+  "defects": [
+    {
+      "step": "fatal",
+      "error": "Error: option not found for /PO-0040-2026/ in [—…]",
+      "stack": "Error: option not found for /PO-0040-2026/ in [—…]\n    at selectByLabelMatch (file:///Users/salem/Desktop/projects/azzam-marin/scripts/full-process-chrome-walk.mjs:102:19)\n    at async main (file:///Users/salem/Desktop/projects/azzam-marin/scripts/full-process-chrome-walk.mjs:365:5)"
+    }
+  ],
+  "consoleErrors": [],
+  "ok": false,
+  "finishedAt": "2026-12-07T13:28:09.847Z",
+  "summary": {
+    "ok": false,
+    "steps": 5,
+    "transactions": 2,
+    "defects": 1,
+    "consoleErrors": 0
+  }
+}

@@ -7,7 +7,10 @@ import {
   postedPurchaseInvoiceOutstandingByCurrency,
 } from "@/lib/accounts-payable";
 import { __resetBankAccountsStoreForTests } from "@/lib/bank-accounts-store";
-import { __resetCashboxesStoreForTests } from "@/lib/cashboxes-store";
+import {
+  createCashbox,
+  __resetCashboxesStoreForTests,
+} from "@/lib/cashboxes-store";
 import { countInTransitImportShipments } from "@/lib/dashboard-metrics";
 import {
   __resetCustomersStoreForTests,
@@ -99,20 +102,16 @@ const supplierForm = (code: string): SupplierFormValues => ({
   status: "active",
 });
 
-function fundCashbox(customerId: string, amount: number) {
-  const fund = createReceiptPayment({
-    type: "receipt",
-    partyType: "customer",
-    partyId: customerId,
-    funding: "cashbox",
-    cashboxId: "cb-main",
-    bankAccountId: "",
-    amount: String(amount),
+/** Approved test funding: cashbox opening balance (not a fictitious customer receipt). */
+function fundCashbox(amount: number) {
+  return createCashbox({
+    code: `CB-AP-${Date.now().toString(36).slice(-5)}`,
+    nameEn: "AP test opening",
+    nameAr: "افتتاحي اختبار",
     currency: "USD",
-    documentDate: "2026-01-01",
-    notes: "fund",
+    status: "active",
+    openingBalance: String(amount),
   });
-  postReceiptPayment(fund.id);
 }
 
 describe("accounts-payable linked vs FIFO breakdown", () => {
@@ -129,8 +128,8 @@ describe("accounts-payable linked vs FIFO breakdown", () => {
 
   it("separates linked outstanding (165) from FIFO aging remaining (100)", () => {
     const supplier = createSupplier(supplierForm(`AP-${Date.now().toString(36)}`));
-    const customer = createCustomer(customerForm(`CUS-${Date.now().toString(36)}`));
-    fundCashbox(customer.id, 500);
+    createCustomer(customerForm(`CUS-${Date.now().toString(36)}`));
+    const box = fundCashbox(500);
 
     __resetPurchaseInvoicesStoreForTests([
       {
@@ -171,7 +170,7 @@ describe("accounts-payable linked vs FIFO breakdown", () => {
       partyType: "supplier",
       partyId: supplier.id,
       funding: "cashbox",
-      cashboxId: "cb-main",
+      cashboxId: box.id,
       bankAccountId: "",
       amount: "85",
       currency: "USD",
@@ -187,7 +186,7 @@ describe("accounts-payable linked vs FIFO breakdown", () => {
         partyType: "supplier",
         partyId: supplier.id,
         funding: "cashbox",
-        cashboxId: "cb-main",
+        cashboxId: box.id,
         bankAccountId: "",
         amount,
         currency: "USD",

@@ -1,0 +1,584 @@
+{
+  "runId": "walk-1796651762835",
+  "base": "http://127.0.0.1:3475",
+  "architecture": "frontend-only",
+  "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)",
+  "processKill137": "Intentional server SIGKILL during rebuild is NOT a test failure",
+  "startedAt": "2026-12-07T13:56:02.835Z",
+  "steps": [
+    {
+      "step": "enter.dashboard",
+      "at": "2026-12-07T13:56:04.434Z",
+      "level": "screen_loaded",
+      "note": "Opened /dashboard without login flow",
+      "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)"
+    },
+    {
+      "step": "A.stock.before",
+      "at": "2026-12-07T13:56:04.925Z",
+      "warehouseId": "wh-main",
+      "itemId": "item-sp-003",
+      "qty": 0
+    },
+    {
+      "step": "A.po.status.draft",
+      "at": "2026-12-07T13:56:05.494Z",
+      "expected": "draft",
+      "actual": "draft",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PO-0040-2026"
+    },
+    {
+      "step": "A.po.status.confirmed",
+      "at": "2026-12-07T13:56:06.451Z",
+      "expected": "approved",
+      "actual": "approved",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PO-0040-2026",
+      "note": "UI Confirm → store status approved"
+    },
+    {
+      "step": "A.gr.stock.delta",
+      "at": "2026-12-07T13:56:06.640Z",
+      "expected": 10,
+      "actual": 10,
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "GR-0012-2026",
+      "before": 0,
+      "after": 10,
+      "store": "warehouse-stock"
+    },
+    {
+      "step": "A.pi.eligible.debug",
+      "at": "2026-12-07T13:56:07.617Z",
+      "poStatus": "received",
+      "poSupplierId": "sup-volvo-penta",
+      "formSupplierId": "sup-volvo-penta",
+      "match": true
+    },
+    {
+      "step": "A.pi.poOptions",
+      "at": "2026-12-07T13:56:07.623Z",
+      "count": 2,
+      "options": [
+        {
+          "value": "",
+          "text": "—"
+        },
+        {
+          "value": "po-0001",
+          "text": "PO-0040-2026"
+        }
+      ]
+    },
+    {
+      "step": "A.pi.status.draft",
+      "at": "2026-12-07T13:56:08.399Z",
+      "expected": "draft",
+      "actual": "draft",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PI-2026-0001"
+    },
+    {
+      "step": "A.pi.status.posted",
+      "at": "2026-12-07T13:56:09.033Z",
+      "expected": "posted",
+      "actual": "posted",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PI-2026-0001"
+    },
+    {
+      "step": "A.pi.outstanding",
+      "at": "2026-12-07T13:56:09.033Z",
+      "expected": 450,
+      "actual": 450,
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PI-2026-0001"
+    },
+    {
+      "step": "A.ap.afterPi",
+      "at": "2026-12-07T13:56:09.034Z",
+      "expected": 450,
+      "actual": 450,
+      "assertion": true,
+      "level": "pass",
+      "store": "purchase-invoices outstanding"
+    },
+    {
+      "step": "A.fund.opening_cashbox",
+      "at": "2026-12-07T13:56:09.985Z",
+      "level": "store_updated",
+      "fundingSource": "cashbox_opening_balance",
+      "cashboxId": "cb-0002",
+      "cashboxCode": "WALK769039",
+      "currency": "USD",
+      "openingBalance": 450,
+      "openingMovements": 1,
+      "assertion": true,
+      "note": "Isolated disposable cashbox; opening movement is the sole funding source"
+    },
+    {
+      "step": "A.cash.funded",
+      "at": "2026-12-07T13:56:09.985Z",
+      "expected": 450,
+      "actual": 450,
+      "assertion": true,
+      "level": "pass",
+      "cashboxId": "cb-0002",
+      "fundingSource": "cashbox_opening_balance"
+    },
+    {
+      "step": "A.fund.customer_ar_unchanged",
+      "at": "2026-12-07T13:56:09.988Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.fund.customer_receipts_unchanged",
+      "at": "2026-12-07T13:56:09.988Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.fund.customer_record_receipts_unchanged",
+      "at": "2026-12-07T13:56:09.989Z",
+      "expected": 8000,
+      "actual": 8000,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.fund.no_new_vouchers",
+      "at": "2026-12-07T13:56:09.990Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass",
+      "note": "Opening balance must not create receipt/payment vouchers"
+    },
+    {
+      "step": "A.fund.no_unallocated_customer_receipts",
+      "at": "2026-12-07T13:56:09.990Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.pay.voucher_integrity",
+      "at": "2026-12-07T13:56:12.997Z",
+      "level": "cross_module",
+      "assertion": true,
+      "transactionId": "PAY-0001",
+      "purchaseInvoiceId": "pi-0001",
+      "cashboxId": "cb-0002",
+      "currency": "USD",
+      "amount": 450,
+      "expected": {
+        "purchaseInvoiceId": "pi-0001",
+        "cashboxId": "cb-0002",
+        "currency": "USD",
+        "amount": 450
+      },
+      "note": "Supplier payment must reference PI + opening-funded cashbox; USD same-currency"
+    },
+    {
+      "step": "A.pay.links_pi",
+      "at": "2026-12-07T13:56:12.997Z",
+      "expected": "pi-0001",
+      "actual": "pi-0001",
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.pay.cashbox",
+      "at": "2026-12-07T13:56:12.997Z",
+      "expected": "cb-0002",
+      "actual": "cb-0002",
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.pay.currency",
+      "at": "2026-12-07T13:56:12.997Z",
+      "expected": "USD",
+      "actual": "USD",
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.pay.amount",
+      "at": "2026-12-07T13:56:12.997Z",
+      "expected": 450,
+      "actual": 450,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.cash.afterPay",
+      "at": "2026-12-07T13:56:12.998Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass",
+      "cashboxId": "cb-0002",
+      "note": "Opening-funded cashbox drained by supplier payment"
+    },
+    {
+      "step": "A.ap.afterPay",
+      "at": "2026-12-07T13:56:12.999Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass",
+      "note": "supplier AP cleared only by supplier payment (pre-journey baseline)"
+    },
+    {
+      "step": "A.pi.outstanding.afterPay",
+      "at": "2026-12-07T13:56:13.000Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.pay.customer_receipts_still_unchanged",
+      "at": "2026-12-07T13:56:13.001Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A02.sph.data",
+      "at": "2026-12-07T13:56:13.500Z",
+      "assertion": true,
+      "level": "cross_module",
+      "note": "SPH UI reflects PO/unit price after procurement"
+    },
+    {
+      "step": "B.si.status.posted",
+      "at": "2026-12-07T13:56:15.285Z",
+      "expected": "posted",
+      "actual": "posted",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "SI-2026-0001"
+    },
+    {
+      "step": "B.si.stock.delta",
+      "at": "2026-12-07T13:56:15.287Z",
+      "expected": 7,
+      "actual": 7,
+      "assertion": true,
+      "level": "pass",
+      "before": 10,
+      "after": 7
+    },
+    {
+      "step": "B.ar.afterSi",
+      "at": "2026-12-07T13:56:15.289Z",
+      "before": 0,
+      "after": 234,
+      "siTotal": 234,
+      "assertion": true,
+      "level": "cross_module",
+      "note": "AR should rise by SI total after post (before receipt)"
+    },
+    {
+      "step": "B.receipt.voucher_integrity",
+      "at": "2026-12-07T13:56:18.232Z",
+      "level": "cross_module",
+      "assertion": true,
+      "salesInvoiceId": "si-0001",
+      "cashboxId": "cb-main",
+      "amount": 234,
+      "note": "Customer receipt must link SI + MAIN cashbox (real collection)"
+    },
+    {
+      "step": "B.cash.afterReceipt",
+      "at": "2026-12-07T13:56:18.233Z",
+      "expected": 234,
+      "actual": 234,
+      "assertion": true,
+      "level": "pass",
+      "cashboxId": "cb-main"
+    },
+    {
+      "step": "B.ar.afterReceipt",
+      "at": "2026-12-07T13:56:18.234Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass",
+      "note": "AR returned to baseline after full receipt"
+    },
+    {
+      "step": "C.sr.status.posted",
+      "at": "2026-12-07T13:56:20.280Z",
+      "expected": "posted",
+      "actual": "posted",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "SR-2026-0001"
+    },
+    {
+      "step": "C.sr.stock.delta",
+      "at": "2026-12-07T13:56:20.281Z",
+      "expected": 8,
+      "actual": 8,
+      "assertion": true,
+      "level": "pass",
+      "before": 7,
+      "after": 8
+    },
+    {
+      "step": "C.purchase_return",
+      "at": "2026-12-07T13:56:20.281Z",
+      "level": "OUT_OF_ANNEX",
+      "status": "NOT_RUN",
+      "note": "Purchase-to-supplier return OUT_OF_ANNEX (CR-PURCHASE-RETURN-01); /purchase-returns → 404",
+      "cr": "CR-PURCHASE-RETURN-01"
+    },
+    {
+      "step": "D.qt.created",
+      "at": "2026-12-07T13:56:21.160Z",
+      "transactionId": "QT-2026-0001",
+      "status": "draft",
+      "lines": 1,
+      "assertion": true
+    },
+    {
+      "step": "D.qt.sent",
+      "at": "2026-12-07T13:56:21.641Z",
+      "status": "sent"
+    },
+    {
+      "step": "D.qt.accepted",
+      "at": "2026-12-07T13:56:22.124Z",
+      "status": "accepted"
+    },
+    {
+      "step": "D.qt.pdf",
+      "at": "2026-12-07T13:56:22.159Z",
+      "level": "ui_interaction",
+      "assertion": true,
+      "bytes": 947,
+      "hasNumber": true,
+      "hasTotal": true,
+      "note": "PDF downloaded from quotations list (accepted); contains number + total. Minimal text PDF — no logo chrome (annex FE path).",
+      "path": "/Users/salem/Desktop/projects/azzam-marin/docs/_qa-artifacts/final-system-acceptance/walk-1796651762835-QT-2026-0001.pdf"
+    },
+    {
+      "step": "D.qt.converted",
+      "at": "2026-12-07T13:56:23.876Z",
+      "transactionId": "QT-2026-0001",
+      "status": "accepted",
+      "convertToInvoiceId": "si-0002",
+      "assertion": true,
+      "level": "cross_module",
+      "note": "Quotation linked to SI"
+    },
+    {
+      "step": "D.qt.pdf.after_convert",
+      "at": "2026-12-07T13:56:23.902Z",
+      "level": "ui_interaction",
+      "assertion": true,
+      "note": "PDF remains on quotations list after convert (convert itself navigates to SI)"
+    },
+    {
+      "step": "D.qt.stock.unchanged_until_post",
+      "at": "2026-12-07T13:56:23.914Z",
+      "expected": 8,
+      "actual": 8,
+      "assertion": true,
+      "level": "pass",
+      "note": "Conversion creates draft SI; stock moves only on post"
+    },
+    {
+      "step": "E.xfer.source",
+      "at": "2026-12-07T13:56:25.071Z",
+      "expected": 6,
+      "actual": 6,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "E.xfer.dest",
+      "at": "2026-12-07T13:56:25.072Z",
+      "expected": 2,
+      "actual": 2,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "F.stocktaking",
+      "at": "2026-12-07T13:56:30.859Z",
+      "before": 2,
+      "after": 3,
+      "target": 3,
+      "assertion": true,
+      "level": "store_updated",
+      "note": "Ledger matches counted qty",
+      "sessions": 1,
+      "url": "http://127.0.0.1:3475/stocktaking/stk-0001"
+    },
+    {
+      "step": "A02.alerts.surface",
+      "at": "2026-12-07T13:56:30.999Z",
+      "level": "screen_loaded",
+      "note": "Smart Alerts page loaded; thresholds interim DEC-TA2-SAN-THR",
+      "hasLowStockHint": true
+    },
+    {
+      "step": "A02.surface/fiscal-years",
+      "at": "2026-12-07T13:56:31.156Z",
+      "level": "screen_loaded",
+      "note": "FY list UI"
+    },
+    {
+      "step": "A02.surface/partners",
+      "at": "2026-12-07T13:56:31.334Z",
+      "level": "screen_loaded",
+      "note": "Partners capital UI"
+    },
+    {
+      "step": "A02.surface/approvals",
+      "at": "2026-12-07T13:56:31.497Z",
+      "level": "screen_loaded",
+      "note": "Approvals interim UI"
+    },
+    {
+      "step": "A02.surface/reports/profit",
+      "at": "2026-12-07T13:56:31.619Z",
+      "level": "screen_loaded",
+      "note": "Gross profit estimate (not net)"
+    },
+    {
+      "step": "A02.surface/reports/profitability-dashboard",
+      "at": "2026-12-07T13:56:31.784Z",
+      "level": "screen_loaded",
+      "note": "Profitability dashboard"
+    },
+    {
+      "step": "A02.surface/reports/financial",
+      "at": "2026-12-07T13:56:31.939Z",
+      "level": "screen_loaded",
+      "note": "Financial + cash flow"
+    },
+    {
+      "step": "A02.surface/containers",
+      "at": "2026-12-07T13:56:32.045Z",
+      "level": "screen_loaded",
+      "note": "Containers UI"
+    },
+    {
+      "step": "A02.cashflow.tab",
+      "at": "2026-12-07T13:56:32.478Z",
+      "level": "ui_interaction",
+      "note": "Cash flow tab opened; identity proven in domain cash-flow tests"
+    },
+    {
+      "step": "A02.profit.reflects_activity",
+      "at": "2026-12-07T13:56:32.595Z",
+      "level": "cross_module",
+      "assertion": true,
+      "note": "Profit page shows estimate language / activity — net profit unavailable"
+    },
+    {
+      "step": "complete",
+      "at": "2026-12-07T13:56:32.595Z",
+      "level": "pass",
+      "note": "Browser business journey finished",
+      "ok": true,
+      "partials": 0,
+      "hardFails": 0
+    }
+  ],
+  "transactions": [
+    {
+      "at": "2026-12-07T13:56:05.494Z",
+      "cycle": "A",
+      "action": "create_po",
+      "transactionId": "PO-0040-2026",
+      "store": "purchase-orders",
+      "status": "draft",
+      "lines": [
+        {
+          "id": "pol-1",
+          "itemId": "item-sp-003",
+          "itemCode": "ITM-IMP-IP",
+          "descriptionEn": "Impeller Kit — Volvo Penta",
+          "descriptionAr": "طقم مروحة تبريد — فولفو بنتا",
+          "quantity": 10,
+          "unitPrice": 45,
+          "receivedQty": 0
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:56:06.641Z",
+      "cycle": "A",
+      "action": "goods_receipt",
+      "transactionId": "GR-0012-2026",
+      "before": 0,
+      "after": 10,
+      "expectedDelta": 10
+    },
+    {
+      "at": "2026-12-07T13:56:09.034Z",
+      "cycle": "A",
+      "action": "post_pi",
+      "transactionId": "PI-2026-0001",
+      "beforeAp": 0,
+      "afterAp": 450
+    },
+    {
+      "at": "2026-12-07T13:56:18.234Z",
+      "cycle": "B",
+      "action": "si_post_and_receipt",
+      "transactionId": "SI-2026-0001",
+      "stockBefore": 10,
+      "stockAfter": 7,
+      "siTotal": 234
+    },
+    {
+      "at": "2026-12-07T13:56:20.281Z",
+      "cycle": "C",
+      "action": "sales_return_post",
+      "transactionId": "SR-2026-0001",
+      "stockBefore": 7,
+      "stockAfter": 8
+    },
+    {
+      "at": "2026-12-07T13:56:25.072Z",
+      "cycle": "E",
+      "action": "transfer",
+      "srcBefore": 8,
+      "srcAfter": 6,
+      "dstBefore": 0,
+      "dstAfter": 2
+    }
+  ],
+  "defects": [],
+  "consoleErrors": [],
+  "ok": true,
+  "finishedAt": "2026-12-07T13:56:32.595Z",
+  "summary": {
+    "ok": true,
+    "steps": 58,
+    "transactions": 6,
+    "defects": 0,
+    "consoleErrors": 0
+  }
+}

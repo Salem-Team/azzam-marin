@@ -31,10 +31,16 @@ import {
   __resetPartnersCapitalStoreForTests,
 } from "@/lib/partners-capital-store";
 import { buildCustomerHistorySummary } from "@/lib/customer-ar";
-import { listCashboxes, __resetCashboxesStoreForTests } from "@/lib/cashboxes-store";
+import {
+  createCashbox,
+  getCashboxById,
+  listCashboxes,
+  __resetCashboxesStoreForTests,
+} from "@/lib/cashboxes-store";
 import {
   createCustomer,
   EMPTY_CUSTOMER_FORM,
+  getCustomerById,
   __resetCustomersStoreForTests,
 } from "@/lib/customers-store";
 import { buildSupplierBalanceRows } from "@/lib/finance-balances";
@@ -330,36 +336,24 @@ describe("full process journey A–F + Annex 02 integration", () => {
     const pi = postPurchaseInvoice(piDraft.id);
     assert.equal(pi.outstandingAmount, 240);
 
-    const cashId = listCashboxes()[0]!.id;
-    const fundCustomer = createCustomer({
-      ...EMPTY_CUSTOMER_FORM,
-      code: "CUS-FUND",
-      nameEn: "Fund",
-      nameAr: "تمويل",
-      countryCode: "EG",
+    // Fund via cashbox opening balance — never a fictitious customer receipt.
+    const salesCustomerReceiptsBefore = customer.totalReceipts;
+    const fundBox = createCashbox({
+      code: "CB-JRN-FUND",
+      nameEn: "Journey opening fund",
+      nameAr: "تمويل افتتاحي",
+      currency: "USD",
       status: "active",
+      openingBalance: "240",
     });
-    postReceiptPayment(
-      createReceiptPayment({
-        type: "receipt",
-        partyType: "customer",
-        partyId: fundCustomer.id,
-        funding: "cashbox",
-        cashboxId: cashId,
-        bankAccountId: "",
-        amount: "240",
-        currency: "USD",
-        documentDate: "2026-12-04",
-        notes: "fund",
-      }).id,
-    );
+    assert.equal(fundBox.balance, 240);
     postReceiptPayment(
       createReceiptPayment({
         type: "payment",
         partyType: "supplier",
         partyId: supplier.id,
         funding: "cashbox",
-        cashboxId: cashId,
+        cashboxId: fundBox.id,
         bankAccountId: "",
         amount: "240",
         currency: "USD",
@@ -368,6 +362,8 @@ describe("full process journey A–F + Annex 02 integration", () => {
         purchaseInvoiceId: pi.id,
       }).id,
     );
+    assert.equal(getCashboxById(fundBox.id)?.balance, 0);
+    assert.equal(getCustomerById(customer.id)?.totalReceipts, salesCustomerReceiptsBefore);
     assert.equal(
       buildSupplierBalanceRows().find((r) => r.supplierId === supplier.id)!
         .outstandingUsd,
@@ -400,13 +396,14 @@ describe("full process journey A–F + Annex 02 integration", () => {
     assert.equal(getStockQty(whA.id, item.id), 15);
     assert.equal(salesInvoiceReceiptOutstanding(postedSi.id), 125);
 
+    const collectBoxId = listCashboxes()[0]!.id; // MAIN — receipt increases cash (valid collection)
     postReceiptPayment(
       createReceiptPayment({
         type: "receipt",
         partyType: "customer",
         partyId: customer.id,
         funding: "cashbox",
-        cashboxId: cashId,
+        cashboxId: collectBoxId,
         bankAccountId: "",
         amount: "125",
         currency: "USD",

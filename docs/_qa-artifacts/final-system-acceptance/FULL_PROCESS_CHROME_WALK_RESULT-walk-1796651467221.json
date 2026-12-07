@@ -1,0 +1,377 @@
+{
+  "runId": "walk-1796651467221",
+  "base": "http://127.0.0.1:3475",
+  "architecture": "frontend-only",
+  "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)",
+  "processKill137": "Intentional server SIGKILL during rebuild is NOT a test failure",
+  "startedAt": "2026-12-07T13:51:07.221Z",
+  "steps": [
+    {
+      "step": "enter.dashboard",
+      "at": "2026-12-07T13:51:08.101Z",
+      "level": "screen_loaded",
+      "note": "Opened /dashboard without login flow",
+      "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)"
+    },
+    {
+      "step": "A.stock.before",
+      "at": "2026-12-07T13:51:08.557Z",
+      "warehouseId": "wh-main",
+      "itemId": "item-sp-003",
+      "qty": 0
+    },
+    {
+      "step": "A.po.status.draft",
+      "at": "2026-12-07T13:51:09.219Z",
+      "expected": "draft",
+      "actual": "draft",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PO-0040-2026"
+    },
+    {
+      "step": "A.po.status.confirmed",
+      "at": "2026-12-07T13:51:10.172Z",
+      "expected": "approved",
+      "actual": "approved",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PO-0040-2026",
+      "note": "UI Confirm → store status approved"
+    },
+    {
+      "step": "A.gr.stock.delta",
+      "at": "2026-12-07T13:51:10.350Z",
+      "expected": 10,
+      "actual": 10,
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "GR-0012-2026",
+      "before": 0,
+      "after": 10,
+      "store": "warehouse-stock"
+    },
+    {
+      "step": "A.pi.eligible.debug",
+      "at": "2026-12-07T13:51:11.240Z",
+      "poStatus": "received",
+      "poSupplierId": "sup-volvo-penta",
+      "formSupplierId": "sup-volvo-penta",
+      "match": true
+    },
+    {
+      "step": "A.pi.poOptions",
+      "at": "2026-12-07T13:51:11.247Z",
+      "count": 2,
+      "options": [
+        {
+          "value": "",
+          "text": "—"
+        },
+        {
+          "value": "po-0001",
+          "text": "PO-0040-2026"
+        }
+      ]
+    },
+    {
+      "step": "A.pi.status.draft",
+      "at": "2026-12-07T13:51:12.046Z",
+      "expected": "draft",
+      "actual": "draft",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PI-2026-0001"
+    },
+    {
+      "step": "A.pi.status.posted",
+      "at": "2026-12-07T13:51:12.673Z",
+      "expected": "posted",
+      "actual": "posted",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PI-2026-0001"
+    },
+    {
+      "step": "A.pi.outstanding",
+      "at": "2026-12-07T13:51:12.673Z",
+      "expected": 450,
+      "actual": 450,
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PI-2026-0001"
+    },
+    {
+      "step": "A.ap.afterPi",
+      "at": "2026-12-07T13:51:12.674Z",
+      "expected": 450,
+      "actual": 450,
+      "assertion": true,
+      "level": "pass",
+      "store": "purchase-invoices outstanding"
+    },
+    {
+      "step": "A.fund.opening_cashbox",
+      "at": "2026-12-07T13:51:13.643Z",
+      "level": "store_updated",
+      "fundingSource": "cashbox_opening_balance",
+      "cashboxId": "cb-0002",
+      "cashboxCode": "WALK472677",
+      "currency": "USD",
+      "openingBalance": 450,
+      "openingMovements": 1,
+      "assertion": true,
+      "note": "Isolated disposable cashbox; opening movement is the sole funding source"
+    },
+    {
+      "step": "A.cash.funded",
+      "at": "2026-12-07T13:51:13.643Z",
+      "expected": 450,
+      "actual": 450,
+      "assertion": true,
+      "level": "pass",
+      "cashboxId": "cb-0002",
+      "fundingSource": "cashbox_opening_balance"
+    },
+    {
+      "step": "A.fund.customer_ar_unchanged",
+      "at": "2026-12-07T13:51:13.644Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.fund.customer_receipts_unchanged",
+      "at": "2026-12-07T13:51:13.645Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.fund.customer_record_receipts_unchanged",
+      "at": "2026-12-07T13:51:13.647Z",
+      "expected": 8000,
+      "actual": 8000,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.fund.no_new_vouchers",
+      "at": "2026-12-07T13:51:13.648Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass",
+      "note": "Opening balance must not create receipt/payment vouchers"
+    },
+    {
+      "step": "A.fund.no_unallocated_customer_receipts",
+      "at": "2026-12-07T13:51:13.648Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.pay.voucher_integrity",
+      "at": "2026-12-07T13:51:16.661Z",
+      "level": "cross_module",
+      "assertion": true,
+      "transactionId": "PAY-0001",
+      "purchaseInvoiceId": "pi-0001",
+      "cashboxId": "cb-0002",
+      "currency": "USD",
+      "amount": 450,
+      "expected": {
+        "purchaseInvoiceId": "pi-0001",
+        "cashboxId": "cb-0002",
+        "currency": "USD",
+        "amount": 450
+      },
+      "note": "Supplier payment must reference PI + opening-funded cashbox; USD same-currency"
+    },
+    {
+      "step": "A.pay.links_pi",
+      "at": "2026-12-07T13:51:16.661Z",
+      "expected": "pi-0001",
+      "actual": "pi-0001",
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.pay.cashbox",
+      "at": "2026-12-07T13:51:16.661Z",
+      "expected": "cb-0002",
+      "actual": "cb-0002",
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.pay.currency",
+      "at": "2026-12-07T13:51:16.661Z",
+      "expected": "USD",
+      "actual": "USD",
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.pay.amount",
+      "at": "2026-12-07T13:51:16.662Z",
+      "expected": 450,
+      "actual": 450,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.cash.afterPay",
+      "at": "2026-12-07T13:51:16.663Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass",
+      "cashboxId": "cb-0002",
+      "note": "Opening-funded cashbox drained by supplier payment"
+    },
+    {
+      "step": "A.ap.afterPay",
+      "at": "2026-12-07T13:51:16.665Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass",
+      "note": "supplier AP cleared only by supplier payment (pre-journey baseline)"
+    },
+    {
+      "step": "A.pi.outstanding.afterPay",
+      "at": "2026-12-07T13:51:16.667Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A.pay.customer_receipts_still_unchanged",
+      "at": "2026-12-07T13:51:16.668Z",
+      "expected": 0,
+      "actual": 0,
+      "assertion": true,
+      "level": "pass"
+    },
+    {
+      "step": "A02.sph.data",
+      "at": "2026-12-07T13:51:17.175Z",
+      "assertion": true,
+      "level": "cross_module",
+      "note": "SPH UI reflects PO/unit price after procurement"
+    },
+    {
+      "step": "B.si.status.posted",
+      "at": "2026-12-07T13:51:18.882Z",
+      "expected": "posted",
+      "actual": "posted",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "SI-2026-0001"
+    },
+    {
+      "step": "B.si.stock.delta",
+      "at": "2026-12-07T13:51:18.883Z",
+      "expected": 7,
+      "actual": 7,
+      "assertion": true,
+      "level": "pass",
+      "before": 10,
+      "after": 7
+    },
+    {
+      "step": "B.ar.afterSi",
+      "at": "2026-12-07T13:51:18.884Z",
+      "before": 0,
+      "after": 234,
+      "siTotal": 234,
+      "assertion": true,
+      "level": "cross_module",
+      "note": "AR should rise by SI total after post (before receipt)"
+    },
+    {
+      "step": "B.cash.afterReceipt",
+      "at": "2026-12-07T13:51:21.775Z",
+      "expected": 234,
+      "actual": 0,
+      "assertion": false,
+      "level": "fail"
+    }
+  ],
+  "transactions": [
+    {
+      "at": "2026-12-07T13:51:09.219Z",
+      "cycle": "A",
+      "action": "create_po",
+      "transactionId": "PO-0040-2026",
+      "store": "purchase-orders",
+      "status": "draft",
+      "lines": [
+        {
+          "id": "pol-1",
+          "itemId": "item-sp-003",
+          "itemCode": "ITM-IMP-IP",
+          "descriptionEn": "Impeller Kit — Volvo Penta",
+          "descriptionAr": "طقم مروحة تبريد — فولفو بنتا",
+          "quantity": 10,
+          "unitPrice": 45,
+          "receivedQty": 0
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:51:10.351Z",
+      "cycle": "A",
+      "action": "goods_receipt",
+      "transactionId": "GR-0012-2026",
+      "before": 0,
+      "after": 10,
+      "expectedDelta": 10
+    },
+    {
+      "at": "2026-12-07T13:51:12.674Z",
+      "cycle": "A",
+      "action": "post_pi",
+      "transactionId": "PI-2026-0001",
+      "beforeAp": 0,
+      "afterAp": 450
+    }
+  ],
+  "defects": [
+    {
+      "step": "B.cash.afterReceipt",
+      "at": "2026-12-07T13:51:21.775Z",
+      "expected": 234,
+      "actual": 0,
+      "assertion": false,
+      "level": "fail"
+    },
+    {
+      "step": "fatal",
+      "error": "Error: B.cash.afterReceipt: expected 234 got 0",
+      "stack": "Error: B.cash.afterReceipt: expected 234 got 0\n    at assertEq (file:///Users/salem/Desktop/projects/azzam-marin/scripts/full-process-chrome-walk.mjs:74:18)\n    at main (file:///Users/salem/Desktop/projects/azzam-marin/scripts/full-process-chrome-walk.mjs:776:5)"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "text": "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+      "at": "2026-12-07T13:51:16.833Z",
+      "url": "http://127.0.0.1:3475/supplier-purchase-prices"
+    }
+  ],
+  "ok": false,
+  "finishedAt": "2026-12-07T13:51:21.825Z",
+  "summary": {
+    "ok": false,
+    "steps": 32,
+    "transactions": 3,
+    "defects": 2,
+    "consoleErrors": 1
+  }
+}

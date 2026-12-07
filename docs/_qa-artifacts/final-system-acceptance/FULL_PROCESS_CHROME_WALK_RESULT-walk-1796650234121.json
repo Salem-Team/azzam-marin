@@ -1,0 +1,170 @@
+{
+  "runId": "walk-1796650234121",
+  "base": "http://127.0.0.1:3475",
+  "architecture": "frontend-only",
+  "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)",
+  "processKill137": "Intentional server SIGKILL during rebuild is NOT a test failure",
+  "startedAt": "2026-12-07T13:30:34.121Z",
+  "steps": [
+    {
+      "step": "enter.dashboard",
+      "at": "2026-12-07T13:30:34.903Z",
+      "level": "screen_loaded",
+      "note": "Opened /dashboard without login flow",
+      "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)"
+    },
+    {
+      "step": "A.stock.before",
+      "at": "2026-12-07T13:30:35.328Z",
+      "warehouseId": "wh-main",
+      "itemId": "item-sp-003",
+      "qty": 0
+    },
+    {
+      "step": "A.po.status.draft",
+      "at": "2026-12-07T13:30:35.911Z",
+      "expected": "draft",
+      "actual": "draft",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PO-0040-2026"
+    },
+    {
+      "step": "A.po.status.confirmed",
+      "at": "2026-12-07T13:30:36.859Z",
+      "expected": "approved",
+      "actual": "approved",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PO-0040-2026",
+      "note": "UI Confirm → store status approved"
+    },
+    {
+      "step": "A.gr.stock.delta",
+      "at": "2026-12-07T13:30:37.095Z",
+      "expected": 10,
+      "actual": 10,
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "GR-0012-2026",
+      "before": 0,
+      "after": 10,
+      "store": "warehouse-stock"
+    },
+    {
+      "step": "A.pi.eligible.debug",
+      "at": "2026-12-07T13:30:37.978Z",
+      "poStatus": "received",
+      "poSupplierId": "sup-volvo-penta",
+      "formSupplierId": "sup-volvo-penta",
+      "match": true
+    },
+    {
+      "step": "A.pi.poOptions",
+      "at": "2026-12-07T13:30:37.985Z",
+      "count": 2,
+      "options": [
+        {
+          "value": "",
+          "text": "—"
+        },
+        {
+          "value": "po-0001",
+          "text": "PO-0040-2026"
+        }
+      ]
+    },
+    {
+      "step": "A.pi.status.draft",
+      "at": "2026-12-07T13:30:38.780Z",
+      "expected": "draft",
+      "actual": "draft",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PI-2026-0001"
+    },
+    {
+      "step": "A.pi.status.posted",
+      "at": "2026-12-07T13:30:39.410Z",
+      "expected": "posted",
+      "actual": "posted",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PI-2026-0001"
+    },
+    {
+      "step": "A.pi.outstanding",
+      "at": "2026-12-07T13:30:39.411Z",
+      "expected": 450,
+      "actual": 450,
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PI-2026-0001"
+    },
+    {
+      "step": "A.ap.afterPi",
+      "at": "2026-12-07T13:30:39.412Z",
+      "expected": 450,
+      "actual": 450,
+      "assertion": true,
+      "level": "pass",
+      "store": "purchase-invoices outstanding"
+    }
+  ],
+  "transactions": [
+    {
+      "at": "2026-12-07T13:30:35.911Z",
+      "cycle": "A",
+      "action": "create_po",
+      "transactionId": "PO-0040-2026",
+      "store": "purchase-orders",
+      "status": "draft",
+      "lines": [
+        {
+          "id": "pol-1",
+          "itemId": "item-sp-003",
+          "itemCode": "ITM-IMP-IP",
+          "descriptionEn": "Impeller Kit — Volvo Penta",
+          "descriptionAr": "طقم مروحة تبريد — فولفو بنتا",
+          "quantity": 10,
+          "unitPrice": 45,
+          "receivedQty": 0
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:30:37.095Z",
+      "cycle": "A",
+      "action": "goods_receipt",
+      "transactionId": "GR-0012-2026",
+      "before": 0,
+      "after": 10,
+      "expectedDelta": 10
+    },
+    {
+      "at": "2026-12-07T13:30:39.412Z",
+      "cycle": "A",
+      "action": "post_pi",
+      "transactionId": "PI-2026-0001",
+      "beforeAp": 0,
+      "afterAp": 450
+    }
+  ],
+  "defects": [
+    {
+      "step": "fatal",
+      "error": "Error: locator.click: Error: strict mode violation: getByRole('button', { name: /New voucher/i }) resolved to 2 elements:\n    1) <button type=\"button\" class=\"am-btn am-btn--primary\">…</button> aka getByRole('button', { name: 'New voucher' }).first()\n    2) <button type=\"button\" class=\"am-btn am-btn--primary mt-3\">New voucher</button> aka locator('section').getByRole('button', { name: 'New voucher' })\n\nCall log:\n  - waiting for getByRole('button', { name: /New voucher/i })\n",
+      "stack": "locator.click: Error: strict mode violation: getByRole('button', { name: /New voucher/i }) resolved to 2 elements:\n    1) <button type=\"button\" class=\"am-btn am-btn--primary\">…</button> aka getByRole('button', { name: 'New voucher' }).first()\n    2) <button type=\"button\" class=\"am-btn am-btn--primary mt-3\">New voucher</button> aka locator('section').getByRole('button', { name: 'New voucher' })\n\nCall log:\n  - waiting for getByRole('button', { name: /New voucher/i })\n\n    at main (/Users/salem/Desktop/projects/azzam-marin/scripts/full-process-chrome-walk.mjs:451:62)"
+    }
+  ],
+  "consoleErrors": [],
+  "ok": false,
+  "finishedAt": "2026-12-07T13:30:40.097Z",
+  "summary": {
+    "ok": false,
+    "steps": 11,
+    "transactions": 3,
+    "defects": 1,
+    "consoleErrors": 0
+  }
+}

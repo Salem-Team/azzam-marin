@@ -7,7 +7,12 @@ import assert from "node:assert/strict";
 import { describe, it, beforeEach } from "node:test";
 
 import { buildCustomerHistorySummary } from "@/lib/customer-ar";
-import { listCashboxes, __resetCashboxesStoreForTests } from "@/lib/cashboxes-store";
+import {
+  createCashbox,
+  getCashboxById,
+  listCashboxes,
+  __resetCashboxesStoreForTests,
+} from "@/lib/cashboxes-store";
 import {
   createCustomer,
   EMPTY_CUSTOMER_FORM,
@@ -303,30 +308,22 @@ describe("annex six full cycles acceptance", () => {
     assert.equal(pi.status, "posted");
     assert.equal(pi.outstandingAmount, 120);
 
-    const cashId = listCashboxes()[0]!.id;
-    const fundCustomer = createCustomer(
-      customerForm({ code: "CUS-6C-FUND", nameEn: "Fund", nameAr: "تمويل" }),
-    );
-    const fund = createReceiptPayment({
-      type: "receipt",
-      partyType: "customer",
-      partyId: fundCustomer.id,
-      funding: "cashbox",
-      cashboxId: cashId,
-      bankAccountId: "",
-      amount: "120",
+    // Opening cashbox balance — not a fictitious customer collection.
+    const fundBox = createCashbox({
+      code: "CB-6C-FUND",
+      nameEn: "Cycle A opening fund",
+      nameAr: "تمويل افتتاحي أ",
       currency: "USD",
-      documentDate: "2026-12-05",
-      notes: "",
+      status: "active",
+      openingBalance: "120",
     });
-    postReceiptPayment(fund.id);
-
+    assert.equal(fundBox.balance, 120);
     const pay = createReceiptPayment({
       type: "payment",
       partyType: "supplier",
       partyId: supplier.id,
       funding: "cashbox",
-      cashboxId: cashId,
+      cashboxId: fundBox.id,
       bankAccountId: "",
       amount: "120",
       currency: "USD",
@@ -335,6 +332,8 @@ describe("annex six full cycles acceptance", () => {
       purchaseInvoiceId: pi.id,
     });
     postReceiptPayment(pay.id);
+    assert.equal(getCashboxById(fundBox.id)?.balance, 0);
+    assert.equal(pay.purchaseInvoiceId, pi.id);
     assert.equal(
       buildSupplierBalanceRows().find((r) => r.supplierId === supplier.id)!
         .outstandingUsd,

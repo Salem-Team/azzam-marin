@@ -18,6 +18,7 @@ import {
 } from "@/lib/supplier-price-history";
 import { useItems } from "@/lib/items-store";
 import { useSuppliers } from "@/lib/suppliers-store";
+import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 
 const inputClass =
@@ -37,6 +38,7 @@ function sourceLabel(
 
 export function SupplierPurchasePricesWorkspace() {
   const { locale } = useLocale();
+  const mounted = useClientMounted();
   const items = useItems();
   const suppliers = useSuppliers();
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
@@ -44,15 +46,16 @@ export function SupplierPurchasePricesWorkspace() {
   const [supplierId, setSupplierId] = useState("");
   const canSee = canViewCostClass("supplier_commercial");
 
-  const rows = useMemo(
-    () =>
-      listSupplierPriceHistory({
-        itemId: itemId || undefined,
-        supplierId: supplierId || undefined,
-        range: period,
-      }),
-    [itemId, supplierId, period],
-  );
+  // Gate browser-store reads until after mount so SSR HTML matches first paint
+  // (stores may already be hydrated from prior soft-navigations — React #418).
+  const rows = useMemo(() => {
+    if (!mounted) return [];
+    return listSupplierPriceHistory({
+      itemId: itemId || undefined,
+      supplierId: supplierId || undefined,
+      range: period,
+    });
+  }, [itemId, supplierId, period, mounted]);
 
   const stats = useMemo(() => summarizeSupplierPriceHistory(rows), [rows]);
 

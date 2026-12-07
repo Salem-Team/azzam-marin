@@ -1,83 +1,92 @@
 # FINAL SYSTEM ACCEPTANCE REPORT
 
-**Date:** 2026-12-07 (detailed test + gap closure)  
+**Date:** 2026-12-07  
+**Continuation verified:** 2026-12-07 (see `CONTINUATION_CLOSURE_REPORT.md`)  
 **App version under test:** `0.7.2`  
-**Architecture:** Frontend-only (Next.js · React · TypeScript · Tailwind · localStorage / IndexedDB)  
-**Evidence root:** `docs/_qa-artifacts/post-acceptance-gap-closure/`  
-**Local QA server:** `http://127.0.0.1:3475`
+**Architecture:** Frontend-only (Next.js · React · TypeScript · Tailwind · localStorage)  
+**Evidence root:** `docs/_qa-artifacts/final-system-acceptance/`  
+**Authoritative QA base URL:** `http://127.0.0.1:3475`  
+**Browser run ID:** `walk-1796651762835`  
+**Process note:** Prior Exit **137** on `:3475` = intentional SIGKILL during rebuild — **not** an application/test failure.
 
 ## Executive verdict
 
-Frontend-deliverable Annex 01 + Annex 02 scope is evidence-backed under FE-only architecture.  
+Frontend-deliverable Annex 01 + Annex 02 scope remains evidence-backed. This closure pass corrected **financial meaning** (not only arithmetic), cleared React hydration #418 on SPH/profit routes, and closed the quotation PDF PARTIAL.
 
-- **Annex return path** = sales returns (stock restock + derived credit) — implemented, domain-tested, UI-hardened.  
-- **Purchase-to-supplier return** = **OUT_OF_ANNEX** (`CR-PURCHASE-RETURN-01`); route `/purchase-returns` = **404**.  
-- Opening catalog auto-migration = **WAITING_FOR_DATA_CONFIRMATION** (preview + confirm only).  
+- Supplier payment funding = **cashbox opening balance** (not a fake customer receipt).  
+- Historical `RCT-0001` customer receipt fund = **test fixture / invalid funding classification** — not legitimate E2E treasury funding.  
+- Sales return path = annex return; purchase-to-supplier return = **OUT_OF_ANNEX**.  
+- AuthN = **NOT_RUN**.  
 
-**Contractual overall acceptance is not 100%** (CR / DEC / backend exclusions remain).
+**Frontend-deliverable GO** (with exclusions). **Contractual overall acceptance is not 100%** (CR / DEC / backend exclusions remain). **Production readiness = NO-GO** until AuthN, DEC, CR, and redeploy evidence exist.
 
 ## Scorecard (separate lenses)
 
-| Category | Result | Evidence |
-|---|---|---|
-| UI/UX | PASS for audited PO a11y + return + opening | Chrome walk + screenshots |
-| Domain Logic | PASS | `npm test` **533/533** |
-| Business Process | PASS annex journeys; vendor return N/A | journey + domain tests + Chrome walk `ok=true` |
-| Cross-Module Integration | PASS GR→SI→SR + transfer op ids | posting-idempotency-sweep |
-| Data Integrity | PASS local idempotency | Tests — **not** distributed ACID |
-| Browser QA | PASS `:3475` full-process walk 27 steps | `FULL_PROCESS_CHROME_WALK_RESULT.json` |
-| Annex 01 FE-deliverable | **307/307** | Matrix; return AC = sales returns |
-| Annex 02 FE-deliverable | **293/293** interim | DEC OPEN |
-| Production | Prior stock-identity verified; **this tree not redeployed** | PRODUCTION doc |
-| Contractual Overall | **Not 100%** | CR + DEC + WAITING opening + OUT_OF_ANNEX vendor return |
+| # | Category | Result | Evidence |
+|---|---|---|---|
+| 1 | UI/UX | PASS | Walk + hydration-clean production routes |
+| 2 | Domain Logic | PASS | `npm test` **534/534** |
+| 3 | Business Process | PASS annex journeys | domain A–F + browser posts |
+| 4 | Cross-module Integration | PASS | GR→stock→PI→AP→Pay; SI→AR→Receipt; SPH |
+| 5 | Data Integrity | PASS local + **financial integrity funding** | new regression test |
+| 6 | Browser Business E2E | PASS (`ok=true`, 58 steps, **0** console errors) | JSON |
+| 7 | Annex 01 FE-deliverable | **307/307** | Matrix |
+| 8 | Annex 02 FE-deliverable | **293/293** interim | DEC OPEN |
+| 9 | Production Verification | Prior stock-identity verified; **this tree not redeployed** | PRODUCTION doc |
+| 10 | Contractual Acceptance | **Not 100%** | CR + DEC + WAITING opening |
 
-### Annex denominators
+## Financial integrity section
 
-| Lens | PASS | PARTIAL | BLOCKED | Denom |
-|---|---:|---:|---:|---:|
-| Annex 01 strict | 307 | 5 | 26 | 338 |
-| Annex 01 FE closable | 307 | 0 | 0 | 307 |
-| Annex 02 contractual | 241 | 52 | 9 | 302 |
-| Annex 02 FE-deliverable | 293 | — | 9 outside FE set | 293 FE |
+| Topic | Status |
+|---|---|
+| Prior fictitious customer receipt funding | **Defect closed** — documented in journey evidence |
+| Opening-balance funding | **PASS** browser + domain + `financial-integrity-funding.test.ts` |
+| Customer balance unaffected by supplier fund | **PASS** |
+| Supplier pay links PI + fund cashbox · USD | **PASS** |
+| SI receipt = real linked collection on MAIN | **PASS** |
 
-## Gaps closed this detailed pass
+## Hydration #418
 
-1. PO create vs list **Supplier** accessible-name collision → filter label **Filter by supplier** + `#po-create-supplier`.
-2. Full-process Chrome walk (was failing) → **`ok: true`** (27 steps).
-3. `procurement-to-sales-return-journey.test.ts` — GR→PI→SI→partial SR once; asserts no `purchase-return` movements.
-4. Opening preview before/after (no silent mutate).
-5. Transfer `operationId` idempotency in sweep.
-6. Sales returns local-data honesty hint (EN/AR).
+| Topic | Status |
+|---|---|
+| Root cause | Soft-nav SSR empty snapshot vs already-hydrated client stores |
+| Fix | `useClientMounted` on SPH / profit / profitability workspaces |
+| Walk consoleErrors | **[]** |
 
-## Remaining exclusions
+## Quotation PDF
+
+| Topic | Status |
+|---|---|
+| Available after convert on list | **Yes** (convert navigates away; PDF before + after return) |
+| Content | Number + total; minimal text PDF (no logo) |
+
+## Remaining exclusions (visible)
 
 | Item | Status |
 |---|---|
 | Catalog seed auto-migration | **WAITING_FOR_DATA_CONFIRMATION** |
-| Purchase-to-supplier return | **OUT_OF_ANNEX** / CR pending |
+| Purchase-to-supplier return | **OUT_OF_ANNEX** / `CR-PURCHASE-RETURN-01` |
 | Server AuthN/AuthZ, GL, messaging, hardware, backup | BLOCKED / CR |
 | All `DEC-TA2-*` | OPEN |
-| Live destructive tests | Not run |
 | Production redeploy of this tree | Not done |
 
-## Quality gates (actual)
+## Quality gates (actual this pass)
 
 | Gate | Result |
 |---|---|
-| `npm test` | **533 pass / 0 fail** |
+| `npm test` | **534 pass / 0 fail** |
+| Domain journeys + integrity | **8/8 PASS** |
 | `npm run typecheck` | PASS |
 | `npm run lint` | PASS |
 | `npm run build` | PASS |
-| Chrome walk | **ok=true** |
+| Browser business walk `:3475` | **ok=true · consoleErrors=0** |
 
 ## Related documents
 
-- `docs/PURCHASE_RETURN_INVENTORY_INTEGRATION_REPORT.md`
-- `docs/change-requests/CR-PURCHASE-RETURN-01.md`
-- `docs/CROSS_MODULE_INTEGRATION_AUDIT.md`
-- `docs/BUSINESS_LOGIC_REPAIR_REPORT.md`
-- `docs/BUSINESS_PROCESS_VALIDATION_MATRIX.md`
-- `docs/CROSS_MODULE_REQUIREMENTS_MATRIX.md`
-- `docs/FINAL_INTEGRATION_QA_REPORT.md`
-- `docs/PRODUCTION_RELEASE_VERIFICATION.md`
+- `docs/_qa-artifacts/final-system-acceptance/CONTINUATION_CLOSURE_REPORT.md`
+- `docs/FULL_PROCESS_JOURNEY_INTEGRATION_EVIDENCE.md`
+- `docs/FULL_PROCESS_CHROME_WALK_RESULT.json`
+- `docs/BROWSER_BUSINESS_E2E_ACCEPTANCE_MATRIX.md`
 - `docs/ANNEX_02_DECISION_REGISTER.md`
+- `docs/change-requests/CR-PURCHASE-RETURN-01.md`
+- `docs/TECHNICAL_ANNEX.md` / `TECHNICAL_ANNEX_02.md`

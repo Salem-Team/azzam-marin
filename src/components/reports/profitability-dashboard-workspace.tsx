@@ -17,12 +17,14 @@ import {
 import { useImportShipments } from "@/lib/import-shipments-store";
 import { useSalesInvoices } from "@/lib/sales-invoices-store";
 import { useSalesReturns } from "@/lib/sales-returns-store";
+import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 
 type DimView = "items" | "customers" | "suppliers" | "containers";
 
 export function ProfitabilityDashboardWorkspace() {
   const { locale } = useLocale();
+  const mounted = useClientMounted();
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
   const [granularity, setGranularity] =
     useState<ProfitabilityGranularity>("monthly");
@@ -31,10 +33,34 @@ export function ProfitabilityDashboardWorkspace() {
   useSalesReturns();
   useImportShipments();
 
-  const dash = useMemo(
-    () => buildProfitabilityDashboard(period, granularity),
-    [period, granularity],
-  );
+  const dash = useMemo(() => {
+    if (!mounted) {
+      return {
+        period: undefined,
+        granularity,
+        buckets: [],
+        totals: {
+          revenue: 0,
+          estimatedCost: 0,
+          estimatedProfit: 0,
+          grossMarginPct: null,
+          markupPct: null,
+          costBasis: "missing" as const,
+          costIncomplete: false,
+          rowCount: 0,
+          netProfitAvailable: false as const,
+        },
+        netProfitAvailable: false as const,
+        dimensions: {
+          items: [],
+          customers: [],
+          suppliers: [],
+          containers: [],
+        },
+      };
+    }
+    return buildProfitabilityDashboard(period, granularity);
+  }, [period, granularity, mounted]);
 
   const granButtons: {
     id: ProfitabilityGranularity;

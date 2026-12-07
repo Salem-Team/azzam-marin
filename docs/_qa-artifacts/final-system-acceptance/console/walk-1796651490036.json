@@ -1,0 +1,22 @@
+[
+  {
+    "text": "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "at": "2026-12-07T13:51:39.225Z",
+    "url": "http://127.0.0.1:3475/supplier-purchase-prices"
+  },
+  {
+    "text": "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "at": "2026-12-07T13:51:56.871Z",
+    "url": "http://127.0.0.1:3475/reports/profit"
+  },
+  {
+    "text": "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "at": "2026-12-07T13:51:57.005Z",
+    "url": "http://127.0.0.1:3475/reports/profitability-dashboard"
+  },
+  {
+    "text": "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "at": "2026-12-07T13:51:57.788Z",
+    "url": "http://127.0.0.1:3475/reports/profit"
+  }
+]

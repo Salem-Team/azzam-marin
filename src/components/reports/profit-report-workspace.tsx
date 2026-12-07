@@ -19,21 +19,35 @@ import {
 } from "@/lib/profit-reports";
 import { useSalesInvoices } from "@/lib/sales-invoices-store";
 import { useSalesReturns } from "@/lib/sales-returns-store";
+import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 
 type ProfitView = "documents" | "items" | "customers" | "suppliers";
 
 export function ProfitReportWorkspace() {
   const { locale } = useLocale();
+  const mounted = useClientMounted();
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
   const [view, setView] = useState<ProfitView>("documents");
   useSalesInvoices();
   useSalesReturns();
 
-  const rows = useMemo(() => buildProfitReport(period), [period]);
-  const itemRows = useMemo(() => buildProfitByItem(period), [period]);
-  const customerRows = useMemo(() => buildProfitByCustomer(period), [period]);
-  const supplierRows = useMemo(() => buildProfitBySupplier(period), [period]);
+  const rows = useMemo(
+    () => (mounted ? buildProfitReport(period) : []),
+    [period, mounted],
+  );
+  const itemRows = useMemo(
+    () => (mounted ? buildProfitByItem(period) : []),
+    [period, mounted],
+  );
+  const customerRows = useMemo(
+    () => (mounted ? buildProfitByCustomer(period) : []),
+    [period, mounted],
+  );
+  const supplierRows = useMemo(
+    () => (mounted ? buildProfitBySupplier(period) : []),
+    [period, mounted],
+  );
   const totals = profitReportTotals(rows);
 
   const views: { id: ProfitView; label: string }[] = [
