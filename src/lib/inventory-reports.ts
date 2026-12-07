@@ -11,10 +11,12 @@ import type {
 } from "@/types/warehouse";
 import type { DateRangeValue } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
+import { listLowStockRows } from "@/lib/inventory-low-stock";
 import type { StockMovement, StockMovementType } from "@/lib/inventory-stock-store";
 import {
   buildInventoryBalanceRows,
   buildWarehouseLowStockRows,
+  shortagePercent,
   stockBalanceStatus,
   type InventoryBalanceRow,
   type StockBalanceStatus,
@@ -366,15 +368,49 @@ export function buildLowStockReport(
   items: readonly CatalogItem[],
   opts?: { warehouseId?: string },
 ): LowStockReportRow[] {
-  let rows = buildWarehouseLowStockRows(balances, warehouses, items).map(
-    (r) => ({
-      ...r,
-      deficit: Math.max(0, r.minStock - r.qty),
-    }),
-  );
+  const warehouseRows = buildWarehouseLowStockRows(
+    balances,
+    warehouses,
+    items,
+  ).map((r) => ({
+    ...r,
+    deficit: Math.max(0, r.minStock - r.qty),
+  }));
   if (opts?.warehouseId) {
-    rows = rows.filter((r) => r.warehouseId === opts.warehouseId);
+    return warehouseRows.filter((r) => r.warehouseId === opts.warehouseId);
   }
+  const rows = [...warehouseRows];
+  /**
+   * Company view must match dashboard / smart-alerts (`listLowStockRows`):
+   * operational ledger qty (0 when no balance rows). Warehouse-scoped rows
+   * only iterate existing balances, so items never received were invisible.
+   */
+  const covered = new Set(rows.map((r) => r.itemId));
+  for (const company of listLowStockRows(items)) {
+    if (covered.has(company.itemId)) continue;
+    rows.push({
+      key: `company:${company.itemId}`,
+      itemId: company.itemId,
+      itemCode: company.itemCode,
+      nameEn: company.nameEn,
+      nameAr: company.nameAr,
+      warehouseId: "",
+      warehouseCode: "—",
+      warehouseNameEn: "No warehouse balance",
+      warehouseNameAr: "بدون رصيد مخزن",
+      qty: company.current,
+      minStock: company.min,
+      shortagePct: shortagePercent(company.current, company.min),
+      status: company.status,
+      deficit: Math.max(0, company.min - company.current),
+    });
+  }
+  rows.sort(
+    (a, b) =>
+      b.shortagePct - a.shortagePct ||
+      a.qty - b.qty ||
+      a.itemCode.localeCompare(b.itemCode),
+  );
   return rows;
 }
 

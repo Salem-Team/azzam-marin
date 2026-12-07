@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Download, Plus, Upload } from "lucide-react";
 import { useSearchParams } from "next/navigation";
@@ -46,6 +46,7 @@ import {
   getPurchaseInvoiceById,
   usePurchaseInvoices,
 } from "@/lib/purchase-invoices-store";
+import { createSubmitLock } from "@/lib/submit-lock";
 import {
   getSalesInvoiceById,
   useSalesInvoices,
@@ -80,6 +81,7 @@ function expandPeriodToInclude(
 function Inner() {
   const { locale } = useLocale();
   const toast = useToast();
+  const submitLock = useRef(createSubmitLock());
   const searchParams = useSearchParams();
   const highlightId =
     searchParams.get("rp")?.trim() ||
@@ -430,6 +432,7 @@ function Inner() {
                           type="button"
                           className="am-btn am-btn--secondary text-[11px]"
                           onClick={() => {
+                            if (!submitLock.current.tryAcquire()) return;
                             try {
                               postReceiptPayment(v.id);
                               toast.push(tif(locale, "rp.status.posted"));
@@ -440,6 +443,8 @@ function Inner() {
                                   : to(locale, "ops.saveError"),
                                 "error",
                               );
+                            } finally {
+                              submitLock.current.release();
                             }
                           }}
                         >

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Download, Plus, Upload } from "lucide-react";
 
 import { listApAgingRows } from "@/lib/accounts-payable";
@@ -30,6 +30,7 @@ import {
   usePurchaseOrders,
 } from "@/lib/purchase-orders-store";
 import { purchaseInvoiceDetailsHref } from "@/lib/record-routes";
+import { createSubmitLock } from "@/lib/submit-lock";
 import { getSupplierById, useSuppliers } from "@/lib/suppliers-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { PurchaseInvoiceFormValues } from "@/types/purchase-invoice";
@@ -37,6 +38,7 @@ import type { PurchaseInvoiceFormValues } from "@/types/purchase-invoice";
 function Inner() {
   const { locale } = useLocale();
   const toast = useToast();
+  const submitLock = useRef(createSubmitLock());
   const invoices = usePurchaseInvoices();
   const suppliers = useSuppliers();
   const orders = usePurchaseOrders();
@@ -155,6 +157,7 @@ function Inner() {
   }
 
   function post(id: string) {
+    if (!submitLock.current.tryAcquire()) return;
     try {
       postPurchaseInvoice(id);
       toast.push(tif(locale, "pi.post"));
@@ -163,6 +166,8 @@ function Inner() {
         e instanceof PurchaseInvoiceError ? e.code : to(locale, "ops.saveError"),
         "error",
       );
+    } finally {
+      submitLock.current.release();
     }
   }
 

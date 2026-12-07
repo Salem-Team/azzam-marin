@@ -32,6 +32,8 @@ export interface CustomerRecord {
   totalSales: number;
   totalReceipts: number;
   balance: number;
+  /** Applied receipt voucher ids for scalar idempotency (not AR SoT). */
+  receiptIds: string[];
   createdAt: string;
   updatedAt: string;
 }

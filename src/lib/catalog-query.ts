@@ -490,7 +490,12 @@ export function summarizeSparePartsKpis(
       inactive += 1;
     }
     const onHand = effectiveOnHand(item);
-    if (onHand > 0 && onHand < item.minStock) {
+    // Align with listLowStockRows: include out-of-stock (operational 0).
+    if (
+      item.status === "active" &&
+      item.minStock > 0 &&
+      onHand < item.minStock
+    ) {
       lowStock += 1;
     }
   }

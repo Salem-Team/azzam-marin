@@ -1,66 +1,79 @@
 # Cross-module integration audit
 
 **Date:** 2026-12-07  
-**Scope:** Frontend-only. Annex 01 + Annex 02 relationships. No annex text was rewritten.
+**Scope:** Annex 01 + Annex 02 FE stores and selectors  
+**Architecture:** Browser localStorage / IndexedDB — no server ACID claim
 
-## Trace for ITM-0001 (48 L vs 0 L)
+## Authoritative map
 
-| Layer | What it read | Value before the fix |
-|---|---|---|
-| Catalog seed | `CatalogItem.qtyOnHand` in `src/config/mock-catalog.ts` (`id: item-001`) | 48 L |
-| Inventory ledger | `azzam-marine:warehouse-stock:v1` via `sumStockQtyForItem` / `getStockQty` | no balance row for `item-001` |
-| Item details header | `resolveItemOnHand().qty` fell back to `qtyOnHand` | **48**, labeled available |
-| Stock transfer | `getStockQty(wh-main, item-001)` | **0** |
-| Inventory reports / warehouse panels | ledger rows only | 0 / empty |
+```
+PO ──GR──► inventory-stock-store (receive) + PO receivedQty
+PI post ──► AP outstanding + supplier scalar (no stock)
+SI post ──► issueStock (+ auto RP if cash/bank)
+SR post ──► receiveStock (sellable only); AR credit derived
+RP post ──► cashbox/bank + party scalars + invoice allocation
+Transfer / adjust / stocktaking / opening ──► inventory-stock-store
+SPH / profit / AR-AP KPIs / cash-flow ──► derived selectors
+FY close / partners ──► snapshot / capital (no treasury post)
+```
 
-The 48 was never stock in the main warehouse. It is the catalog seed. No receipt, adjustment, opening balance, or transfer had posted it to the ledger. Showing it as available quantity made the item page and the transfer page disagree.
+## Stock identity (ITM-0001 class)
 
-## Root cause
+| Field | Question | Source | Result |
+|---|---|---|---|
+| Catalog qty | Master demo seed | `CatalogItem.qtyOnHand` | 48 L for ITM-0001 |
+| Operational on-hand | Company total | `sumStockQtyForItem` else **0** | 0 when no rows |
+| Available in warehouse | Source WH | `getStockQty` | 0 for Main + item-001 |
+| Reserved | Tracked? | Not tracked | Always 0 (disclosed) |
 
-`resolveItemOnHand` treated “no ledger rows” as permission to display `CatalogItem.qtyOnHand` as on-hand and available. Warehouse operations correctly refused to use that seed. Lists, low stock, spare badges, and search followed the same fallback, so operational screens could show stock that could not be transferred or sold.
+**Root cause (historical):** details UI used catalog under “available”; transfer used ledger.  
+**Fix:** `item-on-hand.ts` operational = ledger else 0; UI separates catalog disclosure.
 
-## Repair
+## Relationship matrix (condensed)
 
-Operational quantity is the ledger only (`src/lib/item-on-hand.ts`):
+| # | Source → Destination | Operation | Expected | Actual | Status |
+|---|---|---|---|---|---|
+| 1 | GR → Ledger | receiveStock | WH ↑ | Yes + operationId | PASS |
+| 2 | Ledger → Item details | resolveItemOnHand | Operational ≠ seed | Chrome 0 vs 48 | PASS |
+| 3 | Ledger → Transfer | availableQtyInWarehouse | Source only | Chrome 0 L | PASS |
+| 4 | Ledger → Adjustments | getStockQty | Baseline ledger | Code | PASS |
+| 5 | Ledger → Stocktaking | getStockQty | Apply adjust | Tests | PASS |
+| 6 | SI → Ledger | issueStock | Deduct | Tests + journey | PASS |
+| 7 | SR → Ledger | receiveStock sellable | Restore | Tests | PASS |
+| 8 | Transfer → WH A/B | transferStockBatch | Conserve | Tests + prior Chrome | PASS |
+| 9 | Ledger → Low stock / alerts | listLowStockRows + buildLowStockReport | Same rule | Unified this pass | PASS |
+| 10 | Catalog filters | effectiveItemOnHandQty | Operational | Tests | PASS |
+| 11 | PO → GR → PI → AP → RP | Journey A | Chain | Domain e2e | PASS |
+| 12 | Customer → QT → SI → AR → RP | Journey B | Chain | Domain e2e + QT post SI | PASS |
+| 13 | SI → SR | Journey C | Stock + credit | Domain e2e | PASS |
+| 14 | SPH | Derived from PO/PI | History | Tests | PASS |
+| 15 | Cash flow vs AR/AP | Separate | Honest | cash-flow excludes transfers/credit until receipt | PASS |
+| 16 | Partners → Capital | appendContribution | Capital only | Honesty copy + no cash post | PASS |
+| 17 | FY close | Snapshot | Soft | No hard lock (DEC open) | PARTIAL / DEC |
+| 18 | Purchase return → stock | Issue | Module missing | **FAIL / gap** | NOT IMPLEMENTED |
 
-- Balance rows exist → `qty` / `availableQty` = sum of those rows, including a real zero.
-- No rows → operational qty is **0**. `source` stays `catalog-demo`. `catalogSeedQty` keeps `qtyOnHand` for disclosure only.
-- `availableQtyInWarehouse` is `getStockQty`. It never reads the catalog seed.
-- Item details, spare details, transfers, adjustments, low stock, and catalog stock filters use that rule.
-- Transfer and adjustment posts keep one operation id and a short submit lock so a second click does not create a second movement.
-- Ledger quantities are rounded to 4 decimal places on write.
+## Issues found and repaired this pass
 
-The catalog seed is not copied into the main warehouse. That would have hidden the missing ledger row.
+| ID | Severity | Issue | Repair |
+|---|---|---|---|
+| INT-LS | High | `/low-stock` missed no-ledger items while dashboard listed them | `buildLowStockReport` merges company rows |
+| INT-SP | Medium | Spare KPI ignored out-of-stock | Count `onHand < min` for active |
+| INT-PAY | High | Supplier payment scalar could double-apply | Idempotent on `paymentIds` |
+| INT-RCP | High | Customer receipt scalar lacked voucher id | `receiptIds` + idempotent apply |
+| INT-UI | Medium | Submit lock only on stock UI | Locks on GR / SI / PI / RP |
+| INT-MOCK | Medium | `mock-products` used seed as current | Operational on-hand |
 
-## Same class of defect
+## Opening balances / customer data
 
-| Surface | Before | After |
-|---|---|---|
-| Item header “available” | catalog 48 | ledger 0, with catalog note |
-| Item inventory tab available / total | catalog fallback | ledger sum |
-| Spare on-hand | same fallback | ledger |
-| Low stock and smart alerts | catalog qty could hide a zero ledger | ledger qty |
-| Stock transfer / adjustment available | warehouse qty already | same selector, plus total and catalog note when they differ |
-| Sales / receipt posting | already `issueStock` / `receiveStock` | unchanged; still cannot sell the catalog seed |
+| Question | Finding |
+|---|---|
+| Is catalog 48 an opening balance? | No evidence it was posted — seed only |
+| Auto-migrate seed → ledger? | **WAITING_FOR_DATA_CONFIRMATION** — not done |
+| Approved opening path | `postOpeningBalance` / stock adjustments UI |
 
-## Files
+## Remaining gaps
 
-- `src/lib/item-on-hand.ts`
-- `src/lib/inventory-stock-store.ts`
-- `src/lib/submit-lock.ts`
-- `src/components/items/item-details-view.tsx`
-- `src/components/inventory/stock-transfers-directory.tsx`
-- `src/components/inventory/stock-adjustments-directory.tsx`
-- `src/lib/catalog-query.ts`, `src/lib/inventory-low-stock.ts`, `src/lib/spare-parts-display.ts`
-- `src/i18n/ops.ts`
-
-## Tests that lock the rule
-
-- `src/lib/item-on-hand.test.ts` — seed 48 is not available; receipt is idempotent; transfer 2.25 L conserves 10.5 L across two warehouses.
-- `src/lib/inventory-stock-store.test.ts`
-- `src/lib/inventory-cross-module-acceptance.test.ts` case 3
-- `npm test`: 513 pass, 0 fail (2026-12-07).
-
-## Not claimed
-
-Duplicate stores for AR, AP, cash, and profit were not found as a second ledger. Those modules already post through their stores. Open `DEC-TA2-*` policies and backend CRs are unchanged. See `docs/BUSINESS_LOGIC_REPAIR_REPORT.md`.
+- Purchase return inventory path absent.
+- PI price mismatch still warn-only on post (not hard block).
+- Fiscal close does not hard-block dated posts (`DEC-TA2-FY-CLOSE` OPEN).
+- Partner contribution still metadata `paymentMethod` without treasury link (honest).

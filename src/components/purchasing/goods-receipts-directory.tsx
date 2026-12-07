@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Download, Plus, Upload } from "lucide-react";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
@@ -21,6 +21,7 @@ import {
   type GoodsReceiptFormValues,
   type GoodsReceiptRecord,
 } from "@/lib/goods-receipts-store";
+import { createSubmitLock } from "@/lib/submit-lock";
 import { getItemById } from "@/lib/items-store";
 import { listRowClassName } from "@/lib/list-row-highlight";
 import {
@@ -65,6 +66,7 @@ function exportGoodsReceiptsCsv(
 function GoodsReceiptsInner() {
   const { locale } = useLocale();
   const toast = useToast();
+  const submitLock = useRef(createSubmitLock());
   const searchParams = useSearchParams();
   const receipts = useGoodsReceipts();
   const orders = usePurchaseOrders();
@@ -173,6 +175,7 @@ function GoodsReceiptsInner() {
   }
 
   function save() {
+    if (!submitLock.current.tryAcquire()) return;
     try {
       createGoodsReceipt({
         ...form,
@@ -193,6 +196,8 @@ function GoodsReceiptsInner() {
           : to(locale, "ops.saveError");
       setError(msg);
       toast.push(msg, "error");
+    } finally {
+      submitLock.current.release();
     }
   }
 

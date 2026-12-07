@@ -1,27 +1,31 @@
 # Business process validation matrix
 
 **Date:** 2026-12-07  
-**Automated suite:** `npm test` — 513 pass, 0 fail.  
-**Browser:** Chrome at `http://127.0.0.1:3471` after `npm run build`.
+**Automated suite:** `npm test` — **516 pass / 0 fail**  
+**Browser:** Chrome at `http://127.0.0.1:3472` after fresh `npm run build`  
+**Production mutations:** not performed on customer data
 
-| Journey | Expected effect | Evidence | Result |
-|---|---|---|---|
-| A Procurement → stock → AP → payment | PO, receipt, stock, invoice, payment stay linked; receipt is idempotent by `clientRequestId` | `src/lib/full-process-journey-e2e.test.ts`, `goods-receipts-store` | PASS in unit suite. Not re-clicked in this browser session. |
-| B Sales → stock → AR → receipt | Invoice issues stock once via `operationId`; AR follows the invoice | `full-process-journey-e2e.test.ts`, `sales-inventory.test.ts` | PASS in unit suite. |
-| C Sales return | Sellable return restores stock and credits the customer from invoice nets | `full-process-journey-e2e.test.ts`, `bp-bl-ui-closure.test.ts` | PASS in unit suite. |
-| D Warehouse transfer | Source available is ledger qty. A posted transfer conserves total. A second click does not move the quantity again. Item, report, and refresh show the same split. | Chrome: empty ledger shows 0 on details and transfer (catalog 48 is a note). Receipt 10 L to main. Transfer 2.5 L clicked twice → main 7.5, new parts 2.5, one out and one in. Item total 10. Report `WH-MAIN 7.5` / `WH-NEW 2.5`. Reload keeps the ledger. | PASS |
-| E Stocktaking | Count baseline is ledger, never catalog seed. Approved variance posts one adjustment. | `stocktaking-store.ts` comment and existing stocktaking tests in the 513 suite | PASS in unit suite. Catalog seed is not a count baseline. |
-| F Supplier price history | Purchase prices stay historical and do not overwrite item master cost by themselves | existing purchasing / price-history tests in the 513 suite | PASS in unit suite. Cost basis policy remains `DEC-TA2-COST-01` OPEN. |
-| G Fiscal year | Period filter and close snapshot are frontend records. No statutory GL close. | existing fiscal tests in the 513 suite | PASS as frontend snapshot only. `DEC-TA2-FY-*` and `DEC-TA2-GL-01` stay OPEN. |
-| H Annex 02 links | Alerts read `listLowStockRows` (now ledger). Documents stay in browser storage. Import duplicate policy stays the explicit user choice. | `smart-alerts.ts` uses `listLowStockRows`. Decision register unchanged. | PASS for the stock-alert source. Other Annex 02 decisions stay OPEN. |
+| Journey | Steps | Domain test | Browser | Result | Notes |
+|---|---|---|---|---|---|
+| A Procurement | Supplier→PO→GR→stock→PI→AP→RP→cash | `full-process-journey-e2e` / annex-six A | Not re-clicked end-to-end this pass | PASS (domain) | Stock via GR |
+| B Sales collect | Customer→QT→SI→stock↓→AR→RP | annex-six D extended: post SI deducts | Item/transfer surfaces checked | PASS | QT convert idempotent; post SI idempotent |
+| C Sales return | SI→SR→stock↑ sellable | sales-inventory / annex-six | — | PASS (domain) | Damaged: no stock |
+| D Transfer | WH A→B conserve | annex-six E + stock store tests | Chrome available 0; no invalid post | PASS | |
+| E Stocktaking | Count→apply adjust | stocktaking-cross-module | — | PASS (domain) | |
+| F SPH | PO/PI→history→profit estimate | supplier-price-history tests | — | PASS (domain) | Estimate labeled |
+| G Fiscal year | Create→overlap guard→close snapshot | fiscal-years / fiscal-close tests | — | PARTIAL | Hard close DEC OPEN |
+| H Partners | Contribution→capital→withdrawal | partners-capital-store tests | Honesty copy updated | PASS (FE capital) | No treasury side-effect |
+| I Containers | Shipment→GR path | import-shipment-stock tests | — | PASS (domain) | |
+| J Smart alerts | Low stock → alerts | smart-alerts + listLowStockRows | Low-stock page shows no-ledger outs | PASS | |
+| K Item documents | IndexedDB attach | item-documents-store tests | — | PASS (domain) | Browser-local only |
+| L Catalog import | CSV path | existing import honesty | — | PASS / honest unavailable where faked | |
+| M Cost visibility | Mask surfaces | cost visibility module | — | PASS (mask ≠ security) | |
 
-## ITM-0001 Chrome check
+## ITM-0001 process check (browser)
 
 | Step | Observed |
 |---|---|
-| Before any ledger row | Details available **0 L**. Transfer from main warehouse **0 L**. Catalog **48 L** shown only as a note. |
-| Receipt 10 L to main | Ledger `wh-main` = 10. One receipt movement. |
-| Transfer 2.5 L, clicked twice | Main **7.5**, spare-parts warehouse **2.5**. Total 10. Second click did not add a second pair of movements. |
-| Item inventory + report + reload | Same 7.5 / 2.5 / 10. Report marks the item low against min 20. |
-
-The screens agree on the ledger. They do not display 48 as available quantity.
+| Open `/items/ITM-0001` | Available **0 L**; catalog **48 L** disclosed |
+| Open `/stock-transfers` Main + ITM-0001 | Available in source **0 L**; catalog note 48 L |
+| Confirm invalid transfer | Not posted (insufficient); list empty |
+| `/low-stock` all warehouses | ITM-0001 **بدون رصيد مخزن** / 0 / out |

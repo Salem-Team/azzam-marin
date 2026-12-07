@@ -472,6 +472,11 @@ describe("annex six full cycles acceptance", () => {
     });
     assert.equal(second.invoice.id, first.invoice.id);
     assert.ok(getSalesInvoiceById(first.invoice.id));
+    assert.equal(getStockQty(whA.id, item.id), 3);
+    postSalesInvoice(first.invoice.id);
+    assert.equal(getStockQty(whA.id, item.id), 2);
+    postSalesInvoice(first.invoice.id);
+    assert.equal(getStockQty(whA.id, item.id), 2);
   });
 
   it("E — warehouse transfer conserves stock", () => {

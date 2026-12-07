@@ -181,7 +181,7 @@ const EN: Record<Annex02Key, string> = {
     "Operational snapshot close only — no double-entry GL posting (DEC-TA2-GL-01).",
   "annex02.ptr.title": "Partners & capital",
   "annex02.ptr.hint":
-    "Partner capital ledger (TA2-PIC). Allocation uses ownership %, not sales share.",
+    "Partner capital ledger (TA2-PIC). Contributions update capital only — they do not post cash or bank movements. Allocation uses ownership %, not sales share.",
   "annex02.ptr.code": "Code",
   "annex02.ptr.nameEn": "Name (EN)",
   "annex02.ptr.nameAr": "Name (AR)",
@@ -290,7 +290,7 @@ const AR: Record<Annex02Key, string> = {
     "إقفال لقطة تشغيلية فقط — بدون ترحيل دفتر أستاذ مزدوج (DEC-TA2-GL-01).",
   "annex02.ptr.title": "الشركاء ورأس المال",
   "annex02.ptr.hint":
-    "دفتر رأس مال الشركاء (TA2-PIC). التوزيع حسب نسبة الملكية وليس حجم المبيعات.",
+    "دفتر رأس مال الشركاء (TA2-PIC). المساهمات تحدّث رأس المال فقط ولا ترحّل حركة نقدية أو بنكية. التوزيع حسب نسبة الملكية وليس حجم المبيعات.",
   "annex02.ptr.code": "الرمز",
   "annex02.ptr.nameEn": "الاسم (إنجليزي)",
   "annex02.ptr.nameAr": "الاسم (عربي)",

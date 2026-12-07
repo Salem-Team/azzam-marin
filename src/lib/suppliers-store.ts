@@ -410,6 +410,10 @@ export function applySupplierPaymentPosting(
   ensureHydrated();
   const existing = suppliers.find((s) => s.id === supplierId);
   if (!existing) throw new Error("supplier-not-found");
+  /** Idempotent when the same payment voucher was already applied. */
+  if (paymentId && existing.paymentIds.includes(paymentId)) {
+    return existing;
+  }
   const delta = Math.max(0, Number(amount) || 0);
   const paymentIds = paymentId
     ? [...new Set([...existing.paymentIds, paymentId])]

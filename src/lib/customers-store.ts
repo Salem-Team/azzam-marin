@@ -66,6 +66,9 @@ function normalize(raw: CustomerRecord): CustomerRecord {
     totalSales,
     totalReceipts,
     balance: totalSales - totalReceipts,
+    receiptIds: Array.isArray(raw.receiptIds)
+      ? [...new Set(raw.receiptIds.filter((id) => typeof id === "string"))]
+      : [],
     createdAt: raw.createdAt || todayIsoDate(),
     updatedAt: raw.updatedAt || todayIsoDate(),
   };
@@ -214,6 +217,7 @@ function fromForm(
     totalSales: existing?.totalSales ?? 0,
     totalReceipts: existing?.totalReceipts ?? 0,
     balance: 0,
+    receiptIds: existing?.receiptIds ?? [],
     createdAt: existing?.createdAt ?? stamp,
     updatedAt: stamp,
   });
@@ -316,14 +320,23 @@ export function setCustomerStatus(
 export function applyCustomerReceiptPosting(
   customerId: string,
   amount: number,
+  receiptId?: string,
 ): CustomerRecord {
   ensureHydrated();
   const existing = customers.find((c) => c.id === customerId);
   if (!existing) throw new Error("customer-not-found");
+  /** Idempotent when the same receipt voucher was already applied. */
+  if (receiptId && existing.receiptIds.includes(receiptId)) {
+    return existing;
+  }
   const delta = Math.max(0, Number(amount) || 0);
+  const receiptIds = receiptId
+    ? [...new Set([...existing.receiptIds, receiptId])]
+    : existing.receiptIds;
   const next = normalize({
     ...existing,
     totalReceipts: existing.totalReceipts + delta,
+    receiptIds,
     updatedAt: todayIsoDate(),
   });
   customers = customers.map((c) => (c.id === customerId ? next : c));

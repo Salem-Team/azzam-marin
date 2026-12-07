@@ -60,6 +60,7 @@ const customer: CustomerRecord = {
   totalSales: 1000,
   totalReceipts: 0,
   balance: 1000,
+  receiptIds: [],
   createdAt: "2026-01-01",
   updatedAt: "2026-01-01",
 };

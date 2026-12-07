@@ -198,6 +198,22 @@ describe("inventory-reports", () => {
     assert.equal(onlyB.length, 0);
   });
 
+  it("company low-stock includes items with no warehouse balance rows", () => {
+    const wh = createWarehouse(whForm({ code: "WH-LS" }));
+    const item = createItem(itemForm({ minStock: "5" }));
+    const company = buildLowStockReport([], [wh], [item]);
+    assert.equal(company.length, 1);
+    assert.equal(company[0]!.itemId, item.id);
+    assert.equal(company[0]!.qty, 0);
+    assert.equal(company[0]!.warehouseId, "");
+    assert.equal(company[0]!.status, "out");
+
+    const scoped = buildLowStockReport([], [wh], [item], {
+      warehouseId: wh.id,
+    });
+    assert.equal(scoped.length, 0);
+  });
+
   it("classifies slow-moving from movement history", () => {
     const wh = createWarehouse(whForm());
     const item = createItem(itemForm());

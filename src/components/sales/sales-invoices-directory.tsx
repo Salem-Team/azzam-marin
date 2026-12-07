@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Download, Plus, Trash2, Upload } from "lucide-react";
 import { useSearchParams } from "next/navigation";
@@ -39,6 +39,7 @@ import {
   updateSalesInvoice,
   useSalesInvoices,
 } from "@/lib/sales-invoices-store";
+import { createSubmitLock } from "@/lib/submit-lock";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type {
@@ -116,6 +117,7 @@ const EMPTY_FORM: SalesInvoiceFormValues = {
 function SalesInvoicesInner() {
   const { locale } = useLocale();
   const toast = useToast();
+  const submitLock = useRef(createSubmitLock());
   const searchParams = useSearchParams();
   const invoices = useSalesInvoices();
   void useReceiptsPayments();
@@ -223,6 +225,7 @@ function SalesInvoicesInner() {
   }
 
   function handlePost(inv: SalesInvoiceRecord) {
+    if (!submitLock.current.tryAcquire()) return;
     try {
       postSalesInvoice(inv.id);
       toast.push(tsl(locale, "si.toast.posted"));
@@ -234,6 +237,8 @@ function SalesInvoicesInner() {
             ? err.message
             : "generic";
       toast.push(salesInvoiceErrorMessage(locale, code), "error");
+    } finally {
+      submitLock.current.release();
     }
   }
 

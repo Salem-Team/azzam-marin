@@ -278,7 +278,8 @@ describe("summarizeSparePartsKpis / countActiveSpareFilters", () => {
     const emptyLedger = summarizeSparePartsKpis(parts, mapOf(items));
     assert.equal(emptyLedger.total, 3);
     assert.equal(emptyLedger.active, 2);
-    assert.equal(emptyLedger.lowStock, 0);
+    // Active items with minStock and operational 0 (no ledger) count as low/out.
+    assert.equal(emptyLedger.lowStock, 2);
     assert.equal(emptyLedger.uncategorized, 1);
     assert.equal(emptyLedger.inactive, 1);
 
@@ -289,6 +290,12 @@ describe("summarizeSparePartsKpis / countActiveSpareFilters", () => {
           itemId: "item-a",
           qty: 5,
           updatedAt: "2026-10-20T00:00:00.000Z",
+        },
+        {
+          warehouseId: "wh-test",
+          itemId: "item-c",
+          qty: 8,
+          updatedAt: "2026-10-01T00:00:00.000Z",
         },
       ],
       movements: [],

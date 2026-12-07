@@ -450,7 +450,11 @@ export function postReceiptPayment(id: string): ReceiptPaymentRecord {
   function applyPartySide() {
     if (voucher.partyBalanceApplied) return;
     if (voucher.type === "receipt" && voucher.partyType === "customer") {
-      applyCustomerReceiptPosting(voucher.partyId, voucher.amount);
+      applyCustomerReceiptPosting(
+        voucher.partyId,
+        voucher.amount,
+        voucher.id,
+      );
       return;
     }
     if (voucher.type === "payment" && voucher.partyType === "supplier") {
