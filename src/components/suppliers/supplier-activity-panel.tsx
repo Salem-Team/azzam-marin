@@ -80,11 +80,11 @@ const KIND_TONE: Record<SupplierActivityKind, string> = {
   "supplier.delete":
     "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] text-[var(--am-danger-600)] ring-1 ring-[color-mix(in_srgb,var(--am-danger-600)_28%,transparent)]",
   "supplier.document.upload":
-    "bg-[#FFF4E5] text-[#B7791F] ring-1 ring-[color-mix(in_srgb,#B7791F_28%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] text-[var(--am-warning-600)] ring-1 ring-[color-mix(in_srgb,var(--am-warning-600)_28%,transparent)]",
   "supplier.document.remove":
     "bg-[color-mix(in_srgb,var(--am-danger-600)_10%,var(--am-surface-raised))] text-[var(--am-danger-600)] ring-1 ring-[color-mix(in_srgb,var(--am-danger-600)_22%,transparent)]",
   "supplier.document.replace":
-    "bg-[#FFF4E5] text-[#B7791F] ring-1 ring-[color-mix(in_srgb,#B7791F_28%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] text-[var(--am-warning-600)] ring-1 ring-[color-mix(in_srgb,var(--am-warning-600)_28%,transparent)]",
   "supplier.po":
     "bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-raised))] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_24%,transparent)]",
   "supplier.purchase":
@@ -98,7 +98,8 @@ const BADGE_TONE: Record<SupplierActivityCategory, string> = {
     "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
   status:
     "bg-[color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-raised))] text-[var(--am-text-primary)]",
-  document: "bg-[#FFF4E5] text-[#B7791F]",
+  document:
+    "bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
   order:
     "bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
   purchase:
@@ -323,7 +324,7 @@ function ActivityRow({
         type="button"
         className={cn(
           "am-focus-ring am-activity-item am-activity-item--supplier am-activity-item--card w-full text-start",
-          "border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-sm)]",
+          "border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-card)]",
         )}
         onClick={onOpen}
         aria-label={openLabel}
@@ -432,7 +433,7 @@ function ActivityDetailDialog({
           {item.href && relatedLabel ? (
             <Link
               href={item.href}
-              className="am-focus-ring inline-flex h-9 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3.5 text-[12.5px] font-semibold text-white hover:bg-[var(--am-blue-600)]"
+              className="am-btn am-btn--primary am-focus-ring"
               onClick={onClose}
             >
               {relatedLabel}

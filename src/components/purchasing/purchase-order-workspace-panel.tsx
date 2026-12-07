@@ -223,7 +223,7 @@ export function PurchaseOrderWorkspacePanel({
             <div className="space-y-3">
               <div className="overflow-x-auto rounded-[var(--am-radius-md)] border border-[var(--am-border-default)]">
                 <table className="w-full min-w-[40rem] text-start text-[12.5px]">
-                  <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                  <thead className="am-table-head">
                     <tr>
                       <th className="px-3 py-2">{to(locale, "po.itemCode")}</th>
                       <th className="px-3 py-2">{to(locale, "po.itemName")}</th>
@@ -346,7 +346,7 @@ export function PurchaseOrderWorkspacePanel({
             ) : (
               <div className="overflow-x-auto rounded-[var(--am-radius-md)] border border-[var(--am-border-default)]">
                 <table className="w-full min-w-[28rem] text-start text-[12.5px]">
-                  <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                  <thead className="am-table-head">
                     <tr>
                       <th className="px-3 py-2">{to(locale, "gr.po")}</th>
                       <th className="px-3 py-2">{to(locale, "gr.date")}</th>

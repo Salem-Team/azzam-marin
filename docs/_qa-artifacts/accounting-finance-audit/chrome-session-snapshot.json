@@ -1,0 +1,48 @@
+{
+  "session": "azzam-chrome-qa",
+  "date": "2026-12-05",
+  "app": "http://localhost:3000",
+  "version": "0.5.0",
+  "cashboxes": [
+    { "code": "CB-MCP-AUD", "opening": 100, "closing": 290, "movements": 6 },
+    { "code": "MAIN", "opening": 0, "closing": 0, "movements": 0 }
+  ],
+  "banks": [
+    { "code": "BANK-USD", "opening": 0, "closing": 210, "movements": 3 },
+    { "code": "BANK-QA-B", "opening": 400, "closing": 450, "movements": 2 }
+  ],
+  "bankTotalConservedAfterTransfer": 660,
+  "vouchers": [
+    { "n": "RCT-0001", "t": "receipt", "a": 100, "party": "cus-alexandria-marine", "funding": "cashbox CB-MCP-AUD", "link": null },
+    { "n": "PAY-0002", "t": "payment", "a": 25, "party": "sup-yanmar", "funding": "cashbox CB-MCP-AUD", "link": null },
+    { "n": "RCT-0003", "t": "receipt", "a": 300, "party": "cus-alexandria-marine", "funding": "bank BANK-USD", "link": null },
+    { "n": "PAY-0004", "t": "payment", "a": 40, "party": "sup-yanmar", "funding": "bank BANK-USD", "link": null },
+    { "n": "RCT-0005", "t": "receipt", "a": 80, "party": "cus-0003", "funding": "cashbox", "link": "si-0001" },
+    { "n": "RCT-0006", "t": "receipt", "a": 120, "party": "cus-0003", "funding": "cashbox", "link": "si-0001" },
+    { "n": "PAY-0007", "t": "payment", "a": 85, "party": "sup-yanmar", "funding": "cashbox", "link": "pi-0001" }
+  ],
+  "sales": {
+    "customer": "CUS-QA-AUD / cus-0003",
+    "invoice": "SI-2026-0001 USD 200 credit posted",
+    "receipts": "80 + 120 linked",
+    "return": "SR-2026-0001 qty 1 → credit surplus USD 100",
+    "outstandingAR": 0,
+    "creditSurplusQA": 100,
+    "creditSurplusAlexandria": 400
+  },
+  "purchasing": {
+    "po": "PO-0040-2026",
+    "gr": "GR-0012-2026",
+    "pi": "PI-2026-0001 USD 250 posted",
+    "linkedPayment": 85,
+    "unallocatedPayments": 65,
+    "piOutstandingField": 165,
+    "apAgingFifo": 100
+  },
+  "reportsFinancial": {
+    "cashUsd": 290,
+    "bankUsd": 660,
+    "ar": 0,
+    "ap": 100
+  }
+}

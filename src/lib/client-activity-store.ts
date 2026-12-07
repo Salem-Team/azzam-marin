@@ -37,6 +37,11 @@ export interface ClientActivityEvent {
    */
   detailBefore: string | null;
   detailAfter: string | null;
+  /**
+   * Client IP — always null in browser-only mode (no server request context).
+   * Field kept for annex shape honesty.
+   */
+  ipAddress: string | null;
 }
 
 export type ClientActivityInput = {
@@ -109,6 +114,7 @@ function normalize(raw: ClientActivityEvent): ClientActivityEvent {
       typeof raw.detailAfter === "string" && raw.detailAfter.trim()
         ? raw.detailAfter.trim()
         : null,
+    ipAddress: null,
   };
 }
 
@@ -133,12 +139,19 @@ function scheduleHydrate() {
 }
 
 function ensureHydrated() {
-  if (!hydrated && canUseBrowserStorage()) applyStored();
+  if (hydrated || !canUseBrowserStorage()) return;
+  applyStored();
+  emit();
 }
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
   scheduleHydrate();
+  if (hydrated) {
+    queueMicrotask(() => {
+      if (listeners.has(listener)) listener();
+    });
+  }
   return () => {
     listeners.delete(listener);
   };
@@ -173,6 +186,7 @@ export function recordClientActivity(
     createdAt: input.createdAt ?? activityTimestampIso(),
     detailBefore: input.detailBefore ?? null,
     detailAfter: input.detailAfter ?? null,
+    ipAddress: null,
     ...stampFromActor(actor),
   });
   events = [event, ...events].slice(0, 500);

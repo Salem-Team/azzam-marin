@@ -1,7 +1,7 @@
 # ERP Business Process Gap Register — Chrome QA
 
-**Date:** 2026-12-04 (final operational quality closure)  
-**Companion:** [`REAL_USER_CHROME_QA_REPORT.md`](./REAL_USER_CHROME_QA_REPORT.md) · [`FINAL_OPERATIONAL_QUALITY_CLOSURE_REPORT.md`](./FINAL_OPERATIONAL_QUALITY_CLOSURE_REPORT.md)  
+**Date:** 2026-12-04 (final operational quality closure) · **Accounting Annex retest:** 2026-12-05 · **Integrated business cycle:** 2026-12-05  
+**Companion:** [`REAL_USER_CHROME_QA_REPORT.md`](./REAL_USER_CHROME_QA_REPORT.md) · [`FINAL_OPERATIONAL_QUALITY_CLOSURE_REPORT.md`](./FINAL_OPERATIONAL_QUALITY_CLOSURE_REPORT.md) · [`ACCOUNTING_FINANCE_ANNEX_COMPLIANCE_AUDIT.md`](./ACCOUNTING_FINANCE_ANNEX_COMPLIANCE_AUDIT.md) · [`INTEGRATED_BUSINESS_CYCLE_AUDIT.md`](./INTEGRATED_BUSINESS_CYCLE_AUDIT.md)  
 **Source of truth:** Arabic [`TECHNICAL_ANNEX.md`](./TECHNICAL_ANNEX.md)
 
 Status: **PASS** · **PARTIAL** · **FAIL** · **MISSING** · **BLOCKED** · **OUT_OF_SCOPE**
@@ -25,6 +25,17 @@ Status: **PASS** · **PARTIAL** · **FAIL** · **MISSING** · **BLOCKED** · **O
 ---
 
 ## 2. Process classification (Chrome evidence)
+
+### Accounting Annex Chrome retest (2026-12-05)
+
+| Process | Status | Notes |
+|---------|--------|-------|
+| Cashbox receipt/payment + statement | **PASS** | CB-MCP-AUD 100→290; draft integrity |
+| Bank receipt/payment + same-currency transfer | **PASS** | Total banks conserved 660 |
+| AR SI → receipts → return surplus | **PASS** | QA surplus 100; Alexandria 400 |
+| AP PO→GR→PI → FIFO + linked pay | **PASS** | Aging AP 100 |
+| Financial reports + export + RTL/dark | **PASS** | KPIs reconcile to SoT |
+| CoA/GL / cash refund / server ACID | **OUT_OF_SCOPE** / **BLOCKED** | Per Annex interpretation |
 
 | Process | Status | Notes |
 |---------|--------|-------|
@@ -64,12 +75,27 @@ Status: **PASS** · **PARTIAL** · **FAIL** · **MISSING** · **BLOCKED** · **O
 | Payment allocation UI does not mutate FIFO SoT | **PASS** |
 | No duplicate post observed on QA vouchers / STK | **PASS** |
 
+### Integrated cycle retest (QA-INT-2026 · 2026-12-05)
+
+| Check | Result |
+|-------|--------|
+| Full buy→GR→PI→pay→SI→collect (scaled) | **PASS** — see `INTEGRATED_BUSINESS_CYCLE_AUDIT.md` |
+| PI post ≠ second stock receipt | **PASS** |
+| Partial GR remaining qty | **PASS** (6+4) |
+| Sales return surplus after full receipt | **PASS** (USD 100) |
+| Insufficient SI post blocked | **PASS** |
+| Reload SoT | **PASS** |
+| Stocktaking Create→Post this session | **PASS** (STK-0001; item-001 49→48) |
+| Full supplier settlement PAY-0010 | **PASS** (AP QA 0) |
+| Decision | **GO** |
+
 ---
 
 ## 4. Remaining priority
 
 1. Backend auth/persistence when authorized  
 2. Do **not** invent GL, cash credit-refund, or server RBAC on FE  
+3. Optional: re-post a stocktaking session in `azzam-chrome-qa` after context resets
 
 ---
 

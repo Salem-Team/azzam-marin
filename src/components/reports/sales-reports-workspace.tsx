@@ -275,7 +275,7 @@ function ReportsInner() {
             className={cn(
               "am-focus-ring rounded-[var(--am-radius-sm)] px-3 py-1.5 text-[12.5px] font-semibold am-transition-colors",
               tab === t
-                ? "bg-[var(--am-surface-raised)] text-[var(--am-text-primary)] shadow-[var(--am-shadow-sm)]"
+                ? "bg-[var(--am-surface-raised)] text-[var(--am-text-primary)] shadow-[var(--am-shadow-card)]"
                 : "text-[var(--am-text-secondary)] hover:text-[var(--am-text-primary)]",
             )}
             onClick={() => setTab(t)}
@@ -293,7 +293,7 @@ function ReportsInner() {
         ) : tab === "invoice-summary" ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[28rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2.5">{tsr(locale, "srp.col.status")}</th>
                   <th className="px-3 py-2.5">{tsr(locale, "srp.col.count")}</th>
@@ -325,7 +325,7 @@ function ReportsInner() {
         ) : tab === "sales-by-customer" ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[32rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2.5">
                     {tsr(locale, "srp.col.customer")}
@@ -359,7 +359,7 @@ function ReportsInner() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[32rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2.5">{tsr(locale, "srp.col.item")}</th>
                   <th className="px-3 py-2.5">{tsr(locale, "srp.col.netQty")}</th>

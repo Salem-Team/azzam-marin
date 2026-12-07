@@ -328,7 +328,7 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
       <div className="flex flex-wrap items-center gap-2">
         <Link
           href="/items"
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
+          className="am-btn am-btn--secondary am-focus-ring"
         >
           <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
           {tc(locale, "items.backToList")}
@@ -337,7 +337,7 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
 
       <PageSurface
         fill={false}
-        className="min-w-0 overflow-visible p-0 shadow-[var(--am-shadow-sm)]"
+        className="min-w-0 overflow-visible p-0 shadow-[var(--am-shadow-card)]"
       >
         <header className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,var(--am-surface-raised))]">
           <div className="flex flex-col gap-3 px-3 py-3 sm:px-4 sm:py-3.5 lg:px-5">
@@ -559,12 +559,6 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
                 }
                 icon={Boxes}
                 tone={lowStock ? "danger" : "navy"}
-                title={tc(
-                  locale,
-                  onHand.source === "ledger"
-                    ? "items.inventory.ledgerNote"
-                    : "items.inventory.demoNote",
-                )}
               />
               <HeaderStat
                 label={tc(locale, "items.header.minStock")}
@@ -614,7 +608,7 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
                 className={cn(
                   "am-focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-[var(--am-radius-md)] px-3 py-2 text-[12.5px] font-semibold am-transition-colors",
                   active
-                    ? "bg-[var(--am-navy-900)] text-white shadow-[var(--am-shadow-sm)]"
+                    ? "bg-[var(--am-navy-900)] text-white shadow-[var(--am-shadow-card)]"
                     : "text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]",
                 )}
                 onClick={() => setTab(t.id)}
@@ -741,7 +735,7 @@ function ItemThumb({
       className={cn(
         "am-focus-ring group relative size-14 shrink-0 overflow-hidden rounded-[var(--am-radius-xl)]",
         "bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-raised))_100%)]",
-        "shadow-[var(--am-shadow-sm)] ring-1 ring-[var(--am-border-default)]",
+        "shadow-[var(--am-shadow-card)] ring-1 ring-[var(--am-border-default)]",
         "sm:size-[4.25rem]",
         "hover:ring-[var(--am-blue-700)]",
       )}
@@ -1105,14 +1099,6 @@ function OverviewPanel({
               tone="red"
             />
           </div>
-          <p className="border-t border-[var(--am-border-default)] px-3 py-2 text-[11.5px] text-[var(--am-text-secondary)]">
-            {tc(
-              locale,
-              resolveItemOnHand(item).source === "ledger"
-                ? "items.inventory.ledgerNote"
-                : "items.inventory.demoNote",
-            )}
-          </p>
           <div className="border-t border-[var(--am-border-default)] px-3 py-2.5">
             <Link
               href="?tab=inventory"
@@ -1354,7 +1340,7 @@ function PricingPanel({ item, locale }: { item: CatalogItem; locale: Locale }) {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[28rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2.5 font-semibold">
                     {tc(locale, "items.col.priceUpdated")}
@@ -1458,14 +1444,6 @@ function InventoryPanel({
           large
         />
       </div>
-      <p className="border-t border-[var(--am-border-default)] px-4 py-2 text-[11.5px] text-[var(--am-text-secondary)]">
-        {tc(
-          locale,
-          onHand.source === "ledger"
-            ? "items.inventory.ledgerNote"
-            : "items.inventory.demoNote",
-        )}
-      </p>
       <div className="border-t border-[var(--am-border-default)]">
         <h3 className="px-4 pt-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]">
           {tc(locale, "items.inventory.warehouseBalances")}
@@ -1477,7 +1455,7 @@ function InventoryPanel({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-4 py-2">
                     {tc(locale, "items.inventory.warehouse")}
@@ -1550,7 +1528,7 @@ function InventoryPanel({
         ) : (
           <div className="overflow-x-auto px-0 pb-2">
             <table className="w-full min-w-[28rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-4 py-2">
                     {tc(locale, "spare.movement.date")}
@@ -1812,7 +1790,6 @@ function AttachmentsPanel({
               </button>
             ) : null}
           </div>
-          <EmptyNote>{tc(locale, "items.attachments.localNote")}</EmptyNote>
           <p className="text-center text-[11.5px] text-[var(--am-text-muted)]">
             {tc(locale, "items.form.imageHint")}
           </p>
@@ -1841,9 +1818,6 @@ function ActivityPanel({
   const activity = item.activity ?? [];
   return (
     <PageSurface fill={false} className="overflow-hidden !shadow-none">
-      <p className="border-b border-[var(--am-border-default)] px-4 py-2.5 text-[12px] text-[var(--am-text-secondary)]">
-        {tc(locale, "items.activity.localNote")}
-      </p>
       {activity.length === 0 ? (
         <p className="px-4 py-8 text-center text-[12.5px] text-[var(--am-text-secondary)]">
           {tc(locale, "items.activity.empty")}

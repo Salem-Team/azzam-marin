@@ -289,7 +289,7 @@ function PreviewBody({
               ].map((m) => (
                 <div
                   key={m.label}
-                  className="rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2.5 py-2.5 shadow-[var(--am-shadow-sm)]"
+                  className="rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2.5 py-2.5 shadow-[var(--am-shadow-card)]"
                 >
                   <p className="truncate text-[10.5px] font-medium text-[var(--am-text-secondary)]">
                     {m.label}

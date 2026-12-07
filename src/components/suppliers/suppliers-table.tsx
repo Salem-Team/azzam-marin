@@ -175,7 +175,7 @@ export function SuppliersTable({
         <div className="w-full max-w-full overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[880px] border-collapse text-start text-[12.5px]">
             <thead>
-              <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_88%,var(--am-surface-raised))] text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[var(--am-text-secondary)]">
+              <tr className="am-table-head border-b border-[var(--am-border-default)] text-[10.5px] uppercase tracking-[0.04em]">
                 <th className="w-10 px-3 py-3">
                   <input
                     type="checkbox"

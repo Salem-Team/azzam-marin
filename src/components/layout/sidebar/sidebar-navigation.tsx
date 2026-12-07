@@ -1,11 +1,11 @@
 "use client";
 
+import { useMemo } from "react";
+
 import { NavigationGroup } from "@/components/layout/sidebar/navigation-group";
-import {
-  canViewNavItem,
-  MOCK_USER_PERMISSIONS,
-} from "@/config/permissions";
+import { canViewNavItem, resolveMockUserPermissions } from "@/config/permissions";
 import { NAVIGATION_GROUPS } from "@/config/navigation";
+import { useDemoPersona } from "@/lib/settings/demo-persona-store";
 import type { NavGroup } from "@/types/navigation";
 
 interface SidebarNavigationProps {
@@ -13,11 +13,12 @@ interface SidebarNavigationProps {
 }
 
 function filterGroups(groups: readonly NavGroup[]): NavGroup[] {
+  const permissions = resolveMockUserPermissions();
   return groups
     .map((group) => ({
       ...group,
       items: group.items.filter((item) =>
-        canViewNavItem(item.permissionKey, MOCK_USER_PERMISSIONS),
+        canViewNavItem(item.permissionKey, permissions),
       ),
     }))
     .filter((group) => group.items.length > 0);
@@ -26,7 +27,11 @@ function filterGroups(groups: readonly NavGroup[]): NavGroup[] {
 export function SidebarNavigation({
   forceExpanded = false,
 }: SidebarNavigationProps) {
-  const groups = filterGroups(NAVIGATION_GROUPS);
+  const persona = useDemoPersona();
+  const groups = useMemo(() => {
+    void persona;
+    return filterGroups(NAVIGATION_GROUPS);
+  }, [persona]);
 
   return (
     <nav

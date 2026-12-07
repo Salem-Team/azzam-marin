@@ -5,6 +5,10 @@ export type QuotationKey =
   | "qt.create"
   | "qt.edit"
   | "qt.print"
+  | "qt.pdf"
+  | "qt.whatsapp"
+  | "qt.email"
+  | "qt.channelUnavailable"
   | "qt.import"
   | "qt.export"
   | "qt.importUnavailable"
@@ -70,6 +74,11 @@ const en: Record<QuotationKey, string> = {
   "qt.create": "Create quotation",
   "qt.edit": "Edit draft",
   "qt.print": "Print",
+  "qt.pdf": "PDF",
+  "qt.whatsapp": "WhatsApp",
+  "qt.email": "Email",
+  "qt.channelUnavailable":
+    "Sending via WhatsApp or email needs a server gateway — not available in this frontend-only build.",
   "qt.import": "Import",
   "qt.export": "Export",
   "qt.importUnavailable":
@@ -138,6 +147,11 @@ const ar: Record<QuotationKey, string> = {
   "qt.create": "إنشاء عرض سعر",
   "qt.edit": "تعديل المسودة",
   "qt.print": "طباعة",
+  "qt.pdf": "PDF",
+  "qt.whatsapp": "واتساب",
+  "qt.email": "بريد",
+  "qt.channelUnavailable":
+    "الإرسال عبر واتساب أو البريد يحتاج بوابة خادم — غير متاح في هذا البناء الواجهي فقط.",
   "qt.import": "استيراد",
   "qt.export": "تصدير",
   "qt.importUnavailable":

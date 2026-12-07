@@ -23,11 +23,13 @@ Tokens are inlined in `globals.css` so Next/Turbopack always ships them.
 | `--am-navy-800` | `#12345A` | Structural navy |
 | `--am-blue-700` | `#0066FF` | Primary blue |
 | `--am-blue-600` | `#1A75FF` | Interaction blue |
-| `--am-blue-500` | `#2584FF` | Bright accent / nav indicator |
+| `--am-blue-500` | `#3D8BFF` | Bright accent / nav indicator |
 | `--am-blue-100` | `#EAF2FF` | Light blue surface tint |
+| `--am-purple-600` | `#6D28D9` | Selective violet (inventory KPI) |
+| `--am-purple-100` | `#F3E8FF` | Violet surface tint |
 | `--am-red-600` | `#D62F3B` | Brand red |
 | `--am-red-700` | `#B92332` | Dark red |
-| `--am-surface-page` | `#F4F7FC` | Cool workspace background |
+| `--am-surface-page` | `#F0F4F8` | Cool workspace background |
 | `--am-surface-raised` | `#FFFFFF` | Cards / surfaces |
 | `--am-text-primary` | `#15243B` | Primary text |
 | `--am-text-secondary` | `#64748B` | Secondary text |

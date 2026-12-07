@@ -1,0 +1,37 @@
+{
+  "auditedAt": "2026-12-05T15:40:00.000Z",
+  "pageId": 50,
+  "isolatedContext": "azzam-chrome-qa",
+  "ntResults": [
+    { "id": "NT-01", "status": "PASS", "feature": "Import shipment create", "evidence": "SHP-0001 Draft QA-RES-2026" },
+    { "id": "NT-02", "status": "PARTIAL", "feature": "Import shipment status transition", "evidence": "Detail shows Draft; no status transition chrome on detail" },
+    { "id": "NT-03", "status": "PASS", "feature": "Import cost allocation", "evidence": "Preview+Save worksheet SHP-0001" },
+    { "id": "NT-04", "status": "PASS", "feature": "Bulk price apply", "evidence": "bpu-0001 Apply 0 lines" },
+    { "id": "NT-05", "status": "PASS", "feature": "Automatic repricing dry-run", "evidence": "Dry run proposed rows; Apply not forced" },
+    { "id": "NT-06", "status": "PASS", "feature": "Price history empty honesty", "evidence": "No records yet" },
+    { "id": "NT-07", "status": "PASS", "feature": "Document numbering persist", "evidence": "nextSequence 88; reload shows QT-0088 after DEF-FS-007 fix" },
+    { "id": "NT-08", "status": "PASS", "feature": "Company settings persist", "evidence": "LS + UI follow-store draft pattern after DEF-FS-007" },
+    { "id": "NT-09", "status": "PASS", "feature": "Audit log search", "evidence": "QA-FULL filters user create" },
+    { "id": "NT-10", "status": "PASS", "feature": "Duplicate item code", "evidence": "ITM-0001 blocked" },
+    { "id": "NT-11", "status": "PASS", "feature": "Duplicate engine serial", "evidence": "YN-6LY3-88421 blocked" },
+    { "id": "NT-12", "status": "PASS", "feature": "Cross-reference add UI", "evidence": "4-step dialog verified" },
+    { "id": "NT-13", "status": "PASS", "feature": "Stock adjust invalid qty", "evidence": "0/-5 → Required" },
+    { "id": "NT-14", "status": "PARTIAL", "feature": "Zero/negative price", "evidence": "Negative blocked; zero SI draft allowed then cancelled" },
+    { "id": "NT-15", "status": "PASS", "feature": "Decimal payment", "evidence": "PAY-0011 draft amount 10.555" },
+    { "id": "NT-16", "status": "PASS", "feature": "Special char search", "evidence": "suppliers %_\" → empty, no crash" },
+    { "id": "NT-17", "status": "PASS", "feature": "Backup honesty", "evidence": "localStorage export/import only" }
+  ],
+  "apUx": {
+    "linkedOutstanding": 165,
+    "fifoAbsorbed": 65,
+    "apAgingRemaining": 100,
+    "yanmarBalance": 100,
+    "shipmentsKpi": 1,
+    "rtlDark": true
+  },
+  "sot": {
+    "treasuryUsd": 800,
+    "stockTotalQty": 80,
+    "item003": { "wh-main": 14, "wh-new-parts": 3 }
+  }
+}

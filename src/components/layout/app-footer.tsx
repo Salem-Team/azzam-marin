@@ -30,7 +30,7 @@ export function AppFooter() {
           className="am-focus-ring group inline-flex items-center gap-2.5 rounded-[var(--am-radius-md)] px-1.5 py-1 outline-none am-transition-colors hover:bg-[var(--am-surface-raised)] focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]"
           aria-label="Developed by Rootk Systems"
         >
-          <span className="inline-flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-[var(--am-radius-sm)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-sm)]">
+          <span className="inline-flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-[var(--am-radius-sm)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-card)]">
             <Image
               src="/brand/rootk-systems-logo.png"
               alt=""

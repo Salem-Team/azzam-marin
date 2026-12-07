@@ -20,6 +20,7 @@ import { logClientActivity } from "@/lib/log-client-activity";
 import {
   getSalesInvoiceById,
   listSalesInvoices,
+  salesInvoiceLineNet,
 } from "@/lib/sales-invoices-store";
 import { getWarehouseById } from "@/lib/warehouses-store";
 import type {
@@ -87,8 +88,38 @@ function normalize(raw: SalesReturnRecord): SalesReturnRecord {
     status,
     notes: raw.notes?.trim() ?? "",
     lines: (raw.lines ?? []).map(normalizeLine),
+    financialCreditAmount:
+      raw.financialCreditAmount == null
+        ? null
+        : Math.max(0, Number(raw.financialCreditAmount) || 0),
+    financialCurrency:
+      raw.financialCurrency === "EGP" || raw.financialCurrency === "USD"
+        ? raw.financialCurrency
+        : null,
     createdAt: raw.createdAt || nowIso(),
     updatedAt: raw.updatedAt || nowIso(),
+  };
+}
+
+/** AR credit amount for one return from invoice line nets × returned qty. */
+export function salesReturnFinancialCredit(
+  record: SalesReturnRecord,
+): { amount: number; currency: "USD" | "EGP" } | null {
+  const invoice = getSalesInvoiceById(record.invoiceId);
+  if (!invoice || invoice.status === "cancelled") return null;
+  let amount = 0;
+  for (const line of record.lines) {
+    const invLine = invoice.lines.find((l) => l.itemId === line.itemId);
+    if (!invLine) continue;
+    const unitNet =
+      invLine.quantity > 0
+        ? salesInvoiceLineNet(invLine) / invLine.quantity
+        : 0;
+    amount += unitNet * line.quantity;
+  }
+  return {
+    amount: Math.round(amount * 100) / 100,
+    currency: invoice.currency,
   };
 }
 
@@ -114,12 +145,19 @@ function scheduleHydrate() {
 }
 
 function ensureHydrated() {
-  if (!hydrated && canUseBrowserStorage()) applyStored();
+  if (hydrated || !canUseBrowserStorage()) return;
+  applyStored();
+  emit();
 }
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
   scheduleHydrate();
+  if (hydrated) {
+    queueMicrotask(() => {
+      if (listeners.has(listener)) listener();
+    });
+  }
   return () => {
     listeners.delete(listener);
   };
@@ -345,22 +383,35 @@ export function postSalesReturn(id: string): SalesReturnRecord {
   }
 
   const now = nowIso();
+  const credit = salesReturnFinancialCredit(existing);
   const posted: SalesReturnRecord = {
     ...existing,
     status: "posted",
     stockPostedAt: now,
+    financialCreditAmount: credit?.amount ?? 0,
+    financialCurrency: credit?.currency ?? null,
     updatedAt: now,
   };
   returns = returns.map((r) => (r.id === existing.id ? posted : r));
   persist();
   emit();
   try {
+    const creditLabel =
+      credit != null
+        ? `${credit.amount} ${credit.currency}`
+        : "0";
     logClientActivity({
       entityType: "sales-return",
       entityId: posted.id,
       action: "post",
-      summaryEn: `Posted sales return ${posted.number} — sellable restocked`,
-      summaryAr: `ترحيل مرتجع بيع ${posted.number} — إعادة تخزين القابل للبيع`,
+      summaryEn: `Posted sales return ${posted.number} — sellable restocked; AR credit ${creditLabel}`,
+      summaryAr: `ترحيل مرتجع بيع ${posted.number} — إعادة تخزين القابل للبيع؛ أثر مالي ${creditLabel}`,
+      detailAfter: JSON.stringify({
+        financialCreditAmount: posted.financialCreditAmount,
+        financialCurrency: posted.financialCurrency,
+        invoiceId: posted.invoiceId,
+        stockPostedAt: posted.stockPostedAt,
+      }),
     });
   } catch {
     /* ignore */

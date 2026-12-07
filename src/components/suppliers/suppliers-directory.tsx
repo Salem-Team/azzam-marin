@@ -456,13 +456,13 @@ function SuppliersDirectoryInner() {
 
       <PageSurface
         fill={false}
-        className="min-w-0 max-w-full overflow-x-clip p-0 shadow-[var(--am-shadow-sm)]"
+        className="min-w-0 max-w-full overflow-x-clip p-0 shadow-[var(--am-shadow-card)]"
       >
         <div className="flex flex-col gap-2.5 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,var(--am-surface-raised))] px-3 py-3 sm:px-4">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              className="am-focus-ring inline-flex h-9 items-center justify-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3.5 text-[12.5px] font-semibold text-white hover:bg-[var(--am-blue-600)]"
+              className="am-btn am-btn--primary am-focus-ring"
               onClick={openAdd}
             >
               <Plus className="size-3.5" aria-hidden />
@@ -480,7 +480,7 @@ function SuppliersDirectoryInner() {
             </button>
             <button
               type="button"
-              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
+              className="am-btn am-btn--secondary am-focus-ring"
               onClick={handleExport}
             >
               <Download className="size-3.5" aria-hidden />

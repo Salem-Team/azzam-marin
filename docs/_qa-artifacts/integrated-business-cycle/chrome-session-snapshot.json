@@ -1,0 +1,52 @@
+{
+  "audit": "INTEGRATED_BUSINESS_CYCLE",
+  "date": "2026-12-05",
+  "context": "azzam-chrome-qa",
+  "baseUrl": "http://localhost:3000",
+  "prefix": "QA-INT-2026-",
+  "decision": "GO",
+  "opening": {
+    "cash": { "CB-MCP-AUD": 290, "MAIN": 0 },
+    "banks": { "BANK-QA-B": 450, "BANK-USD": 210 },
+    "item3": 0,
+    "item4": 0,
+    "item1": 49,
+    "apYanmar": 100,
+    "ar": 0
+  },
+  "documents": {
+    "PO-0041-2026": "po-0002",
+    "GR-0013-2026": "gr-0002",
+    "PI-2026-0002": "pi-0002",
+    "PAY-0008": "rp-0008",
+    "PAY-0010": "rp-0010",
+    "SI-2026-0002": "si-0002",
+    "RCT-0009": "rp-0009",
+    "SR-2026-0002": "sr-0002",
+    "PO-0042-2026": "po-0003",
+    "GR-0014-2026": "gr-0003",
+    "GR-0015-2026": "gr-0004",
+    "STK-0001": "stk-0001",
+    "SI-2026-0003": "si-0003 (draft insufficient-stock blocked)"
+  },
+  "closing": {
+    "cash": { "CB-MCP-AUD": 540, "MAIN": 0 },
+    "banks": { "BANK-QA-B": 50, "BANK-USD": 210 },
+    "treasuryTotalUsd": 800,
+    "item1": { "wh-main": 48 },
+    "item3": { "wh-main": 14, "wh-new-parts": 3, "total": 17 },
+    "item4": 10,
+    "apQa": 0,
+    "apYanmar": 100,
+    "apTotal": 100,
+    "arOutstanding": 0,
+    "qaCustomerSurplus": 100,
+    "stocktaking": { "number": "STK-0001", "status": "applied", "variance": -1, "item": "item-001" }
+  },
+  "gates": {
+    "tests": "445/445 PASS",
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "build": "PASS"
+  }
+}

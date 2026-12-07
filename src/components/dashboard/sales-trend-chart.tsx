@@ -24,6 +24,7 @@ import {
 } from "@/config/mock-dashboard";
 import { td } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
+import type { DateRangeValue } from "@/lib/date-range";
 import {
   buildSalesTrendMonths,
   type SalesTrendMonthRow,
@@ -86,7 +87,11 @@ function aggregatePeriod(
   });
 }
 
-export function SalesTrendChart() {
+export function SalesTrendChart({
+  dateRange,
+}: {
+  dateRange?: DateRangeValue;
+}) {
   const { locale } = useLocale();
   const salesInvoices = useSalesInvoices();
   const purchaseInvoices = usePurchaseInvoices();
@@ -96,12 +101,24 @@ export function SalesTrendChart() {
   const months = useMemo(() => {
     void salesInvoices;
     void purchaseInvoices;
-    const live = buildSalesTrendMonths();
-    const hasSignal = live.some(
+    const asOf = dateRange?.end
+      ? dateRange.end.toISOString().slice(0, 10)
+      : undefined;
+    const live = buildSalesTrendMonths(asOf);
+    const filtered = dateRange
+      ? live.filter((row) => {
+          const [y, m] = row.key.split("-").map(Number);
+          if (!y || !m) return false;
+          const monthStart = new Date(Date.UTC(y, m - 1, 1));
+          const monthEnd = new Date(Date.UTC(y, m, 0, 23, 59, 59, 999));
+          return monthEnd >= dateRange.start && monthStart <= dateRange.end;
+        })
+      : live;
+    const hasSignal = filtered.some(
       (row) => row.sales > 0 || row.purchases > 0 || row.profit !== 0,
     );
-    if (hasSignal) return live;
-    // Demo composition when no posted invoices yet — keeps the chart readable.
+    if (hasSignal || dateRange) return filtered;
+    // Demo composition only when no dashboard period and no posted signal.
     return SALES_TREND_MONTHS.map((row) => ({
       key: row.key,
       labelEn: row.labelEn,
@@ -110,7 +127,7 @@ export function SalesTrendChart() {
       purchases: row.purchases,
       profit: row.profit,
     })) satisfies SalesTrendMonthRow[];
-  }, [salesInvoices, purchaseInvoices]);
+  }, [salesInvoices, purchaseInvoices, dateRange]);
 
   const data = useMemo(
     () => aggregatePeriod(months, period, locale),
@@ -211,6 +228,8 @@ export function SalesTrendChart() {
               contentStyle={{
                 borderRadius: 8,
                 border: "1px solid var(--am-border-default)",
+                background: "var(--am-surface-raised)",
+                color: "var(--am-text-primary)",
                 fontSize: 12,
                 boxShadow: "var(--am-shadow-sm)",
               }}
@@ -245,10 +264,17 @@ export function SalesTrendChart() {
               stroke={
                 metric === "profit"
                   ? AM_CHART_PALETTE.primary
-                  : "#5B8DEF"
+                  : AM_CHART_PALETTE.benchmark
               }
               strokeWidth={metric === "profit" ? 2.5 : 2}
-              dot={{ r: 3, strokeWidth: 0, fill: metric === "profit" ? AM_CHART_PALETTE.primary : "#5B8DEF" }}
+              dot={{
+                r: 3,
+                strokeWidth: 0,
+                fill:
+                  metric === "profit"
+                    ? AM_CHART_PALETTE.primary
+                    : AM_CHART_PALETTE.benchmark,
+              }}
               activeDot={{ r: 4 }}
             />
           </ComposedChart>

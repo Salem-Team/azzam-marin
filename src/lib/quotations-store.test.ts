@@ -90,6 +90,21 @@ describe("quotations-store", () => {
     assert.equal(quotationTotal(q), 2 * 100 - 10 + 50);
   });
 
+  it("rejects zero unit price (align with sales invoice)", () => {
+    assert.throws(
+      () =>
+        createQuotation(
+          qtForm({
+            lines: [
+              { itemId: "item-001", quantity: "1", unitPrice: "0", discount: "0" },
+            ],
+          }),
+        ),
+      (err: unknown) =>
+        err instanceof QuotationError && err.code === "invalid-price",
+    );
+  });
+
   it("transitions draft → sent → accepted", () => {
     const q = createQuotation(qtForm());
     const sent = markQuotationSent(q.id);

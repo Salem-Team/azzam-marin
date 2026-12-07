@@ -5,32 +5,58 @@ import { use, useMemo } from "react";
 
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { ToastProvider, useToast } from "@/components/ui/toast";
+import { tif } from "@/i18n/import-finance";
+import { to } from "@/i18n/ops";
+import { buildPurchaseInvoiceApBreakdown } from "@/lib/accounts-payable";
+import { formatIsoDate, formatMoney } from "@/lib/format";
+import { getItemById } from "@/lib/items-store";
 import { evaluateInvoiceMatch } from "@/lib/purchase-invoice-matching";
 import {
   getPurchaseInvoiceById,
   postPurchaseInvoice,
+  purchaseInvoiceLineTotal,
   purchaseInvoiceTotal,
   PurchaseInvoiceError,
   usePurchaseInvoices,
 } from "@/lib/purchase-invoices-store";
+import { useReceiptsPayments } from "@/lib/receipts-payments-store";
 import { getPurchaseOrderById } from "@/lib/purchase-orders-store";
 import {
   decodeRecordParam,
   goodsReceiptsHref,
+  itemDetailsHref,
   purchaseOrderDetailsHref,
   supplierDetailsHref,
 } from "@/lib/record-routes";
-import { formatIsoDate, formatMoney } from "@/lib/format";
 import { getSupplierById } from "@/lib/suppliers-store";
-import { tif } from "@/i18n/import-finance";
-import { to } from "@/i18n/ops";
-import { ToastProvider, useToast } from "@/components/ui/toast";
 import { useLocale } from "@/providers/locale-provider";
+
+function MoneyCell({
+  amount,
+  currency,
+  locale,
+  strong = false,
+}: {
+  amount: number;
+  currency: "USD" | "EGP";
+  locale: "en" | "ar";
+  strong?: boolean;
+}) {
+  return (
+    <td
+      className={`px-3 py-2.5 text-end tabular-nums ${strong ? "font-semibold text-[var(--am-text-primary)]" : ""}`}
+    >
+      <span dir="ltr">{formatMoney(amount, currency, locale)}</span>
+    </td>
+  );
+}
 
 function Inner({ id }: { id: string }) {
   const { locale } = useLocale();
   const toast = useToast();
   const invoices = usePurchaseInvoices();
+  const vouchers = useReceiptsPayments();
   // Bind status/UI to the subscribed snapshot so Post updates the badge immediately.
   const invoice = useMemo(
     () =>
@@ -42,6 +68,10 @@ function Inner({ id }: { id: string }) {
     () => (invoice ? evaluateInvoiceMatch(invoice) : null),
     [invoice],
   );
+  const apBreakdown = useMemo(() => {
+    void vouchers;
+    return invoice ? buildPurchaseInvoiceApBreakdown(invoice) : null;
+  }, [invoice, vouchers]);
 
   if (!invoice) {
     return (
@@ -55,6 +85,8 @@ function Inner({ id }: { id: string }) {
 
   const supplier = getSupplierById(invoice.supplierId);
   const po = getPurchaseOrderById(invoice.purchaseOrderId);
+  const total = purchaseInvoiceTotal(invoice);
+  const breakdown = apBreakdown!;
 
   function post() {
     try {
@@ -68,18 +100,107 @@ function Inner({ id }: { id: string }) {
     }
   }
 
+  const meta = [
+    {
+      label: tif(locale, "pi.supplier"),
+      value: (
+        <Link
+          href={supplierDetailsHref(invoice.supplierId)}
+          className="text-[var(--am-interactive)] hover:underline"
+        >
+          {locale === "ar" ? supplier?.nameAr : supplier?.nameEn}
+        </Link>
+      ),
+    },
+    {
+      label: tif(locale, "pi.po"),
+      value: (
+        <Link
+          href={purchaseOrderDetailsHref(invoice.purchaseOrderId)}
+          className="font-mono text-[var(--am-interactive)] hover:underline"
+          dir="ltr"
+        >
+          {po?.number ?? invoice.purchaseOrderId}
+        </Link>
+      ),
+    },
+    {
+      label: tif(locale, "pi.gr"),
+      value: (
+        <Link
+          href={goodsReceiptsHref({ po: invoice.purchaseOrderId })}
+          className="font-mono text-[var(--am-interactive)] hover:underline"
+          dir="ltr"
+        >
+          {invoice.goodsReceiptIds.join(", ") || "—"}
+        </Link>
+      ),
+    },
+    {
+      label: tif(locale, "pi.due"),
+      value: (
+        <span dir="ltr">{formatIsoDate(invoice.dueDate, locale)}</span>
+      ),
+    },
+    {
+      label: tif(locale, "pi.total"),
+      value: (
+        <span dir="ltr" className="font-semibold tabular-nums">
+          {formatMoney(total, invoice.currency, locale)}
+        </span>
+      ),
+    },
+    {
+      label: tif(locale, "pi.linkedPayments"),
+      value: (
+        <span dir="ltr" className="tabular-nums">
+          {formatMoney(breakdown.linkedPayments, invoice.currency, locale)}
+        </span>
+      ),
+    },
+    {
+      label: tif(locale, "pi.linkedOutstanding"),
+      hint: tif(locale, "pi.linkedOutstanding.hint"),
+      value: (
+        <span dir="ltr" className="font-semibold tabular-nums">
+          {formatMoney(breakdown.linkedOutstanding, invoice.currency, locale)}
+        </span>
+      ),
+    },
+    {
+      label: tif(locale, "pi.fifoAbsorbed"),
+      hint: tif(locale, "pi.fifoAbsorbed.hint"),
+      value: (
+        <span dir="ltr" className="tabular-nums">
+          {formatMoney(breakdown.fifoAbsorbed, invoice.currency, locale)}
+        </span>
+      ),
+    },
+    {
+      label: tif(locale, "pi.apAgingRemaining"),
+      hint: tif(locale, "pi.apAgingRemaining.hint"),
+      value: (
+        <span dir="ltr" className="font-semibold tabular-nums text-[var(--am-blue-700)]">
+          {formatMoney(breakdown.apAgingRemaining, invoice.currency, locale)}
+        </span>
+      ),
+    },
+  ];
+
   return (
     <PageFrame className="am-page--flow gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="am-text-page-title font-mono" dir="ltr">
             {invoice.number}
           </h1>
           <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
-            {invoice.supplierInvoiceNumber || "—"} · {match}
+            <span dir="ltr">{invoice.supplierInvoiceNumber || "—"}</span>
+            {" · "}
+            {match}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <StatusBadge
             tone={
               invoice.status === "posted"
@@ -91,112 +212,141 @@ function Inner({ id }: { id: string }) {
             label={invoice.status}
           />
           {invoice.status === "draft" ? (
-            <button type="button" className="am-btn am-btn--primary" onClick={post}>
+            <button
+              type="button"
+              className="am-btn am-btn--primary"
+              onClick={post}
+            >
               {tif(locale, "pi.post")}
             </button>
           ) : null}
-        </div>
-      </div>
-
-      <PageSurface fill={false}>
-        <dl className="grid gap-2 px-4 py-3 text-[12.5px] sm:grid-cols-2">
-          <div>
-            <dt className="text-[var(--am-text-secondary)]">Supplier</dt>
-            <dd>
-              <Link
-                href={supplierDetailsHref(invoice.supplierId)}
-                className="text-[var(--am-interactive)] hover:underline"
-              >
-                {locale === "ar" ? supplier?.nameAr : supplier?.nameEn}
-              </Link>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[var(--am-text-secondary)]">PO</dt>
-            <dd>
-              <Link
-                href={purchaseOrderDetailsHref(invoice.purchaseOrderId)}
-                className="font-mono text-[var(--am-interactive)] hover:underline"
-                dir="ltr"
-              >
-                {po?.number ?? invoice.purchaseOrderId}
-              </Link>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[var(--am-text-secondary)]">GR</dt>
-            <dd>
-              <Link
-                href={goodsReceiptsHref({ po: invoice.purchaseOrderId })}
-                className="text-[var(--am-interactive)] hover:underline"
-              >
-                {invoice.goodsReceiptIds.join(", ") || "—"}
-              </Link>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[var(--am-text-secondary)]">{tif(locale, "pi.due")}</dt>
-            <dd dir="ltr">{formatIsoDate(invoice.dueDate, locale)}</dd>
-          </div>
-          <div>
-            <dt className="text-[var(--am-text-secondary)]">Total</dt>
-            <dd dir="ltr">
-              {formatMoney(purchaseInvoiceTotal(invoice), invoice.currency, locale)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[var(--am-text-secondary)]">Outstanding</dt>
-            <dd dir="ltr">
-              {formatMoney(invoice.outstandingAmount, invoice.currency, locale)}
-            </dd>
-          </div>
-        </dl>
-        {invoice.status === "posted" && invoice.outstandingAmount > 0.009 ? (
-          <div className="border-t border-[var(--am-border-default)] px-3 py-3">
+          {invoice.status === "posted" && invoice.outstandingAmount > 0.009 ? (
             <Link
               href={`/receipts-payments?create=payment&pi=${encodeURIComponent(invoice.id)}`}
               className="am-btn am-btn--primary"
             >
               {tif(locale, "fin.action.payment")}
             </Link>
+          ) : null}
+        </div>
+      </div>
+
+      <PageSurface fill={false}>
+        <div className="border-b border-[var(--am-border-default)] px-4 py-2.5">
+          <p className="text-[12px] font-semibold text-[var(--am-text-primary)]">
+            {tif(locale, "pi.apBreakdownTitle")}
+          </p>
+        </div>
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 px-4 py-4 sm:grid-cols-2 lg:grid-cols-3">
+          {meta.map((row) => (
+            <div key={row.label} className="min-w-0">
+              <dt
+                className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--am-text-secondary)]"
+                title={"hint" in row ? row.hint : undefined}
+              >
+                {row.label}
+              </dt>
+              <dd className="mt-1 truncate text-[13px] text-[var(--am-text-primary)]">
+                {row.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="border-t border-[var(--am-border-default)]">
+          <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+            <h2 className="text-[12px] font-semibold text-[var(--am-text-primary)]">
+              {tif(locale, "pi.lines")}
+            </h2>
+            <span className="text-[11px] text-[var(--am-text-secondary)]" dir="ltr">
+              {invoice.lines.length}
+            </span>
           </div>
-        ) : null}
-        <div className="overflow-x-auto border-t border-[var(--am-border-default)]">
-          <table className="w-full min-w-[32rem] text-[12.5px]">
-            <thead className="text-[11px] text-[var(--am-text-secondary)]">
-              <tr>
-                <th className="px-3 py-2 text-start">Item</th>
-                <th className="px-3 py-2 text-end">Qty</th>
-                <th className="px-3 py-2 text-end">Price</th>
-                <th className="px-3 py-2 text-end">Line</th>
-              </tr>
-            </thead>
-            <tbody>
-              {invoice.lines.map((line) => (
-                <tr
-                  key={line.id}
-                  className="border-t border-[var(--am-border-default)]"
-                >
-                  <td className="px-3 py-2 font-mono" dir="ltr">
-                    {line.itemCode}
+          <div className="am-table-scroll border-t border-[var(--am-border-default)]">
+            <table className="w-full min-w-[36rem] table-fixed text-[12.5px]">
+              <colgroup>
+                <col className="w-[42%]" />
+                <col className="w-[14%]" />
+                <col className="w-[22%]" />
+                <col className="w-[22%]" />
+              </colgroup>
+              <thead className="am-table-head">
+                <tr>
+                  <th className="px-3 py-2.5 text-start">
+                    {tif(locale, "pi.col.item")}
+                  </th>
+                  <th className="px-3 py-2.5 text-end">
+                    {tif(locale, "pi.col.qty")}
+                  </th>
+                  <th className="px-3 py-2.5 text-end">
+                    {tif(locale, "pi.col.price")}
+                  </th>
+                  <th className="px-3 py-2.5 text-end">
+                    {tif(locale, "pi.col.line")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {invoice.lines.map((line) => {
+                  const item = getItemById(line.itemId);
+                  const name =
+                    locale === "ar"
+                      ? (item?.nameAr ?? line.descriptionAr ?? line.itemCode)
+                      : (item?.nameEn ?? line.descriptionEn ?? line.itemCode);
+                  return (
+                    <tr
+                      key={line.id}
+                      className="border-t border-[var(--am-border-default)]"
+                    >
+                      <td className="px-3 py-2.5">
+                        <div className="flex min-w-0 flex-col gap-0.5">
+                          <Link
+                            href={itemDetailsHref(line.itemCode)}
+                            className="font-mono text-[11px] text-[var(--am-interactive)] hover:underline"
+                            dir="ltr"
+                          >
+                            {line.itemCode}
+                          </Link>
+                          <span className="truncate text-[12.5px] text-[var(--am-text-primary)]">
+                            {name}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-3 py-2.5 text-end tabular-nums">
+                        <span dir="ltr">{line.quantity}</span>
+                      </td>
+                      <MoneyCell
+                        amount={line.unitPrice}
+                        currency={invoice.currency}
+                        locale={locale}
+                      />
+                      <MoneyCell
+                        amount={purchaseInvoiceLineTotal(line)}
+                        currency={invoice.currency}
+                        locale={locale}
+                        strong
+                      />
+                    </tr>
+                  );
+                })}
+              </tbody>
+              <tfoot>
+                <tr className="border-t border-[var(--am-border-default)] bg-[var(--am-surface-page)]">
+                  <td
+                    colSpan={3}
+                    className="px-3 py-2.5 text-end text-[11px] font-semibold text-[var(--am-text-secondary)]"
+                  >
+                    {tif(locale, "pi.total")}
                   </td>
-                  <td className="px-3 py-2 text-end" dir="ltr">
-                    {line.quantity}
-                  </td>
-                  <td className="px-3 py-2 text-end" dir="ltr">
-                    {formatMoney(line.unitPrice, invoice.currency, locale)}
-                  </td>
-                  <td className="px-3 py-2 text-end" dir="ltr">
-                    {formatMoney(
-                      line.quantity * line.unitPrice,
-                      invoice.currency,
-                      locale,
-                    )}
+                  <td className="px-3 py-2.5 text-end text-[13px] font-semibold tabular-nums">
+                    <span dir="ltr">
+                      {formatMoney(total, invoice.currency, locale)}
+                    </span>
                   </td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </tfoot>
+            </table>
+          </div>
         </div>
       </PageSurface>
     </PageFrame>

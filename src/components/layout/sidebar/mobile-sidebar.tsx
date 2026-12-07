@@ -31,11 +31,14 @@ export function MobileSidebar() {
           "am-drawer-panel fixed inset-y-0 start-0 z-50 flex w-[min(300px,92vw)] max-w-[300px] shadow-[var(--am-shadow-lg)] motion-reduce:transition-none",
           "pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]",
           mobileOpen
-            ? "translate-x-0 opacity-100"
-            : dir === "rtl"
-              ? "translate-x-[108%] opacity-0"
-              : "-translate-x-[108%] opacity-0",
+            ? "pointer-events-auto translate-x-0 opacity-100"
+            : cn(
+                "pointer-events-none opacity-0",
+                dir === "rtl" ? "translate-x-[108%]" : "-translate-x-[108%]",
+              ),
         )}
+        aria-hidden={!mobileOpen}
+        inert={!mobileOpen ? true : undefined}
       >
         <div className="relative flex h-full w-full overflow-hidden">
           <button

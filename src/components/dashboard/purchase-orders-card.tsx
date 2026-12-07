@@ -85,7 +85,7 @@ export function PurchaseOrdersCard() {
       href="/purchase-orders"
       hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "po.title")}`}
       icon={<ShoppingCart className="size-3.5" strokeWidth={2.25} aria-hidden />}
-      iconClassName="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-[#FDECEC] text-[var(--am-danger-600)]"
+      iconClassName="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-[color-mix(in_srgb,var(--am-danger-600)_14%,var(--am-surface-raised))] text-[var(--am-danger-600)]"
       bodyClassName="flex flex-col p-0"
       className="@container/po"
       action={

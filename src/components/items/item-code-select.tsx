@@ -182,7 +182,7 @@ export function ItemCodeSelect({
           invalid
             ? "border-[var(--am-danger-600)]"
             : open
-              ? "border-[var(--am-blue-700)] shadow-[var(--am-shadow-sm)]"
+              ? "border-[var(--am-blue-700)] shadow-[var(--am-shadow-card)]"
               : "border-[var(--am-border-default)] hover:border-[color-mix(in_srgb,var(--am-blue-700)_35%,var(--am-border-default))]",
         )}
         aria-label={`${label}${required ? " *" : ""}`}

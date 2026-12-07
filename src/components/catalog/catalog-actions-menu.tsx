@@ -208,7 +208,7 @@ export function CatalogActionsMenu({
     >
       {/* Small screens: compact icon toolbar — expressive, touch-friendly */}
       <div
-        className="flex flex-row items-center gap-0.5 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] p-0.5 shadow-[var(--am-shadow-sm)] md:hidden"
+        className="flex flex-row items-center gap-0.5 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] p-0.5 shadow-[var(--am-shadow-card)] md:hidden"
         role="group"
         aria-label={actionsLabel}
       >

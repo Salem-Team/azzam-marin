@@ -320,10 +320,6 @@ function WarehousesInner() {
         warehousesById={whById}
       />
 
-      <p className="text-[11px] text-[var(--am-text-secondary)]">
-        {to(locale, "ops.demoPersist")}
-      </p>
-
       <WarehouseFormDialog
         open={formOpen}
         editing={editing}

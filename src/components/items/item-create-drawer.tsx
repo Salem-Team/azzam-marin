@@ -1200,7 +1200,7 @@ function ReviewSection({
 }) {
   const t = REVIEW_TONES[tone];
   return (
-    <section className="overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-sm)]">
+    <section className="overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-card)]">
       <header className="flex items-center justify-between gap-2 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_70%,var(--am-surface-raised))] px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <span

@@ -332,7 +332,7 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/marine-engines"
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
+          className="am-btn am-btn--secondary am-focus-ring"
         >
           <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
           {tc(locale, "engines.backToList")}
@@ -340,7 +340,7 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3.5 text-[12.5px] font-semibold text-white hover:opacity-90"
+            className="am-btn am-btn--primary am-focus-ring"
             onClick={openEdit}
           >
             <Pencil className="size-3.5" aria-hidden />
@@ -349,7 +349,7 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
           <div ref={actionsRef} className="relative">
             <button
               type="button"
-              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
+              className="am-btn am-btn--secondary am-focus-ring"
               aria-haspopup="menu"
               aria-expanded={actionsOpen}
               aria-controls={actionsId}
@@ -407,7 +407,7 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
 
       <PageSurface
         fill={false}
-        className="min-w-0 overflow-visible p-0 shadow-[var(--am-shadow-sm)]"
+        className="min-w-0 overflow-visible p-0 shadow-[var(--am-shadow-card)]"
       >
         <EngineHeroBand
           engine={engine}
@@ -447,7 +447,7 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
                 className={cn(
                   "am-focus-ring inline-flex shrink-0 snap-start items-center gap-1.5 rounded-[var(--am-radius-md)] px-2.5 py-2 text-[12px] font-semibold am-transition-colors sm:gap-1.5 sm:px-3 sm:text-[12.5px]",
                   active
-                    ? "bg-[var(--am-navy-900)] text-white shadow-[var(--am-shadow-sm)]"
+                    ? "bg-[var(--am-navy-900)] text-white shadow-[var(--am-shadow-card)]"
                     : "text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]",
                 )}
                 onClick={() => setTab(t.id)}
@@ -592,7 +592,7 @@ function EngineHeroBand({
       <div className="grid gap-4 p-3 sm:p-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,16rem)] lg:gap-5 lg:p-5 xl:grid-cols-[minmax(0,16.5rem)_minmax(0,1fr)_minmax(0,17rem)]">
         {/* Gallery */}
         <div className="mx-auto flex w-full max-w-[16rem] flex-col lg:mx-0">
-          <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,white_55%)] shadow-[var(--am-shadow-sm)]">
+          <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,white_55%)] shadow-[var(--am-shadow-card)]">
             {src ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -753,7 +753,7 @@ function EngineHeroBand({
         </div>
 
         {/* Summary — desktop/tablet only; mobile uses chips + KPIs above */}
-        <aside className="hidden min-w-0 flex-col overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-sm)] lg:flex">
+        <aside className="hidden min-w-0 flex-col overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-card)] lg:flex">
           <header className="flex items-center border-b border-[var(--am-border-default)] px-4 py-2.5">
             <h2 className="text-[12.5px] font-bold text-[var(--am-text-primary)]">
               {tc(locale, "engines.section.summary")}
@@ -1005,7 +1005,7 @@ function SpecsCard({
   const rows = [...core, ...extra];
 
   return (
-    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-sm)]">
+    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-card)]">
       <header className="flex items-center gap-2 border-b border-[var(--am-border-default)] px-4 py-2.5">
         <Gauge className="size-3.5 text-[var(--am-blue-700)]" aria-hidden />
         <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
@@ -1046,7 +1046,7 @@ function DescriptionCard({
 }) {
   const text = engine.notes.trim();
   return (
-    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-sm)]">
+    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-card)]">
       <header className="flex items-center border-b border-[var(--am-border-default)] px-4 py-2.5">
         <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
           {tc(locale, "engines.section.description")}
@@ -1080,7 +1080,7 @@ function AdditionalCard({
   locale: Locale;
 }) {
   return (
-    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-sm)]">
+    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-card)]">
       <header className="border-b border-[var(--am-border-default)] px-4 py-2.5">
         <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
           {tc(locale, "engines.section.additional")}
@@ -1139,7 +1139,7 @@ function CompatiblePartsTable({
   return (
     <PageSurface
       fill={Boolean(fill)}
-      className="overflow-hidden p-0 shadow-[var(--am-shadow-sm)]"
+      className="overflow-hidden p-0 shadow-[var(--am-shadow-card)]"
     >
       <header className="flex items-center gap-2 border-b border-[var(--am-border-default)] px-4 py-2.5">
         <Link2 className="size-3.5 shrink-0 text-[var(--am-blue-700)]" aria-hidden />
@@ -1210,7 +1210,7 @@ function CompatiblePartsTable({
           <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[720px] border-collapse text-start text-[12.5px]">
               <thead>
-                <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_55%,var(--am-surface-raised))] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                <tr className="border-b border-[var(--am-border-default)] am-table-head">
                   <th className="px-3 py-2.5 text-start">
                     {tc(locale, "spare.col.part")}
                   </th>
@@ -1316,7 +1316,7 @@ function AlternativesTable({
   return (
     <PageSurface
       fill={Boolean(fill)}
-      className="overflow-hidden p-0 shadow-[var(--am-shadow-sm)]"
+      className="overflow-hidden p-0 shadow-[var(--am-shadow-card)]"
     >
       <header className="flex flex-wrap items-center gap-2 border-b border-[var(--am-border-default)] px-4 py-2.5">
         <GitCompareArrows
@@ -1373,7 +1373,7 @@ function AlternativesTable({
           <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[560px] border-collapse text-start text-[12.5px]">
               <thead>
-                <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_55%,var(--am-surface-raised))] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                <tr className="border-b border-[var(--am-border-default)] am-table-head">
                   <th className="px-3 py-2.5 text-start">
                     {tc(locale, "spare.col.part")}
                   </th>
@@ -1477,7 +1477,7 @@ function EngineRelatedSalesPanel({
   }
 
   return (
-    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-sm)]">
+    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-card)]">
       <header className="border-b border-[var(--am-border-default)] px-4 py-3">
         <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
           {tc(locale, "engines.tab.sales")}
@@ -1488,7 +1488,7 @@ function EngineRelatedSalesPanel({
       </header>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[36rem] text-start text-[12.5px]">
-          <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+          <thead className="am-table-head">
             <tr>
               <th className="px-3 py-2.5">{tc(locale, "engines.sales.col.invoice")}</th>
               <th className="px-3 py-2.5">{tc(locale, "engines.sales.col.date")}</th>
@@ -1548,7 +1548,7 @@ function EngineRelatedSalesPanel({
 
 function EmptyPanel({ message }: { message: string }) {
   return (
-    <PageSurface fill={false} className="px-4 py-12 text-center shadow-[var(--am-shadow-sm)]">
+    <PageSurface fill={false} className="px-4 py-12 text-center shadow-[var(--am-shadow-card)]">
       <p className="text-[13px] text-[var(--am-text-secondary)]">{message}</p>
     </PageSurface>
   );
@@ -1564,15 +1564,12 @@ function ActivityPanel({
   const activity = engine.activity ?? [];
 
   return (
-    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-sm)]">
+    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-card)]">
       <header className="border-b border-[var(--am-border-default)] px-4 py-3">
         <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
           {tc(locale, "engines.tab.activity")}
         </h2>
       </header>
-      <p className="border-b border-[var(--am-border-default)] px-4 py-2 text-[11.5px] text-[var(--am-text-secondary)]">
-        {tc(locale, "engines.activity.localNote")}
-      </p>
       {activity.length === 0 ? (
         <p className="px-4 py-8 text-center text-[12.5px] text-[var(--am-text-secondary)]">
           {tc(locale, "engines.activity.empty")}

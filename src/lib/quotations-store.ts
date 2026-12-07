@@ -128,13 +128,22 @@ function scheduleHydrate() {
 }
 
 function ensureHydrated() {
-  if (!hydrated && canUseBrowserStorage()) applyStored();
-  else if (hydrated) applyQuotationExpiryRules();
+  if (!hydrated && canUseBrowserStorage()) {
+    applyStored();
+    emit();
+  } else if (hydrated) {
+    applyQuotationExpiryRules();
+  }
 }
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
   scheduleHydrate();
+  if (hydrated) {
+    queueMicrotask(() => {
+      if (listeners.has(listener)) listener();
+    });
+  }
   return () => {
     listeners.delete(listener);
   };
@@ -253,7 +262,7 @@ function parseLines(values: QuotationFormValues): QuotationLine[] {
     if (!Number.isFinite(quantity) || quantity <= 0) {
       throw new QuotationError("invalid-qty");
     }
-    if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
       throw new QuotationError("invalid-price");
     }
     if (!Number.isFinite(discount) || discount < 0) {

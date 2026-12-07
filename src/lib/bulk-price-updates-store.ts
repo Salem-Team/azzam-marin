@@ -90,17 +90,26 @@ function scheduleHydrate() {
 }
 
 function ensureHydrated() {
-  if (!hydrated && canUseBrowserStorage()) applyStored();
+  if (hydrated || !canUseBrowserStorage()) return;
+  applyStored();
+  emit();
 }
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
   scheduleHydrate();
+  if (hydrated) {
+    queueMicrotask(() => {
+      if (listeners.has(listener)) listener();
+    });
+  }
   return () => listeners.delete(listener);
 }
 
+const EMPTY_JOBS: readonly BulkPriceUpdateJob[] = [];
+
 export function useBulkPriceUpdateJobs(): readonly BulkPriceUpdateJob[] {
-  return useSyncExternalStore(subscribe, () => jobs, () => []);
+  return useSyncExternalStore(subscribe, () => jobs, () => EMPTY_JOBS);
 }
 
 export function listBulkPriceUpdateJobs(): readonly BulkPriceUpdateJob[] {

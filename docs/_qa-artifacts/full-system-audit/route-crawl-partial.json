@@ -1,0 +1,319 @@
+{
+  "routes": [
+    {
+      "path": "/marine-engines",
+      "h1Text": "Marine Engines",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/low-stock",
+      "h1Text": "Low Stock Items",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/suppliers",
+      "h1Text": "Suppliers List",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/purchase-orders",
+      "h1Text": "Purchase orders",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/goods-receipts",
+      "h1Text": "Goods receipts",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/import-shipments",
+      "h1Text": "Import shipments",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/import-costs",
+      "h1Text": "Import costs",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/purchase-invoices",
+      "h1Text": "Purchase invoices",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/customers",
+      "h1Text": "Customers",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/quotations",
+      "h1Text": "Quotations",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/sales-invoices",
+      "h1Text": "Sales invoices",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/sales-returns",
+      "h1Text": "Sales returns",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/price-lists",
+      "h1Text": "Price lists",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/exchange-rates",
+      "h1Text": "Exchange rates",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/bulk-price-updates",
+      "h1Text": "Bulk price updates",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": true,
+      "hasExport": false,
+      "consoleCritical": "The result of getServerSnapshot should be cached to avoid an infinite loop"
+    },
+    {
+      "path": "/automatic-repricing",
+      "h1Text": "Automatic repricing",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/price-history",
+      "h1Text": "Price history",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": "The result of getServerSnapshot should be cached to avoid an infinite loop"
+    },
+    {
+      "path": "/finance",
+      "h1Text": "Financial overview",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/cashboxes",
+      "h1Text": "Cashboxes",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/bank-accounts",
+      "h1Text": "Bank accounts",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/receipts-payments",
+      "h1Text": "Receipts & payments",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/customer-balances",
+      "h1Text": "Customer balances",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/supplier-balances",
+      "h1Text": "Supplier balances",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/reports/sales",
+      "h1Text": "Sales reports",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": false,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/reports/inventory",
+      "h1Text": "Inventory reports",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": false,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/reports/purchasing-import",
+      "h1Text": "Purchasing & import",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/reports/profit",
+      "h1Text": "Profit estimate",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/reports/financial",
+      "h1Text": "Financial reports",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/audit-log",
+      "h1Text": "Audit / activity log",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/settings/users",
+      "h1Text": "Users & roles",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/settings/company",
+      "h1Text": "Company profile",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/settings/document-numbering",
+      "h1Text": "Document numbering",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": "The result of getServerSnapshot should be cached to avoid an infinite loop"
+    },
+    {
+      "path": "/settings/languages",
+      "h1Text": "Languages",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/settings/hardware",
+      "h1Text": "Hardware integration",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/settings/backup",
+      "h1Text": "Backup & restore",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    }
+  ]
+}

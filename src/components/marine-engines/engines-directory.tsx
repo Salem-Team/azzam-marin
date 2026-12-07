@@ -434,7 +434,7 @@ function EnginesDirectoryInner() {
 
       <PageSurface
         fill={false}
-        className="min-w-0 max-w-full overflow-x-clip p-0 shadow-[var(--am-shadow-sm)]"
+        className="min-w-0 max-w-full overflow-x-clip p-0 shadow-[var(--am-shadow-card)]"
       >
         <div className="flex flex-col gap-2.5 border-b border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-3 sm:px-4">
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">

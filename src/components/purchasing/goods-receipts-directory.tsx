@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { Download, Plus, Upload } from "lucide-react";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
@@ -22,6 +22,7 @@ import {
   type GoodsReceiptRecord,
 } from "@/lib/goods-receipts-store";
 import { getItemById } from "@/lib/items-store";
+import { listRowClassName } from "@/lib/list-row-highlight";
 import {
   getPurchaseOrderById,
   outstandingQty,
@@ -74,6 +75,7 @@ function GoodsReceiptsInner() {
   const [error, setError] = useState("");
   const [clientRequestId, setClientRequestId] = useState("");
   const requestedPoId = searchParams.get("po")?.trim() ?? "";
+  const highlightId = searchParams.get("gr")?.trim() ?? "";
   const [form, setForm] = useState<GoodsReceiptFormValues>({
     purchaseOrderId: "",
     warehouseId: "",
@@ -103,11 +105,25 @@ function GoodsReceiptsInner() {
   const filtered = useMemo(() => {
     return [...receipts]
       .filter((r) => {
+        if (
+          highlightId &&
+          (r.id === highlightId || r.number === highlightId)
+        ) {
+          return true;
+        }
         if (period && !isoDateInRange(r.receiptDate, period)) return false;
         return true;
       })
       .sort((a, b) => b.receiptDate.localeCompare(a.receiptDate));
-  }, [receipts, period]);
+  }, [receipts, period, highlightId]);
+
+  useEffect(() => {
+    if (!highlightId) return;
+    const el = document.querySelector(`[data-gr-id="${highlightId}"]`);
+    if (el instanceof HTMLElement) {
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }, [highlightId, filtered]);
 
   function seedForm(poId: string) {
     const po = getPurchaseOrderById(poId);
@@ -200,9 +216,6 @@ function GoodsReceiptsInner() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="am-text-page-title">{to(locale, "gr.title")}</h1>
-          <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
-            {to(locale, "ops.demoPersist")}
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter value={period} onChange={setPeriod} />
@@ -234,7 +247,7 @@ function GoodsReceiptsInner() {
           </button>
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
+            className="am-btn am-btn--primary am-focus-ring"
             onClick={() => openCreate()}
             disabled={!receivableOrders.length || !activeWarehouses.length}
           >
@@ -252,7 +265,7 @@ function GoodsReceiptsInner() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[40rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2.5">{to(locale, "po.number")}</th>
                   <th className="px-3 py-2.5">{to(locale, "gr.po")}</th>
@@ -265,10 +278,13 @@ function GoodsReceiptsInner() {
                 {filtered.map((r) => {
                   const po = getPurchaseOrderById(r.purchaseOrderId);
                   const wh = warehouses.find((w) => w.id === r.warehouseId);
+                  const highlighted =
+                    highlightId === r.id || highlightId === r.number;
                   return (
                     <tr
                       key={r.id}
-                      className="border-t border-[var(--am-border-default)]"
+                      data-gr-id={r.id}
+                      className={listRowClassName(highlighted)}
                     >
                       <td className="px-3 py-2.5 font-mono" dir="ltr">
                         {r.number}

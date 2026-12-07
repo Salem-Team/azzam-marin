@@ -207,9 +207,6 @@ function Inner() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="am-text-page-title">{tif(locale, "ic.title")}</h1>
-          <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
-            {to(locale, "ops.demoPersist")}
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter value={period} onChange={setPeriod} />
@@ -395,7 +392,7 @@ function Inner() {
               </span>
             </p>
             <table className="w-full text-start text-[12.5px]">
-              <thead className="text-[11px] text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2">Item</th>
                   <th className="px-3 py-2 text-end">Qty</th>
@@ -437,7 +434,7 @@ function Inner() {
           </p>
         ) : (
           <table className="w-full text-start text-[12.5px]">
-            <thead className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
+            <thead className="am-table-head">
               <tr>
                 <th className="py-2">{tif(locale, "ic.shipment")}</th>
                 <th>{tif(locale, "ic.method")}</th>

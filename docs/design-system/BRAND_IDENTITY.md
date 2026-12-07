@@ -42,7 +42,7 @@ The logo may be bold and detailed. **The application MUST be more restrained** â
 |--------|-----------|
 | Sidebar | Deep marine navy |
 | Header | Refined white / near-white + subtle border |
-| Page | Cool light background `#F4F7FC` |
+| Page | Cool light background `#F0F4F8` |
 | Content cards | White surfaces |
 | Borders | Cool slate `#E2E8F0` |
 | Active / primary | Controlled blue |

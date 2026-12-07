@@ -98,12 +98,19 @@ function scheduleHydrate() {
 }
 
 function ensureHydrated() {
-  if (!hydrated && canUseBrowserStorage()) applyStored();
+  if (hydrated || !canUseBrowserStorage()) return;
+  applyStored();
+  emit();
 }
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
   scheduleHydrate();
+  if (hydrated) {
+    queueMicrotask(() => {
+      if (listeners.has(listener)) listener();
+    });
+  }
   return () => {
     listeners.delete(listener);
   };
@@ -128,7 +135,12 @@ export function listCustomers(): readonly CustomerRecord[] {
 
 export function getCustomerById(id: string): CustomerRecord | undefined {
   ensureHydrated();
-  return customers.find((c) => c.id === id);
+  const key = id.trim();
+  if (!key) return undefined;
+  const byId = customers.find((c) => c.id === key);
+  if (byId) return byId;
+  const code = key.toUpperCase();
+  return customers.find((c) => c.code === code);
 }
 
 export function isCustomerCodeTaken(code: string, exceptId?: string): boolean {

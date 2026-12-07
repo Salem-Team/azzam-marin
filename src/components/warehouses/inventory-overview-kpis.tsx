@@ -121,7 +121,7 @@ export function InventoryOverviewKpis({ metrics }: InventoryOverviewKpisProps) {
         <div key={kpi.id} role="listitem" className="min-w-0">
           <Link
             href={kpi.href}
-            className="flex h-full min-h-[88px] min-w-0 flex-col justify-between rounded-[10px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3 shadow-[var(--am-shadow-sm)] outline-none am-transition-colors hover:border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]"
+            className="am-kpi-tile focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]"
           >
             <div className="flex items-center gap-2.5">
               <span

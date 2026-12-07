@@ -24,6 +24,7 @@ import { isoDateInRange } from "@/lib/date-range";
 import { formatIsoDate, formatMoney } from "@/lib/format";
 import { getItemById, useItems } from "@/lib/items-store";
 import { listRowClassName } from "@/lib/list-row-highlight";
+import { downloadQuotationPdf } from "@/lib/quotation-pdf";
 import {
   applyQuotationExpiryRules,
   convertAcceptedQuotationToInvoice,
@@ -127,6 +128,7 @@ function QuotationsInner() {
   const items = useItems();
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
   const [importNote, setImportNote] = useState(false);
+  const [channelNote, setChannelNote] = useState(false);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<QuotationRecord | null>(null);
   const [form, setForm] = useState<QuotationFormValues>(EMPTY_FORM);
@@ -194,30 +196,26 @@ function QuotationsInner() {
         ? customer.nameAr
         : customer.nameEn
       : q.customerId;
-    const w = window.open("", "_blank", "noopener,noreferrer,width=800,height=900");
-    if (!w) {
+    try {
+      downloadQuotationPdf({
+        number: q.number,
+        customerName: name,
+        quoteDate: q.quoteDate,
+        validUntil: q.validUntil,
+        currency: q.currency,
+        total: quotationTotal(q),
+        notes: q.notes || "",
+        lines: q.lines.map((l) => ({
+          itemCode: l.itemCode || l.itemId,
+          quantity: l.quantity,
+          unitPrice: l.unitPrice,
+          discount: l.discount,
+        })),
+      });
+      toast.push(locale === "ar" ? "تم تنزيل ملف PDF" : "PDF downloaded");
+    } catch {
       toast.push(tq(locale, "qt.err.generic"), "error");
-      return;
     }
-    const linesHtml = q.lines
-      .map(
-        (l) =>
-          `<tr><td>${l.itemCode || l.itemId}</td><td>${l.quantity}</td><td>${l.unitPrice}</td><td>${l.discount}</td></tr>`,
-      )
-      .join("");
-    w.document.write(`<!doctype html><html><head><title>${q.number}</title>
-      <style>body{font-family:system-ui,sans-serif;padding:24px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px;text-align:start}</style>
-      </head><body>
-      <h1>${q.number}</h1>
-      <p>${name}</p>
-      <p>${q.quoteDate} → ${q.validUntil}</p>
-      <table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Disc</th></tr></thead>
-      <tbody>${linesHtml}</tbody></table>
-      <p><strong>${quotationTotal(q)} ${q.currency}</strong></p>
-      <p>${q.notes || ""}</p>
-      <script>window.onload=()=>{window.print();}</script>
-      </body></html>`);
-    w.document.close();
   }
 
   function setLine(
@@ -345,9 +343,6 @@ function QuotationsInner() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h1 className="am-text-page-title">{tq(locale, "qt.title")}</h1>
-          <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
-            {tq(locale, "qt.demoPersist")}
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter value={period} onChange={setPeriod} />
@@ -370,7 +365,7 @@ function QuotationsInner() {
           </button>
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
+            className="am-btn am-btn--primary am-focus-ring"
             onClick={openCreate}
             disabled={!activeCustomers.length}
           >
@@ -388,7 +383,7 @@ function QuotationsInner() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[48rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2.5">{tq(locale, "qt.col.number")}</th>
                   <th className="px-3 py-2.5">{tq(locale, "qt.col.customer")}</th>
@@ -450,7 +445,21 @@ function QuotationsInner() {
                             className="text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
                             onClick={() => handlePrint(q)}
                           >
-                            {tq(locale, "qt.print")}
+                            {tq(locale, "qt.pdf")}
+                          </button>
+                          <button
+                            type="button"
+                            className="text-[12px] font-semibold text-[var(--am-text-secondary)] hover:underline"
+                            onClick={() => setChannelNote(true)}
+                          >
+                            {tq(locale, "qt.whatsapp")}
+                          </button>
+                          <button
+                            type="button"
+                            className="text-[12px] font-semibold text-[var(--am-text-secondary)] hover:underline"
+                            onClick={() => setChannelNote(true)}
+                          >
+                            {tq(locale, "qt.email")}
                           </button>
                           {q.status === "draft" ? (
                             <>
@@ -716,7 +725,7 @@ function QuotationsInner() {
                       lines: form.lines.filter((_, i) => i !== index),
                     })
                   }
-                  aria-label={to(locale, "ops.cancel")}
+                  aria-label={to(locale, "stock.removeLine")}
                 >
                   <Trash2 className="size-3.5" aria-hidden />
                 </button>
@@ -809,6 +818,30 @@ function QuotationsInner() {
       >
         <p className="text-[13px] text-[var(--am-text-secondary)]">
           {tq(locale, "qt.importUnavailable")}
+        </p>
+      </ModalDialog>
+
+      <ModalDialog
+        open={channelNote}
+        onClose={() => setChannelNote(false)}
+        title={
+          locale === "ar" ? "إرسال العرض" : "Send quotation"
+        }
+        size="md"
+        footer={
+          <div className="flex justify-end">
+            <button
+              type="button"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              onClick={() => setChannelNote(false)}
+            >
+              {tq(locale, "qt.close")}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-[13px] text-[var(--am-text-secondary)]">
+          {tq(locale, "qt.channelUnavailable")}
         </p>
       </ModalDialog>
     </PageFrame>

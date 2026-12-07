@@ -1,0 +1,57 @@
+{
+  "auditedAt": "2026-12-05T15:45:00.000Z",
+  "pageId": 50,
+  "isolatedContext": "azzam-chrome-qa",
+  "settingsUsers": {
+    "createUserWorks": true,
+    "feOnlyDirectory": true,
+    "createdEmail": "qa-full-2026@azzammarine.local",
+    "visibleOnReload": true,
+    "roles": ["Read-only", "Administrator", "Warehouse manager", "Sales"]
+  },
+  "spareParts": {
+    "listOk": true,
+    "detailViaGridOpenRecord": true,
+    "detailPath": "/spare-parts/sp-001",
+    "note": "Earlier automation miss; Chrome click on Open record navigated successfully"
+  },
+  "marineEngines": {
+    "listOk": true,
+    "detailViaDirectUrl": { "path": "/marine-engines/eng-001", "h1": "Yanmar 6LY3-ETP", "serial": "YN-6LY3-88421", "ok": true }
+  },
+  "quotations": {
+    "qt": "QT-2026-0001",
+    "lifecycleChrome": ["draft", "sent", "accepted", "converted_to_si_draft"],
+    "convertActionLabel": "To invoice",
+    "convertRequires": "accepted status + warehouse",
+    "detailRoutePattern": "/quotations?qt=… (no /quotations/[id] page — intentional)",
+    "wrongUrl404": "/quotations/QT-2026-0001 returns 404 (not used by product links)"
+  },
+  "dashboard": {
+    "hydrationAfterFix": true,
+    "consoleHydrationErrors": false,
+    "fixesApplied": ["DashboardKpiRow useClientMounted", "ProductCategoriesChart mount gate", "stable getServerSnapshot bulk/price/numbering"]
+  },
+  "importShipments": { "listOk": true },
+  "importCosts": { "listOk": true },
+  "crossReference": { "pageOk": true, "importExport": true },
+  "priceListsExchangeRates": { "priceLists": true, "exchangeRates": true },
+  "reports": {
+    "/reports/sales": true,
+    "/reports/inventory": true,
+    "/reports/purchasing-import": true,
+    "/reports/profit": true,
+    "/reports/financial": true
+  },
+  "treasuryUi": { "cash540": true, "banks50_210": true, "financeKpiCashBanks800": true },
+  "supplierBalances": { "yanmarOut": 100, "invoiced": 250, "payments": 150 },
+  "customerBalances": { "arOutstanding": 0, "creditSurplusVisible": true },
+  "negativeItemsCreate": { "emptyRequiredBlocked": true, "fields": ["Arabic name", "English name"] },
+  "uiMatrix": {
+    "mobile390": { "bottomNav": true, "drawer": true },
+    "tablet768": { "layoutOk": true },
+    "darkFinance": { "readable": true },
+    "arRtl": { "htmlDir": "rtl", "restoredEn": true }
+  },
+  "routeCrawl": { "total": 44, "pass": 44 }
+}

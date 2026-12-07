@@ -44,8 +44,12 @@ export function exportPriceHistoryCsv(
           "كود الصنف",
           "السعر السابق",
           "السعر الجديد",
+          "التغيّر %",
           "العملة",
+          "سعر صرف سابق",
+          "سعر صرف جديد",
           "المصدر",
+          "المستخدم",
           "ملخص",
         ]
       : [
@@ -54,13 +58,26 @@ export function exportPriceHistoryCsv(
           "Item code",
           "Previous",
           "New",
+          "Change %",
           "Currency",
+          "Prev FX",
+          "New FX",
           "Source",
+          "User",
           "Summary",
         ];
   const lines = [headers.map(csvCell).join(",")];
   for (const r of rows) {
     const summary = locale === "ar" ? r.summaryAr : r.summaryEn;
+    const user = locale === "ar" ? r.userNameAr : r.userNameEn;
+    const pct =
+      r.previousPrice != null && r.previousPrice !== 0
+        ? String(
+            Math.round(
+              ((r.newPrice - r.previousPrice) / r.previousPrice) * 10000,
+            ) / 100,
+          )
+        : "";
     lines.push(
       [
         r.at,
@@ -68,8 +85,12 @@ export function exportPriceHistoryCsv(
         r.itemCode,
         r.previousPrice == null ? "" : String(r.previousPrice),
         String(r.newPrice),
+        pct,
         r.currency,
+        r.previousFxEgpPerUsd == null ? "" : String(r.previousFxEgpPerUsd),
+        r.newFxEgpPerUsd == null ? "" : String(r.newFxEgpPerUsd),
         r.source,
+        user,
         summary,
       ]
         .map(csvCell)

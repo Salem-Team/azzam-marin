@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { Download, Plus, Trash2, Upload } from "lucide-react";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
@@ -24,6 +25,7 @@ import {
   useWarehouseStock,
 } from "@/lib/inventory-stock-store";
 import { useItems } from "@/lib/items-store";
+import { listRowClassName } from "@/lib/list-row-highlight";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 
@@ -36,6 +38,8 @@ function newLine(): LineDraft {
 function StockTransfersInner() {
   const { locale } = useLocale();
   const toast = useToast();
+  const searchParams = useSearchParams();
+  const highlightId = searchParams.get("xfer")?.trim() ?? "";
   const movements = useStockMovements();
   useWarehouseStock();
   const items = useItems();
@@ -53,16 +57,41 @@ function StockTransfersInner() {
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
   const activeItems = items.filter((i) => i.status === "active");
 
-  const transfers = useMemo(
-    () =>
-      listTransfersForOps(movements, warehouses, items, {
-        period,
-        fromWarehouseId: fromWarehouseId || undefined,
-        toWarehouseId: toWarehouseId || undefined,
-        query,
-      }),
-    [movements, warehouses, items, period, fromWarehouseId, toWarehouseId, query],
-  );
+  const transfers = useMemo(() => {
+    const rows = listTransfersForOps(movements, warehouses, items, {
+      period,
+      fromWarehouseId: fromWarehouseId || undefined,
+      toWarehouseId: toWarehouseId || undefined,
+      query,
+    });
+    if (!highlightId) return rows;
+    const hit = listTransfersForOps(movements, warehouses, items).find(
+      (t) =>
+        t.transferKey === highlightId ||
+        t.key === highlightId ||
+        t.referenceId === highlightId,
+    );
+    if (!hit) return rows;
+    if (rows.some((t) => t.key === hit.key)) return rows;
+    return [hit, ...rows];
+  }, [
+    movements,
+    warehouses,
+    items,
+    period,
+    fromWarehouseId,
+    toWarehouseId,
+    query,
+    highlightId,
+  ]);
+
+  useEffect(() => {
+    if (!highlightId) return;
+    const el = document.querySelector(`[data-xfer-id="${CSS.escape(highlightId)}"]`);
+    if (el instanceof HTMLElement) {
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }, [highlightId, transfers]);
 
   const kpis = useMemo(() => buildTransferOpsKpis(transfers), [transfers]);
 
@@ -138,9 +167,6 @@ function StockTransfersInner() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="am-text-page-title">{to(locale, "stock.transfers")}</h1>
-          <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
-            {to(locale, "ops.demoPersist")}
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter value={period} onChange={setPeriod} />
@@ -333,7 +359,7 @@ function StockTransfersInner() {
             <button
               type="submit"
               disabled={submitting}
-              className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-semibold text-white disabled:opacity-60"
+              className="am-btn am-btn--primary am-focus-ring"
             >
               {to(locale, "stock.batchTransfer")}
             </button>
@@ -357,7 +383,7 @@ function StockTransfersInner() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[44rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2.5">{to(locale, "stock.movementId")}</th>
                   <th className="px-3 py-2.5">{to(locale, "po.item")}</th>
@@ -369,10 +395,16 @@ function StockTransfersInner() {
                 </tr>
               </thead>
               <tbody>
-                {transfers.map((t) => (
+                {transfers.map((t) => {
+                  const highlighted =
+                    highlightId === t.transferKey ||
+                    highlightId === t.key ||
+                    highlightId === t.referenceId;
+                  return (
                   <tr
                     key={t.key}
-                    className="border-t border-[var(--am-border-default)]"
+                    data-xfer-id={t.transferKey}
+                    className={listRowClassName(highlighted)}
                   >
                     <td className="px-3 py-2.5 align-top" dir="ltr">
                       <div className="flex max-w-[16rem] flex-col gap-1 sm:max-w-[22rem]">
@@ -419,7 +451,8 @@ function StockTransfersInner() {
                       {formatDateTime(t.createdAt, locale)}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -442,7 +475,9 @@ function StockTransfersInner() {
 export function StockTransfersDirectory() {
   return (
     <ToastProvider>
-      <StockTransfersInner />
+      <Suspense fallback={null}>
+        <StockTransfersInner />
+      </Suspense>
     </ToastProvider>
   );
 }

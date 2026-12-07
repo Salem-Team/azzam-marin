@@ -309,8 +309,7 @@ function PurchaseOrdersInner() {
 
   const fieldClass =
     "am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-text-primary)]";
-  const secondaryBtn =
-    "am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] am-transition-colors hover:bg-[var(--am-surface-page)]";
+  const secondaryBtn = "am-btn am-btn--secondary am-focus-ring";
 
   function applyFilters() {
     setAppliedFilters(draftFilters);
@@ -428,7 +427,7 @@ function PurchaseOrdersInner() {
           </Link>
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3.5 text-[12.5px] font-semibold text-white shadow-[0_1px_2px_color-mix(in_srgb,var(--am-blue-700)_35%,transparent)] am-transition-colors hover:brightness-110"
+            className="am-btn am-btn--primary am-focus-ring"
             onClick={() => setOpen(true)}
           >
             <Plus className="size-3.5" aria-hidden />
@@ -538,7 +537,13 @@ function PurchaseOrdersInner() {
             }
           >
             <option value="all">{to(locale, "po.filterSupplierAll")}</option>
-            {suppliers.map((s) => (
+            {suppliers
+              .filter(
+                (s) =>
+                  (s.nameEn?.trim().length ?? 0) >= 3 &&
+                  (s.code?.trim().length ?? 0) >= 2,
+              )
+              .map((s) => (
               <option key={s.id} value={s.id}>
                 {locale === "ar" ? s.nameAr : s.nameEn}
               </option>
@@ -611,7 +616,7 @@ function PurchaseOrdersInner() {
           <div className="ms-auto flex shrink-0 items-center gap-1.5">
             <button
               type="button"
-              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              className="am-btn am-btn--primary am-focus-ring"
               onClick={applyFilters}
             >
               {to(locale, "po.applyFilters")}
@@ -641,7 +646,7 @@ function PurchaseOrdersInner() {
           <>
             <div className="min-h-0 flex-1 overflow-auto">
               <table className="w-full min-w-[72rem] text-start text-[12.5px]">
-                <thead className="sticky top-0 z-[1] bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                <thead className="sticky top-0 z-[1] am-table-head">
                   <tr>
                     <th className="w-10 px-3 py-2.5">
                       <input

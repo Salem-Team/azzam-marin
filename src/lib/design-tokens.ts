@@ -12,6 +12,8 @@ export const AM_COLOR = {
   blue600: "var(--am-blue-600)",
   blue500: "var(--am-blue-500)",
   blue100: "var(--am-blue-100)",
+  purple600: "var(--am-purple-600)",
+  purple100: "var(--am-purple-100)",
   red600: "var(--am-red-600)",
   red700: "var(--am-red-700)",
   surfacePage: "var(--am-surface-page)",

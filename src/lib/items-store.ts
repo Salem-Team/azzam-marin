@@ -97,11 +97,17 @@ function scheduleHydrate() {
 function ensureHydrated() {
   if (hydrated || !canUseBrowserStorage()) return;
   applyStoredCatalog();
+  emit();
 }
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
   scheduleHydrate();
+  if (hydrated) {
+    queueMicrotask(() => {
+      if (listeners.has(listener)) listener();
+    });
+  }
   return () => {
     listeners.delete(listener);
   };
@@ -718,6 +724,82 @@ export function applyItemLandedCostFromImport(input: {
     }
   }
   return next;
+}
+
+/**
+ * Sync catalog sellEgp + exchangeRate stamp from approved FX for selected items.
+ * Preserves sellUsd and targetMarginPct. Skips excludeFromFxReprice.
+ * Frontend-local — not a forced market feed.
+ */
+export function syncCatalogSellEgpFromApprovedFx(input: {
+  itemIds?: readonly string[];
+  egpPerUsd: number;
+  reasonEn?: string;
+  reasonAr?: string;
+}): number {
+  ensureHydrated();
+  const fx = Number(input.egpPerUsd);
+  if (!Number.isFinite(fx) || fx <= 0) return 0;
+  const idFilter = input.itemIds?.length ? new Set(input.itemIds) : null;
+  const today = activityTimestampIso();
+  let changed = 0;
+  const previous = items;
+  items = items.map((item) => {
+    if (item.excludeFromFxReprice) return cloneItem(item);
+    if (idFilter && !idFilter.has(item.id)) return cloneItem(item);
+    if (item.status !== "active") return cloneItem(item);
+    const sellEgp = Math.round(item.sellUsd * fx * 100) / 100;
+    if (
+      item.sellEgp === sellEgp &&
+      item.exchangeRate === fx &&
+      item.exchangeRateSource === "manual"
+    ) {
+      return cloneItem(item);
+    }
+    changed += 1;
+    const entry: ItemPriceHistoryEntry = {
+      id: `ph-fx-${Date.now().toString(36)}-${changed}`,
+      at: today,
+      costUsd: item.costUsd,
+      costEgp: item.costEgp,
+      sellUsd: item.sellUsd,
+      sellEgp,
+      targetMarginPct: item.targetMarginPct,
+      exchangeRate: fx,
+      exchangeRateSource: "manual",
+      reasonEn:
+        input.reasonEn ??
+        `EGP sell recalculated from USD ${item.sellUsd} × FX ${fx}`,
+      reasonAr:
+        input.reasonAr ??
+        `إعادة احتساب سعر البيع بالجنيه من ${item.sellUsd}$ × ${fx}`,
+    };
+    return cloneItem(
+      normalizeCatalogItem({
+        ...item,
+        sellEgp,
+        exchangeRate: fx,
+        exchangeRateSource: "manual",
+        priceUpdatedAt: today,
+        priceHistory: [entry, ...(item.priceHistory ?? [])].slice(0, 50),
+        activity: pushActivity(item.activity ?? [], {
+          action: "price",
+          summaryEn: entry.reasonEn,
+          summaryAr: entry.reasonAr,
+        }),
+        updatedAt: today,
+      }),
+    );
+  });
+  if (changed === 0) return 0;
+  persist();
+  if (lastPersistError) {
+    items = previous;
+    emit();
+    assertPersistOk();
+  }
+  emit();
+  return changed;
 }
 
 /** Test helpers */

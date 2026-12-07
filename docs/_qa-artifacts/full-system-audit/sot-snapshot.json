@@ -1,0 +1,41 @@
+{
+  "capturedAt": "2026-12-05T15:45:00.000Z",
+  "isolatedContext": "azzam-chrome-qa",
+  "treasuryUsd": 800,
+  "cashboxes": [
+    { "id": "cb-0002", "name": "MCP Audit Cash", "balance": 540, "currency": "USD" },
+    { "id": "cb-main", "name": "Main cashbox", "balance": 0, "currency": "USD" }
+  ],
+  "banks": [
+    { "id": "bank-0002", "name": "QA Bank B USD", "balance": 50, "currency": "USD" },
+    { "id": "bank-usd", "name": "Operating USD account", "balance": 210, "currency": "USD" }
+  ],
+  "warehouseStockByItem": {
+    "item-001": 48,
+    "item-002": 5,
+    "item-003": 17,
+    "item-004": 10
+  },
+  "warehouseStockByWh": {
+    "wh-main": { "item-001": 48, "item-002": 5, "item-003": 14, "item-004": 10 },
+    "wh-new-parts": { "item-003": 3 }
+  },
+  "accountsPayable": {
+    "authoritative": "postedPurchaseInvoiceOutstandingByCurrency / FIFO aging",
+    "yanmarDerivedOutstandingUsd": 100,
+    "pi0001StoredOutstandingAmount": 165,
+    "note": "Stored outstandingAmount reflects linked payments only (PAY-0007=85 → 250-85=165). Derived AP also FIFO-applies unallocated PAY-0002(25)+PAY-0004(40)=65 → 100. UI supplier balances use derived."
+  },
+  "accountsReceivable": {
+    "postedOutstandingUsd": 0,
+    "creditSurplusPresent": true
+  },
+  "documents": {
+    "purchaseInvoicesPosted": 2,
+    "salesInvoices": 3,
+    "salesReturnsPosted": 2,
+    "receiptsPaymentsPosted": 10,
+    "quotations": [{ "id": "qt-0001", "number": "QT-2026-0001", "statusAfterConvert": "accepted", "convertToast": "Sales invoice draft created from quotation." }],
+    "stocktaking": [{ "id": "stk-0001", "number": "STK-0001", "status": "applied" }]
+  }
+}

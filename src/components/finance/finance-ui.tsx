@@ -13,7 +13,7 @@ export const financeTableClass =
   "w-full min-w-[36rem] border-collapse text-start text-[12.5px]";
 
 export const financeTheadClass =
-  "bg-[color-mix(in_srgb,var(--am-surface-page)_88%,var(--am-surface-raised))] text-[10.5px] font-semibold uppercase tracking-wide text-[var(--am-text-secondary)]";
+  "am-table-head text-[10.5px] uppercase tracking-wide";
 
 export const financeThClass = "px-3 py-2.5";
 
@@ -23,7 +23,7 @@ export const financeTdClass = "px-3 py-2.5";
 export const financeNestedTableClass = "w-full text-[12px]";
 
 export const financeNestedTheadClass =
-  "bg-[color-mix(in_srgb,var(--am-surface-page)_70%,transparent)] text-[10.5px] font-semibold text-[var(--am-text-secondary)]";
+  "am-table-head text-[10.5px]";
 
 export function FinanceEmptyState({
   message,
@@ -80,9 +80,7 @@ export function FinanceKpiCard(props: {
       title={props.basis}
       aria-label={props.label}
       className={cn(
-        "group flex h-full min-h-[118px] min-w-0 flex-col justify-between rounded-[14px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3.5",
-        "shadow-[0_6px_18px_color-mix(in_srgb,var(--am-navy-950)_8%,transparent)] outline-none am-transition-colors",
-        "hover:border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] hover:shadow-[var(--am-shadow-md)]",
+        "am-kpi-tile min-h-[118px] px-3.5 py-3.5",
         "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
       )}
     >

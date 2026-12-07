@@ -98,6 +98,8 @@ export function DonutChartPanel({
                   contentStyle={{
                     borderRadius: 8,
                     border: "1px solid var(--am-border-default)",
+                    background: "var(--am-surface-raised)",
+                    color: "var(--am-text-primary)",
                     fontSize: 12,
                     maxWidth: 220,
                   }}

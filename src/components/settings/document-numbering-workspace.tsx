@@ -27,20 +27,24 @@ function DocumentNumberingInner() {
   const { locale } = useLocale();
   const toast = useToast();
   const numbering = useDocumentNumbering();
-  const [rows, setRows] = useState<DocumentSequenceConfig[]>(() =>
-    numbering.sequences.map((s) => ({ ...s })),
-  );
+  // null = follow store (avoids locking SSR snapshot into useState).
+  const [draft, setDraft] = useState<DocumentSequenceConfig[] | null>(null);
+  const rows = draft ?? numbering.sequences.map((s) => ({ ...s }));
   const inputClass =
     "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
 
   function patchRow(kind: DocumentNumberKind, patch: Partial<DocumentSequenceConfig>) {
-    setRows((prev) =>
-      prev.map((r) => (r.kind === kind ? { ...r, ...patch } : r)),
-    );
+    setDraft((prev) => {
+      const base = prev ?? numbering.sequences.map((s) => ({ ...s }));
+      return base.map((r) => (r.kind === kind ? { ...r, ...patch } : r));
+    });
   }
 
   function save() {
-    updateDocumentNumbering(rows);
+    const toSave = draft ?? numbering.sequences.map((s) => ({ ...s }));
+    if (!toSave.length) return;
+    updateDocumentNumbering(toSave);
+    setDraft(null);
     toast.push(ts(locale, "set.doc.saved"));
   }
 

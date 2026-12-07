@@ -444,9 +444,9 @@ export function DateRangeFilter({
         data-active={open ? "true" : undefined}
         className={cn(
           "am-topbar-control group inline-flex max-w-[min(100vw-2rem,280px)] items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 outline-none",
-          "text-[11px] font-semibold shadow-[var(--am-shadow-sm)]",
+          "text-[11px] font-semibold shadow-[var(--am-shadow-card)]",
           tone === "onNavy"
-            ? "border border-white/35 bg-white text-[#15243b] hover:border-white/55 hover:bg-[#eaf2ff] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-navy-900)]"
+            ? "border border-white/35 bg-white text-[var(--am-ink-900)] hover:border-white/55 hover:bg-[var(--am-blue-100)] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-navy-900)]"
             : "border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-primary)] hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))] hover:bg-[var(--am-blue-100)] focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
           open &&
             (tone === "onNavy"

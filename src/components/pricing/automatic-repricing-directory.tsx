@@ -30,7 +30,11 @@ function AutomaticRepricingInner() {
     rules[0]?.id ?? null,
   );
   const [preview, setPreview] = useState<AutoRepricePreviewLine[] | null>(null);
+  const [selectedItemIds, setSelectedItemIds] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
   const [importNote, setImportNote] = useState(false);
+  const [confirmApply, setConfirmApply] = useState(false);
 
   const filteredRules = useMemo(() => {
     return rules.filter((r) => {
@@ -57,6 +61,7 @@ function AutomaticRepricingInner() {
     try {
       const lines = dryRunAutoReprice(selectedRule.id);
       setPreview(lines);
+      setSelectedItemIds(new Set(lines.map((l) => l.itemId)));
     } catch {
       toast.push(to(locale, "ops.saveError"), "error");
     }
@@ -64,13 +69,41 @@ function AutomaticRepricingInner() {
 
   function runApply() {
     if (!selectedRule) return;
+    if (!preview || selectedItemIds.size === 0) {
+      toast.push(
+        locale === "ar"
+          ? "حدد أصنافًا من المعاينة قبل التطبيق."
+          : "Select items from the preview before applying.",
+        "error",
+      );
+      return;
+    }
+    setConfirmApply(true);
+  }
+
+  function confirmRunApply() {
+    if (!selectedRule) return;
     try {
-      const lines = applyAutoReprice(selectedRule.id);
+      const lines = applyAutoReprice(selectedRule.id, {
+        itemIds: [...selectedItemIds],
+      });
       setPreview(lines);
+      setSelectedItemIds(new Set(lines.map((l) => l.itemId)));
       toast.push(tp(locale, "pricing.auto.toast.applied"));
     } catch {
       toast.push(to(locale, "ops.saveError"), "error");
+    } finally {
+      setConfirmApply(false);
     }
+  }
+
+  function togglePreviewItem(itemId: string) {
+    setSelectedItemIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(itemId)) next.delete(itemId);
+      else next.add(itemId);
+      return next;
+    });
   }
 
   function handleExport() {
@@ -139,7 +172,7 @@ function AutomaticRepricingInner() {
           </p>
         ) : (
           <table className="w-full min-w-[40rem] text-start text-[12.5px]">
-            <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+            <thead className="am-table-head">
               <tr>
                 <th className="px-3 py-2.5" />
                 <th className="px-3 py-2.5">
@@ -219,9 +252,14 @@ function AutomaticRepricingInner() {
         </button>
         <button
           type="button"
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
+          className="am-btn am-btn--primary am-focus-ring"
           onClick={runApply}
-          disabled={!selectedRule || !selectedRule.active}
+          disabled={
+            !selectedRule ||
+            !selectedRule.active ||
+            !preview ||
+            selectedItemIds.size === 0
+          }
         >
           <Zap className="size-3.5" aria-hidden />
           {tp(locale, "pricing.auto.apply")}
@@ -230,9 +268,39 @@ function AutomaticRepricingInner() {
 
       {preview && preview.length > 0 ? (
         <PageSurface fill={false} className="overflow-x-auto">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--am-border-default)] px-3 py-2 text-[12px] text-[var(--am-text-secondary)]">
+            <span>
+              {locale === "ar"
+                ? `محدّد ${selectedItemIds.size} من ${preview.length}`
+                : `Selected ${selectedItemIds.size} of ${preview.length}`}
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className="am-focus-ring rounded px-2 py-1 font-semibold text-[var(--am-blue-700)]"
+                onClick={() =>
+                  setSelectedItemIds(new Set(preview.map((l) => l.itemId)))
+                }
+              >
+                {locale === "ar" ? "تحديد الكل" : "Select all"}
+              </button>
+              <button
+                type="button"
+                className="am-focus-ring rounded px-2 py-1 font-semibold"
+                onClick={() => setSelectedItemIds(new Set())}
+              >
+                {locale === "ar" ? "إلغاء التحديد" : "Clear"}
+              </button>
+            </div>
+          </div>
           <table className="w-full min-w-[44rem] text-start text-[12.5px]">
-            <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+            <thead className="am-table-head">
               <tr>
+                <th className="px-3 py-2 w-10">
+                  <span className="sr-only">
+                    {locale === "ar" ? "تحديد" : "Select"}
+                  </span>
+                </th>
                 <th className="px-3 py-2">{tp(locale, "pricing.history.item")}</th>
                 <th className="px-3 py-2">{tp(locale, "pricing.history.previous")}</th>
                 <th className="px-3 py-2">{tp(locale, "pricing.auto.proposed")}</th>
@@ -245,6 +313,14 @@ function AutomaticRepricingInner() {
                   key={line.itemId}
                   className="border-t border-[var(--am-border-default)]"
                 >
+                  <td className="px-3 py-2">
+                    <input
+                      type="checkbox"
+                      checked={selectedItemIds.has(line.itemId)}
+                      onChange={() => togglePreviewItem(line.itemId)}
+                      aria-label={line.itemCode}
+                    />
+                  </td>
                   <td className="px-3 py-2" dir="ltr">
                     {line.itemCode}
                   </td>
@@ -285,6 +361,41 @@ function AutomaticRepricingInner() {
       >
         <p className="text-[13px] text-[var(--am-text-secondary)]">
           {tp(locale, "pricing.auto.importSoon")}
+        </p>
+      </ModalDialog>
+
+      <ModalDialog
+        open={confirmApply}
+        onClose={() => setConfirmApply(false)}
+        title={
+          locale === "ar"
+            ? "تأكيد تطبيق إعادة التسعير"
+            : "Confirm apply reprice"
+        }
+        size="md"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border px-3 text-[12.5px] font-semibold"
+              onClick={() => setConfirmApply(false)}
+            >
+              {to(locale, "ops.cancel")}
+            </button>
+            <button
+              type="button"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              onClick={confirmRunApply}
+            >
+              {locale === "ar" ? "تطبيق" : "Apply"}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-[13px] text-[var(--am-text-secondary)]">
+          {locale === "ar"
+            ? "سيتم تحديث أسعار القائمة (والكتالوج لقواعد سعر الصرف) بعد التأكيد فقط."
+            : "Price list rows (and catalog sell EGP for FX-linked rules) update only after you confirm."}
         </p>
       </ModalDialog>
     </PageFrame>

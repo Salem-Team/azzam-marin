@@ -256,7 +256,7 @@ function BulkPriceUpdatesInner() {
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+            className="am-btn am-btn--primary am-focus-ring"
             onClick={runPreview}
           >
             <Play className="size-3.5" aria-hidden />
@@ -313,7 +313,7 @@ function BulkPriceUpdatesInner() {
       {selectedJob && selectedJob.previewLines.length > 0 ? (
         <PageSurface fill={false} className="overflow-x-auto">
           <table className="w-full min-w-[40rem] text-start text-[12.5px]">
-            <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+            <thead className="am-table-head">
               <tr>
                 <th className="px-3 py-2">{tp(locale, "pricing.history.item")}</th>
                 <th className="px-3 py-2">{tp(locale, "pricing.history.previous")}</th>

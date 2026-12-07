@@ -56,7 +56,7 @@ export function CrossRefDetailDialog({
           </button>
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3.5 text-[12.5px] font-semibold text-white hover:bg-[var(--am-blue-600)]"
+            className="am-btn am-btn--primary am-focus-ring"
             onClick={onEdit}
           >
             <Pencil className="size-3.5" aria-hidden />

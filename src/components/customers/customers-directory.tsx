@@ -192,9 +192,6 @@ function CustomersInner() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="am-text-page-title">{to(locale, "customers.title")}</h1>
-          <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
-            {to(locale, "customers.demoBalance")}
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter value={period} onChange={setPeriod} />
@@ -217,7 +214,7 @@ function CustomersInner() {
           </button>
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+            className="am-btn am-btn--primary am-focus-ring"
             onClick={openCreate}
           >
             <Plus className="size-3.5" aria-hidden />
@@ -246,7 +243,7 @@ function CustomersInner() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[40rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2.5">{to(locale, "customers.code")}</th>
                   <th className="px-3 py-2.5">{to(locale, "customers.nameEn")}</th>

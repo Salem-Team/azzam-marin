@@ -157,7 +157,12 @@ export function PurchaseOrderCreateDialog({
   const [errors, setErrors] = useState<FormErrors>({});
   const [itemQuery, setItemQuery] = useState("");
 
-  const activeSuppliers = suppliers.filter((s) => s.status === "active");
+  const activeSuppliers = suppliers.filter(
+    (s) =>
+      s.status === "active" &&
+      (s.nameEn?.trim().length ?? 0) >= 3 &&
+      (s.code?.trim().length ?? 0) >= 2,
+  );
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
   const selectedSupplier = activeSuppliers.find(
     (s) => s.id === form.supplierId,
@@ -714,7 +719,7 @@ export function PurchaseOrderCreateDialog({
                           lines: form.lines.filter((_, i) => i !== index),
                         })
                       }
-                      aria-label={to(locale, "ops.cancel")}
+                      aria-label={to(locale, "stock.removeLine")}
                     >
                       <Trash2 className="size-3.5" aria-hidden />
                     </button>
@@ -787,7 +792,7 @@ export function PurchaseOrderCreateDialog({
 
             <div className="overflow-x-auto rounded-[var(--am-radius-md)] border border-[var(--am-border-default)]">
               <table className="w-full min-w-[28rem] text-start">
-                <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                <thead className="am-table-head">
                   <tr>
                     <th className="px-3 py-2">{to(locale, "po.item")}</th>
                     <th className="px-3 py-2 text-end">{to(locale, "po.qty")}</th>

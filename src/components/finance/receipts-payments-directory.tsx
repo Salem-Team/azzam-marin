@@ -23,8 +23,13 @@ import { todayIsoDate } from "@/lib/browser-entity-store";
 import { useBankAccounts } from "@/lib/bank-accounts-store";
 import { useCashboxes } from "@/lib/cashboxes-store";
 import { useCustomers } from "@/lib/customers-store";
-import { resolveDatePreset, type DateRangeValue } from "@/lib/date-range";
-import { isoDateInRange } from "@/lib/date-range";
+import {
+  endOfDay,
+  isoDateInRange,
+  resolveDatePreset,
+  startOfDay,
+  type DateRangeValue,
+} from "@/lib/date-range";
 import { formatIsoDate, formatMoney } from "@/lib/format";
 import { listPostedInvoicesForSupplier } from "@/lib/accounts-payable";
 import {
@@ -55,11 +60,31 @@ import { resolveVoucherAllocationDisplay } from "@/lib/voucher-allocation-displa
 import { useLocale } from "@/providers/locale-provider";
 import { cn } from "@/lib/cn";
 
+/** Widen committed range so a deep-linked voucher is visible. */
+function expandPeriodToInclude(
+  period: DateRangeValue,
+  iso: string,
+): DateRangeValue {
+  if (isoDateInRange(iso, period)) return period;
+  const day = iso.slice(0, 10);
+  const [y, m, d] = day.split("-").map(Number);
+  if (!y || !m || !d) return period;
+  const target = new Date(y, m - 1, d);
+  return {
+    preset: "custom",
+    start: startOfDay(target < period.start ? target : period.start),
+    end: endOfDay(target > period.end ? target : period.end),
+  };
+}
+
 function Inner() {
   const { locale } = useLocale();
   const toast = useToast();
   const searchParams = useSearchParams();
-  const highlightId = searchParams.get("rp")?.trim() ?? "";
+  const highlightId =
+    searchParams.get("rp")?.trim() ||
+    searchParams.get("highlight")?.trim() ||
+    "";
   const createParam = searchParams.get("create")?.trim() ?? "";
   const piParam = searchParams.get("pi")?.trim() ?? "";
   const siParam = searchParams.get("si")?.trim() ?? "";
@@ -76,6 +101,7 @@ function Inner() {
   );
   const [open, setOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [type, setType] = useState<"receipt" | "payment">("receipt");
   const [partyId, setPartyId] = useState("");
   const [amount, setAmount] = useState("100");
@@ -158,6 +184,8 @@ function Inner() {
   }, [createParam, piParam, siParam]);
 
   function saveDraft() {
+    if (saving) return;
+    setSaving(true);
     try {
       createReceiptPayment({
         type,
@@ -184,10 +212,23 @@ function Inner() {
           : to(locale, "ops.saveError"),
         "error",
       );
+    } finally {
+      setSaving(false);
     }
   }
 
   const parties = type === "receipt" ? customers : suppliers;
+
+  useEffect(() => {
+    if (!highlightId) return;
+    const match = vouchers.find(
+      (v) => v.id === highlightId || v.number === highlightId,
+    );
+    if (match && !isoDateInRange(match.documentDate, period)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- deep-link must widen period once
+      setPeriod((prev) => expandPeriodToInclude(prev, match.documentDate));
+    }
+  }, [highlightId, vouchers, period]);
 
   useEffect(() => {
     if (!highlightId) return;
@@ -557,6 +598,7 @@ function Inner() {
             type="button"
             className="am-btn am-btn--primary"
             onClick={saveDraft}
+            disabled={saving}
           >
             {to(locale, "ops.save")}
           </button>

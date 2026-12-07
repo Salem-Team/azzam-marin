@@ -1,10 +1,24 @@
 /**
  * Official chart color meanings for AZZAM MARINE ERP.
- * Keep in sync with --am-chart-* in src/app/globals.css
- * and docs/design-system/CHARTS_AND_DATA_VISUALIZATION.md
+ * Prefer CSS vars so dark theme remaps in `globals.css` apply automatically.
+ * Keep in sync with --am-chart-* and docs/design-system/CHARTS_AND_DATA_VISUALIZATION.md
  */
 
 export const AM_CHART_PALETTE = {
+  primary: "var(--am-chart-primary)",
+  secondary: "var(--am-chart-secondary)",
+  positive: "var(--am-chart-positive)",
+  negative: "var(--am-chart-negative)",
+  warning: "var(--am-chart-warning)",
+  muted: "var(--am-chart-muted)",
+  benchmark: "var(--am-chart-benchmark)",
+  grid: "var(--am-chart-grid)",
+  axis: "var(--am-chart-axis)",
+  fill: "var(--am-chart-fill)",
+} as const;
+
+/** Hex fallbacks for mock seed / non-CSS contexts (SVG flags, static configs). */
+export const AM_CHART_HEX = {
   primary: "#0066FF",
   secondary: "#12345A",
   positive: "#16865A",
@@ -14,7 +28,6 @@ export const AM_CHART_PALETTE = {
   benchmark: "#94A3B8",
   grid: "#E2E8F0",
   axis: "#64748B",
-  fill: "rgba(0, 102, 255, 0.12)",
 } as const;
 
 export type AmChartRole = keyof typeof AM_CHART_PALETTE;

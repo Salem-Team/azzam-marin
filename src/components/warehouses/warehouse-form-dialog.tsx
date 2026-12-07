@@ -623,7 +623,7 @@ function WarehouseFormDialogSession({
                           className={cn(
                             "am-focus-ring flex items-center gap-2 rounded-[var(--am-radius-md)] border px-2.5 py-2 text-start text-[12.5px] font-semibold am-transition-colors",
                             selected
-                              ? "border-[var(--am-blue-700)] bg-[var(--am-blue-100)] text-[var(--am-text-primary)] shadow-[var(--am-shadow-sm)]"
+                              ? "border-[var(--am-blue-700)] bg-[var(--am-blue-100)] text-[var(--am-text-primary)] shadow-[var(--am-shadow-card)]"
                               : "border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)]",
                             errors.kind &&
                               !selected &&
@@ -1041,7 +1041,7 @@ function ReviewSection({
 }) {
   const t = REVIEW_TONES[tone];
   return (
-    <section className="overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-sm)]">
+    <section className="overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-card)]">
       <header className="flex items-center justify-between gap-2 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_70%,var(--am-surface-raised))] px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <span

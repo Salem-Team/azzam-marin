@@ -303,16 +303,19 @@ function Inner() {
             className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
             value={nameEn}
             onChange={(e) => setNameEn(e.target.value)}
+            aria-label="Name EN"
           />
           <input
             className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
             value={nameAr}
             onChange={(e) => setNameAr(e.target.value)}
+            aria-label="Name AR"
           />
           <input
             className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
             value={bankName}
             onChange={(e) => setBankName(e.target.value)}
+            aria-label={tif(locale, "bank.name")}
           />
           <select
             className="am-input"

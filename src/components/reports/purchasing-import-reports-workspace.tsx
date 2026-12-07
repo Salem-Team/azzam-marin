@@ -37,7 +37,7 @@ export function PurchasingImportReportsWorkspace() {
       </p>
       <PageSurface fill={false}>
         <table className="w-full text-[12.5px]">
-          <thead className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
+          <thead className="am-table-head">
             <tr>
               <th className="px-3 py-2 text-start">Shipment</th>
               <th className="px-3 py-2 text-start">Goods</th>

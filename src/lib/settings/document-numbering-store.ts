@@ -85,12 +85,17 @@ export function hydrateDocumentNumbering(): void {
   emit();
 }
 
+const SERVER_NUMBERING: DocumentNumberingSettings = {
+  sequences: DEFAULT_SEQUENCES.map((s) => ({ ...s })),
+  updatedAt: "1970-01-01T00:00:00.000Z",
+};
+
 export function useDocumentNumbering(): DocumentNumberingSettings {
   hydrateDocumentNumbering();
   return useSyncExternalStore(
     subscribe,
     () => numbering,
-    () => ({ sequences: DEFAULT_SEQUENCES, updatedAt: nowIso() }),
+    () => SERVER_NUMBERING,
   );
 }
 

@@ -5,7 +5,7 @@
 > **ID registry (companion):** [`REQUIREMENTS_TRACEABILITY.md`](./REQUIREMENTS_TRACEABILITY.md)
 > **Process:** [`PROJECT_COMPLIANCE_RULES.md`](./PROJECT_COMPLIANCE_RULES.md)
 > **Roadmap:** [`FRONTEND_IMPLEMENTATION_ROADMAP.md`](./FRONTEND_IMPLEMENTATION_ROADMAP.md)
-> **Audit date:** 2026-10-21 · **Refresh:** 2026-12-04 (final operational quality closure — see `FINAL_OPERATIONAL_QUALITY_CLOSURE_REPORT.md`)
+> **Audit date:** 2026-10-21 · **Refresh:** 2026-12-04 (final operational quality closure) · **Integrated cycle:** 2026-12-05 (`INTEGRATED_BUSINESS_CYCLE_AUDIT.md` — **GO**) · **Full-system QA:** 2026-12-05 (`FULL_SYSTEM_FINAL_QA_REPORT.md` — **CONDITIONAL GO**) · **Residual closure:** 2026-12-05 (`FINAL_QA_RESIDUAL_CLOSURE_REPORT.md` — **GO**) · **BP/BL/UI independent acceptance:** 2026-12-06 **NOT ACCEPTED** · **Remediation registry:** `BP_BL_UI_CATEGORY_ID_REGISTRY.md` (Annex-strict BP 96.6% / BL 100% / UI 75.5%) · **Final gap closure:** 2026-12-06 suite **461/461**; six-cycle A–F PASS; Chrome PO→GR→PI; Annex 100% still **NOT ACCEPTED** (`FINAL_GAP_CLOSURE_AND_ACCEPTANCE_REPORT.md`) · **Final annex compliance:** 2026-12-06 (`FINAL_ANNEX_COMPLIANCE_AND_IMPLEMENTATION_REPORT.md`) — QT Chrome create/PDF/honest WA · AR RTL · drawer inert · removeLine a11y; scores **unchanged**; **NOT ACCEPTED** Annex 100% · **Next-phase CR plans:** `NEXT_PHASE_ARCHITECTURE_READINESS_REPORT.md` + `docs/change-requests/CR-*.md` (SCALE→AUTH→BK→MSG→HW); no architecture code without approval
 > **Scope of this audit:** Frontend-only Next.js application. No Prisma, no `src/app/api`, no server auth.
 > **Master plan:** [`FRONTEND_COMPLETION_MASTER_PLAN.md`](./FRONTEND_COMPLETION_MASTER_PLAN.md)
 > **Latest evidence:** [`TECHNICAL_ANNEX_REMAINING_GAPS_AUDIT.md`](./TECHNICAL_ANNEX_REMAINING_GAPS_AUDIT.md) · [`TECHNICAL_ANNEX_REMAINING_GAPS_COMPLETION_REPORT.md`](./TECHNICAL_ANNEX_REMAINING_GAPS_COMPLETION_REPORT.md) · [`INVENTORY_WAREHOUSE_PURCHASING_GAP_AUDIT.md`](./INVENTORY_WAREHOUSE_PURCHASING_GAP_AUDIT.md) · [`INVENTORY_WAREHOUSE_PURCHASING_INTEGRATION_COMPLETION_REPORT.md`](./INVENTORY_WAREHOUSE_PURCHASING_INTEGRATION_COMPLETION_REPORT.md) · prefer [`REQUIREMENTS_TRACEABILITY.md`](./REQUIREMENTS_TRACEABILITY.md) over stale MISSING rows below when they conflict.
@@ -328,11 +328,11 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 | TA-05-01 | Multi-warehouse independent management | Warehouses | P1 | PARTIAL | `/warehouses` + `[id]`; `warehouses-store`; inactive WH blocked; **delete refuses ledger balances** (`has-stock`) + unit regression 2026-12-02 — see `WAREHOUSE_TECHNICAL_ANNEX_AUDIT.md` | No server/multi-user; FE-local only | Items | Partial (UI now; APIs later) | Keep FE persist; backend later |
 | TA-05-02 | Support warehouse types (main/new/used/engines) | Warehouses | P1 | PARTIAL | Warehouse `kind` enum + seed types; directory filters + form | Taxonomy illustrative; no kind-specific ops rules | — | Partial (UI now; APIs later) | Keep kinds aligned with annex examples |
 | TA-05-03 | Add stock | Inventory | P1 | PASS | `receiveStock` + receive/opening modes + GR/import; ops UI 2026-12-02 | FE localStorage only; no server authz | Warehouses, Items | Partial (UI now; APIs later) | Server mutation boundary |
-| TA-05-04 | Goods receipt | Inventory | P1 | PARTIAL | GR posts stock with real `referenceId`; snapshot/restore; unit tests | No server GR | PO, Warehouses | Partial (UI now; APIs later) | Browser GR end-to-end |
+| TA-05-04 | Goods receipt | Inventory | P1 | PASS (FE) | Integrated Chrome GR-0013/14/15 full+partial 2026-12-05; unit rollback | No server GR | PO, Warehouses | Partial (UI now; APIs later) | Keep FE; server later |
 | TA-05-05 | Stock issue | Inventory | P1 | PASS | Issue mode + sales-invoice post issues stock once; ops 2026-12-02 | FE-only durability | Sales | Partial (UI now; APIs later) | Server mutation boundary |
 | TA-05-06 | Transfer between warehouses | Transfers | P2 | PASS | `transferStock` + `transferStockBatch` multi-line UI; transfer report; unit 2026-12-02 | Not multi-tab ACID; no approval workflow | Warehouses | Partial (UI now; APIs later) | Server ACID later |
 | TA-05-07 | Stock adjustment | Adjustments | P2 | PASS | Count→diff UI + KPIs + stocktaking link; unit 2026-12-02 | No approval workflow (not in FE arch) | Stocktaking | Partial (UI now; APIs later) | Server audit later |
-| TA-05-08 | Periodic stocktaking | Stocktaking | P2 | VERIFIED (FE) | Chrome STK-0001 Posted + unit 2026-12-04 | Snapshot→count→approve→post→ledger | localStorage only | Partial (production) | FINAL_OPERATIONAL_QUALITY_CLOSURE_REPORT |
+| TA-05-08 | Periodic stocktaking | Stocktaking | P2 | VERIFIED (FE) | Chrome `:3464` STK-0001 Posted 2026-12-06 + unit | Snapshot→count→approve→post→ledger | localStorage only | Partial (production) | FINAL_ANNEX_COMPLIANCE_AND_IMPLEMENTATION_REPORT |
 | TA-05-09 | Surprise stocktaking | Stocktaking | P2 | IMPLEMENTED | Unit + UI + same engine 2026-12-04 | Same engine as periodic | localStorage only | Partial (production) | See implementation report |
 | TA-05-10 | Item movement history | Movements | P2 | PASS | `/stock-movements` KPIs/filters/export + `?item`/`?warehouse`/`?m` deep-links 2026-12-04 | FE persist; not server audit trail | Reports | Partial (UI now; APIs later) | Server audit later |
 | TA-05-11 | Current balance per warehouse | Inventory | P1 | PARTIAL | Ledger balances; WH matrix; reserved honesty label 2026-12-04 | Browser-local only | Items, Spares, Engines, Xref, Suppliers | Partial (UI now; APIs later) | Server persistence |
@@ -349,7 +349,7 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 
 | ID | Requirement | Module | Pri | Status | Evidence | Missing | Deps | Backend? | Next action |
 |----|-------------|--------|-----|--------|----------|---------|------|----------|-------------|
-| TA-06-00 | Full purchase/import cycle | Purchasing | P1 | PARTIAL | Repo inspection; purchasing routes | Incomplete | Suppliers, Products | Partial (UI now; APIs later) | Close documented frontend gaps; do not claim production complete |
+| TA-06-00 | Full purchase/import cycle | Purchasing | P1 | PASS (FE) | Integrated Chrome PO→GR→PI→PAY 2026-12-05 | Import depth / server open | Suppliers, Products | Partial (UI now; APIs later) | FE commercial purchasing verified; import separate |
 | TA-06-01-01 | PO number | Purchasing | P1 | PASS (FE) | `allocateDocumentNumber` + store | Browser-local sequence | Suppliers, Items | Partial (UI now; APIs later) | Keep FE; backend numbering later |
 | TA-06-01-02 | Supplier on PO | Purchasing | P1 | PASS (FE) | Create + `linkSupplierPurchaseOrder` | No AP auto-post | Suppliers | Partial (UI now; APIs later) | Keep FE |
 | TA-06-01-03 | Purchase date | Purchasing | P1 | PASS (FE) | `orderDate` + filters | — | — | Partial (UI now; APIs later) | Keep FE |
@@ -363,7 +363,7 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 | TA-06-02-02 | Shipping company | Import | P1 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
 | TA-06-02-03 | Loading port | Import | P1 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
 | TA-06-02-04 | Arrival port | Import | P1 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
-| TA-06-02-05 | Ship date | Import | P1 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
+| TA-06-02-05 | Ship date | Import | P1 | PASS | `shipDate` on import shipment store/form/detail 2026-12-06 | FE-local | `bp-bl-ui-closure.test.ts` | Yes | — |
 | TA-06-02-06 | ETA | Import | P1 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
 | TA-06-02-07 | Shipment status | Import | P1 | MISSING | Repo inspection; dashboard shipment card | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
 | TA-06-03-01 | Record goods value / freight / insurance / customs / admin / other | Import Costs | P1 | MISSING | Repo inspection; `/import-costs` | Not implemented | Import shipments, Products, PO | Yes (for production) | Implement frontend workflow per roadmap priority |
@@ -397,10 +397,10 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 
 | ID | Requirement | Module | Pri | Status | Evidence | Missing | Deps | Backend? | Next action |
 |----|-------------|--------|-----|--------|----------|---------|------|----------|-------------|
-| TA-09-00 | Full sales cycle | Sales | P1 | MISSING | Repo inspection; sales routes | Not implemented | Customers, Products, Inventory | Yes (for production) | Implement frontend workflow per roadmap priority |
+| TA-09-00 | Full sales cycle | Sales | P1 | PASS (FE) | Integrated Chrome SI→issue→RCT→SR 2026-12-05 | Email/WA BLOCKED | Customers, Products, Inventory | Yes (for production) | FE sales cycle verified; no delivery gateways |
 | TA-09-01-01 | Create quotation | Quotations | P2 | PARTIAL | quotations-store + directory 2026-12-03 | FE draft/lifecycle | Customers | Yes (for production) | Backend persistence |
 | TA-09-01-02 | Add items/qty/prices & totals | Quotations | P2 | PARTIAL | catalog sell autofill + quotationTotal 2026-12-03 | FE modal lines | Catalog | Yes (for production) | Backend |
-| TA-09-01-03 | Generate PDF | Quotations | P2 | PARTIAL | browser print HTML 2026-12-03 | No PDF library | — | Yes (for production) | PDF export CR if required |
+| TA-09-01-03 | Generate PDF | Quotations | P2 | PASS | `quotation-pdf.ts` client download 2026-12-06 | Not email/WA attachment | Chrome quotations | Yes (FE) | WA/email remain BLOCKED |
 | TA-09-01-04 | Send via WhatsApp | Quotations | P2 | BLOCKED | AMB-02 | No delivery gateway | — | Yes | External integration |
 | TA-09-01-05 | Send via email | Quotations | P2 | BLOCKED | AMB-02 | No delivery gateway | — | Yes | External integration |
 | TA-09-02-01 | Cash sale | Invoices | P2 | MISSING | Repo inspection; `/sales-invoices` | Not implemented | — | Yes (for production) | Implement frontend workflow per roadmap priority |
@@ -417,18 +417,18 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 
 | ID | Requirement | Module | Pri | Status | Evidence | Missing | Deps | Backend? | Next action |
 |----|-------------|--------|-----|--------|----------|---------|------|----------|-------------|
-| TA-10-01-01 | Daily cash movement | Cashboxes | P1 | VERIFIED (FE) | `/cashboxes` + final closure browser 2026-12-04 | Movements from posted vouchers | Unit + browser | Yes (server later) | FE local only |
-| TA-10-01-02 | Receipts & payments in cashbox | Cashboxes | P1 | VERIFIED (FE) | live UI post + `__applyCashboxMovement` 2026-12-04 | Linked vouchers | Unit + browser | Yes | FE local only |
-| TA-10-01-03 | Current cash balance & statement | Cashboxes | P1 | VERIFIED (FE) | MAIN 350→450 browser post 2026-12-04 | Balance + history | Browser | Yes | FE local only |
-| TA-10-02-01 | Manage bank accounts | Banks | P1 | VERIFIED (FE) | bank directory + transfer + browser QA 2026-12-04 | CRUD + movements + same-currency transfer | Unit + browser | Yes (server posting later) | Keep FE; backend ledger later |
-| TA-10-02-02 | Record bank movements & balances | Banks | P1 | VERIFIED (FE) | `__applyBankMovement` + E2E G 2026-12-04 | Via receipts/payments/transfers | Unit | Yes | FE local only |
-| TA-10-02-03 | Bank transfers & statements | Banks | P1 | VERIFIED (FE) | `transferBetweenBankAccounts` conservation | Same-currency; conservation | Unit + seed | Yes | No bank sync |
-| TA-10-03-01 | Customer balances / payments / dues | AR | P1 | VERIFIED (FE) | creditSurplus UX + derived SoT 2026-12-04 | Surplus shown; cash refund OUT_OF_SCOPE §10.3 | Unit + Chrome | Yes | FE local only |
-| TA-10-03-02 | Debt aging | AR | P1 | VERIFIED (FE) | `listArAgingRows` as-of + E2E H 2026-12-04 | Linked + dated returns + FIFO | Unit | Yes | FE local only |
-| TA-10-03-03 | Customer statements | AR | P1 | VERIFIED (FE) | detail + `/reports/financial` + E2E A/I | Derived; cancelled-SI receipts excluded | Unit + browser | Yes | FE projection |
-| TA-10-04-01 | Supplier balances / payments / dues | AP | P1 | VERIFIED (FE) | overview AP 400 + PO derived fix 2026-12-04 | Posted PI outstanding + FIFO; PO ≠ AP | Unit + browser | Yes | FE local only — no GL |
-| TA-10-04-02 | Debt aging | AP | P1 | VERIFIED (FE) | `listApAgingRows` as-of + E2E H 2026-12-04 | PI total − dated linked − FIFO unallocated | Unit | Yes | FE local only |
-| TA-10-04-03 | Supplier statements | AP | P1 | VERIFIED (FE) | Derived statement + reports 2026-12-04 | PI + payment lines with hrefs | Unit + smoke | Yes | FE projection — not server ledger |
+| TA-10-01-01 | Daily cash movement | Cashboxes | P1 | VERIFIED (FE) | Annex Chrome audit 2026-12-05 | Movements from posted vouchers | Unit + Chrome MCP | Yes (server later) | FE local only |
+| TA-10-01-02 | Receipts & payments in cashbox | Cashboxes | P1 | VERIFIED (FE) | Chrome draft→post RCT/PAY 2026-12-05 | Linked vouchers | Unit + Chrome | Yes | FE local only |
+| TA-10-01-03 | Current cash balance & statement | Cashboxes | P1 | VERIFIED (FE) | CB-MCP-AUD reconcile 290 2026-12-05 | Balance + history | Chrome | Yes | FE local only |
+| TA-10-02-01 | Manage bank accounts | Banks | P1 | VERIFIED (FE) | BANK-QA-B + transfer Chrome 2026-12-05 | CRUD + movements + same-currency transfer | Unit + Chrome | Yes (server posting later) | Keep FE; backend ledger later |
+| TA-10-02-02 | Record bank movements & balances | Banks | P1 | VERIFIED (FE) | bank receipt/payment Chrome 2026-12-05 | Via receipts/payments/transfers | Unit + Chrome | Yes | FE local only |
+| TA-10-02-03 | Bank transfers & statements | Banks | P1 | VERIFIED (FE) | transfer conservation total 660 2026-12-05 | Same-currency; conservation | Unit + Chrome | Yes | No bank sync |
+| TA-10-03-01 | Customer balances / payments / dues | AR | P1 | VERIFIED (FE) | QA settle + surplus 100 Chrome 2026-12-05 | Surplus shown; cash refund OUT_OF_SCOPE §10.3 | Unit + Chrome | Yes | FE local only |
+| TA-10-03-02 | Debt aging | AR | P1 | VERIFIED (FE) | reports AR aging Chrome 2026-12-05 | Linked + dated returns + FIFO | Unit + Chrome | Yes | FE local only |
+| TA-10-03-03 | Customer statements | AR | P1 | VERIFIED (FE) | SI/RCT/SR statement Chrome 2026-12-05 | Derived; cancelled-SI receipts excluded | Unit + Chrome | Yes | FE projection |
+| TA-10-04-01 | Supplier balances / payments / dues | AP | P1 | VERIFIED (FE) | Yanmar AP 100 FIFO Chrome 2026-12-05 | Posted PI outstanding + FIFO; PO ≠ AP | Unit + Chrome | Yes | FE local only — no GL |
+| TA-10-04-02 | Debt aging | AP | P1 | VERIFIED (FE) | AP aging USD 100 Chrome 2026-12-05 | PI total − dated linked − FIFO unallocated | Unit + Chrome | Yes | FE local only |
+| TA-10-04-03 | Supplier statements | AP | P1 | VERIFIED (FE) | PI+PAY statement Chrome 2026-12-05 | PI + payment lines with hrefs | Unit + Chrome | Yes | FE projection — not server ledger |
 
 ### Reports
 
@@ -438,7 +438,7 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 | TA-11-02 | Sales by customer / by item | Reports | P1 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
 | TA-11-03 | Sales total, COGS, gross profit, net profit | Reports | P1 | MISSING | Repo inspection; `/reports/profit` | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
 | TA-11-04 | Inventory value, low/slow/fast, movements, warehouse balances | Reports | P1 | PASS | Full 8-tab pack 2026-12-02 | Valuation still estimate (TA-05-13 PARTIAL) | — | Partial | Costing engine later |
-| TA-11-05 | Customer/supplier statements, cash/bank movement, aging | Reports | P1 | IMPLEMENTED (FE) | finance-reports workspace 2026-12-04 | Annex tabs + CSV from posted SoT | — | Partial (production) | Keep FE; no CoA/FS invented |
+| TA-11-05 | Customer/supplier statements, cash/bank movement, aging | Reports | P1 | VERIFIED (FE) | Chrome KPIs+export reconcile 2026-12-05 | Annex tabs + CSV from posted SoT | Unit + Chrome | Yes (server later) | Keep FE; no CoA/FS invented |
 | TA-11-06 | Purchasing/import reports route | Reports | P1 | MISSING | Repo inspection; `/reports/purchasing-import` | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
 
 ### Dashboard
@@ -560,7 +560,7 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 | TA-AC-06 | Link parts to engines | Engines | P0 | PARTIAL | Wizard link step + `syncEngineCompatibleSpares` / `deleteMarineEngineAndUnlink`; integrity tests | No server | Spare Parts | Partial (UI now; APIs later) | Backend link API |
 | TA-AC-07 | Warehouses management | Warehouses | P0 | PARTIAL | Directory + details + CRUD; delete stock-guard 2026-12-02; cross-module acceptance | No capacity KPI / multi-user / RBAC | — | Partial (UI now; APIs later) | Backend persistence |
 | TA-AC-08 | Stock in/out/transfer | Inventory | P0 | PARTIAL | Receipts + transfers + movements + Phase 1 ledger; units re-run 2026-12-02 | No sales-linked issue; FE-only | Warehouses | Partial (UI now; APIs later) | Backend persistence |
-| TA-AC-09 | Stocktaking operations | Stocktaking | P0 | VERIFIED (FE) | Chrome STK-0001 Posted 2026-12-04 | No server authz; FE post verified | Inventory ledger | Partial (production) | FINAL_OPERATIONAL_QUALITY_CLOSURE_REPORT |
+| TA-AC-09 | Stocktaking operations | Stocktaking | P0 | VERIFIED (FE) | Chrome `:3464` STK-0001 Posted 2026-12-06 | No server authz; FE post verified | Inventory ledger | Partial (production) | FINAL_ANNEX_COMPLIANCE_AND_IMPLEMENTATION_REPORT |
 | TA-AC-10 | Create purchase orders | Purchasing | P0 | PASS (FE) | Wizard + store + acceptance A–E 2026-12-02 | Not external supplier ack; no server AP | Suppliers, Items, Inventory | Partial (UI now; APIs later) | Keep FE; backend later |
 | TA-AC-11 | Suppliers management | Suppliers | P0 | PARTIAL | Supplier frontend provisionally accepted (frontend phase) | Production AP/RBAC | — | Partial (UI now; APIs later) | Do not reopen unless regression |
 | TA-AC-12 | Record shipment data | Import | P0 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |

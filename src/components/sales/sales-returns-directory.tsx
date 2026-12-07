@@ -25,6 +25,7 @@ import { listRowClassName } from "@/lib/list-row-highlight";
 import {
   getSalesInvoiceById,
   useSalesInvoices,
+  useSalesInvoicesHydrated,
 } from "@/lib/sales-invoices-store";
 import {
   cancelSalesReturn,
@@ -32,6 +33,7 @@ import {
   eligibleReturnQty,
   postSalesReturn,
   rejectSalesReturn,
+  salesReturnFinancialCredit,
   SalesReturnError,
   useSalesReturns,
 } from "@/lib/sales-returns-store";
@@ -110,6 +112,7 @@ function SalesReturnsInner() {
   const searchParams = useSearchParams();
   const returns = useSalesReturns();
   const invoices = useSalesInvoices();
+  const invoicesHydrated = useSalesInvoicesHydrated();
   const warehouses = useWarehouses();
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
   const [importNote, setImportNote] = useState(false);
@@ -266,9 +269,6 @@ function SalesReturnsInner() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h1 className="am-text-page-title">{tsl(locale, "sr.title")}</h1>
-          <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
-            {tsl(locale, "sr.demoPersist")}
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter value={period} onChange={setPeriod} />
@@ -291,14 +291,16 @@ function SalesReturnsInner() {
           </button>
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
+            className="am-btn am-btn--primary am-focus-ring"
             onClick={openCreate}
             disabled={
+              !invoicesHydrated ||
               !postedInvoices.some((inv) =>
                 inv.lines.some(
                   (l) => eligibleReturnQty(inv.id, l.itemId) > 0,
                 ),
-              ) || !activeWarehouses.length
+              ) ||
+              !activeWarehouses.length
             }
           >
             <Plus className="size-3.5" aria-hidden />
@@ -315,7 +317,7 @@ function SalesReturnsInner() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[48rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2.5">{tsl(locale, "sr.col.number")}</th>
                   <th className="px-3 py-2.5">
@@ -333,6 +335,9 @@ function SalesReturnsInner() {
                   </th>
                   <th className="px-3 py-2.5">
                     {tsl(locale, "sr.col.reason")}
+                  </th>
+                  <th className="px-3 py-2.5">
+                    {tsl(locale, "sr.col.credit")}
                   </th>
                   <th className="px-3 py-2.5">
                     {tsl(locale, "sr.col.actions")}
@@ -387,6 +392,22 @@ function SalesReturnsInner() {
                       </td>
                       <td className="px-3 py-2.5 max-w-[12rem] truncate">
                         {ret.reason || "—"}
+                      </td>
+                      <td className="px-3 py-2.5 font-mono tabular-nums" dir="ltr">
+                        {(() => {
+                          const stamped =
+                            ret.financialCreditAmount != null
+                              ? {
+                                  amount: ret.financialCreditAmount,
+                                  currency:
+                                    ret.financialCurrency ??
+                                    inv?.currency ??
+                                    "USD",
+                                }
+                              : salesReturnFinancialCredit(ret);
+                          if (!stamped) return "—";
+                          return `${stamped.amount} ${stamped.currency}`;
+                        })()}
                       </td>
                       <td className="px-3 py-2.5">
                         <div className="flex flex-wrap gap-2">

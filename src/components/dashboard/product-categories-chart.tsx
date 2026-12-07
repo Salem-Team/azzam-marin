@@ -8,9 +8,10 @@ import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { DonutChartPanel } from "@/components/dashboard/donut-chart-panel";
 import { AM_CHART_PALETTE } from "@/config/chart-palette";
 import { td } from "@/i18n/dashboard";
-import { effectiveItemOnHandQty } from "@/lib/item-on-hand";
+import { resolveItemOnHand } from "@/lib/item-on-hand";
 import { formatEgpCompact } from "@/lib/format";
 import { useItems } from "@/lib/items-store";
+import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 import type { ItemCategoryId } from "@/types/catalog";
 
@@ -45,12 +46,15 @@ function categoryLabel(id: ItemCategoryId, locale: "en" | "ar"): string {
 /** Live catalog category mix — sellEgp value or ledger/demo on-hand qty. */
 export function ProductCategoriesChart() {
   const { locale } = useLocale();
-  const items = useItems();
+  const mounted = useClientMounted();
+  const liveItems = useItems();
   const [metric, setMetric] = useState<CategoryMetric>("value");
   const tag = locale === "ar" ? "ar-EG" : "en-US";
 
   const { data, legendItems, centerPrimary, centerSecondary, tooltipFormatter } =
     useMemo(() => {
+      // Match SSR + first client paint (seed/localStorage diverge until mount).
+      const items = mounted ? liveItems : [];
       const buckets = new Map<
         ItemCategoryId,
         { value: number; quantity: number }
@@ -61,8 +65,12 @@ export function ProductCategoriesChart() {
           value: 0,
           quantity: 0,
         };
-        cur.value += Math.max(0, item.sellEgp) * Math.max(0, effectiveItemOnHandQty(item) || 1);
-        cur.quantity += Math.max(0, effectiveItemOnHandQty(item));
+        // Ledger-only qty so chart aligns with Inventory Value KPI (no catalog-demo fill).
+        const resolved = resolveItemOnHand(item);
+        const qty =
+          resolved.source === "ledger" ? Math.max(0, resolved.qty) : 0;
+        cur.value += Math.max(0, item.sellEgp) * qty;
+        cur.quantity += qty;
         buckets.set(item.mainCategory, cur);
       }
 
@@ -123,7 +131,7 @@ export function ProductCategoriesChart() {
             ? (value: number) => value.toLocaleString(tag)
             : (value: number) => formatEgpCompact(value, locale),
       };
-    }, [items, locale, metric, tag]);
+    }, [mounted, liveItems, locale, metric, tag]);
 
   const metricOptions = [
     { value: "value" as const, label: td(locale, "chart.byValue") },

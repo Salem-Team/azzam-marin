@@ -141,7 +141,7 @@ export function InventorySidePanels({
                           "px-3 py-2 text-end font-semibold tabular-nums",
                           outbound
                             ? "text-[var(--am-danger-600)]"
-                            : "text-[#16865A]",
+                            : "text-[var(--am-success-600)]",
                         )}
                         dir="ltr"
                       >

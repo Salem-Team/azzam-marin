@@ -73,6 +73,7 @@ export type SalesKey =
   | "sr.col.date"
   | "sr.col.status"
   | "sr.col.reason"
+  | "sr.col.credit"
   | "sr.col.actions"
   | "sr.invoice"
   | "sr.warehouse"
@@ -190,6 +191,7 @@ const en: Record<SalesKey, string> = {
   "sr.col.date": "Date",
   "sr.col.status": "Status",
   "sr.col.reason": "Reason",
+  "sr.col.credit": "AR credit",
   "sr.col.actions": "Actions",
   "sr.invoice": "Posted invoice",
   "sr.warehouse": "Warehouse",
@@ -308,6 +310,7 @@ const ar: Record<SalesKey, string> = {
   "sr.col.date": "التاريخ",
   "sr.col.status": "الحالة",
   "sr.col.reason": "السبب",
+  "sr.col.credit": "رصيد مدين",
   "sr.col.actions": "إجراءات",
   "sr.invoice": "فاتورة مرحّلة",
   "sr.warehouse": "المخزن",

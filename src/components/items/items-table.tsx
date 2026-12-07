@@ -184,7 +184,7 @@ export function ItemsTable({
       <div className="am-table-scroll hidden min-w-0 xl:block">
         <table className="w-full min-w-[1280px] border-collapse text-start text-[12.5px]">
           <thead>
-            <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_70%,var(--am-surface-raised))] text-[11px] font-semibold uppercase tracking-wide text-[var(--am-text-secondary)]">
+            <tr className="am-table-head border-b border-[var(--am-border-default)] uppercase tracking-wide">
               <th className="px-2 py-2.5">
                 <input
                   type="checkbox"

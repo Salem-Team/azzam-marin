@@ -247,9 +247,9 @@ export function buildSupplierBalanceRows(): SupplierBalanceRow[] {
       paymentsOnRecord,
       balance: outstandingUsd,
       methodNoteEn:
-        "AP outstanding = posted purchase invoices remaining by currency (balance column shows USD outstanding). PO totals are commitments only — not payables. Seed totalPurchases shown for cross-check.",
+        "Balance = AP aging (invoice total − linked payments − FIFO unallocated same-currency payments). Invoice “linked outstanding” ignores unallocated FIFO. PO totals are commitments only — not payables.",
       methodNoteAr:
-        "المستحقات = فواتير المشتريات المرحّلة المتبقية حسب العملة (عمود الرصيد يعرض مستحقات الدولار). إجمالي أوامر الشراء التزام فقط وليس ذمة. إجمالي المشتريات البذري للمقارنة.",
+        "الرصيد = أعمار الذمم (إجمالي الفاتورة − المدفوعات المرتبطة − مدفوعات غير مخصصة بنفس العملة بأسلوب FIFO). «المتبقي المرتبط» على الفاتورة لا يخصم FIFO غير المخصص. إجمالي أوامر الشراء التزام فقط وليس ذمة.",
     };
   });
 }

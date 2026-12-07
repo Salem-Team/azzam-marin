@@ -10,9 +10,12 @@ import { QuickShortcutsCard } from "@/components/dashboard/quick-shortcuts-card"
 import { RecentOperationsCard } from "@/components/dashboard/recent-operations-card";
 import { SalesTrendChart } from "@/components/dashboard/sales-trend-chart";
 import { ShipmentStatusCard } from "@/components/dashboard/shipment-status-card";
-import { StocktakingOpsCard } from "@/components/dashboard/stocktaking-ops-card";
 import { resolveDatePreset, type DateRangeValue } from "@/lib/date-range";
 
+/**
+ * Dashboard composition matches the approved AZZAM MARINE mockup:
+ * Welcome + 6 KPIs → Donut | Trend | Shortcuts → Ops | Shipments | FX
+ */
 export function DashboardHome() {
   const [period, setPeriod] = useState<DateRangeValue>(() =>
     resolveDatePreset("last30"),
@@ -29,16 +32,12 @@ export function DashboardHome() {
         </div>
       </div>
 
-      <div className="relative z-[1]">
-        <StocktakingOpsCard period={period} />
-      </div>
-
       <div className="am-dash-mid-grid relative z-[1]">
         <div className="min-w-0 [&_>_*]:h-full">
           <ProductCategoriesChart />
         </div>
         <div className="min-w-0 [&_>_*]:h-full">
-          <SalesTrendChart />
+          <SalesTrendChart dateRange={period} />
         </div>
         <div className="min-w-0 [&_>_*]:h-full">
           <QuickShortcutsCard />

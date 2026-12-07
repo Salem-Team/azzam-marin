@@ -146,7 +146,7 @@ export function InventoryBalancesPanel({
             </button>
             <button
               type="button"
-              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              className="am-btn am-btn--primary am-focus-ring"
               onClick={onExport}
             >
               <Download className="size-3.5" aria-hidden />
@@ -315,7 +315,7 @@ export function InventoryBalancesPanel({
 
           <div className="hidden overflow-x-auto xl:block">
             <table className="w-full min-w-[64rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="w-10 px-3 py-2.5">{to(locale, "warehouses.col.row")}</th>
                   <th className="px-3 py-2.5">{to(locale, "warehouses.col.itemCode")}</th>

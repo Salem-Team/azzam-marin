@@ -7,6 +7,7 @@ export type ImportFinanceKey =
   | "ish.supplier"
   | "ish.po"
   | "ish.status"
+  | "ish.shipDate"
   | "ish.expected"
   | "ish.actual"
   | "ish.container"
@@ -130,6 +131,8 @@ export type ImportFinanceKey =
   | "bal.invoiced"
   | "bal.receipts"
   | "bal.balance"
+  | "bal.balance.hint"
+  | "bal.apAgingCol"
   | "bal.purchases"
   | "bal.poCommit"
   | "bal.payments"
@@ -141,6 +144,24 @@ export type ImportFinanceKey =
   | "pi.due"
   | "pi.match"
   | "pi.agingTitle"
+  | "pi.supplier"
+  | "pi.po"
+  | "pi.gr"
+  | "pi.total"
+  | "pi.outstanding"
+  | "pi.linkedOutstanding"
+  | "pi.linkedOutstanding.hint"
+  | "pi.linkedPayments"
+  | "pi.fifoAbsorbed"
+  | "pi.fifoAbsorbed.hint"
+  | "pi.apAgingRemaining"
+  | "pi.apAgingRemaining.hint"
+  | "pi.apBreakdownTitle"
+  | "pi.lines"
+  | "pi.col.item"
+  | "pi.col.qty"
+  | "pi.col.price"
+  | "pi.col.line"
   | "ar.agingTitle"
   | "bal.returned"
   | "bal.creditSurplus"
@@ -243,6 +264,7 @@ const en: Record<ImportFinanceKey, string> = {
   "ish.supplier": "Supplier",
   "ish.po": "Purchase order",
   "ish.status": "Status",
+  "ish.shipDate": "Ship date",
   "ish.expected": "Expected arrival",
   "ish.actual": "Actual arrival",
   "ish.container": "Container",
@@ -366,7 +388,10 @@ const en: Record<ImportFinanceKey, string> = {
   "bal.methodNote": "Calculation method",
   "bal.invoiced": "Invoiced (posted)",
   "bal.receipts": "Receipts (posted)",
-  "bal.balance": "Balance",
+  "bal.balance": "AP aging balance",
+  "bal.balance.hint":
+    "After linked invoice payments and FIFO unallocated payments (same currency). Not the invoice linked-outstanding field alone.",
+  "bal.apAgingCol": "AP after FIFO",
   "bal.purchases": "Purchases on record",
   "bal.poCommit": "PO commitments",
   "bal.payments": "Payments (posted)",
@@ -378,6 +403,27 @@ const en: Record<ImportFinanceKey, string> = {
   "pi.due": "Due date",
   "pi.match": "Three-way match",
   "pi.agingTitle": "AP aging",
+  "pi.supplier": "Supplier",
+  "pi.po": "Purchase order",
+  "pi.gr": "Goods receipts",
+  "pi.total": "Total",
+  "pi.outstanding": "Linked outstanding",
+  "pi.linkedOutstanding": "Linked outstanding",
+  "pi.linkedOutstanding.hint":
+    "Invoice total minus payments posted with this invoice linked. Does not subtract unallocated FIFO payments.",
+  "pi.linkedPayments": "Linked payments",
+  "pi.fifoAbsorbed": "FIFO absorbed (unallocated)",
+  "pi.fifoAbsorbed.hint":
+    "Portion of linked outstanding covered by unallocated supplier payments in AP aging (FIFO).",
+  "pi.apAgingRemaining": "AP aging remaining",
+  "pi.apAgingRemaining.hint":
+    "Authoritative supplier AP for this invoice after linked + FIFO unallocated payments.",
+  "pi.apBreakdownTitle": "Payable breakdown",
+  "pi.lines": "Lines",
+  "pi.col.item": "Item",
+  "pi.col.qty": "Qty",
+  "pi.col.price": "Unit price",
+  "pi.col.line": "Line total",
   "ar.agingTitle": "AR aging",
   "bal.returned": "Return credits",
   "bal.creditSurplus": "Credit surplus",
@@ -484,6 +530,7 @@ const ar: Record<ImportFinanceKey, string> = {
   "ish.supplier": "المورد",
   "ish.po": "أمر شراء",
   "ish.status": "الحالة",
+  "ish.shipDate": "تاريخ الشحن",
   "ish.expected": "الوصول المتوقع",
   "ish.actual": "الوصول الفعلي",
   "ish.container": "الحاوية",
@@ -607,7 +654,10 @@ const ar: Record<ImportFinanceKey, string> = {
   "bal.methodNote": "طريقة الحساب",
   "bal.invoiced": "المفوتر (مرحّل)",
   "bal.receipts": "المقبوض (مرحّل)",
-  "bal.balance": "الرصيد",
+  "bal.balance": "رصيد أعمار الذمم",
+  "bal.balance.hint":
+    "بعد مدفوعات الفاتورة المرتبطة ومدفوعات FIFO غير المخصصة (نفس العملة). ليس حقل المتبقي المرتبط على الفاتورة وحده.",
+  "bal.apAgingCol": "الذمة بعد FIFO",
   "bal.purchases": "المشتريات على السجل",
   "bal.poCommit": "التزامات أوامر الشراء",
   "bal.payments": "المدفوعات (مرحّلة)",
@@ -619,6 +669,27 @@ const ar: Record<ImportFinanceKey, string> = {
   "pi.due": "تاريخ الاستحقاق",
   "pi.match": "مطابقة ثلاثية",
   "pi.agingTitle": "أعمار ذمم الموردين",
+  "pi.supplier": "المورد",
+  "pi.po": "أمر الشراء",
+  "pi.gr": "إذون الاستلام",
+  "pi.total": "الإجمالي",
+  "pi.outstanding": "المتبقي المرتبط",
+  "pi.linkedOutstanding": "المتبقي المرتبط",
+  "pi.linkedOutstanding.hint":
+    "إجمالي الفاتورة ناقص المدفوعات المرحّلة المرتبطة بهذه الفاتورة. لا يخصم مدفوعات FIFO غير المخصصة.",
+  "pi.linkedPayments": "مدفوعات مرتبطة",
+  "pi.fifoAbsorbed": "مغطى بـ FIFO (غير مخصص)",
+  "pi.fifoAbsorbed.hint":
+    "جزء المتبقي المرتبط الذي تغطيه مدفوعات المورد غير المخصصة في أعمار الذمم (FIFO).",
+  "pi.apAgingRemaining": "متبقي أعمار الذمم",
+  "pi.apAgingRemaining.hint":
+    "ذمة المورد المعتمدة لهذه الفاتورة بعد المدفوعات المرتبطة وFIFO غير المخصص.",
+  "pi.apBreakdownTitle": "تفصيل الذمة",
+  "pi.lines": "البنود",
+  "pi.col.item": "الصنف",
+  "pi.col.qty": "الكمية",
+  "pi.col.price": "سعر الوحدة",
+  "pi.col.line": "إجمالي البند",
   "ar.agingTitle": "أعمار ذمم العملاء",
   "bal.returned": "ائتمان المرتجعات",
   "bal.creditSurplus": "فائض الائتمان",

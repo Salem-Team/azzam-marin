@@ -143,7 +143,12 @@ function Inner() {
                 <th className={`${financeThClass} text-end`}>{tif(locale, "bal.poCommit")}</th>
                 <th className={`${financeThClass} text-end`}>{tif(locale, "bal.invoiced")}</th>
                 <th className={`${financeThClass} text-end`}>{tif(locale, "bal.payments")}</th>
-                <th className={`${financeThClass} text-end`}>{tif(locale, "bal.balance")}</th>
+                <th
+                  className={`${financeThClass} text-end`}
+                  title={tif(locale, "bal.balance.hint")}
+                >
+                  {tif(locale, "bal.balance")}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -207,7 +212,7 @@ function Inner() {
         <div className="border-b border-[var(--am-border-default)] px-3 py-2.5">
           <p className="text-[13px] font-semibold">{tif(locale, "pi.agingTitle")}</p>
           <p className="mt-0.5 text-[11px] text-[var(--am-text-muted)]">
-            {tif(locale, "fin.aging.filterHint")}
+            {tif(locale, "fin.aging.filterHint")} · {tif(locale, "bal.balance.hint")}
           </p>
         </div>
         {!mounted ? (
@@ -232,8 +237,11 @@ function Inner() {
                   <th className={`${financeThClass} text-start`}>
                     {tif(locale, "pi.due")}
                   </th>
-                  <th className={`${financeThClass} text-end`}>
-                    {tif(locale, "ar.col.outstanding")}
+                  <th
+                    className={`${financeThClass} text-end`}
+                    title={tif(locale, "pi.apAgingRemaining.hint")}
+                  >
+                    {tif(locale, "bal.apAgingCol")}
                   </th>
                   <th className={`${financeThClass} text-start`}>
                     {tif(locale, "ar.col.bucket")}

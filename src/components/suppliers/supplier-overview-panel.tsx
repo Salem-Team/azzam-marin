@@ -309,7 +309,7 @@ export function SupplierOverviewPanel({
             <article
               key={card.id}
               role="listitem"
-              className="am-supplier-kpi relative flex min-h-[104px] min-w-0 flex-col overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2.5 shadow-[var(--am-shadow-sm)] am-transition-colors hover:border-[color-mix(in_srgb,var(--am-blue-700)_22%,var(--am-border-default))] sm:min-h-[112px] sm:px-3.5 sm:py-3"
+              className="am-supplier-kpi am-kpi-tile relative min-h-[104px] overflow-hidden px-3 py-2.5 sm:min-h-[112px] sm:px-3.5 sm:py-3"
               style={
                 animateCharts
                   ? { animationDelay: `${index * 40}ms` }
@@ -417,6 +417,8 @@ export function SupplierOverviewPanel({
                   contentStyle={{
                     borderRadius: "var(--am-radius-md)",
                     border: "1px solid var(--am-border-default)",
+                    background: "var(--am-surface-raised)",
+                    color: "var(--am-text-primary)",
                     fontSize: 12,
                     boxShadow: "var(--am-shadow-sm)",
                   }}

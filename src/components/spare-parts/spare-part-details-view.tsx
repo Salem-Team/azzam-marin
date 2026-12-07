@@ -405,7 +405,7 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/spare-parts"
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
+          className="am-btn am-btn--secondary am-focus-ring"
         >
           <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
           {tc(locale, "spare.backToList")}
@@ -413,14 +413,14 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Link
             href="/stock-adjustments"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3.5 text-[12.5px] font-semibold text-white hover:opacity-90"
+            className="am-btn am-btn--primary am-focus-ring"
           >
             <Boxes className="size-3.5" aria-hidden />
             {tc(locale, "spare.openStock")}
           </Link>
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
+            className="am-btn am-btn--secondary am-focus-ring"
             onClick={() => {
               setFormKey((k) => k + 1);
               setEditOpen(true);
@@ -532,7 +532,7 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
 
       <PageSurface
         fill={false}
-        className="min-w-0 overflow-visible p-0 shadow-[var(--am-shadow-sm)]"
+        className="min-w-0 overflow-visible p-0 shadow-[var(--am-shadow-card)]"
       >
         <header className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_35%,var(--am-surface-raised))]">
           <div className="grid gap-4 p-3 sm:p-4 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,16rem)] lg:gap-5 lg:p-5">
@@ -702,16 +702,6 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
                       : "text-[var(--am-text-primary)]",
                   )}
                   dir="ltr"
-                  title={
-                    item
-                      ? tc(
-                          locale,
-                          resolveItemOnHand(item).source === "ledger"
-                            ? "items.inventory.ledgerNote"
-                            : "items.inventory.demoNote",
-                        )
-                      : undefined
-                  }
                 >
                   {item
                     ? `${resolveItemOnHand(item).qty} ${item.unitOfMeasure}`
@@ -758,7 +748,7 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
                 className={cn(
                   "am-focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-[var(--am-radius-md)] px-3 py-2 text-[12.5px] font-semibold am-transition-colors",
                   active
-                    ? "bg-[var(--am-navy-900)] text-white shadow-[var(--am-shadow-sm)]"
+                    ? "bg-[var(--am-navy-900)] text-white shadow-[var(--am-shadow-card)]"
                     : "text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]",
                 )}
                 onClick={() => setTab(t.id)}
@@ -1152,16 +1142,6 @@ function InventoryTab({
             tone="red"
           />
         </div>
-        <p className="border-t border-[var(--am-border-default)] px-4 py-2.5 text-[12px] text-[var(--am-text-secondary)]">
-          {tc(
-            locale,
-            item
-              ? resolveItemOnHand(item).source === "ledger"
-                ? "items.inventory.ledgerNote"
-                : "items.inventory.demoNote"
-              : "items.inventory.liveUnavailable",
-          )}
-        </p>
         <div className="border-t border-[var(--am-border-default)] px-4 py-3">
           <Link
             href={
@@ -1267,7 +1247,7 @@ function PricingTab({ item, locale }: { item: CatalogItem; locale: Locale }) {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[24rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2.5">
                     {tc(locale, "items.col.priceUpdated")}
@@ -1324,9 +1304,6 @@ function EnginesTab({
       }
     >
       <EnginesList engines={engines} locale={locale} />
-      <p className="border-t border-[var(--am-border-default)] px-4 py-2.5 text-[11px] text-[var(--am-text-secondary)]">
-        {tc(locale, "catalog.compatUnverified")}
-      </p>
     </PanelCard>
   );
 }
@@ -1388,7 +1365,7 @@ function CrossRefTab({
           <div className="overflow-x-auto rounded-[var(--am-radius-md)] border border-[var(--am-border-default)]">
             <table className="w-full min-w-[420px] border-collapse text-start text-[12.5px]">
               <thead>
-                <tr className="border-b border-[var(--am-border-default)] bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                <tr className="border-b border-[var(--am-border-default)] am-table-head">
                   <th className="px-3 py-2">{tc(locale, "xref.col.refType")}</th>
                   <th className="px-3 py-2">{tc(locale, "xref.col.refValue")}</th>
                   <th className="px-3 py-2">
@@ -1519,9 +1496,6 @@ function AttachmentsTab({
           )}
         </div>
         <div className="min-w-0 flex-1 space-y-2 text-center sm:text-start">
-          <p className="text-[12.5px] text-[var(--am-text-secondary)]">
-            {tc(locale, "items.attachments.localNote")}
-          </p>
           <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
             <button
               type="button"
@@ -1605,9 +1579,6 @@ function ActivityTab({ item, locale }: { item: CatalogItem; locale: Locale }) {
           ))}
         </ul>
       )}
-      <p className="border-t border-[var(--am-border-default)] px-4 py-2.5 text-[11px] text-[var(--am-text-secondary)]">
-        {tc(locale, "items.activity.localNote")}
-      </p>
     </PanelCard>
   );
 }
@@ -1629,7 +1600,7 @@ function EnginesList({
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[28rem] text-start text-[12.5px]">
-        <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+        <thead className="am-table-head">
           <tr>
             <th className="px-3 py-2.5">
               {tc(locale, "engines.col.manufacturer")}
@@ -1687,7 +1658,7 @@ function AlternativesList({
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[26rem] text-start text-[12.5px]">
-        <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+        <thead className="am-table-head">
           <tr>
             <th className="px-3 py-2.5">{tc(locale, "spare.col.part")}</th>
             <th className="px-3 py-2.5">
@@ -1749,8 +1720,6 @@ function WarehouseStockCard({
     };
   });
   const total = rows.reduce((s, r) => s + r.qty, 0);
-  const noteKey =
-    rows.length > 0 ? "spare.ledgerWarehouseNote" : "spare.demoWarehouseNote";
 
   return (
     <PanelCard title={tc(locale, "spare.section.warehouseStock")}>
@@ -1761,7 +1730,7 @@ function WarehouseStockCard({
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-start text-[12.5px]">
-            <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+            <thead className="am-table-head">
               <tr>
                 <th className="px-3 py-2">
                   {tc(locale, "spare.movement.warehouse")}
@@ -1812,9 +1781,6 @@ function WarehouseStockCard({
           </table>
         </div>
       )}
-      <p className="border-t border-[var(--am-border-default)] px-3 py-2 text-[11px] text-[var(--am-text-secondary)]">
-        {tc(locale, noteKey)}
-      </p>
     </PanelCard>
   );
 }
@@ -1840,7 +1806,7 @@ function MovementsCard({
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[28rem] text-start text-[12.5px]">
-            <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+            <thead className="am-table-head">
               <tr>
                 <th className="px-3 py-2">{tc(locale, "spare.movement.date")}</th>
                 <th className="px-3 py-2">{tc(locale, "spare.movement.type")}</th>
@@ -1917,7 +1883,7 @@ function HeroImage({
     <button
       type="button"
       onClick={onOpenAttachments}
-      className="am-focus-ring relative flex aspect-square w-full max-w-[14rem] items-center justify-center overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,white_55%)] shadow-[var(--am-shadow-sm)] outline-none mx-auto lg:mx-0"
+      className="am-focus-ring relative flex aspect-square w-full max-w-[14rem] items-center justify-center overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,white_55%)] shadow-[var(--am-shadow-card)] outline-none mx-auto lg:mx-0"
       aria-label={tc(locale, "spare.tab.attachments")}
     >
       {resolved ? (
@@ -2001,7 +1967,7 @@ function SummaryCard({
   return (
     <article
       className={cn(
-        "rounded-[var(--am-radius-lg)] border p-3 shadow-[var(--am-shadow-sm)]",
+        "rounded-[var(--am-radius-lg)] border p-3 shadow-[var(--am-shadow-card)]",
         shell,
       )}
     >

@@ -187,7 +187,7 @@ function PurchasingImportReportInner() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[48rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2.5">
                     {locale === "ar" ? "الشحنة" : "Shipment"}

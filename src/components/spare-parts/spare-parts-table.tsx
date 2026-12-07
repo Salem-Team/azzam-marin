@@ -151,7 +151,6 @@ export function SparePartsTable({
                 <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
                   <p
                     className="text-[11px] font-semibold tabular-nums text-[var(--am-text-secondary)]"
-                    title={tc(locale, "spare.stock.demoHint")}
                   >
                     {item
                       ? effectiveSpareOnHandQty(item) > 0
@@ -185,7 +184,7 @@ export function SparePartsTable({
       <div className="hidden min-w-0 overflow-x-auto xl:block">
         <table className="w-full min-w-[1120px] border-collapse text-start text-[12.5px]">
           <thead>
-            <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-navy-900)_4%,var(--am-surface-raised))] text-[11px] font-semibold uppercase tracking-wide text-[var(--am-text-secondary)]">
+            <tr className="am-table-head border-b border-[var(--am-border-default)] uppercase tracking-wide">
               <th className="px-3 py-2.5">{tc(locale, "catalog.col.index")}</th>
               <th className="px-3 py-2.5">{tc(locale, "spare.col.part")}</th>
               <th className="px-3 py-2.5">{tc(locale, "spare.col.oem")}</th>
@@ -279,7 +278,6 @@ export function SparePartsTable({
                     {item ? (
                       <p
                         className="mt-1 text-[11px] font-semibold tabular-nums text-[var(--am-text-secondary)]"
-                        title={tc(locale, "spare.stock.demoHint")}
                       >
                         {effectiveSpareOnHandQty(item) > 0
                           ? tcCount(locale, "spare.stock.inStock", {

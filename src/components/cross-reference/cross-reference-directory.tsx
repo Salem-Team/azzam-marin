@@ -235,7 +235,7 @@ function CrossReferenceDirectoryInner() {
     <PageFrame className="am-page--flow gap-3 lg:gap-3.5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[var(--am-blue-700)] text-white shadow-[var(--am-shadow-sm)]">
+          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[var(--am-blue-700)] text-white shadow-[var(--am-shadow-card)]">
             <Link2 className="size-5" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
@@ -314,7 +314,7 @@ function CrossReferenceDirectoryInner() {
 
       <PageSurface
         fill={false}
-        className="min-w-0 overflow-x-clip p-0 shadow-[var(--am-shadow-sm)]"
+        className="min-w-0 overflow-x-clip p-0 shadow-[var(--am-shadow-card)]"
       >
         <div className="flex flex-col gap-2 border-b border-[var(--am-border-default)] px-3 py-3 sm:px-4">
           {/* Primary toolbar — matches reference: search + manufacturer + degree + relationship + reset */}

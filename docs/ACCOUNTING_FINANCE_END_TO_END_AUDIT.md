@@ -1,6 +1,7 @@
 # Accounting & Finance — End-to-End Gap Audit
 
-**Date:** 2026-12-04  
+**Date:** 2026-12-04 (baseline) · **Chrome Annex retest:** 2026-12-05  
+**Latest compliance pack:** [`ACCOUNTING_FINANCE_ANNEX_COMPLIANCE_AUDIT.md`](./ACCOUNTING_FINANCE_ANNEX_COMPLIANCE_AUDIT.md) · [`ACCOUNTING_FINANCE_CHROME_E2E_REPORT.md`](./ACCOUNTING_FINANCE_CHROME_E2E_REPORT.md) · [`ACCOUNTING_FINANCE_RECONCILIATION_REPORT.md`](./ACCOUNTING_FINANCE_RECONCILIATION_REPORT.md)  
 **Authority:** Technical Annex §10 + §2.4 + financial reports (§11)  
 **Architecture:** Frontend-only browser stores — not server GL / ACID
 

@@ -66,9 +66,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   className={cn(
                     "pointer-events-auto flex max-w-md items-start gap-2 rounded-[var(--am-radius-lg)] border px-3.5 py-2.5 text-[13px] font-medium shadow-[var(--am-shadow-md)]",
                     item.tone === "success" &&
-                      "border-[#C6EBD8] bg-[#F3FBF7] text-[#16865A]",
+                      "border-[color-mix(in_srgb,var(--am-success-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)]",
                     item.tone === "error" &&
-                      "border-[#F5C6C9] bg-[#FDF4F4] text-[#C62832]",
+                      "border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] text-[var(--am-danger-600)]",
                     item.tone === "info" &&
                       "border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-primary)]",
                   )}

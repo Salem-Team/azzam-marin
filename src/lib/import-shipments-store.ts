@@ -85,6 +85,7 @@ function normalize(raw: ImportShipmentRecord): ImportShipmentRecord {
     supplierId: raw.supplierId.trim(),
     purchaseOrderId: raw.purchaseOrderId?.trim() || null,
     status,
+    shipDate: raw.shipDate || "",
     expectedArrivalDate: raw.expectedArrivalDate || "",
     actualArrivalDate: raw.actualArrivalDate || "",
     container: {
@@ -128,12 +129,19 @@ function scheduleHydrate() {
 }
 
 function ensureHydrated() {
-  if (!hydrated && canUseBrowserStorage()) applyStored();
+  if (hydrated || !canUseBrowserStorage()) return;
+  applyStored();
+  emit();
 }
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
   scheduleHydrate();
+  if (hydrated) {
+    queueMicrotask(() => {
+      if (listeners.has(listener)) listener();
+    });
+  }
   return () => listeners.delete(listener);
 }
 
@@ -162,6 +170,7 @@ export function importShipmentToForm(
     supplierId: s.supplierId,
     purchaseOrderId: s.purchaseOrderId ?? "",
     status: s.status,
+    shipDate: s.shipDate,
     expectedArrivalDate: s.expectedArrivalDate,
     actualArrivalDate: s.actualArrivalDate,
     containerNumber: s.container.containerNumber,
@@ -256,6 +265,7 @@ export function createImportShipment(
     supplierId: values.supplierId.trim(),
     purchaseOrderId: values.purchaseOrderId.trim() || null,
     status: values.status,
+    shipDate: values.shipDate || "",
     expectedArrivalDate: values.expectedArrivalDate || "",
     actualArrivalDate: values.actualArrivalDate || "",
     container: {
@@ -319,6 +329,7 @@ export function updateImportShipment(
     supplierId: values.supplierId.trim(),
     purchaseOrderId: values.purchaseOrderId.trim() || null,
     status: values.status,
+    shipDate: values.shipDate ?? existing.shipDate,
     expectedArrivalDate: values.expectedArrivalDate,
     actualArrivalDate: values.actualArrivalDate,
     container: {
@@ -358,10 +369,27 @@ export function setImportShipmentStatus(
   ensureHydrated();
   const existing = getImportShipmentById(id);
   if (!existing) throw new ImportShipmentError("not-found");
+  if (existing.status === "closed" || existing.status === "cancelled") {
+    throw new ImportShipmentError("not-editable");
+  }
+  const previous = existing.status;
   const updated = normalize({ ...existing, status, updatedAt: nowIso() });
   shipments = shipments.map((s) => (s.id === existing.id ? updated : s));
   persist();
   emit();
+  try {
+    logClientActivity({
+      entityType: "import-shipment",
+      entityId: updated.id,
+      action: "status",
+      summaryEn: `Shipment ${updated.number} status ${previous} → ${status}`,
+      summaryAr: `حالة الشحنة ${updated.number}: ${previous} → ${status}`,
+      detailBefore: JSON.stringify({ status: previous }),
+      detailAfter: JSON.stringify({ status }),
+    });
+  } catch {
+    /* ignore */
+  }
   return updated;
 }
 

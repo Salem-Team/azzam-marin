@@ -293,7 +293,7 @@ function AdjustmentsInner() {
           <DateRangeFilter value={period} onChange={setPeriod} />
           <Link
             href="/stocktaking"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
+            className="am-btn am-btn--secondary am-focus-ring"
           >
             {to(locale, "stock.viewStocktaking")}
           </Link>
@@ -577,7 +577,7 @@ function AdjustmentsInner() {
           <div className="md:col-span-2">
             <button
               type="button"
-              className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-semibold text-white disabled:opacity-60"
+              className="am-btn am-btn--primary am-focus-ring"
               onClick={submit}
               disabled={submitting || (mode === "opening" && openingExists)}
             >
@@ -615,7 +615,7 @@ function AdjustmentsInner() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[48rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2.5">{to(locale, "gr.date")}</th>
                   <th className="px-3 py-2.5">{to(locale, "gr.warehouse")}</th>

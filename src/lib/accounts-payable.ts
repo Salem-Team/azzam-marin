@@ -237,6 +237,86 @@ export function postedPurchaseInvoiceOutstandingByCurrency(
   return out;
 }
 
+/**
+ * Linked-payment remaining on the invoice record.
+ * Decrements only when a payment is posted with `purchaseInvoiceId` set.
+ * Does **not** include FIFO application of unallocated supplier payments.
+ */
+export function purchaseInvoiceLinkedOutstanding(
+  invoice: PurchaseInvoiceRecord,
+): number {
+  return Math.max(0, invoice.outstandingAmount);
+}
+
+/** Sum of posted payments explicitly linked to this purchase invoice. */
+export function purchaseInvoiceLinkedPaymentsTotal(invoiceId: string): number {
+  let sum = 0;
+  for (const v of listReceiptsPayments()) {
+    if (v.status !== "posted") continue;
+    if (v.type !== "payment" || v.partyType !== "supplier") continue;
+    if (v.purchaseInvoiceId !== invoiceId) continue;
+    sum += v.amount;
+  }
+  return sum;
+}
+
+/**
+ * AP aging remaining for one invoice after linked + FIFO unallocated apply.
+ * Returns 0 when the invoice is fully covered (row omitted from aging).
+ */
+export function purchaseInvoiceApAgingRemaining(
+  invoiceId: string,
+  asOfDate = todayIsoDate(),
+): number {
+  const row = listApAgingRows(asOfDate).find((r) => r.invoiceId === invoiceId);
+  return row?.outstandingAmount ?? 0;
+}
+
+/**
+ * Portion of the invoice's linked outstanding that FIFO unallocated payments
+ * have already absorbed in aging (linkedOutstanding − agingRemaining).
+ */
+export function purchaseInvoiceFifoAbsorbedAmount(
+  invoice: PurchaseInvoiceRecord,
+  asOfDate = todayIsoDate(),
+): number {
+  const linked = purchaseInvoiceLinkedOutstanding(invoice);
+  const aging = purchaseInvoiceApAgingRemaining(invoice.id, asOfDate);
+  return Math.max(0, Math.round((linked - aging) * 1000) / 1000);
+}
+
+export interface PurchaseInvoiceApBreakdown {
+  invoiceTotal: number;
+  linkedPayments: number;
+  linkedOutstanding: number;
+  fifoAbsorbed: number;
+  apAgingRemaining: number;
+  currency: "USD" | "EGP";
+}
+
+/** Single-invoice AP breakdown for UI / reconciliation. */
+export function buildPurchaseInvoiceApBreakdown(
+  invoice: PurchaseInvoiceRecord,
+  asOfDate = todayIsoDate(),
+): PurchaseInvoiceApBreakdown {
+  const invoiceTotal = purchaseInvoiceTotal(invoice);
+  const linkedPayments = purchaseInvoiceLinkedPaymentsTotal(invoice.id);
+  const linkedOutstanding = purchaseInvoiceLinkedOutstanding(invoice);
+  const apAgingRemaining = purchaseInvoiceApAgingRemaining(
+    invoice.id,
+    asOfDate,
+  );
+  const fifoAbsorbed = purchaseInvoiceFifoAbsorbedAmount(invoice, asOfDate);
+  return {
+    invoiceTotal,
+    linkedPayments,
+    linkedOutstanding,
+    fifoAbsorbed,
+    apAgingRemaining,
+    currency: invoice.currency,
+  };
+}
+
 export function listPostedInvoicesForSupplier(
   supplierId: string,
 ): PurchaseInvoiceRecord[] {

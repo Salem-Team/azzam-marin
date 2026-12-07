@@ -237,9 +237,6 @@ function ReportsInner() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="am-text-page-title">{tif(locale, "rpt.fin.title")}</h1>
-          <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
-            {tif(locale, "fin.demoNote")}
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {tab === "cash-movement" || tab === "bank-movement" ? (
@@ -308,7 +305,7 @@ function ReportsInner() {
           ).map((c) => (
             <div
               key={c.key}
-              className="flex h-full min-h-[96px] min-w-0 flex-col justify-between rounded-[14px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3.5 shadow-[0_6px_18px_color-mix(in_srgb,var(--am-navy-950)_8%,transparent)]"
+              className="am-kpi-tile min-h-[96px]"
             >
               <p className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
                 {tif(locale, c.key)}

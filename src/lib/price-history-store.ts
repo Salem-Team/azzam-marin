@@ -12,6 +12,7 @@ import {
   activityTimestampIso,
   currentActivityActor,
 } from "@/lib/activity-actor";
+import { getLatestExchangeRate } from "@/lib/exchange-rates-store";
 import type { PriceHistoryEntry, PriceHistorySource } from "@/types/pricing";
 
 const STORAGE_KEY = "azzam-marine:price-history:v1";
@@ -43,6 +44,12 @@ function normalize(raw: PriceHistoryEntry): PriceHistoryEntry {
     previousPrice:
       raw.previousPrice == null ? null : Number(raw.previousPrice),
     newPrice: Number(raw.newPrice) || 0,
+    previousFxEgpPerUsd:
+      raw.previousFxEgpPerUsd == null
+        ? null
+        : Number(raw.previousFxEgpPerUsd) || null,
+    newFxEgpPerUsd:
+      raw.newFxEgpPerUsd == null ? null : Number(raw.newFxEgpPerUsd) || null,
     sourceRef: raw.sourceRef?.trim() || null,
     effectiveTo: raw.effectiveTo?.trim() || null,
   };
@@ -70,12 +77,19 @@ function scheduleHydrate() {
 }
 
 function ensureHydrated() {
-  if (!hydrated && canUseBrowserStorage()) applyStored();
+  if (hydrated || !canUseBrowserStorage()) return;
+  applyStored();
+  emit();
 }
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
   scheduleHydrate();
+  if (hydrated) {
+    queueMicrotask(() => {
+      if (listeners.has(listener)) listener();
+    });
+  }
   return () => listeners.delete(listener);
 }
 
@@ -93,12 +107,15 @@ export interface AppendPriceHistoryInput {
   sourceRef?: string | null;
   summaryEn: string;
   summaryAr: string;
+  previousFxEgpPerUsd?: number | null;
+  newFxEgpPerUsd?: number | null;
 }
 
 /** Append-only — used by price-list / bulk / auto stores only. */
 export function appendPriceHistory(input: AppendPriceHistoryInput): PriceHistoryEntry {
   ensureHydrated();
   const actor = currentActivityActor();
+  const latestFx = getLatestExchangeRate()?.egpPerUsd ?? null;
   const entry = normalize({
     id: generatePrefixedId(
       "ph",
@@ -112,6 +129,12 @@ export function appendPriceHistory(input: AppendPriceHistoryInput): PriceHistory
     previousPrice: input.previousPrice,
     newPrice: input.newPrice,
     currency: input.currency,
+    previousFxEgpPerUsd:
+      input.previousFxEgpPerUsd !== undefined
+        ? input.previousFxEgpPerUsd
+        : latestFx,
+    newFxEgpPerUsd:
+      input.newFxEgpPerUsd !== undefined ? input.newFxEgpPerUsd : latestFx,
     effectiveFrom: input.effectiveFrom,
     effectiveTo: input.effectiveTo,
     source: input.source,
@@ -150,8 +173,10 @@ export function filterPriceHistory(opts: {
   });
 }
 
+const EMPTY_HISTORY: readonly PriceHistoryEntry[] = [];
+
 export function usePriceHistory(): readonly PriceHistoryEntry[] {
-  return useSyncExternalStore(subscribe, () => history, () => []);
+  return useSyncExternalStore(subscribe, () => history, () => EMPTY_HISTORY);
 }
 
 export function __resetPriceHistoryStoreForTests(

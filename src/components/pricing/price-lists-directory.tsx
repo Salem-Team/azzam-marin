@@ -161,9 +161,6 @@ function PriceListsInner() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="am-text-page-title">{tp(locale, "pricing.lists.title")}</h1>
-          <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
-            {tp(locale, "pricing.lists.subtitle")}
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter value={period} onChange={setPeriod} />
@@ -186,7 +183,7 @@ function PriceListsInner() {
           </button>
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+            className="am-btn am-btn--primary am-focus-ring"
             onClick={openCreateList}
           >
             <Plus className="size-3.5" aria-hidden />
@@ -258,7 +255,7 @@ function PriceListsInner() {
                   {open ? (
                     <div className="overflow-x-auto border-t border-[var(--am-border-default)] bg-[var(--am-surface-page)]">
                       <table className="w-full min-w-[36rem] text-start text-[12.5px]">
-                        <thead className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                        <thead className="am-table-head">
                           <tr>
                             <th className="px-3 py-2">{tp(locale, "pricing.lists.item")}</th>
                             <th className="px-3 py-2">{tp(locale, "pricing.lists.price")}</th>

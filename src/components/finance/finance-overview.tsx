@@ -462,6 +462,7 @@ function Inner() {
                       borderRadius: 8,
                       border: "1px solid var(--am-border-default)",
                       background: "var(--am-surface-raised)",
+                      color: "var(--am-text-primary)",
                       fontSize: 12,
                     }}
                   />
@@ -547,7 +548,7 @@ function Inner() {
                   href={item.href}
                   className={cn(
                     "group flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2 py-3 text-center outline-none am-transition-colors",
-                    "hover:border-[color-mix(in_srgb,var(--am-blue-700)_30%,var(--am-border-default))] hover:shadow-[var(--am-shadow-sm)]",
+                    "hover:border-[color-mix(in_srgb,var(--am-blue-700)_30%,var(--am-border-default))] hover:shadow-[var(--am-shadow-card)]",
                     "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]",
                   )}
                 >
@@ -761,9 +762,6 @@ function Inner() {
                 {indicators.apAgingCount}
               </dd>
             </div>
-            <p className="text-[11px] text-[var(--am-text-muted)]">
-              {tif(locale, "fin.demoNote")}
-            </p>
           </dl>
         </DashboardCard>
       </div>

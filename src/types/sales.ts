@@ -75,6 +75,12 @@ export interface SalesReturnRecord {
   notes: string;
   lines: SalesReturnLine[];
   stockPostedAt?: string;
+  /**
+   * FE financial impact snapshot stamped on post — AR credit amount derived
+   * from the linked invoice line nets × returned qty (not a GL credit note).
+   */
+  financialCreditAmount?: number | null;
+  financialCurrency?: "USD" | "EGP" | null;
   createdAt: string;
   updatedAt: string;
 }

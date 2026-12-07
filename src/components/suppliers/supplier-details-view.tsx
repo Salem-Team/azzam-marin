@@ -346,7 +346,7 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
       <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         <Link
           href="/suppliers"
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
+          className="am-btn am-btn--secondary am-focus-ring"
         >
           <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
           {ts(locale, "suppliers.details.back")}
@@ -355,7 +355,7 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
 
       <PageSurface
         fill={false}
-        className="min-w-0 overflow-visible p-0 shadow-[var(--am-shadow-sm)]"
+        className="min-w-0 overflow-visible p-0 shadow-[var(--am-shadow-card)]"
       >
         <header className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,var(--am-surface-raised))] px-3 py-3 sm:px-4 sm:py-3.5 lg:px-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
@@ -1026,7 +1026,7 @@ function InfoCardGrid({
       {rows.map((row) => (
         <div
           key={row.label}
-          className="min-w-0 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3 shadow-[var(--am-shadow-sm)]"
+          className="min-w-0 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3 shadow-[var(--am-shadow-card)]"
         >
           <dt className="text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
             {row.label}
@@ -1073,7 +1073,7 @@ function TransactionTable({
   const show = (key: (typeof columns)[number]) => columns.includes(key);
 
   return (
-    <div className="overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-sm)]">
+    <div className="overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-card)]">
       <ul className="divide-y divide-[var(--am-border-default)] md:hidden">
         {rows.map((row) => (
           <li key={row.id}>
@@ -1358,7 +1358,7 @@ function LedgerPanel({
           {ts(locale, "suppliers.statement.empty")}
         </p>
       ) : (
-        <div className="overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-sm)] print:shadow-none">
+        <div className="overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-card)] print:shadow-none">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-start text-[12.5px]">
               <thead>
@@ -1464,7 +1464,7 @@ function SupplierMark({ name }: { name: string }) {
   const initials = supplierInitials(name);
   return (
     <span
-      className="inline-flex size-12 shrink-0 flex-col items-center justify-center rounded-[var(--am-radius-xl)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-raised))_100%)] text-[var(--am-text-primary)] shadow-[var(--am-shadow-sm)] ring-1 ring-[var(--am-border-default)] sm:size-[3.25rem]"
+      className="inline-flex size-12 shrink-0 flex-col items-center justify-center rounded-[var(--am-radius-xl)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-raised))_100%)] text-[var(--am-text-primary)] shadow-[var(--am-shadow-card)] ring-1 ring-[var(--am-border-default)] sm:size-[3.25rem]"
       title={name}
       aria-hidden
     >

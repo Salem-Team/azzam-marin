@@ -141,7 +141,7 @@ export function ChartMenuSelect<T extends string>({
           "hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))] hover:bg-[var(--am-surface-raised)]",
           "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]",
           open &&
-            "border-[var(--am-blue-700)] bg-[var(--am-surface-raised)] text-[var(--am-blue-700)] shadow-[var(--am-shadow-sm)]",
+            "border-[var(--am-blue-700)] bg-[var(--am-surface-raised)] text-[var(--am-blue-700)] shadow-[var(--am-shadow-card)]",
         )}
       >
         {selected?.label}

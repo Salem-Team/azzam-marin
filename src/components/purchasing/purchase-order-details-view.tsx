@@ -21,11 +21,8 @@ import { StatusBadge, type StatusTone } from "@/components/dashboard/status-badg
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ToastProvider, useToast } from "@/components/ui/toast";
-import { PURCHASE_ORDERS } from "@/config/mock-dashboard";
-import { findSupplierLinkedPo } from "@/config/mock-supplier-ledger";
 import { td } from "@/i18n/dashboard";
 import { to, type OpsKey } from "@/i18n/ops";
-import { ts, type SupplierKey } from "@/i18n/suppliers";
 import { postedPurchaseInvoiceOutstandingByCurrency } from "@/lib/accounts-payable";
 import { cn } from "@/lib/cn";
 import {
@@ -34,7 +31,6 @@ import {
 } from "@/lib/client-activity-store";
 import {
   formatDateTime,
-  formatEgp,
   formatIsoDate,
   formatMoney,
 } from "@/lib/format";
@@ -62,6 +58,7 @@ import {
   setPurchaseOrderStatus,
   updatePurchaseOrder,
   usePurchaseOrders,
+  usePurchaseOrdersHydrated,
 } from "@/lib/purchase-orders-store";
 import {
   goodsReceiptsHref,
@@ -84,13 +81,6 @@ import type {
   PurchaseOrderRecord,
   PurchaseOrderStatus,
 } from "@/types/purchase-order";
-
-const LEGACY_STATUS_KEY = {
-  pending: "po.status.pending",
-  approved: "po.status.approved",
-  inTransit: "po.status.inTransit",
-  delivered: "po.status.delivered",
-} as const;
 
 type DetailTab =
   | "overview"
@@ -136,21 +126,6 @@ function poStatusTone(status: PurchaseOrderStatus): StatusTone {
 
 function poStatusKey(status: PurchaseOrderStatus): OpsKey {
   return `po.status.${status}` as OpsKey;
-}
-
-function ledgerStatusTone(
-  status: "open" | "inProgress" | "partial" | "completed",
-): StatusTone {
-  switch (status) {
-    case "open":
-      return "inTransit";
-    case "inProgress":
-      return "pending";
-    case "partial":
-      return "pricing";
-    case "completed":
-      return "approved";
-  }
 }
 
 function lineReceiveStatus(line: PurchaseOrderLine): {
@@ -596,7 +571,7 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
           {canReceive ? (
             <Link
               href={goodsReceiptsHref({ po: order.id })}
-              className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white hover:bg-[var(--am-blue-600)]"
+              className="am-btn am-btn--primary am-focus-ring"
             >
               {to(locale, "po.receiveGoods")}
             </Link>
@@ -608,7 +583,7 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
               className={
                 a.status === "cancelled"
                   ? "am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] border border-[var(--am-danger-600)] px-3 text-[12.5px] font-semibold text-[var(--am-danger-600)]"
-                  : "am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white hover:bg-[var(--am-blue-600)]"
+                  : "am-btn am-btn--primary am-focus-ring"
               }
               onClick={() => transition(a.status)}
             >
@@ -934,7 +909,7 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
             <SectionCard title={to(locale, "po.tab.items")} fill>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[64rem] text-start text-[12.5px]">
-                  <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                  <thead className="am-table-head">
                     <tr>
                       <th className="px-3 py-2.5">{to(locale, "po.itemCode")}</th>
                       <th className="px-3 py-2.5">{to(locale, "po.itemName")}</th>
@@ -1362,7 +1337,7 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[48rem] text-start text-[12.5px]">
-                      <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                      <thead className="am-table-head">
                         <tr>
                           <th className="px-3 py-2.5">
                             {to(locale, "po.itemCode")}
@@ -1697,14 +1672,12 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
 
 function PurchaseOrderDetailsInner({ id }: { id: string }) {
   const { locale } = useLocale();
+  const hydrated = usePurchaseOrdersHydrated();
   const orders = usePurchaseOrders();
   const storeOrder = useMemo(
     () => orders.find((o) => o.id === id || o.number === id),
     [orders, id],
   );
-
-  const dashboardOrder = PURCHASE_ORDERS.find((po) => po.id === id);
-  const linked = findSupplierLinkedPo(id);
 
   if (storeOrder) {
     return (
@@ -1714,199 +1687,41 @@ function PurchaseOrderDetailsInner({ id }: { id: string }) {
     );
   }
 
-  if (!dashboardOrder && !linked) {
+  if (!hydrated) {
     return (
       <PageFrame>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="hidden lg:block">
-            <h1 className="am-text-page-title">{td(locale, "po.details")}</h1>
-          </div>
-        </div>
         <PageSurface className="items-center justify-center gap-3 p-8 text-center">
-          <ShoppingCart
-            className="size-8 text-[var(--am-text-secondary)]"
-            aria-hidden
-          />
-          <p className="text-[14px] font-semibold text-[var(--am-text-primary)]">
-            {td(locale, "po.notFound")}
-          </p>
-          <p className="font-mono text-[12px] text-[var(--am-text-secondary)]">
-            {id}
-          </p>
-          <Link
-            href="/purchase-orders"
-            className="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:underline"
-          >
-            <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
-            {td(locale, "po.viewAll")}
-          </Link>
+          <p className="text-[13px] text-[var(--am-text-secondary)]">…</p>
         </PageSurface>
       </PageFrame>
     );
   }
-
-  if (linked && !dashboardOrder) {
-    const supplier = locale === "ar" ? linked.supplierAr : linked.supplierEn;
-    return (
-      <PageFrame className="am-page--flow gap-3">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-1.5 text-[12px] text-[var(--am-text-secondary)]"
-        >
-          <Link href="/purchase-orders" className="hover:text-[var(--am-blue-700)]">
-            {to(locale, "po.title")}
-          </Link>
-          <span aria-hidden>/</span>
-          <span className="font-mono" dir="ltr">
-            {linked.id}
-          </span>
-        </nav>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href={supplierDetailsHref(linked.supplierId, { tab: "orders" })}
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
-          >
-            <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
-            {ts(locale, "suppliers.details.back")}
-          </Link>
-        </div>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--am-text-secondary)]">
-              {td(locale, "po.details")}
-            </p>
-            <h1 className="am-text-page-title mt-1 font-mono tracking-tight">
-              {linked.id}
-            </h1>
-            <p className="mt-1 text-[13px] text-[var(--am-text-secondary)]">
-              {supplier}
-            </p>
-            <p className="mt-1 text-[11.5px] text-[var(--am-text-secondary)]">
-              {to(locale, "po.notExternal")}
-            </p>
-          </div>
-          <StatusBadge
-            label={ts(
-              locale,
-              `suppliers.po.${linked.status}` as SupplierKey,
-            )}
-            tone={ledgerStatusTone(linked.status)}
-            className="px-2.5"
-          />
-        </div>
-        <PageSurface fill={false} className="overflow-hidden">
-          <dl className="divide-y divide-[var(--am-border-default)]">
-            {[
-              { label: td(locale, "po.id"), value: linked.id, mono: true },
-              { label: td(locale, "po.supplier"), value: supplier },
-              {
-                label: td(locale, "po.amount"),
-                value: formatMoney(linked.amount, "USD", locale),
-              },
-              {
-                label: td(locale, "po.date"),
-                value: formatIsoDate(linked.date, locale),
-              },
-            ].map((row) => (
-              <div
-                key={row.label}
-                className="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:items-center sm:gap-4"
-              >
-                <dt className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
-                  {row.label}
-                </dt>
-                <dd
-                  className={
-                    row.mono
-                      ? "font-mono text-[13px] tabular-nums text-[var(--am-text-primary)]"
-                      : "text-[13px] font-medium text-[var(--am-text-primary)]"
-                  }
-                >
-                  {row.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </PageSurface>
-      </PageFrame>
-    );
-  }
-
-  const order = dashboardOrder!;
-  const supplier = locale === "ar" ? order.supplierAr : order.supplierEn;
-  const date = locale === "ar" ? order.dateAr : order.dateEn;
 
   return (
-    <PageFrame className="am-page--flow gap-3">
+    <PageFrame>
       <div className="flex flex-wrap items-center gap-2">
+        <div className="hidden lg:block">
+          <h1 className="am-text-page-title">{td(locale, "po.details")}</h1>
+        </div>
+      </div>
+      <PageSurface className="items-center justify-center gap-3 p-8 text-center">
+        <ShoppingCart
+          className="size-8 text-[var(--am-text-secondary)]"
+          aria-hidden
+        />
+        <p className="text-[14px] font-semibold text-[var(--am-text-primary)]">
+          {td(locale, "po.notFound")}
+        </p>
+        <p className="font-mono text-[12px] text-[var(--am-text-secondary)]">
+          {id}
+        </p>
         <Link
           href="/purchase-orders"
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
+          className="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:underline"
         >
           <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
           {td(locale, "po.viewAll")}
         </Link>
-      </div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--am-text-secondary)]">
-            {td(locale, "po.details")}
-          </p>
-          <h1 className="am-text-page-title mt-1 font-mono tracking-tight">
-            {order.id}
-          </h1>
-          <p className="mt-1 text-[13px] text-[var(--am-text-secondary)]">
-            {supplier}
-          </p>
-        </div>
-        <StatusBadge
-          label={td(locale, LEGACY_STATUS_KEY[order.status])}
-          tone={order.status as StatusTone}
-          className="px-2.5"
-        />
-      </div>
-
-      <PageSurface fill={false} className="overflow-hidden">
-        <dl className="divide-y divide-[var(--am-border-default)]">
-          {[
-            { label: td(locale, "po.id"), value: order.id, mono: true },
-            { label: td(locale, "po.supplier"), value: supplier },
-            {
-              label: td(locale, "po.amount"),
-              value: formatEgp(order.amount, locale),
-            },
-            { label: td(locale, "po.date"), value: date },
-          ].map((row) => (
-            <div
-              key={row.label}
-              className="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:items-center sm:gap-4"
-            >
-              <dt className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
-                {row.label}
-              </dt>
-              <dd
-                className={
-                  row.mono
-                    ? "font-mono text-[13px] tabular-nums text-[var(--am-text-primary)]"
-                    : "text-[13px] font-medium text-[var(--am-text-primary)]"
-                }
-              >
-                {row.value}
-              </dd>
-            </div>
-          ))}
-          <div className="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:items-center sm:gap-4">
-            <dt className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
-              {td(locale, "po.statusLabel")}
-            </dt>
-            <dd>
-              <StatusBadge
-                label={td(locale, LEGACY_STATUS_KEY[order.status])}
-                tone={order.status as StatusTone}
-              />
-            </dd>
-          </div>
-        </dl>
       </PageSurface>
     </PageFrame>
   );

@@ -21,6 +21,7 @@ import {
 } from "@/lib/dashboard-metrics";
 import type { DateRangeValue } from "@/lib/date-range";
 import { formatCount, formatEgp, formatPercent } from "@/lib/format";
+import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 
 const ICONS = {
@@ -38,7 +39,7 @@ const TONES = {
   green:
     "bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)]",
   purple:
-    "bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
+    "bg-[color-mix(in_srgb,var(--am-purple-600)_12%,var(--am-surface-raised))] text-[var(--am-purple-600)]",
   orange:
     "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
   red: "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] text-[var(--am-danger-600)]",
@@ -60,9 +61,7 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
 
   const valueLabel =
     kpi.value == null
-      ? locale === "ar"
-        ? "غير متاح"
-        : "Unavailable"
+      ? td(locale, "kpi.unavailable")
       : kpi.valueKind === "count"
         ? formatCount(kpi.value, locale)
         : formatEgp(kpi.value, locale);
@@ -74,7 +73,7 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
       aria-label={`${td(locale, "dash.goTo")} ${label}`}
       className={cn(
         "group flex h-full min-h-[118px] min-w-0 flex-col justify-between rounded-[14px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3.5",
-        "shadow-[0_6px_18px_color-mix(in_srgb,var(--am-navy-950)_8%,transparent)] outline-none am-transition-colors",
+        "shadow-[var(--am-shadow-card)] outline-none am-transition-colors",
         "hover:border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] hover:shadow-[var(--am-shadow-md)]",
         "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
       )}
@@ -141,12 +140,96 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
   );
 }
 
+const SSR_KPI_PLACEHOLDERS: DashboardKpiMetric[] = [
+  {
+    id: "liquidity",
+    labelKey: "kpi.liquidity",
+    value: 0,
+    valueKind: "money",
+    changePct: null,
+    sparkline: [],
+    icon: "liquidity",
+    tone: "green",
+    href: "/receipts-payments",
+    basisEn: "",
+    basisAr: "",
+  },
+  {
+    id: "total-sales",
+    labelKey: "kpi.totalSales",
+    value: 0,
+    valueKind: "money",
+    changePct: null,
+    sparkline: [],
+    icon: "trending",
+    tone: "blue",
+    href: "/reports/sales",
+    basisEn: "",
+    basisAr: "",
+  },
+  {
+    id: "inventory-value",
+    labelKey: "kpi.inventoryValue",
+    value: 0,
+    valueKind: "money",
+    changePct: null,
+    sparkline: [],
+    icon: "inventory",
+    tone: "purple",
+    href: "/items",
+    basisEn: "",
+    basisAr: "",
+  },
+  {
+    id: "gross-profit",
+    labelKey: "kpi.grossProfit",
+    value: 0,
+    valueKind: "money",
+    changePct: null,
+    sparkline: [],
+    icon: "profit",
+    tone: "green",
+    href: "/reports/profit",
+    basisEn: "",
+    basisAr: "",
+  },
+  {
+    id: "shipments",
+    labelKey: "kpi.upcomingShipments",
+    value: 0,
+    valueKind: "count",
+    changePct: null,
+    sparkline: [],
+    icon: "shipments",
+    tone: "orange",
+    href: "/import-shipments",
+    basisEn: "",
+    basisAr: "",
+  },
+  {
+    id: "shortages",
+    labelKey: "kpi.stockShortages",
+    value: 0,
+    valueKind: "count",
+    changePct: null,
+    sparkline: [],
+    icon: "shortages",
+    tone: "red",
+    href: "/spare-parts",
+    basisEn: "",
+    basisAr: "",
+  },
+];
+
 export function DashboardKpiRow({
   period,
 }: {
   period?: DateRangeValue;
 }) {
-  const kpis = buildDashboardKpis(period);
+  // Gate store-backed KPIs until after mount so SSR HTML matches the first
+  // client paint (localStorage session data ≠ empty SSR snapshot).
+  const mounted = useClientMounted();
+  const kpis = mounted ? buildDashboardKpis(period) : SSR_KPI_PLACEHOLDERS;
   return (
     <div
       className="am-kpi-grid"

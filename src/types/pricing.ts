@@ -41,6 +41,10 @@ export interface PriceHistoryEntry {
   previousPrice: number | null;
   newPrice: number;
   currency: PricingCurrency;
+  /** Approved FX (EGP per USD) before this change when known. */
+  previousFxEgpPerUsd: number | null;
+  /** Approved FX (EGP per USD) after/at this change when known. */
+  newFxEgpPerUsd: number | null;
   effectiveFrom: string;
   effectiveTo: string | null;
   source: PriceHistorySource;

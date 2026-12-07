@@ -35,6 +35,7 @@ const EMPTY_FORM: ImportShipmentFormValues = {
   supplierId: "",
   purchaseOrderId: "",
   status: "draft",
+  shipDate: todayIsoDate(),
   expectedArrivalDate: todayIsoDate(),
   actualArrivalDate: "",
   containerNumber: "",
@@ -103,9 +104,6 @@ function Inner() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="am-text-page-title">{tif(locale, "ish.title")}</h1>
-          <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
-            {to(locale, "ops.demoPersist")}
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter value={period} onChange={setPeriod} />
@@ -160,7 +158,7 @@ function Inner() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[40rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2.5">{tif(locale, "ish.number")}</th>
                   <th className="px-3 py-2.5">{tif(locale, "ish.supplier")}</th>
@@ -255,6 +253,28 @@ function Inner() {
                   </option>
                 ))}
             </select>
+          </label>
+          <label className="grid gap-1 text-sm">
+            {tif(locale, "ish.shipDate")}
+            <input
+              type="date"
+              className={inputClass}
+              dir="ltr"
+              value={form.shipDate || ""}
+              onChange={(e) => setForm({ ...form, shipDate: e.target.value })}
+            />
+          </label>
+          <label className="grid gap-1 text-sm">
+            {tif(locale, "ish.expected")}
+            <input
+              type="date"
+              className={inputClass}
+              dir="ltr"
+              value={form.expectedArrivalDate}
+              onChange={(e) =>
+                setForm({ ...form, expectedArrivalDate: e.target.value })
+              }
+            />
           </label>
           {(
             [

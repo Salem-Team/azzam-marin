@@ -115,12 +115,19 @@ function scheduleHydrate() {
 }
 
 function ensureHydrated() {
-  if (!hydrated && canUseBrowserStorage()) applyStored();
+  if (hydrated || !canUseBrowserStorage()) return;
+  applyStored();
+  emit();
 }
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
   scheduleHydrate();
+  if (hydrated) {
+    queueMicrotask(() => {
+      if (listeners.has(listener)) listener();
+    });
+  }
   return () => {
     listeners.delete(listener);
   };
@@ -212,7 +219,7 @@ function parseLines(
     if (!Number.isFinite(quantity) || quantity <= 0) {
       throw new PurchaseInvoiceError("invalid-qty");
     }
-    if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
       throw new PurchaseInvoiceError("invalid-price");
     }
     const receivedQty = received.get(raw.itemId) ?? 0;

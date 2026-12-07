@@ -131,19 +131,40 @@ function PriceHistoryInner() {
           </p>
         ) : (
           <table className="w-full min-w-[48rem] text-start text-[12.5px]">
-            <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+            <thead className="am-table-head">
               <tr>
                 <th className="px-3 py-2.5">{tp(locale, "pricing.history.at")}</th>
                 <th className="px-3 py-2.5">{tp(locale, "pricing.history.list")}</th>
                 <th className="px-3 py-2.5">{tp(locale, "pricing.history.item")}</th>
                 <th className="px-3 py-2.5">{tp(locale, "pricing.history.previous")}</th>
                 <th className="px-3 py-2.5">{tp(locale, "pricing.history.new")}</th>
+                <th className="px-3 py-2.5">
+                  {locale === "ar" ? "التغيّر %" : "Change %"}
+                </th>
+                <th className="px-3 py-2.5">
+                  {locale === "ar" ? "سعر صرف سابق" : "Prev FX"}
+                </th>
+                <th className="px-3 py-2.5">
+                  {locale === "ar" ? "سعر صرف جديد" : "New FX"}
+                </th>
                 <th className="px-3 py-2.5">{tp(locale, "pricing.history.source")}</th>
                 <th className="px-3 py-2.5">{tp(locale, "pricing.history.user")}</th>
+                <th className="px-3 py-2.5">
+                  {locale === "ar" ? "السبب" : "Reason"}
+                </th>
               </tr>
             </thead>
             <tbody>
-              {filtered.map((row) => (
+              {filtered.map((row) => {
+                const pct =
+                  row.previousPrice != null && row.previousPrice !== 0
+                    ? Math.round(
+                        ((row.newPrice - row.previousPrice) /
+                          row.previousPrice) *
+                          10000,
+                      ) / 100
+                    : null;
+                return (
                 <tr
                   key={row.id}
                   className="border-t border-[var(--am-border-default)]"
@@ -163,14 +184,29 @@ function PriceHistoryInner() {
                   <td className="px-3 py-2.5 font-mono tabular-nums" dir="ltr">
                     {row.newPrice} {row.currency}
                   </td>
+                  <td className="px-3 py-2.5 font-mono tabular-nums" dir="ltr">
+                    {pct == null ? "—" : `${pct}%`}
+                  </td>
+                  <td className="px-3 py-2.5 font-mono tabular-nums" dir="ltr">
+                    {row.previousFxEgpPerUsd == null
+                      ? "—"
+                      : row.previousFxEgpPerUsd}
+                  </td>
+                  <td className="px-3 py-2.5 font-mono tabular-nums" dir="ltr">
+                    {row.newFxEgpPerUsd == null ? "—" : row.newFxEgpPerUsd}
+                  </td>
                   <td className="px-3 py-2.5">
                     {priceHistorySourceLabel(locale, row.source)}
                   </td>
                   <td className="px-3 py-2.5 text-[var(--am-text-secondary)]">
                     {locale === "ar" ? row.userNameAr : row.userNameEn}
                   </td>
+                  <td className="px-3 py-2.5 text-[var(--am-text-secondary)] max-w-[14rem] truncate">
+                    {locale === "ar" ? row.summaryAr : row.summaryEn}
+                  </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         )}

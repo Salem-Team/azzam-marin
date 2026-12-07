@@ -1105,9 +1105,6 @@ function ReportsInner() {
       </>
       ) : null}
 
-      <p className="text-[11px] text-[var(--am-text-tertiary)]">
-        {to(locale, "ops.demoPersist")}
-      </p>
     </PageFrame>
   );
 }

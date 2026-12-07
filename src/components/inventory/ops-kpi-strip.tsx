@@ -51,13 +51,7 @@ export function OpsKpiStrip({
         const tone = kpi.tone ?? "navy";
         const Icon = kpi.Icon;
         const body = (
-          <div
-            className={cn(
-              "flex h-full min-h-[88px] min-w-0 flex-col justify-between rounded-[10px]",
-              "border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3",
-              "shadow-[var(--am-shadow-sm)]",
-            )}
-          >
+          <div className="am-kpi-tile">
             <div className="flex items-center gap-2.5">
               {Icon ? (
                 <span
@@ -90,7 +84,7 @@ export function OpsKpiStrip({
             {kpi.href ? (
               <Link
                 href={kpi.href}
-                className="block h-full rounded-[10px] outline-none am-transition-colors hover:[&>div]:border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]"
+                className="block h-full rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]"
               >
                 {body}
               </Link>

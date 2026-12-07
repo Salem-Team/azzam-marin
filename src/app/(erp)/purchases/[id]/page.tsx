@@ -1,18 +1,22 @@
-import { SupplierPurchaseRecordView } from "@/components/suppliers/supplier-transaction-record-view";
-import { allSupplierLinkedPurchaseIds } from "@/config/mock-supplier-ledger";
-import { decodeRecordParam } from "@/lib/record-routes";
+import { redirect } from "next/navigation";
+
+import {
+  decodeRecordParam,
+  purchaseInvoiceDetailsHref,
+} from "@/lib/record-routes";
 
 export const instant = false;
-
-export function generateStaticParams() {
-  return allSupplierLinkedPurchaseIds().map((id) => ({ id }));
-}
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
+/**
+ * Legacy supplier purchase mock route — redirect to live purchase invoice detail.
+ * Keeps old bookmarks from landing on demo ledger theater.
+ */
 export default async function PurchaseRecordPage({ params }: PageProps) {
   const { id: raw } = await params;
-  return <SupplierPurchaseRecordView id={decodeRecordParam(raw)} />;
+  const id = decodeRecordParam(raw);
+  redirect(purchaseInvoiceDetailsHref(id));
 }

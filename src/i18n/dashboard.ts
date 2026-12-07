@@ -42,6 +42,7 @@ export type DashboardKey =
   | "kpi.openPurchaseOrders"
   | "kpi.customerReceivables"
   | "kpi.vsLastPeriod"
+  | "kpi.unavailable"
   | "ops.title"
   | "ops.col.id"
   | "ops.col.operation"
@@ -82,6 +83,7 @@ export type DashboardKey =
   | "ship.delivered"
   | "ship.delayed"
   | "ship.inTransitShare"
+  | "ship.emptyLive"
   | "ship.track"
   | "shortcut.title"
   | "shortcut.addItem"
@@ -192,6 +194,7 @@ const en: Record<DashboardKey, string> = {
   "kpi.openPurchaseOrders": "Open Purchase Orders",
   "kpi.customerReceivables": "Customer Receivables",
   "kpi.vsLastPeriod": "vs last month",
+  "kpi.unavailable": "Unavailable",
   "ops.title": "Recent Operations",
   "ops.col.id": "ID",
   "ops.col.operation": "Operation",
@@ -232,6 +235,7 @@ const en: Record<DashboardKey, string> = {
   "ship.delivered": "Delivered",
   "ship.delayed": "Delayed",
   "ship.inTransitShare": "Shipments in transit",
+  "ship.emptyLive": "No tracked import shipments yet.",
   "ship.track": "Track shipments",
   "shortcut.title": "Quick shortcuts",
   "shortcut.addItem": "Add item",
@@ -345,6 +349,7 @@ const ar: Record<DashboardKey, string> = {
   "kpi.openPurchaseOrders": "أوامر الشراء المفتوحة",
   "kpi.customerReceivables": "مستحقات العملاء",
   "kpi.vsLastPeriod": "مقارنة بالشهر اللي فات",
+  "kpi.unavailable": "غير متاح",
   "ops.title": "العمليات الأخيرة",
   "ops.col.id": "المعرف",
   "ops.col.operation": "العملية",
@@ -385,6 +390,7 @@ const ar: Record<DashboardKey, string> = {
   "ship.delivered": "تم التسليم",
   "ship.delayed": "متأخرة",
   "ship.inTransitShare": "شحنات قيد النقل",
+  "ship.emptyLive": "لا توجد شحنات استيراد متابَعة بعد.",
   "ship.track": "متابعة الشحنات",
   "shortcut.title": "اختصارات سريعة",
   "shortcut.addItem": "إضافة صنف",

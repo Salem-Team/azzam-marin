@@ -58,7 +58,7 @@ export function ItemPurchaseHistoryPanel({
       </p>
       <div className="overflow-x-auto rounded-[var(--am-radius-md)] border border-[var(--am-border-default)]">
         <table className="w-full min-w-[52rem] text-start text-[12.5px]">
-          <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+          <thead className="am-table-head">
             <tr>
               <th className="px-3 py-2">{to(locale, "po.number")}</th>
               <th className="px-3 py-2">{to(locale, "po.supplier")}</th>

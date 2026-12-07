@@ -16,12 +16,14 @@ import type { StockMovementType } from "@/lib/inventory-stock-store";
 import type { StatusTone } from "@/components/dashboard/status-badge";
 import type { WarehouseKind } from "@/types/warehouse";
 
-/** Matches dashboard KPI icon chip tones (status semantics, not brand chrome). */
+/** Token tones — readable in both light and dark themes. */
 export const WAREHOUSE_KPI_TONES = {
-  red: "bg-[#FDECEC] text-[#C62832]",
-  blue: "bg-[#EAF2FF] text-[#075DE8]",
-  amber: "bg-[#FFF4E5] text-[#B7791F]",
-  green: "bg-[#E8F7EF] text-[#16865A]",
+  red: "bg-[color-mix(in_srgb,var(--am-danger-600)_14%,var(--am-surface-raised))] text-[var(--am-danger-600)]",
+  blue: "bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
+  amber:
+    "bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
+  green:
+    "bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)]",
 } as const;
 
 export type WarehouseKpiTone = keyof typeof WAREHOUSE_KPI_TONES;
@@ -49,9 +51,9 @@ export function stockStatusTone(status: StockBalanceStatus): StatusTone {
 }
 
 export function stockQtyClass(status: StockBalanceStatus): string {
-  if (status === "available") return "text-[#16865A]";
+  if (status === "available") return "text-[var(--am-success-600)]";
   if (status === "low") return "text-[var(--am-blue-700)]";
-  return "text-[#C62832]";
+  return "text-[var(--am-danger-600)]";
 }
 
 export const PAGE_SIZE_OPTIONS = [10, 25, 50] as const;

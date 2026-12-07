@@ -192,7 +192,7 @@ export function EnginesTable({
       <div className="hidden min-w-0 overflow-x-auto xl:block">
         <table className="w-full min-w-[1080px] border-collapse text-start text-[12.5px]">
           <thead>
-            <tr className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_55%,var(--am-surface-raised))] text-[11px] font-semibold tracking-wide text-[var(--am-text-secondary)]">
+            <tr className="am-table-head border-b border-[var(--am-border-default)] tracking-wide">
               <th className="px-3 py-2.5 text-start">
                 {tc(locale, "catalog.col.index")}
               </th>

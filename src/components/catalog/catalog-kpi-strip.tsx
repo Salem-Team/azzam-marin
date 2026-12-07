@@ -50,7 +50,7 @@ export function CatalogKpiStrip({ cards }: { cards: readonly CatalogKpiCard[] })
         return (
           <article
             key={card.id}
-            className="am-surface-card relative flex min-w-0 items-stretch overflow-hidden"
+            className="am-kpi-tile relative min-h-0 items-stretch overflow-hidden p-0"
           >
             <span
               className={cn("absolute inset-y-0 start-0 w-[3px]", tone.accent)}

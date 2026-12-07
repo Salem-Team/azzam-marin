@@ -15,7 +15,11 @@
   --am-blue-700: #0066ff;
   --am-blue-600: #1a75ff;
   --am-blue-500: #3d8bff;
-  --am-blue-100: #e8f1ff;
+  --am-blue-100: #eaf2ff;
+
+  /* Selective violet for inventory / value KPIs (mockup accent — not a second brand). */
+  --am-purple-600: #6d28d9;
+  --am-purple-100: #f3e8ff;
 
   --am-red-700: #b92332;
   --am-red-600: #d62f3b;
@@ -48,9 +52,10 @@
   --am-danger-600: #c62832;
   --am-info-600: #1674d1;
 
-  --am-surface-page: #f4f7fc;
+  /* Cool workspace — matches Precision Marine mockup (#F0F4F8 family). */
+  --am-surface-page: #f0f4f8;
   --am-surface-raised: #ffffff;
-  --am-surface-sunken: #f1f5f9;
+  --am-surface-sunken: #e8eef5;
   --am-surface-sidebar: #07182f;
   --am-surface-sidebar-mid: #0b2345;
   --am-surface-sidebar-end: #12345a;
@@ -126,9 +131,11 @@
   --am-radius-xl: 16px;
   --am-radius-full: 9999px;
 
-  --am-shadow-sm: 0 1px 2px rgba(7, 24, 47, 0.05);
-  --am-shadow-md: 0 8px 24px rgba(7, 24, 47, 0.08);
-  --am-shadow-lg: 0 16px 40px rgba(7, 24, 47, 0.12);
+  /* Soft elevation — mockup: light navy-tinted shadows, not harsh black. */
+  --am-shadow-sm: 0 1px 3px rgba(11, 35, 69, 0.05);
+  --am-shadow-md: 0 6px 18px rgba(11, 35, 69, 0.08);
+  --am-shadow-lg: 0 14px 36px rgba(11, 35, 69, 0.11);
+  --am-shadow-card: 0 4px 14px rgba(11, 35, 69, 0.07);
 
   --am-icon-sm: 14px;
   --am-icon-md: 16px;
@@ -232,17 +239,27 @@ html[data-theme="dark"] {
   --am-focus-ring: #5b9bff;
   --am-focus-ring-offset: #121f33;
 
+  --am-chart-primary: #5b9bff;
+  --am-chart-secondary: #8eb4e0;
+  --am-chart-positive: #34a06f;
+  --am-chart-negative: #f07178;
+  --am-chart-warning: #d4a017;
+  --am-chart-muted: #9aabc2;
+  --am-chart-benchmark: #a8b8cd;
   --am-chart-grid: #2a4060;
-  --am-chart-axis: #b6c3d6;
+  --am-chart-axis: #c5d0e0;
   --am-chart-fill: rgba(37, 132, 255, 0.2);
 
   --am-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.36);
   --am-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
   --am-shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.5);
+  --am-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28);
 
   /* Keep status / accent hues readable on dark raised surfaces */
   --am-blue-700: #3b82f6;
   --am-blue-600: #4f8ff7;
+  --am-purple-600: #a78bfa;
+  --am-purple-100: rgba(167, 139, 250, 0.16);
   --am-success-600: #34a06f;
   --am-warning-600: #d4a017;
   --am-danger-600: #f07178;
@@ -952,6 +969,138 @@ html[dir="rtl"] body {
   background: var(--am-surface-raised);
   border: 1px solid var(--am-border-default);
   border-radius: var(--am-radius-lg);
+  box-shadow: var(--am-shadow-card);
+}
+
+/**
+ * System-wide Precision Marine chrome (mockup-aligned).
+ * Prefer these over per-page shadow/hex one-offs.
+ */
+.am-kpi-tile {
+  display: flex;
+  min-width: 0;
+  min-height: 88px;
+  height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 14px;
+  border: 1px solid var(--am-border-default);
+  background: var(--am-surface-raised);
+  padding: 0.875rem;
+  box-shadow: var(--am-shadow-card);
+  outline: none;
+  transition:
+    border-color var(--am-duration-fast) var(--am-ease-standard),
+    box-shadow var(--am-duration-fast) var(--am-ease-standard);
+}
+
+.am-kpi-tile:hover {
+  border-color: color-mix(in srgb, var(--am-blue-700) 28%, var(--am-border-default));
+  box-shadow: var(--am-shadow-md);
+}
+
+.am-kpi-tile:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.am-table-head {
+  background: color-mix(in srgb, var(--am-blue-100) 88%, var(--am-surface-raised));
+  color: var(--am-navy-800);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.am-table-row-hover {
+  transition: background-color var(--am-duration-fast) var(--am-ease-standard);
+}
+
+.am-table-row-hover:hover {
+  background: color-mix(in srgb, var(--am-blue-100) 28%, transparent);
+}
+
+.am-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  border-radius: var(--am-radius-md);
+  padding-inline: 0.875rem;
+  font-size: 12.5px;
+  font-weight: 600;
+  outline: none;
+  transition:
+    background-color var(--am-duration-fast) var(--am-ease-standard),
+    border-color var(--am-duration-fast) var(--am-ease-standard),
+    color var(--am-duration-fast) var(--am-ease-standard),
+    box-shadow var(--am-duration-fast) var(--am-ease-standard);
+}
+
+.am-btn--primary {
+  background: var(--am-blue-700);
+  color: var(--am-text-inverse);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--am-blue-700) 35%, transparent);
+}
+
+.am-btn--primary:hover {
+  background: var(--am-action-primary-hover);
+}
+
+.am-btn--primary:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.am-btn--secondary {
+  border: 1px solid var(--am-border-default);
+  background: var(--am-surface-raised);
+  color: var(--am-text-primary);
+}
+
+.am-btn--secondary:hover {
+  border-color: color-mix(in srgb, var(--am-blue-700) 28%, var(--am-border-default));
+  background: color-mix(in srgb, var(--am-blue-100) 55%, var(--am-surface-raised));
+}
+
+.am-btn--ghost {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--am-text-secondary);
+}
+
+.am-btn--ghost:hover {
+  background: color-mix(in srgb, var(--am-blue-100) 40%, transparent);
+  color: var(--am-text-primary);
+}
+
+.am-btn--sm {
+  height: 2rem;
+  padding-inline: 0.65rem;
+  font-size: 12px;
+}
+
+/* Legacy alias used in a few modules */
+.am-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  border-radius: var(--am-radius-md);
+  border: 1px solid var(--am-border-default);
+  background: var(--am-surface-raised);
+  padding-inline: 0.875rem;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--am-text-primary);
+  outline: none;
+  transition:
+    background-color var(--am-duration-fast) var(--am-ease-standard),
+    border-color var(--am-duration-fast) var(--am-ease-standard);
+}
+
+.am-btn-secondary:hover {
+  border-color: color-mix(in srgb, var(--am-blue-700) 28%, var(--am-border-default));
+  background: color-mix(in srgb, var(--am-blue-100) 55%, var(--am-surface-raised));
 }
 
 /* Purchase Orders list — selected row + high-contrast summary (reference fidelity). */
@@ -1009,28 +1158,11 @@ html[dir="rtl"] body {
   border-color: var(--am-border-default);
 }
 
+/* Dark mode uses the same semantic tokens as light — no light-paper override. */
 html[data-theme="dark"] .am-po-summary-card {
-  background: color-mix(in srgb, #f3f7fc 94%, var(--am-blue-100));
-  border-color: color-mix(in srgb, var(--am-blue-700) 20%, transparent);
-  box-shadow: 0 8px 24px color-mix(in srgb, #000 28%, transparent);
-}
-
-html[data-theme="dark"] .am-po-summary-card__eyebrow,
-html[data-theme="dark"] .am-po-summary-card__label {
-  color: #5b6b86;
-}
-
-html[data-theme="dark"] .am-po-summary-card__title,
-html[data-theme="dark"] .am-po-summary-card__value {
-  color: var(--am-navy-900);
-}
-
-html[data-theme="dark"] .am-po-summary-card__row {
-  border-color: color-mix(in srgb, var(--am-navy-900) 12%, transparent);
-}
-
-html[data-theme="dark"] .am-po-summary-card .am-focus-ring {
-  color: var(--am-navy-900);
+  background: var(--am-surface-raised);
+  border-color: color-mix(in srgb, var(--am-blue-700) 28%, var(--am-border-default));
+  box-shadow: var(--am-shadow-md);
 }
 
 .am-po-summary-card__notes {
@@ -1044,22 +1176,11 @@ html[data-theme="dark"] .am-po-summary-card .am-focus-ring {
   color: var(--am-text-primary);
 }
 
-html[data-theme="dark"] .am-po-summary-card__notes {
-  background: color-mix(in srgb, var(--am-navy-900) 6%, #fff);
-  color: #4a5a74;
-}
-
-html[data-theme="dark"] .am-po-summary-card__btn {
-  border-color: color-mix(in srgb, var(--am-navy-900) 16%, transparent);
-  background: #fff;
-  color: var(--am-navy-900);
-}
-
 .am-surface-panel {
   background: var(--am-surface-raised);
   border: 1px solid var(--am-border-default);
   border-radius: var(--am-radius-lg);
-  box-shadow: var(--am-shadow-md);
+  box-shadow: var(--am-shadow-card);
 }
 
 .am-table-scroll {
@@ -1985,19 +2106,19 @@ a.am-activity-item {
   pointer-events: none;
   position: absolute;
   inset: auto 0 0 0;
-  height: min(42%, 320px);
+  height: min(48%, 380px);
   z-index: 0;
-  opacity: 0.55;
+  opacity: 0.7;
   background:
     radial-gradient(
-      120% 80% at 8% 100%,
-      color-mix(in srgb, var(--am-blue-700) 14%, transparent) 0%,
-      transparent 58%
+      130% 90% at 0% 100%,
+      color-mix(in srgb, var(--am-blue-700) 16%, transparent) 0%,
+      transparent 62%
     ),
     radial-gradient(
-      110% 70% at 92% 100%,
-      color-mix(in srgb, var(--am-blue-700) 12%, transparent) 0%,
-      transparent 55%
+      120% 80% at 100% 100%,
+      color-mix(in srgb, var(--am-blue-500) 14%, transparent) 0%,
+      transparent 58%
     );
 }
 
@@ -2005,28 +2126,28 @@ a.am-activity-item {
 .am-dash-waves::after {
   content: "";
   position: absolute;
-  inset-inline: -8%;
-  height: 72px;
+  inset-inline: -10%;
   border-radius: 50%;
-  border: 1.5px solid color-mix(in srgb, var(--am-blue-700) 18%, transparent);
-  opacity: 0.55;
+  border: 1.5px solid color-mix(in srgb, var(--am-blue-700) 22%, transparent);
 }
 
 .am-dash-waves::before {
-  bottom: 18%;
-  transform: scaleX(1.05);
+  bottom: 22%;
+  height: 88px;
+  opacity: 0.5;
+  transform: scaleX(1.06);
 }
 
 .am-dash-waves::after {
-  bottom: 4%;
-  height: 96px;
-  opacity: 0.35;
-  transform: scaleX(1.12);
+  bottom: 6%;
+  height: 110px;
+  opacity: 0.32;
+  transform: scaleX(1.14);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .am-dash-waves {
-    opacity: 0.35;
+    opacity: 0.4;
   }
 }
 

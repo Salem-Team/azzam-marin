@@ -15,6 +15,7 @@ import {
   purchaseOrderDetailsHref,
   salesInvoicesHref,
   salesReturnsHref,
+  stockTransfersListHref,
   stocktakingDetailsHref,
   warehouseDetailsHref,
 } from "@/lib/record-routes";
@@ -63,8 +64,7 @@ export function stockMovementsHref(options?: {
 export function stockTransfersHref(options?: {
   highlight?: string;
 }): string {
-  if (!options?.highlight) return "/stock-transfers";
-  return `/stock-transfers?xfer=${encodeURIComponent(options.highlight)}`;
+  return stockTransfersListHref(options);
 }
 
 export interface RelatedDocumentLink {

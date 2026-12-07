@@ -5,10 +5,6 @@ import { useMemo } from "react";
 import { Ship } from "lucide-react";
 
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
-import {
-  SHIPMENT_IN_TRANSIT_SHARE,
-  SHIPMENT_STATUS,
-} from "@/config/mock-dashboard";
 import { td, type DashboardKey } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
 import { todayIsoDate } from "@/lib/browser-entity-store";
@@ -16,8 +12,8 @@ import { useImportShipments } from "@/lib/import-shipments-store";
 import { useLocale } from "@/providers/locale-provider";
 
 /**
- * Live import-shipment status when the store has rows; otherwise reference
- * composition (85% gauge) so the dashboard does not render as an empty hole.
+ * Live import-shipment status from the authoritative store.
+ * Empty store → honest zeros (no fabricated demo counts).
  */
 export function ShipmentStatusCard() {
   const { locale } = useLocale();
@@ -47,42 +43,29 @@ export function ShipmentStatusCard() {
   }, [shipments, today]);
 
   const tracked = counts.inTransit + counts.arrived + counts.delayed;
-  const useDemo = tracked === 0;
-  const display = useDemo
-    ? {
-        inTransit:
-          SHIPMENT_STATUS.find((row) => row.id === "in-transit")?.count ?? 3,
-        arrived:
-          SHIPMENT_STATUS.find((row) => row.id === "arrived")?.count ?? 2,
-        delayed:
-          SHIPMENT_STATUS.find((row) => row.id === "delayed")?.count ?? 1,
-        share: SHIPMENT_IN_TRANSIT_SHARE,
-      }
-    : {
-        ...counts,
-        share: Math.round((counts.inTransit / tracked) * 100),
-      };
+  const share =
+    tracked > 0 ? Math.round((counts.inTransit / tracked) * 100) : 0;
 
   const circumference = 2 * Math.PI * 54;
-  const dash = (display.share / 100) * circumference;
+  const dash = (share / 100) * circumference;
 
   const summary = [
     {
       id: "in-transit",
       labelKey: "ship.inTransit" as const,
-      count: display.inTransit,
+      count: counts.inTransit,
       color: "var(--am-blue-700)",
     },
     {
       id: "arrived",
       labelKey: "ship.arrivedAtPort" as const,
-      count: display.arrived,
+      count: counts.arrived,
       color: "var(--am-success-600)",
     },
     {
       id: "delayed",
       labelKey: "ship.delayed" as const,
-      count: display.delayed,
+      count: counts.delayed,
       color: "var(--am-danger-600)",
     },
   ];
@@ -96,41 +79,47 @@ export function ShipmentStatusCard() {
       className="min-h-0"
       bodyClassName="flex min-h-0 flex-1 flex-col items-center justify-between gap-3 pt-2"
     >
-      <div className="relative mx-auto size-[148px] shrink-0">
-        <svg
-          viewBox="0 0 128 128"
-          className="size-full -rotate-90"
-          aria-hidden
-        >
-          <circle
-            cx="64"
-            cy="64"
-            r="54"
-            fill="none"
-            stroke="color-mix(in srgb, var(--am-blue-700) 12%, var(--am-surface-page))"
-            strokeWidth="12"
-          />
-          <circle
-            cx="64"
-            cy="64"
-            r="54"
-            fill="none"
-            stroke="var(--am-blue-700)"
-            strokeWidth="12"
-            strokeLinecap="round"
-            strokeDasharray={`${dash} ${circumference}`}
-            className="am-transition-transform"
-          />
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <p className="text-[28px] font-bold leading-none tracking-tight text-[var(--am-text-primary)]">
-            {display.share}%
-          </p>
-          <p className="mt-1 max-w-[6.5rem] text-[11px] font-medium leading-snug text-[var(--am-text-secondary)]">
-            {td(locale, "ship.inTransitShare")}
-          </p>
+      {tracked === 0 ? (
+        <p className="px-3 py-6 text-center text-[13px] text-[var(--am-text-secondary)]">
+          {td(locale, "ship.emptyLive")}
+        </p>
+      ) : (
+        <div className="relative mx-auto size-[148px] shrink-0">
+          <svg
+            viewBox="0 0 128 128"
+            className="size-full -rotate-90"
+            aria-hidden
+          >
+            <circle
+              cx="64"
+              cy="64"
+              r="54"
+              fill="none"
+              stroke="color-mix(in srgb, var(--am-blue-700) 12%, var(--am-surface-page))"
+              strokeWidth="12"
+            />
+            <circle
+              cx="64"
+              cy="64"
+              r="54"
+              fill="none"
+              stroke="var(--am-blue-700)"
+              strokeWidth="12"
+              strokeLinecap="round"
+              strokeDasharray={`${dash} ${circumference}`}
+              className="am-transition-transform"
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <p className="text-[28px] font-bold leading-none tracking-tight text-[var(--am-text-primary)]">
+              {share}%
+            </p>
+            <p className="mt-1 max-w-[6.5rem] text-[11px] font-medium leading-snug text-[var(--am-text-secondary)]">
+              {td(locale, "ship.inTransitShare")}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       <ul className="grid w-full grid-cols-3 gap-2">
         {summary.map((row) => (

@@ -68,7 +68,7 @@ export function SparePartCard({
       className={cn(
         "group relative flex min-w-0 flex-col overflow-hidden rounded-[var(--am-radius-lg)]",
         "border border-[var(--am-border-default)] bg-[var(--am-surface-raised)]",
-        "shadow-[var(--am-shadow-sm)] transition-[border-color,box-shadow]",
+        "shadow-[var(--am-shadow-card)] transition-[border-color,box-shadow]",
         "hover:border-[color-mix(in_srgb,var(--am-blue-700)_35%,var(--am-border-default))]",
         "hover:shadow-[var(--am-shadow-md)]",
       )}
@@ -181,7 +181,6 @@ export function SparePartCard({
                   ? "text-[var(--am-success-600)]"
                   : "text-[var(--am-danger-600)]",
               )}
-              title={tc(locale, "spare.stock.demoHint")}
             >
               {stockLabel}
             </p>

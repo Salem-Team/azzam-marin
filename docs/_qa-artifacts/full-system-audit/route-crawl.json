@@ -1,0 +1,571 @@
+{
+  "auditedAt": "2026-12-05T15:22:36.494Z",
+  "browser": {
+    "pageId": 50,
+    "baseUrl": "http://localhost:3000",
+    "isolatedContext": "azzam-chrome-qa"
+  },
+  "crawlMethods": {
+    "mcpNavigateEvaluate": 9,
+    "playwrightWithExportedLocalStorage": 35
+  },
+  "summary": {
+    "totalRoutes": 44,
+    "pass": 44,
+    "fail": 0,
+    "failPaths": [],
+    "consoleWarnings": [
+      {
+        "path": "/dashboard",
+        "consoleCritical": "Hydration failed (KPI liquidity EGP 38,800 vs EGP 0)"
+      },
+      {
+        "path": "/bulk-price-updates",
+        "consoleCritical": "The result of getServerSnapshot should be cached to avoid an infinite loop"
+      },
+      {
+        "path": "/price-history",
+        "consoleCritical": "The result of getServerSnapshot should be cached to avoid an infinite loop"
+      },
+      {
+        "path": "/settings/document-numbering",
+        "consoleCritical": "The result of getServerSnapshot should be cached to avoid an infinite loop"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "path": "/dashboard",
+      "h1Text": "Marine spare parts · Global trade",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": "Hydration failed (KPI liquidity EGP 38,800 vs EGP 0)"
+    },
+    {
+      "path": "/items",
+      "h1Text": "Items",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/spare-parts",
+      "h1Text": "Spare Parts",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/marine-engines",
+      "h1Text": "Marine Engines",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/cross-reference",
+      "h1Text": "Cross Reference & Alternative Parts",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/warehouses",
+      "h1Text": "Inventory & warehouse management",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/stock-movements",
+      "h1Text": "Stock movements",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/stock-transfers",
+      "h1Text": "Stock transfers",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/stock-adjustments",
+      "h1Text": "Stock adjustments",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/stocktaking",
+      "h1Text": "Stocktaking",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/low-stock",
+      "h1Text": "Low Stock Items",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/suppliers",
+      "h1Text": "Suppliers List",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/purchase-orders",
+      "h1Text": "Purchase orders",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/goods-receipts",
+      "h1Text": "Goods receipts",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/import-shipments",
+      "h1Text": "Import shipments",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/import-costs",
+      "h1Text": "Import costs",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/purchase-invoices",
+      "h1Text": "Purchase invoices",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/customers",
+      "h1Text": "Customers",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/quotations",
+      "h1Text": "Quotations",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/sales-invoices",
+      "h1Text": "Sales invoices",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/sales-returns",
+      "h1Text": "Sales returns",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/price-lists",
+      "h1Text": "Price lists",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/exchange-rates",
+      "h1Text": "Exchange rates",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/bulk-price-updates",
+      "h1Text": "Bulk price updates",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": true,
+      "hasExport": false,
+      "consoleCritical": "The result of getServerSnapshot should be cached to avoid an infinite loop"
+    },
+    {
+      "path": "/automatic-repricing",
+      "h1Text": "Automatic repricing",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/price-history",
+      "h1Text": "Price history",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": "The result of getServerSnapshot should be cached to avoid an infinite loop"
+    },
+    {
+      "path": "/finance",
+      "h1Text": "Financial overview",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/cashboxes",
+      "h1Text": "Cashboxes",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/bank-accounts",
+      "h1Text": "Bank accounts",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/receipts-payments",
+      "h1Text": "Receipts & payments",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/customer-balances",
+      "h1Text": "Customer balances",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/supplier-balances",
+      "h1Text": "Supplier balances",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": true,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/reports/sales",
+      "h1Text": "Sales reports",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": false,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/reports/inventory",
+      "h1Text": "Inventory reports",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": false,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/reports/purchasing-import",
+      "h1Text": "Purchasing & import",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/reports/profit",
+      "h1Text": "Profit estimate",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/reports/financial",
+      "h1Text": "Financial reports",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": true,
+      "consoleCritical": null
+    },
+    {
+      "path": "/audit-log",
+      "h1Text": "Audit / activity log",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/settings/users",
+      "h1Text": "Users & roles",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/settings/company",
+      "h1Text": "Company profile",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/settings/document-numbering",
+      "h1Text": "Document numbering",
+      "ok": true,
+      "hasTable": true,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": "The result of getServerSnapshot should be cached to avoid an infinite loop"
+    },
+    {
+      "path": "/settings/languages",
+      "h1Text": "Languages",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/settings/hardware",
+      "h1Text": "Hardware integration",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    },
+    {
+      "path": "/settings/backup",
+      "h1Text": "Backup & restore",
+      "ok": true,
+      "hasTable": false,
+      "hasImport": false,
+      "hasExport": false,
+      "consoleCritical": null
+    }
+  ],
+  "deepSmoke": {
+    "settingsUsers": {
+      "createUserWorks": true,
+      "feOnlyDirectory": true,
+      "copyNotes": "Directory stored in browser until user APIs connected",
+      "createdEmail": "qa-full-2026@azzammarine.local"
+    },
+    "spareParts": {
+      "listOk": true,
+      "detailViaGridOpenRecord": false,
+      "detailViaDirectUrl": {
+        "path": "/spare-parts/sp-001",
+        "h1": "Yanmar Oil Filter 6LY2",
+        "ok": true
+      }
+    },
+    "marineEngines": {
+      "listOk": true,
+      "detailViaDirectUrl": {
+        "path": "/marine-engines/eng-001",
+        "h1": "Yanmar 6LY3-ETP",
+        "ok": true
+      }
+    },
+    "quotations": {
+      "draftCreated": true,
+      "prefix": "QA-FULL-2026",
+      "customer": "QA-INT-2026 Integration Customer (QA-INT-2026-CUS-001)",
+      "lineItem": "ITM-0001 — Marine Engine Oil 15W-40",
+      "notes": "QA-FULL-2026 draft quotation smoke"
+    },
+    "importShipments": {
+      "listOk": true,
+      "h1": "Import shipments"
+    },
+    "importCosts": {
+      "listOk": true,
+      "h1": "Import costs"
+    },
+    "crossReference": {
+      "pageOk": true,
+      "h1": "Cross Reference & Alternative Parts",
+      "importExport": true
+    },
+    "priceListsExchangeRates": {
+      "priceLists": {
+        "hasTable": true,
+        "hasImport": true,
+        "hasExport": true
+      },
+      "exchangeRates": {
+        "hasTable": true
+      }
+    },
+    "reports": {
+      "/reports/sales": {
+        "h1": "Sales reports",
+        "kpisVerified": [
+          "draft/posted quotation totals",
+          "USD 1,000 draft",
+          "USD 450 posted (2)"
+        ]
+      },
+      "/reports/inventory": {
+        "h1": "Inventory reports",
+        "hasTable": true,
+        "hasExport": true
+      },
+      "/reports/purchasing-import": {
+        "h1": "Purchasing & import",
+        "hasExport": true
+      },
+      "/reports/profit": {
+        "h1": "Profit estimate"
+      },
+      "/reports/financial": {
+        "h1": "Financial reports",
+        "hasExport": true
+      }
+    },
+    "sotSnapshotFile": "sot-snapshot.json",
+    "sotSnapshot": {
+      "capturedAt": "2026-12-05T15:22:14.574Z",
+      "cashboxes": [
+        {
+          "id": "cb-0002",
+          "name": "MCP Audit Cash",
+          "balance": 540,
+          "currency": "USD"
+        },
+        {
+          "id": "cb-main",
+          "name": "Main cashbox",
+          "balance": 0,
+          "currency": "USD"
+        }
+      ],
+      "banks": [
+        {
+          "id": "bank-0002",
+          "balance": 50,
+          "currency": "USD"
+        },
+        {
+          "id": "bank-usd",
+          "balance": 210,
+          "currency": "USD"
+        }
+      ],
+      "warehouseStock": {
+        "item-001": {
+          "warehouseId": "wh-main",
+          "itemId": "item-001",
+          "qty": 48,
+          "updatedAt": "2026-12-05T14:47:31.018Z"
+        },
+        "item-003": {
+          "warehouseId": "wh-main",
+          "itemId": "item-003",
+          "qty": 14,
+          "updatedAt": "2026-12-05T14:43:28.146Z"
+        },
+        "item-004": {
+          "warehouseId": "wh-main",
+          "itemId": "item-004",
+          "qty": 10,
+          "updatedAt": "2026-12-05T14:44:59.738Z"
+        }
+      },
+      "accountsPayableOutstanding": {
+        "invoiceCount": 0,
+        "totalOutstanding": 0,
+        "invoices": []
+      },
+      "customersCount": 4
+    }
+  }
+}

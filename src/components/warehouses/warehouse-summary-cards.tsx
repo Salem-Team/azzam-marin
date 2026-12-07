@@ -71,7 +71,7 @@ export function WarehouseSummaryCards({
               aria-label={locale === "ar" ? w.nameAr : w.nameEn}
               className={cn(
                 "group flex h-full w-full min-w-0 flex-col gap-3 rounded-[10px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] p-3.5 text-start",
-                "shadow-[var(--am-shadow-sm)] outline-none am-transition-colors",
+                "shadow-[var(--am-shadow-card)] outline-none am-transition-colors",
                 "hover:border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] hover:shadow-[var(--am-shadow-md)]",
                 "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)] focus-visible:ring-offset-2",
               )}

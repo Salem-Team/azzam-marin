@@ -18,7 +18,10 @@ import {
   convertUsdToEgp,
   getLatestExchangeRate,
 } from "@/lib/exchange-rates-store";
-import { getItemById } from "@/lib/items-store";
+import {
+  getItemById,
+  syncCatalogSellEgpFromApprovedFx,
+} from "@/lib/items-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import {
   getPriceListById,
@@ -121,12 +124,19 @@ function scheduleHydrate() {
 }
 
 function ensureHydrated() {
-  if (!hydrated && canUseBrowserStorage()) applyStored();
+  if (hydrated || !canUseBrowserStorage()) return;
+  applyStored();
+  emit();
 }
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
   scheduleHydrate();
+  if (hydrated) {
+    queueMicrotask(() => {
+      if (listeners.has(listener)) listener();
+    });
+  }
   return () => listeners.delete(listener);
 }
 
@@ -254,16 +264,21 @@ function proposedPriceForLine(
   };
 }
 
-export function dryRunAutoReprice(ruleId: string): AutoRepricePreviewLine[] {
+export function dryRunAutoReprice(
+  ruleId: string,
+  opts?: { itemIds?: readonly string[] },
+): AutoRepricePreviewLine[] {
   ensureHydrated();
   const rule = getAutoRepriceRule(ruleId);
   if (!rule) throw new Error("rule-not-found");
   const list = getPriceListById(rule.priceListId);
   if (!list) throw new Error("list-not-found");
+  const idFilter = opts?.itemIds?.length ? new Set(opts.itemIds) : null;
 
   const lines: AutoRepricePreviewLine[] = [];
   for (const row of list.items) {
     if (row.currency !== rule.currency) continue;
+    if (idFilter && !idFilter.has(row.itemId)) continue;
     const item = getItemById(row.itemId);
     if (rule.ruleType === "fx_linked" && item?.excludeFromFxReprice) {
       continue;
@@ -283,14 +298,18 @@ export function dryRunAutoReprice(ruleId: string): AutoRepricePreviewLine[] {
   return lines;
 }
 
-export function applyAutoReprice(ruleId: string): AutoRepricePreviewLine[] {
+export function applyAutoReprice(
+  ruleId: string,
+  opts?: { itemIds?: readonly string[] },
+): AutoRepricePreviewLine[] {
   ensureHydrated();
   const rule = getAutoRepriceRule(ruleId);
   if (!rule) throw new Error("rule-not-found");
   if (!rule.active) throw new Error("rule-inactive");
-  const preview = dryRunAutoReprice(ruleId);
+  const preview = dryRunAutoReprice(ruleId, opts);
   const list = getPriceListById(rule.priceListId);
   if (!list) throw new Error("list-not-found");
+  const fx = getLatestExchangeRate();
 
   for (const line of preview) {
     const existing = list.items.find((i) => i.itemId === line.itemId);
@@ -310,6 +329,15 @@ export function applyAutoReprice(ruleId: string): AutoRepricePreviewLine[] {
     );
   }
 
+  if (rule.ruleType === "fx_linked" && fx && rule.currency === "EGP") {
+    syncCatalogSellEgpFromApprovedFx({
+      itemIds: preview.map((l) => l.itemId),
+      egpPerUsd: fx.egpPerUsd,
+      reasonEn: `Catalog sell EGP synced after auto reprice ${rule.nameEn}`,
+      reasonAr: `مزامنة سعر البيع بالجنيه بعد إعادة التسعير ${rule.nameAr}`,
+    });
+  }
+
   const actor = currentActivityActor();
   logClientActivity({
     entityType: "auto_reprice_rule",
@@ -322,6 +350,12 @@ export function applyAutoReprice(ruleId: string): AutoRepricePreviewLine[] {
   });
 
   return preview;
+}
+
+/** Active fx_linked rules — used after FX update confirmation (never silent). */
+export function listActiveFxLinkedRules(): readonly AutoRepriceRule[] {
+  ensureHydrated();
+  return rules.filter((r) => r.active && r.ruleType === "fx_linked");
 }
 
 export function __resetAutomaticRepricingStoreForTests(

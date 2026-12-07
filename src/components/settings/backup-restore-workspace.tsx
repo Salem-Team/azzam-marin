@@ -93,15 +93,7 @@ function BackupInner() {
 
   return (
     <PageFrame className="am-page--flow gap-3">
-      <div>
-        <h1 className="am-text-page-title">{ts(locale, "set.backup.title")}</h1>
-        <p className="mt-1 max-w-2xl text-[12px] text-[var(--am-text-secondary)]">
-          {ts(locale, "set.backup.hint")}
-        </p>
-        <p className="mt-2 max-w-2xl text-[11px] text-[var(--am-text-tertiary)]">
-          {ts(locale, "set.backup.browserOnly")}
-        </p>
-      </div>
+      <h1 className="am-text-page-title">{ts(locale, "set.backup.title")}</h1>
       <PageSurface fill={false} className="flex flex-wrap gap-2 p-4">
         <button
           type="button"

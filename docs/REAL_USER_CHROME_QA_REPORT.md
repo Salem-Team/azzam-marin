@@ -1,10 +1,10 @@
 # Real User Chrome QA Report — AZZAM MARINE ERP
 
-**Date:** 2026-12-04 (final operational quality closure)  
+**Date:** 2026-12-04 (final operational quality closure) · **Integrated cycle addendum:** 2026-12-05  
 **Environment:** Google Chrome via DevTools MCP · `http://localhost:3000` · isolated storage context `azzam-chrome-qa`  
 **Constraint:** Frontend-only (browser `localStorage`) — no server ACID, CoA, GL, or JE claims  
 **Objective:** Execute Annex business journeys as a real user, fix actionable defects, retest in Chrome  
-**Closure companion:** [`FINAL_OPERATIONAL_QUALITY_CLOSURE_REPORT.md`](./FINAL_OPERATIONAL_QUALITY_CLOSURE_REPORT.md)
+**Closure companion:** [`FINAL_OPERATIONAL_QUALITY_CLOSURE_REPORT.md`](./FINAL_OPERATIONAL_QUALITY_CLOSURE_REPORT.md) · [`INTEGRATED_BUSINESS_CYCLE_AUDIT.md`](./INTEGRATED_BUSINESS_CYCLE_AUDIT.md)
 
 ---
 
@@ -177,3 +177,24 @@ Full register: [`ERP_BUSINESS_PROCESS_GAP_REGISTER.md`](./ERP_BUSINESS_PROCESS_G
 - [x] Final closure report written
 
 **Verdict:** FE ERP critical paths — including complete stocktaking lifecycle — are usable end-to-end in Chrome. Remaining items are backend/architecture limits or Annex OUT_OF_SCOPE decisions.
+
+---
+
+## 11. Integrated business cycle addendum (2026-12-05)
+
+Cross-module Chrome journey with unique `QA-INT-2026-*` masters in the same `azzam-chrome-qa` context:
+
+| Journey | Result |
+| --- | --- |
+| SUP-2444 → PO-0041 → GR-0013 → PI-2026-0002 → PAY-0008 | **PASS** |
+| CUS → SI-2026-0002 → issue → RCT-0009 | **PASS** |
+| SR-2026-0002 → restock + surplus 100 | **PASS** |
+| Transfer 3 units conserved | **PASS** |
+| Partial GR PO-0042 (6+4) | **PASS** |
+| Insufficient stock SI-0003 | **PASS** |
+| Reload + finance KPI USD 1,000 | **PASS** |
+| Stocktaking Create→Post (STK-0001) | **PASS** (49→48) |
+| Full supplier settlement PAY-0010 | **PASS** (AP QA 0) |
+| Dark + mobile ~390 supplier balances | **PASS** |
+
+Evidence: [`INTEGRATED_BUSINESS_CYCLE_AUDIT.md`](./INTEGRATED_BUSINESS_CYCLE_AUDIT.md) · [`CROSS_MODULE_FINANCIAL_INVENTORY_RECONCILIATION.md`](./CROSS_MODULE_FINANCIAL_INVENTORY_RECONCILIATION.md) · suite **445/445**. Decision: **GO**.

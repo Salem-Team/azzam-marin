@@ -7,12 +7,17 @@ import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { to } from "@/i18n/ops";
-import { formatIsoDate } from "@/lib/format";
+import {
+  applyAutoReprice,
+  listActiveFxLinkedRules,
+} from "@/lib/automatic-repricing-store";
+import { formatDateTime, formatIsoDate } from "@/lib/format";
 import {
   addExchangeRate,
   convertUsdToEgp,
   useExchangeRates,
 } from "@/lib/exchange-rates-store";
+import { syncCatalogSellEgpFromApprovedFx } from "@/lib/items-store";
 import { useLocale } from "@/providers/locale-provider";
 
 function ExchangeRatesInner() {
@@ -20,6 +25,8 @@ function ExchangeRatesInner() {
   const toast = useToast();
   const rates = useExchangeRates();
   const [open, setOpen] = useState(false);
+  const [repriceOpen, setRepriceOpen] = useState(false);
+  const [pendingRate, setPendingRate] = useState<number | null>(null);
   const [egpPerUsd, setEgpPerUsd] = useState("");
   const [effectiveDate, setEffectiveDate] = useState("");
   const [notes, setNotes] = useState("");
@@ -33,13 +40,46 @@ function ExchangeRatesInner() {
 
   function save() {
     try {
-      addExchangeRate({ egpPerUsd, effectiveDate, notes });
+      const record = addExchangeRate({ egpPerUsd, effectiveDate, notes });
       toast.push(to(locale, "ops.saveSuccess"));
       setOpen(false);
       setEgpPerUsd("");
       setNotes("");
+      const fxRules = listActiveFxLinkedRules();
+      if (fxRules.length > 0) {
+        setPendingRate(record.egpPerUsd);
+        setRepriceOpen(true);
+      }
     } catch {
       toast.push(to(locale, "ops.saveError"), "error");
+    }
+  }
+
+  function confirmReprice() {
+    if (pendingRate == null) {
+      setRepriceOpen(false);
+      return;
+    }
+    try {
+      let lines = 0;
+      for (const rule of listActiveFxLinkedRules()) {
+        lines += applyAutoReprice(rule.id).length;
+      }
+      syncCatalogSellEgpFromApprovedFx({
+        egpPerUsd: pendingRate,
+        reasonEn: "Catalog sell EGP synced after FX update confirmation",
+        reasonAr: "مزامنة أسعار البيع بالجنيه بعد تأكيد تحديث سعر الصرف",
+      });
+      toast.push(
+        locale === "ar"
+          ? `تم تطبيق إعادة التسعير (${lines} سطر)`
+          : `Repricing applied (${lines} lines)`,
+      );
+    } catch {
+      toast.push(to(locale, "ops.saveError"), "error");
+    } finally {
+      setRepriceOpen(false);
+      setPendingRate(null);
     }
   }
 
@@ -50,16 +90,10 @@ function ExchangeRatesInner() {
           <h1 className="am-text-page-title">
             {locale === "ar" ? "أسعار الصرف" : "Exchange rates"}
           </h1>
-          <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
-            {to(locale, "ops.demoPersist")}{" "}
-            {locale === "ar"
-              ? "ليست أسعار سوق حية."
-              : "Not live market data."}
-          </p>
         </div>
         <button
           type="button"
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+          className="am-btn am-btn--primary am-focus-ring"
           onClick={() => setOpen(true)}
         >
           <Plus className="size-3.5" aria-hidden />
@@ -82,7 +116,7 @@ function ExchangeRatesInner() {
           </p>
         ) : (
           <table className="w-full min-w-[32rem] text-start text-[12.5px]">
-            <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+            <thead className="am-table-head">
               <tr>
                 <th className="px-3 py-2.5">
                   {locale === "ar" ? "تاريخ السريان" : "Effective"}
@@ -90,6 +124,12 @@ function ExchangeRatesInner() {
                 <th className="px-3 py-2.5">EGP / USD</th>
                 <th className="px-3 py-2.5">
                   {locale === "ar" ? "المصدر" : "Source"}
+                </th>
+                <th className="px-3 py-2.5">
+                  {locale === "ar" ? "المستخدم" : "User"}
+                </th>
+                <th className="px-3 py-2.5">
+                  {locale === "ar" ? "وقت التسجيل" : "Recorded"}
                 </th>
                 <th className="px-3 py-2.5">
                   {locale === "ar" ? "ملاحظات" : "Notes"}
@@ -109,6 +149,12 @@ function ExchangeRatesInner() {
                     {r.egpPerUsd}
                   </td>
                   <td className="px-3 py-2.5">{r.source}</td>
+                  <td className="px-3 py-2.5">
+                    {locale === "ar" ? r.createdByNameAr : r.createdByNameEn}
+                  </td>
+                  <td className="px-3 py-2.5" dir="ltr">
+                    {formatDateTime(r.createdAt, locale)}
+                  </td>
                   <td className="px-3 py-2.5 text-[var(--am-text-secondary)]">
                     {r.notes || "—"}
                   </td>
@@ -179,6 +225,47 @@ function ExchangeRatesInner() {
             />
           </label>
         </div>
+      </ModalDialog>
+
+      <ModalDialog
+        open={repriceOpen}
+        onClose={() => {
+          setRepriceOpen(false);
+          setPendingRate(null);
+        }}
+        title={
+          locale === "ar"
+            ? "تطبيق إعادة التسعير؟"
+            : "Apply automatic repricing?"
+        }
+        size="md"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border px-3 text-[12.5px] font-semibold"
+              onClick={() => {
+                setRepriceOpen(false);
+                setPendingRate(null);
+              }}
+            >
+              {locale === "ar" ? "لاحقًا" : "Later"}
+            </button>
+            <button
+              type="button"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              onClick={confirmReprice}
+            >
+              {locale === "ar" ? "تطبيق" : "Apply"}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-[13px] text-[var(--am-text-secondary)]">
+          {locale === "ar"
+            ? "تم حفظ سعر الصرف. هل تريد تطبيق قواعد إعادة التسعير المرتبطة بسعر الصرف الآن؟ لن يتم التطبيق دون تأكيدك."
+            : "FX rate saved. Apply active FX-linked reprice rules now? Nothing applies without your confirmation."}
+        </p>
       </ModalDialog>
     </PageFrame>
   );

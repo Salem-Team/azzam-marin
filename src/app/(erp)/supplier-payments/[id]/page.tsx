@@ -1,18 +1,19 @@
-import { SupplierPaymentRecordView } from "@/components/suppliers/supplier-transaction-record-view";
-import { allSupplierLinkedPaymentIds } from "@/config/mock-supplier-ledger";
-import { decodeRecordParam } from "@/lib/record-routes";
+import { redirect } from "next/navigation";
+
+import {
+  decodeRecordParam,
+  receiptsPaymentsHref,
+} from "@/lib/record-routes";
 
 export const instant = false;
-
-export function generateStaticParams() {
-  return allSupplierLinkedPaymentIds().map((id) => ({ id }));
-}
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
+/** Legacy demo payment route → live receipts/payments directory. */
 export default async function SupplierPaymentRecordPage({ params }: PageProps) {
   const { id: raw } = await params;
-  return <SupplierPaymentRecordView id={decodeRecordParam(raw)} />;
+  const id = decodeRecordParam(raw);
+  redirect(receiptsPaymentsHref({ highlight: id }));
 }

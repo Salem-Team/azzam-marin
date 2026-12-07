@@ -147,7 +147,7 @@ function LowStockDirectoryInner() {
 
       <PageSurface
         fill={false}
-        className="min-w-0 max-w-full overflow-x-clip p-0 shadow-[var(--am-shadow-sm)]"
+        className="min-w-0 max-w-full overflow-x-clip p-0 shadow-[var(--am-shadow-card)]"
       >
         <div className="flex flex-col gap-2.5 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,var(--am-surface-raised))] px-3 py-3 sm:px-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -222,7 +222,7 @@ function LowStockDirectoryInner() {
             </ul>
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[40rem] text-start text-[12.5px]">
-                <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                <thead className="am-table-head">
                   <tr>
                     <th className="px-3 py-2.5">
                       {td(locale, "lowStock.col.part")}

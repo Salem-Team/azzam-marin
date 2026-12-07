@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import { currentActivityActor } from "@/lib/activity-actor";
 import {
   generatePrefixedId,
   getBrowserLocalStorage,
@@ -26,6 +27,9 @@ const SEED: readonly ExchangeRateRecord[] = [
     source: "system",
     notes: "Seed demo rate — not live market data",
     createdAt: "2026-01-01T00:00:00.000Z",
+    createdByUserId: "system",
+    createdByNameEn: "System",
+    createdByNameAr: "النظام",
   },
 ];
 
@@ -58,6 +62,9 @@ function normalize(raw: ExchangeRateRecord): ExchangeRateRecord {
     source: raw.source || "manual",
     notes: raw.notes?.trim() ?? "",
     createdAt: raw.createdAt || nowIso(),
+    createdByUserId: raw.createdByUserId || "system",
+    createdByNameEn: raw.createdByNameEn || "System",
+    createdByNameAr: raw.createdByNameAr || "النظام",
   };
 }
 
@@ -86,12 +93,19 @@ function scheduleHydrate() {
 }
 
 function ensureHydrated() {
-  if (!hydrated && canUseBrowserStorage()) applyStored();
+  if (hydrated || !canUseBrowserStorage()) return;
+  applyStored();
+  emit();
 }
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
   scheduleHydrate();
+  if (hydrated) {
+    queueMicrotask(() => {
+      if (listeners.has(listener)) listener();
+    });
+  }
   return () => {
     listeners.delete(listener);
   };
@@ -149,6 +163,7 @@ export function addExchangeRate(
     throw new ExchangeRateError("invalid-rate");
   }
   const previous = getLatestExchangeRate();
+  const actor = currentActivityActor();
   const record = normalize({
     id: generatePrefixedId(
       "fx",
@@ -159,6 +174,9 @@ export function addExchangeRate(
     source: "manual",
     notes: values.notes,
     createdAt: nowIso(),
+    createdByUserId: actor.userId,
+    createdByNameEn: actor.nameEn,
+    createdByNameAr: actor.nameAr,
   });
   rates = [record, ...rates.map(normalize)];
   persist();
@@ -168,8 +186,8 @@ export function addExchangeRate(
       entityType: "exchange-rate",
       entityId: record.id,
       action: "create",
-      summaryEn: `Exchange rate set to ${record.egpPerUsd} EGP/USD (effective ${record.effectiveDate})`,
-      summaryAr: `تعيين سعر الصرف ${record.egpPerUsd} ج.م/دولار (ساري ${record.effectiveDate})`,
+      summaryEn: `Exchange rate set to ${record.egpPerUsd} EGP/USD (effective ${record.effectiveDate}) by ${actor.nameEn}`,
+      summaryAr: `تعيين سعر الصرف ${record.egpPerUsd} ج.م/دولار (ساري ${record.effectiveDate}) بواسطة ${actor.nameAr}`,
       detailBefore: previous
         ? JSON.stringify({
             egpPerUsd: previous.egpPerUsd,
@@ -181,6 +199,7 @@ export function addExchangeRate(
         egpPerUsd: record.egpPerUsd,
         effectiveDate: record.effectiveDate,
         id: record.id,
+        userId: actor.userId,
       }),
     });
   } catch {

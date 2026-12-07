@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { PaginationBar } from "@/components/ui/pagination-bar";
+import { tc, tcCount } from "@/i18n/catalog";
 import { to } from "@/i18n/ops";
 import {
   activityActorDisplayName,
@@ -16,14 +18,18 @@ import { formatDateTime } from "@/lib/format";
 import { activityEntityHref } from "@/lib/purchasing-cross-module";
 import { useLocale } from "@/providers/locale-provider";
 
+const PAGE_SIZES = [10, 25, 50] as const;
+
 export function AuditLogDirectory() {
-  const { locale } = useLocale();
+  const { locale, dir } = useLocale();
   const events = useClientActivity();
   const [query, setQuery] = useState("");
   const [moduleFilter, setModuleFilter] = useState("all");
   const [actionFilter, setActionFilter] = useState("all");
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<(typeof PAGE_SIZES)[number]>(25);
 
   const modules = useMemo(() => {
     const set = new Set(events.map((e) => e.entityType).filter(Boolean));
@@ -66,34 +72,39 @@ export function AuditLogDirectory() {
     });
   }, [events, query, moduleFilter, actionFilter, period]);
 
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, pageCount);
+  const paged = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filtered.slice(start, start + pageSize);
+  }, [filtered, safePage, pageSize]);
+
   const inputClass =
     "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
 
   return (
     <PageFrame className="am-page--flow gap-3">
-      <div>
-        <h1 className="am-text-page-title">
-          {locale === "ar" ? "سجل العمليات (تدقيق واجهة)" : "Audit / activity log"}
-        </h1>
-        <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
-          {locale === "ar"
-            ? "سجلات حساسة محلية في المتصفح: المستخدم، الإجراء، السجل، والتفاصيل قبل/بعد عند توفرها. ليست تدقيق خادم محميًا من التلاعب."
-            : "Browser-local sensitive-operation records: user, action, record, and before/after detail when available. Not a tamper-proof server audit."}{" "}
-          {to(locale, "ops.demoPersist")}
-        </p>
-      </div>
+      <h1 className="am-text-page-title">
+        {locale === "ar" ? "سجل العمليات (تدقيق واجهة)" : "Audit / activity log"}
+      </h1>
       <PageSurface fill={false} className="overflow-hidden">
         <div className="grid gap-2 border-b border-[var(--am-border-default)] p-3 sm:grid-cols-2 lg:grid-cols-4">
           <input
             className={inputClass}
             placeholder={to(locale, "ops.search")}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
           />
           <select
             className={inputClass}
             value={moduleFilter}
-            onChange={(e) => setModuleFilter(e.target.value)}
+            onChange={(e) => {
+              setModuleFilter(e.target.value);
+              setPage(1);
+            }}
             aria-label={locale === "ar" ? "الوحدة" : "Module"}
           >
             <option value="all">
@@ -108,7 +119,10 @@ export function AuditLogDirectory() {
           <select
             className={inputClass}
             value={actionFilter}
-            onChange={(e) => setActionFilter(e.target.value)}
+            onChange={(e) => {
+              setActionFilter(e.target.value);
+              setPage(1);
+            }}
             aria-label={locale === "ar" ? "الإجراء" : "Action"}
           >
             <option value="all">
@@ -120,7 +134,13 @@ export function AuditLogDirectory() {
               </option>
             ))}
           </select>
-          <DateRangeFilter value={period} onChange={setPeriod} />
+          <DateRangeFilter
+            value={period}
+            onChange={(next) => {
+              setPeriod(next);
+              setPage(1);
+            }}
+          />
         </div>
         {filtered.length === 0 ? (
           <p className="p-6 text-center text-[13px] text-[var(--am-text-secondary)]">
@@ -128,7 +148,7 @@ export function AuditLogDirectory() {
           </p>
         ) : (
           <ul className="divide-y divide-[var(--am-border-default)]">
-            {filtered.map((e) => {
+            {paged.map((e) => {
               const actor = {
                 nameEn: e.actorNameEn,
                 nameAr: e.actorNameAr,
@@ -179,6 +199,8 @@ export function AuditLogDirectory() {
                     })()}
                     {" · "}
                     {e.action}
+                    {" · "}
+                    {locale === "ar" ? "IP: غير متاح (واجهة)" : "IP: n/a (FE)"}
                   </p>
                   {hasDetail ? (
                     <button
@@ -212,6 +234,29 @@ export function AuditLogDirectory() {
             })}
           </ul>
         )}
+        <PaginationBar
+          page={safePage}
+          pageCount={pageCount}
+          pageSize={pageSize}
+          pageSizeOptions={[...PAGE_SIZES]}
+          onPageChange={setPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size as (typeof PAGE_SIZES)[number]);
+            setPage(1);
+          }}
+          label={tcCount(locale, "catalog.showingRange", {
+            from: filtered.length === 0 ? 0 : (safePage - 1) * pageSize + 1,
+            to: Math.min(safePage * pageSize, filtered.length),
+            total: filtered.length,
+          })}
+          pageSizeLabel={tc(locale, "catalog.pageSize")}
+          firstLabel={tc(locale, "catalog.first")}
+          prevLabel={tc(locale, "catalog.prev")}
+          nextLabel={tc(locale, "catalog.next")}
+          lastLabel={tc(locale, "catalog.last")}
+          dir={dir}
+          showPageNumbers
+        />
       </PageSurface>
     </PageFrame>
   );

@@ -390,7 +390,7 @@ function StocktakingCreateDialogInner({
                   placeholder={tst(locale, "stk.detail.searchLines")}
                 />
                 {unavailableSelected > 0 ? (
-                  <p className="text-[12px] font-medium text-[var(--am-warning-700,#b45309)]">
+                  <p className="text-[12px] font-medium text-[var(--am-warning-600)]">
                     {tst(locale, "stk.scope.warnUnavailable")} ({unavailableSelected})
                   </p>
                 ) : null}

@@ -10,6 +10,11 @@ import { ToastProvider, useToast } from "@/components/ui/toast";
 import { ts, tsRole } from "@/i18n/settings";
 import { to } from "@/i18n/ops";
 import {
+  setDemoPersona,
+  useDemoPersona,
+  type DemoPersonaId,
+} from "@/lib/settings/demo-persona-store";
+import {
   ANNEX_USER_ROLES,
   createSettingsUser,
   SettingsUserError,
@@ -39,6 +44,7 @@ function UsersInner() {
   const toast = useToast();
   const hydrated = useUsersSettingsHydrated();
   const users = useSettingsUsers();
+  const persona = useDemoPersona();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<SettingsUserRecord | null>(null);
@@ -132,6 +138,37 @@ function UsersInner() {
           {ts(locale, "set.users.add")}
         </button>
       </div>
+
+      <PageSurface fill={false} className="p-4">
+        <label className="flex max-w-md flex-col gap-1">
+          <span className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
+            {locale === "ar"
+              ? "معاينة الدور (تصفية القائمة فقط — ليست صلاحيات خادم)"
+              : "Demo persona (nav filter only — not server authz)"}
+          </span>
+          <select
+            className={inputClass}
+            value={persona}
+            onChange={(e) => {
+              setDemoPersona(e.target.value as DemoPersonaId);
+              toast.push(
+                locale === "ar"
+                  ? "تم تحديث معاينة الدور"
+                  : "Demo persona updated",
+              );
+            }}
+          >
+            <option value="all">
+              {locale === "ar" ? "عرض الكل" : "Show all"}
+            </option>
+            {ANNEX_USER_ROLES.map((role) => (
+              <option key={role} value={role}>
+                {tsRole(locale, role)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </PageSurface>
       <PageSurface fill={false} className="overflow-hidden">
         <div className="border-b border-[var(--am-border-subtle)] p-3">
           <input

@@ -8,6 +8,10 @@ export interface ExchangeRateRecord {
   source: "manual" | "system" | "bank_demo";
   notes: string;
   createdAt: string;
+  /** Session actor who recorded the rate (FE demo session until real auth). */
+  createdByUserId: string;
+  createdByNameEn: string;
+  createdByNameAr: string;
 }
 
 export interface ExchangeRateFormValues {

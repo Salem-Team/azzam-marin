@@ -209,7 +209,7 @@ function Inner() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[48rem] text-[12.5px]">
-              <thead className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2 text-start">{tif(locale, "bal.code")}</th>
                   <th className="px-3 py-2 text-start">{tif(locale, "bal.name")}</th>
@@ -298,7 +298,7 @@ function Inner() {
         ) : (
           <div className="overflow-x-auto px-2 pb-3">
             <table className="w-full min-w-[40rem] text-[12.5px]">
-              <thead className="text-[11px] text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-2 py-2 text-start">Invoice</th>
                   <th className="px-2 py-2 text-start">Supplier</th>
@@ -367,7 +367,13 @@ function Inner() {
               }}
             >
               <option value="">—</option>
-              {suppliers.map((s) => (
+              {suppliers
+                .filter(
+                  (s) =>
+                    (s.nameEn?.trim().length ?? 0) >= 3 &&
+                    (s.code?.trim().length ?? 0) >= 2,
+                )
+                .map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.code} — {locale === "ar" ? s.nameAr : s.nameEn}
                 </option>

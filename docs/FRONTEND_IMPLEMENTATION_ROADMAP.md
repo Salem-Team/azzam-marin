@@ -219,6 +219,28 @@ Every demo store must remain **labeled** in UI/docs. Never present mock balances
 
 **Final operational quality closure (2026-12-04):** DEF-07 topbar grid · DEF-08 voucher allocation display · DEF-09 transfer reference + copy · stocktaking **Posted** Chrome lifecycle · customer credit cash-refund **OUT_OF_SCOPE** (§10.3) with surplus column · adjustment signed-qty fix. Evidence: `docs/FINAL_OPERATIONAL_QUALITY_CLOSURE_REPORT.md`. Suite **445/445**, typecheck/lint/build green.
 
-**Next authorized spine:** Products / catalog depth or backend-auth when explicitly requested. Do not invent CoA/GL or cash credit-refund engines.
+**Integrated commercial cycle Chrome audit (2026-12-05):** QA-INT-2026 buy→GR→PI→pay→SI→collect→return→transfer + partial GR + STK-0001 Posted + full supplier settle + insufficient-stock gate + reload + dark/mobile. Evidence: `docs/INTEGRATED_BUSINESS_CYCLE_AUDIT.md`, procurement/sales/inventory E2E Chrome reports, `docs/CROSS_MODULE_FINANCIAL_INVENTORY_RECONCILIATION.md`. Decision **GO**. Suite **445/445**, typecheck/lint/build green.
 
-Auth/Users remains FE directory only until SQLite user module is authorized.
+**Full-system QA & E2E audit (2026-12-05):** Phase 0–9 discovery + 44/44 route crawl + deep Chrome (users, spares, engines, QT convert, reports, UI matrix) + SoT integrity. Fixed dashboard hydration + unstable `getServerSnapshot` (bulk/price/numbering). Evidence: `docs/FULL_SYSTEM_*.md`, `_qa-artifacts/full-system-audit/`. Decision **CONDITIONAL GO**. Suite **445/445**, typecheck/lint/build green.
+
+**Final QA residual closure (2026-12-05):** Closed DEF-FS-004…007 (AP linked vs FIFO labels, live shipment KPI, settings SSR draft lock, honest changePct). Chrome NT-01…17 (14 PASS / 2 PARTIAL). Evidence: `docs/FINAL_QA_RESIDUAL_*.md`, `_qa-artifacts/final-qa-residual-closure/`. Decision **GO**. Suite **447/447**, typecheck/lint/build green.
+
+**BP / BL / UI 100% FE-achievable closure (2026-12-06):** Closed ship date, quotation PDF, return credit, FX/auto-reprice, etc. Suite **455/455**. **Independent acceptance: NOT ACCEPTED** for manufactured FE-achievable 100%.
+
+**Remediation re-submission (2026-12-06):** Published `BP_BL_UI_CATEGORY_ID_REGISTRY.md` (Annex-strict BP **96.6%** / BL **100%** / UI **75.5%**), `ARCHITECTURE_DEPENDENCY_AND_CHANGE_REQUEST.md`, `BP_FULL_CYCLE_E2E_ACCEPTANCE_MATRIX.md`, `BP_BL_UI_REMEDIATION_RESUBMISSION.md`. Reclassified `TA-RBAC-01` → BLOCKED. Light theme verified via preference store. PI supplier junk filter. **Annex 100% not declared** while CRs pending.
+
+**Final gap closure (2026-12-06):** Added `annex-six-cycles-acceptance.test.ts` (cycles A–F). Suite **461/461**. Chrome production `:3460` — PO-0040 confirm, GR-0012 partial qty 3, PI-2026-0001 posted + AP USD 135, EN LTR. Gates typecheck/lint/build green. Scores unchanged. See `FINAL_GAP_CLOSURE_AND_ACCEPTANCE_REPORT.md` — decision **NOT ACCEPTED** for Annex 100%.
+
+**Architecture readiness (2026-12-06):** Inspected remaining 31 non-PASS IDs — none FE-closable to PASS. Published executable CR plans (`docs/change-requests/CR-AUTH-01|MSG-01|HW-01|BK-01|SCALE-01.md`) + `NEXT_PHASE_ARCHITECTURE_READINESS_REPORT.md`. Sequence: SCALE → AUTH → BK → MSG → HW. **No backend/Prisma/gateway code started.** Verdict remains **NOT ACCEPTED — Annex 100%**.
+
+**Final annex compliance & implementation (2026-12-06):** FE UI hardening (mobile drawer `inert`/pointer-events, create-line `stock.removeLine` a11y). Chrome `:3462` — QT-2026-0001 create/save, PDF download, honest WhatsApp gateway dialog, AR RTL + dark. Gates **461/461** · typecheck · lint · build. Scores unchanged (307/338 · 90.8%). Report: `FINAL_ANNEX_COMPLIANCE_AND_IMPLEMENTATION_REPORT.md` — decision **NOT ACCEPTED** for Annex 100%.
+
+**Continuation (same day):** Fixed sales-invoice **hydrate-without-emit** (Create return stayed disabled). Chrome `:3463` — SR-2026-0001 posted + restock; stock transfer WH-MAIN→WH-NEW Completed; QT convert + SI post on `:3462`. KPI `kpi.unavailable` i18n. Scores still unchanged.
+
+**Continuation 2:** Batch-fixed `ensureHydrated`/`subscribe` across domain stores; `getCustomerById` resolves by code. Chrome `:3464` — **STK-0001 Posted** (full F cycle). Gates green. Annex 100% still **NOT ACCEPTED** (CR blockers).
+
+**Continuation 3 (integrity):** Deep-link fixes (RP/GR/xfer/purchases), QT+PI zero-price gate, PO mock theater removed, Save busy on RP. Chrome `:3465` payment highlight. Suite **466**. Scores unchanged (CR PARTIAL/BLOCKED remain).
+
+**Next authorized spine:** Backend/auth / hardware / host backup when explicitly requested — required to unblock the 26 BLOCKED annex items. Do not invent CoA/GL or fake gateways.
+
+Auth/Users remains FE directory + demo persona preview until a real auth module is authorized.

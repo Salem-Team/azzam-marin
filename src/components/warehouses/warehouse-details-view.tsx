@@ -449,7 +449,7 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
           <div className="relative">
             <button
               type="button"
-              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
+              className="am-btn am-btn--primary am-focus-ring"
               disabled={!canStockOps}
               aria-expanded={moveMenuOpen}
               onClick={() => setMoveMenuOpen((o) => !o)}
@@ -579,7 +579,7 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
           ] as const
         ).map((kpi) => (
           <div key={kpi.id} role="listitem" className="min-w-0">
-            <div className="flex h-full min-h-[88px] min-w-0 flex-col justify-between rounded-[10px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3 shadow-[var(--am-shadow-sm)]">
+            <div className="am-kpi-tile">
               <div className="flex items-center gap-2.5">
                 <span
                   className={cn(
@@ -732,11 +732,11 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
                   <ul className="grid gap-2.5 text-[13px]">
                     {(
                       [
-                        ["healthy", "whd.status.healthy", "bg-[#16865A]"],
-                        ["near", "whd.status.near", "bg-[#B7791F]"],
-                        ["low", "whd.status.low", "bg-[#C62832]"],
+                        ["healthy", "whd.status.healthy", "bg-[var(--am-success-600)]"],
+                        ["near", "whd.status.near", "bg-[var(--am-warning-600)]"],
+                        ["low", "whd.status.low", "bg-[var(--am-danger-600)]"],
                         ["out", "whd.status.out", "bg-[var(--am-text-secondary)]"],
-                        ["stagnant", "whd.status.stagnant", "bg-[#8492A6]"],
+                        ["stagnant", "whd.status.stagnant", "bg-[var(--am-ink-500)]"],
                       ] as const
                     ).map(([key, label, dot]) => (
                       <li key={key} className="flex items-center justify-between gap-2">
@@ -831,7 +831,7 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
               <>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[52rem] text-start text-[12.5px]">
-                    <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                    <thead className="am-table-head">
                       <tr>
                         <th className="px-3 py-2.5">#</th>
                         <th className="px-3 py-2.5">{to(locale, "warehouses.col.itemCode")}</th>
@@ -1015,7 +1015,7 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[28rem] text-start text-[12px]">
-                  <thead className="text-[11px] text-[var(--am-text-secondary)]">
+                  <thead className="am-table-head">
                     <tr>
                       <th className="px-3 py-2">{to(locale, "warehouses.col.status")}</th>
                       <th className="px-3 py-2">{to(locale, "warehouses.col.itemCode")}</th>
@@ -1204,7 +1204,7 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[40rem] text-start text-[12.5px]">
-                <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                <thead className="am-table-head">
                   <tr>
                     <th className="px-3 py-2.5">{to(locale, "warehouses.col.status")}</th>
                     <th className="px-3 py-2.5">{to(locale, "warehouses.col.itemCode")}</th>
@@ -1283,7 +1283,7 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              className="am-btn am-btn--primary am-focus-ring"
               onClick={() => setEditOpen(true)}
             >
               <Pencil className="size-3.5" aria-hidden />
@@ -1300,10 +1300,6 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
           </div>
         </PageSurface>
       ) : null}
-
-      <p className="text-[11px] text-[var(--am-text-secondary)]">
-        {twd(locale, "whd.demoPersist")}
-      </p>
 
       <WarehouseFormDialog
         open={editOpen}
@@ -1413,7 +1409,7 @@ function WarehouseStocktakingPanel({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[36rem] text-start text-[12.5px]">
-              <thead className="bg-[var(--am-surface-page)] text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2.5">
                     {tst(locale, "stk.col.number")}
@@ -1458,7 +1454,7 @@ function WarehouseStocktakingPanel({
         <div className="flex flex-wrap gap-2 border-t border-[var(--am-border-default)] p-3">
           <Link
             href={`/stocktaking?warehouse=${encodeURIComponent(warehouseId)}&create=1`}
-            className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-semibold text-white"
+            className="am-btn am-btn--primary am-focus-ring"
           >
             {twd(locale, "whd.stk.newSession")}
           </Link>

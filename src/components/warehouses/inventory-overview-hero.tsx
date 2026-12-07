@@ -33,11 +33,11 @@ export function InventoryOverviewHero({
   return (
     <section
       className={cn(
-        "relative overflow-hidden rounded-[10px] border border-[var(--am-border-default)] bg-[var(--am-navy-900)] shadow-[var(--am-shadow-sm)]",
+        "relative overflow-hidden rounded-[14px] border border-[var(--am-border-default)] bg-[var(--am-navy-900)] shadow-[var(--am-shadow-card)]",
         "min-h-[120px] sm:min-h-[132px]",
       )}
     >
-      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[10px]">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[14px]">
         <Image
           src="/brand/dashboard-welcome-banner.jpg"
           alt=""
@@ -70,7 +70,7 @@ export function InventoryOverviewHero({
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white shadow-sm hover:brightness-110"
+            className="am-btn am-btn--primary am-focus-ring"
             onClick={onAddWarehouse}
           >
             <Plus className="size-3.5" aria-hidden />

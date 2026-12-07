@@ -60,6 +60,30 @@ export function supplierPaymentDetailsHref(id: string): string {
   return `/supplier-payments/${encodeURIComponent(id)}`;
 }
 
+/** Receipts & payments list — optional voucher highlight (`?rp=`). */
+export function receiptsPaymentsHref(options?: {
+  highlight?: string;
+  create?: "receipt" | "payment";
+  purchaseInvoiceId?: string;
+  salesInvoiceId?: string;
+}): string {
+  const params = new URLSearchParams();
+  if (options?.highlight) params.set("rp", options.highlight);
+  if (options?.create) params.set("create", options.create);
+  if (options?.purchaseInvoiceId) params.set("pi", options.purchaseInvoiceId);
+  if (options?.salesInvoiceId) params.set("si", options.salesInvoiceId);
+  const qs = params.toString();
+  return qs ? `/receipts-payments?${qs}` : "/receipts-payments";
+}
+
+/** Stock transfers list — optional transfer highlight (`?xfer=`). */
+export function stockTransfersListHref(options?: {
+  highlight?: string;
+}): string {
+  if (!options?.highlight) return "/stock-transfers";
+  return `/stock-transfers?xfer=${encodeURIComponent(options.highlight)}`;
+}
+
 export function supplierDetailsHref(
   id: string,
   options?: { tab?: string },

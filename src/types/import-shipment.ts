@@ -43,6 +43,8 @@ export interface ImportShipmentRecord {
   supplierId: string;
   purchaseOrderId: string | null;
   status: ImportShipmentStatus;
+  /** Annex 6.2 — تاريخ الشحن (ship date). Distinct from expected arrival. */
+  shipDate: string;
   expectedArrivalDate: string;
   actualArrivalDate: string;
   container: ImportShipmentContainerMeta;
@@ -60,6 +62,8 @@ export interface ImportShipmentFormValues {
   supplierId: string;
   purchaseOrderId: string;
   status: ImportShipmentStatus;
+  /** Annex 6.2 ship date — optional on legacy drafts (normalize to ""). */
+  shipDate?: string;
   expectedArrivalDate: string;
   actualArrivalDate: string;
   containerNumber: string;

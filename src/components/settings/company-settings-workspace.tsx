@@ -14,11 +14,16 @@ import {
 } from "@/lib/settings/company-settings-store";
 import { useLocale } from "@/providers/locale-provider";
 
-function CompanyInner() {
-  const { locale } = useLocale();
-  const toast = useToast();
-  const saved = useCompanySettings();
-  const [form, setForm] = useState<CompanySettingsPatch>(() => ({
+function toPatch(saved: {
+  nameEn: string;
+  nameAr: string;
+  addressEn: string;
+  addressAr: string;
+  phone: string;
+  email: string;
+  taxId: string;
+}): CompanySettingsPatch {
+  return {
     nameEn: saved.nameEn,
     nameAr: saved.nameAr,
     addressEn: saved.addressEn,
@@ -26,13 +31,23 @@ function CompanyInner() {
     phone: saved.phone,
     email: saved.email,
     taxId: saved.taxId,
-  }));
+  };
+}
+
+function CompanyInner() {
+  const { locale } = useLocale();
+  const toast = useToast();
+  const saved = useCompanySettings();
+  // null = follow store (avoids locking SSR defaults into useState).
+  const [draft, setDraft] = useState<CompanySettingsPatch | null>(null);
+  const form = draft ?? toPatch(saved);
   const inputClass =
     "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
 
   function save() {
     if (!form.nameEn.trim() || !form.nameAr.trim()) return;
     updateCompanySettings(form);
+    setDraft(null);
     toast.push(ts(locale, "set.company.saved"));
   }
 
@@ -60,7 +75,7 @@ function CompanyInner() {
           </div>
           <CompanyFormGrid
             form={form}
-            setForm={setForm}
+            setForm={(next) => setDraft(next)}
             inputClass={inputClass}
             locale={locale}
           />

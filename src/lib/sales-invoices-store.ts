@@ -126,12 +126,20 @@ function scheduleHydrate() {
 }
 
 function ensureHydrated() {
-  if (!hydrated && canUseBrowserStorage()) applyStored();
+  if (hydrated || !canUseBrowserStorage()) return;
+  applyStored();
+  emit();
 }
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
   scheduleHydrate();
+  // Remount after hydrate (Strict Mode / soft nav): notify so React re-reads snapshot.
+  if (hydrated) {
+    queueMicrotask(() => {
+      if (listeners.has(listener)) listener();
+    });
+  }
   return () => {
     listeners.delete(listener);
   };
@@ -141,6 +149,10 @@ const EMPTY: readonly SalesInvoiceRecord[] = [];
 
 export function useSalesInvoices(): readonly SalesInvoiceRecord[] {
   return useSyncExternalStore(subscribe, () => invoices, () => EMPTY);
+}
+
+export function useSalesInvoicesHydrated(): boolean {
+  return useSyncExternalStore(subscribe, () => hydrated, () => false);
 }
 
 export function listSalesInvoices(): readonly SalesInvoiceRecord[] {
@@ -190,7 +202,7 @@ function parseLines(
     if (!Number.isFinite(quantity) || quantity <= 0) {
       throw new SalesInvoiceError("invalid-qty");
     }
-    if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
       throw new SalesInvoiceError("invalid-price");
     }
     if (!Number.isFinite(discount) || discount < 0) {

@@ -77,7 +77,7 @@ export const SALES_TREND_MONTHS = [
 
 export const PRODUCT_CATEGORIES = [
   { id: "marine-engines", labelKey: "cat.marineEngines" as const, value: 9_056_000, pct: 32, color: "#0066FF" },
-  { id: "engine-parts", labelKey: "cat.engineParts" as const, value: 6_792_000, pct: 24, color: "#12345A" },
+  { id: "engine-parts", labelKey: "cat.engineParts" as const, value: 6_792_000, pct: 24, color: "#3D5A80" },
   { id: "filters", labelKey: "cat.filters" as const, value: 4_245_000, pct: 15, color: "#1A75FF" },
   { id: "electrical", labelKey: "cat.electrical" as const, value: 3_396_000, pct: 12, color: "#3D8BFF" },
   { id: "lubricants", labelKey: "cat.lubricants" as const, value: 2_264_000, pct: 8, color: "#5B8DEF" },

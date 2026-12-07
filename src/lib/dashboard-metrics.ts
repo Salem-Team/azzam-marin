@@ -4,10 +4,10 @@
  * Gross profit uses catalog-cost estimate — same honesty as inventory valuation.
  */
 
-import { SHIPMENT_STATUS } from "@/config/mock-dashboard";
 import type { DateRangeValue } from "@/lib/date-range";
 import { convertUsdToEgp, getLatestExchangeRate } from "@/lib/exchange-rates-store";
 import { buildFinanceOverviewKpis } from "@/lib/finance-balances";
+import { listImportShipments } from "@/lib/import-shipments-store";
 import { listLowStockRows } from "@/lib/inventory-low-stock";
 import { buildInventoryValueReport } from "@/lib/inventory-reports";
 import { listStockBalances } from "@/lib/inventory-stock-store";
@@ -267,6 +267,15 @@ function pctChange(current: number | null, prior: number | null): number | null 
   return Math.round(((current - prior) / Math.abs(prior)) * 1000) / 10;
 }
 
+/** Live in-transit / draft import shipments (excludes arrived, cleared, cancelled, closed). */
+export function countInTransitImportShipments(): number {
+  let n = 0;
+  for (const s of listImportShipments()) {
+    if (s.status === "in_transit" || s.status === "draft") n += 1;
+  }
+  return n;
+}
+
 export function buildDashboardKpis(
   period?: DateRangeValue,
 ): DashboardKpiMetric[] {
@@ -277,8 +286,7 @@ export function buildDashboardKpis(
   const profit = grossProfitEstimateEgp(bounds);
   const profitPrior = prior ? grossProfitEstimateEgp(prior) : null;
   const fx = getLatestExchangeRate();
-  const inTransit =
-    SHIPMENT_STATUS.find((row) => row.id === "in-transit")?.count ?? 0;
+  const inTransit = countInTransitImportShipments();
   const shortages = listLowStockRows().length;
 
   const basisFxEn = fx
@@ -294,7 +302,7 @@ export function buildDashboardKpis(
       labelKey: "kpi.liquidity",
       value: liquidityEgp(),
       valueKind: "money",
-      changePct: 12,
+      changePct: null,
       sparkline: [],
       icon: "liquidity",
       tone: "green",
@@ -307,7 +315,7 @@ export function buildDashboardKpis(
       labelKey: "kpi.totalSales",
       value: sales.total,
       valueKind: "money",
-      changePct: pctChange(sales.total, salesPrior) ?? 18,
+      changePct: pctChange(sales.total, salesPrior),
       sparkline: sales.spark,
       icon: "trending",
       tone: "blue",
@@ -320,7 +328,7 @@ export function buildDashboardKpis(
       labelKey: "kpi.inventoryValue",
       value: inventoryValueEgp(),
       valueKind: "money",
-      changePct: 5,
+      changePct: null,
       sparkline: [],
       icon: "inventory",
       tone: "purple",
@@ -335,7 +343,7 @@ export function buildDashboardKpis(
       labelKey: "kpi.grossProfit",
       value: profit,
       valueKind: "money",
-      changePct: pctChange(profit, profitPrior) ?? 20,
+      changePct: pctChange(profit, profitPrior),
       sparkline: sales.spark,
       icon: "profit",
       tone: "green",
@@ -355,10 +363,12 @@ export function buildDashboardKpis(
       icon: "shipments",
       tone: "orange",
       href: "/import-shipments",
-      basisEn: "Shipments currently marked in transit (dashboard demo set).",
-      basisAr: "شحنات قيد النقل في مجموعة لوحة التحكم التجريبية.",
-      hintEn: "in transit",
-      hintAr: "قيد النقل",
+      basisEn:
+        "Count of import shipments with status draft or in_transit from the import-shipments store.",
+      basisAr:
+        "عدد شحنات الاستيراد بحالة مسودة أو قيد النقل من مخزن شحنات الاستيراد.",
+      hintEn: "in transit / draft",
+      hintAr: "قيد النقل / مسودة",
     },
     {
       id: "shortages",
