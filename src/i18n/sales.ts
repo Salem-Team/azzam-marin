@@ -85,6 +85,7 @@ export type SalesKey =
   | "sr.qty"
   | "sr.condition"
   | "sr.eligible"
+  | "sr.localHint"
   | "sr.post"
   | "sr.reject"
   | "sr.cancel"
@@ -203,6 +204,8 @@ const en: Record<SalesKey, string> = {
   "sr.qty": "Return qty",
   "sr.condition": "Condition",
   "sr.eligible": "Eligible",
+  "sr.localHint":
+    "Browser-local only. Posting restocks sellable lines once and records a derived customer credit — not a server ledger.",
   "sr.post": "Post",
   "sr.reject": "Reject",
   "sr.cancel": "Cancel",
@@ -322,6 +325,8 @@ const ar: Record<SalesKey, string> = {
   "sr.qty": "كمية المرتجع",
   "sr.condition": "الحالة",
   "sr.eligible": "المسموح",
+  "sr.localHint":
+    "محلي في المتصفح فقط. الترحيل يعيد تخزين القابل للبيع مرة واحدة ويسجّل اعتماد عميل مشتق — ليس دفترًا على الخادم.",
   "sr.post": "ترحيل",
   "sr.reject": "رفض",
   "sr.cancel": "إلغاء",

@@ -1,0 +1,4 @@
+typecheck: PASS
+lint: PASS
+build: PASS
+npm test: # tests 533 # pass 533 # fail 0 

@@ -1,74 +1,79 @@
 # FINAL SYSTEM ACCEPTANCE REPORT
 
-**Date:** 2026-12-07  
-**App version under test:** `0.7.1`  
-**Architecture:** Frontend-only (Next.js App Router · React · TypeScript · Tailwind · localStorage / IndexedDB)  
-**Evidence root:** `docs/_qa-artifacts/final-system-acceptance/`
+**Date:** 2026-12-07 (detailed test + gap closure)  
+**App version under test:** `0.7.2`  
+**Architecture:** Frontend-only (Next.js · React · TypeScript · Tailwind · localStorage / IndexedDB)  
+**Evidence root:** `docs/_qa-artifacts/post-acceptance-gap-closure/`  
+**Local QA server:** `http://127.0.0.1:3475`
 
 ## Executive verdict
 
-The ERP operates as one integrated frontend system for authorized Annex 01 + Annex 02 FE scope: inventory ledger is the operational stock SoT, purchasing/sales/finance posting chains reach the expected next stores, and shared selectors no longer treat catalog seed as transferable stock.
+Frontend-deliverable Annex 01 + Annex 02 scope is evidence-backed under FE-only architecture.  
 
-**Contractual overall acceptance is not 100%.** Open `DEC-TA2-*`, architecture CRs, and missing purchase-return stock path remain disclosed.
+- **Annex return path** = sales returns (stock restock + derived credit) — implemented, domain-tested, UI-hardened.  
+- **Purchase-to-supplier return** = **OUT_OF_ANNEX** (`CR-PURCHASE-RETURN-01`); route `/purchase-returns` = **404**.  
+- Opening catalog auto-migration = **WAITING_FOR_DATA_CONFIRMATION** (preview + confirm only).  
 
-## Scorecard (separate lenses — do not merge)
+**Contractual overall acceptance is not 100%** (CR / DEC / backend exclusions remain).
 
-| Category | Result (this pass) | Evidence |
+## Scorecard (separate lenses)
+
+| Category | Result | Evidence |
 |---|---|---|
-| UI/UX | PASS for audited surfaces (AR dark local Chrome) | Screenshots in evidence folder |
-| Domain Logic | PASS for stock identity + party posting idempotency | `npm test` 516/516 |
-| Business Process | PASS for cycles A–F domain tests; quotation→post SI stock covered | `annex-six-cycles-acceptance.test.ts` |
-| Cross-Module Integration | PASS for stock identity class + low-stock unification | Chrome + store tests |
-| Data Integrity | PASS local (operationId, submit locks, party voucher ids) | Code + tests |
-| Browser QA | PASS local `:3472` for ITM-0001 / transfer / low-stock | Screenshots |
-| Performance | Not claimed for 100k items / 20 users | No load test this pass |
-| Annex 01 FE-deliverable | **307/307** inherited + stock/low-stock revalidated | Matrix + this audit |
-| Annex 02 FE-deliverable | **293/293** including labeled DEC interim | Matrix; DEC remain OPEN |
-| Production | PASS for stock identity on live (non-destructive) after deploy `28f8998` | `PRODUCTION_RELEASE_VERIFICATION.md` + live Chrome ITM-0001 |
-| Contractual Overall | **Not 100%** | CR + DEC + purchase return gap |
+| UI/UX | PASS for audited PO a11y + return + opening | Chrome walk + screenshots |
+| Domain Logic | PASS | `npm test` **533/533** |
+| Business Process | PASS annex journeys; vendor return N/A | journey + domain tests + Chrome walk `ok=true` |
+| Cross-Module Integration | PASS GR→SI→SR + transfer op ids | posting-idempotency-sweep |
+| Data Integrity | PASS local idempotency | Tests — **not** distributed ACID |
+| Browser QA | PASS `:3475` full-process walk 27 steps | `FULL_PROCESS_CHROME_WALK_RESULT.json` |
+| Annex 01 FE-deliverable | **307/307** | Matrix; return AC = sales returns |
+| Annex 02 FE-deliverable | **293/293** interim | DEC OPEN |
+| Production | Prior stock-identity verified; **this tree not redeployed** | PRODUCTION doc |
+| Contractual Overall | **Not 100%** | CR + DEC + WAITING opening + OUT_OF_ANNEX vendor return |
 
-### Annex denominators (re-stated, not invented)
+### Annex denominators
 
 | Lens | PASS | PARTIAL | BLOCKED | Denom |
 |---|---:|---:|---:|---:|
 | Annex 01 strict | 307 | 5 | 26 | 338 |
 | Annex 01 FE closable | 307 | 0 | 0 | 307 |
-| Annex 02 contractual AC | 241 | 52 | 9 | 302 |
-| Annex 02 FE-deliverable | 293 | — | 9 blocked outside FE set | 293 FE |
+| Annex 02 contractual | 241 | 52 | 9 | 302 |
+| Annex 02 FE-deliverable | 293 | — | 9 outside FE set | 293 FE |
 
-## Repairs completed in this pass
+## Gaps closed this detailed pass
 
-1. **Stock identity (revalidated):** operational qty = ledger sum else 0; catalog seed informational only.
-2. **Low-stock unification:** `/low-stock` company view includes items with no warehouse balance rows (aligned with dashboard / smart alerts).
-3. **Spare KPI:** low-stock count includes operational out (0).
-4. **Party posting idempotency:** supplier `paymentIds` and customer `receiptIds` skip duplicate voucher apply.
-5. **Submit locks:** goods receipts, sales invoice post, purchase invoice post, receipts/payments post.
-6. **Honesty copy:** partner contributions do not post cash/bank.
-7. **Latent shim:** `mock-products.ts` reads operational on-hand, not catalog seed.
-8. **Regression tests:** company low-stock, quotation→post SI stock, party idempotency.
+1. PO create vs list **Supplier** accessible-name collision → filter label **Filter by supplier** + `#po-create-supplier`.
+2. Full-process Chrome walk (was failing) → **`ok: true`** (27 steps).
+3. `procurement-to-sales-return-journey.test.ts` — GR→PI→SI→partial SR once; asserts no `purchase-return` movements.
+4. Opening preview before/after (no silent mutate).
+5. Transfer `operationId` idempotency in sweep.
+6. Sales returns local-data honesty hint (EN/AR).
 
-## Explicit exclusions / waiting
+## Remaining exclusions
 
 | Item | Status |
 |---|---|
-| Catalog seed → opening balance auto-migration | **WAITING_FOR_DATA_CONFIRMATION** — not auto-posted |
-| Purchase return stock deduction | Not implemented (no store path) |
+| Catalog seed auto-migration | **WAITING_FOR_DATA_CONFIRMATION** |
+| Purchase-to-supplier return | **OUT_OF_ANNEX** / CR pending |
 | Server AuthN/AuthZ, GL, messaging, hardware, backup | BLOCKED / CR |
-| All `DEC-TA2-*` | OPEN (interim FE labels only) |
-| Destructive stock/payment tests on live customer data | Not run |
+| All `DEC-TA2-*` | OPEN |
+| Live destructive tests | Not run |
+| Production redeploy of this tree | Not done |
 
-## Quality gates (actual run)
+## Quality gates (actual)
 
-| Gate | Result | When |
-|---|---|---|
-| `npm test` | **516 pass / 0 fail** | 2026-12-07 |
-| `npm run typecheck` | PASS | 2026-12-07 |
-| `npm run lint` | PASS | 2026-12-07 |
-| `npm run build` | PASS | 2026-12-07 (`build.log`) |
-| Local Chrome | PASS on `:3472` | 2026-12-07 |
+| Gate | Result |
+|---|---|
+| `npm test` | **533 pass / 0 fail** |
+| `npm run typecheck` | PASS |
+| `npm run lint` | PASS |
+| `npm run build` | PASS |
+| Chrome walk | **ok=true** |
 
 ## Related documents
 
+- `docs/PURCHASE_RETURN_INVENTORY_INTEGRATION_REPORT.md`
+- `docs/change-requests/CR-PURCHASE-RETURN-01.md`
 - `docs/CROSS_MODULE_INTEGRATION_AUDIT.md`
 - `docs/BUSINESS_LOGIC_REPAIR_REPORT.md`
 - `docs/BUSINESS_PROCESS_VALIDATION_MATRIX.md`

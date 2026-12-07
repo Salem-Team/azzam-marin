@@ -56,3 +56,13 @@
 - **Independent FE work:** proceed.  
 - **Decision-bound exact acceptance:** remain `WAITING_FOR_DECISION` / honesty-labeled estimate.  
 - **Backend-bound:** remain `BLOCKED` on architecture CR — never fake PASS.
+
+## Out-of-annex note (2026-12-07)
+
+Purchase-to-supplier inventory returns are **not** an Annex 02 decision and are **not** specified in Annex 01 §9.3.
+See `docs/change-requests/CR-PURCHASE-RETURN-01.md` and `docs/PURCHASE_RETURN_INVENTORY_INTEGRATION_REPORT.md`.
+Annex-mandated returns remain **sales returns**.
+
+Catalog-seed → opening auto-migration remains **WAITING_FOR_DATA_CONFIRMATION** (preview + confirm only).  
+All `DEC-TA2-*` rows above stay **OPEN**. Gap-closure suite evidence: `npm test` **533/533** + Chrome walk `ok=true` (`docs/_qa-artifacts/post-acceptance-gap-closure/`).
+

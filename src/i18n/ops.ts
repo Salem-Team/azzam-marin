@@ -397,6 +397,12 @@ export type OpsKey =
   | "stock.opening"
   | "stock.openingPosted"
   | "stock.openingDuplicate"
+  | "stock.reconcileTitle"
+  | "stock.reconcileHint"
+  | "stock.reconcileReady"
+  | "stock.reconcilePostSelected"
+  | "stock.reconcilePosted"
+  | "stock.reconcileNone"
   | "stock.reason"
   | "stock.insufficient"
   | "stock.sameWarehouse"
@@ -696,7 +702,7 @@ const en: Record<OpsKey, string> = {
   "po.kpi.purchaseValue": "Total purchase value",
   "po.filterStatus": "Status",
   "po.filterStatusAll": "All statuses",
-  "po.filterSupplier": "Supplier",
+  "po.filterSupplier": "Filter by supplier",
   "po.filterSupplierAll": "All suppliers",
   "po.filterWarehouse": "Warehouse",
   "po.filterWarehouseAll": "All warehouses",
@@ -856,6 +862,13 @@ const en: Record<OpsKey, string> = {
   "stock.opening": "Opening balance",
   "stock.openingPosted": "Opening balance posted.",
   "stock.openingDuplicate": "Opening balance already posted for this item and warehouse.",
+  "stock.reconcileTitle": "Catalog seed reconciliation (preview)",
+  "stock.reconcileHint":
+    "Suggests catalog qty only when the item has no warehouse ledger and no opening yet. Nothing posts until you confirm selected rows.",
+  "stock.reconcileReady": "Ready to post",
+  "stock.reconcilePostSelected": "Post selected openings",
+  "stock.reconcilePosted": "Opening balances posted for selected items.",
+  "stock.reconcileNone": "No catalog-seed candidates ready for this warehouse.",
   "stock.reason": "Reason",
   "stock.insufficient": "Insufficient stock at source warehouse.",
   "stock.sameWarehouse": "Source and destination warehouses must differ.",
@@ -1157,7 +1170,7 @@ const ar: Record<OpsKey, string> = {
   "po.kpi.purchaseValue": "إجمالي قيمة المشتريات",
   "po.filterStatus": "الحالة",
   "po.filterStatusAll": "كل الحالات",
-  "po.filterSupplier": "المورد",
+  "po.filterSupplier": "تصفية حسب المورد",
   "po.filterSupplierAll": "كل الموردين",
   "po.filterWarehouse": "المخزن",
   "po.filterWarehouseAll": "كل المخازن",
@@ -1316,6 +1329,13 @@ const ar: Record<OpsKey, string> = {
   "stock.opening": "رصيد افتتاحي",
   "stock.openingPosted": "تم ترحيل الرصيد الافتتاحي.",
   "stock.openingDuplicate": "الرصيد الافتتاحي مُرحّل مسبقاً لهذا الصنف والمخزن.",
+  "stock.reconcileTitle": "مطابقة كمية الكتالوج (معاينة)",
+  "stock.reconcileHint":
+    "تقترح كمية الكتالوج فقط إذا لم يوجد دفتر مخزن ولا رصيد افتتاحي. لا يُرحّل شيء قبل تأكيد الصفوف المحددة.",
+  "stock.reconcileReady": "جاهز للترحيل",
+  "stock.reconcilePostSelected": "ترحيل الأرصدة المحددة",
+  "stock.reconcilePosted": "تم ترحيل الأرصدة الافتتاحية للأصناف المحددة.",
+  "stock.reconcileNone": "لا مرشحين من كمية الكتالوج لهذا المخزن.",
   "stock.reason": "السبب",
   "stock.insufficient": "رصيد غير كافٍ في المخزن المصدر.",
   "stock.sameWarehouse": "المخزن المصدر والوجهة يجب أن يختلفا.",

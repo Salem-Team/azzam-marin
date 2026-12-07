@@ -1,0 +1,144 @@
+{
+  "base": "http://127.0.0.1:3475",
+  "startedAt": "2026-12-07T13:07:25.228Z",
+  "steps": [
+    {
+      "step": "enter.dashboard",
+      "at": "2026-12-07T13:07:25.884Z",
+      "note": "KPI shell loaded"
+    },
+    {
+      "step": "annex02.surface/fiscal-years",
+      "at": "2026-12-07T13:07:26.058Z",
+      "status": "loaded"
+    },
+    {
+      "step": "annex02.surface/partners",
+      "at": "2026-12-07T13:07:26.204Z",
+      "status": "loaded"
+    },
+    {
+      "step": "annex02.surface/approvals",
+      "at": "2026-12-07T13:07:26.344Z",
+      "status": "loaded"
+    },
+    {
+      "step": "annex02.surface/alerts",
+      "at": "2026-12-07T13:07:26.468Z",
+      "status": "loaded"
+    },
+    {
+      "step": "annex02.surface/reports/profit",
+      "at": "2026-12-07T13:07:26.595Z",
+      "status": "loaded"
+    },
+    {
+      "step": "annex02.surface/reports/profitability-dashboard",
+      "at": "2026-12-07T13:07:26.741Z",
+      "status": "loaded"
+    },
+    {
+      "step": "annex02.surface/reports/financial",
+      "at": "2026-12-07T13:07:26.896Z",
+      "status": "loaded"
+    },
+    {
+      "step": "annex02.surface/supplier-purchase-prices",
+      "at": "2026-12-07T13:07:27.048Z",
+      "status": "loaded"
+    },
+    {
+      "step": "annex02.surface/containers",
+      "at": "2026-12-07T13:07:27.162Z",
+      "status": "loaded"
+    },
+    {
+      "step": "A.po.created",
+      "at": "2026-12-07T13:07:27.732Z",
+      "note": "PO-0040-2026"
+    },
+    {
+      "step": "A.po.confirmed",
+      "at": "2026-12-07T13:07:28.883Z",
+      "note": "status visible"
+    },
+    {
+      "step": "A.gr.posted",
+      "at": "2026-12-07T13:07:29.051Z",
+      "note": "stock updated toast"
+    },
+    {
+      "step": "A.pi.saved",
+      "at": "2026-12-07T13:07:31.059Z",
+      "note": "form submitted — verify list"
+    },
+    {
+      "step": "A.pay.ui",
+      "at": "2026-12-07T13:07:31.180Z",
+      "note": "voucher dialog attempted"
+    },
+    {
+      "step": "B.si.dialog",
+      "at": "2026-12-07T13:08:16.345Z",
+      "note": "opened"
+    },
+    {
+      "step": "surface/sales-returns",
+      "at": "2026-12-07T13:08:16.522Z",
+      "status": "loaded"
+    },
+    {
+      "step": "surface/quotations",
+      "at": "2026-12-07T13:08:16.637Z",
+      "status": "loaded"
+    },
+    {
+      "step": "surface/stock-transfers",
+      "at": "2026-12-07T13:08:16.759Z",
+      "status": "loaded"
+    },
+    {
+      "step": "surface/stocktaking",
+      "at": "2026-12-07T13:08:16.883Z",
+      "status": "loaded"
+    },
+    {
+      "step": "surface/supplier-balances",
+      "at": "2026-12-07T13:08:17.041Z",
+      "status": "loaded"
+    },
+    {
+      "step": "surface/customer-balances",
+      "at": "2026-12-07T13:08:17.261Z",
+      "status": "loaded"
+    },
+    {
+      "step": "surface/cashboxes",
+      "at": "2026-12-07T13:08:17.401Z",
+      "status": "loaded"
+    },
+    {
+      "step": "surface/audit-log",
+      "at": "2026-12-07T13:08:17.506Z",
+      "status": "loaded"
+    },
+    {
+      "step": "A02.sph",
+      "at": "2026-12-07T13:08:18.017Z",
+      "note": "price/PO signal present"
+    },
+    {
+      "step": "A02.cashflow.tab",
+      "at": "2026-12-07T13:08:18.585Z",
+      "status": "opened"
+    },
+    {
+      "step": "complete",
+      "at": "2026-12-07T13:08:18.585Z",
+      "note": "walk finished"
+    }
+  ],
+  "defects": [],
+  "ok": true,
+  "finishedAt": "2026-12-07T13:08:18.585Z"
+}

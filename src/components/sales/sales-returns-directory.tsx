@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, Plus, Upload } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
@@ -38,6 +38,7 @@ import {
   SalesReturnError,
   useSalesReturns,
 } from "@/lib/sales-returns-store";
+import { createSubmitLock } from "@/lib/submit-lock";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type {
@@ -110,6 +111,7 @@ function linesForInvoice(invoiceId: string): SalesReturnFormValues["lines"] {
 function SalesReturnsInner() {
   const { locale } = useLocale();
   const toast = useToast();
+  const submitLock = useRef(createSubmitLock());
   const searchParams = useSearchParams();
   const returns = useSalesReturns();
   const invoices = useSalesInvoices();
@@ -191,6 +193,7 @@ function SalesReturnsInner() {
   }
 
   function saveDraft() {
+    if (!submitLock.current.tryAcquire()) return;
     try {
       const withQty = {
         ...form,
@@ -209,10 +212,13 @@ function SalesReturnsInner() {
       const msg = salesReturnErrorMessage(locale, code);
       setFormError(msg);
       toast.push(msg, "error");
+    } finally {
+      submitLock.current.release();
     }
   }
 
   function handlePost(ret: SalesReturnRecord) {
+    if (!submitLock.current.tryAcquire()) return;
     try {
       postSalesReturn(ret.id);
       toast.push(tsl(locale, "sr.toast.posted"));
@@ -224,6 +230,8 @@ function SalesReturnsInner() {
             ? err.message
             : "generic";
       toast.push(salesReturnErrorMessage(locale, code), "error");
+    } finally {
+      submitLock.current.release();
     }
   }
 
@@ -274,6 +282,9 @@ function SalesReturnsInner() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h1 className="am-text-page-title">{tsl(locale, "sr.title")}</h1>
+          <p className="mt-1 max-w-2xl text-[12px] text-[var(--am-text-secondary)]">
+            {tsl(locale, "sr.localHint")}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter value={period} onChange={setPeriod} />

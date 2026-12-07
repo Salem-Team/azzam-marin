@@ -1,0 +1,28 @@
+✓ enter.dashboard KPI shell loaded
+✓ annex02.surface/fiscal-years loaded
+✓ annex02.surface/partners loaded
+✓ annex02.surface/approvals loaded
+✓ annex02.surface/alerts loaded
+✓ annex02.surface/reports/profit loaded
+✓ annex02.surface/reports/profitability-dashboard loaded
+✓ annex02.surface/reports/financial loaded
+✓ annex02.surface/supplier-purchase-prices loaded
+✓ annex02.surface/containers loaded
+✓ A.po.created PO-0040-2026
+✓ A.po.confirmed status visible
+✓ A.gr.posted stock updated toast
+✓ A.pi.saved form submitted — verify list
+✓ A.pay.ui voucher dialog attempted
+✓ B.si.dialog opened
+✓ surface/sales-returns loaded
+✓ surface/quotations loaded
+✓ surface/stock-transfers loaded
+✓ surface/stocktaking loaded
+✓ surface/supplier-balances loaded
+✓ surface/customer-balances loaded
+✓ surface/cashboxes loaded
+✓ surface/audit-log loaded
+✓ A02.sph price/PO signal present
+✓ A02.cashflow.tab opened
+✓ complete walk finished
+Wrote /Users/salem/Desktop/projects/azzam-marin/docs/FULL_PROCESS_CHROME_WALK_RESULT.json ok= true steps= 27

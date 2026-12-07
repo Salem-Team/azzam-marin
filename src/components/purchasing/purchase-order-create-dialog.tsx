@@ -359,11 +359,13 @@ export function PurchaseOrderCreateDialog({
 
         {step === 1 ? (
           <div className="space-y-3">
-            <label className="block">
+            <label className="block" htmlFor="po-create-supplier">
               <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
                 {to(locale, "po.supplier")} *
               </span>
               <select
+                id="po-create-supplier"
+                aria-label={`${to(locale, "po.supplier")} *`}
                 className={cn(
                   inputClass,
                   errors.supplierId && "border-[var(--am-danger-600)]",

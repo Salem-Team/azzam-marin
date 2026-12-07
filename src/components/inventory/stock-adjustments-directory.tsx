@@ -21,6 +21,10 @@ import {
   exportAdjustmentReportCsv,
 } from "@/lib/inventory-operations";
 import { availableQtyInWarehouse, resolveItemOnHand } from "@/lib/item-on-hand";
+import {
+  confirmPostCatalogOpenings,
+  listReadyOpeningCandidates,
+} from "@/lib/opening-balance-reconciliation";
 import { createSubmitLock } from "@/lib/submit-lock";
 import {
   hasOpeningBalance,
@@ -88,8 +92,17 @@ function AdjustmentsInner() {
   const [unitCost, setUnitCost] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [reconcileSelected, setReconcileSelected] = useState<string[]>([]);
   const submitLock = useRef(createSubmitLock());
   const opId = useRef<string | null>(null);
+
+  const readyOpenings = useMemo(
+    () =>
+      mode === "opening" && warehouseId
+        ? listReadyOpeningCandidates(warehouseId, items)
+        : [],
+    [mode, warehouseId, items],
+  );
 
   const inputClass =
     "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
@@ -608,6 +621,92 @@ function AdjustmentsInner() {
             </button>
           </div>
         </div>
+
+        {mode === "opening" && warehouseId ? (
+          <div className="mt-4 border-t border-[var(--am-border-default)] pt-4">
+            <h3 className="text-[13px] font-semibold text-[var(--am-text-primary)]">
+              {to(locale, "stock.reconcileTitle")}
+            </h3>
+            <p className="mt-1 max-w-3xl text-[12px] text-[var(--am-text-secondary)]">
+              {to(locale, "stock.reconcileHint")}
+            </p>
+            {readyOpenings.length === 0 ? (
+              <p className="mt-2 text-[12.5px] text-[var(--am-text-secondary)]">
+                {to(locale, "stock.reconcileNone")}
+              </p>
+            ) : (
+              <div className="mt-3 space-y-2">
+                <p className="text-[12px] font-medium text-[var(--am-text-secondary)]">
+                  {to(locale, "stock.reconcileReady")}: {readyOpenings.length}
+                </p>
+                <ul className="max-h-48 space-y-1 overflow-y-auto rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] p-2">
+                  {readyOpenings.map((row) => {
+                    const checked = reconcileSelected.includes(row.itemId);
+                    return (
+                      <li key={row.itemId}>
+                        <label className="flex cursor-pointer items-center gap-2 rounded-[var(--am-radius-sm)] px-2 py-1.5 text-[12.5px] hover:bg-[var(--am-surface-page)]">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => {
+                              setReconcileSelected((prev) =>
+                                checked
+                                  ? prev.filter((id) => id !== row.itemId)
+                                  : [...prev, row.itemId],
+                              );
+                            }}
+                          />
+                          <span className="min-w-0 flex-1 truncate">
+                            {row.itemCode} —{" "}
+                            {locale === "ar" ? row.nameAr : row.nameEn}
+                          </span>
+                          <span className="tabular-nums" dir="ltr">
+                            {row.suggestedQty}
+                          </span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <button
+                  type="button"
+                  className="am-btn am-btn--secondary am-focus-ring"
+                  disabled={submitting || reconcileSelected.length === 0}
+                  onClick={() => {
+                    if (!submitLock.current.tryAcquire()) return;
+                    setSubmitting(true);
+                    try {
+                      const result = confirmPostCatalogOpenings({
+                        warehouseId,
+                        items,
+                        itemIds: reconcileSelected,
+                        notes: reason.trim() || undefined,
+                      });
+                      setReconcileSelected([]);
+                      toast.push(
+                        result.posted.length > 0
+                          ? to(locale, "stock.reconcilePosted")
+                          : to(locale, "stock.reconcileNone"),
+                      );
+                    } catch (err) {
+                      toast.push(
+                        err instanceof StockError
+                          ? err.code
+                          : to(locale, "ops.saveError"),
+                        "error",
+                      );
+                    } finally {
+                      setSubmitting(false);
+                      submitLock.current.release();
+                    }
+                  }}
+                >
+                  {to(locale, "stock.reconcilePostSelected")}
+                </button>
+              </div>
+            )}
+          </div>
+        ) : null}
       </PageSurface>
 
       <PageSurface fill={false} className="min-w-0 overflow-hidden">

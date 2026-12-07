@@ -1,0 +1,3 @@
+sales-returns:200
+stock-adjustments:200
+purchase-returns:404
