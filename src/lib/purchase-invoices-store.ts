@@ -16,6 +16,7 @@ import { logClientActivity } from "@/lib/log-client-activity";
 import {
   getPurchaseOrderById,
 } from "@/lib/purchase-orders-store";
+import { announceEntityWrite } from "@/lib/cross-tab-sync";
 import {
   applySupplierPurchasePosting,
   getSupplierById,
@@ -28,7 +29,9 @@ import type {
   PurchaseInvoiceStatus,
 } from "@/types/purchase-invoice";
 
-const STORAGE_KEY = "azzam-marine:purchase-invoices:v1";
+export const PURCHASE_INVOICES_STORAGE_KEY =
+  "azzam-marine:purchase-invoices:v1";
+const STORAGE_KEY = PURCHASE_INVOICES_STORAGE_KEY;
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -95,6 +98,16 @@ function normalize(raw: PurchaseInvoiceRecord): PurchaseInvoiceRecord {
 
 function persist() {
   saveJsonRecords(STORAGE_KEY, invoices, normalize);
+  announceEntityWrite(STORAGE_KEY);
+}
+
+/** Re-read after another tab wrote — browser-local only. */
+export function reloadPurchaseInvoicesFromStorage(): void {
+  if (!canUseBrowserStorage()) return;
+  hydrated = true;
+  hydrateScheduled = true;
+  invoices = loadJsonRecords(STORAGE_KEY, isInvoice, normalize) ?? [];
+  emit();
 }
 
 function applyStored() {

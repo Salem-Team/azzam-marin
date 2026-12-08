@@ -140,21 +140,28 @@ function lastMovementAt(
   return latest;
 }
 
+/**
+ * KPIs must match the warehouse items table: only balances with a known
+ * catalog item. Orphan ledger rows (missing item) are ignored — same as
+ * `buildInventoryBalanceRows`. Never uses CatalogItem.qtyOnHand.
+ */
 export function computeWarehouseDetailKpis(
   warehouseBalances: readonly WarehouseStockBalance[],
   itemsById: ReadonlyMap<string, CatalogItem>,
   lowStockRows: readonly WarehouseLowStockRow[],
 ): WarehouseDetailKpis {
   let totalQty = 0;
+  let distinctItems = 0;
   let estimatedValueUsd = 0;
   let estimatedValueEgp = 0;
   let pricedUsd = 0;
   let pricedEgp = 0;
 
   for (const b of warehouseBalances) {
-    totalQty += b.qty;
     const item = itemsById.get(b.itemId);
     if (!item) continue;
+    distinctItems += 1;
+    totalQty += b.qty;
     if (Number.isFinite(item.costUsd) && item.costUsd > 0) {
       estimatedValueUsd += b.qty * item.costUsd;
       pricedUsd += 1;
@@ -165,10 +172,19 @@ export function computeWarehouseDetailKpis(
     }
   }
 
+  const knownItemIds = new Set(
+    warehouseBalances
+      .filter((b) => itemsById.has(b.itemId))
+      .map((b) => b.itemId),
+  );
+  const lowStockCount = lowStockRows.filter((r) =>
+    knownItemIds.has(r.itemId),
+  ).length;
+
   return {
     totalQty,
-    distinctItems: warehouseBalances.length,
-    lowStockCount: lowStockRows.length,
+    distinctItems,
+    lowStockCount,
     estimatedValueUsd: pricedUsd > 0 ? estimatedValueUsd : null,
     estimatedValueEgp: pricedEgp > 0 ? estimatedValueEgp : null,
     pricedItemCount: Math.max(pricedUsd, pricedEgp),

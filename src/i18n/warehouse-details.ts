@@ -50,6 +50,10 @@ export type WhDetailKey =
   | "whd.filterStatus"
   | "whd.allTypes"
   | "whd.emptyBalances"
+  | "whd.emptyBalancesHint"
+  | "whd.emptyBalancesReceive"
+  | "whd.emptyBalancesOpening"
+  | "whd.catalogSeedNotice"
   | "whd.noResults"
   | "whd.lowStockTitle"
   | "whd.lowStockEmpty"
@@ -128,6 +132,12 @@ const en: Record<WhDetailKey, string> = {
   "whd.filterStatus": "Stock status",
   "whd.allTypes": "All types",
   "whd.emptyBalances": "No ledger balances in this warehouse.",
+  "whd.emptyBalancesHint":
+    "Warehouse KPIs use the stock ledger only. Catalog demo quantities are not warehouse stock until received or posted as opening balance.",
+  "whd.emptyBalancesReceive": "Receive goods",
+  "whd.emptyBalancesOpening": "Post opening balances",
+  "whd.catalogSeedNotice":
+    "{count} catalog items have demo on-hand figures that are not yet on this warehouse ledger.",
   "whd.noResults": "No items match the current filters.",
   "whd.lowStockTitle": "Items below minimum",
   "whd.lowStockEmpty": "No low-stock ledger items in this warehouse.",
@@ -210,6 +220,12 @@ const ar: Record<WhDetailKey, string> = {
   "whd.filterStatus": "حالة الرصيد",
   "whd.allTypes": "كل الأنواع",
   "whd.emptyBalances": "لا توجد أرصدة دفتر في هذا المخزن.",
+  "whd.emptyBalancesHint":
+    "مؤشرات المخزن تعتمد على دفتر المخزون فقط. كميات الكتالوج التجريبية ليست رصيد مخزن حتى يتم الاستلام أو ترحيل رصيد افتتاحي.",
+  "whd.emptyBalancesReceive": "استلام بضائع",
+  "whd.emptyBalancesOpening": "ترحيل أرصدة افتتاحية",
+  "whd.catalogSeedNotice":
+    "يوجد {count} صنفًا في الكتالوج بكميات تجريبية ليست بعد على دفتر هذا المخزن.",
   "whd.noResults": "لا توجد أصناف مطابقة للفلاتر الحالية.",
   "whd.lowStockTitle": "أصناف تحت الحد الأدنى",
   "whd.lowStockEmpty": "لا توجد أصناف دفتر تحت الحد في هذا المخزن.",

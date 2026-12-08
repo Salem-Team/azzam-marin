@@ -15,6 +15,7 @@ import { getItemById, listItems } from "@/lib/items-store";
 import { currentActivityActor } from "@/lib/activity-actor";
 import { logClientActivity } from "@/lib/log-client-activity";
 import { allocateDocumentNumber } from "@/lib/settings/document-numbering-store";
+import { announceEntityWrite } from "@/lib/cross-tab-sync";
 import {
   linkSupplierPurchaseOrder,
   listSuppliers,
@@ -26,7 +27,8 @@ import type {
   PurchaseOrderStatus,
 } from "@/types/purchase-order";
 
-const STORAGE_KEY = "azzam-marine:purchase-orders:v1";
+export const PURCHASE_ORDERS_STORAGE_KEY = "azzam-marine:purchase-orders:v1";
+const STORAGE_KEY = PURCHASE_ORDERS_STORAGE_KEY;
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -103,6 +105,16 @@ function persist() {
   lastPersistError = saveJsonRecords(STORAGE_KEY, orders, normalize).ok
     ? null
     : "persist-failed";
+  if (!lastPersistError) announceEntityWrite(STORAGE_KEY);
+}
+
+/** Re-read after another tab wrote — browser-local only. */
+export function reloadPurchaseOrdersFromStorage(): void {
+  if (!canUseBrowserStorage()) return;
+  hydrated = true;
+  hydrateScheduled = true;
+  orders = loadJsonRecords(STORAGE_KEY, isOrder, normalize) ?? [];
+  emit();
 }
 
 function applyStored() {

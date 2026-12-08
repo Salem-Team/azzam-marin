@@ -52,7 +52,11 @@ import type {
   ReceiptPaymentType,
 } from "@/types/finance";
 
-const STORAGE_KEY = "azzam-marine:receipts-payments:v1";
+import { announceEntityWrite } from "@/lib/cross-tab-sync";
+
+export const RECEIPTS_PAYMENTS_STORAGE_KEY =
+  "azzam-marine:receipts-payments:v1";
+const STORAGE_KEY = RECEIPTS_PAYMENTS_STORAGE_KEY;
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -105,7 +109,9 @@ function normalize(raw: ReceiptPaymentRecord): ReceiptPaymentRecord {
 
 /** Soft persist — hydrate / best-effort paths. */
 function persist(): ReturnType<typeof saveJsonRecords> {
-  return saveJsonRecords(STORAGE_KEY, vouchers, normalize);
+  const result = saveJsonRecords(STORAGE_KEY, vouchers, normalize);
+  if (result.ok) announceEntityWrite(STORAGE_KEY);
+  return result;
 }
 
 /** Hard persist — posting must not leave in-memory posted without storage. */
@@ -114,6 +120,15 @@ function persistOrThrow(): void {
   if (!result.ok) {
     throw new ReceiptPaymentError("persist-failed");
   }
+}
+
+/** Re-read after another tab wrote — browser-local only. */
+export function reloadReceiptsPaymentsFromStorage(): void {
+  if (!canUseBrowserStorage()) return;
+  hydrated = true;
+  hydrateScheduled = true;
+  vouchers = loadJsonRecords(STORAGE_KEY, isVoucher, normalize) ?? [];
+  emit();
 }
 
 function applyStored() {

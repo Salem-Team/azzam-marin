@@ -29,6 +29,7 @@ import {
   ReceiptPaymentError,
   voidReceiptPayment,
 } from "@/lib/receipts-payments-store";
+import { announceEntityWrite } from "@/lib/cross-tab-sync";
 import { getWarehouseById } from "@/lib/warehouses-store";
 import type {
   SalesInvoiceFormValues,
@@ -38,7 +39,8 @@ import type {
   SalesPaymentMethod,
 } from "@/types/sales";
 
-const STORAGE_KEY = "azzam-marine:sales-invoices:v1";
+export const SALES_INVOICES_STORAGE_KEY = "azzam-marine:sales-invoices:v1";
+const STORAGE_KEY = SALES_INVOICES_STORAGE_KEY;
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -106,6 +108,16 @@ function normalize(raw: SalesInvoiceRecord): SalesInvoiceRecord {
 
 function persist() {
   saveJsonRecords(STORAGE_KEY, invoices, normalize);
+  announceEntityWrite(STORAGE_KEY);
+}
+
+/** Re-read after another tab wrote — browser-local only. */
+export function reloadSalesInvoicesFromStorage(): void {
+  if (!canUseBrowserStorage()) return;
+  hydrated = true;
+  hydrateScheduled = true;
+  invoices = loadJsonRecords(STORAGE_KEY, isInvoice, normalize) ?? [];
+  emit();
 }
 
 function applyStored() {

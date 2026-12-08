@@ -1,0 +1,129 @@
+{
+  "base": "http://127.0.0.1:3475",
+  "ok": true,
+  "steps": [
+    {
+      "id": "boot.version",
+      "url": "http://127.0.0.1:3475/dashboard",
+      "at": "2026-12-08T14:01:44.164Z"
+    },
+    {
+      "id": "po-0001",
+      "number": "PO-0040-2026",
+      "at": "2026-12-08T14:01:45.021Z"
+    },
+    {
+      "id": "gr.sticky.visible",
+      "text": "Partial goods receipt — stock updated\n\nGR-0012-2026\n\nReceived 4 of 10. Stock updated. 6 remaining.\n\n8 Dec 2026, 4:01 pm\n\nView purchase order\nCreate purchase inv",
+      "at": "2026-12-08T14:01:46.025Z"
+    },
+    {
+      "id": "gr.sticky.after4.5s",
+      "stillVisible": true,
+      "at": "2026-12-08T14:01:50.530Z"
+    },
+    {
+      "id": "pi.wizard.opened",
+      "hasStep": true,
+      "at": "2026-12-08T14:01:50.594Z"
+    },
+    {
+      "id": "pi.sticky.afterCreate",
+      "stillVisible": true,
+      "at": "2026-12-08T14:01:56.106Z"
+    }
+  ],
+  "startedAt": "2026-12-08T14:01:42.894Z",
+  "finishedAt": "2026-12-08T14:11:14.143Z",
+  "siPhase": {
+    "ok": true,
+    "steps": [
+      {
+        "id": "seed.gr.done"
+      },
+      {
+        "id": "si.post.sticky",
+        "visible": true,
+        "hasReceipt": true,
+        "text": "Sales invoice posted\n\nSI-2026-0001\n\nCustomer: Alexandria Marine Services\nTotal: USD 90\nOutstanding: USD 0\nInventory issued through the stock ledger (once per line).\n\n8 Dec 2026, 4:04 pm\n\nView invoice\nRecord customer rece"
+      },
+      {
+        "id": "si.receipt.prefillDialog",
+        "open": true
+      }
+    ]
+  },
+  "updatedAt": "2026-12-08T14:10:15.829Z",
+  "summary": {
+    "grSticky": true,
+    "piSticky": true,
+    "siSticky": true,
+    "multiTabBroadcast": true,
+    "multiTabBanner": false
+  },
+  "multiTab": {
+    "ok": true,
+    "broadcastReceived": true,
+    "storageShared": true,
+    "staleDetect": true,
+    "steps": [
+      {
+        "id": "broadcast.entity-write",
+        "got": true,
+        "data": {
+          "type": "entity-write",
+          "storageKey": "azzam-marine:warehouse-stock:v1",
+          "tabId": "d22c40bb-9c5b-458f-aeb4-ab05f04953f7",
+          "at": 1796738742121
+        }
+      },
+      {
+        "id": "storage.shared",
+        "same": true,
+        "aHasProbe": true
+      },
+      {
+        "id": "movements.before",
+        "movCountBefore": 0
+      },
+      {
+        "id": "stale.snapshotDetect",
+        "changed": true
+      }
+    ],
+    "limitation": "Same browser profile BroadcastChannel + storage sync only. Not multi-user ACID."
+  },
+  "finalPass": {
+    "ok": false,
+    "error": "Please use browser.newContext()",
+    "steps": [
+      {
+        "id": "boot",
+        "has074": true,
+        "at": "2026-12-08T14:09:56.709Z"
+      },
+      {
+        "id": "gr.sticky.final",
+        "still": true,
+        "text": "Partial goods receipt — stock updated\n\nGR-0012-2026\n\nReceived 2 of 6. Stock updated. 4 remaining.\n\n8 Dec 2026, 4:09 pm\n\nView purchase order\nCreate purchase invoice\nView stock movem",
+        "at": "2026-12-08T14:10:02.794Z"
+      },
+      {
+        "id": "pi.sticky.final",
+        "still": true,
+        "at": "2026-12-08T14:10:08.488Z"
+      }
+    ]
+  },
+  "multiTabFinal": {
+    "got": true,
+    "banner": false,
+    "msg": {
+      "type": "entity-write",
+      "storageKey": "azzam-marine:warehouse-stock:v1",
+      "tabId": "final-b",
+      "at": 1796739014608
+    }
+  },
+  "note": "Early SI timeout noise cleared; GR/PI/SI sticky + BC multi-tab verified on 0.7.4 :3475"
+}

@@ -22,8 +22,19 @@ interface ToastItem {
   tone: ToastTone;
 }
 
+export type ToastPushOptions = {
+  /** Keep until dismissed. Defaults true for error. */
+  persistent?: boolean;
+  /** Auto-dismiss ms when not persistent. Default 3200. */
+  durationMs?: number;
+};
+
 interface ToastContextValue {
-  push: (message: string, tone?: ToastTone) => void;
+  push: (
+    message: string,
+    tone?: ToastTone,
+    options?: ToastPushOptions,
+  ) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -40,13 +51,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     getServerMounted,
   );
 
-  const push = useCallback((message: string, tone: ToastTone = "success") => {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    setItems((prev) => [...prev, { id, message, tone }]);
-    window.setTimeout(() => {
-      setItems((prev) => prev.filter((t) => t.id !== id));
-    }, 3200);
-  }, []);
+  const push = useCallback(
+    (
+      message: string,
+      tone: ToastTone = "success",
+      options?: ToastPushOptions,
+    ) => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const persistent = options?.persistent ?? tone === "error";
+      setItems((prev) => [...prev, { id, message, tone }]);
+      if (!persistent) {
+        const ms = options?.durationMs ?? 3200;
+        window.setTimeout(() => {
+          setItems((prev) => prev.filter((t) => t.id !== id));
+        }, ms);
+      }
+    },
+    [],
+  );
 
   const value = useMemo(() => ({ push }), [push]);
 

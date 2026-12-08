@@ -7,10 +7,12 @@ import { MobileBottomNav } from "@/components/layout/mobile/mobile-bottom-nav";
 import { MobileSidebar } from "@/components/layout/sidebar/mobile-sidebar";
 import { Sidebar } from "@/components/layout/sidebar/sidebar";
 import { Topbar } from "@/components/layout/topbar/topbar";
+import { TransactionFeedbackProvider } from "@/components/ui/transaction-feedback";
 import { cn } from "@/lib/cn";
 import { LocaleProvider, useLocale } from "@/providers/locale-provider";
 import { ShellProvider, useShell } from "@/providers/shell-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
+import { CrossTabStoreBridge } from "@/providers/cross-tab-store-bridge";
 
 function ShellFrame({ children }: { children: ReactNode }) {
   const { collapsed } = useShell();
@@ -78,7 +80,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     <ThemeProvider>
       <LocaleProvider>
         <ShellProvider>
-          <ShellFrame>{children}</ShellFrame>
+          <TransactionFeedbackProvider>
+            <CrossTabStoreBridge />
+            <ShellFrame>{children}</ShellFrame>
+          </TransactionFeedbackProvider>
         </ShellProvider>
       </LocaleProvider>
     </ThemeProvider>

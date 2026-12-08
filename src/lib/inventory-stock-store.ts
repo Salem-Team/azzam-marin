@@ -6,12 +6,14 @@ import {
   getBrowserLocalStorage,
   nowIso,
 } from "@/lib/browser-entity-store";
+import { announceEntityWrite } from "@/lib/cross-tab-sync";
 import { logClientActivity } from "@/lib/log-client-activity";
 import { getItemById } from "@/lib/items-store";
 import { getWarehouseById } from "@/lib/warehouses-store";
 import type { WarehouseStockBalance } from "@/types/warehouse";
 
-const STORAGE_KEY = "azzam-marine:warehouse-stock:v1";
+export const INVENTORY_STOCK_STORAGE_KEY = "azzam-marine:warehouse-stock:v1";
+const STORAGE_KEY = INVENTORY_STOCK_STORAGE_KEY;
 
 export type StockMovementType =
   | "receipt"
@@ -115,38 +117,62 @@ function persist() {
       movements: movements.map(normalizeMovement),
     };
     storage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    announceEntityWrite(STORAGE_KEY);
   } catch {
     /* ignore */
+  }
+}
+
+function readPersistedStock(): {
+  balances: WarehouseStockBalance[];
+  movements: StockMovement[];
+} | null {
+  const storage = getBrowserLocalStorage();
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(STORAGE_KEY);
+    if (!raw) return { balances: [], movements: [] };
+    const parsed = JSON.parse(raw) as PersistedStock & { version?: number };
+    if (parsed?.version !== 1) return { balances: [], movements: [] };
+    return {
+      balances: (parsed.balances ?? []).filter(isBalance).map(normalizeBalance),
+      movements: (parsed.movements ?? [])
+        .filter(isMovement)
+        .map(normalizeMovement),
+    };
+  } catch {
+    return { balances: [], movements: [] };
   }
 }
 
 function applyStored() {
   if (hydrated || !canUseBrowserStorage()) return;
   hydrated = true;
-  const storage = getBrowserLocalStorage();
-  if (!storage) return;
-  try {
-    const raw = storage.getItem(STORAGE_KEY);
-    if (!raw) {
+  const next = readPersistedStock();
+  if (!next) return;
+  if (next.balances.length === 0 && next.movements.length === 0) {
+    const storage = getBrowserLocalStorage();
+    if (storage && !storage.getItem(STORAGE_KEY)) {
       balances = [];
       movements = [];
       persist();
       return;
     }
-    const parsed = JSON.parse(raw) as PersistedStock & { version?: number };
-    if (parsed?.version !== 1) {
-      balances = [];
-      movements = [];
-      return;
-    }
-    balances = (parsed.balances ?? []).filter(isBalance).map(normalizeBalance);
-    movements = (parsed.movements ?? [])
-      .filter(isMovement)
-      .map(normalizeMovement);
-  } catch {
-    balances = [];
-    movements = [];
   }
+  balances = next.balances;
+  movements = next.movements;
+}
+
+/** Re-read localStorage after another tab wrote — not a server sync. */
+export function reloadInventoryStockFromStorage(): void {
+  if (!canUseBrowserStorage()) return;
+  hydrated = true;
+  hydrateScheduled = true;
+  const next = readPersistedStock();
+  if (!next) return;
+  balances = next.balances;
+  movements = next.movements;
+  emit();
 }
 
 function scheduleHydrate() {

@@ -9,6 +9,10 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import {
+  publishTransactionFeedback,
+  TransactionFeedbackHistoryButton,
+} from "@/components/ui/transaction-feedback";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import {
   salesInvoiceErrorMessage,
@@ -29,6 +33,7 @@ import {
   salesInvoiceReceiptOutstanding,
   useReceiptsPayments,
 } from "@/lib/receipts-payments-store";
+import { useStaleFormGuard } from "@/hooks/use-stale-form-guard";
 import {
   cancelSalesInvoice,
   createSalesInvoice,
@@ -36,9 +41,15 @@ import {
   salesInvoiceToForm,
   salesInvoiceTotal,
   SalesInvoiceError,
+  SALES_INVOICES_STORAGE_KEY,
   updateSalesInvoice,
   useSalesInvoices,
 } from "@/lib/sales-invoices-store";
+import {
+  customerDetailsHref,
+  receiptsPaymentsHref,
+  salesInvoicesHref,
+} from "@/lib/record-routes";
 import { createSubmitLock } from "@/lib/submit-lock";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
@@ -131,6 +142,13 @@ function SalesInvoicesInner() {
   const [form, setForm] = useState<SalesInvoiceFormValues>(EMPTY_FORM);
   const [formError, setFormError] = useState("");
   const highlightId = searchParams.get("si")?.trim() ?? "";
+  const formDirty =
+    open &&
+    (Boolean(form.notes?.trim()) ||
+      form.lines.some((l) => Boolean(l.itemId)) ||
+      Boolean(editing));
+  const { externalUpdate, acknowledgeExternal, isStaleForSave } =
+    useStaleFormGuard(SALES_INVOICES_STORAGE_KEY, formDirty);
 
   const activeCustomers = customers.filter((c) => c.status === "active");
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
@@ -202,6 +220,15 @@ function SalesInvoicesInner() {
 
   function saveDraft() {
     try {
+      if (isStaleForSave()) {
+        const msg =
+          locale === "ar"
+            ? "تم تحديث هذه البيانات من نافذة أخرى. راجع البيانات قبل المتابعة."
+            : "This data was updated in another tab. Review before continuing.";
+        setFormError(msg);
+        toast.push(msg, "error", { persistent: true });
+        return;
+      }
       if (editing) {
         updateSalesInvoice(editing.id, form);
         toast.push(tsl(locale, "si.toast.updated"));
@@ -227,8 +254,69 @@ function SalesInvoicesInner() {
   function handlePost(inv: SalesInvoiceRecord) {
     if (!submitLock.current.tryAcquire()) return;
     try {
-      postSalesInvoice(inv.id);
-      toast.push(tsl(locale, "si.toast.posted"));
+      const posted = postSalesInvoice(inv.id);
+      const customer = getCustomerById(posted.customerId);
+      const customerName = customer
+        ? locale === "ar"
+          ? customer.nameAr
+          : customer.nameEn
+        : posted.customerId;
+      const total = salesInvoiceTotal(posted);
+      const outstanding = salesInvoiceReceiptOutstanding(posted.id);
+      toast.push(tsl(locale, "si.toast.posted"), "success", {
+        durationMs: 1800,
+      });
+      publishTransactionFeedback({
+        tone: "success",
+        sticky: true,
+        titleEn: "Sales invoice posted",
+        titleAr: "تم ترحيل فاتورة البيع بنجاح",
+        reference: posted.number,
+        entityType: "sales-invoice",
+        entityId: posted.id,
+        detailEn: [
+          `Customer: ${customerName}`,
+          `Total: ${formatMoney(total, posted.currency, "en")}`,
+          `Outstanding: ${formatMoney(outstanding, posted.currency, "en")}`,
+          "Inventory issued through the stock ledger (once per line).",
+        ].join("\n"),
+        detailAr: [
+          `العميل: ${customerName}`,
+          `الإجمالي: ${formatMoney(total, posted.currency, "ar")}`,
+          `المتبقي: ${formatMoney(outstanding, posted.currency, "ar")}`,
+          "تم صرف المخزون عبر دفتر الحركات مرة واحدة لكل بند.",
+        ].join("\n"),
+        actions: [
+          {
+            id: "view-si",
+            labelEn: "View invoice",
+            labelAr: "عرض الفاتورة",
+            href: salesInvoicesHref({ highlight: posted.id }),
+          },
+          {
+            id: "receipt",
+            labelEn: "Record customer receipt",
+            labelAr: "تسجيل تحصيل عميل",
+            href: receiptsPaymentsHref({
+              create: "receipt",
+              salesInvoiceId: posted.id,
+            }),
+            primary: true,
+          },
+          {
+            id: "customer",
+            labelEn: "Customer statement",
+            labelAr: "كشف حساب العميل",
+            href: customerDetailsHref(posted.customerId, { tab: "statement" }),
+          },
+          {
+            id: "stock",
+            labelEn: "View stock movements",
+            labelAr: "عرض حركات المخزون",
+            href: "/stock-movements",
+          },
+        ],
+      });
     } catch (err) {
       const code =
         err instanceof SalesInvoiceError
@@ -236,7 +324,24 @@ function SalesInvoicesInner() {
           : err instanceof Error
             ? err.message
             : "generic";
-      toast.push(salesInvoiceErrorMessage(locale, code), "error");
+      const msg = salesInvoiceErrorMessage(locale, code);
+      toast.push(msg, "error", { persistent: true });
+      publishTransactionFeedback({
+        tone: "error",
+        sticky: true,
+        titleEn: "Sales invoice post failed",
+        titleAr: "فشل ترحيل فاتورة البيع",
+        detailEn: msg,
+        detailAr: msg,
+        reference: inv.number,
+        actions: [
+          {
+            id: "dismiss",
+            labelEn: "Dismiss",
+            labelAr: "إغلاق",
+          },
+        ],
+      });
     } finally {
       submitLock.current.release();
     }
@@ -277,6 +382,7 @@ function SalesInvoicesInner() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter value={period} onChange={setPeriod} />
+          <TransactionFeedbackHistoryButton />
           <button
             type="button"
             className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
@@ -477,6 +583,25 @@ function SalesInvoicesInner() {
             <p className="text-[12.5px] font-medium text-[var(--am-danger-600)]">
               {formError}
             </p>
+          ) : null}
+          {externalUpdate ? (
+            <div
+              role="status"
+              className="flex flex-wrap items-center gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-muted)] px-3 py-2 text-[12.5px]"
+            >
+              <span className="min-w-0 flex-1">
+                {locale === "ar"
+                  ? "تم تحديث هذه البيانات من نافذة أخرى. راجع البيانات قبل المتابعة. لم يتم تجاهل إدخالك."
+                  : "This data was updated in another tab. Review before continuing. Your unsaved input was kept."}
+              </span>
+              <button
+                type="button"
+                className="am-focus-ring shrink-0 rounded-md px-2 py-1 text-[12px] font-semibold text-[var(--am-blue-700)]"
+                onClick={acknowledgeExternal}
+              >
+                {locale === "ar" ? "حسناً" : "Got it"}
+              </button>
+            </div>
           ) : null}
           <label className="block">
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">

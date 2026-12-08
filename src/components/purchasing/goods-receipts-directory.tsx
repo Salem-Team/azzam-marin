@@ -8,6 +8,10 @@ import { Download, Plus, Upload } from "lucide-react";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import {
+  publishTransactionFeedback,
+  TransactionFeedbackHistoryButton,
+} from "@/components/ui/transaction-feedback";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { to, toCount } from "@/i18n/ops";
 import { todayIsoDate } from "@/lib/browser-entity-store";
@@ -87,12 +91,6 @@ function GoodsReceiptsInner() {
   const [importNote, setImportNote] = useState(false);
   const [error, setError] = useState("");
   const [clientRequestId, setClientRequestId] = useState("");
-  const [lastPosted, setLastPosted] = useState<{
-    receipt: GoodsReceiptRecord;
-    receivedQty: number;
-    orderedQty: number;
-    remainingQty: number;
-  } | null>(null);
   const requestedPoId = searchParams.get("po")?.trim() ?? "";
   const highlightId = searchParams.get("gr")?.trim() ?? "";
   const [form, setForm] = useState<GoodsReceiptFormValues>({
@@ -177,7 +175,6 @@ function GoodsReceiptsInner() {
       (poId ? getPurchaseOrderById(poId) : undefined) ??
       receivableOrders.find((o) => o.lines.some((l) => outstandingQty(l) > 0));
     seedForm(first?.id ?? "", true);
-    setLastPosted(null);
     setOpen(true);
   }
 
@@ -192,7 +189,6 @@ function GoodsReceiptsInner() {
     if (autoOpenedPo.current === requestedPoId) return;
     autoOpenedPo.current = requestedPoId;
     seedForm(deepLinkPo.id, true);
-    setLastPosted(null);
     setOpen(true);
     // Strip ?po= after opening so refresh does not re-open an empty dialog after receive.
     router.replace("/goods-receipts", { scroll: false });
@@ -286,12 +282,63 @@ function GoodsReceiptsInner() {
               remaining: remainingQty,
             });
 
-      toast.push(msg);
-      setLastPosted({
-        receipt: record,
-        receivedQty: receivedThis,
-        orderedQty,
-        remainingQty,
+      toast.push(msg, "success", { durationMs: 1800 });
+      publishTransactionFeedback({
+        tone: "success",
+        sticky: true,
+        titleEn:
+          remainingQty <= 1e-9
+            ? "Goods receipt complete — stock updated"
+            : "Partial goods receipt — stock updated",
+        titleAr:
+          remainingQty <= 1e-9
+            ? "اكتمل استلام البضاعة وتحديث المخزون"
+            : "استلام جزئي — تم تحديث المخزون",
+        reference: record.number,
+        entityType: "goods-receipt",
+        entityId: record.id,
+        detailEn: toCount("en", remainingQty <= 1e-9 ? "gr.successComplete" : "gr.successDetail", {
+          received: receivedThis,
+          ordered: orderedQty,
+          remaining: remainingQty,
+        }),
+        detailAr: toCount("ar", remainingQty <= 1e-9 ? "gr.successComplete" : "gr.successDetail", {
+          received: receivedThis,
+          ordered: orderedQty,
+          remaining: remainingQty,
+        }),
+        actions: [
+          {
+            id: "view-po",
+            labelEn: to("en", "gr.nextViewPo"),
+            labelAr: to("ar", "gr.nextViewPo"),
+            href: purchaseOrderDetailsHref(record.purchaseOrderId),
+          },
+          {
+            id: "invoice",
+            labelEn: to("en", "gr.nextCreateInvoice"),
+            labelAr: to("ar", "gr.nextCreateInvoice"),
+            href: purchaseInvoicesHref({ po: record.purchaseOrderId }),
+            primary: true,
+          },
+          {
+            id: "stock",
+            labelEn: to("en", "gr.nextViewStock"),
+            labelAr: to("ar", "gr.nextViewStock"),
+            href: "/stock-movements",
+          },
+          ...(remainingQty > 1e-9
+            ? [
+                {
+                  id: "receive-more",
+                  labelEn: to("en", "po.receiveGoods"),
+                  labelAr: to("ar", "po.receiveGoods"),
+                  href: `/goods-receipts?po=${encodeURIComponent(record.purchaseOrderId)}`,
+                  dismissOnNavigate: true,
+                },
+              ]
+            : []),
+        ],
       });
       setOpen(false);
       setClientRequestId(newClientRequestId());
@@ -304,7 +351,18 @@ function GoodsReceiptsInner() {
             : "unknown";
       const msg = mapError(code);
       setError(msg);
-      toast.push(msg, "error");
+      toast.push(msg, "error", { persistent: true });
+      publishTransactionFeedback({
+        tone: "error",
+        sticky: true,
+        titleEn: "Goods receipt failed",
+        titleAr: "فشل استلام البضاعة",
+        detailEn: msg,
+        detailAr: msg,
+        actions: [
+          { id: "dismiss", labelEn: "Dismiss", labelAr: "إغلاق" },
+        ],
+      });
     } finally {
       submitLock.current.release();
     }
@@ -333,6 +391,7 @@ function GoodsReceiptsInner() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter value={period} onChange={setPeriod} />
+          <TransactionFeedbackHistoryButton />
           <button
             type="button"
             className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
@@ -361,62 +420,6 @@ function GoodsReceiptsInner() {
           </button>
         </div>
       </div>
-
-      {lastPosted ? (
-        <PageSurface fill={false} className="border-[color-mix(in_srgb,var(--am-success-600)_35%,var(--am-border-default))]">
-          <div className="flex flex-wrap items-start justify-between gap-3 p-4">
-            <div className="min-w-0">
-              <p className="text-[13px] font-semibold text-[var(--am-success-600)]">
-                {lastPosted.remainingQty <= 1e-9
-                  ? toCount(locale, "gr.successComplete", {
-                      received: lastPosted.receivedQty,
-                    })
-                  : toCount(locale, "gr.successDetail", {
-                      received: lastPosted.receivedQty,
-                      ordered: lastPosted.orderedQty,
-                      remaining: lastPosted.remainingQty,
-                    })}
-              </p>
-              <p className="mt-1 font-mono text-[12px] text-[var(--am-text-secondary)]" dir="ltr">
-                {lastPosted.receipt.number}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link
-                href={purchaseOrderDetailsHref(lastPosted.receipt.purchaseOrderId)}
-                className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
-              >
-                {to(locale, "gr.nextViewPo")}
-              </Link>
-              <Link
-                href={purchaseInvoicesHref({
-                  po: lastPosted.receipt.purchaseOrderId,
-                })}
-                className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] border border-[var(--am-blue-700)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-blue-700)]"
-              >
-                {to(locale, "gr.nextCreateInvoice")}
-              </Link>
-              <Link
-                href="/stock-movements"
-                className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
-              >
-                {to(locale, "gr.nextViewStock")}
-              </Link>
-              {lastPosted.remainingQty > 1e-9 ? (
-                <button
-                  type="button"
-                  className="am-btn am-btn--primary am-focus-ring"
-                  onClick={() =>
-                    openCreate(lastPosted.receipt.purchaseOrderId)
-                  }
-                >
-                  {to(locale, "po.receiveGoods")}
-                </button>
-              ) : null}
-            </div>
-          </div>
-        </PageSurface>
-      ) : null}
 
       <PageSurface fill={false} className="overflow-hidden">
         {filtered.length === 0 ? (

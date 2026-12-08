@@ -16,6 +16,7 @@ import {
 } from "@/components/finance/finance-ui";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { publishTransactionFeedback } from "@/components/ui/transaction-feedback";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { tif } from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
@@ -434,14 +435,40 @@ function Inner() {
                           onClick={() => {
                             if (!submitLock.current.tryAcquire()) return;
                             try {
-                              postReceiptPayment(v.id);
-                              toast.push(tif(locale, "rp.status.posted"));
+                              const posted = postReceiptPayment(v.id);
+                              toast.push(tif(locale, "rp.status.posted"), "success", {
+                                durationMs: 1800,
+                              });
+                              const isReceipt = posted.type === "receipt";
+                              publishTransactionFeedback({
+                                tone: "success",
+                                sticky: true,
+                                titleEn: isReceipt
+                                  ? "Customer receipt posted"
+                                  : "Supplier payment posted",
+                                titleAr: isReceipt
+                                  ? "تم ترحيل تحصيل العميل"
+                                  : "تم ترحيل سداد المورد",
+                                reference: posted.number,
+                                entityType: "receipt-payment",
+                                entityId: posted.id,
+                                detailEn: `Amount ${posted.amount} ${posted.currency}`,
+                                detailAr: `المبلغ ${posted.amount} ${posted.currency}`,
+                                actions: [
+                                  {
+                                    id: "dismiss",
+                                    labelEn: "Dismiss",
+                                    labelAr: "إغلاق",
+                                  },
+                                ],
+                              });
                             } catch (e) {
                               toast.push(
                                 e instanceof ReceiptPaymentError
                                   ? e.code
                                   : to(locale, "ops.saveError"),
                                 "error",
+                                { persistent: true },
                               );
                             } finally {
                               submitLock.current.release();

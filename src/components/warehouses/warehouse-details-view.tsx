@@ -83,6 +83,7 @@ import {
   useWarehouses,
   useWarehousesHydrated,
 } from "@/lib/warehouses-store";
+import { listReadyOpeningCandidates } from "@/lib/opening-balance-reconciliation";
 import {
   balancesForWarehouse,
   buildWarehouseCategorySlices,
@@ -198,6 +199,14 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
   const kpis = useMemo(
     () => computeWarehouseDetailKpis(whBalances, itemsById, lowStock),
     [whBalances, itemsById, lowStock],
+  );
+
+  const readyOpeningCount = useMemo(
+    () =>
+      warehouse
+        ? listReadyOpeningCandidates(warehouse.id, items).length
+        : 0,
+    [warehouse, items],
   );
 
   const categories = useMemo(
@@ -531,6 +540,33 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
         </p>
       ) : null}
 
+      {kpis.distinctItems === 0 && readyOpeningCount > 0 ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-2 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-muted)] px-3 py-2.5 text-[12.5px] text-[var(--am-text-secondary)]"
+        >
+          <span className="min-w-0 flex-1">
+            {twd(locale, "whd.catalogSeedNotice").replace(
+              "{count}",
+              formatCount(readyOpeningCount, locale),
+            )}{" "}
+            {twd(locale, "whd.emptyBalancesHint")}
+          </span>
+          <Link
+            href="/stock-adjustments"
+            className="am-focus-ring shrink-0 rounded-md px-2 py-1 text-[12px] font-semibold text-[var(--am-blue-700)]"
+          >
+            {twd(locale, "whd.emptyBalancesOpening")}
+          </Link>
+          <Link
+            href="/goods-receipts"
+            className="am-focus-ring shrink-0 rounded-md px-2 py-1 text-[12px] font-semibold text-[var(--am-blue-700)]"
+          >
+            {twd(locale, "whd.emptyBalancesReceive")}
+          </Link>
+        </div>
+      ) : null}
+
       {/* KPIs — no capacity (not in schema); value only when priced */}
       <div className="am-kpi-grid" data-count="4" role="list">
         {(
@@ -820,9 +856,36 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
             </div>
 
             {allBalanceRows.length === 0 ? (
-              <p className="p-6 text-center text-[13px] text-[var(--am-text-secondary)]">
-                {twd(locale, "whd.emptyBalances")}
-              </p>
+              <div className="grid gap-3 p-6 text-center">
+                <p className="text-[13px] font-semibold text-[var(--am-text-primary)]">
+                  {twd(locale, "whd.emptyBalances")}
+                </p>
+                <p className="mx-auto max-w-xl text-[12.5px] text-[var(--am-text-secondary)]">
+                  {twd(locale, "whd.emptyBalancesHint")}
+                </p>
+                {readyOpeningCount > 0 ? (
+                  <p className="mx-auto max-w-xl text-[12.5px] text-[var(--am-text-secondary)]">
+                    {twd(locale, "whd.catalogSeedNotice").replace(
+                      "{count}",
+                      formatCount(readyOpeningCount, locale),
+                    )}
+                  </p>
+                ) : null}
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <Link
+                    href="/goods-receipts"
+                    className="am-btn am-btn--primary inline-flex h-9 items-center px-3 text-[12.5px]"
+                  >
+                    {twd(locale, "whd.emptyBalancesReceive")}
+                  </Link>
+                  <Link
+                    href="/stock-adjustments"
+                    className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-3 text-[12.5px] font-semibold"
+                  >
+                    {twd(locale, "whd.emptyBalancesOpening")}
+                  </Link>
+                </div>
+              </div>
             ) : filteredRows.length === 0 ? (
               <p className="p-6 text-center text-[13px] text-[var(--am-text-secondary)]">
                 {twd(locale, "whd.noResults")}

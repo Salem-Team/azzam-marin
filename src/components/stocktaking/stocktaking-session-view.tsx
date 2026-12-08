@@ -2,7 +2,24 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, Download } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import {
+  Activity,
+  ArrowLeft,
+  CheckCircle2,
+  CircleDashed,
+  ClipboardCheck,
+  ClipboardList,
+  Download,
+  FileCheck2,
+  GitCompareArrows,
+  ListChecks,
+  Package,
+  Scale,
+  Search,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
 
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { OpsKpiStrip } from "@/components/inventory/ops-kpi-strip";
@@ -11,6 +28,7 @@ import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { to } from "@/i18n/ops";
 import { tst } from "@/i18n/stocktaking";
+import { cn } from "@/lib/cn";
 import { useClientActivity } from "@/lib/client-activity-store";
 import { formatCount, formatDateTime } from "@/lib/format";
 import { getItemById } from "@/lib/items-store";
@@ -62,7 +80,48 @@ const inputClass =
 const selectClass =
   "am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2 text-[12.5px]";
 
+const btnSecondary =
+  "am-btn am-btn--secondary am-focus-ring inline-flex h-9 items-center gap-1.5 px-3 text-[12.5px] font-semibold";
+
+const btnPrimary =
+  "am-btn am-btn--primary am-focus-ring inline-flex h-9 items-center gap-1.5 px-3 text-[12.5px] font-semibold";
+
+const btnDanger =
+  "am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-danger-600)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-danger-600)]";
+
+const DETAIL_TABS = [
+  { id: "count", label: "stk.detail.count", Icon: ListChecks },
+  { id: "review", label: "stk.detail.review", Icon: GitCompareArrows },
+  { id: "activity", label: "stk.detail.activity", Icon: Activity },
+] as const;
+
 const PAGE_SIZE = 40;
+
+function TabEmptyState({
+  Icon,
+  title,
+  hint,
+}: {
+  Icon: LucideIcon;
+  title: string;
+  hint?: string;
+}) {
+  return (
+    <div className="flex min-h-[12rem] flex-1 flex-col items-center justify-center gap-2 px-4 py-10 text-center">
+      <span className="inline-flex size-10 items-center justify-center rounded-[var(--am-radius-lg)] bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
+        <Icon className="size-4 stroke-[1.75]" aria-hidden />
+      </span>
+      <p className="text-[13px] font-medium text-[var(--am-text-primary)]">
+        {title}
+      </p>
+      {hint ? (
+        <p className="max-w-sm text-[11.5px] text-[var(--am-text-secondary)]">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 type ConfirmKind =
   | "submit"
@@ -301,65 +360,79 @@ function SessionInner({ id }: { id: string }) {
               ? tst(locale, "stk.confirm.cancel")
               : "";
 
+  const warehouseLabel = wh
+    ? locale === "ar"
+      ? wh.nameAr
+      : wh.nameEn
+    : session.warehouseId;
+
   return (
     <PageFrame className="am-page--flow gap-3">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <Link
-            href="/stocktaking"
-            className="am-focus-ring mb-2 inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--am-blue-700)]"
+          <nav
+            className="mb-2 flex flex-wrap items-center gap-1.5 text-[12px] text-[var(--am-text-secondary)]"
+            aria-label="Breadcrumb"
           >
-            <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
-            {tst(locale, "stk.detail.back")}
-          </Link>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="am-text-page-title font-mono" dir="ltr">
+            <Link
+              href="/stocktaking"
+              className="am-focus-ring inline-flex items-center gap-1 font-semibold text-[var(--am-blue-700)]"
+            >
+              <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
+              {tst(locale, "stk.detail.back")}
+            </Link>
+            <span aria-hidden>/</span>
+            <span className="font-mono font-medium text-[var(--am-text-primary)]" dir="ltr">
+              {session.number}
+            </span>
+          </nav>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[var(--am-blue-100)] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_14%,transparent)]">
+              <ClipboardList className="size-4 stroke-[1.75]" aria-hidden />
+            </span>
+            <h1 className="am-text-page-title font-mono tracking-tight" dir="ltr">
               {session.number}
             </h1>
             <StatusBadge
               label={stocktakingStatusLabel(locale, session.status)}
               tone={stocktakingStatusTone(session.status)}
+              className="px-2.5"
             />
           </div>
-          <p className="mt-1 text-[12.5px] text-[var(--am-text-secondary)]">
+
+          <p className="mt-1.5 text-[13px] text-[var(--am-text-secondary)]">
             {tst(
               locale,
               session.kind === "periodic"
                 ? "stk.kind.periodic"
                 : "stk.kind.surprise",
             )}
-            {" · "}
+            <span className="mx-1.5 text-[var(--am-border-strong)]" aria-hidden>
+              ·
+            </span>
             <Link
               href={stocktakingSessionWarehouseHref(session)}
               className="am-focus-ring font-semibold text-[var(--am-blue-700)] hover:underline"
             >
-              {wh
-                ? locale === "ar"
-                  ? wh.nameAr
-                  : wh.nameEn
-                : session.warehouseId}
+              {warehouseLabel}
             </Link>
-          </p>
-          <p
-            className="mt-0.5 text-[11.5px] text-[var(--am-text-secondary)]"
-            dir="ltr"
-          >
-            {formatDateTime(session.createdAt, locale)}
+            <span className="mx-1.5 text-[var(--am-border-strong)]" aria-hidden>
+              ·
+            </span>
+            <span dir="ltr">{formatDateTime(session.createdAt, locale)}</span>
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-3 text-[12.5px] font-semibold"
-            onClick={exportVariance}
-          >
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className={btnSecondary} onClick={exportVariance}>
             <Download className="size-3.5" aria-hidden />
             {tst(locale, "stk.action.exportVariance")}
           </button>
           {session.status === "draft" ? (
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              className={btnPrimary}
               onClick={() => {
                 try {
                   startStocktakingSession(session.id);
@@ -378,14 +451,15 @@ function SessionInner({ id }: { id: string }) {
             <>
               <button
                 type="button"
-                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-3 text-[12.5px] font-semibold"
+                className={btnSecondary}
                 onClick={() => setConfirm("complete")}
               >
+                <ClipboardCheck className="size-3.5" aria-hidden />
                 {tst(locale, "stk.action.completeCount")}
               </button>
               <button
                 type="button"
-                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+                className={btnPrimary}
                 onClick={() => setConfirm("submit")}
               >
                 {tst(locale, "stk.action.submit")}
@@ -395,7 +469,7 @@ function SessionInner({ id }: { id: string }) {
           {session.status === "counting_completed" ? (
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              className={btnPrimary}
               onClick={() => setConfirm("submit")}
             >
               {tst(locale, "stk.action.submit")}
@@ -404,7 +478,7 @@ function SessionInner({ id }: { id: string }) {
           {session.status === "submitted" ? (
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              className={btnPrimary}
               onClick={() => setConfirm("approve")}
             >
               {tst(locale, "stk.action.approve")}
@@ -413,9 +487,10 @@ function SessionInner({ id }: { id: string }) {
           {session.status === "approved" || session.status === "failed" ? (
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-navy-900)] px-3 text-[12.5px] font-semibold text-white"
+              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-navy-900)] px-3 text-[12.5px] font-semibold text-white"
               onClick={() => setConfirm("apply")}
             >
+              <Scale className="size-3.5" aria-hidden />
               {session.status === "failed"
                 ? tst(locale, "stk.action.retryApply")
                 : tst(locale, "stk.action.apply")}
@@ -426,7 +501,7 @@ function SessionInner({ id }: { id: string }) {
           session.status !== "cancelled" ? (
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-3 text-[12.5px] font-semibold"
+              className={btnDanger}
               onClick={() => setConfirm("cancel")}
             >
               {tst(locale, "stk.action.cancel")}
@@ -436,493 +511,534 @@ function SessionInner({ id }: { id: string }) {
       </div>
 
       <OpsKpiStrip
+        columns={8}
         items={[
           {
             id: "total",
             label: tst(locale, "stk.summary.total"),
             value: formatCount(summary.total, locale),
             tone: "navy",
+            Icon: Package,
           },
           {
             id: "counted",
             label: tst(locale, "stk.summary.counted"),
             value: formatCount(summary.counted, locale),
             tone: "blue",
+            Icon: ClipboardCheck,
           },
           {
             id: "uncounted",
             label: tst(locale, "stk.summary.uncounted"),
             value: formatCount(summary.uncounted, locale),
             tone: "amber",
+            Icon: CircleDashed,
           },
           {
             id: "matching",
             label: tst(locale, "stk.summary.matching"),
             value: formatCount(summary.matching, locale),
             tone: "green",
+            Icon: CheckCircle2,
           },
           {
             id: "shortage",
             label: tst(locale, "stk.summary.shortage"),
             value: formatCount(summary.shortageQty, locale),
             tone: "red",
+            Icon: TrendingDown,
           },
           {
             id: "surplus",
             label: tst(locale, "stk.summary.surplus"),
             value: formatCount(summary.surplusQty, locale),
             tone: "blue",
+            Icon: TrendingUp,
           },
           {
             id: "completion",
             label: tst(locale, "stk.summary.completion"),
             value: `${summary.completionPct}%`,
             tone: "navy",
+            Icon: ClipboardList,
           },
           {
             id: "posted",
             label: tst(locale, "stk.summary.posted"),
             value: formatCount(summary.postedAdjustments, locale),
             tone: "green",
+            Icon: FileCheck2,
           },
         ]}
       />
 
+      <div
+        className="h-2 overflow-hidden rounded-full bg-[var(--am-surface-page)] ring-1 ring-[var(--am-border-default)]"
+        role="progressbar"
+        aria-valuenow={summary.completionPct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={tst(locale, "stk.summary.completion")}
+      >
+        <div
+          className="h-full rounded-full bg-[var(--am-blue-700)] transition-[width] duration-300"
+          style={{ width: `${Math.min(100, Math.max(0, summary.completionPct))}%` }}
+        />
+      </div>
+
       {(session.status === "approved" || session.status === "failed") &&
       session.applyProgress?.lastError ? (
-        <p className="text-[12px] font-medium text-[var(--am-danger-600)]">
+        <p className="rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_28%,transparent)] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,var(--am-surface-raised))] px-3 py-2 text-[12px] font-medium text-[var(--am-danger-600)]">
           {stocktakingErrorMessage(locale, session.applyProgress.lastError)}
         </p>
       ) : null}
 
-      <div
-        className="flex flex-wrap gap-1 border-b border-[var(--am-border-default)]"
-        role="tablist"
-        aria-label={tst(locale, "stk.aria.tabs")}
-      >
-        {(
-          [
-            ["count", "stk.detail.count"],
-            ["review", "stk.detail.review"],
-            ["activity", "stk.detail.activity"],
-          ] as const
-        ).map(([idTab, label]) => (
-          <button
-            key={idTab}
-            type="button"
-            role="tab"
-            aria-selected={tab === idTab}
-            className={`am-focus-ring h-9 border-b-2 px-3 text-[12.5px] font-semibold ${
-              tab === idTab
-                ? "border-[var(--am-blue-700)] text-[var(--am-blue-700)]"
-                : "border-transparent text-[var(--am-text-secondary)]"
-            }`}
-            onClick={() => setTab(idTab)}
-          >
-            {tst(locale, label)}
-          </button>
-        ))}
-      </div>
+      <PageSurface fill className="flex min-h-0 flex-col overflow-hidden !shadow-none">
+        <div
+          role="tablist"
+          aria-label={tst(locale, "stk.aria.tabs")}
+          className="flex shrink-0 gap-0.5 overflow-x-auto border-b border-[var(--am-border-default)] px-2"
+        >
+          {DETAIL_TABS.map((t) => {
+            const Icon = t.Icon;
+            const active = tab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={cn(
+                  "am-focus-ring inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-[12.5px] font-semibold",
+                  active
+                    ? "border-[var(--am-blue-700)] text-[var(--am-blue-700)]"
+                    : "border-transparent text-[var(--am-text-secondary)] hover:text-[var(--am-text-primary)]",
+                )}
+                onClick={() => setTab(t.id)}
+              >
+                <Icon className="size-3.5 shrink-0" aria-hidden />
+                {tst(locale, t.label)}
+              </button>
+            );
+          })}
+        </div>
 
-      {tab === "activity" ? (
-        <PageSurface fill className="min-h-0 overflow-auto p-3">
-          {sessionActivity.length === 0 ? (
-            <p className="text-[13px] text-[var(--am-text-secondary)]">
-              {tst(locale, "stk.activity.empty")}
-            </p>
-          ) : (
-            <ul className="grid gap-2">
-              {sessionActivity.map((ev) => (
-                <li
-                  key={ev.id}
-                  className="rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] p-3"
-                >
-                  <p className="text-[13px] font-semibold">
-                    {locale === "ar" ? ev.summaryAr : ev.summaryEn}
-                  </p>
-                  <p
-                    className="mt-1 text-[11.5px] text-[var(--am-text-secondary)]"
-                    dir="ltr"
-                  >
-                    {formatDateTime(ev.createdAt, locale)}
-                    {" · "}
-                    {locale === "ar" ? ev.actorNameAr : ev.actorNameEn}
-                    {" · "}
-                    {locale === "ar" ? ev.actorRoleAr : ev.actorRoleEn}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </PageSurface>
-      ) : (
-        <PageSurface fill className="min-h-0 overflow-hidden">
-          <div className="flex flex-wrap items-center gap-2 border-b border-[var(--am-border-default)] p-3">
-            <h2 className="text-[14px] font-semibold">
-              {tst(
-                locale,
-                tab === "review" ? "stk.detail.review" : "stk.detail.count",
-              )}
-            </h2>
-            <select
-              className={`${selectClass} ms-auto`}
-              value={lineFilter}
-              onChange={(e) => {
-                setLineFilter(e.target.value as LineFilter);
-                setPage(1);
-              }}
-              aria-label={tst(locale, "stk.aria.lineFilter")}
-            >
-              {(
-                [
-                  "all",
-                  "uncounted",
-                  "counted",
-                  "variance",
-                  "positive",
-                  "negative",
-                  "zero",
-                  "recount",
-                ] as const
-              ).map((f) => (
-                <option key={f} value={f}>
-                  {tst(locale, `stk.filter.lines.${f}`)}
-                </option>
-              ))}
-            </select>
-            <input
-              className={`${inputClass} max-w-xs`}
-              value={lineQuery}
-              onChange={(e) => {
-                setLineQuery(e.target.value);
-                setPage(1);
-              }}
-              placeholder={tst(locale, "stk.detail.searchLines")}
-              aria-label={tst(locale, "stk.detail.searchLines")}
-            />
+        {tab === "activity" ? (
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 sm:p-4">
+            {sessionActivity.length === 0 ? (
+              <TabEmptyState
+                Icon={Activity}
+                title={tst(locale, "stk.activity.empty")}
+                hint={tst(locale, "stk.activity.localNote")}
+              />
+            ) : (
+              <ul className="divide-y divide-[var(--am-border-default)] rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)]">
+                {sessionActivity.map((ev) => (
+                  <li key={ev.id} className="px-3 py-3 sm:px-4">
+                    <p className="text-[13px] font-semibold text-[var(--am-text-primary)]">
+                      {locale === "ar" ? ev.summaryAr : ev.summaryEn}
+                    </p>
+                    <p className="mt-1 text-[11.5px] text-[var(--am-text-secondary)]">
+                      <span dir="ltr">
+                        {formatDateTime(ev.createdAt, locale)}
+                      </span>
+                      {" · "}
+                      {locale === "ar" ? ev.actorNameAr : ev.actorNameEn}
+                      {" · "}
+                      {locale === "ar" ? ev.actorRoleAr : ev.actorRoleEn}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          {tab === "review" ? (
-            <ReconciliationPanel sessionId={session.id} locale={locale} />
-          ) : null}
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[64rem] text-start text-[12.5px]">
-              <thead className="am-table-head">
-                <tr>
-                  <th className="px-3 py-2.5">{tst(locale, "stk.col.item")}</th>
-                  <th className="px-3 py-2.5">{tst(locale, "stk.detail.unit")}</th>
-                  <th className="px-3 py-2.5">
-                    {tst(locale, "stk.detail.systemQty")}
-                  </th>
-                  <th className="px-3 py-2.5">
-                    {tst(locale, "stk.detail.physicalQty")}
-                  </th>
-                  {tab === "review" ? (
-                    <>
-                      <th className="px-3 py-2.5">
-                        {tst(locale, "stk.detail.original")}
-                      </th>
-                      <th className="px-3 py-2.5">
-                        {tst(locale, "stk.detail.recount")}
-                      </th>
-                    </>
-                  ) : null}
-                  <th className="px-3 py-2.5">
-                    {tst(locale, "stk.detail.variance")}
-                  </th>
-                  <th className="px-3 py-2.5">
-                    {tst(locale, "stk.detail.variancePct")}
-                  </th>
-                  {tab === "review" ? (
-                    <th className="px-3 py-2.5">
-                      {tst(locale, "stk.detail.estValue")}
-                    </th>
-                  ) : null}
-                  <th className="px-3 py-2.5">{tst(locale, "stk.col.status")}</th>
-                  <th className="px-3 py-2.5"> </th>
-                </tr>
-              </thead>
-              <tbody>
-                {pagedLines.length === 0 ? (
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,var(--am-surface-raised))] px-3 py-2.5 sm:px-4">
+              <h2 className="text-[13px] font-semibold text-[var(--am-text-primary)]">
+                {tst(
+                  locale,
+                  tab === "review" ? "stk.detail.review" : "stk.detail.count",
+                )}
+              </h2>
+              <span
+                className="rounded-full bg-[var(--am-blue-100)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--am-blue-700)]"
+                dir="ltr"
+              >
+                {formatCount(filteredLines.length, locale)}
+              </span>
+              <select
+                className={`${selectClass} ms-auto`}
+                value={lineFilter}
+                onChange={(e) => {
+                  setLineFilter(e.target.value as LineFilter);
+                  setPage(1);
+                }}
+                aria-label={tst(locale, "stk.aria.lineFilter")}
+              >
+                {(
+                  [
+                    "all",
+                    "uncounted",
+                    "counted",
+                    "variance",
+                    "positive",
+                    "negative",
+                    "zero",
+                    "recount",
+                  ] as const
+                ).map((f) => (
+                  <option key={f} value={f}>
+                    {tst(locale, `stk.filter.lines.${f}`)}
+                  </option>
+                ))}
+              </select>
+              <label className="relative min-w-0 max-w-xs flex-1 sm:flex-none">
+                <Search
+                  className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[var(--am-text-secondary)]"
+                  aria-hidden
+                />
+                <input
+                  className={`${inputClass} ps-8`}
+                  value={lineQuery}
+                  onChange={(e) => {
+                    setLineQuery(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder={tst(locale, "stk.detail.searchLines")}
+                  aria-label={tst(locale, "stk.detail.searchLines")}
+                />
+              </label>
+            </div>
+            {tab === "review" ? (
+              <ReconciliationPanel sessionId={session.id} locale={locale} />
+            ) : null}
+            {pagedLines.length === 0 ? (
+              <TabEmptyState
+                Icon={
+                  lineQuery.trim() || lineFilter !== "all"
+                    ? Search
+                    : tab === "review"
+                      ? GitCompareArrows
+                      : ListChecks
+                }
+                title={tst(locale, "stk.empty.lines")}
+              />
+            ) : (
+              <>
+            <div className="min-h-0 flex-1 overflow-auto">
+              <table className="am-table w-full min-w-[64rem] text-start text-[12.5px]">
+                <thead className="am-table-head sticky top-0 z-[1]">
                   <tr>
-                    <td
-                      colSpan={tab === "review" ? 11 : 8}
-                      className="px-3 py-8 text-center text-[13px] text-[var(--am-text-secondary)]"
-                    >
-                      {tst(locale, "stk.empty.lines")}
-                    </td>
+                    <th className="px-3 py-2.5">{tst(locale, "stk.col.item")}</th>
+                    <th className="px-3 py-2.5">{tst(locale, "stk.detail.unit")}</th>
+                    <th className="px-3 py-2.5">
+                      {tst(locale, "stk.detail.systemQty")}
+                    </th>
+                    <th className="px-3 py-2.5">
+                      {tst(locale, "stk.detail.physicalQty")}
+                    </th>
+                    {tab === "review" ? (
+                      <>
+                        <th className="px-3 py-2.5">
+                          {tst(locale, "stk.detail.original")}
+                        </th>
+                        <th className="px-3 py-2.5">
+                          {tst(locale, "stk.detail.recount")}
+                        </th>
+                      </>
+                    ) : null}
+                    <th className="px-3 py-2.5">
+                      {tst(locale, "stk.detail.variance")}
+                    </th>
+                    <th className="px-3 py-2.5">
+                      {tst(locale, "stk.detail.variancePct")}
+                    </th>
+                    {tab === "review" ? (
+                      <th className="px-3 py-2.5">
+                        {tst(locale, "stk.detail.estValue")}
+                      </th>
+                    ) : null}
+                    <th className="px-3 py-2.5">{tst(locale, "stk.col.status")}</th>
+                    <th className="px-3 py-2.5"> </th>
                   </tr>
-                ) : null}
-                {pagedLines.map((line) => {
-                  const name = locale === "ar" ? line.nameAr : line.nameEn;
-                  const physical = effectivePhysicalQty(line);
-                  const pct = variancePercentage(physical, line.systemQty);
-                  const item = getItemById(line.itemId);
-                  const est = estimatedVarianceValueUsd(
-                    line.variance,
-                    item?.costUsd,
-                  );
-                  const canEditCount =
-                    editable &&
-                    line.baselineSource === "ledger" &&
-                    line.countStatus !== "recount_required";
-                  const canRecountEntry =
-                    editable && line.countStatus === "recount_required";
+                </thead>
+                <tbody>
+                  {pagedLines.map((line) => {
+                    const name = locale === "ar" ? line.nameAr : line.nameEn;
+                    const physical = effectivePhysicalQty(line);
+                    const pct = variancePercentage(physical, line.systemQty);
+                    const item = getItemById(line.itemId);
+                    const est = estimatedVarianceValueUsd(
+                      line.variance,
+                      item?.costUsd,
+                    );
+                    const canEditCount =
+                      editable &&
+                      line.baselineSource === "ledger" &&
+                      line.countStatus !== "recount_required";
+                    const canRecountEntry =
+                      editable && line.countStatus === "recount_required";
 
-                  return (
-                    <tr
-                      key={line.id}
-                      className="border-t border-[var(--am-border-default)]"
-                    >
-                    <td className="px-3 py-2.5">
-                      <div className="font-mono font-semibold" dir="ltr">
-                        {(() => {
-                          const href = stocktakingLineItemHref(line);
-                          return href ? (
-                            <Link
-                              href={href}
-                              className="am-focus-ring text-[var(--am-blue-700)] hover:underline"
-                            >
-                              {line.itemCode}
-                            </Link>
-                          ) : (
-                            line.itemCode
-                          );
-                        })()}
-                      </div>
-                      <div className="text-[12px] text-[var(--am-text-secondary)]">
-                        {name}
-                      </div>
-                        {(line.partNumber || line.oemNumber) && (
-                          <div
-                            className="text-[11px] text-[var(--am-text-secondary)]"
-                            dir="ltr"
-                          >
-                            {line.partNumber}
-                            {line.partNumber && line.oemNumber ? " · " : ""}
-                            {line.oemNumber}
+                    return (
+                      <tr
+                        key={line.id}
+                        className="am-table-row-hover border-t border-[var(--am-border-default)]"
+                      >
+                        <td className="px-3 py-2.5">
+                          <div className="font-mono font-semibold" dir="ltr">
+                            {(() => {
+                              const href = stocktakingLineItemHref(line);
+                              return href ? (
+                                <Link
+                                  href={href}
+                                  className="am-focus-ring text-[var(--am-blue-700)] hover:underline"
+                                >
+                                  {line.itemCode}
+                                </Link>
+                              ) : (
+                                line.itemCode
+                              );
+                            })()}
                           </div>
-                        )}
-                      </td>
-                      <td className="px-3 py-2.5" dir="ltr">
-                        {line.unitOfMeasure || "—"}
-                      </td>
-                      <td className="px-3 py-2.5 tabular-nums" dir="ltr">
-                        {line.systemQty == null ? "—" : line.systemQty}
-                      </td>
-                      <td className="px-3 py-2.5">
-                        {canEditCount ? (
-                          <input
-                            className={inputClass}
-                            dir="ltr"
-                            inputMode="decimal"
-                            aria-label={tst(locale, "stk.aria.physicalQty")}
-                            value={qtyValue(line.id, line.physicalQty)}
-                            onChange={(e) =>
-                              setDraftQty((d) => ({
-                                ...d,
-                                [line.id]: e.target.value,
-                              }))
-                            }
-                            onBlur={() => {
-                              if (draftQty[line.id] !== undefined) {
-                                saveCount(line.id);
-                              }
-                            }}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault();
-                                saveCount(line.id);
-                              }
-                            }}
-                          />
-                        ) : canRecountEntry ? (
-                          <div className="flex gap-1">
+                          <div className="text-[12px] text-[var(--am-text-secondary)]">
+                            {name}
+                          </div>
+                          {(line.partNumber || line.oemNumber) && (
+                            <div
+                              className="text-[11px] text-[var(--am-text-secondary)]"
+                              dir="ltr"
+                            >
+                              {line.partNumber}
+                              {line.partNumber && line.oemNumber ? " · " : ""}
+                              {line.oemNumber}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-3 py-2.5" dir="ltr">
+                          {line.unitOfMeasure || "—"}
+                        </td>
+                        <td className="px-3 py-2.5 tabular-nums" dir="ltr">
+                          {line.systemQty == null ? "—" : line.systemQty}
+                        </td>
+                        <td className="px-3 py-2.5">
+                          {canEditCount ? (
                             <input
                               className={inputClass}
                               dir="ltr"
                               inputMode="decimal"
-                              aria-label={tst(locale, "stk.detail.recount")}
-                              value={
-                                recountDraft[line.id] ??
-                                (line.recountQty == null
-                                  ? ""
-                                  : String(line.recountQty))
-                              }
+                              aria-label={tst(locale, "stk.aria.physicalQty")}
+                              value={qtyValue(line.id, line.physicalQty)}
                               onChange={(e) =>
-                                setRecountDraft((d) => ({
+                                setDraftQty((d) => ({
                                   ...d,
                                   [line.id]: e.target.value,
                                 }))
                               }
-                              placeholder={tst(locale, "stk.detail.recount")}
-                            />
-                            <button
-                              type="button"
-                              className="am-focus-ring shrink-0 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-2 text-[11px] font-semibold text-white"
-                              onClick={() => saveRecount(line.id)}
-                            >
-                              {tst(locale, "stk.action.saveRecount")}
-                            </button>
-                          </div>
-                        ) : (
-                          <span className="tabular-nums" dir="ltr">
-                            {physical == null ? "—" : physical}
-                          </span>
-                        )}
-                      </td>
-                      {tab === "review" ? (
-                        <>
-                          <td className="px-3 py-2.5 tabular-nums" dir="ltr">
-                            {line.originalPhysicalQty == null
-                              ? "—"
-                              : line.originalPhysicalQty}
-                          </td>
-                          <td className="px-3 py-2.5 tabular-nums" dir="ltr">
-                            {line.recountQty == null ? "—" : line.recountQty}
-                          </td>
-                        </>
-                      ) : null}
-                      <td
-                        className={`px-3 py-2.5 tabular-nums ${
-                          line.variance != null && line.variance < 0
-                            ? "text-[var(--am-danger-600)]"
-                            : line.variance != null && line.variance > 0
-                              ? "text-[var(--am-blue-700)]"
-                              : ""
-                        }`}
-                        dir="ltr"
-                      >
-                        {line.variance == null
-                          ? "—"
-                          : line.variance > 0
-                            ? `+${line.variance}`
-                            : line.variance}
-                      </td>
-                      <td className="px-3 py-2.5 tabular-nums" dir="ltr">
-                        {pct == null ? "—" : `${pct.toFixed(1)}%`}
-                      </td>
-                      {tab === "review" ? (
-                        <td className="px-3 py-2.5 tabular-nums" dir="ltr">
-                          {est == null ? "—" : est.toFixed(2)}
-                        </td>
-                      ) : null}
-                      <td className="px-3 py-2.5">
-                        <div className="flex flex-col items-start gap-1">
-                          <StatusBadge
-                            label={tst(locale, `stk.line.${line.countStatus}`)}
-                            tone={stocktakingLineCountTone(line.countStatus)}
-                          />
-                          {line.applyStatus !== "pending" ? (
-                            <StatusBadge
-                              label={stocktakingApplyLabel(
-                                locale,
-                                line.applyStatus,
-                              )}
-                              tone={stocktakingApplyTone(line.applyStatus)}
-                            />
-                          ) : null}
-                          {line.applyError ? (
-                            <span className="text-[11px] text-[var(--am-danger-600)]">
-                              {stocktakingErrorMessage(locale, line.applyError)}
-                            </span>
-                          ) : null}
-                          {line.applyMovementId ? (
-                            <Link
-                              href={stockMovementsHref({
-                                highlight: line.applyMovementId,
-                              })}
-                              className="am-focus-ring text-[11px] font-semibold text-[var(--am-blue-700)] hover:underline"
-                            >
-                              {tst(locale, "stk.link.movement")}
-                            </Link>
-                          ) : null}
-                        </div>
-                      </td>
-                      <td className="px-3 py-2.5">
-                        {reviewable &&
-                        line.baselineSource === "ledger" &&
-                        line.countStatus !== "recount_required" ? (
-                          <div className="flex flex-wrap gap-1">
-                            <button
-                              type="button"
-                              className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-2 py-1 text-[11px] font-semibold"
-                              onClick={() => {
-                                setRecountTarget(line.id);
-                                setRecountReason("");
-                              }}
-                            >
-                              {tst(locale, "stk.action.recount")}
-                            </button>
-                            <button
-                              type="button"
-                              className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-2 py-1 text-[11px] font-semibold"
-                              onClick={() => {
-                                try {
-                                  acceptStocktakingLineCount(
-                                    session.id,
-                                    line.id,
-                                  );
-                                  toast.push(tst(locale, "stk.toast.approved"));
-                                } catch (err) {
-                                  const code =
-                                    err instanceof StocktakingError
-                                      ? err.code
-                                      : undefined;
-                                  toast.push(
-                                    stocktakingErrorMessage(locale, code),
-                                    "error",
-                                  );
+                              onBlur={() => {
+                                if (draftQty[line.id] !== undefined) {
+                                  saveCount(line.id);
                                 }
                               }}
-                            >
-                              {tst(locale, "stk.action.acceptLine")}
-                            </button>
-                          </div>
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  e.preventDefault();
+                                  saveCount(line.id);
+                                }
+                              }}
+                            />
+                          ) : canRecountEntry ? (
+                            <div className="flex gap-1">
+                              <input
+                                className={inputClass}
+                                dir="ltr"
+                                inputMode="decimal"
+                                aria-label={tst(locale, "stk.detail.recount")}
+                                value={
+                                  recountDraft[line.id] ??
+                                  (line.recountQty == null
+                                    ? ""
+                                    : String(line.recountQty))
+                                }
+                                onChange={(e) =>
+                                  setRecountDraft((d) => ({
+                                    ...d,
+                                    [line.id]: e.target.value,
+                                  }))
+                                }
+                                placeholder={tst(locale, "stk.detail.recount")}
+                              />
+                              <button
+                                type="button"
+                                className="am-focus-ring shrink-0 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-2 text-[11px] font-semibold text-white"
+                                onClick={() => saveRecount(line.id)}
+                              >
+                                {tst(locale, "stk.action.saveRecount")}
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="tabular-nums" dir="ltr">
+                              {physical == null ? "—" : physical}
+                            </span>
+                          )}
+                        </td>
+                        {tab === "review" ? (
+                          <>
+                            <td className="px-3 py-2.5 tabular-nums" dir="ltr">
+                              {line.originalPhysicalQty == null
+                                ? "—"
+                                : line.originalPhysicalQty}
+                            </td>
+                            <td className="px-3 py-2.5 tabular-nums" dir="ltr">
+                              {line.recountQty == null ? "—" : line.recountQty}
+                            </td>
+                          </>
                         ) : null}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          {filteredLines.length > PAGE_SIZE ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--am-border-default)] p-3 text-[12px]">
-              <span className="text-[var(--am-text-secondary)]" dir="ltr">
-                {(pageSafe - 1) * PAGE_SIZE + 1}–
-                {Math.min(pageSafe * PAGE_SIZE, filteredLines.length)}
-                {" / "}
-                {filteredLines.length}
-              </span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  className="am-focus-ring h-8 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-3 text-[12px] font-semibold disabled:opacity-40"
-                  disabled={pageSafe <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  aria-label={tst(locale, "stk.page.prev")}
-                >
-                  {tst(locale, "stk.page.prev")}
-                </button>
-                <button
-                  type="button"
-                  className="am-focus-ring h-8 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-3 text-[12px] font-semibold disabled:opacity-40"
-                  disabled={pageSafe >= pageCount}
-                  onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-                  aria-label={tst(locale, "stk.page.next")}
-                >
-                  {tst(locale, "stk.page.next")}
-                </button>
-              </div>
+                        <td
+                          className={cn(
+                            "px-3 py-2.5 tabular-nums",
+                            line.variance != null && line.variance < 0
+                              ? "text-[var(--am-danger-600)]"
+                              : line.variance != null && line.variance > 0
+                                ? "text-[var(--am-blue-700)]"
+                                : "",
+                          )}
+                          dir="ltr"
+                        >
+                          {line.variance == null
+                            ? "—"
+                            : line.variance > 0
+                              ? `+${line.variance}`
+                              : line.variance}
+                        </td>
+                        <td className="px-3 py-2.5 tabular-nums" dir="ltr">
+                          {pct == null ? "—" : `${pct.toFixed(1)}%`}
+                        </td>
+                        {tab === "review" ? (
+                          <td className="px-3 py-2.5 tabular-nums" dir="ltr">
+                            {est == null ? "—" : est.toFixed(2)}
+                          </td>
+                        ) : null}
+                        <td className="px-3 py-2.5">
+                          <div className="flex flex-col items-start gap-1">
+                            <StatusBadge
+                              label={tst(locale, `stk.line.${line.countStatus}`)}
+                              tone={stocktakingLineCountTone(line.countStatus)}
+                            />
+                            {line.applyStatus !== "pending" ? (
+                              <StatusBadge
+                                label={stocktakingApplyLabel(
+                                  locale,
+                                  line.applyStatus,
+                                )}
+                                tone={stocktakingApplyTone(line.applyStatus)}
+                              />
+                            ) : null}
+                            {line.applyError ? (
+                              <span className="text-[11px] text-[var(--am-danger-600)]">
+                                {stocktakingErrorMessage(locale, line.applyError)}
+                              </span>
+                            ) : null}
+                            {line.applyMovementId ? (
+                              <Link
+                                href={stockMovementsHref({
+                                  highlight: line.applyMovementId,
+                                })}
+                                className="am-focus-ring text-[11px] font-semibold text-[var(--am-blue-700)] hover:underline"
+                              >
+                                {tst(locale, "stk.link.movement")}
+                              </Link>
+                            ) : null}
+                          </div>
+                        </td>
+                        <td className="px-3 py-2.5">
+                          {reviewable &&
+                          line.baselineSource === "ledger" &&
+                          line.countStatus !== "recount_required" ? (
+                            <div className="flex flex-wrap gap-1">
+                              <button
+                                type="button"
+                                className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-2 py-1 text-[11px] font-semibold"
+                                onClick={() => {
+                                  setRecountTarget(line.id);
+                                  setRecountReason("");
+                                }}
+                              >
+                                {tst(locale, "stk.action.recount")}
+                              </button>
+                              <button
+                                type="button"
+                                className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-2 py-1 text-[11px] font-semibold"
+                                onClick={() => {
+                                  try {
+                                    acceptStocktakingLineCount(
+                                      session.id,
+                                      line.id,
+                                    );
+                                    toast.push(tst(locale, "stk.toast.approved"));
+                                  } catch (err) {
+                                    const code =
+                                      err instanceof StocktakingError
+                                        ? err.code
+                                        : undefined;
+                                    toast.push(
+                                      stocktakingErrorMessage(locale, code),
+                                      "error",
+                                    );
+                                  }
+                                }}
+                              >
+                                {tst(locale, "stk.action.acceptLine")}
+                              </button>
+                            </div>
+                          ) : null}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
-          ) : null}
-          {tab === "review" ? (
-            <p className="border-t border-[var(--am-border-default)] p-3 text-[11.5px] text-[var(--am-text-secondary)]">
-              {tst(locale, "stk.detail.estValueNote")}
-            </p>
-          ) : null}
-        </PageSurface>
-      )}
+            {filteredLines.length > PAGE_SIZE ? (
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--am-border-default)] p-3 text-[12px]">
+                <span className="text-[var(--am-text-secondary)]" dir="ltr">
+                  {(pageSafe - 1) * PAGE_SIZE + 1}–
+                  {Math.min(pageSafe * PAGE_SIZE, filteredLines.length)}
+                  {" / "}
+                  {filteredLines.length}
+                </span>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className="am-focus-ring h-8 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-3 text-[12px] font-semibold disabled:opacity-40"
+                    disabled={pageSafe <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    aria-label={tst(locale, "stk.page.prev")}
+                  >
+                    {tst(locale, "stk.page.prev")}
+                  </button>
+                  <button
+                    type="button"
+                    className="am-focus-ring h-8 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-3 text-[12px] font-semibold disabled:opacity-40"
+                    disabled={pageSafe >= pageCount}
+                    onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+                    aria-label={tst(locale, "stk.page.next")}
+                  >
+                    {tst(locale, "stk.page.next")}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            {tab === "review" ? (
+              <p className="shrink-0 border-t border-[var(--am-border-default)] p-3 text-[11.5px] text-[var(--am-text-secondary)]">
+                {tst(locale, "stk.detail.estValueNote")}
+              </p>
+            ) : null}
+              </>
+            )}
+          </div>
+        )}
+      </PageSurface>
 
       <ModalDialog
         open={confirm != null}
@@ -1043,11 +1159,22 @@ function ReconciliationPanel({
 
   if (varianceLines.length === 0) {
     return (
-      <div className="border-b border-[var(--am-border-default)] p-3">
-        <h3 className="text-[13px] font-semibold">
-          {tst(locale, "stk.recon.title")}
-        </h3>
-        <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
+      <div className="shrink-0 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_55%,var(--am-surface-raised))] px-3 py-3 sm:px-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex size-7 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
+            <Scale className="size-3.5 stroke-[1.75]" aria-hidden />
+          </span>
+          <h3 className="text-[13px] font-semibold text-[var(--am-text-primary)]">
+            {tst(locale, "stk.recon.title")}
+          </h3>
+          <span
+            className="rounded-full bg-[var(--am-blue-100)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--am-blue-700)]"
+            dir="ltr"
+          >
+            0
+          </span>
+        </div>
+        <p className="mt-2 text-[12px] text-[var(--am-text-secondary)]">
           {tst(locale, "stk.recon.none")}
         </p>
       </div>
@@ -1055,10 +1182,21 @@ function ReconciliationPanel({
   }
 
   return (
-    <div className="border-b border-[var(--am-border-default)] p-3">
-      <h3 className="mb-2 text-[13px] font-semibold">
-        {tst(locale, "stk.recon.title")}
-      </h3>
+    <div className="shrink-0 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_55%,var(--am-surface-raised))] px-3 py-3 sm:px-4">
+      <div className="mb-2.5 flex flex-wrap items-center gap-2">
+        <span className="inline-flex size-7 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
+          <Scale className="size-3.5 stroke-[1.75]" aria-hidden />
+        </span>
+        <h3 className="text-[13px] font-semibold text-[var(--am-text-primary)]">
+          {tst(locale, "stk.recon.title")}
+        </h3>
+        <span
+          className="rounded-full bg-[var(--am-blue-100)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--am-blue-700)]"
+          dir="ltr"
+        >
+          {formatCount(varianceLines.length, locale)}
+        </span>
+      </div>
       <div className="grid gap-2">
         {varianceLines.slice(0, 12).map((line) => {
           const br = buildLineReconciliationBreakdown(session, line);
@@ -1067,7 +1205,7 @@ function ReconciliationPanel({
           return (
             <div
               key={line.id}
-              className="rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] p-3 text-[12px]"
+              className="rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] p-3 text-[12px] shadow-[var(--am-shadow-card)]"
             >
               <div className="flex flex-wrap items-center gap-2 font-semibold">
                 {itemHref ? (
@@ -1103,53 +1241,58 @@ function ReconciliationPanel({
                   />
                 ) : null}
               </div>
-              <div className="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-5">
-                <span>
-                  {tst(locale, "stk.recon.snapshot")}
-                  {": "}
-                  <span className="tabular-nums" dir="ltr">
-                    {br.snapshotQty ?? "—"}
-                  </span>
-                </span>
-                <span>
-                  {tst(locale, "stk.recon.expected")}
-                  {": "}
-                  <span className="tabular-nums" dir="ltr">
-                    {br.expectedLiveQty ?? "—"}
-                  </span>
-                </span>
-                <span>
-                  {tst(locale, "stk.recon.live")}
-                  {": "}
-                  <span className="tabular-nums" dir="ltr">
-                    {br.liveQty}
-                  </span>
-                </span>
-                <span>
-                  {tst(locale, "stk.recon.physical")}
-                  {": "}
-                  <span className="tabular-nums" dir="ltr">
-                    {br.physicalQty ?? "—"}
-                  </span>
-                </span>
-                <span>
-                  {tst(locale, "stk.recon.finalAdj")}
-                  {": "}
-                  <span className="tabular-nums" dir="ltr">
+              <div className="mt-2 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-5">
+                {(
+                  [
+                    ["stk.recon.snapshot", br.snapshotQty] as const,
+                    ["stk.recon.expected", br.expectedLiveQty] as const,
+                    ["stk.recon.live", br.liveQty] as const,
+                    ["stk.recon.physical", br.physicalQty] as const,
+                  ] as const
+                ).map(([key, value]) => (
+                  <div
+                    key={key}
+                    className="rounded-[var(--am-radius-sm)] bg-[color-mix(in_srgb,var(--am-surface-page)_70%,transparent)] px-2 py-1.5"
+                  >
+                    <p className="text-[10.5px] font-semibold text-[var(--am-text-secondary)]">
+                      {tst(locale, key)}
+                    </p>
+                    <p className="mt-0.5 tabular-nums font-semibold" dir="ltr">
+                      {value ?? "—"}
+                    </p>
+                  </div>
+                ))}
+                <div className="rounded-[var(--am-radius-sm)] bg-[color-mix(in_srgb,var(--am-surface-page)_70%,transparent)] px-2 py-1.5">
+                  <p className="text-[10.5px] font-semibold text-[var(--am-text-secondary)]">
+                    {tst(locale, "stk.recon.finalAdj")}
+                  </p>
+                  <p
+                    className={cn(
+                      "mt-0.5 tabular-nums font-semibold",
+                      br.finalAdjustmentQty != null &&
+                        br.finalAdjustmentQty < 0
+                        ? "text-[var(--am-danger-600)]"
+                        : br.finalAdjustmentQty != null &&
+                            br.finalAdjustmentQty > 0
+                          ? "text-[var(--am-blue-700)]"
+                          : "",
+                    )}
+                    dir="ltr"
+                  >
                     {br.finalAdjustmentQty == null
                       ? "—"
                       : br.finalAdjustmentQty > 0
                         ? `+${br.finalAdjustmentQty}`
                         : br.finalAdjustmentQty}
-                  </span>
-                </span>
+                  </p>
+                </div>
               </div>
               {br.movementRows.length === 0 ? (
-                <p className="mt-2 text-[var(--am-text-secondary)]">
+                <p className="mt-2 text-[11.5px] text-[var(--am-text-secondary)]">
                   {tst(locale, "stk.recon.empty")}
                 </p>
               ) : (
-                <ul className="mt-2 grid gap-1 text-[var(--am-text-secondary)]">
+                <ul className="mt-2 grid gap-1 text-[11.5px] text-[var(--am-text-secondary)]">
                   {br.movementRows.map((row) => (
                     <li key={row.movement.id}>
                       <span>
@@ -1158,7 +1301,7 @@ function ReconciliationPanel({
                           row.movement.type,
                         )}
                       </span>{" "}
-                      <span className="tabular-nums" dir="ltr">
+                      <span className="tabular-nums font-semibold" dir="ltr">
                         {row.signedQty == null
                           ? "?"
                           : row.signedQty > 0

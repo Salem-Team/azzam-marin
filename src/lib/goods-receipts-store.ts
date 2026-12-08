@@ -25,11 +25,13 @@ import {
   outstandingQty,
   restorePurchaseOrdersState,
 } from "@/lib/purchase-orders-store";
+import { announceEntityWrite } from "@/lib/cross-tab-sync";
 import { getItemById } from "@/lib/items-store";
 import { allocateDocumentNumber } from "@/lib/settings/document-numbering-store";
 import { getWarehouseById } from "@/lib/warehouses-store";
 
-const STORAGE_KEY = "azzam-marine:goods-receipts:v1";
+export const GOODS_RECEIPTS_STORAGE_KEY = "azzam-marine:goods-receipts:v1";
+const STORAGE_KEY = GOODS_RECEIPTS_STORAGE_KEY;
 
 export interface GoodsReceiptLine {
   itemId: string;
@@ -102,6 +104,16 @@ function normalize(raw: GoodsReceiptRecord): GoodsReceiptRecord {
 
 function persist() {
   saveJsonRecords(STORAGE_KEY, receipts, normalize);
+  announceEntityWrite(STORAGE_KEY);
+}
+
+/** Re-read after another tab wrote — browser-local only. */
+export function reloadGoodsReceiptsFromStorage(): void {
+  if (!canUseBrowserStorage()) return;
+  hydrated = true;
+  hydrateScheduled = true;
+  receipts = loadJsonRecords(STORAGE_KEY, isReceipt, normalize) ?? [];
+  emit();
 }
 
 function applyStored() {

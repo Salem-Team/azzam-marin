@@ -127,6 +127,8 @@ describe("warehouse-details projections", () => {
     const balances: WarehouseStockBalance[] = [
       { warehouseId: "wh-a", itemId: "i1", qty: 2, updatedAt: "2026-01-01" },
       { warehouseId: "wh-a", itemId: "i2", qty: 4, updatedAt: "2026-01-01" },
+      // Orphan ledger row — must not inflate KPI (table also skips it)
+      { warehouseId: "wh-a", itemId: "missing", qty: 99, updatedAt: "2026-01-01" },
     ];
     const kpis = computeWarehouseDetailKpis(balances, map, [
       {
@@ -144,12 +146,42 @@ describe("warehouse-details projections", () => {
         shortagePct: 60,
         status: "low",
       },
+      {
+        key: "orphan-low",
+        itemId: "missing",
+        itemCode: "GONE",
+        nameEn: "",
+        nameAr: "",
+        warehouseId: "wh-a",
+        warehouseCode: "A",
+        warehouseNameEn: "",
+        warehouseNameAr: "",
+        qty: 99,
+        minStock: 100,
+        shortagePct: 1,
+        status: "low",
+      },
     ]);
     assert.equal(kpis.totalQty, 6);
     assert.equal(kpis.distinctItems, 2);
     assert.equal(kpis.lowStockCount, 1);
     assert.equal(kpis.estimatedValueUsd, 20);
     assert.equal(kpis.estimatedValueEgp, 1000);
+  });
+
+  it("keeps KPI totals aligned with catalog-known balance rows only", () => {
+    const map = new Map([
+      ["i1", item({ id: "i1", itemCode: "A", costUsd: 12, costEgp: 582 })],
+    ]);
+    const balances: WarehouseStockBalance[] = [
+      { warehouseId: "wh-main", itemId: "i1", qty: 10, updatedAt: "2026-01-01" },
+      { warehouseId: "wh-main", itemId: "ghost", qty: 500, updatedAt: "2026-01-01" },
+    ];
+    const kpis = computeWarehouseDetailKpis(balances, map, []);
+    assert.equal(kpis.totalQty, 10);
+    assert.equal(kpis.distinctItems, 1);
+    assert.equal(kpis.estimatedValueUsd, 120);
+    assert.equal(kpis.estimatedValueEgp, 5820);
   });
 
   it("ranks top items by warehouse ledger qty", () => {

@@ -120,9 +120,15 @@ export function formatDateTime(
   }).format(d);
 }
 
-/** Locale-aware integer/count display (tabular-friendly when wrapped with `tabular-nums`). */
+/**
+ * Locale-aware integer/count display (tabular-friendly when wrapped with `tabular-nums`).
+ * Always uses Latin digits (`0–9`) so KPI zeros stay readable in Arabic UI
+ * (Eastern Arabic `٠` is easy to mistake for an empty/missing value).
+ */
 export function formatCount(value: number, locale: Locale = "en"): string {
-  return new Intl.NumberFormat(localeTag(locale)).format(value);
+  return new Intl.NumberFormat(localeTag(locale), {
+    numberingSystem: "latn",
+  }).format(value);
 }
 
 /** Display-safe bank account / IBAN — keeps prefix & suffix, masks the middle. */
