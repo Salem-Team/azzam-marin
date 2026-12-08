@@ -1,0 +1,53 @@
+{
+  "htmlDir": "rtl",
+  "htmlLang": "ar",
+  "overflowX": false,
+  "sidebar": {
+    "width": 204,
+    "left": 1236,
+    "right": 1440,
+    "pct": 14.17,
+    "clipped": false
+  },
+  "banner": {
+    "height": 140,
+    "width": 1200
+  },
+  "kpiLeftToRight": [
+    {
+      "left": 18,
+      "label": "السيولة المتاحة"
+    },
+    {
+      "left": 220,
+      "label": "إجمالي المبيعات"
+    },
+    {
+      "left": 422,
+      "label": "قيمة المخزون"
+    },
+    {
+      "left": 624,
+      "label": "إجمالي الربح (تقديري)"
+    },
+    {
+      "left": 826,
+      "label": "شحنات قادمة"
+    },
+    {
+      "left": 1028,
+      "label": "نواقص المخزون"
+    }
+  ],
+  "midLeftToRight": [
+    "sales-distribution",
+    "sales-trend",
+    "quick-actions"
+  ],
+  "botLeftToRight": [
+    "exchange-rates",
+    "shipments",
+    "recent-ops"
+  ],
+  "navyHeaders": 0
+}

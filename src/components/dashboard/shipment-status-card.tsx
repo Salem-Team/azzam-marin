@@ -80,47 +80,43 @@ export function ShipmentStatusCard() {
       className="min-h-0"
       bodyClassName="flex min-h-0 flex-1 flex-col items-center justify-between gap-3 pt-2"
     >
-      {tracked === 0 ? (
-        <p className="px-3 py-6 text-center text-[13px] text-[var(--am-text-secondary)]">
-          {td(locale, "ship.emptyLive")}
-        </p>
-      ) : (
-        <div className="relative mx-auto size-[148px] shrink-0">
-          <svg
-            viewBox="0 0 128 128"
-            className="size-full -rotate-90"
-            aria-hidden
-          >
-            <circle
-              cx="64"
-              cy="64"
-              r="54"
-              fill="none"
-              stroke="color-mix(in srgb, var(--am-blue-700) 12%, var(--am-surface-page))"
-              strokeWidth="12"
-            />
-            <circle
-              cx="64"
-              cy="64"
-              r="54"
-              fill="none"
-              stroke="var(--am-blue-700)"
-              strokeWidth="12"
-              strokeLinecap="round"
-              strokeDasharray={`${dash} ${circumference}`}
-              className="am-transition-transform"
-            />
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <p className="text-[28px] font-bold leading-none tracking-tight text-[var(--am-text-primary)]">
-              {share}%
-            </p>
-            <p className="mt-1 max-w-[6.5rem] text-[11px] font-medium leading-snug text-[var(--am-text-secondary)]">
-              {td(locale, "ship.inTransitShare")}
-            </p>
-          </div>
+      <div className="relative mx-auto size-[132px] shrink-0">
+        <svg
+          viewBox="0 0 128 128"
+          className="size-full -rotate-90"
+          aria-hidden
+        >
+          <circle
+            cx="64"
+            cy="64"
+            r="54"
+            fill="none"
+            stroke="color-mix(in srgb, var(--am-blue-700) 12%, var(--am-surface-page))"
+            strokeWidth="12"
+          />
+          <circle
+            cx="64"
+            cy="64"
+            r="54"
+            fill="none"
+            stroke="var(--am-blue-700)"
+            strokeWidth="12"
+            strokeLinecap="round"
+            strokeDasharray={`${dash} ${circumference}`}
+            className="am-transition-transform"
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+          <p className="text-[26px] font-bold leading-none tracking-tight text-[var(--am-text-primary)]">
+            {share}%
+          </p>
+          <p className="mt-1 max-w-[6.5rem] text-[10.5px] font-medium leading-snug text-[var(--am-text-secondary)]">
+            {tracked === 0
+              ? td(locale, "ship.emptyLive")
+              : td(locale, "ship.inTransitShare")}
+          </p>
         </div>
-      )}
+      </div>
 
       <ul className="grid w-full grid-cols-3 gap-2">
         {summary.map((row) => (

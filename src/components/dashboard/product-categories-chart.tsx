@@ -9,7 +9,7 @@ import { DonutChartPanel } from "@/components/dashboard/donut-chart-panel";
 import { AM_CHART_PALETTE } from "@/config/chart-palette";
 import { td } from "@/i18n/dashboard";
 import { resolveItemOnHand } from "@/lib/item-on-hand";
-import { formatEgpCompact } from "@/lib/format";
+import { formatEgp, formatEgpCompact } from "@/lib/format";
 import { useItems } from "@/lib/items-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
@@ -76,6 +76,9 @@ export function ProductCategoriesChart() {
 
       const ranked = [...buckets.entries()]
         .map(([id, v]) => ({ id, ...v }))
+        .filter((row) =>
+          metric === "quantity" ? row.quantity > 0 : row.value > 0,
+        )
         .sort((a, b) =>
           metric === "quantity"
             ? b.quantity - a.quantity
@@ -88,9 +91,23 @@ export function ProductCategoriesChart() {
           ? ranked.reduce((s, r) => s + r.quantity, 0)
           : ranked.reduce((s, r) => s + r.value, 0);
 
+      // Zero total must not render a fake 100% donut slice.
+      if (total <= 0 || ranked.length === 0) {
+        return {
+          data: [],
+          legendItems: [],
+          centerPrimary: "0",
+          centerSecondary: td(
+            locale,
+            metric === "quantity" ? "chart.totalItems" : "chart.totalValue",
+          ),
+          tooltipFormatter: (value: number) => value.toLocaleString(tag),
+        };
+      }
+
       const mapped = ranked.map((row, i) => {
         const raw = metric === "quantity" ? row.quantity : row.value;
-        const pct = total > 0 ? Math.round((raw / total) * 100) : 0;
+        const pct = Math.round((raw / total) * 100);
         return {
           id: row.id,
           name: categoryLabel(row.id, locale),
@@ -99,16 +116,6 @@ export function ProductCategoriesChart() {
           pct,
         };
       });
-
-      if (mapped.length === 0) {
-        return {
-          data: [],
-          legendItems: [],
-          centerPrimary: "0",
-          centerSecondary: td(locale, "chart.totalItems"),
-          tooltipFormatter: (value: number) => value.toLocaleString(tag),
-        };
-      }
 
       return {
         data: mapped,
@@ -121,7 +128,9 @@ export function ProductCategoriesChart() {
         centerPrimary:
           metric === "quantity"
             ? total.toLocaleString(tag)
-            : formatEgpCompact(total, locale),
+            : total >= 1_000_000
+              ? formatEgpCompact(total, locale)
+              : formatEgp(total, locale),
         centerSecondary: td(
           locale,
           metric === "quantity" ? "chart.totalItems" : "chart.totalValue",
@@ -129,7 +138,7 @@ export function ProductCategoriesChart() {
         tooltipFormatter:
           metric === "quantity"
             ? (value: number) => value.toLocaleString(tag)
-            : (value: number) => formatEgpCompact(value, locale),
+            : (value: number) => formatEgp(value, locale),
       };
     }, [mounted, liveItems, locale, metric, tag]);
 
@@ -158,8 +167,8 @@ export function ProductCategoriesChart() {
       }
     >
       {data.length === 0 ? (
-        <p className="px-3 py-8 text-center text-[13px] text-[var(--am-text-secondary)]">
-          {td(locale, "chart.topCategories")}
+        <p className="px-3 py-8 text-center text-[12.5px] font-medium text-[var(--am-text-secondary)]">
+          {td(locale, "chart.categoriesEmpty")}
         </p>
       ) : (
         <DonutChartPanel

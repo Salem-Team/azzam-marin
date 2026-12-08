@@ -46,10 +46,10 @@ export function NavigationItem({
       onClick={() => closeMobile()}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex h-[42px] items-center rounded-[10px] am-text-nav outline-none",
+        "group relative flex h-[32px] items-center rounded-[7px] am-text-nav outline-none",
         "am-transition-colors motion-reduce:transition-none",
         "focus-visible:ring-2 focus-visible:ring-[var(--am-action-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-navy-950)]",
-        isCompact ? "justify-center px-0" : "gap-2.5 px-2.5",
+        isCompact ? "justify-center px-0" : "gap-1.5 px-1.5",
         active
           ? "bg-[linear-gradient(135deg,var(--am-surface-nav-active)_0%,var(--am-surface-nav-active-end)_100%)] font-semibold text-white shadow-[0_6px_16px_rgba(8,117,225,0.38)]"
           : "text-[var(--am-nav-label)] hover:bg-[var(--am-surface-nav-hover)] hover:text-[var(--am-text-on-navy)]",
@@ -57,7 +57,7 @@ export function NavigationItem({
     >
       <Icon
         className={cn(
-          "size-[var(--am-icon-lg)] shrink-0 stroke-[1.75]",
+          "size-[14px] shrink-0 stroke-[1.75]",
           active
             ? "text-white"
             : "text-[var(--am-nav-icon-default)] group-hover:text-[var(--am-text-on-navy)]",
@@ -65,7 +65,9 @@ export function NavigationItem({
         aria-hidden
       />
       {!isCompact ? (
-        <span className="min-w-0 flex-1 truncate leading-none">{label}</span>
+        <span className="min-w-0 flex-1 truncate text-[11px] leading-none">
+          {label}
+        </span>
       ) : (
         <span className="sr-only">{label}</span>
       )}

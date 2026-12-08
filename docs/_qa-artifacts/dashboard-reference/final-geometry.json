@@ -1,0 +1,43 @@
+{
+  "dir": "rtl",
+  "overflowX": false,
+  "sidebar": {
+    "width": 160,
+    "left": 1280,
+    "pct": 11.11,
+    "clipped": false
+  },
+  "bannerH": 140,
+  "kpiLeftToRight": [
+    "السيولة المتاحة",
+    "إجمالي المبيعات",
+    "قيمة المخزون",
+    "إجمالي الربح (تقديري)",
+    "شحنات قادمة",
+    "نواقص المخزون"
+  ],
+  "midLeftToRight": [
+    "sales-distribution",
+    "sales-trend",
+    "quick-actions"
+  ],
+  "botLeftToRight": [
+    "recent-ops",
+    "shipments",
+    "exchange-rates"
+  ],
+  "botWidths": [
+    {
+      "id": "recent-ops",
+      "w": 510
+    },
+    {
+      "id": "shipments",
+      "w": 405
+    },
+    {
+      "id": "exchange-rates",
+      "w": 301
+    }
+  ]
+}

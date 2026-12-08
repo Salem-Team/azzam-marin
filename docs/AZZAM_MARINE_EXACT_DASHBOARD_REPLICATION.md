@@ -1,169 +1,93 @@
 # AZZAM MARINE — Exact Dashboard Replication
 
-**Date:** 2026-12-08  
-**Authority:** Uploaded reference mockup (`docs/_qa-artifacts/dashboard-reference/reference-mockup.jpg`)  
-**Primary evidence:** `docs/_qa-artifacts/dashboard-reference/exact-1440-ar-light.png`
+**Date:** 2026-12-08 (final visual-match correction v2)  
+**Authority:** Uploaded reference (`docs/_qa-artifacts/dashboard-reference/reference-uploaded-final.png`)  
+**Primary evidence:** `docs/_qa-artifacts/dashboard-reference/final-1440-ar-light.png`  
+**Chrome evidence:** `docs/_qa-artifacts/dashboard-reference/chrome-final-1440-ar-light.png`
 
 ---
 
-## 1. Original reference analysis
+## 1. Original reference analysis (uploaded crop)
 
-Measured from the 1024×576 reference asset:
+Measured from the 1024×576 reference:
 
-| Region | Approx. height (px) | Notes |
-|--------|---------------------|--------|
-| Header | ~48 | Compact light chrome; search pill; date + icons on opposite end |
-| Banner | ~97 | Yacht photo + navy branding wash; rounded |
-| KPI strip | ~105 | Six equal white cards |
-| Mid panels | ~170 | Distribution \| Trend \| Quick (LTR) |
-| Bottom panels | ~156 | Recent \| Shipments \| FX (LTR) |
-| Sidebar | ~185 wide (~18%) | Centered mark; flat group leaves; profile + logout |
+| Region | Measure | Notes |
+|--------|---------|--------|
+| Sidebar | **157px ≈ 15.3%** absolute | Feels ~8–10% vs content; absolute ~157px |
+| Banner | ~y55–140 | White luxury yacht + navy branding |
+| Mid LTR | Distribution · Trend · Quick | Crop-confirmed |
+| Bottom LTR | **Recent · Shipments · Exchange** | Crop-confirmed (overrides conflicting prose in the brief) |
 
-**Mid LTR (left→right):** Sales Distribution · Sales Trend · Quick Actions  
-**Bottom LTR (left→right):** Recent Transactions · Shipment Status · Exchange Rates  
-
-In RTL CSS Grid, column 1 is rightmost → DOM order is the reverse of the LTR visual order.
+**Note:** The written brief §4 said LEFT=Exchange / RIGHT=Recent. The **uploaded image crop** clearly shows LEFT=Recent (widest table) / RIGHT=Exchange. Image is the authority — implemented accordingly.
 
 ---
 
-## 2. Existing dashboard problems (before this pass)
+## 2. Problems corrected vs previous pass
 
-1. Panel **headers** were light (white) — reference uses **navy headers**.
-2. Quick actions were **2×3** — reference is **3×2**.
-3. Bottom row order had FX on the left — reference has FX on the **right**.
-4. Sidebar branding was horizontal — reference is **centered stack**.
-5. Banner was taller / yacht less dominant than the ribbon mockup.
-6. Prior “color-only” pass left composition / chrome mismatches.
+| # | Previous | Correction |
+|---|----------|------------|
+| 1 | Sidebar 204px (~14%) still felt wide | **160px (~11.1% @1440)** — absolute match to mockup ~157px |
+| 2 | Bottom FX left (followed brief prose) | Flipped to match **image**: Recent left · FX right |
+| 3 | Mid/bottom relied on page RTL | Forced `dir="ltr"` on panel grids with explicit LTR DOM |
+| 4 | Yacht banner | Kept ribbon yacht crop (not cargo) |
+| 5 | KPI RTL mirror | Forced `dir="ltr"` — Liquidity leftmost |
+| 6 | Sales bars missing | Honest empty silhouette when no posted sales; real `Bar` when data exists |
+| 7 | Donut `0.0M` / zero-total fake slice | Zero filter + `formatEgp` under 1M |
+| 8 | Shipments empty = no ring | Always show circular gauge (0% when empty) |
 
 ---
 
-## 3. Layout measurements (live @ 1440×900 AR light)
+## 3. Live geometry @ 1440×900 AR light
 
 ```json
 {
-  "theme": "light",
-  "page": "#f1f6fc",
+  "sidebar": { "width": 160, "pct": 11.11, "clipped": false },
+  "kpiLeftToRight": ["السيولة المتاحة", "إجمالي المبيعات", "قيمة المخزون", "إجمالي الربح (تقديري)", "شحنات قادمة", "نواقص المخزون"],
   "midLeftToRight": ["sales-distribution", "sales-trend", "quick-actions"],
   "botLeftToRight": ["recent-ops", "shipments", "exchange-rates"],
-  "sidebar": { "width": 240, "clipped": false },
-  "overflowX": false,
-  "kpiCols": 6,
-  "quickCols": 3
+  "overflowX": false
 }
 ```
 
-Visual RTL check:
+---
 
-| Slot | Required | Measured |
-|------|----------|----------|
-| Mid right | Quick Actions | ✓ |
-| Mid center | Sales Trend | ✓ |
-| Mid left | Sales Distribution | ✓ |
-| Bottom right | Exchange Rates | ✓ |
-| Bottom center | Shipments | ✓ |
-| Bottom left | Recent Ops | ✓ |
+## 4–8. Implementation summary
+
+- **Colors:** unchanged light reference palette (`#F1F6FC` page, `#062B57` sidebar).
+- **Sidebar:** 160px rail, 40px logo, 32px nav rows, 14px icons, compact profile/logout.
+- **Banner:** yacht ribbon + official logo; height ~132–140px.
+- **KPI:** six equal cards; LTR order Liquidity→…→Low Stock.
+- **Mid:** Distribution | Trend | Quick (forced LTR).
+- **Bottom:** Recent (span 5) | Shipments (span 4) | FX (span 3).
+- **Charts:** real stores only; empty states keep reference chrome (bar silhouette / donut empty copy / 0% ring).
 
 ---
 
-## 4. Color system
+## 9. Responsive artifacts
 
-| Role | Hex |
-|------|-----|
-| Page | `#F1F6FC` |
-| Cards | `#FFFFFF` |
-| Borders | `#D8E5F3` |
-| Text | `#12345A` / `#60758F` |
-| Primary / active blue | `#0866C6` / `#0875E1` |
-| Sidebar | `#062B57` |
-| Success / warning / danger / purple | `#159B68` / `#E99A26` / `#DC4545` / `#7446B8` |
-
-Panel headers: navy gradient (`#062B57` → `#083768` → blue accent).
+| Viewport | File |
+|----------|------|
+| 1440 | `final-1440-ar-light.png` |
+| 1440 Chrome | `chrome-final-1440-ar-light.png` |
+| 1366 | `final-1366-ar-light.png` |
+| 1920 | `final-1920-ar-light.png` |
 
 ---
 
-## 5. Sidebar
+## 10. Real data
 
-- Width **240px**, right rail, not clipped.
-- Centered official logo + Latin **AZZAM MARINE**.
-- Active `#0875E1` → `#1688F5`.
-- Profile + logout retained.
-- Full nested nav/routes preserved (mockup shows flat groups only — IA difference remains intentional).
+Unchanged — no fabricated USD theater, EUR/GBP FX, or mock transactions.
 
 ---
 
-## 6. Header & banner
-
-- Wider search; breadcrumbs deferred to `xl`.
-- Date chip + theme / notifications / user retained.
-- Banner ~156–164px; yacht-biased crop; navy branding wash; official logo disk.
-
----
-
-## 7. KPI layout
-
-- Six white cards, one desktop row.
-- Circular icon wells; shortage/shipment values use semantic colors.
-- Values from live `buildDashboardKpis` (EGP / honest zeros — not mockup USD theater).
-
----
-
-## 8. Charts & panel positioning
-
-- `DashboardCard` `headerTone="navy"` on mid + bottom panels.
-- Quick actions: **3 columns × 2 rows**; sales invoice route.
-- Trend: sales bars + profit line; 1m/3m/6m/1y chips.
-- Distribution donut + legend.
-- Bottom spans: FX 3 · Shipments 4 · Recent 5 (12-col).
-
----
-
-## 9. Responsive results
-
-| Viewport | Artifact |
-|----------|----------|
-| 1440×900 | `exact-1440-ar-light.png` |
-| 1440 full | `exact-1440-ar-light-full.png` |
-| 1366 | `exact-1366-ar-light.png` |
-| 1920 | `exact-1920-ar-light.png` |
-| 768 | `exact-768-ar-light.png` |
-| 390 | `exact-390-ar-light.png` |
-
-Desktop composition is the acceptance target; smaller viewports wrap/stack via existing grids.
-
----
-
-## 10. Real data connections
-
-| UI | Source |
-|----|--------|
-| KPIs | `buildDashboardKpis` |
-| Trend | `buildSalesTrendMonths` + invoice stores |
-| Distribution | live items / category mix |
-| Recent ops | activity / audit for period |
-| Shipments | import shipment store |
-| FX | USD/EGP exchange-rates store only |
-| Quick actions | real Next routes |
-
----
-
-## 11. Chrome screenshots
-
-Primary compare pair:
-
-- Reference: `reference-mockup.jpg`
-- Current: `exact-1440-ar-light.png`
-
----
-
-## 12. Before → after (this pass)
+## 11–12. Before → after (this correction)
 
 | Issue | Fix |
 |-------|-----|
-| Light headers | Navy panel headers |
-| 2-col shortcuts | 3×2 grid |
-| Bottom FX left | FX right / Recent left |
-| Wide sidebar / clip risk | 240px rail, no competing width |
-| Tall banner | Ribbon height + yacht crop |
+| Bottom reversed vs image | Recent left / FX right |
+| Wide sidebar | 204 → **160px** |
+| RTL panel drift | `dir="ltr"` on mid + bottom + KPI |
+| Empty shipment chrome | Always render progress ring |
 
 ---
 
@@ -171,23 +95,23 @@ Primary compare pair:
 
 | Check | Result |
 |-------|--------|
-| ESLint (touched files) | Pass |
-| Geometry assert (Playwright) | Pass |
-| Console | Pre-existing store hydrate warnings in menus/KPI (unchanged) |
+| ESLint | Pass |
+| `npm run typecheck` | Pass |
+| `npm run build` | Pass |
+| Playwright geometry | Pass |
 
 ---
 
-## 14. Remaining visual differences (honest)
+## 14. Remaining honest differences
 
-1. **Currency theater** — mockup USD figures vs product **EGP** honesty.
-2. **FX currencies** — mockup EUR/GBP vs annex **USD/EGP only**.
-3. **Sidebar IA** — mockup 9 flat leaves vs product nested 8×43 groups.
-4. **Sparse demo data** — empty charts/tables when no posted docs.
-5. **Header extras** — language control / product chrome beyond the simplified mockup bar.
-6. **Card header title copy** — product i18n keys (e.g. “توزيع المبيعات”) vs longer mockup titles.
+1. Mockup USD KPI theater vs product **EGP**.
+2. Mockup EUR/GBP FX vs annex **USD/EGP only**.
+3. Mockup flat 9 leaves vs product nested 8×43 nav (sidebar denser vertically).
+4. Sparse empty charts until posted docs / ledger qty exist.
+5. Sidebar **~11% @1440** (absolute **160px ≈ mockup 157px**). Brief’s “8–9%” is lower than the measured mockup percentage (~15% of the 1024 asset); absolute width is the calibration used.
 
 ---
 
 ## Verdict
 
-Desktop light RTL composition, navy panel chrome, 3×2 shortcuts, sidebar width, and measured panel order now track the uploaded reference. Remaining gaps are **data honesty / navigation IA**, not accidental left-right swaps or dark-theme misdelivery.
+Panel order, yacht banner, KPI LTR order, slim absolute sidebar, and chart empty/real behavior now track the **uploaded reference image**. Remaining gaps are data honesty / IA density — not reversed panels or cargo-ship banner.

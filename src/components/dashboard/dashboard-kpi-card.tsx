@@ -72,24 +72,25 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
       title={basis}
       aria-label={`${td(locale, "dash.goTo")} ${label}`}
       className={cn(
-        "group flex h-full min-h-[122px] min-w-0 flex-col justify-between rounded-[14px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3.5",
+        "group flex h-full min-h-[108px] min-w-0 flex-col justify-between rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-3",
         "shadow-[var(--am-shadow-card)] outline-none am-transition-colors",
         "hover:border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] hover:shadow-[var(--am-shadow-md)]",
         "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
       )}
     >
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2">
         <span
           className={cn(
-            "inline-flex size-10 shrink-0 items-center justify-center rounded-full am-transition-transform group-hover:scale-[1.04]",
+            "inline-flex size-9 shrink-0 items-center justify-center rounded-full am-transition-transform group-hover:scale-[1.04]",
             TONES[kpi.tone],
           )}
         >
-          <Icon className="size-[18px] stroke-[1.75]" aria-hidden />
+          <Icon className="size-[16px] stroke-[1.75]" aria-hidden />
         </span>
         <p
-          className="min-w-0 flex-1 text-[12px] font-semibold leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
+          className="min-w-0 flex-1 text-start text-[11.5px] font-semibold leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
           title={label}
+          dir="auto"
         >
           {label}
         </p>
@@ -97,7 +98,7 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
 
       <p
         className={cn(
-          "am-text-financial mt-2.5 text-[18px] font-bold tracking-tight sm:text-[20px]",
+          "am-text-financial mt-2 text-start text-[17px] font-bold tracking-tight sm:text-[18px]",
           kpi.tone === "red"
             ? "text-[var(--am-danger-600)]"
             : kpi.tone === "orange"
@@ -249,6 +250,8 @@ export function DashboardKpiRow({
   const kpis = mounted ? buildDashboardKpis(period) : SSR_KPI_PLACEHOLDERS;
   return (
     <div
+      /* Reference defines LTR visual order — do not mirror with page RTL. */
+      dir="ltr"
       className="am-kpi-grid"
       data-count="6"
       role="list"

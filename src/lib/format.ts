@@ -27,8 +27,14 @@ export function formatEgp(value: number, locale: Locale = "en"): string {
 }
 
 export function formatEgpCompact(value: number, locale: Locale = "en"): string {
-  const millions = value / 1_000_000;
-  const n = millions.toFixed(1);
+  const abs = Math.abs(value);
+  // Avoid "0.0M" for ordinary inventory/sales totals under one million.
+  if (abs < 1_000) return formatEgp(value, locale);
+  if (abs < 1_000_000) {
+    const k = (value / 1_000).toFixed(abs >= 10_000 ? 0 : 1);
+    return locale === "ar" ? `${k} ألف ج.م` : `EGP ${k}K`;
+  }
+  const n = (value / 1_000_000).toFixed(1);
   return locale === "ar" ? `${n} م ج.م` : `EGP ${n}M`;
 }
 

@@ -67,6 +67,8 @@ export type DashboardKey =
   | "chart.byQuantity"
   | "chart.metricMenu"
   | "chart.totalValue"
+  | "chart.salesEmpty"
+  | "chart.categoriesEmpty"
   | "chart.inventoryStatus"
   | "chart.totalItems"
   | "inv.inStock"
@@ -227,6 +229,8 @@ const en: Record<DashboardKey, string> = {
   "chart.byQuantity": "By Quantity",
   "chart.metricMenu": "Category metric",
   "chart.totalValue": "Total Value",
+  "chart.salesEmpty": "No posted sales in this period yet.",
+  "chart.categoriesEmpty": "No stocked category value to distribute yet.",
   "chart.inventoryStatus": "Inventory Status",
   "chart.totalItems": "Total Items",
   "inv.inStock": "In Stock",
@@ -390,6 +394,8 @@ const ar: Record<DashboardKey, string> = {
   "chart.byQuantity": "حسب الكمية",
   "chart.metricMenu": "مقياس الفئة",
   "chart.totalValue": "إجمالي القيمة",
+  "chart.salesEmpty": "لا توجد مبيعات مرحّلة في هذه الفترة بعد.",
+  "chart.categoriesEmpty": "لا توجد قيمة مخزون مصنّفة للتوزيع بعد.",
   "chart.inventoryStatus": "حالة المخزون",
   "chart.totalItems": "إجمالي الأصناف",
   "inv.inStock": "متوفر",
