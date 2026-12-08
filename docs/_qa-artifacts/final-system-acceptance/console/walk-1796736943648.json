@@ -1,0 +1,82 @@
+[
+  {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "at": "2026-12-08T13:35:44.515Z",
+    "url": "http://127.0.0.1:3479/dashboard"
+  },
+  {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "at": "2026-12-08T13:35:44.528Z",
+    "url": "http://127.0.0.1:3479/dashboard"
+  },
+  {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "at": "2026-12-08T13:35:44.538Z",
+    "url": "http://127.0.0.1:3479/dashboard"
+  },
+  {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "at": "2026-12-08T13:35:44.538Z",
+    "url": "http://127.0.0.1:3479/dashboard"
+  },
+  {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "at": "2026-12-08T13:35:44.538Z",
+    "url": "http://127.0.0.1:3479/dashboard"
+  },
+  {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "at": "2026-12-08T13:35:44.555Z",
+    "url": "http://127.0.0.1:3479/dashboard"
+  },
+  {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "at": "2026-12-08T13:35:45.248Z",
+    "url": "http://127.0.0.1:3479/dashboard"
+  },
+  {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "at": "2026-12-08T13:35:45.248Z",
+    "url": "http://127.0.0.1:3479/dashboard"
+  },
+  {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "at": "2026-12-08T13:35:45.248Z",
+    "url": "http://127.0.0.1:3479/dashboard"
+  },
+  {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "at": "2026-12-08T13:35:45.248Z",
+    "url": "http://127.0.0.1:3479/dashboard"
+  },
+  {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "at": "2026-12-08T13:35:45.248Z",
+    "url": "http://127.0.0.1:3479/dashboard"
+  },
+  {
+    "text": "ChunkLoadError: Failed to load chunk /_next/static/chunks/0och7y6orp9c8.js from module 64893\n    at http://127.0.0.1:3479/_next/static/chunks/turbopack-2u1d16houkiyo.js:1:5286",
+    "at": "2026-12-08T13:35:45.263Z",
+    "url": "http://127.0.0.1:3479/dashboard"
+  },
+  {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "at": "2026-12-08T13:35:45.290Z",
+    "url": "http://127.0.0.1:3479/suppliers"
+  },
+  {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "at": "2026-12-08T13:35:45.304Z",
+    "url": "http://127.0.0.1:3479/suppliers"
+  },
+  {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "at": "2026-12-08T13:35:45.319Z",
+    "url": "http://127.0.0.1:3479/suppliers"
+  },
+  {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "at": "2026-12-08T13:35:45.824Z",
+    "url": "http://127.0.0.1:3479/suppliers"
+  }
+]

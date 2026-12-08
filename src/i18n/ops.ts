@@ -374,6 +374,22 @@ export type OpsKey =
   | "gr.importUnavailable"
   | "gr.toast.exported"
   | "gr.lines"
+  | "gr.fillRemaining"
+  | "gr.clearQty"
+  | "gr.ordered"
+  | "gr.alreadyReceived"
+  | "gr.qtyToReceive"
+  | "gr.successDetail"
+  | "gr.successComplete"
+  | "gr.nextViewPo"
+  | "gr.nextCreateInvoice"
+  | "gr.nextViewStock"
+  | "gr.saveDisabled"
+  | "gr.error.linesRequired"
+  | "gr.error.duplicateLine"
+  | "gr.error.poNotReceivable"
+  | "gr.nothingOutstanding"
+  | "po.createInvoice"
   | "stock.movements"
   | "stock.transfers"
   | "stock.adjustments"
@@ -838,6 +854,24 @@ const en: Record<OpsKey, string> = {
     "Bulk goods-receipt import is not available in this frontend-only build.",
   "gr.toast.exported": "Goods receipts exported to CSV.",
   "gr.lines": "Lines",
+  "gr.fillRemaining": "Fill remaining",
+  "gr.clearQty": "Clear",
+  "gr.ordered": "Ordered",
+  "gr.alreadyReceived": "Already received",
+  "gr.qtyToReceive": "Qty to receive",
+  "gr.successDetail":
+    "Received {received} of {ordered}. Stock updated. {remaining} remaining.",
+  "gr.successComplete":
+    "Received {received} units. Order fully received and stock updated.",
+  "gr.nextViewPo": "View purchase order",
+  "gr.nextCreateInvoice": "Create purchase invoice",
+  "gr.nextViewStock": "View stock movements",
+  "gr.saveDisabled": "Enter at least one quantity to receive.",
+  "gr.error.linesRequired": "Enter at least one positive quantity.",
+  "gr.error.duplicateLine": "Duplicate item lines are not allowed.",
+  "gr.error.poNotReceivable": "This purchase order cannot be received.",
+  "gr.nothingOutstanding": "Nothing left to receive on this purchase order.",
+  "po.createInvoice": "Create purchase invoice",
   "stock.movements": "Stock movements",
   "stock.transfers": "Stock transfers",
   "stock.adjustments": "Stock adjustments",
@@ -1306,6 +1340,24 @@ const ar: Record<OpsKey, string> = {
     "استيراد استلامات البضاعة بالجملة غير متاح في هذا البناء الواجهي فقط.",
   "gr.toast.exported": "تم تصدير إيصالات الاستلام إلى CSV.",
   "gr.lines": "البنود",
+  "gr.fillRemaining": "تعبئة المتبقي",
+  "gr.clearQty": "مسح",
+  "gr.ordered": "المطلوب",
+  "gr.alreadyReceived": "المستلم سابقاً",
+  "gr.qtyToReceive": "الكمية للاستلام",
+  "gr.successDetail":
+    "تم استلام {received} من أصل {ordered}. تم تحديث المخزون. يتبقى {remaining}.",
+  "gr.successComplete":
+    "تم استلام {received} وحدة. اكتمل استلام الأمر وتحديث المخزون.",
+  "gr.nextViewPo": "عرض أمر الشراء",
+  "gr.nextCreateInvoice": "إنشاء فاتورة مشتريات",
+  "gr.nextViewStock": "عرض حركات المخزون",
+  "gr.saveDisabled": "أدخل كمية واحدة على الأقل للاستلام.",
+  "gr.error.linesRequired": "أدخل كمية موجبة واحدة على الأقل.",
+  "gr.error.duplicateLine": "لا يُسمح بتكرار نفس الصنف في البنود.",
+  "gr.error.poNotReceivable": "لا يمكن استلام هذا أمر الشراء.",
+  "gr.nothingOutstanding": "لا تبقى كميات للاستلام على أمر الشراء هذا.",
+  "po.createInvoice": "إنشاء فاتورة مشتريات",
   "stock.movements": "حركات المخزون",
   "stock.transfers": "تحويلات المخزون",
   "stock.adjustments": "تسويات المخزون",
@@ -1376,10 +1428,7 @@ export function to(locale: Locale, key: OpsKey): string {
 
 export function toCount(
   locale: Locale,
-  key: Extract<
-    OpsKey,
-    "warehouses.wizard.stepLabel" | "po.showingRange" | "ops.resultCount"
-  >,
+  key: OpsKey,
   vars: Record<string, string | number>,
 ): string {
   let out = to(locale, key);

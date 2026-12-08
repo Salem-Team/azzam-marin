@@ -1,28 +1,28 @@
 {
-  "runId": "walk-1796734892214",
-  "base": "http://127.0.0.1:3478",
+  "runId": "walk-1796737320692",
+  "base": "http://127.0.0.1:3475",
   "architecture": "frontend-only",
   "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)",
   "processKill137": "Intentional server SIGKILL during rebuild is NOT a test failure",
-  "startedAt": "2026-12-08T13:01:32.214Z",
+  "startedAt": "2026-12-08T13:42:00.692Z",
   "steps": [
     {
       "step": "enter.dashboard",
-      "at": "2026-12-08T13:01:33.466Z",
+      "at": "2026-12-08T13:42:04.299Z",
       "level": "screen_loaded",
       "note": "Opened /dashboard without login flow",
       "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)"
     },
     {
       "step": "A.stock.before",
-      "at": "2026-12-08T13:01:33.987Z",
+      "at": "2026-12-08T13:42:07.662Z",
       "warehouseId": "wh-main",
       "itemId": "item-sp-003",
       "qty": 0
     },
     {
       "step": "A.po.status.draft",
-      "at": "2026-12-08T13:01:34.652Z",
+      "at": "2026-12-08T13:42:08.698Z",
       "expected": "draft",
       "actual": "draft",
       "assertion": true,
@@ -31,7 +31,7 @@
     },
     {
       "step": "A.po.status.confirmed",
-      "at": "2026-12-08T13:01:35.615Z",
+      "at": "2026-12-08T13:42:09.723Z",
       "expected": "approved",
       "actual": "approved",
       "assertion": true,
@@ -41,7 +41,7 @@
     },
     {
       "step": "A.gr.stock.delta",
-      "at": "2026-12-08T13:01:35.735Z",
+      "at": "2026-12-08T13:42:09.999Z",
       "expected": 10,
       "actual": 10,
       "assertion": true,
@@ -53,7 +53,7 @@
     },
     {
       "step": "A.pi.eligible.debug",
-      "at": "2026-12-08T13:01:36.639Z",
+      "at": "2026-12-08T13:42:11.715Z",
       "poStatus": "received",
       "poSupplierId": "sup-volvo-penta",
       "formSupplierId": "sup-volvo-penta",
@@ -61,7 +61,7 @@
     },
     {
       "step": "A.pi.poOptions",
-      "at": "2026-12-08T13:01:36.646Z",
+      "at": "2026-12-08T13:42:11.726Z",
       "count": 2,
       "options": [
         {
@@ -76,7 +76,7 @@
     },
     {
       "step": "A.pi.status.draft",
-      "at": "2026-12-08T13:01:37.381Z",
+      "at": "2026-12-08T13:42:12.496Z",
       "expected": "draft",
       "actual": "draft",
       "assertion": true,
@@ -85,7 +85,7 @@
     },
     {
       "step": "A.pi.status.posted",
-      "at": "2026-12-08T13:01:38.009Z",
+      "at": "2026-12-08T13:42:13.136Z",
       "expected": "posted",
       "actual": "posted",
       "assertion": true,
@@ -94,7 +94,7 @@
     },
     {
       "step": "A.pi.outstanding",
-      "at": "2026-12-08T13:01:38.009Z",
+      "at": "2026-12-08T13:42:13.137Z",
       "expected": 450,
       "actual": 450,
       "assertion": true,
@@ -103,7 +103,7 @@
     },
     {
       "step": "A.ap.afterPi",
-      "at": "2026-12-08T13:01:38.011Z",
+      "at": "2026-12-08T13:42:13.138Z",
       "expected": 450,
       "actual": 450,
       "assertion": true,
@@ -112,11 +112,11 @@
     },
     {
       "step": "A.fund.opening_cashbox",
-      "at": "2026-12-08T13:01:39.014Z",
+      "at": "2026-12-08T13:42:14.388Z",
       "level": "store_updated",
       "fundingSource": "cashbox_opening_balance",
       "cashboxId": "cb-0002",
-      "cashboxCode": "WALK898016",
+      "cashboxCode": "WALK333143",
       "currency": "USD",
       "openingBalance": 450,
       "openingMovements": 1,
@@ -125,7 +125,7 @@
     },
     {
       "step": "A.cash.funded",
-      "at": "2026-12-08T13:01:39.014Z",
+      "at": "2026-12-08T13:42:14.389Z",
       "expected": 450,
       "actual": 450,
       "assertion": true,
@@ -135,7 +135,7 @@
     },
     {
       "step": "A.fund.customer_ar_unchanged",
-      "at": "2026-12-08T13:01:39.016Z",
+      "at": "2026-12-08T13:42:14.394Z",
       "expected": 0,
       "actual": 0,
       "assertion": true,
@@ -143,7 +143,7 @@
     },
     {
       "step": "A.fund.customer_receipts_unchanged",
-      "at": "2026-12-08T13:01:39.016Z",
+      "at": "2026-12-08T13:42:14.396Z",
       "expected": 0,
       "actual": 0,
       "assertion": true,
@@ -151,7 +151,7 @@
     },
     {
       "step": "A.fund.customer_record_receipts_unchanged",
-      "at": "2026-12-08T13:01:39.017Z",
+      "at": "2026-12-08T13:42:14.397Z",
       "expected": 8000,
       "actual": 8000,
       "assertion": true,
@@ -159,7 +159,7 @@
     },
     {
       "step": "A.fund.no_new_vouchers",
-      "at": "2026-12-08T13:01:39.018Z",
+      "at": "2026-12-08T13:42:14.398Z",
       "expected": 0,
       "actual": 0,
       "assertion": true,
@@ -168,7 +168,7 @@
     },
     {
       "step": "A.fund.no_unallocated_customer_receipts",
-      "at": "2026-12-08T13:01:39.020Z",
+      "at": "2026-12-08T13:42:14.399Z",
       "expected": 0,
       "actual": 0,
       "assertion": true,
@@ -176,7 +176,7 @@
     },
     {
       "step": "A.pay.voucher_integrity",
-      "at": "2026-12-08T13:01:42.138Z",
+      "at": "2026-12-08T13:42:17.692Z",
       "level": "cross_module",
       "assertion": true,
       "transactionId": "PAY-0001",
@@ -194,7 +194,7 @@
     },
     {
       "step": "A.pay.links_pi",
-      "at": "2026-12-08T13:01:42.138Z",
+      "at": "2026-12-08T13:42:17.692Z",
       "expected": "pi-0001",
       "actual": "pi-0001",
       "assertion": true,
@@ -202,7 +202,7 @@
     },
     {
       "step": "A.pay.cashbox",
-      "at": "2026-12-08T13:01:42.138Z",
+      "at": "2026-12-08T13:42:17.692Z",
       "expected": "cb-0002",
       "actual": "cb-0002",
       "assertion": true,
@@ -210,7 +210,7 @@
     },
     {
       "step": "A.pay.currency",
-      "at": "2026-12-08T13:01:42.138Z",
+      "at": "2026-12-08T13:42:17.692Z",
       "expected": "USD",
       "actual": "USD",
       "assertion": true,
@@ -218,7 +218,7 @@
     },
     {
       "step": "A.pay.amount",
-      "at": "2026-12-08T13:01:42.138Z",
+      "at": "2026-12-08T13:42:17.693Z",
       "expected": 450,
       "actual": 450,
       "assertion": true,
@@ -226,7 +226,7 @@
     },
     {
       "step": "A.cash.afterPay",
-      "at": "2026-12-08T13:01:42.139Z",
+      "at": "2026-12-08T13:42:17.694Z",
       "expected": 0,
       "actual": 0,
       "assertion": true,
@@ -236,7 +236,7 @@
     },
     {
       "step": "A.ap.afterPay",
-      "at": "2026-12-08T13:01:42.141Z",
+      "at": "2026-12-08T13:42:17.695Z",
       "expected": 0,
       "actual": 0,
       "assertion": true,
@@ -245,7 +245,7 @@
     },
     {
       "step": "A.pi.outstanding.afterPay",
-      "at": "2026-12-08T13:01:42.141Z",
+      "at": "2026-12-08T13:42:17.696Z",
       "expected": 0,
       "actual": 0,
       "assertion": true,
@@ -253,7 +253,7 @@
     },
     {
       "step": "A.pay.customer_receipts_still_unchanged",
-      "at": "2026-12-08T13:01:42.142Z",
+      "at": "2026-12-08T13:42:17.696Z",
       "expected": 0,
       "actual": 0,
       "assertion": true,
@@ -261,14 +261,14 @@
     },
     {
       "step": "A02.sph.data",
-      "at": "2026-12-08T13:01:42.638Z",
+      "at": "2026-12-08T13:42:18.245Z",
       "assertion": true,
       "level": "cross_module",
       "note": "SPH UI reflects PO/unit price after procurement"
     },
     {
       "step": "B.si.status.posted",
-      "at": "2026-12-08T13:01:44.435Z",
+      "at": "2026-12-08T13:42:20.089Z",
       "expected": "posted",
       "actual": "posted",
       "assertion": true,
@@ -277,7 +277,7 @@
     },
     {
       "step": "B.si.stock.delta",
-      "at": "2026-12-08T13:01:44.437Z",
+      "at": "2026-12-08T13:42:20.091Z",
       "expected": 7,
       "actual": 7,
       "assertion": true,
@@ -287,7 +287,7 @@
     },
     {
       "step": "B.ar.afterSi",
-      "at": "2026-12-08T13:01:44.440Z",
+      "at": "2026-12-08T13:42:20.093Z",
       "before": 0,
       "after": 234,
       "siTotal": 234,
@@ -297,7 +297,7 @@
     },
     {
       "step": "B.receipt.voucher_integrity",
-      "at": "2026-12-08T13:01:47.391Z",
+      "at": "2026-12-08T13:42:23.101Z",
       "level": "cross_module",
       "assertion": true,
       "salesInvoiceId": "si-0001",
@@ -307,7 +307,7 @@
     },
     {
       "step": "B.cash.afterReceipt",
-      "at": "2026-12-08T13:01:47.392Z",
+      "at": "2026-12-08T13:42:23.102Z",
       "expected": 234,
       "actual": 234,
       "assertion": true,
@@ -316,7 +316,7 @@
     },
     {
       "step": "B.ar.afterReceipt",
-      "at": "2026-12-08T13:01:47.394Z",
+      "at": "2026-12-08T13:42:23.104Z",
       "expected": 0,
       "actual": 0,
       "assertion": true,
@@ -325,7 +325,7 @@
     },
     {
       "step": "C.sr.status.posted",
-      "at": "2026-12-08T13:01:49.348Z",
+      "at": "2026-12-08T13:42:25.079Z",
       "expected": "posted",
       "actual": "posted",
       "assertion": true,
@@ -334,7 +334,7 @@
     },
     {
       "step": "C.sr.stock.delta",
-      "at": "2026-12-08T13:01:49.350Z",
+      "at": "2026-12-08T13:42:25.080Z",
       "expected": 8,
       "actual": 8,
       "assertion": true,
@@ -344,7 +344,7 @@
     },
     {
       "step": "C.purchase_return",
-      "at": "2026-12-08T13:01:49.350Z",
+      "at": "2026-12-08T13:42:25.080Z",
       "level": "OUT_OF_ANNEX",
       "status": "NOT_RUN",
       "note": "Purchase-to-supplier return OUT_OF_ANNEX (CR-PURCHASE-RETURN-01); /purchase-returns → 404",
@@ -352,7 +352,7 @@
     },
     {
       "step": "D.qt.created",
-      "at": "2026-12-08T13:01:50.224Z",
+      "at": "2026-12-08T13:42:26.114Z",
       "transactionId": "QT-2026-0001",
       "status": "draft",
       "lines": 1,
@@ -360,28 +360,28 @@
     },
     {
       "step": "D.qt.sent",
-      "at": "2026-12-08T13:01:50.707Z",
+      "at": "2026-12-08T13:42:26.859Z",
       "status": "sent"
     },
     {
       "step": "D.qt.accepted",
-      "at": "2026-12-08T13:01:51.195Z",
+      "at": "2026-12-08T13:42:27.370Z",
       "status": "accepted"
     },
     {
       "step": "D.qt.pdf",
-      "at": "2026-12-08T13:01:51.231Z",
+      "at": "2026-12-08T13:42:27.420Z",
       "level": "ui_interaction",
       "assertion": true,
       "bytes": 947,
       "hasNumber": true,
       "hasTotal": true,
       "note": "PDF downloaded from quotations list (accepted); contains number + total. Minimal text PDF — no logo chrome (annex FE path).",
-      "path": "/Users/salem/Desktop/projects/azzam-marin/docs/_qa-artifacts/final-system-acceptance/walk-1796734892214-QT-2026-0001.pdf"
+      "path": "/Users/salem/Desktop/projects/azzam-marin/docs/_qa-artifacts/final-system-acceptance/walk-1796737320692-QT-2026-0001.pdf"
     },
     {
       "step": "D.qt.converted",
-      "at": "2026-12-08T13:01:52.822Z",
+      "at": "2026-12-08T13:42:30.226Z",
       "transactionId": "QT-2026-0001",
       "status": "accepted",
       "convertToInvoiceId": "si-0002",
@@ -391,14 +391,14 @@
     },
     {
       "step": "D.qt.pdf.after_convert",
-      "at": "2026-12-08T13:01:52.827Z",
+      "at": "2026-12-08T13:42:30.241Z",
       "level": "ui_interaction",
       "assertion": true,
       "note": "PDF remains on quotations list after convert (convert itself navigates to SI)"
     },
     {
       "step": "D.qt.stock.unchanged_until_post",
-      "at": "2026-12-08T13:01:52.830Z",
+      "at": "2026-12-08T13:42:30.243Z",
       "expected": 8,
       "actual": 8,
       "assertion": true,
@@ -407,7 +407,7 @@
     },
     {
       "step": "E.xfer.source",
-      "at": "2026-12-08T13:01:53.871Z",
+      "at": "2026-12-08T13:42:31.515Z",
       "expected": 6,
       "actual": 6,
       "assertion": true,
@@ -415,7 +415,7 @@
     },
     {
       "step": "E.xfer.dest",
-      "at": "2026-12-08T13:01:53.871Z",
+      "at": "2026-12-08T13:42:31.515Z",
       "expected": 2,
       "actual": 2,
       "assertion": true,
@@ -423,7 +423,7 @@
     },
     {
       "step": "F.stocktaking",
-      "at": "2026-12-08T13:01:59.946Z",
+      "at": "2026-12-08T13:42:37.563Z",
       "before": 2,
       "after": 3,
       "target": 3,
@@ -431,73 +431,73 @@
       "level": "store_updated",
       "note": "Ledger matches counted qty",
       "sessions": 1,
-      "url": "http://127.0.0.1:3478/stocktaking/stk-0001"
+      "url": "http://127.0.0.1:3475/stocktaking/stk-0001"
     },
     {
       "step": "A02.alerts.surface",
-      "at": "2026-12-08T13:02:00.085Z",
+      "at": "2026-12-08T13:42:37.720Z",
       "level": "screen_loaded",
       "note": "Smart Alerts page loaded; thresholds interim DEC-TA2-SAN-THR",
       "hasLowStockHint": true
     },
     {
       "step": "A02.surface/fiscal-years",
-      "at": "2026-12-08T13:02:00.286Z",
+      "at": "2026-12-08T13:42:38.021Z",
       "level": "screen_loaded",
       "note": "FY list UI"
     },
     {
       "step": "A02.surface/partners",
-      "at": "2026-12-08T13:02:00.469Z",
+      "at": "2026-12-08T13:42:38.315Z",
       "level": "screen_loaded",
       "note": "Partners capital UI"
     },
     {
       "step": "A02.surface/approvals",
-      "at": "2026-12-08T13:02:00.656Z",
+      "at": "2026-12-08T13:42:38.607Z",
       "level": "screen_loaded",
       "note": "Approvals interim UI"
     },
     {
       "step": "A02.surface/reports/profit",
-      "at": "2026-12-08T13:02:00.807Z",
+      "at": "2026-12-08T13:42:38.810Z",
       "level": "screen_loaded",
       "note": "Gross profit estimate (not net)"
     },
     {
       "step": "A02.surface/reports/profitability-dashboard",
-      "at": "2026-12-08T13:02:00.981Z",
+      "at": "2026-12-08T13:42:39.159Z",
       "level": "screen_loaded",
       "note": "Profitability dashboard"
     },
     {
       "step": "A02.surface/reports/financial",
-      "at": "2026-12-08T13:02:01.177Z",
+      "at": "2026-12-08T13:42:39.532Z",
       "level": "screen_loaded",
       "note": "Financial + cash flow"
     },
     {
       "step": "A02.surface/containers",
-      "at": "2026-12-08T13:02:01.335Z",
+      "at": "2026-12-08T13:42:39.714Z",
       "level": "screen_loaded",
       "note": "Containers UI"
     },
     {
       "step": "A02.cashflow.tab",
-      "at": "2026-12-08T13:02:01.798Z",
+      "at": "2026-12-08T13:42:40.245Z",
       "level": "ui_interaction",
       "note": "Cash flow tab opened; identity proven in domain cash-flow tests"
     },
     {
       "step": "A02.profit.reflects_activity",
-      "at": "2026-12-08T13:02:01.919Z",
+      "at": "2026-12-08T13:42:40.621Z",
       "level": "cross_module",
       "assertion": true,
       "note": "Profit page shows estimate language / activity — net profit unavailable"
     },
     {
       "step": "complete",
-      "at": "2026-12-08T13:02:01.919Z",
+      "at": "2026-12-08T13:42:40.621Z",
       "level": "pass",
       "note": "Browser business journey finished",
       "ok": true,
@@ -507,7 +507,7 @@
   ],
   "transactions": [
     {
-      "at": "2026-12-08T13:01:34.652Z",
+      "at": "2026-12-08T13:42:08.698Z",
       "cycle": "A",
       "action": "create_po",
       "transactionId": "PO-0040-2026",
@@ -527,7 +527,7 @@
       ]
     },
     {
-      "at": "2026-12-08T13:01:35.735Z",
+      "at": "2026-12-08T13:42:10.001Z",
       "cycle": "A",
       "action": "goods_receipt",
       "transactionId": "GR-0012-2026",
@@ -536,7 +536,7 @@
       "expectedDelta": 10
     },
     {
-      "at": "2026-12-08T13:01:38.011Z",
+      "at": "2026-12-08T13:42:13.138Z",
       "cycle": "A",
       "action": "post_pi",
       "transactionId": "PI-2026-0001",
@@ -544,7 +544,7 @@
       "afterAp": 450
     },
     {
-      "at": "2026-12-08T13:01:47.394Z",
+      "at": "2026-12-08T13:42:23.104Z",
       "cycle": "B",
       "action": "si_post_and_receipt",
       "transactionId": "SI-2026-0001",
@@ -553,7 +553,7 @@
       "siTotal": 234
     },
     {
-      "at": "2026-12-08T13:01:49.350Z",
+      "at": "2026-12-08T13:42:25.080Z",
       "cycle": "C",
       "action": "sales_return_post",
       "transactionId": "SR-2026-0001",
@@ -561,7 +561,7 @@
       "stockAfter": 8
     },
     {
-      "at": "2026-12-08T13:01:53.871Z",
+      "at": "2026-12-08T13:42:31.515Z",
       "cycle": "E",
       "action": "transfer",
       "srcBefore": 8,
@@ -573,7 +573,7 @@
   "defects": [],
   "consoleErrors": [],
   "ok": true,
-  "finishedAt": "2026-12-08T13:02:01.919Z",
+  "finishedAt": "2026-12-08T13:42:40.621Z",
   "summary": {
     "ok": true,
     "steps": 58,

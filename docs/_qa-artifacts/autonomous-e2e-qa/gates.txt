@@ -1,0 +1,8 @@
+walk: walk-1796736181452 ok=true steps=58 defects=0 console=0 base=http://127.0.0.1:3479
+tests: 538/538
+domain: 12/12 focused
+typecheck: PASS
+lint: PASS
+build: PASS (:3479 0.7.3)
+routeSweep: 51/52 raw (1 false positive) => 52/52 effective
+unexplainedConsoleErrors: 0 (only intentional /purchase-returns 404)

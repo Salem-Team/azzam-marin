@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Download, Plus, Upload } from "lucide-react";
 
@@ -9,7 +9,7 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ToastProvider, useToast } from "@/components/ui/toast";
-import { to } from "@/i18n/ops";
+import { to, toCount } from "@/i18n/ops";
 import { todayIsoDate } from "@/lib/browser-entity-store";
 import type { DateRangeValue } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
@@ -29,7 +29,10 @@ import {
   outstandingQty,
   usePurchaseOrders,
 } from "@/lib/purchase-orders-store";
-import { purchaseOrderDetailsHref } from "@/lib/record-routes";
+import {
+  purchaseInvoicesHref,
+  purchaseOrderDetailsHref,
+} from "@/lib/record-routes";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 
@@ -63,10 +66,18 @@ function exportGoodsReceiptsCsv(
   return lines.join("\n");
 }
 
+function newClientRequestId(): string {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `gr-req-${Date.now()}`;
+}
+
 function GoodsReceiptsInner() {
   const { locale } = useLocale();
   const toast = useToast();
+  const router = useRouter();
   const submitLock = useRef(createSubmitLock());
+  const autoOpenedPo = useRef<string | null>(null);
   const searchParams = useSearchParams();
   const receipts = useGoodsReceipts();
   const orders = usePurchaseOrders();
@@ -76,6 +87,12 @@ function GoodsReceiptsInner() {
   const [importNote, setImportNote] = useState(false);
   const [error, setError] = useState("");
   const [clientRequestId, setClientRequestId] = useState("");
+  const [lastPosted, setLastPosted] = useState<{
+    receipt: GoodsReceiptRecord;
+    receivedQty: number;
+    orderedQty: number;
+    remainingQty: number;
+  } | null>(null);
   const requestedPoId = searchParams.get("po")?.trim() ?? "";
   const highlightId = searchParams.get("gr")?.trim() ?? "";
   const [form, setForm] = useState<GoodsReceiptFormValues>({
@@ -119,6 +136,11 @@ function GoodsReceiptsInner() {
       .sort((a, b) => b.receiptDate.localeCompare(a.receiptDate));
   }, [receipts, period, highlightId]);
 
+  const hasPositiveQty = form.lines.some((l) => {
+    const q = Number(l.quantity);
+    return Number.isFinite(q) && q > 0;
+  });
+
   useEffect(() => {
     if (!highlightId) return;
     const el = document.querySelector(`[data-gr-id="${highlightId}"]`);
@@ -127,7 +149,7 @@ function GoodsReceiptsInner() {
     }
   }, [highlightId, filtered]);
 
-  function seedForm(poId: string) {
+  function seedForm(poId: string, prefillRemaining = true) {
     const po = getPurchaseOrderById(poId);
     const wh =
       (po?.warehouseId &&
@@ -141,13 +163,12 @@ function GoodsReceiptsInner() {
       lines:
         po?.lines
           .filter((l) => outstandingQty(l) > 0)
-          .map((l) => ({ itemId: l.itemId, quantity: "" })) ?? [],
+          .map((l) => ({
+            itemId: l.itemId,
+            quantity: prefillRemaining ? String(outstandingQty(l)) : "",
+          })) ?? [],
     });
-    setClientRequestId(
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `gr-req-${Date.now()}`,
-    );
+    setClientRequestId(newClientRequestId());
     setError("");
   }
 
@@ -155,14 +176,31 @@ function GoodsReceiptsInner() {
     const first =
       (poId ? getPurchaseOrderById(poId) : undefined) ??
       receivableOrders.find((o) => o.lines.some((l) => outstandingQty(l) > 0));
-    seedForm(first?.id ?? "");
+    seedForm(first?.id ?? "", true);
+    setLastPosted(null);
     setOpen(true);
   }
 
   const deepLinkPo = receivableOrders.find((o) => o.id === requestedPoId);
 
+  useEffect(() => {
+    if (!requestedPoId) {
+      autoOpenedPo.current = null;
+      return;
+    }
+    if (!deepLinkPo) return;
+    if (autoOpenedPo.current === requestedPoId) return;
+    autoOpenedPo.current = requestedPoId;
+    seedForm(deepLinkPo.id, true);
+    setLastPosted(null);
+    setOpen(true);
+    // Strip ?po= after opening so refresh does not re-open an empty dialog after receive.
+    router.replace("/goods-receipts", { scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- open once per deep-link id
+  }, [requestedPoId, deepLinkPo?.id]);
+
   function onPoChange(poId: string) {
-    seedForm(poId);
+    seedForm(poId, true);
   }
 
   function setLineQty(itemId: string, quantity: string) {
@@ -174,15 +212,89 @@ function GoodsReceiptsInner() {
     }));
   }
 
+  function fillRemaining() {
+    if (!selectedPo) return;
+    setForm((f) => ({
+      ...f,
+      lines: f.lines.map((l) => {
+        const poLine = selectedPo.lines.find((p) => p.itemId === l.itemId);
+        return {
+          ...l,
+          quantity: poLine ? String(outstandingQty(poLine)) : l.quantity,
+        };
+      }),
+    }));
+  }
+
+  function clearQty() {
+    setForm((f) => ({
+      ...f,
+      lines: f.lines.map((l) => ({ ...l, quantity: "" })),
+    }));
+  }
+
+  function mapError(code: string): string {
+    switch (code) {
+      case "over-receipt":
+        return to(locale, "po.overReceipt");
+      case "lines-required":
+        return to(locale, "gr.error.linesRequired");
+      case "duplicate-line-item":
+        return to(locale, "gr.error.duplicateLine");
+      case "po-not-receivable":
+        return to(locale, "gr.error.poNotReceivable");
+      default:
+        return to(locale, "ops.saveError");
+    }
+  }
+
   function save() {
     if (!submitLock.current.tryAcquire()) return;
+    if (!hasPositiveQty) {
+      const msg = to(locale, "gr.saveDisabled");
+      setError(msg);
+      toast.push(msg, "error");
+      submitLock.current.release();
+      return;
+    }
     try {
-      createGoodsReceipt({
+      const beforePo = getPurchaseOrderById(form.purchaseOrderId);
+      const orderedQty =
+        beforePo?.lines.reduce((sum, l) => sum + l.quantity, 0) ?? 0;
+      const receivedThis = form.lines.reduce((sum, l) => {
+        const q = Number(l.quantity);
+        return sum + (Number.isFinite(q) && q > 0 ? q : 0);
+      }, 0);
+
+      const record = createGoodsReceipt({
         ...form,
         clientRequestId,
       });
-      toast.push(to(locale, "gr.success"));
+
+      const afterPo = getPurchaseOrderById(form.purchaseOrderId);
+      const remainingQty =
+        afterPo?.lines.reduce((sum, l) => sum + outstandingQty(l), 0) ?? 0;
+
+      const msg =
+        remainingQty <= 1e-9
+          ? toCount(locale, "gr.successComplete", {
+              received: receivedThis,
+            })
+          : toCount(locale, "gr.successDetail", {
+              received: receivedThis,
+              ordered: orderedQty,
+              remaining: remainingQty,
+            });
+
+      toast.push(msg);
+      setLastPosted({
+        receipt: record,
+        receivedQty: receivedThis,
+        orderedQty,
+        remainingQty,
+      });
       setOpen(false);
+      setClientRequestId(newClientRequestId());
     } catch (err) {
       const code =
         err instanceof GoodsReceiptError
@@ -190,10 +302,7 @@ function GoodsReceiptsInner() {
           : err instanceof Error
             ? err.message
             : "unknown";
-      const msg =
-        code === "over-receipt"
-          ? to(locale, "po.overReceipt")
-          : to(locale, "ops.saveError");
+      const msg = mapError(code);
       setError(msg);
       toast.push(msg, "error");
     } finally {
@@ -224,15 +333,6 @@ function GoodsReceiptsInner() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter value={period} onChange={setPeriod} />
-          {deepLinkPo ? (
-            <button
-              type="button"
-              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-blue-700)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-blue-700)]"
-              onClick={() => openCreate(deepLinkPo.id)}
-            >
-              {to(locale, "po.receiveGoods")}: {deepLinkPo.number}
-            </button>
-          ) : null}
           <button
             type="button"
             className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
@@ -261,6 +361,62 @@ function GoodsReceiptsInner() {
           </button>
         </div>
       </div>
+
+      {lastPosted ? (
+        <PageSurface fill={false} className="border-[color-mix(in_srgb,var(--am-success-600)_35%,var(--am-border-default))]">
+          <div className="flex flex-wrap items-start justify-between gap-3 p-4">
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold text-[var(--am-success-600)]">
+                {lastPosted.remainingQty <= 1e-9
+                  ? toCount(locale, "gr.successComplete", {
+                      received: lastPosted.receivedQty,
+                    })
+                  : toCount(locale, "gr.successDetail", {
+                      received: lastPosted.receivedQty,
+                      ordered: lastPosted.orderedQty,
+                      remaining: lastPosted.remainingQty,
+                    })}
+              </p>
+              <p className="mt-1 font-mono text-[12px] text-[var(--am-text-secondary)]" dir="ltr">
+                {lastPosted.receipt.number}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href={purchaseOrderDetailsHref(lastPosted.receipt.purchaseOrderId)}
+                className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
+              >
+                {to(locale, "gr.nextViewPo")}
+              </Link>
+              <Link
+                href={purchaseInvoicesHref({
+                  po: lastPosted.receipt.purchaseOrderId,
+                })}
+                className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] border border-[var(--am-blue-700)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-blue-700)]"
+              >
+                {to(locale, "gr.nextCreateInvoice")}
+              </Link>
+              <Link
+                href="/stock-movements"
+                className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
+              >
+                {to(locale, "gr.nextViewStock")}
+              </Link>
+              {lastPosted.remainingQty > 1e-9 ? (
+                <button
+                  type="button"
+                  className="am-btn am-btn--primary am-focus-ring"
+                  onClick={() =>
+                    openCreate(lastPosted.receipt.purchaseOrderId)
+                  }
+                >
+                  {to(locale, "po.receiveGoods")}
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </PageSurface>
+      ) : null}
 
       <PageSurface fill={false} className="overflow-hidden">
         {filtered.length === 0 ? (
@@ -343,8 +499,9 @@ function GoodsReceiptsInner() {
             </button>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               onClick={save}
+              disabled={!hasPositiveQty || !form.warehouseId}
             >
               {to(locale, "ops.save")}
             </button>
@@ -408,43 +565,82 @@ function GoodsReceiptsInner() {
 
           {selectedPo ? (
             <div className="space-y-2">
-              <p className="text-[12px] font-bold text-[var(--am-text-primary)]">
-                {to(locale, "po.lines")}
-              </p>
-              {form.lines.map((line) => {
-                const poLine = selectedPo.lines.find(
-                  (l) => l.itemId === line.itemId,
-                );
-                const item = getItemById(line.itemId);
-                const out = poLine ? outstandingQty(poLine) : 0;
-                return (
-                  <div
-                    key={line.itemId}
-                    className="grid gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] p-2 sm:grid-cols-[minmax(0,1fr)_6rem]"
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[12px] font-bold text-[var(--am-text-primary)]">
+                  {to(locale, "po.lines")}
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className="am-focus-ring h-8 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-2.5 text-[11.5px] font-semibold"
+                    onClick={fillRemaining}
                   >
-                    <div>
-                      <p className="text-[12.5px] font-semibold">
-                        {item
-                          ? locale === "ar"
-                            ? item.nameAr
-                            : item.nameEn
-                          : line.itemId}
-                      </p>
-                      <p className="text-[11px] text-[var(--am-text-secondary)]">
-                        {to(locale, "po.outstanding")}: {out}
-                      </p>
+                    {to(locale, "gr.fillRemaining")}
+                  </button>
+                  <button
+                    type="button"
+                    className="am-focus-ring h-8 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-2.5 text-[11.5px] font-semibold"
+                    onClick={clearQty}
+                  >
+                    {to(locale, "gr.clearQty")}
+                  </button>
+                </div>
+              </div>
+              {form.lines.length === 0 ? (
+                <p className="text-[12.5px] text-[var(--am-text-secondary)]">
+                  {to(locale, "gr.nothingOutstanding")}
+                </p>
+              ) : (
+                form.lines.map((line) => {
+                  const poLine = selectedPo.lines.find(
+                    (l) => l.itemId === line.itemId,
+                  );
+                  const item = getItemById(line.itemId);
+                  const out = poLine ? outstandingQty(poLine) : 0;
+                  const ordered = poLine?.quantity ?? 0;
+                  const already = poLine?.receivedQty ?? 0;
+                  return (
+                    <div
+                      key={line.itemId}
+                      className="grid gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] p-2 sm:grid-cols-[minmax(0,1fr)_7rem]"
+                    >
+                      <div>
+                        <p className="text-[12.5px] font-semibold">
+                          {item
+                            ? locale === "ar"
+                              ? item.nameAr
+                              : item.nameEn
+                            : line.itemId}
+                        </p>
+                        <p
+                          className="mt-0.5 text-[11px] text-[var(--am-text-secondary)]"
+                          dir="ltr"
+                        >
+                          {to(locale, "gr.ordered")}: {ordered} ·{" "}
+                          {to(locale, "gr.alreadyReceived")}: {already} ·{" "}
+                          {to(locale, "po.outstanding")}: {out}
+                        </p>
+                      </div>
+                      <label className="block">
+                        <span className="mb-1 block text-[10.5px] font-semibold text-[var(--am-text-secondary)]">
+                          {to(locale, "gr.qtyToReceive")}
+                        </span>
+                        <input
+                          className={inputClass}
+                          dir="ltr"
+                          inputMode="decimal"
+                          placeholder={String(out)}
+                          max={out}
+                          value={line.quantity}
+                          onChange={(e) =>
+                            setLineQty(line.itemId, e.target.value)
+                          }
+                        />
+                      </label>
                     </div>
-                    <input
-                      className={inputClass}
-                      dir="ltr"
-                      inputMode="decimal"
-                      placeholder={to(locale, "po.qty")}
-                      value={line.quantity}
-                      onChange={(e) => setLineQty(line.itemId, e.target.value)}
-                    />
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           ) : null}
         </div>

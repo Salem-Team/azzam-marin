@@ -65,6 +65,7 @@ import {
   importShipmentsHref,
   itemDetailsHref,
   purchaseInvoiceDetailsHref,
+  purchaseInvoicesHref,
   supplierDetailsHref,
   warehouseDetailsHref,
 } from "@/lib/record-routes";
@@ -401,6 +402,9 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
   const canReceive =
     (order.status === "approved" || order.status === "partially_received") &&
     order.lines.some((l) => outstandingQty(l) > 0);
+  const canCreateInvoice = matchLines.some(
+    (m) => m.remainingInvoiceableQty > 0,
+  );
 
   function transition(next: PurchaseOrderStatus) {
     try {
@@ -574,6 +578,14 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
               className="am-btn am-btn--primary am-focus-ring"
             >
               {to(locale, "po.receiveGoods")}
+            </Link>
+          ) : null}
+          {canCreateInvoice ? (
+            <Link
+              href={purchaseInvoicesHref({ po: order.id })}
+              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-blue-700)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-blue-700)]"
+            >
+              {to(locale, "po.createInvoice")}
             </Link>
           ) : null}
           {actions.map((a) => (
@@ -881,7 +893,7 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
                     </li>
                     <li className="flex flex-wrap gap-3 px-4 py-2.5 text-[12px]">
                       <Link
-                        href="/purchase-invoices"
+                        href={purchaseInvoicesHref({ po: order.id })}
                         className="font-semibold text-[var(--am-blue-700)] hover:underline"
                       >
                         {to(locale, "po.link.purchaseInvoices")}
@@ -1243,10 +1255,12 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
                       {to(locale, "po.invoicesEmpty")}
                     </p>
                     <Link
-                      href="/purchase-invoices"
+                      href={purchaseInvoicesHref({ po: order.id })}
                       className="mt-2 inline-block text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:underline"
                     >
-                      {to(locale, "po.link.purchaseInvoices")}
+                      {canCreateInvoice
+                        ? to(locale, "po.createInvoice")
+                        : to(locale, "po.link.purchaseInvoices")}
                     </Link>
                   </div>
                 ) : (
@@ -1456,7 +1470,7 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
                 <ul className="flex flex-wrap gap-3 px-4 py-3 text-[12.5px]">
                   <li>
                     <Link
-                      href="/purchase-invoices"
+                      href={purchaseInvoicesHref({ po: order.id })}
                       className="font-semibold text-[var(--am-blue-700)] hover:underline"
                     >
                       {to(locale, "po.link.purchaseInvoices")}

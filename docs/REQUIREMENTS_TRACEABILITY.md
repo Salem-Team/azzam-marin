@@ -7,6 +7,8 @@
 > **Frontend roadmap:** [`FRONTEND_IMPLEMENTATION_ROADMAP.md`](./FRONTEND_IMPLEMENTATION_ROADMAP.md)  
 > **Baseline inspection date:** 2026-03-25 (initial); **full-system audit refresh:** 2026-10-21; **full-system Chrome QA:** 2026-12-05 (`FULL_SYSTEM_FINAL_QA_REPORT.md` — **CONDITIONAL GO**); **residual closure:** 2026-12-05 (`FINAL_QA_RESIDUAL_CLOSURE_REPORT.md` — **GO**)  
 > **Master business QA refresh:** 2026-12-08 — [`MASTER_BUSINESS_QA_FINAL_REPORT.md`](./MASTER_BUSINESS_QA_FINAL_REPORT.md) · matrix [`MASTER_BUSINESS_QA_REQUIREMENTS_MATRIX.md`](./MASTER_BUSINESS_QA_REQUIREMENTS_MATRIX.md) · Chrome `walk-1796734892214` (`:3478`, 0 console errors) · tests **538/538** — FE **CONDITIONAL GO**; contractual / production **NO-GO**  
+> **Autonomous E2E QA refresh:** 2026-12-08 — [`AUTONOMOUS_E2E_QA_FINAL_REPORT.md`](./AUTONOMOUS_E2E_QA_FINAL_REPORT.md) · Chrome `walk-1796736181452` (`:3479`, app `0.7.3`, 0 console errors) · tests **538/538** — FE CONDITIONAL GO unchanged; contractual/production NO-GO
+> **ERP integration + UX refresh:** 2026-12-08 — [`ERP_END_TO_END_INTEGRATION_UX_AUDIT.md`](./ERP_END_TO_END_INTEGRATION_UX_AUDIT.md) · guided PO→GR receive (auto-open, remaining prefill, next actions) · PI/Pay deep-links · Chrome `walk-1796737320692` (`:3475`, ok) · partial-receive UX artifact — FE CONDITIONAL GO; contractual/production NO-GO
 > **Important:** Status reflects what exists in the repo today — not the contracted end state.
 
 ---
@@ -121,7 +123,7 @@
 | TA-02-01-08 | 2.1 مدير النظام | Monitor main system operations | Audit/Ops | NOT_IMPLEMENTED | Repo inspection | `/audit-log` | Placeholder |
 | TA-02-02-01 | 2.2 مدير المخازن | Add products | Products | NOT_IMPLEMENTED | Repo inspection | `/products` | No create flow |
 | TA-02-02-02 | 2.2 مدير المخازن | Edit products per permissions | Products | NOT_IMPLEMENTED | Repo inspection | product detail | Read-only mock detail |
-| TA-02-02-03 | 2.2 مدير المخازن | Receive goods | Goods Receipts | PARTIALLY_IMPLEMENTED | Unit + UI | `goods-receipts-store`, `/goods-receipts` | FE posts ledger; role not enforced |
+| TA-02-02-03 | 2.2 مدير المخازن | Receive goods | Goods Receipts | VERIFIED (FE) | Chrome walk-1796737320692 + partial-receive UX 2026-12-08 | `goods-receipts-store`, `goods-receipts-directory` (PO deep-link auto-open) | FE posts ledger; guided UX; role not enforced |
 | TA-02-02-04 | 2.2 مدير المخازن | Add stock | Stock | IMPLEMENTED | Unit + ops UI 2026-12-02 | `receiveStock`, `/stock-adjustments` | FE only; role not enforced |
 | TA-02-02-05 | 2.2 مدير المخازن | Issue/stock out | Stock | IMPLEMENTED | Unit + sales + ops UI 2026-12-02 | `issueStock`, sales post | FE only; role not enforced |
 | TA-02-02-06 | 2.2 مدير المخازن | Transfer between warehouses | Transfers | IMPLEMENTED | Unit batch + multi-line UI 2026-12-02 | `transferStockBatch`, `/stock-transfers` | FE snapshot/restore; role not enforced |

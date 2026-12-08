@@ -151,8 +151,10 @@ export type ImportFinanceKey =
   | "pi.add"
   | "pi.empty"
   | "pi.post"
+  | "pi.pay"
   | "pi.supplierInv"
   | "pi.due"
+  | "pi.date"
   | "pi.match"
   | "pi.agingTitle"
   | "pi.supplier"
@@ -489,8 +491,10 @@ const en: Record<ImportFinanceKey, string> = {
   "pi.add": "New purchase invoice",
   "pi.empty": "No purchase invoices yet.",
   "pi.post": "Post invoice",
+  "pi.pay": "Pay",
   "pi.supplierInv": "Supplier invoice #",
   "pi.due": "Due date",
+  "pi.date": "Invoice date",
   "pi.match": "Three-way match",
   "pi.agingTitle": "AP aging",
   "pi.supplier": "Supplier",
@@ -839,8 +843,10 @@ const ar: Record<ImportFinanceKey, string> = {
   "pi.add": "فاتورة مشتريات جديدة",
   "pi.empty": "لا توجد فواتير مشتريات بعد.",
   "pi.post": "ترحيل الفاتورة",
+  "pi.pay": "سداد",
   "pi.supplierInv": "رقم فاتورة المورد",
   "pi.due": "تاريخ الاستحقاق",
+  "pi.date": "تاريخ الفاتورة",
   "pi.match": "مطابقة ثلاثية",
   "pi.agingTitle": "أعمار ذمم الموردين",
   "pi.supplier": "المورد",

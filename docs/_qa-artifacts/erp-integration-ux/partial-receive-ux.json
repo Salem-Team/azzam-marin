@@ -1,0 +1,47 @@
+{
+  "run": "ux-partial-1796737510761",
+  "steps": [
+    {
+      "id": "stock.before",
+      "before": 0,
+      "at": "2026-12-08T13:45:12.069Z"
+    },
+    {
+      "id": "po-0001",
+      "number": "PO-0040-2026",
+      "at": "2026-12-08T13:45:14.633Z"
+    },
+    {
+      "id": "gr1.prefill",
+      "prefill": "10",
+      "at": "2026-12-08T13:45:18.338Z"
+    },
+    {
+      "id": "gr1.partial",
+      "stockDelta": 4,
+      "status": "partially_received",
+      "receivedQty": 4,
+      "at": "2026-12-08T13:45:20.011Z"
+    },
+    {
+      "id": "gr2.prefill",
+      "prefill": "6",
+      "at": "2026-12-08T13:45:20.279Z"
+    },
+    {
+      "id": "gr2.complete",
+      "stockDelta": 10,
+      "status": "received",
+      "receivedQty": 10,
+      "hasCompleteCopy": true,
+      "hasInvoiceLink": true,
+      "hasStockLink": true,
+      "at": "2026-12-08T13:45:21.505Z"
+    },
+    {
+      "id": "pi.autoOpen",
+      "at": "2026-12-08T13:45:21.572Z"
+    }
+  ],
+  "ok": true
+}

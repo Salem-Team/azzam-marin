@@ -7,6 +7,7 @@ import { Download } from "lucide-react";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { InventoryReportsOverview } from "@/components/reports/inventory-reports-overview";
 import { StocktakingReportsPanel } from "@/components/reports/stocktaking-reports-panel";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { ToastProvider, useToast } from "@/components/ui/toast";
@@ -150,7 +151,7 @@ function ReportsInner() {
     parseReportId(searchParams.get("tab")),
   );
   const [period, setPeriod] = useState<DateRangeValue>(() =>
-    resolveDatePreset("last30"),
+    resolveDatePreset("thisYear"),
   );
   const [warehouseId, setWarehouseId] = useState(
     () => searchParams.get("warehouse") ?? "",
@@ -453,8 +454,13 @@ function ReportsInner() {
 
   return (
     <PageFrame className="am-page--flow gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="am-text-page-title">{tir(locale, "ir.title")}</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="am-text-page-title">{tir(locale, "ir.title")}</h1>
+          <p className="mt-1 max-w-2xl text-[12px] text-[var(--am-text-secondary)]">
+            {tir(locale, "ir.overviewNote")}
+          </p>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter
             value={period}
@@ -463,9 +469,25 @@ function ReportsInner() {
               setPage(1);
             }}
           />
+          <select
+            className={`${inputClass} h-9`}
+            value={warehouseId}
+            onChange={(e) => {
+              setWarehouseId(e.target.value);
+              setPage(1);
+            }}
+            aria-label={tir(locale, "ir.allWarehouses")}
+          >
+            <option value="">{tir(locale, "ir.allWarehouses")}</option>
+            {warehouses.map((w) => (
+              <option key={w.id} value={w.id}>
+                {locale === "ar" ? w.nameAr : w.nameEn} ({w.code})
+              </option>
+            ))}
+          </select>
           <button
             type="button"
-            className="am-btn-secondary inline-flex items-center gap-1.5 text-[12.5px]"
+            className="am-btn-secondary inline-flex h-9 items-center gap-1.5 text-[12.5px]"
             onClick={onExport}
             disabled={availability.status === "blocked"}
           >
@@ -475,10 +497,26 @@ function ReportsInner() {
         </div>
       </div>
 
+      <InventoryReportsOverview
+        locale={locale}
+        period={period}
+        warehouseId={warehouseId}
+        balances={balances}
+        warehouses={warehouses}
+        items={items}
+        movements={movements}
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-[13px] font-semibold text-[var(--am-text-primary)]">
+          {tir(locale, "ir.detail")}
+        </h2>
+      </div>
+
       <div
         className="flex gap-1 overflow-x-auto pb-1"
         role="tablist"
-        aria-label={tir(locale, "ir.title")}
+        aria-label={tir(locale, "ir.detail")}
       >
         {TABS.map((id) => {
           const blocked = inventoryReportAvailability(id).status === "blocked";

@@ -386,16 +386,21 @@ async function main() {
       note: "UI Confirm → store status approved",
     });
 
-    // GR
+    // GR — deep-link auto-opens receive dialog with remaining qty prefilled
     await page.getByRole("link", { name: /Receive goods/i }).click();
     await page.waitForURL(/goods-receipts/);
-    await page.getByRole("button", { name: /Receive goods/i }).first().click();
     const grDialog = page.getByRole("dialog");
-    await grDialog.waitFor();
-    await grDialog.getByRole("textbox", { name: /Qty/i }).fill(String(QTY_PO));
-    await grDialog.getByRole("button", { name: /^Save$/i }).click();
+    await grDialog.waitFor({ timeout: 15000 });
+    const qtyBox = grDialog
+      .getByRole("textbox", { name: /Qty to receive|Qty|الكمية/i })
+      .first();
+    await qtyBox.waitFor({ timeout: 10000 });
+    await qtyBox.fill(String(QTY_PO));
+    await grDialog.getByRole("button", { name: /^Save$|^حفظ$/i }).click();
     await page
-      .getByText(/Goods received|stock updated/i)
+      .getByText(
+        /Received|stock updated|Goods received|تم استلام|تم تحديث المخزون/i,
+      )
       .first()
       .waitFor({ timeout: 15000 });
 

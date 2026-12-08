@@ -1,0 +1,82 @@
+{
+  "runId": "walk-1796737256009",
+  "base": "http://127.0.0.1:3475",
+  "architecture": "frontend-only",
+  "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)",
+  "processKill137": "Intentional server SIGKILL during rebuild is NOT a test failure",
+  "startedAt": "2026-12-08T13:40:56.010Z",
+  "steps": [
+    {
+      "step": "enter.dashboard",
+      "at": "2026-12-08T13:40:57.887Z",
+      "level": "screen_loaded",
+      "note": "Opened /dashboard without login flow",
+      "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)"
+    },
+    {
+      "step": "A.stock.before",
+      "at": "2026-12-08T13:40:58.679Z",
+      "warehouseId": "wh-main",
+      "itemId": "item-sp-003",
+      "qty": 0
+    },
+    {
+      "step": "A.po.status.draft",
+      "at": "2026-12-08T13:40:59.820Z",
+      "expected": "draft",
+      "actual": "draft",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PO-0040-2026"
+    },
+    {
+      "step": "A.po.status.confirmed",
+      "at": "2026-12-08T13:41:00.859Z",
+      "expected": "approved",
+      "actual": "approved",
+      "assertion": true,
+      "level": "pass",
+      "transactionId": "PO-0040-2026",
+      "note": "UI Confirm → store status approved"
+    }
+  ],
+  "transactions": [
+    {
+      "at": "2026-12-08T13:40:59.820Z",
+      "cycle": "A",
+      "action": "create_po",
+      "transactionId": "PO-0040-2026",
+      "store": "purchase-orders",
+      "status": "draft",
+      "lines": [
+        {
+          "id": "pol-1",
+          "itemId": "item-sp-003",
+          "itemCode": "ITM-IMP-IP",
+          "descriptionEn": "Impeller Kit — Volvo Penta",
+          "descriptionAr": "طقم مروحة تبريد — فولفو بنتا",
+          "quantity": 10,
+          "unitPrice": 45,
+          "receivedQty": 0
+        }
+      ]
+    }
+  ],
+  "defects": [
+    {
+      "step": "fatal",
+      "error": "TimeoutError: locator.click: Timeout 45000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Receive goods/i }).first()\n    - locator resolved to <button type=\"button\" class=\"am-btn am-btn--primary am-focus-ring\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <button type=\"button\" aria-label=\"Close\" class=\"absolute inset-0 bg-[color-mix(in_srgb,var(--am-navy-950)_40%,transparent)] backdrop-blur-[1px] am-transition-colors\"></button> from <div class=\"fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <button type=\"button\" aria-label=\"Close\" class=\"absolute inset-0 bg-[color-mix(in_srgb,var(--am-navy-950)_40%,transparent)] backdrop-blur-[1px] am-transition-colors\"></button> from <div class=\"fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    79 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <button type=\"button\" aria-label=\"Close\" class=\"absolute inset-0 bg-[color-mix(in_srgb,var(--am-navy-950)_40%,transparent)] backdrop-blur-[1px] am-transition-colors\"></button> from <div class=\"fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n",
+      "stack": "locator.click: Timeout 45000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Receive goods/i }).first()\n    - locator resolved to <button type=\"button\" class=\"am-btn am-btn--primary am-focus-ring\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <button type=\"button\" aria-label=\"Close\" class=\"absolute inset-0 bg-[color-mix(in_srgb,var(--am-navy-950)_40%,transparent)] backdrop-blur-[1px] am-transition-colors\"></button> from <div class=\"fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <button type=\"button\" aria-label=\"Close\" class=\"absolute inset-0 bg-[color-mix(in_srgb,var(--am-navy-950)_40%,transparent)] backdrop-blur-[1px] am-transition-colors\"></button> from <div class=\"fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    79 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <button type=\"button\" aria-label=\"Close\" class=\"absolute inset-0 bg-[color-mix(in_srgb,var(--am-navy-950)_40%,transparent)] backdrop-blur-[1px] am-transition-colors\"></button> from <div class=\"fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n\n    at main (/Users/salem/Desktop/projects/azzam-marin/scripts/full-process-chrome-walk.mjs:392:72)"
+    }
+  ],
+  "consoleErrors": [],
+  "ok": false,
+  "finishedAt": "2026-12-08T13:41:46.047Z",
+  "summary": {
+    "ok": false,
+    "steps": 4,
+    "transactions": 1,
+    "defects": 1,
+    "consoleErrors": 0
+  }
+}

@@ -1,0 +1,4 @@
+
+> azzam-marin@0.7.3 typecheck
+> tsc --noEmit
+

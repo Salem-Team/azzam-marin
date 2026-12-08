@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Download, Plus, Upload } from "lucide-react";
 
 import { listApAgingRows } from "@/lib/accounts-payable";
@@ -29,7 +30,10 @@ import {
   getPurchaseOrderById,
   usePurchaseOrders,
 } from "@/lib/purchase-orders-store";
-import { purchaseInvoiceDetailsHref } from "@/lib/record-routes";
+import {
+  purchaseInvoiceDetailsHref,
+  receiptsPaymentsHref,
+} from "@/lib/record-routes";
 import { createSubmitLock } from "@/lib/submit-lock";
 import { getSupplierById, useSuppliers } from "@/lib/suppliers-store";
 import { useLocale } from "@/providers/locale-provider";
@@ -38,7 +42,10 @@ import type { PurchaseInvoiceFormValues } from "@/types/purchase-invoice";
 function Inner() {
   const { locale } = useLocale();
   const toast = useToast();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const submitLock = useRef(createSubmitLock());
+  const autoOpenedPo = useRef<string | null>(null);
   const invoices = usePurchaseInvoices();
   const suppliers = useSuppliers();
   const orders = usePurchaseOrders();
@@ -51,6 +58,8 @@ function Inner() {
   const [invoiceDate, setInvoiceDate] = useState(todayIsoDate());
   const [dueDate, setDueDate] = useState(todayIsoDate());
   const [currency, setCurrency] = useState<"USD" | "EGP">("USD");
+  const requestedPoId = searchParams.get("po")?.trim() ?? "";
+  const highlightId = searchParams.get("pi")?.trim() ?? "";
 
   const filtered = useMemo(
     () =>
@@ -86,6 +95,39 @@ function Inner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- invoices drives aging
     [invoices],
   );
+
+  function openCreateForPo(poId: string) {
+    const po = getPurchaseOrderById(poId);
+    if (!po) return false;
+    setSupplierId(po.supplierId);
+    setPurchaseOrderId(po.id);
+    setCurrency(po.currency === "EGP" ? "EGP" : "USD");
+    setInvoiceDate(todayIsoDate());
+    setDueDate(todayIsoDate());
+    setSupplierInvoiceNumber("");
+    setCreateOpen(true);
+    return true;
+  }
+
+  useEffect(() => {
+    if (!requestedPoId) {
+      autoOpenedPo.current = null;
+      return;
+    }
+    if (autoOpenedPo.current === requestedPoId) return;
+    const opened = openCreateForPo(requestedPoId);
+    if (!opened) return;
+    autoOpenedPo.current = requestedPoId;
+    router.replace("/purchase-invoices", { scroll: false });
+  }, [requestedPoId, router, orders]);
+
+  useEffect(() => {
+    if (!highlightId) return;
+    const el = document.querySelector(`[data-pi-id="${highlightId}"]`);
+    if (el instanceof HTMLElement) {
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }, [highlightId, invoices]);
 
   function exportCsv() {
     const lines = [
@@ -232,6 +274,7 @@ function Inner() {
                   return (
                     <tr
                       key={inv.id}
+                      data-pi-id={inv.id}
                       className="border-t border-[var(--am-border-default)]"
                     >
                       <td className="px-3 py-2 font-mono font-semibold" dir="ltr">
@@ -273,15 +316,29 @@ function Inner() {
                         />
                       </td>
                       <td className="px-3 py-2 text-end">
-                        {inv.status === "draft" ? (
-                          <button
-                            type="button"
-                            className="am-btn am-btn--secondary am-btn--sm"
-                            onClick={() => post(inv.id)}
-                          >
-                            {tif(locale, "pi.post")}
-                          </button>
-                        ) : null}
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          {inv.status === "draft" ? (
+                            <button
+                              type="button"
+                              className="am-btn am-btn--secondary am-btn--sm"
+                              onClick={() => post(inv.id)}
+                            >
+                              {tif(locale, "pi.post")}
+                            </button>
+                          ) : null}
+                          {inv.status === "posted" &&
+                          inv.outstandingAmount > 0.009 ? (
+                            <Link
+                              href={receiptsPaymentsHref({
+                                create: "payment",
+                                purchaseInvoiceId: inv.id,
+                              })}
+                              className="am-btn am-btn--secondary am-btn--sm"
+                            >
+                              {tif(locale, "pi.pay")}
+                            </Link>
+                          ) : null}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -362,7 +419,7 @@ function Inner() {
       >
         <div className="grid gap-3">
           <label className="grid gap-1 text-[12px]">
-            Supplier
+            {tif(locale, "pi.supplier")}
             <select
               className="am-input"
               value={supplierId}
@@ -386,7 +443,7 @@ function Inner() {
             </select>
           </label>
           <label className="grid gap-1 text-[12px]">
-            PO
+            {tif(locale, "pi.po")}
             <select
               className="am-input"
               value={purchaseOrderId}
@@ -410,10 +467,11 @@ function Inner() {
           </label>
           <div className="grid grid-cols-2 gap-2">
             <label className="grid gap-1 text-[12px]">
-              Date
+              {tif(locale, "pi.date")}
               <input
                 type="date"
                 className="am-input"
+                dir="ltr"
                 value={invoiceDate}
                 onChange={(e) => setInvoiceDate(e.target.value)}
               />
@@ -423,13 +481,14 @@ function Inner() {
               <input
                 type="date"
                 className="am-input"
+                dir="ltr"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
               />
             </label>
           </div>
           <label className="grid gap-1 text-[12px]">
-            Currency
+            {tif(locale, "cb.currency")}
             <select
               className="am-input"
               value={currency}
@@ -473,7 +532,17 @@ function Inner() {
 export function PurchaseInvoicesDirectory() {
   return (
     <ToastProvider>
-      <Inner />
+      <Suspense
+        fallback={
+          <PageFrame>
+            <PageSurface fill={false} className="min-h-[160px] animate-pulse">
+              <span className="sr-only">Loading</span>
+            </PageSurface>
+          </PageFrame>
+        }
+      >
+        <Inner />
+      </Suspense>
     </ToastProvider>
   );
 }

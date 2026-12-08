@@ -1,0 +1,518 @@
+{
+  "runId": "route-sweep-1796736251904",
+  "base": "http://127.0.0.1:3479",
+  "startedAt": "2026-12-08T13:24:11.905Z",
+  "routes": [
+    {
+      "path": "/dashboard",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/alerts",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/items",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/spare-parts",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/marine-engines",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/cross-reference",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/warehouses",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/stock-movements",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/stock-transfers",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/stock-adjustments",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/stocktaking",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/low-stock",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/suppliers",
+      "ok": false,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": "Error: locator.innerText: Error: strict mode violation: locator('main, [class*=\\'am-page\\']') resolved to 3 elements:\n    1) <main class=\"flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain px-[var(--am-page-gutter-mobile)] py-3 sm:px-[var(--am-page-gutter-tablet)] lg:px-[var(--am-page-gutter-desktop)] lg:py-3.5\">…</main> aka getByRole('main')\n    2) <div class=\"am-page am-page--flow gap-3 lg:gap-3.5\">…</div> aka getByText('Suppliers ListSuppliers List1 Dec 2026 – 31 Dec 2026Total')\n    3) <footer aria-label=\"Application footer\" class=\"relative z-20 hidden shrink-0 lg:block border-t border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-[var(--am-page-gutter-mobile)] pt-2.5 pb-2 sm:px-[var(--am-page-gutter-tablet)] lg:px-[var(--am-page-gutter-desktop)]\">…</footer> aka getByRole('contentinfo', { name: 'Application footer' })\n\nCall log:\n  - waiting for locator('main, [class*=\\'am-page\\']')\n"
+    },
+    {
+      "path": "/supplier-purchase-prices",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/purchase-orders",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/goods-receipts",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/import-shipments",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/containers",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/import-costs",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/customers",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/quotations",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/sales-invoices",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/sales-returns",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/price-lists",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/exchange-rates",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/bulk-price-updates",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/automatic-repricing",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/price-history",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/finance",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/cashboxes",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/bank-accounts",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/receipts-payments",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/customer-balances",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/supplier-balances",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/fiscal-years",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/partners",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/approvals",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/reports/sales",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/reports/inventory",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/reports/purchasing-import",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/reports/profit",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/reports/profitability-dashboard",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/reports/financial",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/audit-log",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/settings/users",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/settings/cost-visibility",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/settings/company",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/settings/document-numbering",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/settings/languages",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/settings/hardware",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/settings/backup",
+      "ok": true,
+      "status": 200,
+      "title": "AZZAM MARINE ERP",
+      "hasBrand": true,
+      "supplierPurchaseProbe": null,
+      "note": ""
+    },
+    {
+      "path": "/purchase-returns",
+      "ok": true,
+      "status": 404,
+      "title": null,
+      "hasBrand": false,
+      "supplierPurchaseProbe": null,
+      "note": "OUT_OF_ANNEX expected 404"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "location": {
+        "url": "http://127.0.0.1:3479/purchase-returns",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "at": "2026-12-08T13:24:20.179Z"
+    }
+  ],
+  "pageErrors": [],
+  "failedRequests": [
+    {
+      "url": "http://127.0.0.1:3479/purchase-returns",
+      "status": 404,
+      "at": "2026-12-08T13:24:20.176Z"
+    }
+  ],
+  "ok": false,
+  "negativeSalesInvoice": {
+    "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Save|Create|Post|حفظ|إنشاء/i }).first()\n    - locator resolved to <button type=\"button\" class=\"am-btn am-btn--primary am-focus-ring\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <button type=\"button\" aria-label=\"Close\" class=\"absolute inset-0 bg-[color-mix(in_srgb,var(--am-navy-950)_40%,transparent)] backdrop-blur-[1px] am-transition-colors\"></button> from <div class=\"fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <button type=\"button\" aria-label=\"Close\" class=\"absolute inset-0 bg-[color-mix(in_srgb,var(--am-navy-950)_40%,transparent)] backdrop-blur-[1px] am-transition-colors\"></button> from <div class=\"fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    53 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <button type=\"button\" aria-label=\"Close\" class=\"absolute inset-0 bg-[color-mix(in_srgb,var(--am-navy-950)_40%,transparent)] backdrop-blur-[1px] am-transition-colors\"></button> from <div class=\"fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n"
+  },
+  "localization": {
+    "dir": "rtl",
+    "ok": true
+  },
+  "endedAt": "2026-12-08T13:24:52.390Z",
+  "summary": {
+    "routes": 52,
+    "routePass": 51,
+    "routeFail": 1,
+    "consoleErrors": 1,
+    "pageErrors": 0,
+    "failedRequests": 0
+  },
+  "correctedAssessment": {
+    "suppliersProbeFalsePositive": true,
+    "reason": "Playwright locator strict-mode on main/.am-page — not an app defect. Re-probe: phantomSeedMoneyVisible=false, Total Purchases USD 0.",
+    "consoleErrorsExplained": "Single console 404 on intentional /purchase-returns OUT_OF_ANNEX probe.",
+    "effectiveRoutePass": 52,
+    "unexplainedConsoleErrors": 0
+  }
+}

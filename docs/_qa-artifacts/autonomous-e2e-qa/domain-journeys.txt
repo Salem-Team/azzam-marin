@@ -1,0 +1,117 @@
+TAP version 13
+# Subtest: annex six full cycles acceptance
+    # Subtest: A — PO → partial+full GR → PI → supplier payment
+    ok 1 - A — PO → partial+full GR → PI → supplier payment
+      ---
+      duration_ms: 15.893833
+      type: 'test'
+      ...
+    # Subtest: B — SI → stock↓ → receipt → AR↓
+    ok 2 - B — SI → stock↓ → receipt → AR↓
+      ---
+      duration_ms: 3.429042
+      type: 'test'
+      ...
+    # Subtest: C — SR → restock → financial credit
+    ok 3 - C — SR → restock → financial credit
+      ---
+      duration_ms: 2.043709
+      type: 'test'
+      ...
+    # Subtest: D — Quotation → PDF download path → convert once
+    ok 4 - D — Quotation → PDF download path → convert once
+      ---
+      duration_ms: 3.528292
+      type: 'test'
+      ...
+    # Subtest: E — warehouse transfer conserves stock
+    ok 5 - E — warehouse transfer conserves stock
+      ---
+      duration_ms: 2.444334
+      type: 'test'
+      ...
+    # Subtest: F — stocktaking count → approve → apply updates ledger
+    ok 6 - F — stocktaking count → approve → apply updates ledger
+      ---
+      duration_ms: 3.404833
+      type: 'test'
+      ...
+    1..6
+ok 1 - annex six full cycles acceptance
+  ---
+  duration_ms: 32.903416
+  type: 'suite'
+  ...
+# Subtest: duplicate-line-integrity
+    # Subtest: rejects duplicate item lines on sales invoices
+    ok 1 - rejects duplicate item lines on sales invoices
+      ---
+      duration_ms: 6.983625
+      type: 'test'
+      ...
+    # Subtest: rejects duplicate item lines on goods receipts and purchase invoices
+    ok 2 - rejects duplicate item lines on goods receipts and purchase invoices
+      ---
+      duration_ms: 7.298291
+      type: 'test'
+      ...
+    # Subtest: rejects duplicate item lines on sales returns
+    ok 3 - rejects duplicate item lines on sales returns
+      ---
+      duration_ms: 2.539584
+      type: 'test'
+      ...
+    1..3
+ok 2 - duplicate-line-integrity
+  ---
+  duration_ms: 18.479333
+  type: 'suite'
+  ...
+# Subtest: financial integrity — supplier payment funding
+    # Subtest: funds PI payment via opening cashbox without touching customer AR
+    ok 1 - funds PI payment via opening cashbox without touching customer AR
+      ---
+      duration_ms: 20.893125
+      type: 'test'
+      ...
+    1..1
+ok 3 - financial integrity — supplier payment funding
+  ---
+  duration_ms: 21.704166
+  type: 'suite'
+  ...
+# Subtest: full process journey A–F + Annex 02 integration
+    # Subtest: one continuous journey: enter masters → A→B→C→D→E→F → Annex02 checks
+    ok 1 - one continuous journey: enter masters → A→B→C→D→E→F → Annex02 checks
+      ---
+      duration_ms: 31.466958
+      type: 'test'
+      ...
+    1..1
+ok 4 - full process journey A–F + Annex 02 integration
+  ---
+  duration_ms: 32.264208
+  type: 'suite'
+  ...
+# Subtest: import-shipment-partial-arrival
+    # Subtest: keeps shipment not arrived after partial GR; arrives only when PO fully received
+    ok 1 - keeps shipment not arrived after partial GR; arrives only when PO fully received
+      ---
+      duration_ms: 9.725
+      type: 'test'
+      ...
+    1..1
+ok 5 - import-shipment-partial-arrival
+  ---
+  duration_ms: 11.346959
+  type: 'suite'
+  ...
+1..5
+# tests 12
+# suites 5
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 458.068458

@@ -169,6 +169,62 @@ describe("goods-receipts-store", () => {
     assert.equal(getPurchaseOrderById(draft.id)!.lines[0]!.receivedQty, 2);
   });
 
+  it("partial then remaining receipt reaches full qty without double stock", () => {
+    const draft = createPurchaseOrder(approvedPo());
+    setPurchaseOrderStatus(draft.id, "submitted");
+    setPurchaseOrderStatus(draft.id, "approved");
+    const whId = INITIAL_WAREHOUSES[0]!.id;
+
+    createGoodsReceipt({
+      purchaseOrderId: draft.id,
+      warehouseId: whId,
+      receiptDate: "2026-03-02",
+      notes: "",
+      lines: [{ itemId: "item-001", quantity: "4" }],
+      clientRequestId: "gr-partial-1",
+    });
+    assert.equal(getStockQty(whId, "item-001"), 4);
+    assert.equal(getPurchaseOrderById(draft.id)!.status, "partially_received");
+
+    createGoodsReceipt({
+      purchaseOrderId: draft.id,
+      warehouseId: whId,
+      receiptDate: "2026-03-03",
+      notes: "",
+      lines: [{ itemId: "item-001", quantity: "6" }],
+      clientRequestId: "gr-partial-2",
+    });
+    assert.equal(getStockQty(whId, "item-001"), 10);
+    const po = getPurchaseOrderById(draft.id)!;
+    assert.equal(po.lines[0]!.receivedQty, 10);
+    assert.equal(po.status, "received");
+
+    const grMoves = listStockMovements().filter(
+      (m) => m.referenceType === "goods-receipt",
+    );
+    const qtySum = grMoves.reduce((s, m) => s + m.qty, 0);
+    assert.equal(qtySum, 10);
+  });
+
+  it("clientRequestId makes createGoodsReceipt idempotent", () => {
+    const draft = createPurchaseOrder(approvedPo());
+    setPurchaseOrderStatus(draft.id, "submitted");
+    setPurchaseOrderStatus(draft.id, "approved");
+    const whId = INITIAL_WAREHOUSES[0]!.id;
+    const values = {
+      purchaseOrderId: draft.id,
+      warehouseId: whId,
+      receiptDate: "2026-03-02",
+      notes: "",
+      lines: [{ itemId: "item-001", quantity: "3" }],
+      clientRequestId: "gr-idem-1",
+    };
+    const a = createGoodsReceipt(values);
+    const b = createGoodsReceipt(values);
+    assert.equal(a.id, b.id);
+    assert.equal(getStockQty(whId, "item-001"), 3);
+  });
+
   it("rejects over-receipt", () => {
     const draft = createPurchaseOrder(approvedPo());
     setPurchaseOrderStatus(draft.id, "submitted");

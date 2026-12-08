@@ -119,7 +119,27 @@ export type InventoryReportsKey =
   | "ir.next"
   | "ir.last"
   | "ir.type.all"
-  | "ir.filter.itemType";
+  | "ir.filter.itemType"
+  | "ir.chartEmpty"
+  | "ir.overviewNote"
+  | "ir.detail"
+  | "ir.kpi.value"
+  | "ir.kpi.skus"
+  | "ir.kpi.low"
+  | "ir.kpi.slow"
+  | "ir.kpi.movements"
+  | "ir.chart.movementTrend"
+  | "ir.chart.stockHealth"
+  | "ir.chart.valueByWarehouse"
+  | "ir.chart.topQty"
+  | "ir.chart.inbound"
+  | "ir.chart.outbound"
+  | "ir.chart.health.available"
+  | "ir.chart.health.low"
+  | "ir.chart.health.out"
+  | "ir.chart.granularity.daily"
+  | "ir.chart.granularity.weekly"
+  | "ir.chart.granularity.monthly";
 
 const en: Record<InventoryReportsKey, string> = {
   "ir.title": "Inventory reports",
@@ -241,6 +261,27 @@ const en: Record<InventoryReportsKey, string> = {
   "ir.last": "Last",
   "ir.type.all": "All types",
   "ir.filter.itemType": "Item type",
+  "ir.chartEmpty": "No inventory activity for the current filters.",
+  "ir.overviewNote":
+    "Value is a catalog-cost estimate — not FIFO or landed cost.",
+  "ir.detail": "Detail",
+  "ir.kpi.value": "Inventory value",
+  "ir.kpi.skus": "SKUs on hand",
+  "ir.kpi.low": "Low stock",
+  "ir.kpi.slow": "Slow-moving",
+  "ir.kpi.movements": "Movements",
+  "ir.chart.movementTrend": "Stock movement trend",
+  "ir.chart.stockHealth": "Stock health",
+  "ir.chart.valueByWarehouse": "Value by warehouse",
+  "ir.chart.topQty": "Top items by qty",
+  "ir.chart.inbound": "Inbound qty",
+  "ir.chart.outbound": "Outbound qty",
+  "ir.chart.health.available": "Available",
+  "ir.chart.health.low": "Low",
+  "ir.chart.health.out": "Out of stock",
+  "ir.chart.granularity.daily": "Daily",
+  "ir.chart.granularity.weekly": "Weekly",
+  "ir.chart.granularity.monthly": "Monthly",
 };
 
 const ar: Record<InventoryReportsKey, string> = {
@@ -363,6 +404,27 @@ const ar: Record<InventoryReportsKey, string> = {
   "ir.last": "الأخيرة",
   "ir.type.all": "كل الأنواع",
   "ir.filter.itemType": "نوع الصنف",
+  "ir.chartEmpty": "لا توجد حركة مخزون للفلاتر الحالية.",
+  "ir.overviewNote":
+    "القيمة تقديرية من تكلفة الكتالوج — ليست FIFO ولا تكلفة وصول.",
+  "ir.detail": "التفاصيل",
+  "ir.kpi.value": "قيمة المخزون",
+  "ir.kpi.skus": "أصناف في الرصيد",
+  "ir.kpi.low": "منخفض المخزون",
+  "ir.kpi.slow": "بطيء الحركة",
+  "ir.kpi.movements": "حركات",
+  "ir.chart.movementTrend": "اتجاه حركة المخزون",
+  "ir.chart.stockHealth": "صحة المخزون",
+  "ir.chart.valueByWarehouse": "القيمة حسب المخزن",
+  "ir.chart.topQty": "أعلى الأصناف كميةً",
+  "ir.chart.inbound": "كمية واردة",
+  "ir.chart.outbound": "كمية صادرة",
+  "ir.chart.health.available": "متوفر",
+  "ir.chart.health.low": "منخفض",
+  "ir.chart.health.out": "نافد",
+  "ir.chart.granularity.daily": "يومي",
+  "ir.chart.granularity.weekly": "أسبوعي",
+  "ir.chart.granularity.monthly": "شهري",
 };
 
 export function tir(locale: Locale, key: InventoryReportsKey): string {

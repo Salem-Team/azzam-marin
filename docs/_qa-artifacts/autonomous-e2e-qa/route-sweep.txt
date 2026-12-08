@@ -1,0 +1,67 @@
+✓ /dashboard 200 
+✓ /alerts 200 
+✓ /items 200 
+✓ /spare-parts 200 
+✓ /marine-engines 200 
+✓ /cross-reference 200 
+✓ /warehouses 200 
+✓ /stock-movements 200 
+✓ /stock-transfers 200 
+✓ /stock-adjustments 200 
+✓ /stocktaking 200 
+✓ /low-stock 200 
+✗ /suppliers 200 Error: locator.innerText: Error: strict mode violation: locator('main, [class*=\'am-page\']') resolved to 3 elements:
+    1) <main class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain px-[var(--am-page-gutter-mobile)] py-3 sm:px-[var(--am-page-gutter-tablet)] lg:px-[var(--am-page-gutter-desktop)] lg:py-3.5">…</main> aka getByRole('main')
+    2) <div class="am-page am-page--flow gap-3 lg:gap-3.5">…</div> aka getByText('Suppliers ListSuppliers List1 Dec 2026 – 31 Dec 2026Total')
+    3) <footer aria-label="Application footer" class="relative z-20 hidden shrink-0 lg:block border-t border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-[var(--am-page-gutter-mobile)] pt-2.5 pb-2 sm:px-[var(--am-page-gutter-tablet)] lg:px-[var(--am-page-gutter-desktop)]">…</footer> aka getByRole('contentinfo', { name: 'Application footer' })
+
+Call log:
+  - waiting for locator('main, [class*=\'am-page\']')
+
+✓ /supplier-purchase-prices 200 
+✓ /purchase-orders 200 
+✓ /goods-receipts 200 
+✓ /import-shipments 200 
+✓ /containers 200 
+✓ /import-costs 200 
+✓ /customers 200 
+✓ /quotations 200 
+✓ /sales-invoices 200 
+✓ /sales-returns 200 
+✓ /price-lists 200 
+✓ /exchange-rates 200 
+✓ /bulk-price-updates 200 
+✓ /automatic-repricing 200 
+✓ /price-history 200 
+✓ /finance 200 
+✓ /cashboxes 200 
+✓ /bank-accounts 200 
+✓ /receipts-payments 200 
+✓ /customer-balances 200 
+✓ /supplier-balances 200 
+✓ /fiscal-years 200 
+✓ /partners 200 
+✓ /approvals 200 
+✓ /reports/sales 200 
+✓ /reports/inventory 200 
+✓ /reports/purchasing-import 200 
+✓ /reports/profit 200 
+✓ /reports/profitability-dashboard 200 
+✓ /reports/financial 200 
+✓ /audit-log 200 
+✓ /settings/users 200 
+✓ /settings/cost-visibility 200 
+✓ /settings/company 200 
+✓ /settings/document-numbering 200 
+✓ /settings/languages 200 
+✓ /settings/hardware 200 
+✓ /settings/backup 200 
+✓ /purchase-returns 404 OUT_OF_ANNEX expected 404
+Wrote /Users/salem/Desktop/projects/azzam-marin/docs/_qa-artifacts/autonomous-e2e-qa/route-sweep-1796736251904.json ok= false {
+  routes: 52,
+  routePass: 51,
+  routeFail: 1,
+  consoleErrors: 1,
+  pageErrors: 0,
+  failedRequests: 0
+}

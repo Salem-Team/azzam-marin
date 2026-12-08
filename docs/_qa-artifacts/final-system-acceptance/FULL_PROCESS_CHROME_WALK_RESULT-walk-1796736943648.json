@@ -1,0 +1,116 @@
+{
+  "runId": "walk-1796736943648",
+  "base": "http://127.0.0.1:3479",
+  "architecture": "frontend-only",
+  "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)",
+  "processKill137": "Intentional server SIGKILL during rebuild is NOT a test failure",
+  "startedAt": "2026-12-08T13:35:43.648Z",
+  "steps": [
+    {
+      "step": "enter.dashboard",
+      "at": "2026-12-08T13:35:44.606Z",
+      "level": "screen_loaded",
+      "note": "Opened /dashboard without login flow",
+      "authClaim": "NOT_RUN — script opens /dashboard; no AuthN/AuthZ flow (CR-AUTH-01)"
+    }
+  ],
+  "transactions": [],
+  "defects": [
+    {
+      "step": "fatal",
+      "error": "Error: Volvo supplier seed missing",
+      "stack": "Error: Volvo supplier seed missing\n    at main (file:///Users/salem/Desktop/projects/azzam-marin/scripts/full-process-chrome-walk.mjs:312:26)"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "at": "2026-12-08T13:35:44.515Z",
+      "url": "http://127.0.0.1:3479/dashboard"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "at": "2026-12-08T13:35:44.528Z",
+      "url": "http://127.0.0.1:3479/dashboard"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "at": "2026-12-08T13:35:44.538Z",
+      "url": "http://127.0.0.1:3479/dashboard"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "at": "2026-12-08T13:35:44.538Z",
+      "url": "http://127.0.0.1:3479/dashboard"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "at": "2026-12-08T13:35:44.538Z",
+      "url": "http://127.0.0.1:3479/dashboard"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "at": "2026-12-08T13:35:44.555Z",
+      "url": "http://127.0.0.1:3479/dashboard"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "at": "2026-12-08T13:35:45.248Z",
+      "url": "http://127.0.0.1:3479/dashboard"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "at": "2026-12-08T13:35:45.248Z",
+      "url": "http://127.0.0.1:3479/dashboard"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "at": "2026-12-08T13:35:45.248Z",
+      "url": "http://127.0.0.1:3479/dashboard"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "at": "2026-12-08T13:35:45.248Z",
+      "url": "http://127.0.0.1:3479/dashboard"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "at": "2026-12-08T13:35:45.248Z",
+      "url": "http://127.0.0.1:3479/dashboard"
+    },
+    {
+      "text": "ChunkLoadError: Failed to load chunk /_next/static/chunks/0och7y6orp9c8.js from module 64893\n    at http://127.0.0.1:3479/_next/static/chunks/turbopack-2u1d16houkiyo.js:1:5286",
+      "at": "2026-12-08T13:35:45.263Z",
+      "url": "http://127.0.0.1:3479/dashboard"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "at": "2026-12-08T13:35:45.290Z",
+      "url": "http://127.0.0.1:3479/suppliers"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "at": "2026-12-08T13:35:45.304Z",
+      "url": "http://127.0.0.1:3479/suppliers"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "at": "2026-12-08T13:35:45.319Z",
+      "url": "http://127.0.0.1:3479/suppliers"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "at": "2026-12-08T13:35:45.824Z",
+      "url": "http://127.0.0.1:3479/suppliers"
+    }
+  ],
+  "ok": false,
+  "finishedAt": "2026-12-08T13:35:45.825Z",
+  "summary": {
+    "ok": false,
+    "steps": 1,
+    "transactions": 0,
+    "defects": 1,
+    "consoleErrors": 16
+  }
+}
