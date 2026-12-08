@@ -40,7 +40,7 @@ The logo may be bold and detailed. **The application MUST be more restrained** â
 
 | Region | Treatment |
 |--------|-----------|
-| Sidebar | Deep marine navy |
+| Sidebar | Deep marine navy (`#062B57` / `#031F43` â€” reference dashboard) |
 | Header | Refined white / near-white + subtle border |
 | Page | Cool light background `#F0F4F8` |
 | Content cards | White surfaces |

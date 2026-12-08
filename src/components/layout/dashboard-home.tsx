@@ -13,8 +13,13 @@ import { ShipmentStatusCard } from "@/components/dashboard/shipment-status-card"
 import { resolveDatePreset, type DateRangeValue } from "@/lib/date-range";
 
 /**
- * Dashboard composition matches the approved AZZAM MARINE mockup:
- * Welcome + 6 KPIs → Donut | Trend | Shortcuts → Ops | Shipments | FX
+ * Exact reference composition (visual positions measured from the mockup):
+ *
+ * Mid (LTR left→right): Distribution | Trend | Quick Actions
+ *   → RTL DOM first=right: Quick → Trend → Distribution
+ *
+ * Bottom (LTR left→right): Recent Ops | Shipments | Exchange Rates
+ *   → RTL DOM first=right: Exchange → Shipments → Recent
  */
 export function DashboardHome() {
   const [period, setPeriod] = useState<DateRangeValue>(() =>
@@ -22,37 +27,46 @@ export function DashboardHome() {
   );
 
   return (
-    <div className="am-dash-home relative flex w-full min-h-0 min-w-0 flex-1 flex-col gap-3 lg:gap-3.5">
+    <div className="am-dash-home relative flex w-full min-h-0 min-w-0 flex-1 flex-col gap-3 lg:gap-3">
       <div className="am-dash-waves" aria-hidden />
 
       <div className="relative z-[1]">
         <DashboardWelcome value={period} onChange={setPeriod} />
-        <div className="relative z-10 -mt-5 px-0">
+        <div className="relative z-10 -mt-4 px-0 sm:-mt-[18px]">
           <DashboardKpiRow period={period} />
         </div>
       </div>
 
       <div className="am-dash-mid-grid relative z-[1]">
-        <div className="min-w-0 [&_>_*]:h-full">
-          <ProductCategoriesChart />
+        {/* RTL col1 = RIGHT → Quick Actions */}
+        <div className="min-w-0 [&_>_*]:h-full" data-dash-slot="quick-actions">
+          <QuickShortcutsCard />
         </div>
-        <div className="min-w-0 [&_>_*]:h-full">
+        {/* RTL col2 = CENTER → Trend */}
+        <div className="min-w-0 [&_>_*]:h-full" data-dash-slot="sales-trend">
           <SalesTrendChart dateRange={period} />
         </div>
-        <div className="min-w-0 [&_>_*]:h-full">
-          <QuickShortcutsCard />
+        {/* RTL col3 = LEFT → Distribution */}
+        <div
+          className="min-w-0 [&_>_*]:h-full"
+          data-dash-slot="sales-distribution"
+        >
+          <ProductCategoriesChart />
         </div>
       </div>
 
       <div className="am-dash-bottom-grid relative z-[1]">
-        <div className="min-w-0 w-full">
-          <RecentOperationsCard period={period} />
+        {/* RTL col1 = RIGHT → Exchange Rates (reference right-most) */}
+        <div className="min-w-0 w-full" data-dash-slot="exchange-rates">
+          <ExchangeRatesCard />
         </div>
-        <div className="min-w-0 w-full">
+        {/* RTL col2 = CENTER → Shipments */}
+        <div className="min-w-0 w-full" data-dash-slot="shipments">
           <ShipmentStatusCard />
         </div>
-        <div className="min-w-0 w-full">
-          <ExchangeRatesCard />
+        {/* RTL col3 = LEFT → Recent Transactions */}
+        <div className="min-w-0 w-full" data-dash-slot="recent-ops">
+          <RecentOperationsCard period={period} />
         </div>
       </div>
     </div>

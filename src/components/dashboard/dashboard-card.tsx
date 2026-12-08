@@ -16,6 +16,11 @@ interface DashboardCardProps {
   href?: string;
   /** Accessible name for the card navigation link (defaults to title). */
   hrefLabel?: string;
+  /**
+   * Reference mockup uses deep navy panel headers with white type.
+   * Default keeps the light chrome used on non-dashboard surfaces.
+   */
+  headerTone?: "default" | "navy";
 }
 
 export function DashboardCard({
@@ -29,15 +34,19 @@ export function DashboardCard({
   iconClassName,
   href,
   hrefLabel,
+  headerTone = "default",
 }: DashboardCardProps) {
   const navigable = Boolean(href);
   const navLabel = hrefLabel ?? title;
+  const navy = headerTone === "navy";
 
   const iconEl = icon ? (
     <span
       className={
         iconClassName ??
-        "inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-[var(--am-blue-100)] text-[var(--am-blue-700)]"
+        (navy
+          ? "inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-white/15 text-white"
+          : "inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-[var(--am-blue-100)] text-[var(--am-blue-700)]")
       }
     >
       {icon}
@@ -45,7 +54,12 @@ export function DashboardCard({
   ) : null;
 
   const titleEl = title ? (
-    <h2 className="truncate text-[13px] font-semibold text-[var(--am-text-primary)]">
+    <h2
+      className={cn(
+        "truncate text-[13px] font-semibold",
+        navy ? "text-white" : "text-[var(--am-text-primary)]",
+      )}
+    >
       {title}
     </h2>
   ) : null;
@@ -65,7 +79,10 @@ export function DashboardCard({
       {title ? (
         <header
           className={cn(
-            "relative z-20 flex shrink-0 items-center justify-between gap-2 overflow-visible border-b border-[var(--am-border-default)] px-3.5 py-2.5",
+            "relative z-20 flex shrink-0 items-center justify-between gap-2 overflow-visible px-3.5 py-2.5",
+            navy
+              ? "border-b border-white/10 bg-[linear-gradient(90deg,var(--am-navy-900)_0%,var(--am-navy-800)_55%,var(--am-blue-700)_160%)]"
+              : "border-b border-[var(--am-border-default)]",
             headerClassName,
           )}
         >
@@ -73,7 +90,12 @@ export function DashboardCard({
             <Link
               href={href}
               aria-label={navLabel}
-              className="flex min-w-0 flex-1 items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]"
+              className={cn(
+                "flex min-w-0 flex-1 items-center gap-2 rounded-md outline-none",
+                navy
+                  ? "focus-visible:ring-2 focus-visible:ring-white/70"
+                  : "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]",
+              )}
             >
               {iconEl}
               {titleEl}
@@ -87,7 +109,11 @@ export function DashboardCard({
 
           {action ? (
             <div
-              className="relative z-30 shrink-0"
+              className={cn(
+                "relative z-30 shrink-0",
+                navy &&
+                  "[&_button]:border-white/20 [&_button]:bg-white/10 [&_button]:text-white [&_button[data-active=true]]:bg-white [&_button[data-active=true]]:text-[var(--am-navy-900)]",
+              )}
               data-card-action=""
               onClick={(event) => event.stopPropagation()}
               onPointerDown={(event) => event.stopPropagation()}

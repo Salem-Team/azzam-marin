@@ -56,14 +56,17 @@ export function purchaseInvoiceDetailsHref(id: string): string {
   return `/purchase-invoices/${encodeURIComponent(id)}`;
 }
 
-/** Purchase invoices list — optional PO deep-link for create. */
+/** Purchase invoices list — optional PO deep-link / direct create open. */
 export function purchaseInvoicesHref(options?: {
   po?: string;
   highlight?: string;
+  /** Open the direct purchase-invoice create wizard. */
+  create?: boolean;
 }): string {
   const params = new URLSearchParams();
   if (options?.po) params.set("po", options.po);
   if (options?.highlight) params.set("pi", options.highlight);
+  if (options?.create) params.set("create", "1");
   const qs = params.toString();
   return qs ? `/purchase-invoices?${qs}` : "/purchase-invoices";
 }

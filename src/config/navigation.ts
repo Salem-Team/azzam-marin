@@ -165,6 +165,13 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
         permissionKey: "purchasing.prices.view",
       },
       {
+        id: "purchase-invoices",
+        href: "/purchase-invoices",
+        icon: ReceiptText,
+        labelKey: "nav.item.purchase-invoices",
+        permissionKey: "purchasing.invoices.view",
+      },
+      {
         id: "purchase-orders",
         href: "/purchase-orders",
         icon: ClipboardList,

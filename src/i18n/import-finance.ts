@@ -182,6 +182,17 @@ export type ImportFinanceKey =
   | "pi.empty"
   | "pi.post"
   | "pi.pay"
+  | "pi.receive"
+  | "pi.viewSupplier"
+  | "pi.viewPo"
+  | "pi.viewGr"
+  | "pi.viewMovements"
+  | "pi.mode.direct"
+  | "pi.mode.matched"
+  | "pi.mode.hint"
+  | "pi.warehouse"
+  | "pi.origin.direct"
+  | "pi.origin.matched"
   | "pi.supplierInv"
   | "pi.due"
   | "pi.date"
@@ -547,11 +558,23 @@ const en: Record<ImportFinanceKey, string> = {
   "bal.purchases": "Purchases on record",
   "bal.poCommit": "PO commitments",
   "bal.payments": "Payments (posted)",
-  "pi.title": "Purchase invoices",
-  "pi.add": "New purchase invoice",
+  "pi.title": "Purchase Invoices",
+  "pi.add": "Create Purchase Invoice",
   "pi.empty": "No purchase invoices yet.",
   "pi.post": "Post invoice",
-  "pi.pay": "Pay",
+  "pi.pay": "Pay Supplier",
+  "pi.receive": "Receive Goods",
+  "pi.viewSupplier": "View Supplier",
+  "pi.viewPo": "View Purchase Order",
+  "pi.viewGr": "View Goods Receipts",
+  "pi.viewMovements": "View Inventory Movement",
+  "pi.mode.direct": "Direct invoice",
+  "pi.mode.matched": "Match to purchase order",
+  "pi.mode.hint":
+    "Direct invoice is the primary path. A linked purchase order is created automatically for receiving — stock increases only after goods receipt.",
+  "pi.warehouse": "Warehouse",
+  "pi.origin.direct": "Direct",
+  "pi.origin.matched": "Matched",
   "pi.supplierInv": "Supplier invoice #",
   "pi.due": "Due date",
   "pi.date": "Invoice date",
@@ -929,11 +952,23 @@ const ar: Record<ImportFinanceKey, string> = {
   "bal.purchases": "المشتريات على السجل",
   "bal.poCommit": "التزامات أوامر الشراء",
   "bal.payments": "المدفوعات (مرحّلة)",
-  "pi.title": "فواتير المشتريات",
-  "pi.add": "فاتورة مشتريات جديدة",
-  "pi.empty": "لا توجد فواتير مشتريات بعد.",
+  "pi.title": "فواتير الشراء",
+  "pi.add": "إنشاء فاتورة شراء",
+  "pi.empty": "لا توجد فواتير شراء بعد.",
   "pi.post": "ترحيل الفاتورة",
-  "pi.pay": "سداد",
+  "pi.pay": "سداد المورد",
+  "pi.receive": "استلام البضائع",
+  "pi.viewSupplier": "عرض المورد",
+  "pi.viewPo": "عرض أمر الشراء",
+  "pi.viewGr": "عرض إيصالات الاستلام",
+  "pi.viewMovements": "عرض حركة المخزون",
+  "pi.mode.direct": "فاتورة مباشرة",
+  "pi.mode.matched": "مطابقة مع أمر شراء",
+  "pi.mode.hint":
+    "الفاتورة المباشرة هي المسار الأساسي. يُنشأ أمر شراء مرتبط تلقائيًا للاستلام — المخزون يزيد فقط بعد إيصال الاستلام.",
+  "pi.warehouse": "المخزن",
+  "pi.origin.direct": "مباشرة",
+  "pi.origin.matched": "مطابقة",
   "pi.supplierInv": "رقم فاتورة المورد",
   "pi.due": "تاريخ الاستحقاق",
   "pi.date": "تاريخ الفاتورة",

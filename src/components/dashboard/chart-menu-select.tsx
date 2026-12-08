@@ -28,6 +28,7 @@ interface ChartMenuSelectProps<T extends string> {
   options: readonly ChartMenuOption<T>[];
   onChange: (value: T) => void;
   label: string;
+  tone?: "default" | "onNavy";
 }
 
 export function ChartMenuSelect<T extends string>({
@@ -35,6 +36,7 @@ export function ChartMenuSelect<T extends string>({
   options,
   onChange,
   label,
+  tone = "default",
 }: ChartMenuSelectProps<T>) {
   const [open, setOpen] = useState(false);
   const mounted = useSyncExternalStore(
@@ -135,20 +137,33 @@ export function ChartMenuSelect<T extends string>({
           setOpen((current) => !current);
         }}
         className={cn(
-          "inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-[var(--am-border-default)]",
-          "bg-[var(--am-surface-page)] px-2.5 text-[11px] font-semibold text-[var(--am-text-primary)]",
-          "outline-none am-transition-colors",
-          "hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))] hover:bg-[var(--am-surface-raised)]",
-          "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]",
-          open &&
-            "border-[var(--am-blue-700)] bg-[var(--am-surface-raised)] text-[var(--am-blue-700)] shadow-[var(--am-shadow-card)]",
+          "inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border px-2.5 text-[11px] font-semibold outline-none am-transition-colors",
+          tone === "onNavy"
+            ? cn(
+                "border-white/25 bg-white/10 text-white",
+                "hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/60",
+                open && "border-white/40 bg-white/20",
+              )
+            : cn(
+                "border-[var(--am-border-default)] bg-[var(--am-surface-page)] text-[var(--am-text-primary)]",
+                "hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))] hover:bg-[var(--am-surface-raised)]",
+                "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]",
+                open &&
+                  "border-[var(--am-blue-700)] bg-[var(--am-surface-raised)] text-[var(--am-blue-700)] shadow-[var(--am-shadow-card)]",
+              ),
         )}
       >
         {selected?.label}
         <ChevronDown
           className={cn(
-            "size-3.5 text-[var(--am-text-secondary)] am-transition-transform",
-            open && "rotate-180 text-[var(--am-blue-700)]",
+            "size-3.5 am-transition-transform",
+            tone === "onNavy"
+              ? "text-white/80"
+              : "text-[var(--am-text-secondary)]",
+            open &&
+              (tone === "onNavy"
+                ? "rotate-180 text-white"
+                : "rotate-180 text-[var(--am-blue-700)]"),
           )}
           aria-hidden
         />

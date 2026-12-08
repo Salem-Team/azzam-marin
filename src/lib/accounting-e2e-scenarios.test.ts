@@ -193,6 +193,8 @@ function seedPostedPi(opts: {
       dueDate: opts.dueDate ?? "2026-01-31",
       currency: opts.currency ?? "USD",
       status: "posted",
+      warehouseId: "",
+      origin: "matched",
       notes: "",
       lines: [
         {

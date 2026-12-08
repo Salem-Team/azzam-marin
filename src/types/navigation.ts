@@ -15,6 +15,7 @@ export type NavItemId =
   | "low-stock"
   | "suppliers"
   | "supplier-purchase-prices"
+  | "purchase-invoices"
   | "purchase-orders"
   | "goods-receipts"
   | "import-shipments"

@@ -80,6 +80,25 @@ export function formatIsoDate(iso: string, locale: Locale = "en"): string {
 }
 
 /**
+ * Calendar date with weekday for chrome (topbar) — no clock.
+ * Always Egypt product timezone so SSR/client labels stay aligned.
+ */
+export function formatDisplayDate(
+  value: string | Date = new Date(),
+  locale: Locale = "en",
+): string {
+  const d = parseInstant(value);
+  if (!d) return typeof value === "string" ? value : "";
+  return new Intl.DateTimeFormat(localeTag(locale), {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: PRODUCT_DISPLAY_TIMEZONE,
+  }).format(d);
+}
+
+/**
  * Clock time — always 12-hour (EN: am/pm, AR: ص/م).
  * Product standard: never use 24-hour clock in UI.
  */

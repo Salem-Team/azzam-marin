@@ -292,10 +292,15 @@ export function RecentOperationsCard({
       href="/audit-log"
       hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "ops.title")}`}
       icon={<ClipboardList className="size-3.5" aria-hidden />}
+      headerTone="navy"
       bodyClassName="flex min-w-0 flex-col p-0"
       className="@container/ops min-w-0"
       action={
-        <ViewAllLink href="/audit-log" label={td(locale, "po.viewAll")} />
+        <ViewAllLink
+          href="/audit-log"
+          label={td(locale, "po.viewAll")}
+          tone="onNavy"
+        />
       }
     >
       {rows.length === 0 ? (

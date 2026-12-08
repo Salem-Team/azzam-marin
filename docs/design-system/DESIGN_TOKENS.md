@@ -14,35 +14,41 @@ Tokens are inlined in `globals.css` so Next/Turbopack always ships them.
 - Chart colors **MUST** use `--am-chart-*` / `AM_CHART_PALETTE`.  
 - Exceptions **MUST** be documented in the change notes.
 
-## Brand primitives (logo-aligned)
+## Brand primitives (reference dashboard)
 
 | Token | Value | Role |
 |-------|-------|------|
-| `--am-navy-950` | `#07182F` | Marine navy / sidebar base |
-| `--am-navy-900` | `#0B2345` | Deep navy |
-| `--am-navy-800` | `#12345A` | Structural navy |
-| `--am-blue-700` | `#0066FF` | Primary blue |
-| `--am-blue-600` | `#1A75FF` | Interaction blue |
-| `--am-blue-500` | `#3D8BFF` | Bright accent / nav indicator |
-| `--am-blue-100` | `#EAF2FF` | Light blue surface tint |
-| `--am-purple-600` | `#6D28D9` | Selective violet (inventory KPI) |
+| `--am-navy-950` | `#031F43` | Deepest marine navy / sidebar depth |
+| `--am-navy-900` | `#062B57` | Marine navy / sidebar base |
+| `--am-navy-800` | `#083768` | Secondary navy surface |
+| `--am-navy-700` | `#104477` | Nav hover |
+| `--am-blue-700` | `#0866C6` | Primary marine blue |
+| `--am-blue-600` | `#0875E1` | Action / active nav |
+| `--am-blue-500` | `#1688F5` | Active highlight |
+| `--am-blue-100` | `#DCEBFC` | Light blue surface tint |
+| `--am-purple-600` | `#7446B8` | Selective violet (inventory KPI) |
 | `--am-purple-100` | `#F3E8FF` | Violet surface tint |
-| `--am-red-600` | `#D62F3B` | Brand red |
+| `--am-red-600` | `#DC4545` | Danger / brand accent |
 | `--am-red-700` | `#B92332` | Dark red |
-| `--am-surface-page` | `#F0F4F8` | Cool workspace background |
+| `--am-surface-page` | `#F1F6FC` | Cool workspace background |
 | `--am-surface-raised` | `#FFFFFF` | Cards / surfaces |
-| `--am-text-primary` | `#15243B` | Primary text |
-| `--am-text-secondary` | `#64748B` | Secondary text |
-| `--am-border-default` | `#E2E8F0` | Borders |
+| `--am-surface-sunken` | `#EAF2FC` | Light blue surfaces |
+| `--am-text-primary` | `#12345A` | Primary text |
+| `--am-text-secondary` | `#60758F` | Secondary text |
+| `--am-border-default` | `#D8E5F3` | Borders |
 
 ## Semantic surfaces
 
 `--am-surface-page` · `--am-surface-raised` · `--am-surface-sidebar*` · `--am-surface-header` · `--am-surface-nav-active` · `--am-surface-nav-hover`
 
+Sidebar surfaces: `#062B57` → end `#083768`.  
+Nav active: `#0875E1` → `#1688F5`.  
+On-navy divider: `#174574`. On-navy muted text: `#C4D8ED`.
+
 ## Actions & status
 
 `--am-action-primary` · `--am-action-accent` · `--am-brand-accent` ·  
-`--am-state-success` · `--am-state-warning` · `--am-state-danger` · `--am-state-info`
+`--am-state-success` `#159B68` · `--am-state-warning` `#E99A26` · `--am-state-danger` `#DC4545` · `--am-state-info`
 
 ## Charts
 
@@ -57,7 +63,7 @@ See `globals.css` and [SPACING_AND_LAYOUT.md](./SPACING_AND_LAYOUT.md), [TYPOGRA
 
 ## Layout
 
-Sidebar 260/72 · Topbar 64 · Content max 1400.
+Sidebar 252/72 · Topbar 50 · Content max 1600.
 
 ## Legacy aliases
 

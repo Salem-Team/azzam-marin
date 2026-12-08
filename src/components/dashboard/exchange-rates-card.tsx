@@ -48,11 +48,15 @@ export function ExchangeRatesCard() {
       href="/exchange-rates"
       hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "fx.title")}`}
       icon={<ArrowLeftRight className="size-3.5" aria-hidden />}
-      iconClassName="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--am-blue-700)] text-white"
+      headerTone="navy"
       className="w-full min-w-0"
       bodyClassName="flex flex-col justify-center p-0"
       action={
-        <ViewAllLink href="/exchange-rates" label={td(locale, "po.viewAll")} />
+        <ViewAllLink
+          href="/exchange-rates"
+          label={td(locale, "po.viewAll")}
+          tone="onNavy"
+        />
       }
     >
       {!usdRow ? (

@@ -15,10 +15,8 @@ import {
 } from "recharts";
 
 import { ChartFrame } from "@/components/dashboard/chart-frame";
-import { ChartMenuSelect } from "@/components/dashboard/chart-menu-select";
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { AM_CHART_PALETTE } from "@/config/chart-palette";
-import type { SalesMetric } from "@/config/mock-dashboard";
 import { td } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
 import type { DateRangeValue } from "@/lib/date-range";
@@ -32,57 +30,12 @@ import { useSalesInvoices } from "@/lib/sales-invoices-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 
-const METRICS: SalesMetric[] = ["sales", "purchases", "profit"];
-type ChartPeriod = "monthly" | "quarterly" | "yearly";
+type ChartWindow = 1 | 3 | 6 | 12;
 
 function formatAxis(value: number): string {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (value >= 1_000) return `${Math.round(value / 1_000)}K`;
   return String(value);
-}
-
-function aggregatePeriod(
-  rows: readonly SalesTrendMonthRow[],
-  period: ChartPeriod,
-  locale: "en" | "ar",
-) {
-  if (period === "monthly") {
-    return rows.map((row) => ({
-      month: locale === "ar" ? row.labelAr : row.labelEn,
-      sales: row.sales,
-      purchases: row.purchases,
-      profit: row.profit,
-    }));
-  }
-
-  if (period === "yearly") {
-    const sales = rows.reduce((sum, row) => sum + row.sales, 0);
-    const purchases = rows.reduce((sum, row) => sum + row.purchases, 0);
-    const profit = rows.reduce((sum, row) => sum + row.profit, 0);
-    const year = rows[rows.length - 1]?.key.slice(0, 4) ?? "";
-    return [
-      {
-        month: year,
-        sales,
-        purchases,
-        profit,
-      },
-    ];
-  }
-
-  const labels =
-    locale === "ar"
-      ? ["ر1", "ر2", "ر3", "ر4"]
-      : ["Q1", "Q2", "Q3", "Q4"];
-  return [0, 1, 2, 3].map((quarter) => {
-    const slice = rows.slice(quarter * 3, quarter * 3 + 3);
-    return {
-      month: labels[quarter],
-      sales: slice.reduce((sum, row) => sum + row.sales, 0),
-      purchases: slice.reduce((sum, row) => sum + row.purchases, 0),
-      profit: slice.reduce((sum, row) => sum + row.profit, 0),
-    };
-  });
 }
 
 export function SalesTrendChart({
@@ -94,8 +47,7 @@ export function SalesTrendChart({
   const mounted = useClientMounted();
   const salesInvoices = useSalesInvoices();
   const purchaseInvoices = usePurchaseInvoices();
-  const [metric, setMetric] = useState<SalesMetric>("sales");
-  const [period, setPeriod] = useState<ChartPeriod>("monthly");
+  const [windowMonths, setWindowMonths] = useState<ChartWindow>(6);
 
   const months = useMemo(() => {
     void salesInvoices;
@@ -117,26 +69,32 @@ export function SalesTrendChart({
     });
   }, [salesInvoices, purchaseInvoices, dateRange, mounted]);
 
-  const data = useMemo(
-    () => aggregatePeriod(months, period, locale),
-    [locale, period, months],
-  );
+  const data = useMemo(() => {
+    const sliced = months.slice(-windowMonths);
+    return sliced.map((row) => ({
+      month: locale === "ar" ? row.labelAr : row.labelEn,
+      sales: row.sales,
+      profit: row.profit,
+    }));
+  }, [locale, months, windowMonths]);
 
   const yMax = useMemo(() => {
     let max = 0;
     for (const row of data) {
-      max = Math.max(max, row.sales, row.purchases, Math.abs(row.profit));
+      max = Math.max(max, row.sales, Math.abs(row.profit));
     }
     if (max <= 0) return 4_000_000;
     const padded = max * 1.15;
-    const step = padded > 2_000_000 ? 1_000_000 : padded > 500_000 ? 250_000 : 100_000;
+    const step =
+      padded > 2_000_000 ? 1_000_000 : padded > 500_000 ? 250_000 : 100_000;
     return Math.ceil(padded / step) * step;
   }, [data]);
 
-  const periodOptions = [
-    { value: "monthly" as const, label: td(locale, "chart.monthly") },
-    { value: "quarterly" as const, label: td(locale, "chart.quarterly") },
-    { value: "yearly" as const, label: td(locale, "chart.yearly") },
+  const windows: { value: ChartWindow; label: string }[] = [
+    { value: 1, label: td(locale, "chart.window1m") },
+    { value: 3, label: td(locale, "chart.window3m") },
+    { value: 6, label: td(locale, "chart.window6m") },
+    { value: 12, label: td(locale, "chart.window1y") },
   ];
 
   return (
@@ -145,36 +103,32 @@ export function SalesTrendChart({
       href="/reports/sales"
       hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "chart.salesTrend")}`}
       icon={<ChartColumn className="size-3.5" aria-hidden />}
+      headerTone="navy"
       className="min-h-0"
       bodyClassName="flex min-h-0 flex-1 flex-col gap-2 pt-2"
       action={
-        <div className="relative z-[6] flex flex-wrap items-center justify-end gap-1.5">
-          <div className="flex rounded-md border border-[var(--am-border-default)] bg-[var(--am-surface-page)] p-0.5">
-            {METRICS.map((m) => (
+        <div className="relative z-[6] flex flex-wrap items-center justify-end gap-1">
+          <div className="flex rounded-md border border-white/20 bg-black/15 p-0.5">
+            {windows.map((item) => (
               <button
-                key={m}
+                key={item.value}
                 type="button"
+                data-active={windowMonths === item.value ? "true" : undefined}
                 onClick={(event) => {
                   event.stopPropagation();
-                  setMetric(m);
+                  setWindowMonths(item.value);
                 }}
                 className={cn(
                   "rounded px-2 py-1 text-[11px] font-semibold transition-colors duration-[var(--am-duration-fast)]",
-                  metric === m
-                    ? "bg-[var(--am-surface-raised)] text-[var(--am-blue-700)] shadow-sm"
-                    : "text-[var(--am-text-secondary)] hover:text-[var(--am-text-primary)]",
+                  windowMonths === item.value
+                    ? "bg-white text-[var(--am-navy-900)] shadow-sm"
+                    : "text-white/80 hover:bg-white/10 hover:text-white",
                 )}
               >
-                {td(locale, `chart.${m}`)}
+                {item.label}
               </button>
             ))}
           </div>
-          <ChartMenuSelect
-            label={td(locale, "chart.periodMenu")}
-            value={period}
-            options={periodOptions}
-            onChange={setPeriod}
-          />
         </div>
       }
     >
@@ -227,41 +181,23 @@ export function SalesTrendChart({
               iconType="circle"
               iconSize={8}
             />
-            {metric === "sales" ? (
-              <Bar
-                dataKey="sales"
-                name={`${td(locale, "chart.sales")} (EGP)`}
-                fill={AM_CHART_PALETTE.primary}
-                radius={[3, 3, 0, 0]}
-                maxBarSize={26}
-              />
-            ) : null}
-            {metric === "purchases" ? (
-              <Bar
-                dataKey="purchases"
-                name={`${td(locale, "chart.purchases")} (EGP)`}
-                fill={AM_CHART_PALETTE.secondary}
-                radius={[3, 3, 0, 0]}
-                maxBarSize={26}
-              />
-            ) : null}
+            <Bar
+              dataKey="sales"
+              name={`${td(locale, "chart.sales")} (EGP)`}
+              fill={AM_CHART_PALETTE.primary}
+              radius={[3, 3, 0, 0]}
+              maxBarSize={26}
+            />
             <Line
               type="monotone"
               dataKey="profit"
               name={`${td(locale, "chart.profit")} (EGP)`}
-              stroke={
-                metric === "profit"
-                  ? AM_CHART_PALETTE.primary
-                  : AM_CHART_PALETTE.benchmark
-              }
-              strokeWidth={metric === "profit" ? 2.5 : 2}
+              stroke={AM_CHART_PALETTE.positive}
+              strokeWidth={2.25}
               dot={{
                 r: 3,
                 strokeWidth: 0,
-                fill:
-                  metric === "profit"
-                    ? AM_CHART_PALETTE.primary
-                    : AM_CHART_PALETTE.benchmark,
+                fill: AM_CHART_PALETTE.positive,
               }}
               activeDot={{ r: 4 }}
             />

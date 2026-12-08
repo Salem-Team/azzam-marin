@@ -144,6 +144,7 @@ export function ProductCategoriesChart() {
       href="/items"
       hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "chart.topCategories")}`}
       icon={<PieIcon className="size-3.5" aria-hidden />}
+      headerTone="navy"
       className="min-h-0"
       bodyClassName="flex min-h-0 flex-1 flex-col justify-center overflow-hidden p-3"
       action={
@@ -152,6 +153,7 @@ export function ProductCategoriesChart() {
           value={metric}
           options={metricOptions}
           onChange={setMetric}
+          tone="onNavy"
         />
       }
     >

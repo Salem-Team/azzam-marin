@@ -76,6 +76,7 @@ export function ShipmentStatusCard() {
       href="/import-shipments"
       hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "ship.title")}`}
       icon={<Ship className="size-3.5" aria-hidden />}
+      headerTone="navy"
       className="min-h-0"
       bodyClassName="flex min-h-0 flex-1 flex-col items-center justify-between gap-3 pt-2"
     >

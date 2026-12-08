@@ -14,7 +14,11 @@ import { listGoodsReceipts } from "@/lib/goods-receipts-store";
 import { getItemById } from "@/lib/items-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import {
+  createDirectInvoiceCommitmentOrder,
   getPurchaseOrderById,
+  linkPurchaseOrderToInvoice,
+  outstandingQty,
+  PurchaseOrderError,
 } from "@/lib/purchase-orders-store";
 import { announceEntityWrite } from "@/lib/cross-tab-sync";
 import {
@@ -23,8 +27,10 @@ import {
   reverseSupplierPurchasePosting,
 } from "@/lib/suppliers-store";
 import type {
+  DirectPurchaseInvoiceFormValues,
   PurchaseInvoiceFormValues,
   PurchaseInvoiceLine,
+  PurchaseInvoiceOrigin,
   PurchaseInvoiceRecord,
   PurchaseInvoiceStatus,
 } from "@/types/purchase-invoice";
@@ -75,6 +81,8 @@ function normalizeLine(line: PurchaseInvoiceLine): PurchaseInvoiceLine {
 function normalize(raw: PurchaseInvoiceRecord): PurchaseInvoiceRecord {
   const status: PurchaseInvoiceStatus =
     raw.status === "posted" || raw.status === "void" ? raw.status : "draft";
+  const origin: PurchaseInvoiceOrigin =
+    raw.origin === "direct" ? "direct" : "matched";
   return {
     ...raw,
     number: raw.number.trim(),
@@ -86,6 +94,8 @@ function normalize(raw: PurchaseInvoiceRecord): PurchaseInvoiceRecord {
     dueDate: raw.dueDate || todayIsoDate(),
     currency: raw.currency === "EGP" ? "EGP" : "USD",
     status,
+    warehouseId: raw.warehouseId?.trim() ?? "",
+    origin,
     notes: raw.notes?.trim() ?? "",
     lines: (raw.lines ?? []).map(normalizeLine),
     outstandingAmount: Math.max(0, Number(raw.outstandingAmount) || 0),
@@ -213,10 +223,50 @@ function receivedQtyByItem(purchaseOrderId: string): Map<string, number> {
   return map;
 }
 
+function parseDirectLines(
+  values: DirectPurchaseInvoiceFormValues,
+): PurchaseInvoiceLine[] {
+  const lines: PurchaseInvoiceLine[] = [];
+  const seen = new Set<string>();
+  for (const raw of values.lines) {
+    const item = getItemById(raw.itemId);
+    if (!item) throw new PurchaseInvoiceError("item-not-found");
+    if (seen.has(item.id)) {
+      throw new PurchaseInvoiceError("duplicate-line-item");
+    }
+    seen.add(item.id);
+    const quantity = Number(raw.quantity);
+    const unitPrice = Number(raw.unitPrice);
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      throw new PurchaseInvoiceError("invalid-qty");
+    }
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+      throw new PurchaseInvoiceError("invalid-price");
+    }
+    lines.push({
+      id: generatePrefixedId(
+        "pil",
+        lines.map((l) => l.id),
+      ),
+      itemId: item.id,
+      itemCode: item.itemCode,
+      descriptionEn: item.nameEn,
+      descriptionAr: item.nameAr,
+      quantity,
+      unitPrice,
+      goodsReceiptId: null,
+    });
+  }
+  if (lines.length === 0) throw new PurchaseInvoiceError("no-lines");
+  return lines;
+}
+
 function parseLines(
   values: PurchaseInvoiceFormValues,
   excludeInvoiceId?: string,
+  options?: { requireReceived?: boolean },
 ): PurchaseInvoiceLine[] {
+  const requireReceived = options?.requireReceived !== false;
   const po = getPurchaseOrderById(values.purchaseOrderId);
   if (!po) throw new PurchaseInvoiceError("unknown-po");
   const received = receivedQtyByItem(po.id);
@@ -241,13 +291,15 @@ function parseLines(
     if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
       throw new PurchaseInvoiceError("invalid-price");
     }
-    const receivedQty = received.get(raw.itemId) ?? 0;
-    const already = reserved.get(raw.itemId) ?? 0;
-    const onThis = qtyOnThisInvoice.get(raw.itemId) ?? 0;
-    if (quantity + already + onThis > receivedQty + 1e-9) {
-      throw new PurchaseInvoiceError("qty-exceeds-received");
+    if (requireReceived) {
+      const receivedQty = received.get(raw.itemId) ?? 0;
+      const already = reserved.get(raw.itemId) ?? 0;
+      const onThis = qtyOnThisInvoice.get(raw.itemId) ?? 0;
+      if (quantity + already + onThis > receivedQty + 1e-9) {
+        throw new PurchaseInvoiceError("qty-exceeds-received");
+      }
+      qtyOnThisInvoice.set(raw.itemId, onThis + quantity);
     }
-    qtyOnThisInvoice.set(raw.itemId, onThis + quantity);
     lines.push({
       id: generatePrefixedId(
         "pil",
@@ -299,6 +351,8 @@ export function createPurchaseInvoice(
     dueDate: values.dueDate || todayIsoDate(),
     currency: values.currency === "EGP" ? "EGP" : "USD",
     status: "draft",
+    warehouseId: po.warehouseId ?? "",
+    origin: "matched",
     notes: values.notes,
     lines,
     outstandingAmount: 0,
@@ -324,6 +378,125 @@ export function createPurchaseInvoice(
   return record;
 }
 
+/**
+ * Primary employee path: create a purchase invoice without a prior PO.
+ * Creates an approved commitment PO under the hood for GR / inventory.
+ * Does **not** call receiveStock — stock remains GR-owned.
+ */
+export function createDirectPurchaseInvoice(
+  values: DirectPurchaseInvoiceFormValues,
+): PurchaseInvoiceRecord {
+  ensureHydrated();
+  const supplier = getSupplierById(values.supplierId);
+  if (!supplier) throw new PurchaseInvoiceError("unknown-supplier");
+  if (supplier.status !== "active") {
+    throw new PurchaseInvoiceError("inactive-supplier");
+  }
+  if (!values.warehouseId?.trim()) {
+    throw new PurchaseInvoiceError("warehouse-required");
+  }
+  const lines = parseDirectLines(values);
+  const now = nowIso();
+  const invoiceId = generatePrefixedId(
+    "pi",
+    invoices.map((i) => i.id),
+  );
+  const invoiceNumber = nextNumber();
+
+  let commitment;
+  try {
+    commitment = createDirectInvoiceCommitmentOrder({
+      supplierId: values.supplierId.trim(),
+      orderDate: values.invoiceDate || todayIsoDate(),
+      expectedDeliveryDate: "",
+      currency: values.currency === "EGP" ? "EGP" : "USD",
+      notes: values.notes?.trim()
+        ? values.notes
+        : `Direct PI ${invoiceNumber}`,
+      warehouseId: values.warehouseId.trim(),
+      referenceNumber: values.supplierInvoiceNumber?.trim() || invoiceNumber,
+      linkedPurchaseInvoiceId: invoiceId,
+      lines: lines.map((l) => ({
+        itemId: l.itemId,
+        quantity: String(l.quantity),
+        unitPrice: String(l.unitPrice),
+      })),
+    });
+  } catch (e) {
+    if (e instanceof PurchaseOrderError) {
+      throw new PurchaseInvoiceError(e.code);
+    }
+    throw e;
+  }
+
+  const record = normalize({
+    id: invoiceId,
+    number: invoiceNumber,
+    supplierId: values.supplierId.trim(),
+    purchaseOrderId: commitment.id,
+    goodsReceiptIds: [],
+    supplierInvoiceNumber: values.supplierInvoiceNumber,
+    invoiceDate: values.invoiceDate || todayIsoDate(),
+    dueDate: values.dueDate || todayIsoDate(),
+    currency: values.currency === "EGP" ? "EGP" : "USD",
+    status: "draft",
+    warehouseId: values.warehouseId.trim(),
+    origin: "direct",
+    notes: values.notes,
+    lines,
+    outstandingAmount: 0,
+    postedAt: null,
+    voidedAt: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+  invoices = [record, ...invoices];
+  persist();
+  try {
+    linkPurchaseOrderToInvoice(commitment.id, record.id);
+  } catch {
+    /* link is best-effort; invoice remains source for AP */
+  }
+  emit();
+  try {
+    logClientActivity({
+      entityType: "purchase-invoice",
+      entityId: record.id,
+      action: "create",
+      summaryEn: `Created direct purchase invoice ${record.number} (draft)`,
+      summaryAr: `إنشاء فاتورة شراء مباشرة ${record.number} (مسودة)`,
+    });
+  } catch {
+    /* ignore */
+  }
+  return record;
+}
+
+/** Remaining receivable qty on the linked commitment PO (sum of outstanding lines). */
+export function purchaseInvoiceOutstandingReceiveQty(
+  invoice: PurchaseInvoiceRecord,
+): number {
+  const po = getPurchaseOrderById(invoice.purchaseOrderId);
+  if (!po) return 0;
+  return po.lines.reduce((sum, line) => sum + outstandingQty(line), 0);
+}
+
+export function purchaseInvoiceCanReceiveGoods(
+  invoice: PurchaseInvoiceRecord,
+): boolean {
+  if (invoice.status === "void") return false;
+  const po = getPurchaseOrderById(invoice.purchaseOrderId);
+  if (!po) return false;
+  if (
+    po.status !== "approved" &&
+    po.status !== "partially_received" &&
+    po.status !== "received"
+  ) {
+    return false;
+  }
+  return purchaseInvoiceOutstandingReceiveQty(invoice) > 1e-9;
+}
+
 export function updatePurchaseInvoiceDraft(
   id: string,
   values: PurchaseInvoiceFormValues,
@@ -341,7 +514,9 @@ export function updatePurchaseInvoiceDraft(
   if (po.supplierId !== values.supplierId) {
     throw new PurchaseInvoiceError("supplier-po-mismatch");
   }
-  const lines = parseLines(values, existing.id);
+  const lines = parseLines(values, existing.id, {
+    requireReceived: existing.origin !== "direct",
+  });
   const next = normalize({
     ...existing,
     supplierId: values.supplierId.trim(),
@@ -351,6 +526,8 @@ export function updatePurchaseInvoiceDraft(
     invoiceDate: values.invoiceDate || existing.invoiceDate,
     dueDate: values.dueDate || existing.dueDate,
     currency: values.currency === "EGP" ? "EGP" : "USD",
+    origin: existing.origin,
+    warehouseId: existing.warehouseId,
     notes: values.notes,
     lines,
     updatedAt: nowIso(),

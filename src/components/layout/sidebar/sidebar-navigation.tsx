@@ -35,7 +35,7 @@ export function SidebarNavigation({
 
   return (
     <nav
-      className="flex-1 overflow-y-auto overflow-x-hidden px-2.5 py-3 [scrollbar-gutter:stable] [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.18)_transparent]"
+      className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.18)_transparent]"
       aria-label="Primary"
     >
       <div className="flex flex-col gap-2.5 pb-2">

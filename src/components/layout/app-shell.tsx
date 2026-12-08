@@ -20,20 +20,24 @@ function ShellFrame({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className="flex h-dvh max-h-dvh overflow-hidden bg-[var(--am-surface-page)]"
+      className="flex h-dvh max-h-dvh w-full max-w-[100vw] overflow-x-clip overflow-y-hidden bg-[var(--am-surface-page)]"
       dir={dir}
       lang={locale}
     >
+      {/*
+        Fixed sidebar rail — width owned here so the aside never overflows the
+        viewport edge (duplicate aside widths previously clipped RTL labels).
+      */}
       <div
         className={cn(
-          "sticky top-0 z-20 hidden h-dvh shrink-0 lg:block",
+          "sticky top-0 z-20 hidden h-dvh shrink-0 overflow-hidden lg:block",
           "am-transition-layout motion-reduce:transition-none",
           collapsed
-            ? "w-[var(--am-sidebar-collapsed)]"
-            : "w-[var(--am-sidebar-expanded)]",
+            ? "w-[var(--am-sidebar-collapsed)] min-w-[var(--am-sidebar-collapsed)]"
+            : "w-[var(--am-sidebar-expanded)] min-w-[var(--am-sidebar-expanded)] max-w-[var(--am-sidebar-expanded)]",
         )}
       >
-        <Sidebar />
+        <Sidebar className="h-full w-full max-w-full" />
       </div>
       <MobileSidebar />
       {/*
@@ -44,7 +48,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
         Mobile bottom nav is in-flow (not fixed): <main> flex-1 ends above it,
         so last cards/controls never hide under chrome. No padding-bottom hack.
       */}
-      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
+      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden">
         <Topbar />
         <main
           className={cn(

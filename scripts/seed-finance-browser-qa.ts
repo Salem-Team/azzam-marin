@@ -210,6 +210,8 @@ __resetPurchaseInvoicesStoreForTests([
     dueDate: "2026-05-05",
     currency: "USD",
     status: "posted",
+    warehouseId: "",
+    origin: "matched",
     notes: "browser-qa",
     lines: [
       {

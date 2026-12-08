@@ -15,7 +15,9 @@ import { evaluateInvoiceMatch } from "@/lib/purchase-invoice-matching";
 import {
   getPurchaseInvoiceById,
   postPurchaseInvoice,
+  purchaseInvoiceCanReceiveGoods,
   purchaseInvoiceLineTotal,
+  purchaseInvoiceOutstandingReceiveQty,
   purchaseInvoiceTotal,
   PurchaseInvoiceError,
   usePurchaseInvoices,
@@ -27,6 +29,7 @@ import {
   goodsReceiptsHref,
   itemDetailsHref,
   purchaseOrderDetailsHref,
+  receiptsPaymentsHref,
   supplierDetailsHref,
 } from "@/lib/record-routes";
 import { getSupplierById } from "@/lib/suppliers-store";
@@ -57,7 +60,6 @@ function Inner({ id }: { id: string }) {
   const toast = useToast();
   const invoices = usePurchaseInvoices();
   const vouchers = useReceiptsPayments();
-  // Bind status/UI to the subscribed snapshot so Post updates the badge immediately.
   const invoice = useMemo(
     () =>
       invoices.find((row) => row.id === id || row.number === id) ??
@@ -87,6 +89,8 @@ function Inner({ id }: { id: string }) {
   const po = getPurchaseOrderById(invoice.purchaseOrderId);
   const total = purchaseInvoiceTotal(invoice);
   const breakdown = apBreakdown!;
+  const canReceive = purchaseInvoiceCanReceiveGoods(invoice);
+  const remainingReceive = purchaseInvoiceOutstandingReceiveQty(invoice);
 
   function post() {
     try {
@@ -94,7 +98,9 @@ function Inner({ id }: { id: string }) {
       toast.push(tif(locale, "pi.post"));
     } catch (e) {
       toast.push(
-        e instanceof PurchaseInvoiceError ? e.code : to(locale, "ops.saveError"),
+        e instanceof PurchaseInvoiceError
+          ? e.code
+          : to(locale, "ops.saveError"),
         "error",
       );
     }
@@ -110,6 +116,13 @@ function Inner({ id }: { id: string }) {
         >
           {locale === "ar" ? supplier?.nameAr : supplier?.nameEn}
         </Link>
+      ),
+    },
+    {
+      label: locale === "ar" ? "المصدر" : "Origin",
+      value: tif(
+        locale,
+        invoice.origin === "direct" ? "pi.origin.direct" : "pi.origin.matched",
       ),
     },
     {
@@ -132,7 +145,8 @@ function Inner({ id }: { id: string }) {
           className="font-mono text-[var(--am-interactive)] hover:underline"
           dir="ltr"
         >
-          {invoice.goodsReceiptIds.join(", ") || "—"}
+          {invoice.goodsReceiptIds.join(", ") ||
+            (locale === "ar" ? "عرض الإيصالات" : "View receipts")}
         </Link>
       ),
     },
@@ -180,7 +194,10 @@ function Inner({ id }: { id: string }) {
       label: tif(locale, "pi.apAgingRemaining"),
       hint: tif(locale, "pi.apAgingRemaining.hint"),
       value: (
-        <span dir="ltr" className="font-semibold tabular-nums text-[var(--am-blue-700)]">
+        <span
+          dir="ltr"
+          className="font-semibold tabular-nums text-[var(--am-blue-700)]"
+        >
           {formatMoney(breakdown.apAgingRemaining, invoice.currency, locale)}
         </span>
       ),
@@ -198,6 +215,16 @@ function Inner({ id }: { id: string }) {
             <span dir="ltr">{invoice.supplierInvoiceNumber || "—"}</span>
             {" · "}
             {match}
+            {canReceive ? (
+              <>
+                {" · "}
+                <span dir="ltr">
+                  {locale === "ar"
+                    ? `متبقي للاستلام: ${remainingReceive}`
+                    : `Remaining to receive: ${remainingReceive}`}
+                </span>
+              </>
+            ) : null}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -220,14 +247,46 @@ function Inner({ id }: { id: string }) {
               {tif(locale, "pi.post")}
             </button>
           ) : null}
-          {invoice.status === "posted" && invoice.outstandingAmount > 0.009 ? (
+          {canReceive ? (
             <Link
-              href={`/receipts-payments?create=payment&pi=${encodeURIComponent(invoice.id)}`}
+              href={goodsReceiptsHref({ po: invoice.purchaseOrderId })}
               className="am-btn am-btn--primary"
             >
-              {tif(locale, "fin.action.payment")}
+              {tif(locale, "pi.receive")}
             </Link>
           ) : null}
+          {invoice.status === "posted" && invoice.outstandingAmount > 0.009 ? (
+            <Link
+              href={receiptsPaymentsHref({
+                create: "payment",
+                purchaseInvoiceId: invoice.id,
+              })}
+              className="am-btn am-btn--primary"
+            >
+              {tif(locale, "pi.pay")}
+            </Link>
+          ) : null}
+          <Link
+            href={supplierDetailsHref(invoice.supplierId, { tab: "statement" })}
+            className="am-btn am-btn--secondary"
+          >
+            {tif(locale, "pi.viewSupplier")}
+          </Link>
+          <Link
+            href={purchaseOrderDetailsHref(invoice.purchaseOrderId)}
+            className="am-btn am-btn--secondary"
+          >
+            {tif(locale, "pi.viewPo")}
+          </Link>
+          <Link
+            href={goodsReceiptsHref({ po: invoice.purchaseOrderId })}
+            className="am-btn am-btn--secondary"
+          >
+            {tif(locale, "pi.viewGr")}
+          </Link>
+          <Link href="/stock-movements" className="am-btn am-btn--secondary">
+            {tif(locale, "pi.viewMovements")}
+          </Link>
         </div>
       </div>
 
@@ -258,7 +317,10 @@ function Inner({ id }: { id: string }) {
             <h2 className="text-[12px] font-semibold text-[var(--am-text-primary)]">
               {tif(locale, "pi.lines")}
             </h2>
-            <span className="text-[11px] text-[var(--am-text-secondary)]" dir="ltr">
+            <span
+              className="text-[11px] text-[var(--am-text-secondary)]"
+              dir="ltr"
+            >
               {invoice.lines.length}
             </span>
           </div>

@@ -25,6 +25,10 @@ describe("record-routes deep links", () => {
       purchaseInvoicesHref({ highlight: "pi-2" }),
       "/purchase-invoices?pi=pi-2",
     );
+    assert.equal(
+      purchaseInvoicesHref({ create: true }),
+      "/purchase-invoices?create=1",
+    );
   });
 
   it("builds supplier payment deep link from PI", () => {

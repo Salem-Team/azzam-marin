@@ -225,6 +225,8 @@ describe("erp-financial-integration", () => {
         dueDate: "2026-01-31",
         currency: "USD",
         status: "posted",
+        warehouseId: "",
+        origin: "matched" as const,
         notes: "",
         lines: [
           {
@@ -431,6 +433,8 @@ describe("erp-financial-integration", () => {
         dueDate: "2026-02-01",
         currency: "USD",
         status: "posted",
+        warehouseId: "",
+        origin: "matched" as const,
         notes: "",
         lines: [
           {

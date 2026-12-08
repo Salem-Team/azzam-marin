@@ -86,6 +86,8 @@ function normalize(raw: PurchaseOrderRecord): PurchaseOrderRecord {
     notes: raw.notes?.trim() ?? "",
     warehouseId: raw.warehouseId?.trim() ?? "",
     referenceNumber: raw.referenceNumber?.trim() ?? "",
+    origin: raw.origin === "direct_invoice" ? "direct_invoice" : "manual",
+    linkedPurchaseInvoiceId: raw.linkedPurchaseInvoiceId?.trim() || null,
     exchangeRateEgpPerUsd:
       raw.exchangeRateEgpPerUsd == null ||
       !Number.isFinite(raw.exchangeRateEgpPerUsd) ||
@@ -269,6 +271,8 @@ export function createPurchaseOrder(
     notes: values.notes,
     warehouseId: values.warehouseId?.trim() ?? "",
     referenceNumber: values.referenceNumber?.trim() ?? "",
+    origin: "manual",
+    linkedPurchaseInvoiceId: null,
     exchangeRateEgpPerUsd: snapshotFx(orderDate),
     lines,
     createdByUserId: actor.userId,
@@ -299,6 +303,102 @@ export function createPurchaseOrder(
     summaryAr: `تم إنشاء أمر شراء ${record.number}`,
   });
   return record;
+}
+
+/**
+ * Approved commitment PO created for a direct purchase invoice.
+ * Keeps GR / receiveStock PO-anchored without forcing the employee through a
+ * separate PO wizard (owner-authorized PI-first UX; Annex §6.1 preserved).
+ */
+export function createDirectInvoiceCommitmentOrder(
+  values: PurchaseOrderFormValues & { linkedPurchaseInvoiceId?: string },
+): PurchaseOrderRecord {
+  ensureHydrated();
+  const supplier = listSuppliers().find((s) => s.id === values.supplierId);
+  if (!supplier) throw new PurchaseOrderError("unknown-supplier");
+  if (supplier.status !== "active") {
+    throw new PurchaseOrderError("inactive-supplier");
+  }
+  listItems();
+  const lines = buildLines(values.lines);
+  const stamp = nowIso();
+  const actor = currentActivityActor();
+  const orderDate = values.orderDate || todayIsoDate();
+  let number: string;
+  try {
+    number = allocateDocumentNumber("purchase_order");
+  } catch {
+    const fallback = generatePrefixedId(
+      "PO",
+      orders.map((o) => o.number),
+      4,
+    );
+    number = `${fallback}-${new Date().getFullYear()}`;
+  }
+  const record = normalize({
+    id: generatePrefixedId(
+      "po",
+      orders.map((o) => o.id),
+    ),
+    number,
+    supplierId: supplier.id,
+    orderDate,
+    expectedDeliveryDate: values.expectedDeliveryDate,
+    currency: values.currency,
+    status: "approved",
+    notes: values.notes,
+    warehouseId: values.warehouseId?.trim() ?? "",
+    referenceNumber: values.referenceNumber?.trim() ?? "",
+    origin: "direct_invoice",
+    linkedPurchaseInvoiceId: values.linkedPurchaseInvoiceId?.trim() || null,
+    exchangeRateEgpPerUsd: snapshotFx(orderDate),
+    lines,
+    createdByUserId: actor.userId,
+    createdByNameEn: actor.nameEn,
+    createdByNameAr: actor.nameAr,
+    createdAt: stamp,
+    updatedAt: stamp,
+  });
+  const previous = orders;
+  orders = [record, ...orders.map(normalize)];
+  persist();
+  if (lastPersistError) {
+    orders = previous;
+    emit();
+    throw new PurchaseOrderError("persist-failed");
+  }
+  try {
+    linkSupplierPurchaseOrder(supplier.id, record.id);
+  } catch {
+    /* best-effort */
+  }
+  emit();
+  logClientActivity({
+    entityType: "purchase_order",
+    entityId: record.id,
+    action: "create",
+    summaryEn: `Created direct-invoice commitment PO ${record.number}`,
+    summaryAr: `تم إنشاء أمر شراء مرتبط بفاتورة مباشرة ${record.number}`,
+  });
+  return record;
+}
+
+export function linkPurchaseOrderToInvoice(
+  orderId: string,
+  purchaseInvoiceId: string,
+): PurchaseOrderRecord {
+  ensureHydrated();
+  const existing = orders.find((o) => o.id === orderId);
+  if (!existing) throw new PurchaseOrderError("not-found");
+  const next = normalize({
+    ...existing,
+    linkedPurchaseInvoiceId: purchaseInvoiceId.trim(),
+    updatedAt: nowIso(),
+  });
+  orders = orders.map((o) => (o.id === orderId ? next : normalize(o)));
+  persist();
+  emit();
+  return next;
 }
 
 export function updatePurchaseOrder(

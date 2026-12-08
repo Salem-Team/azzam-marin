@@ -58,6 +58,10 @@ export type DashboardKey =
   | "chart.quarterly"
   | "chart.yearly"
   | "chart.periodMenu"
+  | "chart.window1m"
+  | "chart.window3m"
+  | "chart.window6m"
+  | "chart.window1y"
   | "chart.topCategories"
   | "chart.byValue"
   | "chart.byQuantity"
@@ -91,6 +95,7 @@ export type DashboardKey =
   | "shortcut.addCustomer"
   | "shortcut.purchaseOrder"
   | "shortcut.salesInvoice"
+  | "shortcut.purchaseInvoice"
   | "shortcut.stockMovement"
   | "lowStock.title"
   | "lowStock.viewAll"
@@ -157,7 +162,7 @@ export type DashboardKey =
 
 const en: Record<DashboardKey, string> = {
   "welcome.greeting": "Good morning, Ahmed",
-  "welcome.tagline": "Marine spare parts · Global trade",
+  "welcome.tagline": "Marine Spare Parts • Global Trade",
   "welcome.quality": "Quality Parts",
   "welcome.supply": "Global Supply",
   "welcome.performance": "Trusted Performance",
@@ -213,6 +218,10 @@ const en: Record<DashboardKey, string> = {
   "chart.quarterly": "Quarterly",
   "chart.yearly": "Yearly",
   "chart.periodMenu": "Chart period",
+  "chart.window1m": "1 month",
+  "chart.window3m": "3 months",
+  "chart.window6m": "6 months",
+  "chart.window1y": "1 year",
   "chart.topCategories": "Sales Distribution",
   "chart.byValue": "By Value",
   "chart.byQuantity": "By Quantity",
@@ -246,6 +255,7 @@ const en: Record<DashboardKey, string> = {
   "shortcut.addCustomer": "Add customer",
   "shortcut.purchaseOrder": "Purchase order",
   "shortcut.salesInvoice": "Sales invoice",
+  "shortcut.purchaseInvoice": "Purchase invoice",
   "shortcut.stockMovement": "Stock movement",
   "lowStock.title": "Low Stock Items",
   "lowStock.viewAll": "View All",
@@ -315,7 +325,7 @@ const en: Record<DashboardKey, string> = {
 
 const ar: Record<DashboardKey, string> = {
   "welcome.greeting": "صباح الخير، أحمد",
-  "welcome.tagline": "قطع غيار بحرية · تجارة عالمية",
+  "welcome.tagline": "قطع غيار بحرية • تجارة عالمية",
   "welcome.quality": "قطع عالية الجودة",
   "welcome.supply": "توريد عالمي",
   "welcome.performance": "أداء موثوق",
@@ -371,6 +381,10 @@ const ar: Record<DashboardKey, string> = {
   "chart.quarterly": "ربع سنوي",
   "chart.yearly": "سنوي",
   "chart.periodMenu": "فترة الرسم",
+  "chart.window1m": "شهر",
+  "chart.window3m": "3 أشهر",
+  "chart.window6m": "6 أشهر",
+  "chart.window1y": "سنة",
   "chart.topCategories": "توزيع المبيعات",
   "chart.byValue": "حسب القيمة",
   "chart.byQuantity": "حسب الكمية",
@@ -404,6 +418,7 @@ const ar: Record<DashboardKey, string> = {
   "shortcut.addCustomer": "إضافة عميل",
   "shortcut.purchaseOrder": "أمر شراء",
   "shortcut.salesInvoice": "فاتورة مبيعات",
+  "shortcut.purchaseInvoice": "فاتورة مشتريات",
   "shortcut.stockMovement": "حركة مخزون",
   "lowStock.title": "أصناف منخفضة المخزون",
   "lowStock.viewAll": "عرض الكل",

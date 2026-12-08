@@ -80,6 +80,7 @@ export const ar: Record<TranslationKey, string> = {
   "nav.item.low-stock": "الأصناف منخفضة المخزون",
   "nav.item.suppliers": "الموردون",
   "nav.item.supplier-purchase-prices": "أسعار شراء الموردين",
+  "nav.item.purchase-invoices": "فواتير الشراء",
   "nav.item.purchase-orders": "أوامر الشراء",
   "nav.item.goods-receipts": "استلام البضائع",
   "nav.item.import-shipments": "الشحنات والاستيراد",

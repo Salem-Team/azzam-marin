@@ -10,6 +10,13 @@ export type PurchaseOrderStatus =
 
 export type PurchaseOrderCurrency = "USD" | "EGP";
 
+/**
+ * `manual` — classic employee PO.
+ * `direct_invoice` — system commitment created behind a direct purchase invoice
+ * so goods receipts / inventory remain PO-anchored (Annex §6.1).
+ */
+export type PurchaseOrderOrigin = "manual" | "direct_invoice";
+
 export interface PurchaseOrderLine {
   id: string;
   itemId: string;
@@ -35,6 +42,9 @@ export interface PurchaseOrderRecord {
   warehouseId: string;
   /** Optional buyer reference / external document number. */
   referenceNumber: string;
+  origin: PurchaseOrderOrigin;
+  /** When origin is direct_invoice — linked purchase invoice id. */
+  linkedPurchaseInvoiceId: string | null;
   /**
    * EGP per 1 USD snapshot at create/edit time (historical).
    * Never rewritten when live FX changes.

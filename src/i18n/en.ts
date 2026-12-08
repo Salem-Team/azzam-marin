@@ -80,6 +80,7 @@ export const en: Record<TranslationKey, string> = {
   "nav.item.low-stock": "Low Stock",
   "nav.item.suppliers": "Suppliers",
   "nav.item.supplier-purchase-prices": "Supplier Purchase Prices",
+  "nav.item.purchase-invoices": "Purchase Invoices",
   "nav.item.purchase-orders": "Purchase Orders",
   "nav.item.goods-receipts": "Goods Receipts",
   "nav.item.import-shipments": "Import Shipments",

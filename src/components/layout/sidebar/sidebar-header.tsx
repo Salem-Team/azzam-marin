@@ -30,16 +30,31 @@ export function SidebarHeader({
     <div
       className={cn(
         "relative shrink-0 border-b border-[var(--am-border-on-navy)]",
-        isCompact
-          ? "px-[var(--am-space-2)] py-[var(--am-space-3)]"
-          : "px-[var(--am-space-3)] py-[var(--am-space-3)]",
+        isCompact ? "px-2 py-3" : "px-3 pb-3.5 pt-3.5",
         className,
       )}
     >
+      {showCollapseControl && !isCompact ? (
+        <div className="absolute start-2 top-2 z-[2] hidden lg:block">
+          <IconButton
+            label={collapsed ? t("shell.expand") : t("shell.collapse")}
+            tone="navy"
+            onClick={toggleCollapsed}
+            aria-pressed={collapsed}
+            className="size-7"
+          >
+            <CollapseIcon
+              className={cn("size-3.5", dir === "rtl" && "scale-x-[-1]")}
+              aria-hidden
+            />
+          </IconButton>
+        </div>
+      ) : null}
+
       <div
         className={cn(
-          "flex items-center",
-          isCompact ? "justify-center" : "gap-[var(--am-space-3)]",
+          "flex min-w-0 items-center",
+          isCompact ? "justify-center" : "flex-col gap-2 text-center",
         )}
       >
         <Link
@@ -47,55 +62,43 @@ export function SidebarHeader({
           className={cn(
             "group flex min-w-0 items-center rounded-[var(--am-radius-md)] outline-none",
             "focus-visible:ring-2 focus-visible:ring-[var(--am-action-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-navy-950)]",
-            isCompact ? "justify-center" : "flex-1 gap-[var(--am-space-3)]",
+            isCompact ? "justify-center" : "w-full flex-col gap-2",
           )}
           aria-label={t("app.name")}
         >
           <span
             className={cn(
-              "relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--am-navy-950)] ring-1 ring-[var(--am-border-on-navy)]",
-              isCompact ? "size-10" : "size-12",
+              "relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_6px_16px_rgba(3,31,67,0.3)] ring-2 ring-white/25",
+              isCompact ? "size-10" : "size-[58px]",
             )}
           >
             <Image
               src="/brand/azzam-marine-logo.png"
               alt={t("app.shortName")}
-              width={48}
-              height={48}
-              className="size-full object-contain p-0.5"
+              width={58}
+              height={58}
+              className="size-full object-contain p-1"
               priority
             />
           </span>
           {!isCompact ? (
-            <span className="min-w-0 flex-1 overflow-hidden pe-1">
-              <span className="block truncate text-[13px] font-semibold tracking-wide text-[var(--am-text-on-navy)]">
-                {t("app.shortName")}
+            <span className="min-w-0 overflow-hidden px-1">
+              <span
+                dir="ltr"
+                className="block truncate text-[13px] font-bold tracking-[0.08em] text-[var(--am-text-on-navy)]"
+              >
+                AZZAM MARINE
               </span>
-              <span className="mt-0.5 block truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--am-action-accent)]">
+              <span className="mt-0.5 block truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--am-text-on-navy-muted)]">
                 {t("app.descriptor")}
               </span>
             </span>
           ) : null}
         </Link>
-
-        {showCollapseControl && !isCompact ? (
-          <IconButton
-            label={collapsed ? t("shell.expand") : t("shell.collapse")}
-            tone="navy"
-            onClick={toggleCollapsed}
-            aria-pressed={collapsed}
-            className="hidden size-8 lg:inline-flex"
-          >
-            <CollapseIcon
-              className={cn("size-4", dir === "rtl" && "scale-x-[-1]")}
-              aria-hidden
-            />
-          </IconButton>
-        ) : null}
       </div>
 
       {showCollapseControl && isCompact ? (
-        <div className="mt-[var(--am-space-2)] hidden justify-center lg:flex">
+        <div className="mt-2 hidden justify-center lg:flex">
           <Tooltip label={t("shell.expand")}>
             <IconButton
               label={t("shell.expand")}

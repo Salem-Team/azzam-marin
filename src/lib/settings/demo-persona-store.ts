@@ -84,6 +84,7 @@ const ROLE_PERMISSIONS: Record<Exclude<DemoPersonaId, "all">, readonly string[]>
       "products.view",
       "suppliers.view",
       "purchasing.prices.view",
+      "purchasing.invoices.view",
       "purchasing.orders.view",
       "purchasing.receipts.view",
       "import.shipments.view",

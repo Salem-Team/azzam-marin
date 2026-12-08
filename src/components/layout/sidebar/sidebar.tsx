@@ -28,22 +28,26 @@ export function Sidebar({
     <aside
       dir={dir}
       className={cn(
-        "relative flex h-full flex-col text-[var(--am-text-on-navy)]",
+        "relative flex h-full min-w-0 max-w-full flex-col text-[var(--am-text-on-navy)]",
         "bg-[linear-gradient(180deg,var(--am-surface-sidebar)_0%,var(--am-surface-sidebar-mid)_55%,var(--am-surface-sidebar-end)_100%)]",
         "am-transition-layout motion-reduce:transition-none",
-        "before:pointer-events-none before:absolute before:inset-y-0 before:end-0 before:w-px before:bg-[var(--am-border-on-navy)]",
-        isCompact ? "w-[var(--am-sidebar-collapsed)]" : "w-[var(--am-sidebar-expanded)]",
+        "before:pointer-events-none before:absolute before:inset-y-0 before:start-0 before:w-px before:bg-[var(--am-border-on-navy)]",
+        // Width is owned by the shell rail; fill it. Avoid a second competing width.
+        "w-full",
         className,
       )}
       data-collapsed={isCompact ? "true" : "false"}
     >
-      <SidebarHeader
-        forceExpanded={forceExpanded}
-        className={headerClassName}
-        showCollapseControl={showCollapseControl}
-      />
-      <SidebarNavigation forceExpanded={forceExpanded} />
-      <SidebarUser forceExpanded={forceExpanded} />
+      <div className="am-sidebar-waves" aria-hidden />
+      <div className="relative z-[1] flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden">
+        <SidebarHeader
+          forceExpanded={forceExpanded}
+          className={headerClassName}
+          showCollapseControl={showCollapseControl}
+        />
+        <SidebarNavigation forceExpanded={forceExpanded} />
+        <SidebarUser forceExpanded={forceExpanded} />
+      </div>
     </aside>
   );
 }

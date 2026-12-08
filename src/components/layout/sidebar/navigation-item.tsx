@@ -46,12 +46,12 @@ export function NavigationItem({
       onClick={() => closeMobile()}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex h-[var(--am-nav-item-h)] items-center rounded-[var(--am-radius-md)] am-text-nav outline-none",
+        "group relative flex h-[42px] items-center rounded-[10px] am-text-nav outline-none",
         "am-transition-colors motion-reduce:transition-none",
         "focus-visible:ring-2 focus-visible:ring-[var(--am-action-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-navy-950)]",
-        isCompact ? "justify-center px-0" : "gap-3 px-3",
+        isCompact ? "justify-center px-0" : "gap-2.5 px-2.5",
         active
-          ? "bg-[var(--am-surface-nav-active)] font-medium text-white shadow-[0_1px_2px_rgba(7,24,47,0.18)]"
+          ? "bg-[linear-gradient(135deg,var(--am-surface-nav-active)_0%,var(--am-surface-nav-active-end)_100%)] font-semibold text-white shadow-[0_6px_16px_rgba(8,117,225,0.38)]"
           : "text-[var(--am-nav-label)] hover:bg-[var(--am-surface-nav-hover)] hover:text-[var(--am-text-on-navy)]",
       )}
     >

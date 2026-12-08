@@ -7,15 +7,24 @@ interface ViewAllLinkProps {
   href: string;
   label: string;
   className?: string;
+  tone?: "default" | "onNavy";
 }
 
-export function ViewAllLink({ href, label, className }: ViewAllLinkProps) {
+export function ViewAllLink({
+  href,
+  label,
+  className,
+  tone = "default",
+}: ViewAllLinkProps) {
   return (
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--am-blue-700)] outline-none am-transition-colors",
+        "inline-flex items-center gap-0.5 text-[11px] font-semibold outline-none am-transition-colors",
         "hover:underline focus-visible:underline",
+        tone === "onNavy"
+          ? "text-white/90 hover:text-white"
+          : "text-[var(--am-blue-700)]",
         className,
       )}
     >

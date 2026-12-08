@@ -19,15 +19,15 @@ export const AM_CHART_PALETTE = {
 
 /** Hex fallbacks for mock seed / non-CSS contexts (SVG flags, static configs). */
 export const AM_CHART_HEX = {
-  primary: "#0066FF",
-  secondary: "#12345A",
-  positive: "#16865A",
-  negative: "#C62832",
-  warning: "#B7791F",
-  muted: "#8492A6",
+  primary: "#0866C6",
+  secondary: "#062B57",
+  positive: "#159B68",
+  negative: "#DC4545",
+  warning: "#E99A26",
+  muted: "#60758F",
   benchmark: "#94A3B8",
-  grid: "#E2E8F0",
-  axis: "#64748B",
+  grid: "#D8E5F3",
+  axis: "#60758F",
 } as const;
 
 export type AmChartRole = keyof typeof AM_CHART_PALETTE;
