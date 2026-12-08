@@ -102,7 +102,7 @@
 | TA-01-11 | تعريف المشروع | Customer & supplier balances | Finance | VERIFIED (FE) | derived SoT + browser KPIs 2026-12-04 | `/supplier-balances`, `/customer-balances` | Posted docs drive balances; legacy scalars not SoT |
 | TA-01-12 | تعريف المشروع | Import expenses & costs | Import Costs | IMPLEMENTED | remaining-partial report 2026-12-02 | `/import-costs` | Allocate + approve → catalog landed fields |
 | TA-01-13 | تعريف المشروع | Reports & statistics | Reports | PARTIALLY_IMPLEMENTED | inventory/sales/financial packs 2026-12-03 | `/reports/*` | FE selectors; profit honesty limits |
-| TA-01-14 | تعريف المشروع | Backup & restore | Backup | PARTIALLY_IMPLEMENTED | BackupRestoreWorkspace | `/settings/backup` | Browser JSON export/restore; cloud BLOCKED |
+| TA-01-14 | تعريف المشروع | Backup & restore | Backup | PARTIALLY_IMPLEMENTED | BackupRestoreWorkspace | `/settings/backup` | Browser Excel CSV export/restore (legacy JSON import kept); cloud BLOCKED |
 | TA-01-15 | تعريف المشروع | External device integrations | Hardware | PARTIALLY_IMPLEMENTED | HardwareSettingsWorkspace | `/settings/hardware` | Settings draft only; drivers BLOCKED |
 | TA-01-16 | تعريف المشروع | Arabic & English support | i18n | PARTIALLY_IMPLEMENTED | UI/code inspection | `src/i18n/*`, locale providers | Shell/dashboard/suppliers dictionaries; not full module coverage |
 

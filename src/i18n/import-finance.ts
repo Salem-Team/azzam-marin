@@ -20,6 +20,12 @@ export type ImportFinanceKey =
   | "ish.detail.back"
   | "ish.detail.notFound"
   | "ish.notes"
+  | "ish.lines"
+  | "ish.item"
+  | "ish.qty"
+  | "ish.unitCost"
+  | "ish.weight"
+  | "ish.addLine"
   | "ish.empty"
   | "ish.import"
   | "ish.export"
@@ -74,6 +80,30 @@ export type ImportFinanceKey =
   | "ic.toast.stockPosted"
   | "ic.toast.stockAlready"
   | "ic.toast.useGoodsReceipt"
+  | "ic.kpi.worksheets"
+  | "ic.kpi.allocated"
+  | "ic.kpi.catalog"
+  | "ic.kpi.charges"
+  | "ic.section.worksheet"
+  | "ic.section.charges"
+  | "ic.section.preview"
+  | "ic.section.list"
+  | "ic.section.receive"
+  | "ic.col.item"
+  | "ic.col.qty"
+  | "ic.col.share"
+  | "ic.col.unit"
+  | "ic.col.status"
+  | "ic.warehouse"
+  | "ic.status.draft"
+  | "ic.status.allocated"
+  | "ic.status.catalog"
+  | "ic.selectShipment"
+  | "ic.noShipments"
+  | "ic.noWarehouse"
+  | "ic.locked"
+  | "ic.lines"
+  | "ic.amount"
   | "fin.title"
   | "fin.cashUsd"
   | "fin.cashEgp"
@@ -358,6 +388,12 @@ const en: Record<ImportFinanceKey, string> = {
   "ish.detail.back": "Back to shipments",
   "ish.detail.notFound": "Shipment not found.",
   "ish.notes": "Documents / notes",
+  "ish.lines": "Shipment lines",
+  "ish.item": "Item",
+  "ish.qty": "Qty",
+  "ish.unitCost": "Unit cost",
+  "ish.weight": "Weight (kg)",
+  "ish.addLine": "Add line",
   "ish.empty": "No import shipments yet.",
   "ish.import": "Import",
   "ish.export": "Export",
@@ -413,6 +449,30 @@ const en: Record<ImportFinanceKey, string> = {
   "ic.toast.stockAlready": "Stock already posted for this shipment.",
   "ic.toast.useGoodsReceipt":
     "This shipment is linked to a purchase order — receive via Goods Receipts so PO quantities stay consistent.",
+  "ic.kpi.worksheets": "Worksheets",
+  "ic.kpi.allocated": "Allocated",
+  "ic.kpi.catalog": "Catalog applied",
+  "ic.kpi.charges": "Period charges",
+  "ic.section.worksheet": "Worksheet",
+  "ic.section.charges": "Import charges",
+  "ic.section.preview": "Allocation preview",
+  "ic.section.list": "Saved worksheets",
+  "ic.section.receive": "Receive & stock",
+  "ic.col.item": "Item",
+  "ic.col.qty": "Qty",
+  "ic.col.share": "Share",
+  "ic.col.unit": "Allocated unit",
+  "ic.col.status": "Status",
+  "ic.warehouse": "Warehouse",
+  "ic.status.draft": "Draft",
+  "ic.status.allocated": "Allocated",
+  "ic.status.catalog": "In catalog",
+  "ic.selectShipment": "Select a shipment",
+  "ic.noShipments": "No import shipments available.",
+  "ic.noWarehouse": "No active warehouse.",
+  "ic.locked": "This worksheet is allocated and locked for edits.",
+  "ic.lines": "Lines",
+  "ic.amount": "Amount",
   "fin.title": "Financial overview",
   "fin.cashUsd": "Cash (USD)",
   "fin.cashEgp": "Cash (EGP)",
@@ -710,6 +770,12 @@ const ar: Record<ImportFinanceKey, string> = {
   "ish.detail.back": "العودة إلى الشحنات",
   "ish.detail.notFound": "الشحنة غير موجودة.",
   "ish.notes": "المستندات / ملاحظات",
+  "ish.lines": "بنود الشحنة",
+  "ish.item": "الصنف",
+  "ish.qty": "الكمية",
+  "ish.unitCost": "تكلفة الوحدة",
+  "ish.weight": "الوزن (كجم)",
+  "ish.addLine": "إضافة بند",
   "ish.empty": "لا توجد شحنات استيراد بعد.",
   "ish.import": "استيراد",
   "ish.export": "تصدير",
@@ -765,6 +831,30 @@ const ar: Record<ImportFinanceKey, string> = {
   "ic.toast.stockAlready": "المخزون مُرحّل مسبقاً لهذه الشحنة.",
   "ic.toast.useGoodsReceipt":
     "هذه الشحنة مرتبطة بأمر شراء — استلم عبر استلام البضائع للحفاظ على كميات الأمر.",
+  "ic.kpi.worksheets": "أوراق التكاليف",
+  "ic.kpi.allocated": "موزّعة",
+  "ic.kpi.catalog": "في الكتالوج",
+  "ic.kpi.charges": "مصاريف الفترة",
+  "ic.section.worksheet": "ورقة التكاليف",
+  "ic.section.charges": "مصاريف الاستيراد",
+  "ic.section.preview": "معاينة التوزيع",
+  "ic.section.list": "الأوراق المحفوظة",
+  "ic.section.receive": "الاستلام والمخزون",
+  "ic.col.item": "الصنف",
+  "ic.col.qty": "الكمية",
+  "ic.col.share": "الحصة",
+  "ic.col.unit": "تكلفة الوحدة بعد التوزيع",
+  "ic.col.status": "الحالة",
+  "ic.warehouse": "المخزن",
+  "ic.status.draft": "مسودة",
+  "ic.status.allocated": "موزّعة",
+  "ic.status.catalog": "في الكتالوج",
+  "ic.selectShipment": "اختر شحنة",
+  "ic.noShipments": "لا توجد شحنات استيراد متاحة.",
+  "ic.noWarehouse": "لا يوجد مخزن نشط.",
+  "ic.locked": "هذه الورقة موزّعة ومقفلة للتعديل.",
+  "ic.lines": "البنود",
+  "ic.amount": "المبلغ",
   "fin.title": "نظرة مالية",
   "fin.cashUsd": "نقد (دولار)",
   "fin.cashEgp": "نقد (جنيه)",

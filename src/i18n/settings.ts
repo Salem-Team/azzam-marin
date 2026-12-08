@@ -152,12 +152,12 @@ const en: Record<SettingsKey, string> = {
   "set.hw.saved": "Hardware draft saved (not connected).",
   "set.backup.title": "Backup & restore",
   "set.backup.hint":
-    "Export and import browser localStorage for this ERP — not a server or database backup.",
+    "Export and import browser localStorage as an Excel CSV spreadsheet — not a server or database backup. Legacy JSON backups still import.",
   "set.backup.browserOnly":
     "Server SQLite data (when deployed) is separate. Use this page only for demo browser state.",
-  "set.backup.export": "Export JSON",
-  "set.backup.import": "Import JSON",
-  "set.backup.exported": "Browser backup downloaded.",
+  "set.backup.export": "Export Excel",
+  "set.backup.import": "Import Excel",
+  "set.backup.exported": "Browser backup spreadsheet downloaded.",
   "set.backup.importConfirm": "Restore browser data?",
   "set.backup.importConfirmBody":
     "This overwrites matching localStorage keys in this browser. Continue?",
@@ -239,12 +239,12 @@ const ar: Record<SettingsKey, string> = {
   "set.hw.saved": "تم حفظ مسودة الأجهزة (غير متصل).",
   "set.backup.title": "نسخ احتياطي واستعادة",
   "set.backup.hint":
-    "تصدير واستيراد localStorage لهذا النظام — ليس نسخًا احتياطيًا للخادم أو قاعدة البيانات.",
+    "تصدير واستيراد localStorage كشيت Excel (CSV) — ليس نسخًا احتياطيًا للخادم أو قاعدة البيانات. ملفات JSON القديمة ما زالت تُستورد.",
   "set.backup.browserOnly":
     "بيانات SQLite على الخادم (عند النشر) منفصلة. استخدم هذه الصفحة لحالة المتصفح التجريبية فقط.",
-  "set.backup.export": "تصدير JSON",
-  "set.backup.import": "استيراد JSON",
-  "set.backup.exported": "تم تنزيل النسخة الاحتياطية للمتصفح.",
+  "set.backup.export": "تصدير Excel",
+  "set.backup.import": "استيراد Excel",
+  "set.backup.exported": "تم تنزيل شيت النسخة الاحتياطية للمتصفح.",
   "set.backup.importConfirm": "استعادة بيانات المتصفح؟",
   "set.backup.importConfirmBody":
     "سيستبدل مفاتيح localStorage المطابقة في هذا المتصفح. متابعة؟",

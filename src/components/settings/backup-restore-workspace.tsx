@@ -10,6 +10,7 @@ import { ts } from "@/i18n/settings";
 import { to } from "@/i18n/ops";
 import {
   applyBrowserBackup,
+  browserBackupToCsv,
   exportBrowserBackup,
   validateBrowserBackup,
 } from "@/lib/settings/browser-backup";
@@ -31,13 +32,12 @@ function BackupInner() {
       toast.push(ts(locale, "set.backup.importFailed"), "error");
       return;
     }
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: "application/json",
-    });
+    const csv = browserBackupToCsv(payload);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `azzam-marine-browser-backup-${todayIsoDate()}.json`;
+    a.download = `azzam-marine-browser-backup-${todayIsoDate()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     toast.push(ts(locale, "set.backup.exported"));
@@ -45,8 +45,8 @@ function BackupInner() {
       entityType: "browser_backup",
       entityId: "export",
       action: "export",
-      summaryEn: "Exported browser localStorage backup JSON",
-      summaryAr: "تصدير نسخة JSON احتياطية لـ localStorage",
+      summaryEn: "Exported browser localStorage backup Excel CSV",
+      summaryAr: "تصدير نسخة احتياطية لـ localStorage كملف Excel (CSV)",
     });
   }
 
@@ -86,8 +86,8 @@ function BackupInner() {
       entityType: "browser_backup",
       entityId: "import",
       action: "import",
-      summaryEn: "Restored browser localStorage from JSON backup",
-      summaryAr: "استعادة localStorage من نسخة JSON احتياطية",
+      summaryEn: "Restored browser localStorage from Excel/JSON backup",
+      summaryAr: "استعادة localStorage من نسخة Excel/JSON احتياطية",
     });
   }
 
@@ -114,7 +114,7 @@ function BackupInner() {
         <input
           ref={fileRef}
           type="file"
-          accept="application/json,.json"
+          accept=".csv,text/csv,application/json,.json"
           className="hidden"
           onChange={(e) => {
             const f = e.target.files?.[0];

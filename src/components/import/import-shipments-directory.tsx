@@ -299,8 +299,109 @@ function Inner() {
               />
             </label>
           ))}
+          <div className="sm:col-span-2 border-t border-[var(--am-border-subtle)] pt-3">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-[12.5px] font-semibold text-[var(--am-text-primary)]">
+                {tif(locale, "ish.lines")}
+              </h3>
+              <button
+                type="button"
+                className="am-btn am-btn--secondary text-[12px]"
+                onClick={() =>
+                  setForm({
+                    ...form,
+                    lines: [
+                      ...form.lines,
+                      {
+                        itemId: items[0]?.id ?? "",
+                        quantity: "1",
+                        unitCost: "0",
+                        weightKg: "0",
+                      },
+                    ],
+                  })
+                }
+              >
+                {tif(locale, "ish.addLine")}
+              </button>
+            </div>
+            <ul className="grid gap-2">
+              {form.lines.map((line, index) => (
+                <li
+                  key={`line-${index}`}
+                  className="grid gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-base)] p-2 sm:grid-cols-4"
+                >
+                  <label className="grid gap-1 text-[12px] sm:col-span-1">
+                    {tif(locale, "ish.item")}
+                    <select
+                      className={inputClass}
+                      value={line.itemId}
+                      onChange={(e) => {
+                        const next = form.lines.map((l, i) =>
+                          i === index ? { ...l, itemId: e.target.value } : l,
+                        );
+                        setForm({ ...form, lines: next });
+                      }}
+                    >
+                      <option value="">—</option>
+                      {items.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.itemCode}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="grid gap-1 text-[12px]">
+                    {tif(locale, "ish.qty")}
+                    <input
+                      className={inputClass}
+                      dir="ltr"
+                      inputMode="decimal"
+                      value={line.quantity}
+                      onChange={(e) => {
+                        const next = form.lines.map((l, i) =>
+                          i === index ? { ...l, quantity: e.target.value } : l,
+                        );
+                        setForm({ ...form, lines: next });
+                      }}
+                    />
+                  </label>
+                  <label className="grid gap-1 text-[12px]">
+                    {tif(locale, "ish.unitCost")}
+                    <input
+                      className={inputClass}
+                      dir="ltr"
+                      inputMode="decimal"
+                      value={line.unitCost}
+                      onChange={(e) => {
+                        const next = form.lines.map((l, i) =>
+                          i === index ? { ...l, unitCost: e.target.value } : l,
+                        );
+                        setForm({ ...form, lines: next });
+                      }}
+                    />
+                  </label>
+                  <label className="grid gap-1 text-[12px]">
+                    {tif(locale, "ish.weight")}
+                    <input
+                      className={inputClass}
+                      dir="ltr"
+                      inputMode="decimal"
+                      value={line.weightKg}
+                      onChange={(e) => {
+                        const next = form.lines.map((l, i) =>
+                          i === index ? { ...l, weightKg: e.target.value } : l,
+                        );
+                        setForm({ ...form, lines: next });
+                      }}
+                    />
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex justify-end gap-2 border-t border-[var(--am-border-subtle)] pt-4">
           <button
             type="button"
             className="am-btn am-btn--secondary"

@@ -1228,7 +1228,7 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
                               ) : null}
                             </div>
                             <Link
-                              href="/import-costs"
+                              href={`/import-costs?shipment=${encodeURIComponent(s.id)}`}
                               className="text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
                             >
                               {to(locale, "po.link.importCosts")}
