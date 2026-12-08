@@ -10,6 +10,10 @@ import { postedPurchaseInvoiceOutstandingByCurrency } from "@/lib/accounts-payab
 import { diffSupplierMasterFields } from "@/lib/suppliers/supplier-activity";
 import { recordSupplierAudit } from "@/lib/suppliers/supplier-audit";
 import {
+  liveSupplierCatalogTotalsUsd,
+  supplierHasLiveOperationalHistory,
+} from "@/lib/suppliers/supplier-live-ledger";
+import {
   defaultSupplierCode,
   loadSuppliersFromStorage,
   normalizeSupplierRecord,
@@ -233,12 +237,18 @@ export function useSuppliersHydrated(): boolean {
 export function useSupplierSummary() {
   const list = useSuppliers();
   const base = computeSupplierSummary(list);
-  // Replace legacy scalar sum with derived posted-PI outstanding (USD reporting).
+  // Live posted PI/payments — never seed totalPurchases / totalPayments scalars.
+  const live = liveSupplierCatalogTotalsUsd(list.map((s) => s.id));
   let outstanding = 0;
   for (const s of list) {
     outstanding += postedPurchaseInvoiceOutstandingByCurrency(s.id).USD;
   }
-  return { ...base, outstanding };
+  return {
+    ...base,
+    totalPurchases: live.totalPurchases,
+    totalPayments: live.totalPayments,
+    outstanding,
+  };
 }
 
 export function getSuppliersSnapshot(): readonly SupplierRecord[] {
@@ -482,13 +492,11 @@ export function linkSupplierPurchaseOrder(
 
 export function supplierHasHistory(s: SupplierRecord): boolean {
   // Do not use legacy master `balance` — finance SoT is derived AP
-  // (`postedPurchaseInvoiceOutstandingByCurrency`). History = linked docs / totals.
+  // Live documents only — seed scalars / phantom ids must not block delete.
   return (
-    s.purchaseOrderIds.length > 0 ||
-    s.purchaseIds.length > 0 ||
-    s.paymentIds.length > 0 ||
-    s.totalPurchases > 0 ||
-    s.totalPayments > 0
+    supplierHasLiveOperationalHistory(s.id) ||
+    postedPurchaseInvoiceOutstandingByCurrency(s.id).USD > 0.009 ||
+    postedPurchaseInvoiceOutstandingByCurrency(s.id).EGP > 0.009
   );
 }
 

@@ -7,6 +7,7 @@
 
 import type { DateRangeValue } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
+import { convertEgpToUsd } from "@/lib/exchange-rates-store";
 import { getItemById } from "@/lib/items-store";
 import {
   computeProfitabilityMetrics,
@@ -27,6 +28,21 @@ import {
   listSalesReturns,
   salesReturnFinancialCredit,
 } from "@/lib/sales-returns-store";
+
+/**
+ * COGS estimates are USD. Normalize document amounts to USD so mixed-currency
+ * periods do not add EGP and USD as if they shared a unit.
+ */
+function amountToUsd(
+  amount: number,
+  currency: "USD" | "EGP",
+  asOf: string,
+): { usd: number; incomplete: boolean } {
+  if (currency === "USD") return { usd: amount, incomplete: false };
+  const usd = convertEgpToUsd(amount, asOf);
+  if (usd == null) return { usd: 0, incomplete: true };
+  return { usd, incomplete: false };
+}
 
 export type ProfitCostBasis =
   | "last_landed"
@@ -94,17 +110,21 @@ export function buildProfitReport(period?: DateRangeValue): ProfitReportRow[] {
     .filter((inv) => inv.status === "posted")
     .filter((inv) => !period || isoDateInRange(inv.invoiceDate, period))
     .map((inv) => {
-      const revenue = salesInvoiceTotal(inv);
+      const rawRevenue = salesInvoiceTotal(inv);
+      const revenueUsd = amountToUsd(rawRevenue, inv.currency, inv.invoiceDate);
       let estimatedCost = 0;
       let basis: ProfitCostBasis = "missing";
-      let costIncomplete = false;
+      let costIncomplete = revenueUsd.incomplete;
       for (const line of inv.lines) {
         const lc = lineCost(line.itemId, line.quantity);
         estimatedCost += lc.cost;
         basis = mergeBasis(basis, lc.basis);
         if (lc.incomplete) costIncomplete = true;
       }
-      const metrics = computeProfitabilityMetrics(revenue, estimatedCost);
+      const metrics = computeProfitabilityMetrics(
+        revenueUsd.usd,
+        estimatedCost,
+      );
       return {
         invoiceNumber: inv.number,
         invoiceDate: inv.invoiceDate,
@@ -124,11 +144,17 @@ export function buildProfitReport(period?: DateRangeValue): ProfitReportRow[] {
     .filter((r) => !period || isoDateInRange(r.returnDate, period))
     .map((ret) => {
       const credit = salesReturnFinancialCredit(ret);
-      const revenue = credit ? -Math.abs(credit.amount) : 0;
+      const inv = getSalesInvoiceById(ret.invoiceId);
+      const creditCurrency = credit?.currency ?? inv?.currency ?? "USD";
+      const rawRevenue = credit ? -Math.abs(credit.amount) : 0;
+      const revenueUsd = amountToUsd(
+        rawRevenue,
+        creditCurrency,
+        ret.returnDate,
+      );
       let estimatedCost = 0;
       let basis: ProfitCostBasis = "missing";
-      let costIncomplete = false;
-      const inv = getSalesInvoiceById(ret.invoiceId);
+      let costIncomplete = revenueUsd.incomplete;
       for (const line of ret.lines) {
         if (line.condition !== "sellable") continue;
         const lc = lineCost(line.itemId, line.quantity);
@@ -137,7 +163,10 @@ export function buildProfitReport(period?: DateRangeValue): ProfitReportRow[] {
         if (lc.incomplete) costIncomplete = true;
       }
       if (!inv) costIncomplete = true;
-      const metrics = computeProfitabilityMetrics(revenue, estimatedCost);
+      const metrics = computeProfitabilityMetrics(
+        revenueUsd.usd,
+        estimatedCost,
+      );
       return {
         invoiceNumber: ret.number,
         invoiceDate: ret.returnDate,

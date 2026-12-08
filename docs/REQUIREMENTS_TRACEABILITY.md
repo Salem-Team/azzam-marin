@@ -6,6 +6,7 @@
 > **Full-system audit matrix (PASS/PARTIAL/MISSING…):** [`TECHNICAL_ANNEX_COMPLIANCE_MATRIX.md`](./TECHNICAL_ANNEX_COMPLIANCE_MATRIX.md)  
 > **Frontend roadmap:** [`FRONTEND_IMPLEMENTATION_ROADMAP.md`](./FRONTEND_IMPLEMENTATION_ROADMAP.md)  
 > **Baseline inspection date:** 2026-03-25 (initial); **full-system audit refresh:** 2026-10-21; **full-system Chrome QA:** 2026-12-05 (`FULL_SYSTEM_FINAL_QA_REPORT.md` — **CONDITIONAL GO**); **residual closure:** 2026-12-05 (`FINAL_QA_RESIDUAL_CLOSURE_REPORT.md` — **GO**)  
+> **Master business QA refresh:** 2026-12-08 — [`MASTER_BUSINESS_QA_FINAL_REPORT.md`](./MASTER_BUSINESS_QA_FINAL_REPORT.md) · matrix [`MASTER_BUSINESS_QA_REQUIREMENTS_MATRIX.md`](./MASTER_BUSINESS_QA_REQUIREMENTS_MATRIX.md) · Chrome `walk-1796734892214` (`:3478`, 0 console errors) · tests **538/538** — FE **CONDITIONAL GO**; contractual / production **NO-GO**  
 > **Important:** Status reflects what exists in the repo today — not the contracted end state.
 
 ---

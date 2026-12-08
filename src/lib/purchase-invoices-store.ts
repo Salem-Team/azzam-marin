@@ -209,9 +209,15 @@ function parseLines(
   const received = receivedQtyByItem(po.id);
   const reserved = reservedQtyByItem(po.id, excludeInvoiceId);
   const lines: PurchaseInvoiceLine[] = [];
+  const seen = new Set<string>();
+  const qtyOnThisInvoice = new Map<string, number>();
   for (const raw of values.lines) {
     const item = getItemById(raw.itemId);
     if (!item) throw new PurchaseInvoiceError("item-not-found");
+    if (seen.has(item.id)) {
+      throw new PurchaseInvoiceError("duplicate-line-item");
+    }
+    seen.add(item.id);
     const poLine = po.lines.find((l) => l.itemId === raw.itemId);
     if (!poLine) throw new PurchaseInvoiceError("item-not-on-po");
     const quantity = Number(raw.quantity);
@@ -224,9 +230,11 @@ function parseLines(
     }
     const receivedQty = received.get(raw.itemId) ?? 0;
     const already = reserved.get(raw.itemId) ?? 0;
-    if (quantity + already > receivedQty + 1e-9) {
+    const onThis = qtyOnThisInvoice.get(raw.itemId) ?? 0;
+    if (quantity + already + onThis > receivedQty + 1e-9) {
       throw new PurchaseInvoiceError("qty-exceeds-received");
     }
+    qtyOnThisInvoice.set(raw.itemId, onThis + quantity);
     lines.push({
       id: generatePrefixedId(
         "pil",

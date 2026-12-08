@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 
+import { INITIAL_WAREHOUSES } from "@/config/mock-warehouses";
+import { EMPTY_ITEM_FORM } from "@/lib/items/item-validation";
+import { createItem, __resetItemsStoreForTests } from "@/lib/items-store";
+import {
+  createPurchaseOrder,
+  __resetPurchaseOrdersStoreForTests,
+} from "@/lib/purchase-orders-store";
 import { EMPTY_SUPPLIER_FORM } from "@/lib/suppliers/supplier-validation";
 import {
   __rehydrateSuppliersStoreForTests,
@@ -13,6 +20,7 @@ import {
   removeSupplier,
   updateSupplier,
 } from "@/lib/suppliers-store";
+import { __resetWarehousesStoreForTests } from "@/lib/warehouses-store";
 import type { SupplierFormValues, SupplierRecord } from "@/types/supplier";
 
 function ensureLocalStorage() {
@@ -97,19 +105,39 @@ function seedWithHistory(): SupplierRecord {
     code: "SUP-HISTORY",
     nameEn: "History Supplier",
     nameAr: "مورد بتاريخ",
-    totalPurchases: 1000,
-    totalPayments: 400,
-    balance: 600,
-    purchaseOrderIds: ["PO-1"],
-    purchaseIds: ["PI-1"],
-    paymentIds: ["PAY-1"],
+    // Scalar seed money is not operational history — live PO is created in beforeEach.
+    totalPurchases: 0,
+    totalPayments: 0,
+    balance: 0,
+    purchaseOrderIds: [],
+    purchaseIds: [],
+    paymentIds: [],
   };
 }
 
 describe("suppliers-store CRUD", () => {
   beforeEach(() => {
     ensureLocalStorage();
+    __resetWarehousesStoreForTests(INITIAL_WAREHOUSES);
+    __resetItemsStoreForTests();
+    __resetPurchaseOrdersStoreForTests([]);
     __resetSuppliersStoreForTests([seedWithoutHistory(), seedWithHistory()]);
+    const item = createItem({
+      ...EMPTY_ITEM_FORM,
+      itemCode: "IT-HIST",
+      nameEn: "History item",
+      nameAr: "صنف",
+      status: "active",
+      costUsd: "10",
+    });
+    createPurchaseOrder({
+      supplierId: "sup-history",
+      orderDate: "2026-12-01",
+      expectedDeliveryDate: "",
+      currency: "USD",
+      notes: "",
+      lines: [{ itemId: item.id, quantity: "1", unitPrice: "10" }],
+    });
   });
 
   it("creates a supplier with a stable unique id (not the name)", () => {
@@ -139,6 +167,7 @@ describe("suppliers-store CRUD", () => {
   });
 
   it("updates supplier and preserves financial / related ids", () => {
+    const before = getSupplierById("sup-history");
     const updated = updateSupplier(
       "sup-history",
       form({
@@ -148,13 +177,16 @@ describe("suppliers-store CRUD", () => {
     );
     assert.equal(updated?.nameEn, "History Supplier Updated");
     assert.equal(updated?.email, "new@history.eg");
-    assert.equal(updated?.totalPurchases, 1000);
-    assert.deepEqual(updated?.purchaseOrderIds, ["PO-1"]);
-    assert.equal(updated?.balance, 600);
+    assert.equal(updated?.totalPurchases, before?.totalPurchases);
+    assert.deepEqual(updated?.purchaseOrderIds, before?.purchaseOrderIds);
+    assert.equal(updated?.balance, before?.balance);
 
     __rehydrateSuppliersStoreForTests();
     assert.equal(getSupplierById("sup-history")?.email, "new@history.eg");
-    assert.deepEqual(getSupplierById("sup-history")?.purchaseIds, ["PI-1"]);
+    assert.deepEqual(
+      getSupplierById("sup-history")?.purchaseOrderIds,
+      before?.purchaseOrderIds,
+    );
   });
 
   it("plans permanent delete when there is no history", () => {
@@ -173,6 +205,8 @@ describe("suppliers-store CRUD", () => {
   });
 
   it("deactivates instead of deleting when history exists", () => {
+    const linkedIds = getSupplierById("sup-history")?.purchaseOrderIds ?? [];
+    assert.ok(linkedIds.length > 0);
     const result = removeSupplier("sup-history");
     assert.equal(result.ok, true);
     if (result.ok) {
@@ -180,9 +214,10 @@ describe("suppliers-store CRUD", () => {
       assert.equal(result.supplier.status, "inactive");
     }
     assert.equal(getSupplierById("sup-history")?.status, "inactive");
-    assert.deepEqual(getSupplierById("sup-history")?.purchaseOrderIds, [
-      "PO-1",
-    ]);
+    assert.deepEqual(
+      getSupplierById("sup-history")?.purchaseOrderIds,
+      linkedIds,
+    );
   });
 
   it("returns not-found for unknown supplier removal", () => {

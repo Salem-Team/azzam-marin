@@ -21,7 +21,13 @@ import { ts, type SupplierKey } from "@/i18n/suppliers";
 import { postedPurchaseInvoiceOutstandingByCurrency } from "@/lib/accounts-payable";
 import { cn } from "@/lib/cn";
 import { formatMoney, maskAccountNumber } from "@/lib/format";
+import { listPurchaseOrders } from "@/lib/purchase-orders-store";
 import { supplierDetailsHref } from "@/lib/record-routes";
+import {
+  listLiveSupplierPayments,
+  listLiveSupplierPurchases,
+  liveSupplierPostedPurchasesUsd,
+} from "@/lib/suppliers/supplier-live-ledger";
 import type { Locale } from "@/types/i18n";
 import type { SupplierRecord } from "@/types/supplier";
 
@@ -158,6 +164,13 @@ function PreviewBody({
     `suppliers.category.${supplier.category}` as SupplierKey,
   );
 
+  const livePoIds = listPurchaseOrders()
+    .filter((po) => po.supplierId === supplier.id)
+    .map((po) => po.number);
+  const livePurchaseIds = listLiveSupplierPurchases(supplier.id).map((p) => p.id);
+  const livePaymentCount = listLiveSupplierPayments(supplier.id).length;
+  const livePurchasesUsd = liveSupplierPostedPurchasesUsd(supplier.id);
+
   const tabs: { id: PreviewTab; label: string; count?: number }[] = [
     { id: "overview", label: ts(locale, "suppliers.details.overview") },
     { id: "contact", label: ts(locale, "suppliers.preview.contact") },
@@ -165,12 +178,12 @@ function PreviewBody({
     {
       id: "orders",
       label: ts(locale, "suppliers.details.orders"),
-      count: supplier.purchaseOrderIds.length,
+      count: livePoIds.length,
     },
     {
       id: "purchases",
       label: ts(locale, "suppliers.details.purchases"),
-      count: supplier.purchaseIds.length,
+      count: livePurchaseIds.length,
     },
     { id: "more", label: ts(locale, "suppliers.preview.more") },
   ];
@@ -272,7 +285,7 @@ function PreviewBody({
               {[
                 {
                   label: ts(locale, "suppliers.kpi.purchases"),
-                  value: formatMoney(supplier.totalPurchases, "USD", locale),
+                  value: formatMoney(livePurchasesUsd, "USD", locale),
                 },
                 {
                   label: ts(locale, "suppliers.col.balance"),
@@ -280,11 +293,11 @@ function PreviewBody({
                 },
                 {
                   label: ts(locale, "suppliers.details.orders"),
-                  value: String(supplier.purchaseOrderIds.length),
+                  value: String(livePoIds.length),
                 },
                 {
                   label: ts(locale, "suppliers.details.payments"),
-                  value: String(supplier.paymentIds.length),
+                  value: String(livePaymentCount),
                 },
               ].map((m) => (
                 <div
@@ -505,18 +518,12 @@ function PreviewBody({
 
         {tab === "orders" || tab === "purchases" ? (
           <ul className="divide-y divide-[var(--am-border-default)] rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)]">
-            {(tab === "orders"
-              ? supplier.purchaseOrderIds
-              : supplier.purchaseIds
-            ).length === 0 ? (
+            {(tab === "orders" ? livePoIds : livePurchaseIds).length === 0 ? (
               <li className="px-3 py-4 text-[12.5px] text-[var(--am-text-secondary)]">
                 {ts(locale, "suppliers.details.sectionReady")}
               </li>
             ) : (
-              (tab === "orders"
-                ? supplier.purchaseOrderIds
-                : supplier.purchaseIds
-              ).map((id) => (
+              (tab === "orders" ? livePoIds : livePurchaseIds).map((id) => (
                 <li
                   key={id}
                   className="px-3 py-2.5 font-mono text-[12.5px] tabular-nums text-[var(--am-text-primary)]"

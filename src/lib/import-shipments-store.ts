@@ -611,6 +611,8 @@ export function prepareImportShipmentGrDraft(
 /**
  * After a goods receipt posts for a PO, stamp linked import shipments so
  * direct stock posting cannot double-count the same goods.
+ * Partial receipts set stockPostedAt only — status becomes arrived only when
+ * the PO is fully received (avoids false “fully arrived” on partial GR).
  */
 export function markImportShipmentsStockPostedForPo(
   purchaseOrderId: string,
@@ -620,19 +622,36 @@ export function markImportShipmentsStockPostedForPo(
   const poId = purchaseOrderId.trim();
   if (!poId) return;
   const stamp = nowIso();
+  const po = getPurchaseOrderById(poId);
+  const fullyReceived = po?.status === "received";
   let changed = false;
   shipments = shipments.map((s) => {
-    if (s.purchaseOrderId !== poId || s.stockPostedAt) return s;
-    changed = true;
-    return normalize({
+    if (s.purchaseOrderId !== poId) return s;
+    const nextStatus =
+      fullyReceived && (s.status === "draft" || s.status === "in_transit")
+        ? ("arrived" as const)
+        : s.status;
+    const nextActual =
+      fullyReceived
+        ? s.actualArrivalDate || stamp.slice(0, 10)
+        : s.actualArrivalDate;
+    const next = normalize({
       ...s,
-      stockPostedAt: stamp,
-      stockPostedWarehouseId: warehouseId,
-      status:
-        s.status === "draft" || s.status === "in_transit" ? "arrived" : s.status,
-      actualArrivalDate: s.actualArrivalDate || stamp.slice(0, 10),
+      stockPostedAt: s.stockPostedAt || stamp,
+      stockPostedWarehouseId: s.stockPostedWarehouseId || warehouseId,
+      status: nextStatus,
+      actualArrivalDate: nextActual,
       updatedAt: stamp,
     });
+    if (
+      next.stockPostedAt !== s.stockPostedAt ||
+      next.status !== s.status ||
+      next.actualArrivalDate !== s.actualArrivalDate ||
+      next.stockPostedWarehouseId !== s.stockPostedWarehouseId
+    ) {
+      changed = true;
+    }
+    return next;
   });
   if (!changed) return;
   persist();

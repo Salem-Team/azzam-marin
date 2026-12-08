@@ -214,8 +214,9 @@ export function eligibleReturnQty(
 ): number {
   const invoice = getSalesInvoiceById(invoiceId);
   if (!invoice || invoice.status !== "posted") return 0;
-  const sold =
-    invoice.lines.find((l) => l.itemId === itemId)?.quantity ?? 0;
+  const sold = invoice.lines
+    .filter((l) => l.itemId === itemId)
+    .reduce((sum, l) => sum + l.quantity, 0);
   const returned = postedReturnedQtyForInvoiceItem(
     invoiceId,
     itemId,
@@ -242,21 +243,29 @@ function parseLines(
   }
 
   const lines: SalesReturnLine[] = [];
+  const seen = new Set<string>();
+  const qtyOnThisReturn = new Map<string, number>();
   for (const raw of values.lines) {
     const quantity = Number(raw.quantity);
     if (!Number.isFinite(quantity) || quantity <= 0) {
       throw new SalesReturnError("invalid-qty");
     }
+    if (seen.has(raw.itemId)) {
+      throw new SalesReturnError("duplicate-line-item");
+    }
+    seen.add(raw.itemId);
+    const alreadyOnReturn = qtyOnThisReturn.get(raw.itemId) ?? 0;
     const eligible = eligibleReturnQty(
       values.invoiceId,
       raw.itemId,
       excludeReturnId,
     );
-    if (quantity > eligible) {
+    if (quantity + alreadyOnReturn > eligible) {
       throw new SalesReturnError("exceeds-eligible");
     }
     const onInvoice = invoice.lines.some((l) => l.itemId === raw.itemId);
     if (!onInvoice) throw new SalesReturnError("item-not-on-invoice");
+    qtyOnThisReturn.set(raw.itemId, alreadyOnReturn + quantity);
     lines.push({
       itemId: raw.itemId,
       quantity,

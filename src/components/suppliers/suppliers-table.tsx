@@ -9,6 +9,7 @@ import { ts, type SupplierKey } from "@/i18n/suppliers";
 import { postedPurchaseInvoiceOutstandingByCurrency } from "@/lib/accounts-payable";
 import { cn } from "@/lib/cn";
 import { formatIsoDate, formatMoney } from "@/lib/format";
+import { liveSupplierPostedPurchasesUsd } from "@/lib/suppliers/supplier-live-ledger";
 import type { Locale } from "@/types/i18n";
 import type { SupplierRecord } from "@/types/supplier";
 
@@ -307,7 +308,11 @@ export function SuppliersTable({
                       {s.taxId || "—"}
                     </td>
                     <td className="px-3 py-2.5 text-end font-semibold tabular-nums text-[var(--am-text-primary)]">
-                      {formatMoney(s.totalPurchases, "USD", locale)}
+                      {formatMoney(
+                        liveSupplierPostedPurchasesUsd(s.id),
+                        "USD",
+                        locale,
+                      )}
                     </td>
                     <td
                       className={cn(

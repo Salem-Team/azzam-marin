@@ -44,6 +44,7 @@ import {
   listReceiptsPayments,
   useReceiptsPayments,
 } from "@/lib/receipts-payments-store";
+import { liveSupplierPostedPurchasesUsd } from "@/lib/suppliers/supplier-live-ledger";
 import {
   purchaseInvoiceDetailsHref,
   purchaseOrderDetailsHref,
@@ -167,6 +168,7 @@ export function SupplierOverviewPanel({
   const reduceMotion = usePrefersReducedMotion();
   void usePurchaseInvoices();
   void useReceiptsPayments();
+  const livePurchasesUsd = liveSupplierPostedPurchasesUsd(supplier.id);
   const analytics = useMemo(
     () => getSupplierAnalytics(supplier),
     [supplier],
@@ -461,15 +463,11 @@ export function SupplierOverviewPanel({
         </DashboardCard>
 
         <DashboardCard title={ts(locale, "suppliers.chart.byCategory")}>
-          {supplier.totalPurchases > 0 ? (
+          {livePurchasesUsd > 0.009 ? (
             <DonutChartPanel
               data={categorySlices}
               legendItems={categoryLegend}
-              centerPrimary={formatMoney(
-                supplier.totalPurchases,
-                "USD",
-                locale,
-              )}
+              centerPrimary={formatMoney(livePurchasesUsd, "USD", locale)}
               centerSecondary={ts(locale, "suppliers.kpi.purchases")}
               size="sm"
               tooltipFormatter={(value) => formatMoney(value, "USD", locale)}

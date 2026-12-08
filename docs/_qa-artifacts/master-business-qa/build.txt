@@ -1,0 +1,137 @@
+
+> azzam-marin@0.7.2 build
+> next build
+
+▲ Next.js 16.4.5 (Turbopack)
+✓ Running next.config.ts took 74ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.7s
+  Running TypeScript ...
+  Finished TypeScript in 14.2s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/141) ...
+  Generating static pages using 9 workers (35/141) 
+  Generating static pages using 9 workers (70/141) 
+  Generating static pages using 9 workers (105/141) 
+✓ Generating static pages using 9 workers (141/141) in 1614ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /alerts
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/auth/me
+├ ○ /api/health
+├ ƒ /api/warehouses
+├ ○ /apple-icon.png
+├ ƒ /approvals
+├ ƒ /audit-log
+├ ƒ /automatic-repricing
+├ ƒ /bank-accounts
+├ ƒ /bulk-price-updates
+├ ƒ /cashboxes
+├ ƒ /containers
+├ ƒ /cross-reference
+├ ƒ /customer-balances
+├ ƒ /customers
+├   /customers/[id]
+│ ├ ƒ /customers/[id]
+│ ├ ƒ /customers/cus-alexandria-marine
+│ └ ƒ /customers/cus-red-sea
+├ ƒ /dashboard
+├ ƒ /exchange-rates
+├ ƒ /finance
+├ ƒ /fiscal-years
+├ ƒ /goods-receipts
+├ ○ /icon.png
+├ ƒ /import-costs
+├ ƒ /import-shipments
+├   /import-shipments/[id]
+│ └ ◐ /import-shipments/[id]
+├ ƒ /items
+├   /items/[itemCode]
+│ ├ ƒ /items/[itemCode]
+│ ├ ƒ /items/ITM-0001
+│ ├ ƒ /items/ITM-0002
+│ └ ƒ [+17 more paths]
+├ ƒ /low-stock
+├ ƒ /marine-engines
+├   /marine-engines/[id]
+│ ├ ƒ /marine-engines/[id]
+│ ├ ƒ /marine-engines/eng-001
+│ ├ ƒ /marine-engines/eng-002
+│ └ ƒ [+3 more paths]
+├ ƒ /partners
+├ ƒ /price-history
+├ ƒ /price-lists
+├ ƒ /products
+├   /products/[partNumber]
+│ └ ◐ /products/[partNumber]
+├ ƒ /purchase-invoices
+├   /purchase-invoices/[id]
+│ └ ◐ /purchase-invoices/[id]
+├ ƒ /purchase-orders
+├   /purchase-orders/[id]
+│ ├ ƒ /purchase-orders/[id]
+│ ├ ƒ /purchase-orders/PO-2025-0032
+│ ├ ƒ /purchase-orders/PO-2025-0031
+│ └ ƒ [+2 more paths]
+├   /purchases/[id]
+│ └ ◐ /purchases/[id]
+├ ƒ /quotations
+├ ƒ /receipts-payments
+├ ƒ /reports/financial
+├ ƒ /reports/inventory
+├ ƒ /reports/profit
+├ ƒ /reports/profitability-dashboard
+├ ƒ /reports/purchasing-import
+├ ƒ /reports/sales
+├ ƒ /sales-invoices
+├ ƒ /sales-returns
+├ ƒ /settings/backup
+├ ƒ /settings/company
+├ ƒ /settings/cost-visibility
+├ ƒ /settings/document-numbering
+├ ƒ /settings/hardware
+├ ƒ /settings/languages
+├ ƒ /settings/users
+├ ƒ /spare-parts
+├   /spare-parts/[id]
+│ ├ ƒ /spare-parts/[id]
+│ ├ ƒ /spare-parts/sp-001
+│ ├ ƒ /spare-parts/sp-002
+│ └ ƒ [+5 more paths]
+├ ƒ /stock-adjustments
+├ ƒ /stock-movements
+├ ƒ /stock-transfers
+├ ƒ /stocktaking
+├   /stocktaking/[id]
+│ ├ ƒ /stocktaking/[id]
+│ └ ƒ /stocktaking/_
+├ ƒ /supplier-balances
+├   /supplier-payments/[id]
+│ └ ◐ /supplier-payments/[id]
+├ ƒ /supplier-purchase-prices
+├ ƒ /suppliers
+├   /suppliers/[id]
+│ ├ ƒ /suppliers/[id]
+│ ├ ƒ /suppliers/sup-yanmar
+│ ├ ƒ /suppliers/sup-volvo-penta
+│ └ ƒ [+20 more paths]
+├ ƒ /warehouses
+└   /warehouses/[id]
+  ├ ƒ /warehouses/[id]
+  ├ ƒ /warehouses/wh-main
+  ├ ƒ /warehouses/wh-new-parts
+  └ ƒ [+2 more paths]
+
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+

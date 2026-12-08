@@ -193,9 +193,14 @@ function parseLines(
   values: SalesInvoiceFormValues,
 ): SalesInvoiceLine[] {
   const lines: SalesInvoiceLine[] = [];
+  const seen = new Set<string>();
   for (const raw of values.lines) {
     const item = getItemById(raw.itemId);
     if (!item) throw new SalesInvoiceError("item-not-found");
+    if (seen.has(item.id)) {
+      throw new SalesInvoiceError("duplicate-line-item");
+    }
+    seen.add(item.id);
     const quantity = Number(raw.quantity);
     const unitPrice = Number(raw.unitPrice);
     const discount = Number(raw.discount || 0);

@@ -1,0 +1,59 @@
+✓ enter.dashboard Opened /dashboard without login flow
+✓ A.stock.before 
+✓ A.po.status.draft draft
+✓ A.po.status.confirmed UI Confirm → store status approved
+✓ A.gr.stock.delta 10
+✓ A.pi.eligible.debug 
+✓ A.pi.poOptions 
+✓ A.pi.status.draft draft
+✓ A.pi.status.posted posted
+✓ A.pi.outstanding 450
+✓ A.ap.afterPi 450
+✓ A.fund.opening_cashbox Isolated disposable cashbox; opening movement is the sole funding source
+✓ A.cash.funded 450
+✓ A.fund.customer_ar_unchanged 
+✓ A.fund.customer_receipts_unchanged 
+✓ A.fund.customer_record_receipts_unchanged 8000
+✓ A.fund.no_new_vouchers Opening balance must not create receipt/payment vouchers
+✓ A.fund.no_unallocated_customer_receipts 
+✓ A.pay.voucher_integrity Supplier payment must reference PI + opening-funded cashbox; USD same-currency
+✓ A.pay.links_pi pi-0001
+✓ A.pay.cashbox cb-0002
+✓ A.pay.currency USD
+✓ A.pay.amount 450
+✓ A.cash.afterPay Opening-funded cashbox drained by supplier payment
+✓ A.ap.afterPay supplier AP cleared only by supplier payment (pre-journey baseline)
+✓ A.pi.outstanding.afterPay 
+✓ A.pay.customer_receipts_still_unchanged 
+✓ A02.sph.data SPH UI reflects PO/unit price after procurement
+✓ B.si.status.posted posted
+✓ B.si.stock.delta 7
+✓ B.ar.afterSi AR should rise by SI total after post (before receipt)
+✓ B.receipt.voucher_integrity Customer receipt must link SI + MAIN cashbox (real collection)
+✓ B.cash.afterReceipt 234
+✓ B.ar.afterReceipt AR returned to baseline after full receipt
+✓ C.sr.status.posted posted
+✓ C.sr.stock.delta 8
+✓ C.purchase_return Purchase-to-supplier return OUT_OF_ANNEX (CR-PURCHASE-RETURN-01); /purchase-returns → 404
+✓ D.qt.created draft
+✓ D.qt.sent sent
+✓ D.qt.accepted accepted
+✓ D.qt.pdf PDF downloaded from quotations list (accepted); contains number + total. Minimal text PDF — no logo chrome (annex FE path).
+✓ D.qt.converted Quotation linked to SI
+✓ D.qt.pdf.after_convert PDF remains on quotations list after convert (convert itself navigates to SI)
+✓ D.qt.stock.unchanged_until_post Conversion creates draft SI; stock moves only on post
+✓ E.xfer.source 6
+✓ E.xfer.dest 2
+✓ F.stocktaking Ledger matches counted qty
+✓ A02.alerts.surface Smart Alerts page loaded; thresholds interim DEC-TA2-SAN-THR
+✓ A02.surface/fiscal-years FY list UI
+✓ A02.surface/partners Partners capital UI
+✓ A02.surface/approvals Approvals interim UI
+✓ A02.surface/reports/profit Gross profit estimate (not net)
+✓ A02.surface/reports/profitability-dashboard Profitability dashboard
+✓ A02.surface/reports/financial Financial + cash flow
+✓ A02.surface/containers Containers UI
+✓ A02.cashflow.tab Cash flow tab opened; identity proven in domain cash-flow tests
+✓ A02.profit.reflects_activity Profit page shows estimate language / activity — net profit unavailable
+✓ complete Browser business journey finished
+Wrote /Users/salem/Desktop/projects/azzam-marin/docs/FULL_PROCESS_CHROME_WALK_RESULT.json ok= true steps= 58 base= http://127.0.0.1:3478

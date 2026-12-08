@@ -188,9 +188,15 @@ export function createGoodsReceipt(
   }
 
   const lines: GoodsReceiptLine[] = [];
+  const seen = new Set<string>();
+  const qtyOnThisReceipt = new Map<string, number>();
   for (const form of values.lines) {
     const qty = Number(form.quantity);
     if (!form.itemId || !Number.isFinite(qty) || qty <= 0) continue;
+    if (seen.has(form.itemId)) {
+      throw new GoodsReceiptError("duplicate-line-item");
+    }
+    seen.add(form.itemId);
     const item = getItemById(form.itemId);
     if (!item) throw new GoodsReceiptError("unknown-item");
     if (item.status !== "active") {
@@ -198,9 +204,11 @@ export function createGoodsReceipt(
     }
     const poLine = po.lines.find((l) => l.itemId === form.itemId);
     if (!poLine) throw new GoodsReceiptError("item-not-on-po");
-    if (qty > outstandingQty(poLine) + 1e-9) {
+    const alreadyOnReceipt = qtyOnThisReceipt.get(form.itemId) ?? 0;
+    if (qty + alreadyOnReceipt > outstandingQty(poLine) + 1e-9) {
       throw new GoodsReceiptError("over-receipt");
     }
+    qtyOnThisReceipt.set(form.itemId, alreadyOnReceipt + qty);
     lines.push({
       itemId: form.itemId,
       quantity: qty,
