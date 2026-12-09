@@ -1,43 +1,80 @@
 import { buildDocumentHtml } from "@/lib/document-html";
 import type { DocumentExportModel } from "@/lib/document-export-model";
 
-function openDocumentWindow(
-  model: DocumentExportModel,
-  options?: { autoprint?: boolean },
-): Window | null {
-  const html = buildDocumentHtml(model);
-  const features =
-    "noopener,noreferrer,width=960,height=820,menubar=no,toolbar=no,location=no,status=no";
-  const win = window.open("", "_blank", features);
-  if (!win) return null;
-  win.document.open();
-  win.document.write(
-    options?.autoprint
-      ? html.replace("<html ", '<html data-autoprint="1" ').replace(
-          "location.search.indexOf(\"autoprint=1\")",
-          "true || location.search.indexOf(\"autoprint=1\")",
-        )
-      : html,
-  );
-  win.document.close();
+/**
+ * Open branded HTML in a new tab via Blob URL.
+ * Avoids `window.open(..., "noopener")` which returns null and blocks document.write.
+ */
+export function openDocumentPdf(model: DocumentExportModel): boolean {
   try {
-    win.focus();
+    const html = buildDocumentHtml(model);
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const opened = window.open(url, "_blank");
+    if (!opened) {
+      // Popup blocked — fall back to same-tab navigation.
+      const a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+    // Revoke after the new document has had time to load the blob.
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    return true;
   } catch {
-    /* ignore */
+    return false;
   }
-  return win;
-}
-
-/** Print-ready branded document. */
-export function printDocument(model: DocumentExportModel): boolean {
-  const win = openDocumentWindow(model, { autoprint: true });
-  return Boolean(win);
 }
 
 /**
- * PDF path for frontend-only: opens the same professional print layout
- * so the user can Save as PDF from the browser print dialog (Arabic-safe).
+ * Print via a hidden iframe — no popup blocker, works inside table overflow.
  */
-export function openDocumentPdf(model: DocumentExportModel): boolean {
-  return printDocument(model);
+export function printDocument(model: DocumentExportModel): boolean {
+  try {
+    const html = buildDocumentHtml(model);
+    const iframe = document.createElement("iframe");
+    iframe.setAttribute("aria-hidden", "true");
+    iframe.style.cssText =
+      "position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none;";
+    document.body.appendChild(iframe);
+
+    const win = iframe.contentWindow;
+    const doc = iframe.contentDocument ?? win?.document;
+    if (!win || !doc) {
+      iframe.remove();
+      return false;
+    }
+
+    doc.open();
+    doc.write(html);
+    doc.close();
+
+    const cleanup = () => {
+      window.setTimeout(() => {
+        try {
+          iframe.remove();
+        } catch {
+          /* ignore */
+        }
+      }, 1500);
+    };
+
+    const triggerPrint = () => {
+      try {
+        win.focus();
+        win.print();
+      } finally {
+        cleanup();
+      }
+    };
+
+    // Allow Cairo font + layout to settle before print.
+    window.setTimeout(triggerPrint, 400);
+    return true;
+  } catch {
+    return false;
+  }
 }

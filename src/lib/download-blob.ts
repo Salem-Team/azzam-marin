@@ -1,5 +1,6 @@
 /**
  * Shared browser download helper — one place for Blob → save-as.
+ * Anchor must be in the document for Safari / some Chromium builds.
  */
 
 export function downloadBlob(blob: Blob, filename: string): void {
@@ -8,8 +9,11 @@ export function downloadBlob(blob: Blob, filename: string): void {
   a.href = url;
   a.download = filename;
   a.rel = "noopener";
+  a.style.display = "none";
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 2_000);
 }
 
 export function downloadTextFile(

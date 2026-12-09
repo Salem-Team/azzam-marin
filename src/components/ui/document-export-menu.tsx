@@ -1,9 +1,23 @@
 "use client";
 
-import { useId, useState } from "react";
-import { ChevronDown, Download, FileSpreadsheet, FileText, Printer } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { createPortal } from "react-dom";
+import {
+  ChevronDown,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  Printer,
+} from "lucide-react";
 
-import { DropdownBackdrop, DropdownPanel } from "@/components/ui/dropdown-panel";
 import { useToast } from "@/components/ui/toast";
 import { tdx } from "@/i18n/document-export";
 import { cn } from "@/lib/cn";
@@ -22,9 +36,49 @@ type DocumentExportMenuProps = {
   align?: "start" | "end";
 };
 
+type PanelCoords = { top: number; left: number; width: number };
+
+const PANEL_WIDTH = 260;
+const PANEL_GAP = 8;
+const VIEWPORT_PAD = 8;
+
+const subscribeNoop = () => () => {};
+const getClientMounted = () => true;
+const getServerMounted = () => false;
+
+function computePanelCoords(
+  trigger: HTMLElement,
+  align: "start" | "end",
+): PanelCoords {
+  const rect = trigger.getBoundingClientRect();
+  const width = Math.min(PANEL_WIDTH, window.innerWidth - VIEWPORT_PAD * 2);
+  const isRtl = document.documentElement.dir === "rtl";
+  // Visual "end" of the trigger in both directions.
+  let left =
+    align === "end"
+      ? isRtl
+        ? rect.left
+        : rect.right - width
+      : isRtl
+        ? rect.right - width
+        : rect.left;
+  left = Math.min(
+    Math.max(left, VIEWPORT_PAD),
+    window.innerWidth - width - VIEWPORT_PAD,
+  );
+  const estimatedHeight = 220;
+  const below = rect.bottom + PANEL_GAP;
+  const above = rect.top - PANEL_GAP - estimatedHeight;
+  const top =
+    below + estimatedHeight > window.innerHeight - VIEWPORT_PAD && above > VIEWPORT_PAD
+      ? above
+      : Math.min(below, window.innerHeight - VIEWPORT_PAD);
+  return { top, left, width };
+}
+
 /**
  * Professional document export control: PDF · Excel · Print.
- * PDF uses branded print layout (Save as PDF) so Arabic renders correctly.
+ * Portals the menu to document.body so table overflow cannot clip it.
  */
 export function DocumentExportMenu({
   getModel,
@@ -36,14 +90,68 @@ export function DocumentExportMenu({
   const { locale } = useLocale();
   const toast = useToast();
   const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState<PanelCoords | null>(null);
   const menuId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const mounted = useSyncExternalStore(
+    subscribeNoop,
+    getClientMounted,
+    getServerMounted,
+  );
+
+  const close = useCallback(() => setOpen(false), []);
+
+  const updateCoords = useCallback(() => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    setCoords(computePanelCoords(trigger, align));
+  }, [align]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updateCoords();
+  }, [open, updateCoords, locale]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      close();
+      triggerRef.current?.focus();
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (triggerRef.current?.contains(target)) return;
+      if (panelRef.current?.contains(target)) return;
+      close();
+    };
+
+    const onReposition = () => updateCoords();
+
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("resize", onReposition);
+    window.addEventListener("scroll", onReposition, true);
+
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("resize", onReposition);
+      window.removeEventListener("scroll", onReposition, true);
+    };
+  }, [open, close, updateCoords]);
 
   function run(action: "pdf" | "excel" | "print") {
     try {
       const model = getModel();
       if (!model) {
         toast.push(tdx(locale, "dx.toast.error"), "error");
-        setOpen(false);
+        close();
         return;
       }
       if (action === "excel") {
@@ -65,7 +173,7 @@ export function DocumentExportMenu({
     } catch {
       toast.push(tdx(locale, "dx.toast.error"), "error");
     }
-    setOpen(false);
+    close();
   }
 
   const items = [
@@ -89,35 +197,22 @@ export function DocumentExportMenu({
     },
   ];
 
-  return (
-    <div className={cn("relative inline-flex", className)}>
-      <button
-        type="button"
-        disabled={disabled}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        onClick={() => setOpen((v) => !v)}
-        className={cn(
-          "am-btn am-btn--secondary inline-flex items-center gap-1.5",
-          compact && "h-8 px-2.5 text-[12px]",
-          disabled && "opacity-50",
-        )}
-      >
-        <Download className={compact ? "size-3.5" : "size-3.5"} aria-hidden />
-        <span>{tdx(locale, "dx.menu")}</span>
-        <ChevronDown className="size-3.5 opacity-70" aria-hidden />
-      </button>
-
-      {open ? (
-        <>
-          <DropdownBackdrop onClose={() => setOpen(false)} />
-          <DropdownPanel
+  const panel =
+    open && mounted && coords
+      ? createPortal(
+          <div
+            ref={panelRef}
             id={menuId}
             role="menu"
             aria-label={tdx(locale, "dx.menu")}
-            align={align}
-            className="z-[60] min-w-[240px] p-1"
+            className={cn(
+              "am-surface-panel am-dropdown-panel fixed z-[80] overflow-hidden p-1 shadow-[var(--am-shadow-lg)]",
+            )}
+            style={{
+              top: coords.top,
+              left: coords.left,
+              width: coords.width,
+            }}
           >
             {items.map((item) => {
               const Icon = item.icon;
@@ -131,7 +226,11 @@ export function DocumentExportMenu({
                     "hover:bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))]",
                     "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]",
                   )}
-                  onClick={() => run(item.id)}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    run(item.id);
+                  }}
                 >
                   <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-page))] text-[var(--am-blue-700)]">
                     <Icon className="size-4" aria-hidden />
@@ -147,9 +246,40 @@ export function DocumentExportMenu({
                 </button>
               );
             })}
-          </DropdownPanel>
-        </>
-      ) : null}
+          </div>,
+          document.body,
+        )
+      : null;
+
+  return (
+    <div
+      className={cn("relative inline-flex", className)}
+      onClick={(event) => event.stopPropagation()}
+      onKeyDown={(event) => event.stopPropagation()}
+    >
+      <button
+        ref={triggerRef}
+        type="button"
+        disabled={disabled}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          setOpen((v) => !v);
+        }}
+        className={cn(
+          "am-btn am-btn--secondary inline-flex items-center gap-1.5",
+          compact && "h-8 px-2.5 text-[12px]",
+          disabled && "pointer-events-none opacity-50",
+        )}
+      >
+        <Download className="size-3.5" aria-hidden />
+        <span>{tdx(locale, "dx.menu")}</span>
+        <ChevronDown className="size-3.5 opacity-70" aria-hidden />
+      </button>
+      {panel}
     </div>
   );
 }

@@ -28,6 +28,7 @@ import { cn } from "@/lib/cn";
 import { getCustomerById, useCustomers } from "@/lib/customers-store";
 import type { DateRangeValue } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
+import { downloadCsvFile } from "@/lib/download-blob";
 import { formatIsoDate, formatMoney } from "@/lib/format";
 import { getItemById, useItems } from "@/lib/items-store";
 import { listRowClassName } from "@/lib/list-row-highlight";
@@ -501,15 +502,13 @@ function SalesInvoicesInner() {
   }
 
   function handleExport() {
-    const csv = exportInvoicesCsv(filtered, locale);
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `azzam-marine-sales-invoices-${todayIsoDate()}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.push(tsl(locale, "si.toast.exported"));
+    try {
+      const csv = exportInvoicesCsv(filtered, locale);
+      downloadCsvFile(csv, `azzam-marine-sales-invoices-${todayIsoDate()}.csv`);
+      toast.push(tsl(locale, "si.toast.exported"), "success");
+    } catch {
+      toast.push(tsl(locale, "si.toast.exported"), "error");
+    }
   }
 
   const resultsLabel = tsl(locale, "si.filter.results")
