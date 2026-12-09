@@ -5,7 +5,10 @@ import { useMemo, useState } from "react";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { DocumentExportMenu } from "@/components/ui/document-export-menu";
+import { ToastProvider } from "@/components/ui/toast";
 import { tif } from "@/i18n/import-finance";
+import { todayIsoDate } from "@/lib/browser-entity-store";
 import { cn } from "@/lib/cn";
 import type { DateRangeValue } from "@/lib/date-range";
 import { formatIsoDate, formatMoney } from "@/lib/format";
@@ -17,6 +20,7 @@ import {
   buildProfitReport,
   profitReportTotals,
 } from "@/lib/profit-reports";
+import { buildReportDocumentFromMatrix } from "@/lib/report-document-export";
 import { useSalesInvoices } from "@/lib/sales-invoices-store";
 import { useSalesReturns } from "@/lib/sales-returns-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
@@ -24,7 +28,7 @@ import { useLocale } from "@/providers/locale-provider";
 
 type ProfitView = "documents" | "items" | "customers" | "suppliers";
 
-export function ProfitReportWorkspace() {
+function ProfitReportWorkspaceInner() {
   const { locale } = useLocale();
   const mounted = useClientMounted();
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
@@ -57,6 +61,102 @@ export function ProfitReportWorkspace() {
     { id: "suppliers", label: tif(locale, "rpt.profit.view.suppliers") },
   ];
 
+  function buildExportModel() {
+    if (view === "documents") {
+      const headers =
+        locale === "ar"
+          ? ["المستند", "التاريخ", "النوع", "الإيراد", "التكلفة", "الربح", "الهامش"]
+          : [
+              "Document",
+              "Date",
+              "Kind",
+              "Revenue",
+              "Cost",
+              "Profit",
+              "Margin",
+            ];
+      const matrix = rows.map((r) => [
+        r.invoiceNumber,
+        formatIsoDate(r.invoiceDate, locale),
+        r.kind,
+        r.revenue,
+        r.estimatedCost,
+        r.estimatedProfit,
+        formatPctOrDash(r.grossMarginPct),
+      ]);
+      return buildReportDocumentFromMatrix({
+        locale,
+        title: tif(locale, "rpt.profit.title"),
+        fileStem: `profit-documents-${todayIsoDate()}`,
+        headers,
+        matrix,
+      });
+    }
+    if (view === "items") {
+      const headers =
+        locale === "ar"
+          ? ["الصنف", "مباع", "مرتجع", "الإيراد", "التكلفة", "الربح"]
+          : ["Item", "Sold", "Returned", "Revenue", "Cost", "Profit"];
+      const matrix = itemRows.map((r) => [
+        `${locale === "ar" ? r.nameAr : r.nameEn} (${r.itemCode})`,
+        r.qtySold,
+        r.qtyReturned,
+        r.revenue,
+        r.estimatedCost,
+        r.estimatedProfit,
+      ]);
+      return buildReportDocumentFromMatrix({
+        locale,
+        title: tif(locale, "rpt.profit.title"),
+        fileStem: `profit-items-${todayIsoDate()}`,
+        headers,
+        matrix,
+      });
+    }
+    if (view === "customers") {
+      const headers =
+        locale === "ar"
+          ? ["العميل", "الإيراد", "التكلفة", "الربح"]
+          : ["Customer", "Revenue", "Cost", "Profit"];
+      const matrix = customerRows.map((r) => [
+        locale === "ar" ? r.nameAr : r.nameEn,
+        r.revenue,
+        r.estimatedCost,
+        r.estimatedProfit,
+      ]);
+      return buildReportDocumentFromMatrix({
+        locale,
+        title: tif(locale, "rpt.profit.title"),
+        fileStem: `profit-customers-${todayIsoDate()}`,
+        headers,
+        matrix,
+      });
+    }
+    const headers =
+      locale === "ar"
+        ? ["المورد", "الإيراد", "التكلفة", "الربح"]
+        : ["Supplier", "Revenue", "Cost", "Profit"];
+    const matrix = supplierRows.map((r) => [
+      locale === "ar" ? r.nameAr : r.nameEn,
+      r.revenue,
+      r.estimatedCost,
+      r.estimatedProfit,
+    ]);
+    return buildReportDocumentFromMatrix({
+      locale,
+      title: tif(locale, "rpt.profit.title"),
+      fileStem: `profit-suppliers-${todayIsoDate()}`,
+      headers,
+      matrix,
+    });
+  }
+
+  const exportDisabled =
+    (view === "documents" && rows.length === 0) ||
+    (view === "items" && itemRows.length === 0) ||
+    (view === "customers" && customerRows.length === 0) ||
+    (view === "suppliers" && supplierRows.length === 0);
+
   return (
     <PageFrame className="am-page--flow gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -76,6 +176,10 @@ export function ProfitReportWorkspace() {
             {tif(locale, "rpt.pfd.title")}
           </Link>
           <DateRangeFilter value={period} onChange={setPeriod} />
+          <DocumentExportMenu
+            disabled={exportDisabled}
+            getModel={() => buildExportModel()}
+          />
         </div>
       </div>
 
@@ -448,5 +552,13 @@ export function ProfitReportWorkspace() {
         ) : null}
       </PageSurface>
     </PageFrame>
+  );
+}
+
+export function ProfitReportWorkspace() {
+  return (
+    <ToastProvider>
+      <ProfitReportWorkspaceInner />
+    </ToastProvider>
   );
 }

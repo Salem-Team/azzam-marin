@@ -8,8 +8,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ToastProvider, useToast } from "@/components/ui/toast";
+import { buildQuotationDocument } from "@/lib/build-document-models";
 import { to } from "@/i18n/ops";
 import {
   quotationErrorMessage,
@@ -26,7 +28,6 @@ import { formatIsoDate, formatMoney } from "@/lib/format";
 import { getItemById, useItems } from "@/lib/items-store";
 import { listRowClassName } from "@/lib/list-row-highlight";
 import { isQuotationDraftValid } from "@/lib/sales-draft-validation";
-import { downloadQuotationPdf } from "@/lib/quotation-pdf";
 import {
   applyQuotationExpiryRules,
   convertAcceptedQuotationToInvoice,
@@ -195,35 +196,6 @@ function QuotationsInner() {
     setForm(quotationToForm(q));
     setFormError("");
     setOpen(true);
-  }
-
-  function handlePrint(q: QuotationRecord) {
-    const customer = getCustomerById(q.customerId);
-    const name = customer
-      ? locale === "ar"
-        ? customer.nameAr
-        : customer.nameEn
-      : q.customerId;
-    try {
-      downloadQuotationPdf({
-        number: q.number,
-        customerName: name,
-        quoteDate: q.quoteDate,
-        validUntil: q.validUntil,
-        currency: q.currency,
-        total: quotationTotal(q),
-        notes: q.notes || "",
-        lines: q.lines.map((l) => ({
-          itemCode: l.itemCode || l.itemId,
-          quantity: l.quantity,
-          unitPrice: l.unitPrice,
-          discount: l.discount,
-        })),
-      });
-      toast.push(tq(locale, "qt.toast.pdfDownloaded"));
-    } catch {
-      toast.push(tq(locale, "qt.err.generic"), "error");
-    }
   }
 
   function setLine(
@@ -449,14 +421,11 @@ function QuotationsInner() {
                         {formatMoney(quotationTotal(q), q.currency, locale)}
                       </td>
                       <td className="px-3 py-2.5">
-                        <div className="flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            className="text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
-                            onClick={() => handlePrint(q)}
-                          >
-                            {tq(locale, "qt.pdf")}
-                          </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <DocumentExportMenu
+                            compact
+                            getModel={() => buildQuotationDocument(q, locale)}
+                          />
                           <button
                             type="button"
                             className="text-[12px] font-semibold text-[var(--am-text-secondary)] hover:underline"

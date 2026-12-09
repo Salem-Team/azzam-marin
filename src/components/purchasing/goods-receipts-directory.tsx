@@ -7,12 +7,14 @@ import { Download, Plus, Upload } from "lucide-react";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import {
   publishTransactionFeedback,
   TransactionFeedbackHistoryButton,
 } from "@/components/ui/transaction-feedback";
 import { ToastProvider, useToast } from "@/components/ui/toast";
+import { buildGoodsReceiptDocument } from "@/lib/build-document-models";
 import { to, toCount } from "@/i18n/ops";
 import { todayIsoDate } from "@/lib/browser-entity-store";
 import type { DateRangeValue } from "@/lib/date-range";
@@ -436,6 +438,7 @@ function GoodsReceiptsInner() {
                   <th className="px-3 py-2.5">{to(locale, "gr.warehouse")}</th>
                   <th className="px-3 py-2.5">{to(locale, "gr.date")}</th>
                   <th className="px-3 py-2.5">{to(locale, "gr.lines")}</th>
+                  <th className="px-3 py-2.5">{to(locale, "ops.export")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -477,6 +480,14 @@ function GoodsReceiptsInner() {
                       </td>
                       <td className="px-3 py-2.5 tabular-nums" dir="ltr">
                         {r.lines.length}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <DocumentExportMenu
+                          compact
+                          getModel={() =>
+                            buildGoodsReceiptDocument(r, locale)
+                          }
+                        />
                       </td>
                     </tr>
                   );

@@ -420,6 +420,7 @@ export type ImportFinanceKey =
   | "rp.err.unknown-invoice"
   | "rp.err.invoice-link-invalid"
   | "rp.err.generic"
+  | "rp.funding"
   | "rp.funding.balance"
   | "rp.funding.shortfall"
   | "rp.funding.fundHint"
@@ -867,6 +868,7 @@ const en: Record<ImportFinanceKey, string> = {
   "rp.err.unknown-invoice": "Linked invoice was not found.",
   "rp.err.invoice-link-invalid": "Invoice link is not valid for this voucher type.",
   "rp.err.generic": "Could not save the voucher.",
+  "rp.funding": "Funding source",
   "rp.funding.balance": "Available",
   "rp.funding.shortfall": "Shortfall",
   "rp.funding.fundHint": "Open Cashboxes to add an opening balance, then retry Post.",
@@ -1314,6 +1316,7 @@ const ar: Record<ImportFinanceKey, string> = {
   "rp.err.unknown-invoice": "الفاتورة المرتبطة غير موجودة.",
   "rp.err.invoice-link-invalid": "ربط الفاتورة غير صالح لهذا النوع من السند.",
   "rp.err.generic": "تعذر حفظ السند.",
+  "rp.funding": "مصدر التمويل",
   "rp.funding.balance": "المتاح",
   "rp.funding.shortfall": "العجز",
   "rp.funding.fundHint": "افتح الصناديق لإضافة رصيد افتتاحي ثم أعد الترحيل.",

@@ -3,7 +3,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import {
   ChartColumn,
-  Download,
   FileText,
   Receipt,
   Users,
@@ -26,7 +25,9 @@ import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { DonutChartPanel } from "@/components/dashboard/donut-chart-panel";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
-import { ToastProvider, useToast } from "@/components/ui/toast";
+import { DocumentExportMenu } from "@/components/ui/document-export-menu";
+import { ToastProvider } from "@/components/ui/toast";
+import { buildReportDocumentFromMatrix } from "@/lib/report-document-export";
 import { AM_CHART_PALETTE } from "@/config/chart-palette";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { tsr } from "@/i18n/sales-reports";
@@ -106,20 +107,6 @@ function tabLabel(locale: "en" | "ar", tab: SalesReportTab): string {
   return tsr(locale, map[tab]);
 }
 
-function csvCell(value: string): string {
-  return `"${value.replace(/"/g, '""')}"`;
-}
-
-function downloadCsv(filename: string, csv: string) {
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 function formatAxis(value: number): string {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (value >= 1_000) return `${Math.round(value / 1_000)}K`;
@@ -143,7 +130,6 @@ function granularityLabel(
 
 function ReportsInner() {
   const { locale } = useLocale();
-  const toast = useToast();
   const mounted = useClientMounted();
   const reduceMotion = usePrefersReducedMotion();
   const animateCharts = !reduceMotion;
@@ -371,58 +357,61 @@ function ReportsInner() {
     return Math.ceil(padded / step) * step;
   }, [trendPoints]);
 
-  function onExport() {
-    let lines: string[] = [];
-    let name = "sales-report.csv";
+  function buildExportModel() {
     if (tab === "invoice-summary") {
       const headers =
         locale === "ar"
           ? ["الحالة", "العدد", "الإجمالي"]
           : ["Status", "Count", "Total"];
-      lines = [headers.map(csvCell).join(",")];
-      for (const row of invoiceSummary) {
-        if (row.count === 0) continue;
-        lines.push(
-          [
-            tsl(locale, `si.status.${row.status}` as SalesKey),
-            String(row.count),
-            String(row.total),
-          ]
-            .map(csvCell)
-            .join(","),
-        );
-      }
-      name = `sales-invoice-summary-${todayIsoDate()}.csv`;
-    } else if (tab === "sales-by-customer") {
+      const matrix = invoiceSummary
+        .filter((row) => row.count > 0)
+        .map((row) => [
+          tsl(locale, `si.status.${row.status}` as SalesKey),
+          row.count,
+          row.total,
+        ]);
+      return buildReportDocumentFromMatrix({
+        locale,
+        title: tsr(locale, "srp.title"),
+        fileStem: `sales-invoice-summary-${todayIsoDate()}`,
+        headers,
+        matrix,
+      });
+    }
+    if (tab === "sales-by-customer") {
       const headers =
         locale === "ar"
           ? ["العميل", "فواتير", "الإجمالي"]
           : ["Customer", "Invoices", "Total"];
-      lines = [headers.map(csvCell).join(",")];
-      for (const row of salesByCustomer) {
-        lines.push(
-          [row.name, String(row.count), String(row.total)]
-            .map(csvCell)
-            .join(","),
-        );
-      }
-      name = `sales-by-customer-${todayIsoDate()}.csv`;
-    } else {
-      const headers =
-        locale === "ar"
-          ? ["كود الصنف", "الصنف", "صافي الكمية"]
-          : ["Item code", "Item", "Net qty"];
-      lines = [headers.map(csvCell).join(",")];
-      for (const row of netSoldRows) {
-        lines.push(
-          [row.itemCode, row.name, String(row.qty)].map(csvCell).join(","),
-        );
-      }
-      name = `net-sold-by-item-${todayIsoDate()}.csv`;
+      const matrix = salesByCustomer.map((row) => [
+        row.name,
+        row.count,
+        row.total,
+      ]);
+      return buildReportDocumentFromMatrix({
+        locale,
+        title: tsr(locale, "srp.title"),
+        fileStem: `sales-by-customer-${todayIsoDate()}`,
+        headers,
+        matrix,
+      });
     }
-    if (lines.length <= 1) return;
-    downloadCsv(name, lines.join("\n"));
-    toast.push(tsr(locale, "srp.toast.exported"));
+    const headers =
+      locale === "ar"
+        ? ["كود الصنف", "الصنف", "صافي الكمية"]
+        : ["Item code", "Item", "Net qty"];
+    const matrix = netSoldRows.map((row) => [
+      row.itemCode,
+      row.name,
+      row.qty,
+    ]);
+    return buildReportDocumentFromMatrix({
+      locale,
+      title: tsr(locale, "srp.title"),
+      fileStem: `net-sold-by-item-${todayIsoDate()}`,
+      headers,
+      matrix,
+    });
   }
 
   const kpiCards: {
@@ -506,15 +495,10 @@ function ReportsInner() {
               </option>
             ))}
           </select>
-          <button
-            type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold disabled:opacity-50"
-            onClick={onExport}
+          <DocumentExportMenu
             disabled={!hasRows}
-          >
-            <Download className="size-3.5" aria-hidden />
-            {tsr(locale, "srp.export")}
-          </button>
+            getModel={() => buildExportModel()}
+          />
         </div>
       </div>
 

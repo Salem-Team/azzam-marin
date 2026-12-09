@@ -2,8 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Download } from "lucide-react";
-
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import {
   FinanceEmptyState,
@@ -13,8 +11,10 @@ import {
   financeTheadClass,
 } from "@/components/finance/finance-ui";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { tif } from "@/i18n/import-finance";
+import { buildReportDocumentFromCsv } from "@/lib/report-document-export";
 import { listApAgingRows, buildSupplierDerivedStatement } from "@/lib/accounts-payable";
 import { useBankAccounts } from "@/lib/bank-accounts-store";
 import { useCashboxes } from "@/lib/cashboxes-store";
@@ -88,16 +88,6 @@ function tabLabel(
 
 function bucketLabel(bucket: string, locale: "en" | "ar"): string {
   return agingBucketLabel(bucket, locale);
-}
-
-function downloadCsv(filename: string, csv: string) {
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
 }
 
 function ReportsInner() {
@@ -215,49 +205,69 @@ function ReportsInner() {
   const inputClass =
     "am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 py-1.5 text-[12.5px]";
 
-  function handleExport() {
-    try {
-      if (tab === "cash-flow") {
-        downloadCsv("cash-flow.csv", exportCashFlowCsv(cashFlow));
-      } else if (tab === "cash-movement") {
-        downloadCsv("cash-movement.csv", exportTreasuryMovementsCsv(cashRows));
-      } else if (tab === "bank-movement") {
-        downloadCsv("bank-movement.csv", exportTreasuryMovementsCsv(bankRows));
-      } else if (tab === "ar-aging") {
-        downloadCsv("ar-aging.csv", exportAgingCsv("ar", agingAsOf));
-      } else if (tab === "ap-aging") {
-        downloadCsv("ap-aging.csv", exportAgingCsv("ap", agingAsOf));
-      } else if (tab === "customer-statement" && customerId) {
-        downloadCsv(
-          `customer-statement-${customerId}.csv`,
-          exportCustomerStatementCsv(customerId),
-        );
-      } else if (tab === "supplier-statement" && supplierId) {
-        downloadCsv(
-          `supplier-statement-${supplierId}.csv`,
-          exportSupplierStatementCsv(supplierId),
-        );
-      } else if (tab === "snapshot") {
-        const header = "metric,value";
-        const body = [
-          `cashUsd,${kpis.cashUsd}`,
-          `cashEgp,${kpis.cashEgp}`,
-          `bankUsd,${kpis.bankUsd}`,
-          `bankEgp,${kpis.bankEgp}`,
-          `arUsd,${kpis.accountsReceivableUsd}`,
-          `arEgp,${kpis.accountsReceivableEgp}`,
-          `apUsd,${kpis.accountsPayableUsd}`,
-          `apEgp,${kpis.accountsPayableEgp}`,
-        ].join("\n");
-        downloadCsv("finance-snapshot.csv", `${header}\n${body}`);
-      } else {
-        toast.push(tif(locale, "rpt.fin.selectParty"), "error");
-        return;
-      }
-      toast.push(tif(locale, "rpt.export"));
-    } catch {
-      toast.push(tif(locale, "rpt.fin.noLines"), "error");
+  function buildFinanceExportCsv(): { csv: string; name: string } | null {
+    if (tab === "cash-flow") {
+      return { csv: exportCashFlowCsv(cashFlow), name: "cash-flow.csv" };
     }
+    if (tab === "cash-movement") {
+      return {
+        csv: exportTreasuryMovementsCsv(cashRows),
+        name: "cash-movement.csv",
+      };
+    }
+    if (tab === "bank-movement") {
+      return {
+        csv: exportTreasuryMovementsCsv(bankRows),
+        name: "bank-movement.csv",
+      };
+    }
+    if (tab === "ar-aging") {
+      return { csv: exportAgingCsv("ar", agingAsOf), name: "ar-aging.csv" };
+    }
+    if (tab === "ap-aging") {
+      return { csv: exportAgingCsv("ap", agingAsOf), name: "ap-aging.csv" };
+    }
+    if (tab === "customer-statement" && customerId) {
+      return {
+        csv: exportCustomerStatementCsv(customerId),
+        name: `customer-statement-${customerId}.csv`,
+      };
+    }
+    if (tab === "supplier-statement" && supplierId) {
+      return {
+        csv: exportSupplierStatementCsv(supplierId),
+        name: `supplier-statement-${supplierId}.csv`,
+      };
+    }
+    if (tab === "snapshot") {
+      const header = "metric,value";
+      const body = [
+        `cashUsd,${kpis.cashUsd}`,
+        `cashEgp,${kpis.cashEgp}`,
+        `bankUsd,${kpis.bankUsd}`,
+        `bankEgp,${kpis.bankEgp}`,
+        `arUsd,${kpis.accountsReceivableUsd}`,
+        `arEgp,${kpis.accountsReceivableEgp}`,
+        `apUsd,${kpis.accountsPayableUsd}`,
+        `apEgp,${kpis.accountsPayableEgp}`,
+      ].join("\n");
+      return { csv: `${header}\n${body}`, name: "finance-snapshot.csv" };
+    }
+    return null;
+  }
+
+  function buildExportModel() {
+    const payload = buildFinanceExportCsv();
+    if (!payload) {
+      toast.push(tif(locale, "rpt.fin.selectParty"), "error");
+      return null;
+    }
+    return buildReportDocumentFromCsv({
+      locale,
+      title: tif(locale, "rpt.fin.title"),
+      csv: payload.csv,
+      fileStem: payload.name.replace(/\.csv$/i, ""),
+    });
   }
 
   return (
@@ -272,14 +282,7 @@ function ReportsInner() {
           tab === "bank-movement" ? (
             <DateRangeFilter value={period} onChange={setPeriod} />
           ) : null}
-          <button
-            type="button"
-            className="am-btn am-btn--secondary"
-            onClick={handleExport}
-          >
-            <Download className="size-3.5" aria-hidden />
-            {tif(locale, "rpt.export")}
-          </button>
+          <DocumentExportMenu getModel={() => buildExportModel()} />
         </div>
       </div>
 

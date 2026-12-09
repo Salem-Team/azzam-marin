@@ -7,8 +7,10 @@ import { useSearchParams } from "next/navigation";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ToastProvider, useToast } from "@/components/ui/toast";
+import { buildSalesReturnDocument } from "@/lib/build-document-models";
 import {
   salesReturnErrorMessage,
   tsl,
@@ -427,7 +429,13 @@ function SalesReturnsInner() {
                         })()}
                       </td>
                       <td className="px-3 py-2.5">
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <DocumentExportMenu
+                            compact
+                            getModel={() =>
+                              buildSalesReturnDocument(ret, locale)
+                            }
+                          />
                           {ret.status === "draft" ? (
                             <>
                               <button

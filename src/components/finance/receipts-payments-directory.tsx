@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { Download, Plus, Upload } from "lucide-react";
 import { useSearchParams } from "next/navigation";
@@ -67,6 +73,37 @@ import { useSuppliers } from "@/lib/suppliers-store";
 import { resolveVoucherAllocationDisplay } from "@/lib/voucher-allocation-display";
 import { useLocale } from "@/providers/locale-provider";
 import { cn } from "@/lib/cn";
+
+const voucherFieldClass =
+  "am-focus-ring mt-1.5 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2.5 text-[length:var(--am-text-xs)] font-medium text-[var(--am-text-primary)] outline-none";
+
+const voucherLabelClass =
+  "block text-[length:var(--am-text-2xs)] font-semibold tracking-wide text-[var(--am-text-secondary)]";
+
+const voucherHintClass =
+  "mt-1.5 text-[length:var(--am-text-2xs)] text-[var(--am-text-secondary)]";
+
+function VoucherField({
+  label,
+  htmlFor,
+  children,
+  hint,
+}: {
+  label: string;
+  htmlFor?: string;
+  children: ReactNode;
+  hint?: ReactNode;
+}) {
+  return (
+    <div className="min-w-0">
+      <label htmlFor={htmlFor} className={voucherLabelClass}>
+        {label}
+      </label>
+      {children}
+      {hint}
+    </div>
+  );
+}
 
 /** Widen committed range so a deep-linked voucher is visible. */
 function expandPeriodToInclude(
@@ -740,237 +777,338 @@ function Inner() {
         open={open}
         onClose={() => setOpen(false)}
         title={tif(locale, "rp.add")}
-      >
-        <div className="flex flex-col gap-2">
-          <select
-            className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
-            value={type}
-            onChange={(e) => {
-              const next = e.target.value as "receipt" | "payment";
-              setType(next);
-              setSalesInvoiceId("");
-              setPurchaseInvoiceId("");
-              setPartyId(
-                next === "receipt"
-                  ? (customers.find((c) => c.status === "active")?.id ?? "")
-                  : (suppliers.find((s) => s.status === "active")?.id ?? ""),
-              );
-              setAmount("100");
-            }}
-            aria-label={tif(locale, "rp.type")}
-          >
-            <option value="receipt">{tif(locale, "rp.type.receipt")}</option>
-            <option value="payment">{tif(locale, "rp.type.payment")}</option>
-          </select>
-          <select
-            className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
-            value={partyId}
-            onChange={(e) => {
-              setPartyId(e.target.value);
-              setSalesInvoiceId("");
-              setPurchaseInvoiceId("");
-            }}
-            aria-label={tif(locale, "rp.party")}
-          >
-            {parties.map((p) => (
-              <option key={p.id} value={p.id}>
-                {locale === "ar" ? p.nameAr : p.nameEn}
-              </option>
-            ))}
-          </select>
-          <select
-            className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
-            value={currency}
-            onChange={(e) => {
-              const next = e.target.value as "USD" | "EGP";
-              setCurrency(next);
-              setSalesInvoiceId("");
-              setPurchaseInvoiceId("");
-              const picked = pickFundedTreasuryAccount({
-                funding,
-                currency: next,
-                amount: type === "payment" ? Number(amount) || 0 : 0,
-              });
-              setCashboxId(picked.cashboxId);
-              setBankAccountId(picked.bankAccountId);
-            }}
-            aria-label={tif(locale, "cb.currency")}
-          >
-            <option value="USD">USD</option>
-            <option value="EGP">EGP</option>
-          </select>
-          <select
-            className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
-            value={funding}
-            onChange={(e) => {
-              const next = e.target.value as "cashbox" | "bank";
-              setFunding(next);
-              const picked = pickFundedTreasuryAccount({
-                funding: next,
-                currency,
-                amount: type === "payment" ? Number(amount) || 0 : 0,
-              });
-              setCashboxId(picked.cashboxId);
-              setBankAccountId(picked.bankAccountId);
-            }}
-          >
-            <option value="cashbox">{tif(locale, "fin.accounts.kind.cashbox")}</option>
-            <option value="bank">{tif(locale, "fin.accounts.kind.bank")}</option>
-          </select>
-          {funding === "cashbox" ? (
-            <select
-              className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
-              value={cashboxId}
-              onChange={(e) => setCashboxId(e.target.value)}
-            >
-              {currencyCashboxes.length === 0 ? (
-                <option value="">{tif(locale, "pi.treasury.empty")}</option>
-              ) : null}
-              {currencyCashboxes.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.code} — {formatMoney(a.balance, a.currency, locale)}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <select
-              className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
-              value={bankAccountId}
-              onChange={(e) => setBankAccountId(e.target.value)}
-            >
-              {currencyBanks.length === 0 ? (
-                <option value="">{tif(locale, "pi.treasury.empty")}</option>
-              ) : null}
-              {currencyBanks.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.code} — {formatMoney(a.balance, a.currency, locale)}
-                </option>
-              ))}
-            </select>
-          )}
-          {formFundingBalance != null ? (
-            <p className="text-[12px] text-[var(--am-text-secondary)]">
-              {tif(locale, "rp.funding.balance")}:{" "}
-              <span dir="ltr">
-                {formatMoney(formFundingBalance, currency, locale)}
-              </span>
-              {formPaymentShortfall > 0.009 ? (
-                <>
-                  {" · "}
-                  <span className="text-[var(--am-danger-600)]">
-                    {tif(locale, "rp.funding.shortfall")}:{" "}
-                    <span dir="ltr">
-                      {formatMoney(formPaymentShortfall, currency, locale)}
-                    </span>
-                  </span>
-                </>
-              ) : null}
-            </p>
-          ) : null}
-          {formPaymentShortfall > 0.009 ? (
-            <p className="text-[12px] text-[var(--am-danger-600)]">
-              {tif(locale, "rp.funding.fundHint")}
-            </p>
-          ) : null}
-          {type === "receipt" ? (
-            <select
-              className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
-              value={salesInvoiceId}
-              onChange={(e) => {
-                const id = e.target.value;
-                setSalesInvoiceId(id);
-                if (!id) return;
-                const si = getSalesInvoiceById(id);
-                if (!si) return;
-                setPartyId(si.customerId);
-                setCurrency(si.currency);
-                const due = salesInvoiceReceiptOutstanding(si.id);
-                setAmount(String(Math.max(due, 0)));
-                applyTreasuryPick("cashbox", si.currency, "receipt", 0);
-              }}
-              aria-label={tif(locale, "rp.salesInvoice")}
-            >
-              <option value="">{tif(locale, "rp.none")}</option>
-              {salesInvoiceOptions.map((inv) => {
-                const due = salesInvoiceReceiptOutstanding(inv.id);
-                return (
-                  <option key={inv.id} value={inv.id}>
-                    {inv.number} — {formatMoney(due, inv.currency, locale)}
-                  </option>
-                );
-              })}
-            </select>
-          ) : (
-            <select
-              className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
-              value={purchaseInvoiceId}
-              onChange={(e) => {
-                const id = e.target.value;
-                setPurchaseInvoiceId(id);
-                if (!id) return;
-                const pi = getPurchaseInvoiceById(id);
-                if (!pi) return;
-                setPartyId(pi.supplierId);
-                setCurrency(pi.currency);
-                setAmount(String(Math.max(pi.outstandingAmount, 0)));
-                const nextFunding = pi.bankAccountId ? "bank" : "cashbox";
-                applyTreasuryPick(
-                  nextFunding,
-                  pi.currency,
-                  "payment",
-                  pi.outstandingAmount,
-                  pi.bankAccountId ?? pi.cashboxId,
-                );
-              }}
-              aria-label={tif(locale, "rp.purchaseInvoice")}
-            >
-              <option value="">{tif(locale, "rp.none")}</option>
-              {purchaseInvoiceOptions.map((inv) => {
-                const due =
-                  "outstandingAmount" in inv
-                    ? Number(inv.outstandingAmount) || 0
-                    : 0;
-                return (
-                  <option key={inv.id} value={inv.id}>
-                    {inv.number} — {formatMoney(due, inv.currency, locale)}
-                  </option>
-                );
-              })}
-            </select>
-          )}
-          {linkedOutstanding != null ? (
-            <p className="text-[12px] text-[var(--am-text-secondary)]">
-              {tif(locale, "rp.outstanding")}:{" "}
-              <span dir="ltr">
-                {formatMoney(linkedOutstanding, currency, locale)}
-              </span>
-            </p>
-          ) : null}
-          {formSettled ? (
-            <p className="text-[12px] text-[var(--am-danger-600)]">
-              {tif(locale, "rp.save.blockedSettled")}
-            </p>
-          ) : null}
-          {formOverpay ? (
-            <p className="text-[12px] text-[var(--am-danger-600)]">
-              {tif(locale, "rp.save.blockedOverpay")}
-            </p>
-          ) : null}
-          <input
-            className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            inputMode="decimal"
-            aria-label={tif(locale, "rp.amount")}
-          />
+        size="md"
+        footer={
           <button
             type="button"
-            className="am-btn am-btn--primary"
+            className="am-btn am-btn--primary min-w-[7.5rem] px-6"
             onClick={saveDraft}
             disabled={!canSaveDraft}
           >
             {to(locale, "ops.save")}
           </button>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <VoucherField label={tif(locale, "rp.type")} htmlFor="rp-type">
+            <select
+              id="rp-type"
+              className={voucherFieldClass}
+              value={type}
+              onChange={(e) => {
+                const next = e.target.value as "receipt" | "payment";
+                setType(next);
+                setSalesInvoiceId("");
+                setPurchaseInvoiceId("");
+                setPartyId(
+                  next === "receipt"
+                    ? (customers.find((c) => c.status === "active")?.id ?? "")
+                    : (suppliers.find((s) => s.status === "active")?.id ?? ""),
+                );
+                setAmount("100");
+              }}
+            >
+              <option value="receipt">
+                {tif(locale, "rp.type.receipt")}
+              </option>
+              <option value="payment">
+                {tif(locale, "rp.type.payment")}
+              </option>
+            </select>
+          </VoucherField>
+
+          <VoucherField label={tif(locale, "rp.party")} htmlFor="rp-party">
+            <select
+              id="rp-party"
+              className={voucherFieldClass}
+              value={partyId}
+              onChange={(e) => {
+                setPartyId(e.target.value);
+                setSalesInvoiceId("");
+                setPurchaseInvoiceId("");
+              }}
+            >
+              {parties.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {locale === "ar" ? p.nameAr : p.nameEn}
+                </option>
+              ))}
+            </select>
+          </VoucherField>
+
+          <VoucherField
+            label={tif(locale, "cb.currency")}
+            htmlFor="rp-currency"
+          >
+            <select
+              id="rp-currency"
+              className={voucherFieldClass}
+              value={currency}
+              onChange={(e) => {
+                const next = e.target.value as "USD" | "EGP";
+                setCurrency(next);
+                setSalesInvoiceId("");
+                setPurchaseInvoiceId("");
+                const picked = pickFundedTreasuryAccount({
+                  funding,
+                  currency: next,
+                  amount: type === "payment" ? Number(amount) || 0 : 0,
+                });
+                setCashboxId(picked.cashboxId);
+                setBankAccountId(picked.bankAccountId);
+              }}
+            >
+              <option value="USD">USD</option>
+              <option value="EGP">EGP</option>
+            </select>
+          </VoucherField>
+
+          <VoucherField
+            label={tif(locale, "rp.funding")}
+            htmlFor="rp-funding"
+          >
+            <select
+              id="rp-funding"
+              className={voucherFieldClass}
+              value={funding}
+              onChange={(e) => {
+                const next = e.target.value as "cashbox" | "bank";
+                setFunding(next);
+                const picked = pickFundedTreasuryAccount({
+                  funding: next,
+                  currency,
+                  amount: type === "payment" ? Number(amount) || 0 : 0,
+                });
+                setCashboxId(picked.cashboxId);
+                setBankAccountId(picked.bankAccountId);
+              }}
+            >
+              <option value="cashbox">
+                {tif(locale, "fin.accounts.kind.cashbox")}
+              </option>
+              <option value="bank">
+                {tif(locale, "fin.accounts.kind.bank")}
+              </option>
+            </select>
+          </VoucherField>
+
+          <VoucherField
+            label={tif(locale, "pi.treasury")}
+            htmlFor="rp-treasury"
+            hint={
+              formFundingBalance != null || formPaymentShortfall > 0.009 ? (
+                <div className="space-y-1">
+                  {formFundingBalance != null ? (
+                    <p className={voucherHintClass}>
+                      {tif(locale, "rp.funding.balance")}:{" "}
+                      <span
+                        dir="ltr"
+                        className="font-medium text-[var(--am-text-primary)]"
+                      >
+                        {formatMoney(formFundingBalance, currency, locale)}
+                      </span>
+                      {formPaymentShortfall > 0.009 ? (
+                        <>
+                          {" · "}
+                          <span className="font-medium text-[var(--am-danger-600)]">
+                            {tif(locale, "rp.funding.shortfall")}:{" "}
+                            <span dir="ltr">
+                              {formatMoney(
+                                formPaymentShortfall,
+                                currency,
+                                locale,
+                              )}
+                            </span>
+                          </span>
+                        </>
+                      ) : null}
+                    </p>
+                  ) : null}
+                  {formPaymentShortfall > 0.009 ? (
+                    <p className="text-[length:var(--am-text-2xs)] text-[var(--am-danger-600)]">
+                      {tif(locale, "rp.funding.fundHint")}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null
+            }
+          >
+            {funding === "cashbox" ? (
+              <select
+                id="rp-treasury"
+                className={voucherFieldClass}
+                value={cashboxId}
+                onChange={(e) => setCashboxId(e.target.value)}
+              >
+                {currencyCashboxes.length === 0 ? (
+                  <option value="">{tif(locale, "pi.treasury.empty")}</option>
+                ) : null}
+                {currencyCashboxes.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.code} — {formatMoney(a.balance, a.currency, locale)}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <select
+                id="rp-treasury"
+                className={voucherFieldClass}
+                value={bankAccountId}
+                onChange={(e) => setBankAccountId(e.target.value)}
+              >
+                {currencyBanks.length === 0 ? (
+                  <option value="">{tif(locale, "pi.treasury.empty")}</option>
+                ) : null}
+                {currencyBanks.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.code} — {formatMoney(a.balance, a.currency, locale)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </VoucherField>
+
+          {type === "receipt" ? (
+            <VoucherField
+              label={tif(locale, "rp.salesInvoice")}
+              htmlFor="rp-invoice"
+              hint={
+                linkedOutstanding != null || formSettled || formOverpay ? (
+                  <div className="space-y-1">
+                    {linkedOutstanding != null ? (
+                      <p className={voucherHintClass}>
+                        {tif(locale, "rp.outstanding")}:{" "}
+                        <span
+                          dir="ltr"
+                          className="font-medium text-[var(--am-text-primary)]"
+                        >
+                          {formatMoney(linkedOutstanding, currency, locale)}
+                        </span>
+                      </p>
+                    ) : null}
+                    {formSettled ? (
+                      <p className="text-[length:var(--am-text-2xs)] text-[var(--am-danger-600)]">
+                        {tif(locale, "rp.save.blockedSettled")}
+                      </p>
+                    ) : null}
+                    {formOverpay ? (
+                      <p className="text-[length:var(--am-text-2xs)] text-[var(--am-danger-600)]">
+                        {tif(locale, "rp.save.blockedOverpay")}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null
+              }
+            >
+              <select
+                id="rp-invoice"
+                className={voucherFieldClass}
+                value={salesInvoiceId}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setSalesInvoiceId(id);
+                  if (!id) return;
+                  const si = getSalesInvoiceById(id);
+                  if (!si) return;
+                  setPartyId(si.customerId);
+                  setCurrency(si.currency);
+                  const due = salesInvoiceReceiptOutstanding(si.id);
+                  setAmount(String(Math.max(due, 0)));
+                  applyTreasuryPick("cashbox", si.currency, "receipt", 0);
+                }}
+              >
+                <option value="">{tif(locale, "rp.none")}</option>
+                {salesInvoiceOptions.map((inv) => {
+                  const due = salesInvoiceReceiptOutstanding(inv.id);
+                  return (
+                    <option key={inv.id} value={inv.id}>
+                      {inv.number} — {formatMoney(due, inv.currency, locale)}
+                    </option>
+                  );
+                })}
+              </select>
+            </VoucherField>
+          ) : (
+            <VoucherField
+              label={tif(locale, "rp.purchaseInvoice")}
+              htmlFor="rp-invoice"
+              hint={
+                linkedOutstanding != null || formSettled || formOverpay ? (
+                  <div className="space-y-1">
+                    {linkedOutstanding != null ? (
+                      <p className={voucherHintClass}>
+                        {tif(locale, "rp.outstanding")}:{" "}
+                        <span
+                          dir="ltr"
+                          className="font-medium text-[var(--am-text-primary)]"
+                        >
+                          {formatMoney(linkedOutstanding, currency, locale)}
+                        </span>
+                      </p>
+                    ) : null}
+                    {formSettled ? (
+                      <p className="text-[length:var(--am-text-2xs)] text-[var(--am-danger-600)]">
+                        {tif(locale, "rp.save.blockedSettled")}
+                      </p>
+                    ) : null}
+                    {formOverpay ? (
+                      <p className="text-[length:var(--am-text-2xs)] text-[var(--am-danger-600)]">
+                        {tif(locale, "rp.save.blockedOverpay")}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null
+              }
+            >
+              <select
+                id="rp-invoice"
+                className={voucherFieldClass}
+                value={purchaseInvoiceId}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setPurchaseInvoiceId(id);
+                  if (!id) return;
+                  const pi = getPurchaseInvoiceById(id);
+                  if (!pi) return;
+                  setPartyId(pi.supplierId);
+                  setCurrency(pi.currency);
+                  setAmount(String(Math.max(pi.outstandingAmount, 0)));
+                  const nextFunding = pi.bankAccountId ? "bank" : "cashbox";
+                  applyTreasuryPick(
+                    nextFunding,
+                    pi.currency,
+                    "payment",
+                    pi.outstandingAmount,
+                    pi.bankAccountId ?? pi.cashboxId,
+                  );
+                }}
+              >
+                <option value="">{tif(locale, "rp.none")}</option>
+                {purchaseInvoiceOptions.map((inv) => {
+                  const due =
+                    "outstandingAmount" in inv
+                      ? Number(inv.outstandingAmount) || 0
+                      : 0;
+                  return (
+                    <option key={inv.id} value={inv.id}>
+                      {inv.number} — {formatMoney(due, inv.currency, locale)}
+                    </option>
+                  );
+                })}
+              </select>
+            </VoucherField>
+          )}
+
+          <VoucherField label={tif(locale, "rp.amount")} htmlFor="rp-amount">
+            <input
+              id="rp-amount"
+              className={voucherFieldClass}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              inputMode="decimal"
+              dir="ltr"
+            />
+          </VoucherField>
         </div>
       </ModalDialog>
       <ModalDialog

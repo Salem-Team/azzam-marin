@@ -8,12 +8,14 @@ import { useSearchParams } from "next/navigation";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import {
   publishTransactionFeedback,
   TransactionFeedbackHistoryButton,
 } from "@/components/ui/transaction-feedback";
 import { ToastProvider, useToast } from "@/components/ui/toast";
+import { buildSalesInvoiceDocument } from "@/lib/build-document-models";
 import {
   salesInvoiceErrorMessage,
   tsl,
@@ -767,7 +769,14 @@ function SalesInvoicesInner() {
                         )}
                       </td>
                       <td className="px-3 py-2.5">
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <DocumentExportMenu
+                            compact
+                            align="end"
+                            getModel={() =>
+                              buildSalesInvoiceDocument(inv, locale)
+                            }
+                          />
                           {inv.status === "draft" ? (
                             <>
                               <button

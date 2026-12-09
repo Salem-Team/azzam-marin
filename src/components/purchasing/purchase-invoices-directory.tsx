@@ -10,6 +10,7 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { PurchaseInvoiceCreateDialog } from "@/components/purchasing/purchase-invoice-create-dialog";
+import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import {
   publishTransactionFeedback,
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui/transaction-feedback";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { purchaseInvoiceErrorMessage, tif } from "@/i18n/import-finance";
+import { buildPurchaseInvoiceDocument } from "@/lib/build-document-models";
 import { to } from "@/i18n/ops";
 import type { DateRangeValue } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
@@ -566,6 +568,12 @@ function Inner() {
                       </td>
                       <td className="px-3 py-2 text-end">
                         <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          <DocumentExportMenu
+                            compact
+                            getModel={() =>
+                              buildPurchaseInvoiceDocument(inv, locale)
+                            }
+                          />
                           {inv.status === "draft" ? (
                             <button
                               type="button"

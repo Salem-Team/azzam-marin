@@ -6,7 +6,6 @@ import { useMemo, useState, type ReactNode } from "react";
 import {
   Activity,
   ArrowLeft,
-  Download,
   FileText,
   LayoutDashboard,
   Package,
@@ -20,8 +19,10 @@ import {
 
 import { StatusBadge, type StatusTone } from "@/components/dashboard/status-badge";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ToastProvider, useToast } from "@/components/ui/toast";
+import { buildPurchaseOrderDocument } from "@/lib/build-document-models";
 import { td } from "@/i18n/dashboard";
 import { purchaseInvoiceErrorMessage } from "@/i18n/import-finance";
 import { to, type OpsKey } from "@/i18n/ops";
@@ -80,7 +81,6 @@ import { getSupplierById } from "@/lib/suppliers-store";
 import { getWarehouseById, useWarehouses } from "@/lib/warehouses-store";
 import { getCountryLabel } from "@/lib/world-countries";
 import { useLocale } from "@/providers/locale-provider";
-import type { Locale } from "@/types/i18n";
 import type { ImportCostChargeKind } from "@/types/import-cost";
 import type { PurchaseInvoiceMatchState } from "@/types/purchase-invoice";
 import type {
@@ -169,59 +169,6 @@ function matchStateKey(state: PurchaseInvoiceMatchState): OpsKey {
 
 function chargeKindKey(kind: ImportCostChargeKind): OpsKey {
   return `po.charge.${kind}` as OpsKey;
-}
-
-function exportSingleOrderCsv(
-  order: PurchaseOrderRecord,
-  supplierLabel: string,
-  locale: Locale,
-): string {
-  const headers =
-    locale === "ar"
-      ? [
-          "الرقم",
-          "المورد",
-          "التاريخ",
-          "الحالة",
-          "العملة",
-          "كود الصنف",
-          "الكمية",
-          "السعر",
-          "المستلم",
-          "المتبقي",
-        ]
-      : [
-          "Number",
-          "Supplier",
-          "Date",
-          "Status",
-          "Currency",
-          "Item",
-          "Qty",
-          "UnitPrice",
-          "Received",
-          "Remaining",
-        ];
-  const lines = [headers.join(",")];
-  for (const line of order.lines) {
-    lines.push(
-      [
-        order.number,
-        supplierLabel,
-        order.orderDate,
-        order.status,
-        order.currency,
-        line.itemCode,
-        String(line.quantity),
-        String(line.unitPrice),
-        String(line.receivedQty),
-        String(outstandingQty(line)),
-      ]
-        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-        .join(","),
-    );
-  }
-  return lines.join("\n");
 }
 
 function SectionCard({
@@ -482,18 +429,6 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
     }
   }
 
-  function exportOrder() {
-    const csv = exportSingleOrderCsv(order, supplierLabel, locale);
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `azzam-marine-${order.number}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.push(to(locale, "po.toast.exported"));
-  }
-
   const actions: Array<{ status: PurchaseOrderStatus; label: OpsKey }> = [];
   if (order.status === "draft") {
     actions.push({ status: "submitted", label: "po.submit" });
@@ -651,14 +586,9 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
               {to(locale, a.label)}
             </button>
           ))}
-          <button
-            type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
-            onClick={exportOrder}
-          >
-            <Download className="size-3.5" aria-hidden />
-            {to(locale, "po.exportOrder")}
-          </button>
+          <DocumentExportMenu
+            getModel={() => buildPurchaseOrderDocument(order, locale)}
+          />
         </div>
       </div>
 

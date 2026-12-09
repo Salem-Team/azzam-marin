@@ -5,7 +5,10 @@ import { useMemo, useState } from "react";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { DocumentExportMenu } from "@/components/ui/document-export-menu";
+import { ToastProvider } from "@/components/ui/toast";
 import { tif } from "@/i18n/import-finance";
+import { todayIsoDate } from "@/lib/browser-entity-store";
 import { cn } from "@/lib/cn";
 import type { DateRangeValue } from "@/lib/date-range";
 import { formatMoney } from "@/lib/format";
@@ -14,6 +17,7 @@ import {
   buildProfitabilityDashboard,
   type ProfitabilityGranularity,
 } from "@/lib/profitability-dashboard";
+import { buildReportDocumentFromMatrix } from "@/lib/report-document-export";
 import { useImportShipments } from "@/lib/import-shipments-store";
 import { useSalesInvoices } from "@/lib/sales-invoices-store";
 import { useSalesReturns } from "@/lib/sales-returns-store";
@@ -22,7 +26,7 @@ import { useLocale } from "@/providers/locale-provider";
 
 type DimView = "items" | "customers" | "suppliers" | "containers";
 
-export function ProfitabilityDashboardWorkspace() {
+function ProfitabilityDashboardWorkspaceInner() {
   const { locale } = useLocale();
   const mounted = useClientMounted();
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
@@ -78,6 +82,29 @@ export function ProfitabilityDashboardWorkspace() {
     { id: "containers", label: "rpt.pfd.dim.containers" },
   ];
 
+  function buildExportModel() {
+    const headers =
+      locale === "ar"
+        ? ["الفترة", "الإيراد", "التكلفة", "الربح", "الهامش", "مستندات"]
+        : ["Period", "Revenue", "Cost", "Profit", "Margin", "Docs"];
+    const matrix = dash.buckets.map((b) => [
+      locale === "ar" ? b.labelAr : b.labelEn,
+      b.revenue,
+      b.estimatedCost,
+      b.estimatedProfit,
+      formatPctOrDash(b.grossMarginPct),
+      b.documentCount,
+    ]);
+    return buildReportDocumentFromMatrix({
+      locale,
+      title: tif(locale, "rpt.pfd.title"),
+      subtitle: tif(locale, dimButtons.find((d) => d.id === dim)!.label),
+      fileStem: `profitability-${granularity}-${todayIsoDate()}`,
+      headers,
+      matrix,
+    });
+  }
+
   return (
     <PageFrame className="am-page--flow gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -103,6 +130,10 @@ export function ProfitabilityDashboardWorkspace() {
             {tif(locale, "rpt.pfd.link.containers")}
           </Link>
           <DateRangeFilter value={period} onChange={setPeriod} />
+          <DocumentExportMenu
+            disabled={dash.buckets.length === 0}
+            getModel={() => buildExportModel()}
+          />
         </div>
       </div>
 
@@ -320,5 +351,13 @@ export function ProfitabilityDashboardWorkspace() {
         ) : null}
       </PageSurface>
     </PageFrame>
+  );
+}
+
+export function ProfitabilityDashboardWorkspace() {
+  return (
+    <ToastProvider>
+      <ProfitabilityDashboardWorkspaceInner />
+    </ToastProvider>
   );
 }

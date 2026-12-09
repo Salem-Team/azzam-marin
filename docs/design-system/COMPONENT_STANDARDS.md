@@ -13,6 +13,7 @@
 | CalendarMonth | `ui/calendar-month.tsx` |
 | ModalDialog | `ui/modal-dialog.tsx` |
 | ToastProvider / useToast | `ui/toast.tsx` |
+| DocumentExportMenu | `ui/document-export-menu.tsx` (PDF / Excel / Print for documents & reports) |
 | PaginationBar | `ui/pagination-bar.tsx` |
 | DateRangeFilter | `dashboard/date-range-filter.tsx` (dashboard + dense list modules only) |
 | Sidebar* | `layout/sidebar/` |

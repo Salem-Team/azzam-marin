@@ -1,13 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download } from "lucide-react";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
-import { ToastProvider, useToast } from "@/components/ui/toast";
+import { DocumentExportMenu } from "@/components/ui/document-export-menu";
+import { ToastProvider } from "@/components/ui/toast";
 import { tif } from "@/i18n/import-finance";
-import { to } from "@/i18n/ops";
 import { todayIsoDate } from "@/lib/browser-entity-store";
 import type { DateRangeValue } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
@@ -21,11 +20,11 @@ import {
   purchasingPoStatusCounts,
   purchasingPoTotalsByCurrency,
 } from "@/lib/purchasing-import-reports";
+import { buildReportDocumentFromMatrix } from "@/lib/report-document-export";
 import { useLocale } from "@/providers/locale-provider";
 
 function PurchasingImportReportInner() {
   const { locale } = useLocale();
-  const toast = useToast();
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
 
   const summary = useMemo(() => {
@@ -74,7 +73,7 @@ function PurchasingImportReportInner() {
     [period],
   );
 
-  function exportCsv() {
+  function buildExportModel() {
     const headers =
       locale === "ar"
         ? ["الشحنة", "المورد", "أمر الشراء", "الحالة", "قيمة البضاعة", "تكاليف", "استلامات"]
@@ -87,32 +86,22 @@ function PurchasingImportReportInner() {
             "Charges",
             "GR count",
           ];
-    const lines = [
-      headers.map((h) => `"${h}"`).join(","),
-      ...shipmentRows.map((r) =>
-        [
-          r.shipmentNumber,
-          r.supplierId,
-          r.poId,
-          r.status,
-          String(r.goodsValue),
-          String(r.importCharges),
-          String(r.grCount),
-        ]
-          .map((c) => `"${c.replace(/"/g, '""')}"`)
-          .join(","),
-      ),
-    ];
-    const blob = new Blob([lines.join("\n")], {
-      type: "text/csv;charset=utf-8",
+    const matrix = shipmentRows.map((r) => [
+      r.shipmentNumber,
+      r.supplierId,
+      r.poId,
+      r.status,
+      r.goodsValue,
+      r.importCharges,
+      r.grCount,
+    ]);
+    return buildReportDocumentFromMatrix({
+      locale,
+      title: tif(locale, "rpt.pi.title"),
+      fileStem: `purchasing-import-${todayIsoDate()}`,
+      headers,
+      matrix,
     });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `azzam-marine-purchasing-import-${todayIsoDate()}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.push(to(locale, "ops.exportSuccess"));
   }
 
   return (
@@ -121,15 +110,10 @@ function PurchasingImportReportInner() {
         <h1 className="am-text-page-title">{tif(locale, "rpt.pi.title")}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <DateRangeFilter value={period} onChange={setPeriod} />
-          <button
-            type="button"
-            className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
-            onClick={exportCsv}
+          <DocumentExportMenu
             disabled={shipmentRows.length === 0}
-          >
-            <Download className="size-3.5" aria-hidden />
-            {to(locale, "ops.export")}
-          </button>
+            getModel={() => buildExportModel()}
+          />
         </div>
       </div>
       <div className="am-kpi-grid">

@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { Suspense, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Download } from "lucide-react";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { InventoryReportsOverview } from "@/components/reports/inventory-reports-overview";
 import { StocktakingReportsPanel } from "@/components/reports/stocktaking-reports-panel";
 import { PaginationBar } from "@/components/ui/pagination-bar";
-import { ToastProvider, useToast } from "@/components/ui/toast";
+import { DocumentExportMenu } from "@/components/ui/document-export-menu";
+import { ToastProvider } from "@/components/ui/toast";
+import { buildReportDocumentFromCsv } from "@/lib/report-document-export";
 import { tir } from "@/i18n/inventory-reports";
-import { to } from "@/i18n/ops";
 import { resolveDatePreset, type DateRangeValue } from "@/lib/date-range";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import {
@@ -119,16 +119,6 @@ function parseStkView(raw: string | null): StocktakingReportView {
   return "summary";
 }
 
-function downloadCsv(filename: string, csv: string) {
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 function pageSlice<T>(rows: readonly T[], page: number, pageSize: number): T[] {
   const start = (page - 1) * pageSize;
   return rows.slice(start, start + pageSize);
@@ -136,7 +126,6 @@ function pageSlice<T>(rows: readonly T[], page: number, pageSize: number): T[] {
 
 function ReportsInner() {
   const { locale, dir } = useLocale();
-  const toast = useToast();
   const searchParams = useSearchParams();
   const warehouses = useWarehouses();
   const items = useItems();
@@ -395,57 +384,60 @@ function ReportsInner() {
     setPage(1);
   }
 
-  function onExport() {
-    if (availability.status === "blocked") {
-      toast.push(tir(locale, "ir.blocked.title"), "error");
-      return;
+  function buildInventoryExportCsv(): { csv: string; name: string } | null {
+    if (availability.status === "blocked") return null;
+    let csv = "";
+    let name = "inventory-report.csv";
+    if (tab === "qty-per-item") {
+      const rows = buildQtyPerItemReport(balances, warehouses, items, {
+        warehouseId: warehouseId || undefined,
+      });
+      csv = exportQtyPerItemCsv(rows, locale);
+      name = "qty-per-item.csv";
+    } else if (tab === "inventory-value") {
+      csv = exportInventoryValueCsv(valueReport.rows, locale);
+      name = "inventory-value.csv";
+    } else if (tab === "low-stock") {
+      csv = exportLowStockReportCsv(lowRows, locale);
+      name = "low-stock.csv";
+    } else if (tab === "slow-moving") {
+      csv = exportSlowMovingCsv(slowRows, locale);
+      name = "slow-moving.csv";
+    } else if (tab === "best-selling") {
+      csv = exportBestSellingCsv(bestRows, locale);
+      name = "best-selling.csv";
+    } else if (tab === "fast-moving") {
+      csv = exportFastMovingCsv(fastRows, locale);
+      name = "fast-moving.csv";
+    } else if (tab === "stock-movements") {
+      csv = exportMovementReportCsv(movementRows, locale);
+      name = "stock-movements.csv";
+    } else if (tab === "transfers") {
+      csv = exportTransferReportCsv(transferRows, locale);
+      name = "transfers.csv";
+    } else if (tab === "adjustments") {
+      csv = exportAdjustmentReportCsv(adjustmentRows, locale);
+      name = "adjustments.csv";
+    } else if (tab === "purchase-receipts") {
+      csv = exportPurchaseReceiptReportCsv(purchaseReceiptRows, locale);
+      name = "purchase-receipts.csv";
+    } else if (tab === "stocktaking") {
+      csv = stkExportRef.current?.() ?? "";
+      name = "stocktaking-report.csv";
     }
-    try {
-      let csv = "";
-      let name = "inventory-report.csv";
-      if (tab === "qty-per-item") {
-        const rows = buildQtyPerItemReport(balances, warehouses, items, {
-          warehouseId: warehouseId || undefined,
-        });
-        csv = exportQtyPerItemCsv(rows, locale);
-        name = "qty-per-item.csv";
-      } else if (tab === "inventory-value") {
-        csv = exportInventoryValueCsv(valueReport.rows, locale);
-        name = "inventory-value.csv";
-      } else if (tab === "low-stock") {
-        csv = exportLowStockReportCsv(lowRows, locale);
-        name = "low-stock.csv";
-      } else if (tab === "slow-moving") {
-        csv = exportSlowMovingCsv(slowRows, locale);
-        name = "slow-moving.csv";
-      } else if (tab === "best-selling") {
-        csv = exportBestSellingCsv(bestRows, locale);
-        name = "best-selling.csv";
-      } else if (tab === "fast-moving") {
-        csv = exportFastMovingCsv(fastRows, locale);
-        name = "fast-moving.csv";
-      } else if (tab === "stock-movements") {
-        csv = exportMovementReportCsv(movementRows, locale);
-        name = "stock-movements.csv";
-      } else if (tab === "transfers") {
-        csv = exportTransferReportCsv(transferRows, locale);
-        name = "transfers.csv";
-      } else if (tab === "adjustments") {
-        csv = exportAdjustmentReportCsv(adjustmentRows, locale);
-        name = "adjustments.csv";
-      } else if (tab === "purchase-receipts") {
-        csv = exportPurchaseReceiptReportCsv(purchaseReceiptRows, locale);
-        name = "purchase-receipts.csv";
-      } else if (tab === "stocktaking") {
-        csv = stkExportRef.current?.() ?? "";
-        name = "stocktaking-report.csv";
-      }
-      if (!csv) return;
-      downloadCsv(name, csv);
-      toast.push(to(locale, "ops.exportSuccess"));
-    } catch {
-      toast.push(to(locale, "ops.saveError"), "error");
-    }
+    if (!csv) return null;
+    return { csv, name };
+  }
+
+  function buildExportModel() {
+    const payload = buildInventoryExportCsv();
+    if (!payload) return null;
+    return buildReportDocumentFromCsv({
+      locale,
+      title: tir(locale, "ir.title"),
+      csv: payload.csv,
+      fileStem: payload.name.replace(/\.csv$/i, ""),
+    });
   }
 
   function classLabel(c: SlowMovingClass): string {
@@ -485,15 +477,10 @@ function ReportsInner() {
               </option>
             ))}
           </select>
-          <button
-            type="button"
-            className="am-btn-secondary inline-flex h-9 items-center gap-1.5 text-[12.5px]"
-            onClick={onExport}
+          <DocumentExportMenu
             disabled={availability.status === "blocked"}
-          >
-            <Download className="size-3.5" aria-hidden />
-            {tir(locale, "ir.export")}
-          </button>
+            getModel={() => buildExportModel()}
+          />
         </div>
       </div>
 

@@ -5,7 +5,9 @@ import { use, useMemo } from "react";
 
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ToastProvider, useToast } from "@/components/ui/toast";
+import { buildPurchaseInvoiceDocument } from "@/lib/build-document-models";
 import { purchaseInvoiceErrorMessage, tif } from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
 import { buildPurchaseInvoiceApBreakdown } from "@/lib/accounts-payable";
@@ -275,6 +277,9 @@ function Inner({ id }: { id: string }) {
                   : "pending"
             }
             label={invoice.status}
+          />
+          <DocumentExportMenu
+            getModel={() => buildPurchaseInvoiceDocument(invoice, locale)}
           />
           {invoice.status === "draft" ? (
             <button
