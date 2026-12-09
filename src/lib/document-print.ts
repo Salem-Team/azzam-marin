@@ -3,18 +3,22 @@ import { buildDocumentHtml } from "@/lib/document-html";
 import type { DocumentExportModel } from "@/lib/document-export-model";
 
 /**
- * Open a branded print/PDF layout in a new tab.
+ * PDF export: always download a printable HTML document, and best-effort open
+ * a preview tab via document.write (no noopener — that returns a null handle).
  *
- * Uses `window.open("")` + `document.write` (no `noopener`) so the handle is
- * usable. Blob URLs alone often leave an empty about:blank tab in embedded
- * browsers / strict popup policies. Falls back to downloading .html.
+ * Frontend-only: users Save as PDF from the browser print dialog / preview.
  */
 export function openDocumentPdf(model: DocumentExportModel): boolean {
   try {
     const html = buildDocumentHtml(model);
-    const win = window.open("", "_blank");
-    if (win) {
-      try {
+    const filename = `${model.fileStem}.html`;
+
+    // Guaranteed deliverable — works when popups / blob tabs are blocked.
+    downloadBlob(new Blob([html], { type: "text/html;charset=utf-8" }), filename);
+
+    try {
+      const win = window.open("", "_blank");
+      if (win?.document) {
         win.document.open();
         win.document.write(html);
         win.document.close();
@@ -23,20 +27,11 @@ export function openDocumentPdf(model: DocumentExportModel): boolean {
         } catch {
           /* ignore */
         }
-        return true;
-      } catch {
-        try {
-          win.close();
-        } catch {
-          /* ignore */
-        }
       }
+    } catch {
+      /* download already succeeded */
     }
 
-    downloadBlob(
-      new Blob([html], { type: "text/html;charset=utf-8" }),
-      `${model.fileStem}.html`,
-    );
     return true;
   } catch {
     return false;
@@ -59,8 +54,11 @@ export function printDocument(model: DocumentExportModel): boolean {
     const doc = iframe.contentDocument ?? win?.document;
     if (!win || !doc) {
       iframe.remove();
-      // Last resort: open printable tab / download.
-      return openDocumentPdf(model);
+      downloadBlob(
+        new Blob([html], { type: "text/html;charset=utf-8" }),
+        `${model.fileStem}.html`,
+      );
+      return true;
     }
 
     doc.open();
@@ -86,7 +84,6 @@ export function printDocument(model: DocumentExportModel): boolean {
       }
     };
 
-    // Allow Cairo font + layout to settle before print.
     window.setTimeout(triggerPrint, 400);
     return true;
   } catch {
