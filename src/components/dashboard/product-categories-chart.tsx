@@ -142,9 +142,32 @@ export function ProductCategoriesChart({
       }
     >
       {data.length === 0 ? (
-        <p className="px-3 py-8 text-center text-[12.5px] font-medium text-[var(--am-text-secondary)]">
-          {td(locale, "chart.categoriesEmpty")}
-        </p>
+        <div className="flex flex-col items-center justify-center gap-3 py-2">
+          {/* Designed empty silhouette — muted ring matching reference empty crop */}
+          <div className="relative size-[132px] shrink-0" aria-hidden>
+            <svg viewBox="0 0 128 128" className="size-full -rotate-90">
+              <circle
+                cx="64"
+                cy="64"
+                r="42"
+                fill="none"
+                stroke="color-mix(in srgb, var(--am-blue-700) 14%, var(--am-surface-page))"
+                strokeWidth="14"
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span className="text-[15px] font-bold tabular-nums text-[var(--am-text-primary)]">
+                0
+              </span>
+              <span className="mt-0.5 max-w-[5.5rem] text-[10px] font-medium text-[var(--am-text-secondary)]">
+                {centerSecondary}
+              </span>
+            </div>
+          </div>
+          <p className="max-w-[16rem] px-2 text-center text-[12px] font-medium leading-snug text-[var(--am-text-secondary)]">
+            {td(locale, "chart.categoriesEmpty")}
+          </p>
+        </div>
       ) : (
         <DonutChartPanel
           data={data}

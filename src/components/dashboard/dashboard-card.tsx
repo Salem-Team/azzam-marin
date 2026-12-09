@@ -68,7 +68,7 @@ export function DashboardCard({
     <section
       data-navigable={navigable ? "true" : undefined}
       className={cn(
-        "am-dashboard-card relative flex min-h-0 min-w-0 flex-col rounded-[14px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-card)]",
+        "am-dashboard-card relative flex min-h-0 min-w-0 flex-col rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-card)]",
         !className?.includes("h-") && "h-full",
         !className?.includes("overflow-") && "overflow-hidden",
         navigable &&

@@ -81,7 +81,7 @@ export function NavigationGroup({
               aria-hidden
             />
           ) : null}
-          <span className="min-w-0 whitespace-normal break-words leading-snug">
+          <span className="min-w-0 truncate leading-snug" title={label}>
             {label}
           </span>
         </span>

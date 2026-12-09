@@ -1,0 +1,33 @@
+{
+  "sidebar": {
+    "w": 220,
+    "pct": 15.28
+  },
+  "kpiLeftToRight": [
+    "السيولة المتاحة",
+    "إجمالي المبيعات",
+    "قيمة المخزون",
+    "إجمالي الربح (تقديري)",
+    "شحنات قادمة",
+    "نواقص المخزون"
+  ],
+  "kpiLefts": [
+    18,
+    217,
+    417,
+    616,
+    815,
+    1015
+  ],
+  "midLeftToRight": [
+    "sales-distribution",
+    "sales-trend",
+    "quick-actions"
+  ],
+  "botLeftToRight": [
+    "recent-ops",
+    "shipments",
+    "exchange-rates"
+  ],
+  "overflowX": false
+}

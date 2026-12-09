@@ -73,7 +73,7 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
       aria-label={`${td(locale, "dash.goTo")} ${label}`}
       dir={dir}
       className={cn(
-        "group flex h-full min-h-[128px] min-w-0 flex-col justify-between rounded-[14px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3.5",
+        "group flex h-full min-h-[118px] min-w-0 flex-col justify-between rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-3",
         "shadow-[var(--am-shadow-card)] outline-none am-transition-colors",
         "hover:border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] hover:shadow-[var(--am-shadow-md)]",
         "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
@@ -89,17 +89,17 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
         </p>
         <span
           className={cn(
-            "inline-flex size-11 shrink-0 items-center justify-center rounded-full am-transition-transform group-hover:scale-[1.04]",
+            "inline-flex size-10 shrink-0 items-center justify-center rounded-full am-transition-transform group-hover:scale-[1.04]",
             TONES[kpi.tone],
           )}
         >
-          <Icon className="size-[20px]" aria-hidden />
+          <Icon className="size-[18px]" aria-hidden />
         </span>
       </div>
 
       <p
         className={cn(
-          "am-text-financial mt-2.5 text-start text-[22px] font-extrabold tracking-tight sm:text-[23px]",
+          "am-text-financial mt-2 text-start text-[20px] font-extrabold tracking-tight sm:text-[22px]",
           kpi.tone === "red"
             ? "text-[var(--am-danger-600)]"
             : kpi.tone === "orange"

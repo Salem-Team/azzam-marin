@@ -66,7 +66,10 @@ export function NavigationItem({
         aria-hidden
       />
       {!isCompact ? (
-        <span className="min-w-0 flex-1 whitespace-normal break-words text-[12.5px] font-medium leading-snug">
+        <span
+          className="min-w-0 flex-1 truncate text-[12.5px] font-medium leading-snug"
+          title={label}
+        >
           {label}
         </span>
       ) : (

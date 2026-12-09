@@ -22,8 +22,8 @@ export function DashboardWelcome({
       className={cn(
         "relative overflow-hidden rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-navy-900)] shadow-[var(--am-shadow-md)]",
         /* Reference ribbon ≈97/576 → compact desktop height */
-        "min-h-[120px] sm:min-h-[128px]",
-        "lg:min-h-0 lg:h-[132px] xl:h-[140px]",
+        "min-h-[112px] sm:min-h-[120px]",
+        "lg:min-h-0 lg:h-[120px] xl:h-[128px]",
       )}
     >
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[12px]">

@@ -29,7 +29,7 @@ export function DashboardHome() {
   );
 
   return (
-    <div className="am-dash-home relative flex w-full min-w-0 flex-col gap-2.5 lg:gap-2.5">
+    <div className="am-dash-home relative flex w-full min-w-0 flex-col gap-2 lg:gap-2">
       <div className="am-dash-waves" aria-hidden />
 
       <div className="relative z-[1] shrink-0">

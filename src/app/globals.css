@@ -98,8 +98,8 @@
   --am-nav-icon-active: #ffffff;
   --am-nav-label: #c4d8ed;
 
-  /* Wider rail so Arabic nav labels stay complete (no mid-glyph clip). ≈17% @1440. */
-  --am-sidebar-expanded: clamp(200px, 17vw, 260px);
+  /* Client reference rail ≈15.3% @1440 (220px). Long AR labels truncate with title. */
+  --am-sidebar-expanded: clamp(168px, 15.3vw, 220px);
   --am-sidebar-collapsed: 64px;
   --am-topbar-height: 48px;
   --am-mobile-topbar-height: 52px;
@@ -1915,7 +1915,7 @@ a.am-activity-item {
 
 .am-dash-mid-grid > * {
   min-width: 0;
-  min-height: 260px;
+  min-height: 240px;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -1938,15 +1938,15 @@ a.am-activity-item {
 }
 
 @media (min-width: 1100px) {
-  /* Forced dir=ltr: Distribution | Trend | Quick */
+  /* Forced dir=ltr: Distribution | Trend | Quick — compact to match mockup crop */
   .am-dash-mid-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.88fr);
-    gap: 0.875rem;
-    min-height: 300px;
+    gap: 0.75rem;
+    min-height: 268px;
   }
 
   .am-dash-mid-grid > * {
-    min-height: 300px;
+    min-height: 268px;
   }
 
   .am-dash-mid-grid > :last-child:nth-child(odd) {
@@ -2131,7 +2131,7 @@ a.am-activity-item {
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  min-height: 240px;
+  min-height: 220px;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -2156,12 +2156,12 @@ a.am-activity-item {
 @media (min-width: 1100px) {
   .am-dash-bottom-grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 0.875rem;
-    min-height: 280px;
+    gap: 0.75rem;
+    min-height: 248px;
   }
 
   .am-dash-bottom-grid > * {
-    min-height: 280px;
+    min-height: 248px;
   }
 
   /* Recent (left, widest) */
