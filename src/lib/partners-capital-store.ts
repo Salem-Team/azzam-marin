@@ -52,7 +52,27 @@ let ownershipMethod: OwnershipMethod = "capital_pro_rata";
 let hydrated = false;
 let hydrateScheduled = false;
 
+const EMPTY_DASHBOARD: PartnersCapitalDashboard = {
+  partnerCount: 0,
+  activeCount: 0,
+  totalCapital: 0,
+  ownershipMethod: "capital_pro_rata",
+  totalAllocatedProfit: 0,
+  totalWithdrawals: 0,
+  rows: [],
+};
+
+/** Stable snapshot for useSyncExternalStore — must not allocate a new object each read. */
+let dashboardSnapshot: PartnersCapitalDashboard = EMPTY_DASHBOARD;
+
+function refreshDashboardSnapshot(): void {
+  dashboardSnapshot = hydrated
+    ? buildPartnersCapitalDashboard()
+    : EMPTY_DASHBOARD;
+}
+
 function emit() {
+  refreshDashboardSnapshot();
   for (const l of listeners) l();
 }
 
@@ -251,16 +271,8 @@ export function usePostedPartnerCapitalTotal(): number {
 export function usePartnersCapitalDashboard(): PartnersCapitalDashboard {
   return useSyncExternalStore(
     subscribe,
-    () => buildPartnersCapitalDashboard(),
-    () => ({
-      partnerCount: 0,
-      activeCount: 0,
-      totalCapital: 0,
-      ownershipMethod: "capital_pro_rata",
-      totalAllocatedProfit: 0,
-      totalWithdrawals: 0,
-      rows: [],
-    }),
+    () => dashboardSnapshot,
+    () => EMPTY_DASHBOARD,
   );
 }
 

@@ -74,8 +74,14 @@ function PartnersInner() {
 
   const nextCode = hydrated ? peekNextPartnerCode() : "PTR-…";
 
-  const suggestedProfit =
-    profitReportTotals(buildProfitReport()).estimatedProfit;
+  let suggestedProfit = 0;
+  if (hydrated) {
+    try {
+      suggestedProfit = profitReportTotals(buildProfitReport()).estimatedProfit;
+    } catch {
+      suggestedProfit = 0;
+    }
+  }
 
   const openFy = useMemo(
     () =>
