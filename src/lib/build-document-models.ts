@@ -75,8 +75,11 @@ export function buildPurchaseInvoiceDocument(
   locale: Locale,
 ): DocumentExportModel {
   const supplier = getSupplierById(invoice.supplierId);
-  const po = getPurchaseOrderById(invoice.purchaseOrderId);
-  const total = purchaseInvoiceTotal(invoice);
+  const po = invoice.purchaseOrderId
+    ? getPurchaseOrderById(invoice.purchaseOrderId)
+    : undefined;
+  const lines = invoice.lines ?? [];
+  const total = purchaseInvoiceTotal({ ...invoice, lines });
   const supplierName =
     (locale === "ar" ? supplier?.nameAr : supplier?.nameEn) ??
     invoice.supplierId;
@@ -104,7 +107,7 @@ export function buildPurchaseInvoiceDocument(
     },
   ];
 
-  const rows: DocumentTableRow[] = invoice.lines.map((line) => {
+  const rows: DocumentTableRow[] = lines.map((line) => {
     const item = getItemById(line.itemId);
     const name =
       (locale === "ar" ? item?.nameAr : item?.nameEn) ?? line.itemId;
@@ -137,19 +140,19 @@ export function buildPurchaseInvoiceDocument(
       },
       {
         label: locale === "ar" ? "أمر الشراء" : "Purchase order",
-        value: po?.number ?? invoice.purchaseOrderId,
+        value: po?.number ?? invoice.purchaseOrderId ?? "—",
       },
       {
         label: locale === "ar" ? "تاريخ الفاتورة" : "Invoice date",
-        value: formatIsoDate(invoice.invoiceDate, locale),
+        value: formatIsoDate(invoice.invoiceDate || "", locale),
       },
       {
         label: locale === "ar" ? "تاريخ الاستحقاق" : "Due date",
-        value: formatIsoDate(invoice.dueDate, locale),
+        value: formatIsoDate(invoice.dueDate || "", locale),
       },
       {
         label: locale === "ar" ? "طريقة الدفع" : "Payment",
-        value: invoice.paymentMethod ?? "credit",
+        value: String(invoice.paymentMethod ?? "credit"),
       },
       {
         label: locale === "ar" ? "العملة" : "Currency",

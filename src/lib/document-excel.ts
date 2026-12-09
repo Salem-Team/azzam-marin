@@ -1,8 +1,8 @@
 import { downloadBlob } from "@/lib/download-blob";
 import type { DocumentExportModel } from "@/lib/document-export-model";
 
-function xmlEscape(value: string): string {
-  return value
+function xmlEscape(value: string | number | null | undefined): string {
+  return String(value ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")

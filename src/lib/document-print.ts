@@ -1,28 +1,42 @@
+import { downloadBlob } from "@/lib/download-blob";
 import { buildDocumentHtml } from "@/lib/document-html";
 import type { DocumentExportModel } from "@/lib/document-export-model";
 
 /**
- * Open branded HTML in a new tab via Blob URL.
- * Avoids `window.open(..., "noopener")` which returns null and blocks document.write.
+ * Open a branded print/PDF layout in a new tab.
+ *
+ * Uses `window.open("")` + `document.write` (no `noopener`) so the handle is
+ * usable. Blob URLs alone often leave an empty about:blank tab in embedded
+ * browsers / strict popup policies. Falls back to downloading .html.
  */
 export function openDocumentPdf(model: DocumentExportModel): boolean {
   try {
     const html = buildDocumentHtml(model);
-    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const opened = window.open(url, "_blank");
-    if (!opened) {
-      // Popup blocked — fall back to same-tab navigation.
-      const a = document.createElement("a");
-      a.href = url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+    const win = window.open("", "_blank");
+    if (win) {
+      try {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        try {
+          win.focus();
+        } catch {
+          /* ignore */
+        }
+        return true;
+      } catch {
+        try {
+          win.close();
+        } catch {
+          /* ignore */
+        }
+      }
     }
-    // Revoke after the new document has had time to load the blob.
-    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+
+    downloadBlob(
+      new Blob([html], { type: "text/html;charset=utf-8" }),
+      `${model.fileStem}.html`,
+    );
     return true;
   } catch {
     return false;
@@ -45,7 +59,8 @@ export function printDocument(model: DocumentExportModel): boolean {
     const doc = iframe.contentDocument ?? win?.document;
     if (!win || !doc) {
       iframe.remove();
-      return false;
+      // Last resort: open printable tab / download.
+      return openDocumentPdf(model);
     }
 
     doc.open();

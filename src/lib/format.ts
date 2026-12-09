@@ -74,6 +74,7 @@ export function formatMoney(
  * Bare dates are parsed as UTC noon so SSR/client calendar labels stay aligned.
  */
 export function formatIsoDate(iso: string, locale: Locale = "en"): string {
+  if (iso == null || iso === "") return "—";
   const bare = /^\d{4}-\d{2}-\d{2}$/.test(iso);
   let d: Date;
   if (bare) {

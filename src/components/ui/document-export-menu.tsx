@@ -147,6 +147,7 @@ export function DocumentExportMenu({
   }, [open, close, updateCoords]);
 
   function run(action: "pdf" | "excel" | "print") {
+    // Keep window.open / download inside the click gesture — close UI after.
     try {
       const model = getModel();
       if (!model) {
@@ -170,7 +171,8 @@ export function DocumentExportMenu({
           ok ? "success" : "error",
         );
       }
-    } catch {
+    } catch (err) {
+      console.error("[document-export]", err);
       toast.push(tdx(locale, "dx.toast.error"), "error");
     }
     close();
