@@ -794,7 +794,17 @@ describe("accounting-e2e-scenarios §10", () => {
   });
 
   it("negative — bank-funded payment maps insufficient-funds; void reverses once", () => {
-    const bank = listBankAccounts().find((b) => b.code === "BANK-USD")!;
+    // Disposable empty bank — seed BANK-USD may carry demo opening funds.
+    const bank = createBankAccount({
+      code: "BANK-EMPTY-NEG",
+      nameEn: "Empty USD",
+      nameAr: "فارغ دولار",
+      bankName: "Demo",
+      accountNumber: "****0000",
+      currency: "USD",
+      status: "active",
+      openingBalance: "0",
+    });
     const supplier = createSupplier(supplierForm("SUP-NEG"));
     const over = createReceiptPayment({
       type: "payment",

@@ -1,5 +1,11 @@
 import type { Locale } from "@/types/i18n";
 
+export {
+  hasNonLatinDigits,
+  normalizeNumericInput,
+  toLatinDigits,
+} from "@/lib/latin-digits";
+
 /**
  * Product display timezone for clock fields.
  * Server Node often runs in UTC while browsers use the operator TZ; without a
@@ -101,6 +107,7 @@ export function formatDisplayDate(
     year: "numeric",
     month: "long",
     day: "numeric",
+    numberingSystem: "latn",
     timeZone: PRODUCT_DISPLAY_TIMEZONE,
   }).format(d);
 }

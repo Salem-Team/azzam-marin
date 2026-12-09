@@ -13,7 +13,7 @@ import { todayIsoDate } from "@/lib/browser-entity-store";
 import { useBankAccounts } from "@/lib/bank-accounts-store";
 import { useCashboxes } from "@/lib/cashboxes-store";
 import { canViewCostClass } from "@/lib/cost-visibility";
-import { formatMoney, formatPercent } from "@/lib/format";
+import { formatCount, formatMoney, formatPercent } from "@/lib/format";
 import { useFiscalYears } from "@/lib/fiscal-years-store";
 import {
   buildProfitReport,
@@ -135,8 +135,8 @@ function PartnersInner() {
       setShareValue("");
       toast.push(
         locale === "ar"
-          ? `مساهمة ${created.amount.toLocaleString("en-US")} ${created.currency}`
-          : `Share recorded ${created.amount.toLocaleString("en-US")} ${created.currency}`,
+          ? `مساهمة ${formatCount(created.amount)} ${created.currency}`
+          : `Share recorded ${formatCount(created.amount)} ${created.currency}`,
       );
     } catch (e) {
       const msg = e instanceof Error ? e.message : "error";

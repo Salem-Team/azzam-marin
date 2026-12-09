@@ -15,7 +15,10 @@ import {
   listBankAccounts,
   transferBetweenBankAccounts,
 } from "@/lib/bank-accounts-store";
-import { __resetCashboxesStoreForTests } from "@/lib/cashboxes-store";
+import {
+  __resetCashboxesStoreForTests,
+  createCashbox,
+} from "@/lib/cashboxes-store";
 import {
   buildCustomerHistorySummary,
   listArAgingRows,
@@ -494,12 +497,21 @@ describe("erp-financial-integration", () => {
 
   it("cashbox payment cannot drive balance negative", () => {
     const supplier = createSupplier(supplierForm("SUP-NEG"));
+    // Disposable zero-balance box — seed MAIN may carry demo opening funds.
+    const empty = createCashbox({
+      code: "EMPTY-NEG",
+      nameEn: "Empty",
+      nameAr: "فارغ",
+      currency: "USD",
+      status: "active",
+      openingBalance: "0",
+    });
     const over = createReceiptPayment({
       type: "payment",
       partyType: "supplier",
       partyId: supplier.id,
       funding: "cashbox",
-      cashboxId: "cb-main",
+      cashboxId: empty.id,
       bankAccountId: "",
       amount: "1",
       currency: "USD",

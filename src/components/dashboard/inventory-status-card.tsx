@@ -8,6 +8,7 @@ import { DonutChartPanel } from "@/components/dashboard/donut-chart-panel";
 import { ViewAllLink } from "@/components/dashboard/view-all-link";
 import { AM_CHART_PALETTE } from "@/config/chart-palette";
 import { td, type DashboardKey } from "@/i18n/dashboard";
+import { formatCount } from "@/lib/format";
 import { buildInventoryStatusSlices } from "@/lib/inventory-operations";
 import { useWarehouseStock } from "@/lib/inventory-stock-store";
 import { useItems } from "@/lib/items-store";
@@ -15,7 +16,6 @@ import { useLocale } from "@/providers/locale-provider";
 
 export function InventoryStatusCard() {
   const { locale } = useLocale();
-  const tag = locale === "ar" ? "ar-EG" : "en-US";
   const balances = useWarehouseStock();
   const items = useItems();
 
@@ -61,7 +61,7 @@ export function InventoryStatusCard() {
     color: row.color,
     value: (
       <>
-        <span className="font-semibold">{row.count.toLocaleString(tag)}</span>
+        <span className="font-semibold">{formatCount(row.count, locale)}</span>
         <span className="ms-1 font-medium text-[var(--am-text-secondary)]">
           ({pct(row.count)}%)
         </span>
@@ -88,13 +88,13 @@ export function InventoryStatusCard() {
         <DonutChartPanel
           data={data}
           legendItems={legendItems}
-          centerPrimary={total.toLocaleString(tag)}
+          centerPrimary={formatCount(total, locale)}
           centerSecondary={td(locale, "chart.totalItems")}
           tooltipFormatter={(value, _name, payload) => {
             const row = rows.find((r) => r.id === payload.id);
             return row
-              ? `${value.toLocaleString(tag)} (${pct(row.count)}%)`
-              : value.toLocaleString(tag);
+              ? `${formatCount(value, locale)} (${pct(row.count)}%)`
+              : formatCount(value, locale);
           }}
           size="sm"
         />

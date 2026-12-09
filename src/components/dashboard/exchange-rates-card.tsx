@@ -12,7 +12,7 @@ import {
   getLatestExchangeRate,
   useExchangeRates,
 } from "@/lib/exchange-rates-store";
-import { formatPercent } from "@/lib/format";
+import { formatIsoDate, formatPercent } from "@/lib/format";
 import { useLocale } from "@/providers/locale-provider";
 
 /**
@@ -75,8 +75,6 @@ export function ExchangeRatesCard() {
               </p>
               <p className="mt-0.5 text-[11px] text-[var(--am-text-secondary)]">
                 {td(locale, "fx.rate")}
-                {" · "}
-                <span dir="ltr">{usdRow.effectiveDate}</span>
               </p>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-0.5">
@@ -104,9 +102,17 @@ export function ExchangeRatesCard() {
             </div>
           </li>
           <li className="px-3.5 py-2.5 text-[11.5px] text-[var(--am-text-secondary)]">
-            {locale === "ar"
-              ? "المُدار في النظام: دولار/جنيه فقط (الملحق §27–28)."
-              : "Managed in-app: USD/EGP only (annex §27–28)."}
+            <span>
+              {locale === "ar" ? "آخر تحديث" : "Last update"}
+              {": "}
+            </span>
+            <span dir="ltr">{formatIsoDate(usdRow.effectiveDate, locale)}</span>
+            <span className="mx-1 text-[var(--am-border-strong)]">·</span>
+            <span>
+              {locale === "ar"
+                ? "دولار/جنيه فقط (الملحق §27–28)"
+                : "USD/EGP only (annex §27–28)"}
+            </span>
           </li>
         </ul>
       )}

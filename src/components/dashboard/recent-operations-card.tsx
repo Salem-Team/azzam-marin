@@ -20,7 +20,10 @@ import {
   purchaseInvoiceTotal,
   usePurchaseInvoices,
 } from "@/lib/purchase-invoices-store";
-import { purchaseInvoiceDetailsHref } from "@/lib/record-routes";
+import {
+  purchaseInvoiceDetailsHref,
+  salesInvoicesHref,
+} from "@/lib/record-routes";
 import {
   salesInvoiceTotal,
   useSalesInvoices,
@@ -113,7 +116,7 @@ export function RecentOperationsCard({
       const amount = salesInvoiceTotal(inv);
       next.push({
         id: inv.number || inv.id,
-        href: "/sales-invoices",
+        href: salesInvoicesHref({ highlight: inv.id }),
         operationEn: "Sales invoice",
         operationAr: "فاتورة مبيعات",
         date: inv.invoiceDate || inv.updatedAt,

@@ -405,7 +405,28 @@ export type ImportFinanceKey =
   | "rp.allocation.noInvoiceLink"
   | "rp.allocation.fifoHint"
   | "rp.allocation.draft"
-  | "rp.err.insufficient-funds";
+  | "rp.err.insufficient-funds"
+  | "rp.err.insufficient-funds.detail"
+  | "rp.err.currency-mismatch"
+  | "rp.err.cashbox-required"
+  | "rp.err.bank-required"
+  | "rp.err.no-funding"
+  | "rp.err.overpayment"
+  | "rp.err.invoice-not-posted"
+  | "rp.err.invoice-currency-mismatch"
+  | "rp.err.invoice-already-settled"
+  | "rp.err.invoice-customer-mismatch"
+  | "rp.err.invoice-supplier-mismatch"
+  | "rp.err.unknown-invoice"
+  | "rp.err.invoice-link-invalid"
+  | "rp.err.generic"
+  | "rp.funding.balance"
+  | "rp.funding.shortfall"
+  | "rp.funding.fundHint"
+  | "rp.post.blockedFunds"
+  | "rp.outstanding"
+  | "rp.save.blockedOverpay"
+  | "rp.save.blockedSettled";
 
 const en: Record<ImportFinanceKey, string> = {
   "ish.title": "Import shipments",
@@ -831,6 +852,28 @@ const en: Record<ImportFinanceKey, string> = {
   "rp.allocation.fifoHint": "FIFO aging may apply",
   "rp.allocation.draft": "Draft — not posted",
   "rp.err.insufficient-funds": "Insufficient cash/bank balance",
+  "rp.err.insufficient-funds.detail":
+    "Available {available}; payment needs {needed}. Fund the cashbox/bank first.",
+  "rp.err.currency-mismatch": "Treasury currency must match the voucher.",
+  "rp.err.cashbox-required": "Select a cashbox.",
+  "rp.err.bank-required": "Select a bank account.",
+  "rp.err.no-funding": "Select cashbox or bank funding.",
+  "rp.err.overpayment": "Amount exceeds invoice outstanding.",
+  "rp.err.invoice-not-posted": "Linked invoice is not posted.",
+  "rp.err.invoice-currency-mismatch": "Invoice currency must match the voucher.",
+  "rp.err.invoice-already-settled": "This invoice has no remaining balance to collect.",
+  "rp.err.invoice-customer-mismatch": "Invoice customer does not match the selected party.",
+  "rp.err.invoice-supplier-mismatch": "Invoice supplier does not match the selected party.",
+  "rp.err.unknown-invoice": "Linked invoice was not found.",
+  "rp.err.invoice-link-invalid": "Invoice link is not valid for this voucher type.",
+  "rp.err.generic": "Could not save the voucher.",
+  "rp.funding.balance": "Available",
+  "rp.funding.shortfall": "Shortfall",
+  "rp.funding.fundHint": "Open Cashboxes to add an opening balance, then retry Post.",
+  "rp.post.blockedFunds": "Cannot post — insufficient funds",
+  "rp.outstanding": "Outstanding",
+  "rp.save.blockedOverpay": "Reduce the amount to the invoice outstanding.",
+  "rp.save.blockedSettled": "Invoice is fully settled — nothing left to collect.",
 };
 
 const ar: Record<ImportFinanceKey, string> = {
@@ -1256,6 +1299,28 @@ const ar: Record<ImportFinanceKey, string> = {
   "rp.allocation.fifoHint": "قد يُطبَّق عبر FIFO",
   "rp.allocation.draft": "مسودة — غير مرحّل",
   "rp.err.insufficient-funds": "رصيد الصندوق/البنك غير كافٍ",
+  "rp.err.insufficient-funds.detail":
+    "المتاح {available}؛ المطلوب {needed}. موّل الصندوق/البنك أولاً.",
+  "rp.err.currency-mismatch": "عملة الخزينة يجب أن تطابق عملة السند.",
+  "rp.err.cashbox-required": "اختر صندوقاً.",
+  "rp.err.bank-required": "اختر حساباً بنكياً.",
+  "rp.err.no-funding": "اختر تمويل صندوق أو بنك.",
+  "rp.err.overpayment": "المبلغ يتجاوز المتبقي على الفاتورة.",
+  "rp.err.invoice-not-posted": "الفاتورة المرتبطة غير مرحّلة.",
+  "rp.err.invoice-currency-mismatch": "عملة الفاتورة يجب أن تطابق السند.",
+  "rp.err.invoice-already-settled": "لا يتبقى مبلغ للتحصيل على هذه الفاتورة.",
+  "rp.err.invoice-customer-mismatch": "عميل الفاتورة لا يطابق الطرف المحدد.",
+  "rp.err.invoice-supplier-mismatch": "مورد الفاتورة لا يطابق الطرف المحدد.",
+  "rp.err.unknown-invoice": "الفاتورة المرتبطة غير موجودة.",
+  "rp.err.invoice-link-invalid": "ربط الفاتورة غير صالح لهذا النوع من السند.",
+  "rp.err.generic": "تعذر حفظ السند.",
+  "rp.funding.balance": "المتاح",
+  "rp.funding.shortfall": "العجز",
+  "rp.funding.fundHint": "افتح الصناديق لإضافة رصيد افتتاحي ثم أعد الترحيل.",
+  "rp.post.blockedFunds": "تعذر الترحيل — الرصيد غير كافٍ",
+  "rp.outstanding": "المتبقي",
+  "rp.save.blockedOverpay": "خفّض المبلغ إلى المتبقي على الفاتورة.",
+  "rp.save.blockedSettled": "الفاتورة مسددة بالكامل — لا يوجد مبلغ للتحصيل.",
 };
 
 const packs: Record<Locale, Record<ImportFinanceKey, string>> = { en, ar };
@@ -1274,4 +1339,10 @@ export function purchaseInvoiceErrorMessage(locale: Locale, code: string): strin
   const key = `pi.err.${code}` as ImportFinanceKey;
   if (key in packs.en) return tif(locale, key);
   return tif(locale, "pi.err.generic");
+}
+
+export function receiptPaymentErrorMessage(locale: Locale, code: string): string {
+  const key = `rp.err.${code}` as ImportFinanceKey;
+  if (key in packs.en) return tif(locale, key);
+  return tif(locale, "rp.err.generic");
 }

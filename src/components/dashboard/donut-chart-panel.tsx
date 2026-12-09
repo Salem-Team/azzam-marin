@@ -10,6 +10,7 @@ import {
 } from "@/components/dashboard/chart-legend";
 import { useElementSize } from "@/hooks/use-element-size";
 import { cn } from "@/lib/cn";
+import { formatCount } from "@/lib/format";
 
 export interface DonutSlice {
   id: string;
@@ -93,7 +94,7 @@ export function DonutChartPanel({
                     if (tooltipFormatter && payload) {
                       return [tooltipFormatter(n, String(name), payload), ""];
                     }
-                    return [n.toLocaleString(), String(name)];
+                    return [formatCount(n), String(name)];
                   }}
                   contentStyle={{
                     borderRadius: 8,

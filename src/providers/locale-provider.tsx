@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useSyncExternalStore,
@@ -11,6 +12,7 @@ import {
 } from "react";
 
 import { translate } from "@/i18n";
+import { installLatinDigitsInputGuard } from "@/lib/latin-digits";
 import {
   getLocaleServerSnapshot,
   getLocaleSnapshot,
@@ -46,6 +48,9 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     applyDocumentPreferences({ ...readStoredPreferences(), locale });
   }, [locale]);
+
+  // Product-wide: Eastern/Persian digits → Latin `0–9` as the user types (AR + EN).
+  useEffect(() => installLatinDigitsInputGuard(document), []);
 
   const setLocale = useCallback((next: Locale) => {
     setLocalePreference(next);

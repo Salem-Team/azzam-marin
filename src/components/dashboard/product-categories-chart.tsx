@@ -8,9 +8,10 @@ import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { DonutChartPanel } from "@/components/dashboard/donut-chart-panel";
 import { AM_CHART_PALETTE } from "@/config/chart-palette";
 import { td } from "@/i18n/dashboard";
-import { resolveItemOnHand } from "@/lib/item-on-hand";
-import { formatEgp, formatEgpCompact } from "@/lib/format";
-import { useItems } from "@/lib/items-store";
+import { buildSalesDistributionByCategory } from "@/lib/dashboard-sales-distribution";
+import type { DateRangeValue } from "@/lib/date-range";
+import { formatCount, formatEgp, formatEgpCompact } from "@/lib/format";
+import { useSalesInvoices } from "@/lib/sales-invoices-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 import type { ItemCategoryId } from "@/types/catalog";
@@ -43,55 +44,29 @@ function categoryLabel(id: ItemCategoryId, locale: "en" | "ar"): string {
   return labels[id]?.[locale] ?? id;
 }
 
-/** Live catalog category mix — sellEgp value or ledger/demo on-hand qty. */
-export function ProductCategoriesChart() {
+/** Live posted-sales mix by item category — not inventory valuation. */
+export function ProductCategoriesChart({
+  dateRange,
+}: {
+  dateRange?: DateRangeValue;
+}) {
   const { locale } = useLocale();
   const mounted = useClientMounted();
-  const liveItems = useItems();
+  const salesInvoices = useSalesInvoices();
   const [metric, setMetric] = useState<CategoryMetric>("value");
-  const tag = locale === "ar" ? "ar-EG" : "en-US";
-
   const { data, legendItems, centerPrimary, centerSecondary, tooltipFormatter } =
     useMemo(() => {
+      void salesInvoices;
       // Match SSR + first client paint (seed/localStorage diverge until mount).
-      const items = mounted ? liveItems : [];
-      const buckets = new Map<
-        ItemCategoryId,
-        { value: number; quantity: number }
-      >();
-      for (const item of items) {
-        if (item.status !== "active") continue;
-        const cur = buckets.get(item.mainCategory) ?? {
-          value: 0,
-          quantity: 0,
-        };
-        // Ledger-only qty so chart aligns with Inventory Value KPI (no catalog-demo fill).
-        const resolved = resolveItemOnHand(item);
-        const qty =
-          resolved.source === "ledger" ? Math.max(0, resolved.qty) : 0;
-        cur.value += Math.max(0, item.sellEgp) * qty;
-        cur.quantity += qty;
-        buckets.set(item.mainCategory, cur);
-      }
-
-      const ranked = [...buckets.entries()]
-        .map(([id, v]) => ({ id, ...v }))
-        .filter((row) =>
-          metric === "quantity" ? row.quantity > 0 : row.value > 0,
-        )
-        .sort((a, b) =>
-          metric === "quantity"
-            ? b.quantity - a.quantity
-            : b.value - a.value,
-        )
-        .slice(0, 6);
+      const ranked = mounted
+        ? buildSalesDistributionByCategory(dateRange).slice(0, 6)
+        : [];
 
       const total =
         metric === "quantity"
           ? ranked.reduce((s, r) => s + r.quantity, 0)
-          : ranked.reduce((s, r) => s + r.value, 0);
+          : ranked.reduce((s, r) => s + r.valueEgp, 0);
 
-      // Zero total must not render a fake 100% donut slice.
       if (total <= 0 || ranked.length === 0) {
         return {
           data: [],
@@ -101,12 +76,12 @@ export function ProductCategoriesChart() {
             locale,
             metric === "quantity" ? "chart.totalItems" : "chart.totalValue",
           ),
-          tooltipFormatter: (value: number) => value.toLocaleString(tag),
+          tooltipFormatter: (value: number) => formatCount(value, locale),
         };
       }
 
       const mapped = ranked.map((row, i) => {
-        const raw = metric === "quantity" ? row.quantity : row.value;
+        const raw = metric === "quantity" ? row.quantity : row.valueEgp;
         const pct = Math.round((raw / total) * 100);
         return {
           id: row.id,
@@ -127,7 +102,7 @@ export function ProductCategoriesChart() {
         })),
         centerPrimary:
           metric === "quantity"
-            ? total.toLocaleString(tag)
+            ? formatCount(total, locale)
             : total >= 1_000_000
               ? formatEgpCompact(total, locale)
               : formatEgp(total, locale),
@@ -137,10 +112,10 @@ export function ProductCategoriesChart() {
         ),
         tooltipFormatter:
           metric === "quantity"
-            ? (value: number) => value.toLocaleString(tag)
+            ? (value: number) => formatCount(value, locale)
             : (value: number) => formatEgp(value, locale),
       };
-    }, [mounted, liveItems, locale, metric, tag]);
+    }, [mounted, salesInvoices, dateRange, locale, metric]);
 
   const metricOptions = [
     { value: "value" as const, label: td(locale, "chart.byValue") },
@@ -150,7 +125,7 @@ export function ProductCategoriesChart() {
   return (
     <DashboardCard
       title={td(locale, "chart.topCategories")}
-      href="/items"
+      href="/reports/sales"
       hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "chart.topCategories")}`}
       icon={<PieIcon className="size-3.5" aria-hidden />}
       headerTone="navy"

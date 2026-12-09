@@ -5,7 +5,7 @@ import {
   ArrowLeftRight,
   Box,
   FileText,
-  ShoppingCart,
+  Receipt,
   User,
   Users,
   Zap,
@@ -16,14 +16,18 @@ import { td, type DashboardKey } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
 import { useLocale } from "@/providers/locale-provider";
 
-/** Reference order (RTL visual): Customer · Supplier · Item / Movement · Sales invoice · Purchase order */
+/**
+ * Reference quick-action grid (RTL fills top-right first):
+ * Item · Supplier · Customer / Purchase invoice · Sales invoice · Movement
+ * Purchasing entry point = Purchase Invoice (approved workflow).
+ */
 const SHORTCUTS = [
   {
-    id: "customer",
-    href: "/customers",
-    labelKey: "shortcut.addCustomer" as const,
-    icon: Users,
-    tone: "green",
+    id: "item",
+    href: "/items",
+    labelKey: "shortcut.addItem" as const,
+    icon: Box,
+    tone: "blue",
   },
   {
     id: "supplier",
@@ -33,18 +37,18 @@ const SHORTCUTS = [
     tone: "navy",
   },
   {
-    id: "item",
-    href: "/items",
-    labelKey: "shortcut.addItem" as const,
-    icon: Box,
-    tone: "blue",
+    id: "customer",
+    href: "/customers",
+    labelKey: "shortcut.addCustomer" as const,
+    icon: Users,
+    tone: "green",
   },
   {
-    id: "movement",
-    href: "/stock-movements",
-    labelKey: "shortcut.stockMovement" as const,
-    icon: ArrowLeftRight,
-    tone: "navy",
+    id: "pi",
+    href: "/purchase-invoices",
+    labelKey: "shortcut.purchaseInvoice" as const,
+    icon: Receipt,
+    tone: "orange",
   },
   {
     id: "invoice",
@@ -54,11 +58,11 @@ const SHORTCUTS = [
     tone: "blue",
   },
   {
-    id: "po",
-    href: "/purchase-orders",
-    labelKey: "shortcut.purchaseOrder" as const,
-    icon: ShoppingCart,
-    tone: "orange",
+    id: "movement",
+    href: "/stock-movements",
+    labelKey: "shortcut.stockMovement" as const,
+    icon: ArrowLeftRight,
+    tone: "navy",
   },
 ] as const;
 

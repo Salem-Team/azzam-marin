@@ -4,9 +4,9 @@ import Link from "next/link";
 import {
   ArrowDownRight,
   ArrowUpRight,
-  Banknote,
   Box,
   ChartLine,
+  Coins,
   ShoppingCart,
   TriangleAlert,
   Truck,
@@ -25,7 +25,7 @@ import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 
 const ICONS = {
-  liquidity: Banknote,
+  liquidity: Coins,
   trending: ShoppingCart,
   inventory: Box,
   profit: ChartLine,

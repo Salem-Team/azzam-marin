@@ -11,7 +11,7 @@ import {
   applyAutoReprice,
   listActiveFxLinkedRules,
 } from "@/lib/automatic-repricing-store";
-import { formatDateTime, formatIsoDate } from "@/lib/format";
+import { formatCount, formatDateTime, formatIsoDate } from "@/lib/format";
 import {
   addExchangeRate,
   convertUsdToEgp,
@@ -104,7 +104,7 @@ function ExchangeRatesInner() {
       {sample != null ? (
         <PageSurface fill={false} className="p-4">
           <p className="text-[13px] font-semibold text-[var(--am-text-primary)]" dir="ltr">
-            USD 100 → EGP {sample.toLocaleString(locale === "ar" ? "ar-EG" : "en-US")}
+            USD 100 → EGP {formatCount(sample, locale)}
           </p>
         </PageSurface>
       ) : null}

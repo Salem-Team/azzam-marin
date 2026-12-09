@@ -217,6 +217,7 @@ export function formatDateRangeLabel(
     day: "numeric",
     month: "short",
     year: "numeric",
+    numberingSystem: "latn",
   });
 
   if (sameDay(range.start, range.end)) return formatter.format(range.start);
@@ -230,6 +231,7 @@ export function formatSingleDate(date: Date, locale: Locale): string {
     day: "numeric",
     month: "short",
     year: "numeric",
+    numberingSystem: "latn",
   }).format(date);
 }
 
@@ -238,6 +240,7 @@ export function formatMonthYear(date: Date, locale: Locale): string {
   return new Intl.DateTimeFormat(tag, {
     month: "long",
     year: "numeric",
+    numberingSystem: "latn",
   }).format(date);
 }
 

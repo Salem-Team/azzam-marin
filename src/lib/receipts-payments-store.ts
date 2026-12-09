@@ -14,11 +14,13 @@ import {
   __applyBankMovement,
   BankAccountError,
   getBankAccountById,
+  listBankAccounts,
 } from "@/lib/bank-accounts-store";
 import {
   __applyCashboxMovement,
   CashboxError,
   getCashboxById,
+  listCashboxes,
 } from "@/lib/cashboxes-store";
 import {
   applyCustomerReceiptPosting,
@@ -298,6 +300,9 @@ function resolveSalesInvoiceId(
     throw new ReceiptPaymentError("invoice-currency-mismatch");
   }
   const outstanding = salesInvoiceReceiptOutstanding(inv.id);
+  if (outstanding <= 0.009) {
+    throw new ReceiptPaymentError("invoice-already-settled");
+  }
   const amount = Number(values.amount);
   if (Number.isFinite(amount) && amount > outstanding + 0.009) {
     throw new ReceiptPaymentError("overpayment");
@@ -389,6 +394,106 @@ function cashDeltaForPost(record: ReceiptPaymentRecord): number {
   return -record.amount;
 }
 
+/** Available balance on the voucher's cashbox/bank, or null when funding is missing. */
+export function treasuryAvailableBalance(
+  voucher: Pick<
+    ReceiptPaymentRecord,
+    "cashboxId" | "bankAccountId" | "currency"
+  >,
+): number | null {
+  ensureHydrated();
+  if (voucher.cashboxId) {
+    const box = getCashboxById(voucher.cashboxId);
+    if (!box || box.currency !== voucher.currency) return null;
+    return box.balance;
+  }
+  if (voucher.bankAccountId) {
+    const bank = getBankAccountById(voucher.bankAccountId);
+    if (!bank || bank.currency !== voucher.currency) return null;
+    return bank.balance;
+  }
+  return null;
+}
+
+/**
+ * Payment shortfall vs treasury (0 when funded / receipt / no debit).
+ * Used by UI to disable Post before a failed party→treasury rollback.
+ */
+export function paymentFundingShortfall(
+  voucher: Pick<
+    ReceiptPaymentRecord,
+    "type" | "amount" | "cashboxId" | "bankAccountId" | "currency"
+  >,
+): number {
+  if (voucher.type !== "payment") return 0;
+  const available = treasuryAvailableBalance(voucher);
+  if (available == null) return voucher.amount;
+  return Math.max(0, voucher.amount - available);
+}
+
+function assertFundingReady(voucher: ReceiptPaymentRecord): void {
+  if (voucher.cashboxId) {
+    const box = getCashboxById(voucher.cashboxId);
+    if (!box) throw new ReceiptPaymentError("cashbox-required");
+    if (box.currency !== voucher.currency) {
+      throw new ReceiptPaymentError("currency-mismatch");
+    }
+  } else if (voucher.bankAccountId) {
+    const bank = getBankAccountById(voucher.bankAccountId);
+    if (!bank) throw new ReceiptPaymentError("bank-required");
+    if (bank.currency !== voucher.currency) {
+      throw new ReceiptPaymentError("currency-mismatch");
+    }
+  } else {
+    throw new ReceiptPaymentError("no-funding");
+  }
+  // Preflight debit so party balances are never mutated then rolled back on shortfall.
+  if (voucher.type === "payment" && paymentFundingShortfall(voucher) > 0.009) {
+    throw new ReceiptPaymentError("insufficient-funds");
+  }
+}
+
+/**
+ * Prefer an active treasury account in `currency` that can cover `amount`
+ * (for payments). Falls back to any matching-currency active account.
+ */
+export function pickFundedTreasuryAccount(input: {
+  funding: "cashbox" | "bank";
+  currency: "USD" | "EGP";
+  amount: number;
+  preferId?: string | null;
+}): { cashboxId: string; bankAccountId: string } {
+  ensureHydrated();
+  const amount = Math.max(0, Number(input.amount) || 0);
+  if (input.funding === "bank") {
+    const banks = listBankAccounts().filter(
+      (b) => b.status === "active" && b.currency === input.currency,
+    );
+    const prefer = input.preferId
+      ? banks.find((b) => b.id === input.preferId)
+      : undefined;
+    const funded = banks
+      .filter((b) => b.balance + 0.009 >= amount)
+      .sort((a, b) => b.balance - a.balance);
+    const pick = prefer && prefer.balance + 0.009 >= amount ? prefer : funded[0] ?? prefer ?? banks[0];
+    return { cashboxId: "", bankAccountId: pick?.id ?? "" };
+  }
+  const boxes = listCashboxes().filter(
+    (c) => c.status === "active" && c.currency === input.currency,
+  );
+  const prefer = input.preferId
+    ? boxes.find((c) => c.id === input.preferId)
+    : undefined;
+  const funded = boxes
+    .filter((c) => c.balance + 0.009 >= amount)
+    .sort((a, b) => b.balance - a.balance);
+  const pick =
+    prefer && prefer.balance + 0.009 >= amount
+      ? prefer
+      : funded[0] ?? prefer ?? boxes[0];
+  return { cashboxId: pick?.id ?? "", bankAccountId: "" };
+}
+
 /**
  * Post draft voucher — updates cash/bank and party totals. Idempotent when already posted.
  * Not multi-tab ACID.
@@ -417,21 +522,7 @@ export function postReceiptPayment(id: string): ReceiptPaymentRecord {
     }
   }
 
-  if (voucher.cashboxId) {
-    const box = getCashboxById(voucher.cashboxId);
-    if (!box) throw new ReceiptPaymentError("cashbox-required");
-    if (box.currency !== voucher.currency) {
-      throw new ReceiptPaymentError("currency-mismatch");
-    }
-  } else if (voucher.bankAccountId) {
-    const bank = getBankAccountById(voucher.bankAccountId);
-    if (!bank) throw new ReceiptPaymentError("bank-required");
-    if (bank.currency !== voucher.currency) {
-      throw new ReceiptPaymentError("currency-mismatch");
-    }
-  } else {
-    throw new ReceiptPaymentError("no-funding");
-  }
+  assertFundingReady(voucher);
 
   const delta = cashDeltaForPost(voucher);
   const noteEn = `${voucher.type} ${voucher.number}`;

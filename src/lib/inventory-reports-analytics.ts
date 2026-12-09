@@ -131,6 +131,7 @@ function formatDayLabel(iso: string, locale: Locale): string {
   return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
     month: "short",
     day: "numeric",
+    numberingSystem: "latn",
     timeZone: "UTC",
   }).format(d);
 }

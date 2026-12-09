@@ -16,11 +16,12 @@ describe("format time — 12-hour product standard", () => {
     assert.doesNotMatch(out, /^2[0-3]:/);
   });
 
-  it("formats Arabic with 12-hour markers", () => {
+  it("formats Arabic with 12-hour markers and Latin digits", () => {
     const out = formatTime("2026-10-21T22:04:00.000Z", "ar");
-    // ar-EG 12h uses ص/م with Eastern Arabic digits (e.g. ١:٠٤ ص)
+    // ar-EG 12h uses ص/م — product forces Latin digits even in Arabic UI.
     assert.match(out, /[صم]/);
     assert.doesNotMatch(out, /^2[0-3]:\d{2}$/);
+    assert.doesNotMatch(out, /[٠-٩۰-۹]/);
   });
 
   it("formatDateTime includes clock in 12-hour form", () => {

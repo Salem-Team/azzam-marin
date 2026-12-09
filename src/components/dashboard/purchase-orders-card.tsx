@@ -13,7 +13,7 @@ import { ViewAllLink } from "@/components/dashboard/view-all-link";
 import { RecordCardLink } from "@/components/ui/record-row";
 import { td } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
-import { formatEgp, formatIsoDate } from "@/lib/format";
+import { formatIsoDate, formatMoney } from "@/lib/format";
 import {
   purchaseInvoiceTotal,
   usePurchaseInvoices,
@@ -145,9 +145,7 @@ export function PurchaseOrdersCard() {
 
                   <div className="flex shrink-0 flex-col items-end gap-1 self-start pt-0.5 @[440px]/po:self-center">
                     <p className="whitespace-nowrap text-[12.5px] font-bold tabular-nums leading-snug text-[var(--am-text-primary)]">
-                      {inv.currency === "EGP"
-                        ? formatEgp(total, locale)
-                        : `${total.toLocaleString(locale === "ar" ? "ar-EG" : "en-US")} USD`}
+                      {formatMoney(total, inv.currency, locale)}
                     </p>
                     <p className="whitespace-nowrap text-[11px] leading-none text-[var(--am-text-secondary)]">
                       {formatIsoDate(inv.invoiceDate, locale)}

@@ -105,7 +105,10 @@ export function CalendarMonth({
                 isEdge && "bg-[var(--am-blue-700)] font-bold text-white hover:bg-[var(--am-blue-600)]",
               )}
               aria-pressed={isEdge || inSelected}
-              aria-label={date.toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB")}
+              aria-label={date.toLocaleDateString(
+                locale === "ar" ? "ar-EG" : "en-GB",
+                { numberingSystem: "latn" },
+              )}
             >
               {date.getDate()}
             </button>

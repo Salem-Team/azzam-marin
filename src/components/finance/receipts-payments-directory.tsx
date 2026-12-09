@@ -18,7 +18,10 @@ import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { publishTransactionFeedback } from "@/components/ui/transaction-feedback";
 import { ToastProvider, useToast } from "@/components/ui/toast";
-import { tif } from "@/i18n/import-finance";
+import {
+  receiptPaymentErrorMessage,
+  tif,
+} from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
 import { todayIsoDate } from "@/lib/browser-entity-store";
 import { useBankAccounts } from "@/lib/bank-accounts-store";
@@ -37,9 +40,12 @@ import {
   createReceiptPayment,
   exportReceiptsPaymentsCsv,
   listAllocatableSalesInvoices,
+  paymentFundingShortfall,
+  pickFundedTreasuryAccount,
   postReceiptPayment,
   ReceiptPaymentError,
   salesInvoiceReceiptOutstanding,
+  treasuryAvailableBalance,
   useReceiptsPayments,
   voidReceiptPayment,
 } from "@/lib/receipts-payments-store";
@@ -138,63 +144,198 @@ function Inner() {
         )
       : [];
 
+  function applyTreasuryPick(
+    nextFunding: "cashbox" | "bank",
+    nextCurrency: "USD" | "EGP",
+    kind: "receipt" | "payment",
+    amt: number,
+    preferId?: string | null,
+  ) {
+    const picked = pickFundedTreasuryAccount({
+      funding: nextFunding,
+      currency: nextCurrency,
+      amount: kind === "payment" ? amt : 0,
+      preferId: preferId ?? null,
+    });
+    setFunding(nextFunding);
+    setCurrency(nextCurrency);
+    setCashboxId(
+      picked.cashboxId ||
+        cashboxes.find((c) => c.currency === nextCurrency)?.id ||
+        "",
+    );
+    setBankAccountId(
+      picked.bankAccountId ||
+        banks.find((b) => b.currency === nextCurrency)?.id ||
+        "",
+    );
+  }
+
   function openCreate(
     kind: "receipt" | "payment" = "receipt",
     opts?: { purchaseInvoiceId?: string; salesInvoiceId?: string },
-  ) {
+  ): "ok" | "unknown-invoice" | "settled" {
     setType(kind);
-    setPartyId(
+    let nextParty =
       kind === "receipt"
         ? (customers.find((c) => c.status === "active")?.id ?? "")
-        : (suppliers.find((s) => s.status === "active")?.id ?? ""),
-    );
-    setFunding("cashbox");
-    setCashboxId(cashboxes[0]?.id ?? "");
-    setBankAccountId(banks[0]?.id ?? "");
-    setAmount("100");
-    setSalesInvoiceId(opts?.salesInvoiceId ?? "");
-    setPurchaseInvoiceId(opts?.purchaseInvoiceId ?? "");
-    setCurrency("USD");
+        : (suppliers.find((s) => s.status === "active")?.id ?? "");
+    let nextFunding: "cashbox" | "bank" = "cashbox";
+    let nextCurrency: "USD" | "EGP" = "USD";
+    let nextAmount = "100";
+    let preferCashbox: string | null = null;
+    let preferBank: string | null = null;
+    let nextSalesInvoiceId = "";
+    let nextPurchaseInvoiceId = "";
+    let result: "ok" | "unknown-invoice" | "settled" = "ok";
+
     if (opts?.purchaseInvoiceId) {
       const pi = getPurchaseInvoiceById(opts.purchaseInvoiceId);
-      if (pi) {
-        setPartyId(pi.supplierId);
-        setCurrency(pi.currency);
-        setAmount(String(Math.max(pi.outstandingAmount, 0)));
+      if (!pi) {
+        result = "unknown-invoice";
+      } else {
+        nextParty = pi.supplierId;
+        nextCurrency = pi.currency;
+        nextAmount = String(Math.max(pi.outstandingAmount, 0));
+        nextPurchaseInvoiceId = pi.id;
+        if (pi.outstandingAmount <= 0.009) result = "settled";
         if (pi.bankAccountId) {
-          setFunding("bank");
-          setBankAccountId(pi.bankAccountId);
+          nextFunding = "bank";
+          preferBank = pi.bankAccountId;
         } else if (pi.cashboxId) {
-          setFunding("cashbox");
-          setCashboxId(pi.cashboxId);
+          nextFunding = "cashbox";
+          preferCashbox = pi.cashboxId;
         }
       }
     }
+
     if (opts?.salesInvoiceId) {
-      // Sync hydrate (same as PI path) — avoid cold hook race on ?si=
+      // Sync hydrate — getSalesInvoiceById calls ensureHydrated().
       const si = getSalesInvoiceById(opts.salesInvoiceId);
-      if (si) {
-        setPartyId(si.customerId);
-        setCurrency(si.currency);
+      if (!si) {
+        result = "unknown-invoice";
+      } else {
+        nextParty = si.customerId;
+        nextCurrency = si.currency;
+        nextSalesInvoiceId = si.id;
         const due = salesInvoiceReceiptOutstanding(si.id);
-        setAmount(String(due > 0.009 ? due : 100));
+        // Never fall back to a fake 100 when the invoice is linked — that caused overpayment.
+        nextAmount = String(Math.max(due, 0));
+        if (due <= 0.009) result = "settled";
       }
     }
+
+    setPartyId(nextParty);
+    setSalesInvoiceId(nextSalesInvoiceId);
+    setPurchaseInvoiceId(nextPurchaseInvoiceId);
+    setAmount(nextAmount);
+    applyTreasuryPick(
+      nextFunding,
+      nextCurrency,
+      kind,
+      Number(nextAmount) || 0,
+      nextFunding === "bank" ? preferBank : preferCashbox,
+    );
     setOpen(true);
+    return result;
   }
+
+  const currencyCashboxes = useMemo(
+    () =>
+      cashboxes.filter(
+        (c) => c.status === "active" && c.currency === currency,
+      ),
+    [cashboxes, currency],
+  );
+  const currencyBanks = useMemo(
+    () =>
+      banks.filter((b) => b.status === "active" && b.currency === currency),
+    [banks, currency],
+  );
+
+  const formFundingBalance = useMemo(() => {
+    if (funding === "cashbox") {
+      return currencyCashboxes.find((c) => c.id === cashboxId)?.balance ?? null;
+    }
+    return currencyBanks.find((b) => b.id === bankAccountId)?.balance ?? null;
+  }, [funding, cashboxId, bankAccountId, currencyCashboxes, currencyBanks]);
+
+  const formPaymentShortfall =
+    type === "payment" && formFundingBalance != null
+      ? Math.max(0, (Number(amount) || 0) - formFundingBalance)
+      : 0;
+
+  const linkedSiOutstanding =
+    type === "receipt" && salesInvoiceId
+      ? salesInvoiceReceiptOutstanding(salesInvoiceId)
+      : null;
+  const linkedPiOutstanding =
+    type === "payment" && purchaseInvoiceId
+      ? (getPurchaseInvoiceById(purchaseInvoiceId)?.outstandingAmount ?? null)
+      : null;
+  const linkedOutstanding =
+    type === "receipt" ? linkedSiOutstanding : linkedPiOutstanding;
+  const formSettled =
+    linkedOutstanding != null && linkedOutstanding <= 0.009;
+  const formOverpay =
+    linkedOutstanding != null &&
+    linkedOutstanding > 0.009 &&
+    (Number(amount) || 0) > linkedOutstanding + 0.009;
+
+  const deepLinkKey = `${createParam}|${piParam}|${siParam}`;
+  const appliedDeepLink = useRef("");
 
   useEffect(() => {
     if (createParam !== "receipt" && createParam !== "payment") return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- deep-link create once
-    openCreate(createParam, {
+    if (appliedDeepLink.current === deepLinkKey) return;
+    // Wait until party masters are readable so openCreate can bind customer/supplier.
+    if (createParam === "receipt" && customers.length === 0) return;
+    if (createParam === "payment" && suppliers.length === 0) return;
+
+    appliedDeepLink.current = deepLinkKey;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- deep-link create once per query
+    const outcome = openCreate(createParam, {
       purchaseInvoiceId: piParam || undefined,
       salesInvoiceId: siParam || undefined,
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- open once from deep-link
-  }, [createParam, piParam, siParam]);
+    if (outcome === "unknown-invoice") {
+      toast.push(
+        receiptPaymentErrorMessage(locale, "unknown-invoice"),
+        "error",
+        { persistent: false, durationMs: 4500 },
+      );
+    } else if (outcome === "settled") {
+      toast.push(tif(locale, "rp.save.blockedSettled"), "error", {
+        persistent: false,
+        durationMs: 4500,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- open once per deep-link key
+  }, [deepLinkKey, customers.length, suppliers.length]);
 
   function saveDraft() {
     if (saving) return;
+    if (formSettled) {
+      toast.push(tif(locale, "rp.save.blockedSettled"), "error", {
+        persistent: false,
+        durationMs: 4200,
+      });
+      return;
+    }
+    if (formOverpay) {
+      toast.push(tif(locale, "rp.save.blockedOverpay"), "error", {
+        persistent: false,
+        durationMs: 4200,
+      });
+      return;
+    }
+    if (formPaymentShortfall > 0.009) {
+      toast.push(tif(locale, "rp.err.insufficient-funds"), "error", {
+        persistent: false,
+        durationMs: 4200,
+      });
+      return;
+    }
     setSaving(true);
     try {
       createReceiptPayment({
@@ -211,23 +352,71 @@ function Inner() {
         salesInvoiceId: salesInvoiceId || undefined,
         purchaseInvoiceId: purchaseInvoiceId || undefined,
       });
-      toast.push(to(locale, "ops.saveSuccess"));
+      toast.push(to(locale, "ops.saveSuccess"), "success", {
+        persistent: false,
+        durationMs: 2200,
+      });
       setOpen(false);
     } catch (e) {
       toast.push(
         e instanceof ReceiptPaymentError
-          ? e.code === "insufficient-funds"
-            ? tif(locale, "rp.err.insufficient-funds")
-            : e.code
+          ? receiptPaymentErrorMessage(locale, e.code)
           : to(locale, "ops.saveError"),
         "error",
+        { persistent: false, durationMs: 4500 },
       );
     } finally {
       setSaving(false);
     }
   }
 
+  function rpErrorToast(e: unknown) {
+    if (!(e instanceof ReceiptPaymentError)) {
+      toast.push(to(locale, "ops.saveError"), "error", { persistent: true });
+      return;
+    }
+    if (e.code === "insufficient-funds") {
+      toast.push(tif(locale, "rp.err.insufficient-funds"), "error", {
+        persistent: true,
+      });
+      toast.push(tif(locale, "rp.funding.fundHint"), "info", {
+        durationMs: 5000,
+      });
+      return;
+    }
+    toast.push(receiptPaymentErrorMessage(locale, e.code), "error", {
+      persistent: true,
+    });
+  }
+
   const parties = type === "receipt" ? customers : suppliers;
+
+  const salesInvoiceOptions = useMemo(() => {
+    const rows = [...allocatableSales];
+    if (salesInvoiceId && !rows.some((i) => i.id === salesInvoiceId)) {
+      const linked = getSalesInvoiceById(salesInvoiceId);
+      if (linked) rows.unshift(linked);
+    }
+    return rows;
+  }, [allocatableSales, salesInvoiceId]);
+
+  const purchaseInvoiceOptions = useMemo(() => {
+    const rows = [...allocatablePurchases];
+    if (purchaseInvoiceId && !rows.some((i) => i.id === purchaseInvoiceId)) {
+      const linked = getPurchaseInvoiceById(purchaseInvoiceId);
+      if (linked) rows.unshift(linked);
+    }
+    return rows;
+  }, [allocatablePurchases, purchaseInvoiceId]);
+
+  const canSaveDraft =
+    !saving &&
+    !formSettled &&
+    !formOverpay &&
+    formPaymentShortfall <= 0.009 &&
+    Boolean(partyId) &&
+    (Number(amount) || 0) > 0 &&
+    (funding === "cashbox" ? Boolean(cashboxId) : Boolean(bankAccountId));
 
   useEffect(() => {
     if (!highlightId) return;
@@ -436,54 +625,91 @@ function Inner() {
                     </td>
                     <td className={`${financeTdClass} text-end`}>
                       {v.status === "draft" ? (
-                        <button
-                          type="button"
-                          className="am-btn am-btn--secondary text-[11px]"
-                          onClick={() => {
-                            if (!submitLock.current.tryAcquire()) return;
-                            try {
-                              const posted = postReceiptPayment(v.id);
-                              toast.push(tif(locale, "rp.status.posted"), "success", {
-                                durationMs: 1800,
-                              });
-                              const isReceipt = posted.type === "receipt";
-                              publishTransactionFeedback({
-                                tone: "success",
-                                sticky: true,
-                                titleEn: isReceipt
-                                  ? "Customer receipt posted"
-                                  : "Supplier payment posted",
-                                titleAr: isReceipt
-                                  ? "تم ترحيل تحصيل العميل"
-                                  : "تم ترحيل سداد المورد",
-                                reference: posted.number,
-                                entityType: "receipt-payment",
-                                entityId: posted.id,
-                                detailEn: `Amount ${posted.amount} ${posted.currency}`,
-                                detailAr: `المبلغ ${posted.amount} ${posted.currency}`,
-                                actions: [
-                                  {
-                                    id: "dismiss",
-                                    labelEn: "Dismiss",
-                                    labelAr: "إغلاق",
-                                  },
-                                ],
-                              });
-                            } catch (e) {
-                              toast.push(
-                                e instanceof ReceiptPaymentError
-                                  ? e.code
-                                  : to(locale, "ops.saveError"),
-                                "error",
-                                { persistent: true },
-                              );
-                            } finally {
-                              submitLock.current.release();
-                            }
-                          }}
-                        >
-                          {tif(locale, "rp.post")}
-                        </button>
+                        (() => {
+                          const shortfall = paymentFundingShortfall(v);
+                          const available = treasuryAvailableBalance(v);
+                          const blocked = shortfall > 0.009;
+                          return (
+                            <button
+                              type="button"
+                              className="am-btn am-btn--secondary text-[11px]"
+                              disabled={blocked}
+                              title={
+                                blocked
+                                  ? tif(locale, "rp.post.blockedFunds")
+                                  : undefined
+                              }
+                              onClick={() => {
+                                if (!submitLock.current.tryAcquire()) return;
+                                try {
+                                  const posted = postReceiptPayment(v.id);
+                                  toast.push(
+                                    tif(locale, "rp.status.posted"),
+                                    "success",
+                                    { durationMs: 1800 },
+                                  );
+                                  const isReceipt = posted.type === "receipt";
+                                  publishTransactionFeedback({
+                                    tone: "success",
+                                    sticky: true,
+                                    titleEn: isReceipt
+                                      ? "Customer receipt posted"
+                                      : "Supplier payment posted",
+                                    titleAr: isReceipt
+                                      ? "تم ترحيل تحصيل العميل"
+                                      : "تم ترحيل سداد المورد",
+                                    reference: posted.number,
+                                    entityType: "receipt-payment",
+                                    entityId: posted.id,
+                                    detailEn: `Amount ${posted.amount} ${posted.currency}`,
+                                    detailAr: `المبلغ ${posted.amount} ${posted.currency}`,
+                                    actions: [
+                                      {
+                                        id: "dismiss",
+                                        labelEn: "Dismiss",
+                                        labelAr: "إغلاق",
+                                      },
+                                    ],
+                                  });
+                                } catch (e) {
+                                  if (
+                                    e instanceof ReceiptPaymentError &&
+                                    e.code === "insufficient-funds" &&
+                                    available != null
+                                  ) {
+                                    toast.push(
+                                      tif(
+                                        locale,
+                                        "rp.err.insufficient-funds.detail",
+                                      )
+                                        .replace(
+                                          "{available}",
+                                          formatMoney(available, v.currency, locale),
+                                        )
+                                        .replace(
+                                          "{needed}",
+                                          formatMoney(v.amount, v.currency, locale),
+                                        ),
+                                      "error",
+                                      { persistent: true },
+                                    );
+                                    toast.push(
+                                      tif(locale, "rp.funding.fundHint"),
+                                      "info",
+                                      { durationMs: 5000 },
+                                    );
+                                  } else {
+                                    rpErrorToast(e);
+                                  }
+                                } finally {
+                                  submitLock.current.release();
+                                }
+                              }}
+                            >
+                              {tif(locale, "rp.post")}
+                            </button>
+                          );
+                        })()
                       ) : null}
                       {v.status === "posted" ? (
                         <button
@@ -494,12 +720,7 @@ function Inner() {
                               voidReceiptPayment(v.id);
                               toast.push(tif(locale, "rp.status.void"));
                             } catch (e) {
-                              toast.push(
-                                e instanceof ReceiptPaymentError
-                                  ? e.code
-                                  : to(locale, "ops.saveError"),
-                                "error",
-                              );
+                              rpErrorToast(e);
                             }
                           }}
                         >
@@ -527,15 +748,19 @@ function Inner() {
             onChange={(e) => {
               const next = e.target.value as "receipt" | "payment";
               setType(next);
+              setSalesInvoiceId("");
+              setPurchaseInvoiceId("");
               setPartyId(
                 next === "receipt"
-                  ? (customers[0]?.id ?? "")
-                  : (suppliers[0]?.id ?? ""),
+                  ? (customers.find((c) => c.status === "active")?.id ?? "")
+                  : (suppliers.find((s) => s.status === "active")?.id ?? ""),
               );
+              setAmount("100");
             }}
+            aria-label={tif(locale, "rp.type")}
           >
-            <option value="receipt">receipt</option>
-            <option value="payment">payment</option>
+            <option value="receipt">{tif(locale, "rp.type.receipt")}</option>
+            <option value="payment">{tif(locale, "rp.type.payment")}</option>
           </select>
           <select
             className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
@@ -545,6 +770,7 @@ function Inner() {
               setSalesInvoiceId("");
               setPurchaseInvoiceId("");
             }}
+            aria-label={tif(locale, "rp.party")}
           >
             {parties.map((p) => (
               <option key={p.id} value={p.id}>
@@ -556,9 +782,17 @@ function Inner() {
             className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
             value={currency}
             onChange={(e) => {
-              setCurrency(e.target.value as "USD" | "EGP");
+              const next = e.target.value as "USD" | "EGP";
+              setCurrency(next);
               setSalesInvoiceId("");
               setPurchaseInvoiceId("");
+              const picked = pickFundedTreasuryAccount({
+                funding,
+                currency: next,
+                amount: type === "payment" ? Number(amount) || 0 : 0,
+              });
+              setCashboxId(picked.cashboxId);
+              setBankAccountId(picked.bankAccountId);
             }}
             aria-label={tif(locale, "cb.currency")}
           >
@@ -568,10 +802,20 @@ function Inner() {
           <select
             className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
             value={funding}
-            onChange={(e) => setFunding(e.target.value as "cashbox" | "bank")}
+            onChange={(e) => {
+              const next = e.target.value as "cashbox" | "bank";
+              setFunding(next);
+              const picked = pickFundedTreasuryAccount({
+                funding: next,
+                currency,
+                amount: type === "payment" ? Number(amount) || 0 : 0,
+              });
+              setCashboxId(picked.cashboxId);
+              setBankAccountId(picked.bankAccountId);
+            }}
           >
-            <option value="cashbox">cashbox</option>
-            <option value="bank">bank</option>
+            <option value="cashbox">{tif(locale, "fin.accounts.kind.cashbox")}</option>
+            <option value="bank">{tif(locale, "fin.accounts.kind.bank")}</option>
           </select>
           {funding === "cashbox" ? (
             <select
@@ -579,9 +823,12 @@ function Inner() {
               value={cashboxId}
               onChange={(e) => setCashboxId(e.target.value)}
             >
-              {cashboxes.map((a) => (
+              {currencyCashboxes.length === 0 ? (
+                <option value="">{tif(locale, "pi.treasury.empty")}</option>
+              ) : null}
+              {currencyCashboxes.map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.code}
+                  {a.code} — {formatMoney(a.balance, a.currency, locale)}
                 </option>
               ))}
             </select>
@@ -591,53 +838,136 @@ function Inner() {
               value={bankAccountId}
               onChange={(e) => setBankAccountId(e.target.value)}
             >
-              {banks.map((a) => (
+              {currencyBanks.length === 0 ? (
+                <option value="">{tif(locale, "pi.treasury.empty")}</option>
+              ) : null}
+              {currencyBanks.map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.code}
+                  {a.code} — {formatMoney(a.balance, a.currency, locale)}
                 </option>
               ))}
             </select>
           )}
+          {formFundingBalance != null ? (
+            <p className="text-[12px] text-[var(--am-text-secondary)]">
+              {tif(locale, "rp.funding.balance")}:{" "}
+              <span dir="ltr">
+                {formatMoney(formFundingBalance, currency, locale)}
+              </span>
+              {formPaymentShortfall > 0.009 ? (
+                <>
+                  {" · "}
+                  <span className="text-[var(--am-danger-600)]">
+                    {tif(locale, "rp.funding.shortfall")}:{" "}
+                    <span dir="ltr">
+                      {formatMoney(formPaymentShortfall, currency, locale)}
+                    </span>
+                  </span>
+                </>
+              ) : null}
+            </p>
+          ) : null}
+          {formPaymentShortfall > 0.009 ? (
+            <p className="text-[12px] text-[var(--am-danger-600)]">
+              {tif(locale, "rp.funding.fundHint")}
+            </p>
+          ) : null}
           {type === "receipt" ? (
             <select
               className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
               value={salesInvoiceId}
-              onChange={(e) => setSalesInvoiceId(e.target.value)}
+              onChange={(e) => {
+                const id = e.target.value;
+                setSalesInvoiceId(id);
+                if (!id) return;
+                const si = getSalesInvoiceById(id);
+                if (!si) return;
+                setPartyId(si.customerId);
+                setCurrency(si.currency);
+                const due = salesInvoiceReceiptOutstanding(si.id);
+                setAmount(String(Math.max(due, 0)));
+                applyTreasuryPick("cashbox", si.currency, "receipt", 0);
+              }}
               aria-label={tif(locale, "rp.salesInvoice")}
             >
               <option value="">{tif(locale, "rp.none")}</option>
-              {allocatableSales.map((inv) => (
-                <option key={inv.id} value={inv.id}>
-                  {inv.number}
-                </option>
-              ))}
+              {salesInvoiceOptions.map((inv) => {
+                const due = salesInvoiceReceiptOutstanding(inv.id);
+                return (
+                  <option key={inv.id} value={inv.id}>
+                    {inv.number} — {formatMoney(due, inv.currency, locale)}
+                  </option>
+                );
+              })}
             </select>
           ) : (
             <select
               className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
               value={purchaseInvoiceId}
-              onChange={(e) => setPurchaseInvoiceId(e.target.value)}
+              onChange={(e) => {
+                const id = e.target.value;
+                setPurchaseInvoiceId(id);
+                if (!id) return;
+                const pi = getPurchaseInvoiceById(id);
+                if (!pi) return;
+                setPartyId(pi.supplierId);
+                setCurrency(pi.currency);
+                setAmount(String(Math.max(pi.outstandingAmount, 0)));
+                const nextFunding = pi.bankAccountId ? "bank" : "cashbox";
+                applyTreasuryPick(
+                  nextFunding,
+                  pi.currency,
+                  "payment",
+                  pi.outstandingAmount,
+                  pi.bankAccountId ?? pi.cashboxId,
+                );
+              }}
               aria-label={tif(locale, "rp.purchaseInvoice")}
             >
               <option value="">{tif(locale, "rp.none")}</option>
-              {allocatablePurchases.map((inv) => (
-                <option key={inv.id} value={inv.id}>
-                  {inv.number} ({inv.outstandingAmount})
-                </option>
-              ))}
+              {purchaseInvoiceOptions.map((inv) => {
+                const due =
+                  "outstandingAmount" in inv
+                    ? Number(inv.outstandingAmount) || 0
+                    : 0;
+                return (
+                  <option key={inv.id} value={inv.id}>
+                    {inv.number} — {formatMoney(due, inv.currency, locale)}
+                  </option>
+                );
+              })}
             </select>
           )}
+          {linkedOutstanding != null ? (
+            <p className="text-[12px] text-[var(--am-text-secondary)]">
+              {tif(locale, "rp.outstanding")}:{" "}
+              <span dir="ltr">
+                {formatMoney(linkedOutstanding, currency, locale)}
+              </span>
+            </p>
+          ) : null}
+          {formSettled ? (
+            <p className="text-[12px] text-[var(--am-danger-600)]">
+              {tif(locale, "rp.save.blockedSettled")}
+            </p>
+          ) : null}
+          {formOverpay ? (
+            <p className="text-[12px] text-[var(--am-danger-600)]">
+              {tif(locale, "rp.save.blockedOverpay")}
+            </p>
+          ) : null}
           <input
             className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             inputMode="decimal"
+            aria-label={tif(locale, "rp.amount")}
           />
           <button
             type="button"
             className="am-btn am-btn--primary"
             onClick={saveDraft}
-            disabled={saving}
+            disabled={!canSaveDraft}
           >
             {to(locale, "ops.save")}
           </button>

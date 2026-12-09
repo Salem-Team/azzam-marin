@@ -98,8 +98,8 @@
   --am-nav-icon-active: #ffffff;
   --am-nav-label: #c4d8ed;
 
-  /* Wider than the 15.3% reference so long AR group labels (e.g. الحسابات والإدارة المالية) fit. */
-  --am-sidebar-expanded: clamp(200px, 18vw, 272px);
+  /* Client reference rail ≈15.3% @1440 (220px). Truncate long AR group labels in nav. */
+  --am-sidebar-expanded: clamp(168px, 15.3vw, 220px);
   --am-sidebar-collapsed: 64px;
   --am-topbar-height: 48px;
   --am-mobile-topbar-height: 52px;
@@ -346,6 +346,11 @@ body {
 
 html[dir="rtl"] body {
   font-family: var(--font-cairo), var(--font-arabic), var(--font-app), ui-sans-serif, sans-serif;
+}
+
+/* Product standard: lining/tabular Latin digits in AR + EN (see latin-digits.ts). */
+html {
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 ::selection {

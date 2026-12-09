@@ -19,6 +19,26 @@ import type {
 
 const STORAGE_KEY = "azzam-marine:bank-accounts:v1";
 
+const SEED_OPENING_USD = 50_000;
+const SEED_OPENING_EGP = 500_000;
+
+function seedOpeningMovement(
+  accountId: string,
+  amount: number,
+  movementId: string,
+): CashMovement {
+  return {
+    id: movementId,
+    at: "2026-01-01T00:00:00.000Z",
+    amount,
+    balanceAfter: amount,
+    referenceType: "adjustment",
+    referenceId: accountId,
+    noteEn: "Opening balance",
+    noteAr: "رصيد افتتاحي",
+  };
+}
+
 const SEED: readonly BankAccountRecord[] = [
   {
     id: "bank-usd",
@@ -28,9 +48,27 @@ const SEED: readonly BankAccountRecord[] = [
     bankName: "Demo Bank",
     accountNumber: "****4521",
     currency: "USD",
-    balance: 0,
+    balance: SEED_OPENING_USD,
     status: "active",
-    movements: [],
+    movements: [
+      seedOpeningMovement("bank-usd", SEED_OPENING_USD, "bam-usd-open"),
+    ],
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "bank-egp",
+    code: "BANK-EGP",
+    nameEn: "Operating EGP account",
+    nameAr: "حساب تشغيلي بالجنيه",
+    bankName: "Demo Bank",
+    accountNumber: "****8890",
+    currency: "EGP",
+    balance: SEED_OPENING_EGP,
+    status: "active",
+    movements: [
+      seedOpeningMovement("bank-egp", SEED_OPENING_EGP, "bam-egp-open"),
+    ],
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
   },
@@ -90,12 +128,39 @@ function persist() {
   saveJsonRecords(STORAGE_KEY, accounts, normalize);
 }
 
+function ensureCanonicalSeeds(rows: readonly BankAccountRecord[]): {
+  rows: BankAccountRecord[];
+  changed: boolean;
+} {
+  let next = [...rows];
+  let changed = false;
+  for (const seed of SEED) {
+    const idx = next.findIndex((a) => a.id === seed.id);
+    if (idx < 0) {
+      next = [...next, normalize(seed)];
+      changed = true;
+      continue;
+    }
+    const cur = next[idx]!;
+    const pristineEmpty =
+      cur.balance === 0 && (cur.movements?.length ?? 0) === 0 && seed.balance > 0;
+    if (pristineEmpty) {
+      next[idx] = normalize(seed);
+      changed = true;
+    }
+  }
+  return { rows: next, changed };
+}
+
 function applyStored() {
   if (hydrated || !canUseBrowserStorage()) return;
   hydrated = true;
   const stored = loadJsonRecords(STORAGE_KEY, isAccount, normalize);
-  if (stored?.length) accounts = stored;
-  else {
+  if (stored?.length) {
+    const ensured = ensureCanonicalSeeds(stored);
+    accounts = ensured.rows;
+    if (ensured.changed) persist();
+  } else {
     accounts = SEED.map(normalize);
     persist();
   }

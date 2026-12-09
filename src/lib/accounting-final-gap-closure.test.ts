@@ -7,6 +7,7 @@ import { beforeEach, describe, it } from "node:test";
 import { listArAgingRows } from "@/lib/customer-ar";
 import {
   __resetCashboxesStoreForTests,
+  createCashbox,
   getCashboxById,
 } from "@/lib/cashboxes-store";
 import {
@@ -122,12 +123,21 @@ describe("accounting-final-gap-closure", () => {
   it("void receipt maps insufficient-funds and leaves voucher posted", () => {
     const customer = createCustomer(customerForm("CUS-VOID"));
     const supplier = createSupplier(supplierForm("SUP-VOID"));
+    // Disposable zero box — seed MAIN may carry demo opening funds.
+    const box = createCashbox({
+      code: "VOID-BOX",
+      nameEn: "Void box",
+      nameAr: "صندوق إبطال",
+      currency: "USD",
+      status: "active",
+      openingBalance: "0",
+    });
     const receipt = createReceiptPayment({
       type: "receipt",
       partyType: "customer",
       partyId: customer.id,
       funding: "cashbox",
-      cashboxId: "cb-main",
+      cashboxId: box.id,
       bankAccountId: "",
       amount: "50",
       currency: "USD",
@@ -135,7 +145,7 @@ describe("accounting-final-gap-closure", () => {
       notes: "",
     });
     postReceiptPayment(receipt.id);
-    assert.equal(getCashboxById("cb-main")!.balance, 50);
+    assert.equal(getCashboxById(box.id)!.balance, 50);
 
     // Drain cash so voiding the receipt would require removing cash that was spent
     const pay = createReceiptPayment({
@@ -143,7 +153,7 @@ describe("accounting-final-gap-closure", () => {
       partyType: "supplier",
       partyId: supplier.id,
       funding: "cashbox",
-      cashboxId: "cb-main",
+      cashboxId: box.id,
       bankAccountId: "",
       amount: "50",
       currency: "USD",
@@ -151,18 +161,26 @@ describe("accounting-final-gap-closure", () => {
       notes: "",
     });
     postReceiptPayment(pay.id);
-    assert.equal(getCashboxById("cb-main")!.balance, 0);
+    assert.equal(getCashboxById(box.id)!.balance, 0);
 
     assert.throws(() => voidReceiptPayment(receipt.id), (e: unknown) => {
       return e instanceof ReceiptPaymentError && e.code === "insufficient-funds";
     });
     assert.equal(getReceiptPaymentById(receipt.id)!.status, "posted");
-    assert.equal(getCashboxById("cb-main")!.balance, 0);
+    assert.equal(getCashboxById(box.id)!.balance, 0);
   });
 
   it("cancel SI fails closed when settlement void cannot reverse treasury", () => {
     const customer = createCustomer(customerForm("CUS-CAN"));
     const supplier = createSupplier(supplierForm("SUP-CAN"));
+    const box = createCashbox({
+      code: "CAN-BOX",
+      nameEn: "Cancel box",
+      nameAr: "صندوق إلغاء",
+      currency: "USD",
+      status: "active",
+      openingBalance: "0",
+    });
     __resetSalesInvoicesStoreForTests([
       {
         id: "si-cash",
@@ -198,7 +216,7 @@ describe("accounting-final-gap-closure", () => {
         type: "receipt",
         partyType: "customer",
         partyId: customer.id,
-        cashboxId: "cb-main",
+        cashboxId: box.id,
         bankAccountId: null,
         amount: 40,
         currency: "USD",
@@ -220,7 +238,7 @@ describe("accounting-final-gap-closure", () => {
       partyType: "customer",
       partyId: customer.id,
       funding: "cashbox",
-      cashboxId: "cb-main",
+      cashboxId: box.id,
       bankAccountId: "",
       amount: "40",
       currency: "USD",
@@ -233,7 +251,7 @@ describe("accounting-final-gap-closure", () => {
       partyType: "supplier",
       partyId: supplier.id,
       funding: "cashbox",
-      cashboxId: "cb-main",
+      cashboxId: box.id,
       bankAccountId: "",
       amount: "40",
       currency: "USD",

@@ -45,7 +45,7 @@ export function DashboardHome() {
           dir={dir}
           data-dash-slot="sales-distribution"
         >
-          <ProductCategoriesChart />
+          <ProductCategoriesChart dateRange={period} />
         </div>
         <div
           className="min-w-0 [&_>_*]:h-full"

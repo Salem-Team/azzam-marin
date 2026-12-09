@@ -385,6 +385,7 @@ export function formatActivityDate(
     year: "numeric",
     month: "short",
     day: "numeric",
+    numberingSystem: "latn",
   }).format(d);
 }
 
