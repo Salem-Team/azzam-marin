@@ -16,12 +16,14 @@ import {
   TransactionFeedbackHistoryButton,
 } from "@/components/ui/transaction-feedback";
 import { ToastProvider, useToast } from "@/components/ui/toast";
-import { tif } from "@/i18n/import-finance";
+import { purchaseInvoiceErrorMessage, tif } from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
 import type { DateRangeValue } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
 import { formatIsoDate, formatMoney } from "@/lib/format";
 import { useStaleFormGuard } from "@/hooks/use-stale-form-guard";
+import { useBankAccounts } from "@/lib/bank-accounts-store";
+import { useCashboxes } from "@/lib/cashboxes-store";
 import { useItems } from "@/lib/items-store";
 import {
   postPurchaseInvoice,
@@ -53,6 +55,8 @@ function Inner() {
   const autoOpenedPo = useRef<string | null>(null);
   const autoOpenedCreate = useRef(false);
   const invoices = usePurchaseInvoices();
+  const cashboxes = useCashboxes();
+  const bankAccounts = useBankAccounts();
   const suppliers = useSuppliers();
   const items = useItems();
   const warehouses = useWarehouses();
@@ -122,9 +126,23 @@ function Inner() {
     }
   }, [highlightId, invoices]);
 
+  function treasuryLabel(inv: PurchaseInvoiceRecord): string {
+    if (inv.cashboxId) {
+      const box = cashboxes.find((row) => row.id === inv.cashboxId);
+      if (!box) return inv.cashboxId;
+      return `${box.code} — ${locale === "ar" ? box.nameAr : box.nameEn}`;
+    }
+    if (inv.bankAccountId) {
+      const account = bankAccounts.find((row) => row.id === inv.bankAccountId);
+      if (!account) return inv.bankAccountId;
+      return `${account.code} — ${locale === "ar" ? account.nameAr : account.nameEn}`;
+    }
+    return "—";
+  }
+
   function exportCsv() {
     const lines = [
-      "number,supplier,po,origin,date,due,status,currency,total,outstanding",
+      "number,supplier,po,origin,treasury,payment,date,due,status,currency,total,outstanding",
     ];
     for (const inv of filtered) {
       const s = getSupplierById(inv.supplierId);
@@ -135,6 +153,8 @@ function Inner() {
           getPurchaseOrderById(inv.purchaseOrderId)?.number ??
             inv.purchaseOrderId,
           inv.origin,
+          treasuryLabel(inv).replaceAll(",", " "),
+          inv.paymentMethod,
           inv.invoiceDate,
           inv.dueDate,
           inv.status,
@@ -230,12 +250,20 @@ function Inner() {
           `Supplier: ${supplier ? supplier.nameEn : posted.supplierId}`,
           `Outstanding: ${formatMoney(posted.outstandingAmount, posted.currency, "en")}`,
           `Total: ${formatMoney(total, posted.currency, "en")}`,
+          `Treasury: ${treasuryLabel(posted)}`,
+          posted.settlementPaymentId
+            ? "Settled from that account."
+            : "Account is saved for a later payment.",
           "Stock was not increased again.",
         ].join("\n"),
         detailAr: [
           `المورد: ${supplier ? supplier.nameAr : posted.supplierId}`,
           `المتبقي: ${formatMoney(posted.outstandingAmount, posted.currency, "ar")}`,
           `الإجمالي: ${formatMoney(total, posted.currency, "ar")}`,
+          `الخزينة: ${treasuryLabel(posted)}`,
+          posted.settlementPaymentId
+            ? "تم السداد من هذا الحساب."
+            : "الحساب محفوظ لسداد لاحق.",
           "لم يُزد المخزون مرة أخرى.",
         ].join("\n"),
         actions: [
@@ -276,7 +304,7 @@ function Inner() {
     } catch (e) {
       toast.push(
         e instanceof PurchaseInvoiceError
-          ? e.code
+          ? purchaseInvoiceErrorMessage(locale, e.code)
           : to(locale, "ops.saveError"),
         "error",
         { persistent: true },
@@ -342,6 +370,9 @@ function Inner() {
                   <th className="px-3 py-2 text-start">
                     {locale === "ar" ? "المصدر" : "Origin"}
                   </th>
+                  <th className="px-3 py-2 text-start">
+                    {tif(locale, "pi.treasury")}
+                  </th>
                   <th className="px-3 py-2 text-start">{tif(locale, "pi.due")}</th>
                   <th className="px-3 py-2 text-end">
                     {tif(locale, "bal.balance")}
@@ -387,6 +418,7 @@ function Inner() {
                             : "pi.origin.matched",
                         )}
                       </td>
+                      <td className="px-3 py-2">{treasuryLabel(inv)}</td>
                       <td className="px-3 py-2" dir="ltr">
                         {formatIsoDate(inv.dueDate, locale)}
                       </td>

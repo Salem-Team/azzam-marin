@@ -161,6 +161,13 @@ function Inner() {
         setPartyId(pi.supplierId);
         setCurrency(pi.currency);
         setAmount(String(Math.max(pi.outstandingAmount, 0)));
+        if (pi.bankAccountId) {
+          setFunding("bank");
+          setBankAccountId(pi.bankAccountId);
+        } else if (pi.cashboxId) {
+          setFunding("cashbox");
+          setCashboxId(pi.cashboxId);
+        }
       }
     }
     if (opts?.salesInvoiceId) {

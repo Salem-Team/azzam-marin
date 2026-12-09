@@ -1,0 +1,61 @@
+{
+  "geo": {
+    "dir": "rtl",
+    "font": "\"IBM Plex Sans Arabic\", \"IBM Plex Sans Arabic Fallback\", \"IBM Plex Sans\", \"IBM Plex Sans Fallback\", ui-sans-serif, sans-serif",
+    "overflowX": false,
+    "sidebar": {
+      "w": 220,
+      "left": 1220,
+      "pct": 15.28,
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "kpi": [
+      {
+        "left": 18,
+        "dir": "rtl",
+        "label": "السيولة المتاحة"
+      },
+      {
+        "left": 217,
+        "dir": "rtl",
+        "label": "إجمالي المبيعات"
+      },
+      {
+        "left": 417,
+        "dir": "rtl",
+        "label": "قيمة المخزون"
+      },
+      {
+        "left": 616,
+        "dir": "rtl",
+        "label": "إجمالي الربح (تقديري)"
+      },
+      {
+        "left": 815,
+        "dir": "rtl",
+        "label": "شحنات قادمة"
+      },
+      {
+        "left": 1015,
+        "dir": "rtl",
+        "label": "نواقص المخزون"
+      }
+    ],
+    "mid": [
+      "sales-distribution",
+      "sales-trend",
+      "quick-actions"
+    ],
+    "bot": [
+      "recent-ops",
+      "shipments",
+      "exchange-rates"
+    ],
+    "slotDir": [
+      "rtl",
+      "rtl",
+      "rtl"
+    ]
+  },
+  "errors": []
+}

@@ -11,6 +11,7 @@ import { RecentOperationsCard } from "@/components/dashboard/recent-operations-c
 import { SalesTrendChart } from "@/components/dashboard/sales-trend-chart";
 import { ShipmentStatusCard } from "@/components/dashboard/shipment-status-card";
 import { resolveDatePreset, type DateRangeValue } from "@/lib/date-range";
+import { useLocale } from "@/providers/locale-provider";
 
 /**
  * Exact reference composition from the uploaded mockup crop:
@@ -22,6 +23,7 @@ import { resolveDatePreset, type DateRangeValue } from "@/lib/date-range";
  * KPI left→right: Liquidity → Sales → Inventory → Profit → Shipments → Low Stock
  */
 export function DashboardHome() {
+  const { dir } = useLocale();
   const [period, setPeriod] = useState<DateRangeValue>(() =>
     resolveDatePreset("last30"),
   );
@@ -40,26 +42,35 @@ export function DashboardHome() {
       <div className="am-dash-mid-grid relative z-[1]" dir="ltr">
         <div
           className="min-w-0 [&_>_*]:h-full"
+          dir={dir}
           data-dash-slot="sales-distribution"
         >
           <ProductCategoriesChart />
         </div>
-        <div className="min-w-0 [&_>_*]:h-full" data-dash-slot="sales-trend">
+        <div
+          className="min-w-0 [&_>_*]:h-full"
+          dir={dir}
+          data-dash-slot="sales-trend"
+        >
           <SalesTrendChart dateRange={period} />
         </div>
-        <div className="min-w-0 [&_>_*]:h-full" data-dash-slot="quick-actions">
+        <div
+          className="min-w-0 [&_>_*]:h-full"
+          dir={dir}
+          data-dash-slot="quick-actions"
+        >
           <QuickShortcutsCard />
         </div>
       </div>
 
       <div className="am-dash-bottom-grid relative z-[1]" dir="ltr">
-        <div className="min-w-0 w-full" data-dash-slot="recent-ops">
+        <div className="min-w-0 w-full" dir={dir} data-dash-slot="recent-ops">
           <RecentOperationsCard period={period} />
         </div>
-        <div className="min-w-0 w-full" data-dash-slot="shipments">
+        <div className="min-w-0 w-full" dir={dir} data-dash-slot="shipments">
           <ShipmentStatusCard />
         </div>
-        <div className="min-w-0 w-full" data-dash-slot="exchange-rates">
+        <div className="min-w-0 w-full" dir={dir} data-dash-slot="exchange-rates">
           <ExchangeRatesCard />
         </div>
       </div>

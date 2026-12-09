@@ -50,7 +50,7 @@ interface DashboardKpiCardProps {
 }
 
 export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
-  const { locale } = useLocale();
+  const { locale, dir } = useLocale();
   const Icon = ICONS[kpi.icon];
   const label = td(locale, kpi.labelKey as DashboardKey);
   const hasChange = kpi.changePct != null;
@@ -71,6 +71,7 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
       href={kpi.href}
       title={basis}
       aria-label={`${td(locale, "dash.goTo")} ${label}`}
+      dir={dir}
       className={cn(
         "group flex h-full min-h-[108px] min-w-0 flex-col justify-between rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-3",
         "shadow-[var(--am-shadow-card)] outline-none am-transition-colors",

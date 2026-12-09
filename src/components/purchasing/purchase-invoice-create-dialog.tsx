@@ -13,9 +13,11 @@ import {
 
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { WizardStepper } from "@/components/ui/wizard-stepper";
-import { tif } from "@/i18n/import-finance";
+import { purchaseInvoiceErrorMessage, tif } from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
+import { useBankAccounts } from "@/lib/bank-accounts-store";
 import { todayIsoDate } from "@/lib/browser-entity-store";
+import { useCashboxes } from "@/lib/cashboxes-store";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format";
 import { listGoodsReceipts } from "@/lib/goods-receipts-store";
@@ -35,6 +37,7 @@ import type { CatalogItem } from "@/types/catalog";
 import type {
   DirectPurchaseInvoiceFormValues,
   PurchaseInvoiceRecord,
+  PurchasePaymentMethod,
 } from "@/types/purchase-invoice";
 import type { SupplierRecord } from "@/types/supplier";
 import type { WarehouseRecord } from "@/types/warehouse";
@@ -105,6 +108,8 @@ export function PurchaseInvoiceCreateDialog({
   const { locale } = useLocale();
   const invoices = usePurchaseInvoices();
   const orders = usePurchaseOrders();
+  const cashboxes = useCashboxes();
+  const bankAccounts = useBankAccounts();
 
   const seededPo = initialPoId ? getPurchaseOrderById(initialPoId) : undefined;
   const [mode, setMode] = useState<CreateMode>(
@@ -121,6 +126,13 @@ export function PurchaseInvoiceCreateDialog({
   const [currency, setCurrency] = useState<"USD" | "EGP">(
     seededPo?.currency === "EGP" ? "EGP" : "USD",
   );
+  const [paymentMethod, setPaymentMethod] =
+    useState<PurchasePaymentMethod>("credit");
+  const [creditFunding, setCreditFunding] = useState<"cashbox" | "bank">(
+    "cashbox",
+  );
+  const [cashboxId, setCashboxId] = useState("");
+  const [bankAccountId, setBankAccountId] = useState("");
   const [notes, setNotes] = useState("");
   const [lines, setLines] = useState<LineDraft[]>([
     { itemId: "", quantity: "1", unitPrice: "" },
@@ -135,6 +147,18 @@ export function PurchaseInvoiceCreateDialog({
       (s.code?.trim().length ?? 0) >= 2,
   );
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
+  const treasuryCashboxes = cashboxes.filter(
+    (box) => box.status === "active" && box.currency === currency,
+  );
+  const treasuryBanks = bankAccounts.filter(
+    (account) => account.status === "active" && account.currency === currency,
+  );
+  const usesBank =
+    paymentMethod === "bank_transfer" ||
+    (paymentMethod === "credit" && creditFunding === "bank");
+  const selectedTreasury = usesBank
+    ? treasuryBanks.find((account) => account.id === bankAccountId)
+    : treasuryCashboxes.find((box) => box.id === cashboxId);
 
   const eligiblePos = useMemo(
     () =>
@@ -204,6 +228,12 @@ export function PurchaseInvoiceCreateDialog({
         return locale === "ar"
           ? "تاريخ الفاتورة وتاريخ الاستحقاق مطلوبان."
           : "Invoice date and due date are required.";
+      }
+      if (!usesBank && !cashboxId) {
+        return tif(locale, "pi.err.treasury-required");
+      }
+      if (usesBank && !bankAccountId) {
+        return tif(locale, "pi.err.treasury-required");
       }
     }
     if (step === 3 || step === 4) {
@@ -292,6 +322,9 @@ export function PurchaseInvoiceCreateDialog({
           dueDate,
           currency,
           notes,
+          paymentMethod,
+          cashboxId: usesBank ? "" : cashboxId,
+          bankAccountId: usesBank ? bankAccountId : "",
           lines: filledLines,
         };
         created = createDirectPurchaseInvoice(values);
@@ -310,6 +343,9 @@ export function PurchaseInvoiceCreateDialog({
           dueDate,
           currency,
           notes: "",
+          paymentMethod,
+          cashboxId: usesBank ? "" : cashboxId,
+          bankAccountId: usesBank ? bankAccountId : "",
           lines: invoiceableLines.map((l) => ({
             itemId: l.itemId,
             quantity: String(l.remainingInvoiceableQty),
@@ -322,7 +358,7 @@ export function PurchaseInvoiceCreateDialog({
     } catch (e) {
       const msg =
         e instanceof PurchaseInvoiceError
-          ? e.code
+          ? purchaseInvoiceErrorMessage(locale, e.code)
           : to(locale, "ops.saveError");
       setWizardError(msg);
     } finally {
@@ -566,13 +602,90 @@ export function PurchaseInvoiceCreateDialog({
               <select
                 className="am-input"
                 value={currency}
-                onChange={(e) =>
-                  setCurrency(e.target.value === "EGP" ? "EGP" : "USD")
-                }
+                onChange={(e) => {
+                  const next = e.target.value === "EGP" ? "EGP" : "USD";
+                  setCurrency(next);
+                  setCashboxId("");
+                  setBankAccountId("");
+                }}
               >
                 <option value="USD">USD</option>
                 <option value="EGP">EGP</option>
               </select>
+            </label>
+            <label className="grid gap-1 text-[12px]">
+              {tif(locale, "pi.payment")}
+              <select
+                className="am-input"
+                value={paymentMethod}
+                onChange={(e) => {
+                  const next = e.target.value as PurchasePaymentMethod;
+                  setPaymentMethod(
+                    next === "cash" || next === "bank_transfer" ? next : "credit",
+                  );
+                }}
+              >
+                <option value="credit">{tif(locale, "pi.payment.credit")}</option>
+                <option value="cash">{tif(locale, "pi.payment.cash")}</option>
+                <option value="bank_transfer">
+                  {tif(locale, "pi.payment.bank")}
+                </option>
+              </select>
+            </label>
+            {paymentMethod === "credit" ? (
+              <label className="grid gap-1 text-[12px]">
+                {locale === "ar" ? "نوع الحساب" : "Account type"}
+                <select
+                  className="am-input"
+                  value={creditFunding}
+                  onChange={(e) =>
+                    setCreditFunding(
+                      e.target.value === "bank" ? "bank" : "cashbox",
+                    )
+                  }
+                >
+                  <option value="cashbox">{tif(locale, "cb.title")}</option>
+                  <option value="bank">{tif(locale, "bank.title")}</option>
+                </select>
+              </label>
+            ) : null}
+            <label className="grid gap-1 text-[12px]">
+              {tif(locale, "pi.treasury")}
+              {usesBank ? (
+                <select
+                  className="am-input"
+                  value={bankAccountId}
+                  onChange={(e) => setBankAccountId(e.target.value)}
+                >
+                  <option value="">—</option>
+                  {treasuryBanks.map((account) => (
+                    <option key={account.id} value={account.id}>
+                      {account.code} —{" "}
+                      {locale === "ar" ? account.nameAr : account.nameEn} (
+                      {formatMoney(account.balance, account.currency, locale)})
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <select
+                  className="am-input"
+                  value={cashboxId}
+                  onChange={(e) => setCashboxId(e.target.value)}
+                >
+                  <option value="">—</option>
+                  {treasuryCashboxes.map((box) => (
+                    <option key={box.id} value={box.id}>
+                      {box.code} — {locale === "ar" ? box.nameAr : box.nameEn} (
+                      {formatMoney(box.balance, box.currency, locale)})
+                    </option>
+                  ))}
+                </select>
+              )}
+              <span className="text-[11.5px] text-[var(--am-text-secondary)]">
+                {(usesBank ? treasuryBanks : treasuryCashboxes).length
+                  ? tif(locale, "pi.treasury.hint")
+                  : tif(locale, "pi.treasury.empty")}
+              </span>
             </label>
             {mode === "direct" ? (
               <label className="grid gap-1 text-[12px]">
@@ -790,6 +903,31 @@ export function PurchaseInvoiceCreateDialog({
                 })()}
               </p>
             )}
+            <p>
+              <span className="text-[var(--am-text-secondary)]">
+                {tif(locale, "pi.payment")}:{" "}
+              </span>
+              {tif(
+                locale,
+                paymentMethod === "cash"
+                  ? "pi.payment.cash"
+                  : paymentMethod === "bank_transfer"
+                    ? "pi.payment.bank"
+                    : "pi.payment.credit",
+              )}
+            </p>
+            <p>
+              <span className="text-[var(--am-text-secondary)]">
+                {tif(locale, "pi.treasury")}:{" "}
+              </span>
+              {selectedTreasury
+                ? `${selectedTreasury.code} — ${
+                    locale === "ar"
+                      ? selectedTreasury.nameAr
+                      : selectedTreasury.nameEn
+                  }`
+                : "—"}
+            </p>
             <p dir="ltr">
               <span className="text-[var(--am-text-secondary)]">
                 {tif(locale, "pi.total")}:{" "}

@@ -216,6 +216,20 @@ export type ImportFinanceKey =
   | "pi.col.qty"
   | "pi.col.price"
   | "pi.col.line"
+  | "pi.payment"
+  | "pi.payment.credit"
+  | "pi.payment.cash"
+  | "pi.payment.bank"
+  | "pi.treasury"
+  | "pi.treasury.hint"
+  | "pi.treasury.empty"
+  | "pi.err.treasury-required"
+  | "pi.err.treasury-inactive"
+  | "pi.err.treasury-currency"
+  | "pi.err.treasury-ambiguous"
+  | "pi.err.unknown-treasury"
+  | "pi.err.insufficient-funds"
+  | "pi.err.generic"
   | "ar.agingTitle"
   | "bal.returned"
   | "bal.creditSurplus"
@@ -601,6 +615,21 @@ const en: Record<ImportFinanceKey, string> = {
   "pi.col.qty": "Qty",
   "pi.col.price": "Unit price",
   "pi.col.line": "Line total",
+  "pi.payment": "Settlement",
+  "pi.payment.credit": "On account (pay later)",
+  "pi.payment.cash": "Cash now",
+  "pi.payment.bank": "Bank now",
+  "pi.treasury": "Treasury account",
+  "pi.treasury.hint":
+    "Linked to cashboxes and bank accounts. Cash and bank settlement deduct this account when the invoice is posted.",
+  "pi.treasury.empty": "No active account in this currency.",
+  "pi.err.treasury-required": "Select the treasury account this invoice settles from.",
+  "pi.err.treasury-inactive": "That treasury account is inactive.",
+  "pi.err.treasury-currency": "Treasury currency must match the invoice.",
+  "pi.err.treasury-ambiguous": "Choose either a cashbox or a bank account.",
+  "pi.err.unknown-treasury": "Treasury account was not found.",
+  "pi.err.insufficient-funds": "That treasury account does not have enough balance.",
+  "pi.err.generic": "Could not save the purchase invoice.",
   "ar.agingTitle": "AR aging",
   "bal.returned": "Return credits",
   "bal.creditSurplus": "Credit surplus",
@@ -995,6 +1024,21 @@ const ar: Record<ImportFinanceKey, string> = {
   "pi.col.qty": "الكمية",
   "pi.col.price": "سعر الوحدة",
   "pi.col.line": "إجمالي البند",
+  "pi.payment": "السداد",
+  "pi.payment.credit": "آجل (يُسدد لاحقاً)",
+  "pi.payment.cash": "نقدي الآن",
+  "pi.payment.bank": "بنك الآن",
+  "pi.treasury": "الخزينة / الحساب",
+  "pi.treasury.hint":
+    "مرتبطة بالصناديق والحسابات البنكية. السداد النقدي أو البنكي يخصم هذا الحساب عند ترحيل الفاتورة.",
+  "pi.treasury.empty": "لا يوجد حساب نشط بهذه العملة.",
+  "pi.err.treasury-required": "اختر الخزينة أو الحساب الذي ستُسدد منه الفاتورة.",
+  "pi.err.treasury-inactive": "حساب الخزينة غير نشط.",
+  "pi.err.treasury-currency": "عملة الخزينة يجب أن تطابق عملة الفاتورة.",
+  "pi.err.treasury-ambiguous": "اختر صندوقاً أو حساباً بنكياً، وليس الاثنين.",
+  "pi.err.unknown-treasury": "حساب الخزينة غير موجود.",
+  "pi.err.insufficient-funds": "رصيد الخزينة لا يكفي لسداد الفاتورة.",
+  "pi.err.generic": "تعذر حفظ فاتورة المشتريات.",
   "ar.agingTitle": "أعمار ذمم العملاء",
   "bal.returned": "ائتمان المرتجعات",
   "bal.creditSurplus": "فائض الائتمان",
@@ -1177,4 +1221,10 @@ export function importCostErrorMessage(locale: Locale, code: string): string {
   const key = `ic.err.${code}` as ImportFinanceKey;
   if (key in packs.en) return tif(locale, key);
   return tif(locale, "ic.err.generic");
+}
+
+export function purchaseInvoiceErrorMessage(locale: Locale, code: string): string {
+  const key = `pi.err.${code}` as ImportFinanceKey;
+  if (key in packs.en) return tif(locale, key);
+  return tif(locale, "pi.err.generic");
 }

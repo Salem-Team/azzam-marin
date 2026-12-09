@@ -4,6 +4,7 @@ import { beforeEach, describe, it } from "node:test";
 import { INITIAL_WAREHOUSES } from "@/config/mock-warehouses";
 import { listApAgingRows } from "@/lib/accounts-payable";
 import {
+  getCashboxById,
   listCashboxes,
   __resetCashboxesStoreForTests,
 } from "@/lib/cashboxes-store";
@@ -20,6 +21,7 @@ import {
   getPurchaseInvoiceById,
   postPurchaseInvoice,
   PurchaseInvoiceError,
+  voidPurchaseInvoice,
   __resetPurchaseInvoicesStoreForTests,
 } from "@/lib/purchase-invoices-store";
 import {
@@ -278,5 +280,112 @@ describe("purchase invoices + AP", () => {
 
     const aging = listApAgingRows("2026-05-01");
     assert.ok(aging.some((r) => r.invoiceId === posted.id));
+  });
+
+  it("binds a cashbox and settles it into supplier AP on cash post", () => {
+    const item = createItem({
+      ...EMPTY_ITEM_FORM,
+      itemCode: "IT-TR",
+      nameEn: "Treasury item",
+      nameAr: "صنف خزينة",
+      status: "active",
+      costUsd: "10",
+    });
+    const po = createPurchaseOrder({
+      supplierId: supplier.id,
+      orderDate: "2026-03-01",
+      expectedDeliveryDate: "",
+      currency: "USD",
+      notes: "",
+      lines: [{ itemId: item.id, quantity: "1", unitPrice: "40" }],
+    });
+    setPurchaseOrderStatus(po.id, "submitted");
+    setPurchaseOrderStatus(po.id, "approved");
+    const whId = INITIAL_WAREHOUSES[0]!.id;
+    const gr = createGoodsReceipt({
+      purchaseOrderId: po.id,
+      warehouseId: whId,
+      receiptDate: "2026-03-05",
+      notes: "",
+      lines: [{ itemId: item.id, quantity: "1" }],
+    });
+    const cashId = listCashboxes()[0]!.id;
+    const fundCustomer = createCustomer({
+      code: "CUS-TR",
+      nameEn: "Fund",
+      nameAr: "تمويل",
+      countryCode: "EG",
+      phone: "",
+      email: "",
+      whatsapp: "",
+      taxId: "",
+      addressEn: "",
+      addressAr: "",
+      notes: "",
+      status: "active",
+    });
+    postReceiptPayment(
+      createReceiptPayment({
+        type: "receipt",
+        partyType: "customer",
+        partyId: fundCustomer.id,
+        funding: "cashbox",
+        cashboxId: cashId,
+        bankAccountId: "",
+        amount: "10",
+        currency: "USD",
+        documentDate: "2026-03-02",
+        notes: "",
+      }).id,
+    );
+
+    const draft = createPurchaseInvoice({
+      supplierId: supplier.id,
+      purchaseOrderId: po.id,
+      goodsReceiptIds: [gr.id],
+      supplierInvoiceNumber: "S-TR",
+      invoiceDate: "2026-03-06",
+      dueDate: "2026-04-06",
+      currency: "USD",
+      notes: "",
+      paymentMethod: "cash",
+      cashboxId: cashId,
+      lines: [{ itemId: item.id, quantity: "1", unitPrice: "40" }],
+    });
+    assert.equal(draft.cashboxId, cashId);
+    assert.throws(
+      () => postPurchaseInvoice(draft.id),
+      (e: unknown) =>
+        e instanceof PurchaseInvoiceError && e.code === "insufficient-funds",
+    );
+    assert.equal(getCashboxById(cashId)!.balance, 10);
+    assert.equal(getPurchaseInvoiceById(draft.id)!.status, "draft");
+    assert.equal(getSupplierById(supplier.id)!.balance, 0);
+
+    postReceiptPayment(
+      createReceiptPayment({
+        type: "receipt",
+        partyType: "customer",
+        partyId: fundCustomer.id,
+        funding: "cashbox",
+        cashboxId: cashId,
+        bankAccountId: "",
+        amount: "50",
+        currency: "USD",
+        documentDate: "2026-03-03",
+        notes: "",
+      }).id,
+    );
+    const posted = postPurchaseInvoice(draft.id);
+    assert.equal(posted.paymentMethod, "cash");
+    assert.ok(posted.settlementPaymentId);
+    assert.equal(posted.outstandingAmount, 0);
+    assert.equal(getCashboxById(cashId)!.balance, 20);
+    assert.equal(getSupplierById(supplier.id)!.balance, 0);
+
+    voidPurchaseInvoice(posted.id);
+    assert.equal(getCashboxById(cashId)!.balance, 60);
+    assert.equal(getPurchaseInvoiceById(posted.id)!.status, "void");
+    assert.equal(getSupplierById(supplier.id)!.balance, 0);
   });
 });

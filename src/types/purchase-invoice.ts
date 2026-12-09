@@ -9,6 +9,13 @@ export type PurchaseInvoiceStatus = "draft" | "posted" | "void";
  */
 export type PurchaseInvoiceOrigin = "matched" | "direct";
 
+/**
+ * `credit` — AP stays open; optional treasury is the account a later payment uses.
+ * `cash` / `bank_transfer` — posting settles the invoice from that account.
+ * Frontend-local balances only — not a server general ledger.
+ */
+export type PurchasePaymentMethod = "credit" | "cash" | "bank_transfer";
+
 export interface PurchaseInvoiceLine {
   id: string;
   itemId: string;
@@ -37,6 +44,17 @@ export interface PurchaseInvoiceRecord {
   origin: PurchaseInvoiceOrigin;
   notes: string;
   lines: PurchaseInvoiceLine[];
+  /**
+   * How this invoice is settled against cashboxes / bank accounts.
+   * Missing on older browser records — treated as credit.
+   */
+  paymentMethod?: PurchasePaymentMethod;
+  /** Active cashbox the payment is drawn from (`cash`, or credit designated later). */
+  cashboxId?: string | null;
+  /** Active bank account the payment is drawn from (`bank_transfer`, or credit). */
+  bankAccountId?: string | null;
+  /** Posted supplier payment created when cash / bank settlement runs. */
+  settlementPaymentId?: string | null;
   /** Remaining unpaid amount after linked payments (posted invoices). */
   outstandingAmount: number;
   postedAt: string | null;
@@ -54,6 +72,10 @@ export interface PurchaseInvoiceFormValues {
   dueDate: string;
   currency: "USD" | "EGP";
   notes: string;
+  /** Defaults to credit when omitted (existing callers). */
+  paymentMethod?: PurchasePaymentMethod;
+  cashboxId?: string;
+  bankAccountId?: string;
   lines: Array<{
     itemId: string;
     quantity: string;
@@ -71,6 +93,9 @@ export interface DirectPurchaseInvoiceFormValues {
   dueDate: string;
   currency: "USD" | "EGP";
   notes: string;
+  paymentMethod?: PurchasePaymentMethod;
+  cashboxId?: string;
+  bankAccountId?: string;
   lines: Array<{
     itemId: string;
     quantity: string;

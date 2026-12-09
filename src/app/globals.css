@@ -8,9 +8,10 @@
 
 :root {
   /* Reference dashboard palette — pixel-calibrated marine navy. */
-  --am-navy-950: #031f43;
-  --am-navy-900: #062b57;
-  --am-navy-800: #083768;
+  /* Sampled from the uploaded reference sidebar (rgb 1,38,82). */
+  --am-navy-950: #001433;
+  --am-navy-900: #012652;
+  --am-navy-800: #0a3a72;
   --am-navy-700: #104477;
 
   --am-blue-700: #0866c6;
@@ -26,7 +27,7 @@
   --am-red-600: #dc4545;
 
   /* Chart / data visualization (semantic — keep meanings stable) */
-  --am-chart-primary: #0866c6;
+  --am-chart-primary: #0366d6;
   --am-chart-secondary: #062b57;
   --am-chart-positive: #159b68;
   --am-chart-negative: #dc4545;
@@ -57,9 +58,9 @@
   --am-surface-page: #f1f6fc;
   --am-surface-raised: #ffffff;
   --am-surface-sunken: #eaf2fc;
-  --am-surface-sidebar: #062b57;
-  --am-surface-sidebar-mid: #062b57;
-  --am-surface-sidebar-end: #083768;
+  --am-surface-sidebar: #012652;
+  --am-surface-sidebar-mid: #012652;
+  --am-surface-sidebar-end: #0a3a72;
   --am-surface-header: rgba(255, 255, 255, 0.96);
   --am-surface-overlay: rgba(3, 31, 67, 0.45);
   --am-surface-nav-hover: #104477;
@@ -97,8 +98,8 @@
   --am-nav-icon-active: #ffffff;
   --am-nav-label: #c4d8ed;
 
-  /* Slim rail: mockup absolute ~157px @1024; keep near that absolute width. */
-  --am-sidebar-expanded: 160px;
+  /* Reference rail is 157/1024 ≈ 15.3%. Scale with viewport, cap so labels stay readable. */
+  --am-sidebar-expanded: clamp(168px, 15.3vw, 220px);
   --am-sidebar-collapsed: 64px;
   --am-topbar-height: 48px;
   --am-mobile-topbar-height: 52px;

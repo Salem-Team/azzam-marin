@@ -6,9 +6,11 @@ import { use, useMemo } from "react";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ToastProvider, useToast } from "@/components/ui/toast";
-import { tif } from "@/i18n/import-finance";
+import { purchaseInvoiceErrorMessage, tif } from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
 import { buildPurchaseInvoiceApBreakdown } from "@/lib/accounts-payable";
+import { getBankAccountById } from "@/lib/bank-accounts-store";
+import { getCashboxById } from "@/lib/cashboxes-store";
 import { formatIsoDate, formatMoney } from "@/lib/format";
 import { getItemById } from "@/lib/items-store";
 import { evaluateInvoiceMatch } from "@/lib/purchase-invoice-matching";
@@ -87,6 +89,17 @@ function Inner({ id }: { id: string }) {
 
   const supplier = getSupplierById(invoice.supplierId);
   const po = getPurchaseOrderById(invoice.purchaseOrderId);
+  const treasuryBox = invoice.cashboxId
+    ? getCashboxById(invoice.cashboxId)
+    : undefined;
+  const treasuryBank = invoice.bankAccountId
+    ? getBankAccountById(invoice.bankAccountId)
+    : undefined;
+  const treasuryName = treasuryBox
+    ? `${treasuryBox.code} — ${locale === "ar" ? treasuryBox.nameAr : treasuryBox.nameEn}`
+    : treasuryBank
+      ? `${treasuryBank.code} — ${locale === "ar" ? treasuryBank.nameAr : treasuryBank.nameEn}`
+      : "—";
   const total = purchaseInvoiceTotal(invoice);
   const breakdown = apBreakdown!;
   const canReceive = purchaseInvoiceCanReceiveGoods(invoice);
@@ -99,7 +112,7 @@ function Inner({ id }: { id: string }) {
     } catch (e) {
       toast.push(
         e instanceof PurchaseInvoiceError
-          ? e.code
+          ? purchaseInvoiceErrorMessage(locale, e.code)
           : to(locale, "ops.saveError"),
         "error",
       );
@@ -148,6 +161,31 @@ function Inner({ id }: { id: string }) {
           {invoice.goodsReceiptIds.join(", ") ||
             (locale === "ar" ? "عرض الإيصالات" : "View receipts")}
         </Link>
+      ),
+    },
+    {
+      label: tif(locale, "pi.payment"),
+      value: tif(
+        locale,
+        invoice.paymentMethod === "cash"
+          ? "pi.payment.cash"
+          : invoice.paymentMethod === "bank_transfer"
+            ? "pi.payment.bank"
+            : "pi.payment.credit",
+      ),
+    },
+    {
+      label: tif(locale, "pi.treasury"),
+      value: treasuryBank ? (
+        <Link href="/bank-accounts" className="text-[var(--am-interactive)] hover:underline">
+          {treasuryName}
+        </Link>
+      ) : treasuryBox ? (
+        <Link href="/cashboxes" className="text-[var(--am-interactive)] hover:underline">
+          {treasuryName}
+        </Link>
+      ) : (
+        treasuryName
       ),
     },
     {
