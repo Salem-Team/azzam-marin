@@ -17,10 +17,13 @@ import { __resetInventoryStockStoreForTests } from "@/lib/inventory-stock-store"
 import { createItem, __resetItemsStoreForTests } from "@/lib/items-store";
 import { EMPTY_ITEM_FORM } from "@/lib/items/item-validation";
 import {
+  canConvertPurchaseOrderToInvoice,
+  convertPurchaseOrderToInvoice,
   createPurchaseInvoice,
   getPurchaseInvoiceById,
   postPurchaseInvoice,
   PurchaseInvoiceError,
+  remainingOrderedInvoiceableQty,
   voidPurchaseInvoice,
   __resetPurchaseInvoicesStoreForTests,
 } from "@/lib/purchase-invoices-store";
@@ -387,5 +390,55 @@ describe("purchase invoices + AP", () => {
     assert.equal(getCashboxById(cashId)!.balance, 60);
     assert.equal(getPurchaseInvoiceById(posted.id)!.status, "void");
     assert.equal(getSupplierById(supplier.id)!.balance, 0);
+  });
+
+  it("converts approved PO to draft invoice before goods receipt", () => {
+    const item = createItem({
+      ...EMPTY_ITEM_FORM,
+      itemCode: "IT-CONV",
+      nameEn: "Convert item",
+      nameAr: "صنف تحويل",
+      status: "active",
+      costUsd: "12",
+    });
+    const po = createPurchaseOrder({
+      supplierId: supplier.id,
+      orderDate: "2026-04-01",
+      expectedDeliveryDate: "",
+      currency: "USD",
+      notes: "convert me",
+      lines: [{ itemId: item.id, quantity: "4", unitPrice: "25" }],
+    });
+    assert.equal(canConvertPurchaseOrderToInvoice(po.id), false);
+    assert.throws(
+      () => convertPurchaseOrderToInvoice(po.id),
+      (e: unknown) =>
+        e instanceof PurchaseInvoiceError && e.code === "po-not-convertible",
+    );
+
+    setPurchaseOrderStatus(po.id, "submitted");
+    setPurchaseOrderStatus(po.id, "approved");
+    assert.equal(canConvertPurchaseOrderToInvoice(po.id), true);
+    assert.equal(remainingOrderedInvoiceableQty(po.id), 4);
+
+    const draft = convertPurchaseOrderToInvoice(po.id);
+    assert.equal(draft.status, "draft");
+    assert.equal(draft.origin, "matched");
+    assert.equal(draft.purchaseOrderId, po.id);
+    assert.equal(draft.lines.length, 1);
+    assert.equal(draft.lines[0]!.quantity, 4);
+    assert.equal(draft.lines[0]!.unitPrice, 25);
+    assert.equal(remainingOrderedInvoiceableQty(po.id), 0);
+    assert.equal(canConvertPurchaseOrderToInvoice(po.id), false);
+
+    assert.throws(
+      () => convertPurchaseOrderToInvoice(po.id),
+      (e: unknown) =>
+        e instanceof PurchaseInvoiceError && e.code === "nothing-to-invoice",
+    );
+
+    const posted = postPurchaseInvoice(draft.id);
+    assert.equal(posted.outstandingAmount, 100);
+    assert.equal(getSupplierById(supplier.id)!.totalPurchases, 100);
   });
 });

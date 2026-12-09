@@ -229,6 +229,9 @@ export type ImportFinanceKey =
   | "pi.err.treasury-ambiguous"
   | "pi.err.unknown-treasury"
   | "pi.err.insufficient-funds"
+  | "pi.err.po-not-convertible"
+  | "pi.err.nothing-to-invoice"
+  | "pi.err.qty-exceeds-ordered"
   | "pi.err.generic"
   | "ar.agingTitle"
   | "bal.returned"
@@ -629,6 +632,12 @@ const en: Record<ImportFinanceKey, string> = {
   "pi.err.treasury-ambiguous": "Choose either a cashbox or a bank account.",
   "pi.err.unknown-treasury": "Treasury account was not found.",
   "pi.err.insufficient-funds": "That treasury account does not have enough balance.",
+  "pi.err.po-not-convertible":
+    "Only approved or received purchase orders can be converted.",
+  "pi.err.nothing-to-invoice":
+    "Nothing left to invoice on this purchase order.",
+  "pi.err.qty-exceeds-ordered":
+    "Invoice quantity cannot exceed the ordered quantity.",
   "pi.err.generic": "Could not save the purchase invoice.",
   "ar.agingTitle": "AR aging",
   "bal.returned": "Return credits",
@@ -1038,6 +1047,11 @@ const ar: Record<ImportFinanceKey, string> = {
   "pi.err.treasury-ambiguous": "اختر صندوقاً أو حساباً بنكياً، وليس الاثنين.",
   "pi.err.unknown-treasury": "حساب الخزينة غير موجود.",
   "pi.err.insufficient-funds": "رصيد الخزينة لا يكفي لسداد الفاتورة.",
+  "pi.err.po-not-convertible":
+    "يمكن تحويل أوامر الشراء المعتمدة أو المستلمة فقط.",
+  "pi.err.nothing-to-invoice": "لا تبقى كميات للفوترة على أمر الشراء هذا.",
+  "pi.err.qty-exceeds-ordered":
+    "كمية الفاتورة لا يمكن أن تتجاوز الكمية المطلوبة في أمر الشراء.",
   "pi.err.generic": "تعذر حفظ فاتورة المشتريات.",
   "ar.agingTitle": "أعمار ذمم العملاء",
   "bal.returned": "ائتمان المرتجعات",

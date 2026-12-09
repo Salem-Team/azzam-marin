@@ -420,6 +420,11 @@ export type OpsKey =
   | "gr.error.poNotReceivable"
   | "gr.nothingOutstanding"
   | "po.createInvoice"
+  | "po.convertToInvoice"
+  | "po.convertTitle"
+  | "po.convertHint"
+  | "po.convertSuccess"
+  | "po.convertError"
   | "stock.movements"
   | "stock.transfers"
   | "stock.adjustments"
@@ -932,6 +937,12 @@ const en: Record<OpsKey, string> = {
   "gr.error.poNotReceivable": "This purchase order cannot be received.",
   "gr.nothingOutstanding": "Nothing left to receive on this purchase order.",
   "po.createInvoice": "Create purchase invoice",
+  "po.convertToInvoice": "Convert to purchase invoice",
+  "po.convertTitle": "Convert to purchase invoice",
+  "po.convertHint":
+    "Creates a draft purchase invoice from the remaining ordered quantities. Stock still posts only after a goods receipt.",
+  "po.convertSuccess": "Purchase invoice draft created.",
+  "po.convertError": "Could not convert this purchase order.",
   "stock.movements": "Stock movements",
   "stock.transfers": "Stock transfers",
   "stock.adjustments": "Stock adjustments",
@@ -1448,6 +1459,12 @@ const ar: Record<OpsKey, string> = {
   "gr.error.poNotReceivable": "لا يمكن استلام هذا أمر الشراء.",
   "gr.nothingOutstanding": "لا تبقى كميات للاستلام على أمر الشراء هذا.",
   "po.createInvoice": "إنشاء فاتورة مشتريات",
+  "po.convertToInvoice": "تحويل لفاتورة شراء",
+  "po.convertTitle": "تحويل لفاتورة شراء",
+  "po.convertHint":
+    "يُنشئ مسودة فاتورة شراء من الكميات المتبقية في أمر الشراء. المخزون لا يزيد إلا بعد استلام بضاعة.",
+  "po.convertSuccess": "تم إنشاء مسودة فاتورة الشراء.",
+  "po.convertError": "تعذر تحويل أمر الشراء.",
   "stock.movements": "حركات المخزون",
   "stock.transfers": "تحويلات المخزون",
   "stock.adjustments": "تسويات المخزون",

@@ -117,6 +117,15 @@ export function customerDetailsHref(
   return `${base}?tab=${encodeURIComponent(options.tab)}`;
 }
 
+export function partnerDetailsHref(
+  id: string,
+  options?: { tab?: string },
+): string {
+  const base = `/partners/${encodeURIComponent(id)}`;
+  if (!options?.tab) return base;
+  return `${base}?tab=${encodeURIComponent(options.tab)}`;
+}
+
 /** Quotations list — optional record highlight. */
 export function quotationsHref(options?: { highlight?: string }): string {
   if (!options?.highlight) return "/quotations";

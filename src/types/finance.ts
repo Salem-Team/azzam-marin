@@ -3,7 +3,9 @@ export type FinanceAccountStatus = "active" | "inactive";
 export type CashMovementReferenceType =
   | "receipt-payment"
   | "adjustment"
-  | "transfer";
+  | "transfer"
+  /** Partner capital contribution / withdrawal (financing, not operating). */
+  | "partner-capital";
 
 export interface CashMovement {
   id: string;

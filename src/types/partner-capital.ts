@@ -6,6 +6,9 @@ export type ContributionStatus = "draft" | "posted" | "void";
 
 export type OwnershipMethod = "manual_schedule" | "capital_pro_rata";
 
+/** How the operator enters a partner's capital share after create. */
+export type ContributionShareMode = "amount" | "percent";
+
 export type WithdrawalClassification =
   | "current_account_draw"
   | "advance_against_profit"
@@ -74,6 +77,8 @@ export interface PartnerWithdrawalRecord {
   currency: "USD" | "EGP";
   withdrawalDate: string;
   paymentMethod: string;
+  cashboxId?: string | null;
+  bankAccountId?: string | null;
   classification: WithdrawalClassification;
   reference: string;
   notes: string;
@@ -114,4 +119,30 @@ export interface PartnerStatementRow {
   withdrawals: number;
   adjustments: number;
   closingBalance: number;
+}
+
+/** Snapshot row for list KPIs / partner performance (TA2-PIC-07). */
+export interface PartnerCapitalSummaryRow {
+  partnerId: string;
+  partnerCode: string;
+  nameEn: string;
+  nameAr: string;
+  status: PartnerStatus;
+  capital: number;
+  ownershipPercent: number | null;
+  allocatedProfit: number;
+  withdrawals: number;
+  /** Entitlement − withdrawals (frontend-local outstanding). */
+  outstandingDue: number;
+  closingBalance: number;
+}
+
+export interface PartnersCapitalDashboard {
+  partnerCount: number;
+  activeCount: number;
+  totalCapital: number;
+  ownershipMethod: OwnershipMethod;
+  totalAllocatedProfit: number;
+  totalWithdrawals: number;
+  rows: PartnerCapitalSummaryRow[];
 }

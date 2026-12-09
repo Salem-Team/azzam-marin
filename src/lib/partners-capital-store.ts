@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import { __applyBankMovement, getBankAccountById } from "@/lib/bank-accounts-store";
 import {
   generatePrefixedId,
   getBrowserLocalStorage,
@@ -10,14 +11,18 @@ import {
   saveJsonRecords,
   todayIsoDate,
 } from "@/lib/browser-entity-store";
+import { __applyCashboxMovement, getCashboxById } from "@/lib/cashboxes-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import type {
   CapitalContributionRecord,
+  ContributionShareMode,
   ContributionStatus,
   OwnershipMethod,
   OwnershipScheduleEntry,
+  PartnerCapitalSummaryRow,
   PartnerFormValues,
   PartnerRecord,
+  PartnersCapitalDashboard,
   PartnerStatementRow,
   PartnerStatus,
   PartnerWithdrawalRecord,
@@ -32,6 +37,7 @@ const CONTRIBUTIONS_KEY = "azzam-marine:partner-contributions:v1";
 const OWNERSHIP_KEY = "azzam-marine:partner-ownership:v1";
 const WITHDRAWALS_KEY = "azzam-marine:partner-withdrawals:v1";
 const DISTRIBUTIONS_KEY = "azzam-marine:partner-distributions:v1";
+const META_KEY = "azzam-marine:partners-meta:v1";
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -41,7 +47,8 @@ let contributions: readonly CapitalContributionRecord[] = [];
 let ownershipEntries: readonly OwnershipScheduleEntry[] = [];
 let withdrawals: readonly PartnerWithdrawalRecord[] = [];
 let distributions: readonly ProfitDistributionRecord[] = [];
-let ownershipMethod: OwnershipMethod = "manual_schedule";
+/** Default DEC-TA2-PIC-OWN (a): ownership from cumulative posted capital. */
+let ownershipMethod: OwnershipMethod = "capital_pro_rata";
 let hydrated = false;
 let hydrateScheduled = false;
 
@@ -129,15 +136,72 @@ function applyStored() {
   );
 
   try {
-    const meta = getBrowserLocalStorage()?.getItem("azzam-marine:partners-meta:v1");
+    const meta = getBrowserLocalStorage()?.getItem(META_KEY);
     if (meta) {
       const parsed = JSON.parse(meta) as { ownershipMethod?: OwnershipMethod };
-      if (parsed.ownershipMethod === "capital_pro_rata") {
+      if (parsed.ownershipMethod === "manual_schedule") {
+        ownershipMethod = "manual_schedule";
+      } else if (parsed.ownershipMethod === "capital_pro_rata") {
         ownershipMethod = "capital_pro_rata";
       }
     }
   } catch {
     /* ignore */
+  }
+}
+
+function persistMeta(): void {
+  const storage = getBrowserLocalStorage();
+  if (!storage) return;
+  storage.setItem(
+    META_KEY,
+    JSON.stringify({ ownershipMethod, version: 1 }),
+  );
+}
+
+function applyTreasuryInflow(input: {
+  amount: number;
+  currency: "USD" | "EGP";
+  referenceId: string;
+  cashboxId?: string | null;
+  bankAccountId?: string | null;
+  noteEn: string;
+  noteAr: string;
+  signedAmount: number;
+}): void {
+  const cashboxId = input.cashboxId?.trim() || null;
+  const bankAccountId = input.bankAccountId?.trim() || null;
+  if (!cashboxId && !bankAccountId) return;
+
+  if (cashboxId && bankAccountId) throw new Error("dual-funding");
+
+  if (cashboxId) {
+    const box = getCashboxById(cashboxId);
+    if (!box) throw new Error("cashbox-not-found");
+    if (box.currency !== input.currency) throw new Error("currency-mismatch");
+    __applyCashboxMovement(
+      cashboxId,
+      input.signedAmount,
+      input.referenceId,
+      input.noteEn,
+      input.noteAr,
+      "partner-capital",
+    );
+    return;
+  }
+
+  if (bankAccountId) {
+    const bank = getBankAccountById(bankAccountId);
+    if (!bank) throw new Error("bank-not-found");
+    if (bank.currency !== input.currency) throw new Error("currency-mismatch");
+    __applyBankMovement(
+      bankAccountId,
+      input.signedAmount,
+      input.referenceId,
+      input.noteEn,
+      input.noteAr,
+      "partner-capital",
+    );
   }
 }
 
@@ -171,6 +235,10 @@ export function usePartners(): readonly PartnerRecord[] {
   return useSyncExternalStore(subscribe, () => partners, () => []);
 }
 
+export function usePartnersHydrated(): boolean {
+  return useSyncExternalStore(subscribe, () => hydrated, () => false);
+}
+
 /** Live posted capital total — updates on contribution/partner emits. */
 export function usePostedPartnerCapitalTotal(): number {
   return useSyncExternalStore(
@@ -180,9 +248,57 @@ export function usePostedPartnerCapitalTotal(): number {
   );
 }
 
+export function usePartnersCapitalDashboard(): PartnersCapitalDashboard {
+  return useSyncExternalStore(
+    subscribe,
+    () => buildPartnersCapitalDashboard(),
+    () => ({
+      partnerCount: 0,
+      activeCount: 0,
+      totalCapital: 0,
+      ownershipMethod: "capital_pro_rata",
+      totalAllocatedProfit: 0,
+      totalWithdrawals: 0,
+      rows: [],
+    }),
+  );
+}
+
 export function getOwnershipMethod(): OwnershipMethod {
   ensureHydrated();
   return ownershipMethod;
+}
+
+export function setOwnershipMethod(method: OwnershipMethod): OwnershipMethod {
+  ensureHydrated();
+  ownershipMethod = method;
+  persistMeta();
+  emit();
+  try {
+    logClientActivity({
+      entityType: "partner_ownership",
+      entityId: "method",
+      action: "update",
+      summaryEn: `Ownership method set to ${method}`,
+      summaryAr:
+        method === "capital_pro_rata"
+          ? "طريقة الملكية: نسبة من رأس المال"
+          : "طريقة الملكية: جدول يدوي",
+    });
+  } catch {
+    /* ignore */
+  }
+  return ownershipMethod;
+}
+
+/** Next auto partner code (PTR-NNN) — not editable in UI. */
+export function peekNextPartnerCode(): string {
+  ensureHydrated();
+  return generatePrefixedId(
+    "PTR",
+    partners.map((p) => p.code),
+    3,
+  );
 }
 
 export function listPartners(): readonly PartnerRecord[] {
@@ -239,8 +355,8 @@ export const EMPTY_PARTNER_FORM: PartnerFormValues = {
 export function createPartner(values: PartnerFormValues): PartnerRecord {
   ensureHydrated();
   if (!values.nameEn.trim() || !values.nameAr.trim()) throw new Error("required");
-  const code = values.code.trim().toUpperCase();
-  if (code && partners.some((p) => p.code === code)) throw new Error("duplicate-code");
+  // Codes are always system-assigned — ignore any client-supplied code.
+  const code = peekNextPartnerCode();
   const stamp = nowIso();
   const record = normalizePartner({
     ...values,
@@ -248,13 +364,7 @@ export function createPartner(values: PartnerFormValues): PartnerRecord {
       "ptr",
       partners.map((p) => p.id),
     ),
-    code:
-      code ||
-      generatePrefixedId(
-        "PTR",
-        partners.map((p) => p.code),
-        3,
-      ),
+    code,
     createdAt: stamp,
     updatedAt: stamp,
   });
@@ -275,20 +385,47 @@ export function createPartner(values: PartnerFormValues): PartnerRecord {
   return record;
 }
 
+/**
+ * Capital amount required so the new contribution yields `targetPercent`
+ * of company capital after posting: C = T × P / (100 − P).
+ */
+export function contributionAmountForOwnershipPercent(
+  targetPercent: number,
+  asOfDate?: string,
+): number {
+  ensureHydrated();
+  const p = Number(targetPercent);
+  if (!(p > 0) || p >= 100) throw new Error("invalid-percent");
+  const d = (asOfDate || todayIsoDate()).slice(0, 10);
+  let total = 0;
+  for (const c of contributions) {
+    if (c.status !== "posted") continue;
+    if (c.contributionDate > d) continue;
+    total += c.amount;
+  }
+  if (!(total > 0)) throw new Error("need-base-capital");
+  return Math.round(((total * p) / (100 - p)) * 100) / 100;
+}
+
 export function appendContribution(input: {
   partnerId: string;
   amount: number;
   currency?: "USD" | "EGP";
   contributionDate?: string;
   paymentMethod?: string;
+  cashboxId?: string | null;
+  bankAccountId?: string | null;
   reference?: string;
   notes?: string;
   status?: ContributionStatus;
 }): CapitalContributionRecord {
   ensureHydrated();
-  if (!getPartnerById(input.partnerId)) throw new Error("partner-not-found");
+  const partner = getPartnerById(input.partnerId);
+  if (!partner) throw new Error("partner-not-found");
   const amount = Number(input.amount);
   if (!(amount > 0)) throw new Error("invalid-amount");
+  const currency = input.currency ?? "EGP";
+  const status: ContributionStatus = input.status ?? "posted";
   const record: CapitalContributionRecord = {
     id: generatePrefixedId(
       "pct",
@@ -296,14 +433,30 @@ export function appendContribution(input: {
     ),
     partnerId: input.partnerId,
     amount,
-    currency: input.currency ?? "EGP",
+    currency,
     contributionDate: (input.contributionDate || todayIsoDate()).slice(0, 10),
     paymentMethod: input.paymentMethod?.trim() || "cash",
+    cashboxId: input.cashboxId?.trim() || null,
+    bankAccountId: input.bankAccountId?.trim() || null,
     reference: input.reference?.trim() ?? "",
     notes: input.notes?.trim() ?? "",
-    status: input.status ?? "posted",
+    status,
     createdAt: nowIso(),
   };
+
+  if (status === "posted") {
+    applyTreasuryInflow({
+      amount,
+      currency,
+      referenceId: record.id,
+      cashboxId: record.cashboxId,
+      bankAccountId: record.bankAccountId,
+      signedAmount: amount,
+      noteEn: `Partner capital ${partner.code} +${amount} ${currency}`,
+      noteAr: `رأس مال شريك ${partner.code} +${amount} ${currency}`,
+    });
+  }
+
   contributions = [record, ...contributions];
   saveSimple(CONTRIBUTIONS_KEY, contributions);
   emit();
@@ -312,13 +465,69 @@ export function appendContribution(input: {
       entityType: "partner_contribution",
       entityId: record.id,
       action: "create",
-      summaryEn: `Partner contribution ${amount} ${record.currency} (${record.partnerId})`,
-      summaryAr: `مساهمة شريك ${amount} ${record.currency}`,
+      summaryEn: `Partner contribution ${amount} ${record.currency} (${partner.code})`,
+      summaryAr: `مساهمة شريك ${partner.code}: ${amount} ${record.currency}`,
     });
   } catch {
     /* ignore */
   }
   return record;
+}
+
+/**
+ * Record capital share as money or as ownership % of company capital.
+ * Percent mode derives the cash contribution from current posted capital
+ * (capital_pro_rata): C = T × P / (100 − P).
+ */
+export function recordPartnerShare(input: {
+  partnerId: string;
+  mode: ContributionShareMode;
+  /** Required when mode === "amount". */
+  amount?: number;
+  /** Required when mode === "percent" (0 < p < 100). */
+  percent?: number;
+  currency?: "USD" | "EGP";
+  contributionDate?: string;
+  paymentMethod?: string;
+  cashboxId?: string | null;
+  bankAccountId?: string | null;
+  reference?: string;
+  notes?: string;
+}): CapitalContributionRecord {
+  ensureHydrated();
+  if (input.mode === "amount") {
+    return appendContribution({
+      partnerId: input.partnerId,
+      amount: Number(input.amount),
+      currency: input.currency,
+      contributionDate: input.contributionDate,
+      paymentMethod: input.paymentMethod,
+      cashboxId: input.cashboxId,
+      bankAccountId: input.bankAccountId,
+      reference: input.reference,
+      notes: input.notes,
+    });
+  }
+
+  const percent = Number(input.percent);
+  const amount = contributionAmountForOwnershipPercent(
+    percent,
+    input.contributionDate,
+  );
+  const note =
+    input.notes?.trim() ||
+    `Ownership target ${percent}% → contribution ${amount}`;
+  return appendContribution({
+    partnerId: input.partnerId,
+    amount,
+    currency: input.currency,
+    contributionDate: input.contributionDate,
+    paymentMethod: input.paymentMethod,
+    cashboxId: input.cashboxId,
+    bankAccountId: input.bankAccountId,
+    reference: input.reference,
+    notes: note,
+  });
 }
 
 export function validateOwnershipPercents(
@@ -409,14 +618,19 @@ export function recordPartnerWithdrawal(input: {
   withdrawalDate?: string;
   classification: WithdrawalClassification;
   paymentMethod?: string;
+  cashboxId?: string | null;
+  bankAccountId?: string | null;
   reference?: string;
   notes?: string;
   status?: WithdrawalStatus;
 }): PartnerWithdrawalRecord {
   ensureHydrated();
-  if (!getPartnerById(input.partnerId)) throw new Error("partner-not-found");
+  const partner = getPartnerById(input.partnerId);
+  if (!partner) throw new Error("partner-not-found");
   const amount = Number(input.amount);
   if (!(amount > 0)) throw new Error("invalid-amount");
+  const currency = input.currency ?? "EGP";
+  const status: WithdrawalStatus = input.status ?? "posted";
   const record: PartnerWithdrawalRecord = {
     id: generatePrefixedId(
       "pwd",
@@ -424,15 +638,31 @@ export function recordPartnerWithdrawal(input: {
     ),
     partnerId: input.partnerId,
     amount,
-    currency: input.currency ?? "EGP",
+    currency,
     withdrawalDate: (input.withdrawalDate || todayIsoDate()).slice(0, 10),
     paymentMethod: input.paymentMethod?.trim() || "cash",
+    cashboxId: input.cashboxId?.trim() || null,
+    bankAccountId: input.bankAccountId?.trim() || null,
     classification: input.classification,
     reference: input.reference?.trim() ?? "",
     notes: input.notes?.trim() ?? "",
-    status: input.status ?? "posted",
+    status,
     createdAt: nowIso(),
   };
+
+  if (status === "posted") {
+    applyTreasuryInflow({
+      amount,
+      currency,
+      referenceId: record.id,
+      cashboxId: record.cashboxId,
+      bankAccountId: record.bankAccountId,
+      signedAmount: -amount,
+      noteEn: `Partner draw ${partner.code} −${amount} ${currency} (${input.classification})`,
+      noteAr: `سحب شريك ${partner.code} −${amount} ${currency}`,
+    });
+  }
+
   withdrawals = [record, ...withdrawals];
   saveSimple(WITHDRAWALS_KEY, withdrawals);
   emit();
@@ -593,7 +823,67 @@ export function setPartnerStatus(
   partners = partners.map((p) => (p.id === id ? next : p));
   saveJsonRecords(PARTNERS_KEY, partners, normalizePartner);
   emit();
+  try {
+    logClientActivity({
+      entityType: "partner",
+      entityId: id,
+      action: "status",
+      summaryEn: `Partner ${existing.code} status → ${status}`,
+      summaryAr: `حالة الشريك ${existing.code} ← ${status}`,
+    });
+  } catch {
+    /* ignore */
+  }
   return next;
+}
+
+export function buildPartnerCapitalSummary(
+  partnerId: string,
+  asOfDate?: string,
+): PartnerCapitalSummaryRow | undefined {
+  ensureHydrated();
+  const partner = getPartnerById(partnerId);
+  if (!partner) return undefined;
+  const asOf = (asOfDate || todayIsoDate()).slice(0, 10);
+  const stmt = partnerStatement(partnerId, { to: asOf });
+  if (!stmt) return undefined;
+  const capital = computePostedCapitalForPartner(partner.id);
+  const ownership = resolveOwnershipAsOf(asOf)[partner.id] ?? null;
+  return {
+    partnerId: partner.id,
+    partnerCode: partner.code,
+    nameEn: partner.nameEn,
+    nameAr: partner.nameAr,
+    status: partner.status,
+    capital,
+    ownershipPercent: ownership,
+    allocatedProfit: stmt.allocatedProfit,
+    withdrawals: stmt.withdrawals,
+    outstandingDue: Math.round((stmt.allocatedProfit - stmt.withdrawals) * 100) / 100,
+    closingBalance: stmt.closingBalance,
+  };
+}
+
+export function buildPartnersCapitalDashboard(
+  asOfDate?: string,
+): PartnersCapitalDashboard {
+  ensureHydrated();
+  const asOf = (asOfDate || todayIsoDate()).slice(0, 10);
+  const rows: PartnerCapitalSummaryRow[] = [];
+  for (const p of partners) {
+    const row = buildPartnerCapitalSummary(p.id, asOf);
+    if (row) rows.push(row);
+  }
+  rows.sort((a, b) => b.capital - a.capital);
+  return {
+    partnerCount: partners.length,
+    activeCount: partners.filter((p) => p.status === "active").length,
+    totalCapital: computeTotalPostedPartnerCapital(),
+    ownershipMethod,
+    totalAllocatedProfit: rows.reduce((s, r) => s + r.allocatedProfit, 0),
+    totalWithdrawals: rows.reduce((s, r) => s + r.withdrawals, 0),
+    rows,
+  };
 }
 
 export function __resetPartnersCapitalStoreForTests(): void {
@@ -602,7 +892,7 @@ export function __resetPartnersCapitalStoreForTests(): void {
   ownershipEntries = [];
   withdrawals = [];
   distributions = [];
-  ownershipMethod = "manual_schedule";
+  ownershipMethod = "capital_pro_rata";
   hydrated = true;
   hydrateScheduled = true;
   if (canUseBrowserStorage()) {
@@ -612,7 +902,7 @@ export function __resetPartnersCapitalStoreForTests(): void {
       OWNERSHIP_KEY,
       WITHDRAWALS_KEY,
       DISTRIBUTIONS_KEY,
-      "azzam-marine:partners-meta:v1",
+      META_KEY,
     ]) {
       getBrowserLocalStorage()?.removeItem(key);
     }

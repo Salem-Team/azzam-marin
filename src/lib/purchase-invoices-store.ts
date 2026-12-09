@@ -402,15 +402,17 @@ function parseLines(
     if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
       throw new PurchaseInvoiceError("invalid-price");
     }
+    const already = reserved.get(raw.itemId) ?? 0;
+    const onThis = qtyOnThisInvoice.get(raw.itemId) ?? 0;
     if (requireReceived) {
       const receivedQty = received.get(raw.itemId) ?? 0;
-      const already = reserved.get(raw.itemId) ?? 0;
-      const onThis = qtyOnThisInvoice.get(raw.itemId) ?? 0;
       if (quantity + already + onThis > receivedQty + 1e-9) {
         throw new PurchaseInvoiceError("qty-exceeds-received");
       }
-      qtyOnThisInvoice.set(raw.itemId, onThis + quantity);
+    } else if (quantity + already + onThis > poLine.quantity + 1e-9) {
+      throw new PurchaseInvoiceError("qty-exceeds-ordered");
     }
+    qtyOnThisInvoice.set(raw.itemId, onThis + quantity);
     lines.push({
       id: generatePrefixedId(
         "pil",
@@ -431,6 +433,7 @@ function parseLines(
 
 export function createPurchaseInvoice(
   values: PurchaseInvoiceFormValues,
+  options?: { requireReceived?: boolean },
 ): PurchaseInvoiceRecord {
   ensureHydrated();
   const supplier = getSupplierById(values.supplierId);
@@ -446,7 +449,9 @@ export function createPurchaseInvoice(
       throw new PurchaseInvoiceError("invalid-gr");
     }
   }
-  const lines = parseLines(values);
+  const lines = parseLines(values, undefined, {
+    requireReceived: options?.requireReceived !== false,
+  });
   const currency = values.currency === "EGP" ? "EGP" : "USD";
   const treasury = bindTreasury({
     paymentMethod: values.paymentMethod,
@@ -497,6 +502,122 @@ export function createPurchaseInvoice(
   } catch {
     /* ignore */
   }
+  return record;
+}
+
+const CONVERTIBLE_PO_STATUSES = new Set([
+  "approved",
+  "partially_received",
+  "received",
+]);
+
+export interface ConvertPurchaseOrderOptions {
+  paymentMethod?: PurchasePaymentMethod;
+  cashboxId?: string;
+  bankAccountId?: string;
+  supplierInvoiceNumber?: string;
+  invoiceDate?: string;
+  dueDate?: string;
+  notes?: string;
+}
+
+/** Remaining ordered qty not yet covered by a non-void purchase invoice. */
+export function remainingOrderedInvoiceableQty(
+  purchaseOrderId: string,
+): number {
+  ensureHydrated();
+  const po = getPurchaseOrderById(purchaseOrderId);
+  if (!po) return 0;
+  const reserved = reservedQtyByItem(po.id);
+  let remaining = 0;
+  for (const line of po.lines) {
+    const already = reserved.get(line.itemId) ?? 0;
+    remaining += Math.max(0, line.quantity - already);
+  }
+  return remaining;
+}
+
+export function canConvertPurchaseOrderToInvoice(
+  purchaseOrderId: string,
+): boolean {
+  ensureHydrated();
+  const po = getPurchaseOrderById(purchaseOrderId);
+  if (!po) return false;
+  if (!CONVERTIBLE_PO_STATUSES.has(po.status)) return false;
+  return remainingOrderedInvoiceableQty(po.id) > 1e-9;
+}
+
+/**
+ * Convert an approved/received purchase order into a draft matched purchase
+ * invoice from remaining ordered quantities (invoice-before-receive allowed).
+ * Stock still posts only via goods receipt.
+ */
+export function convertPurchaseOrderToInvoice(
+  purchaseOrderId: string,
+  options: ConvertPurchaseOrderOptions = {},
+): PurchaseInvoiceRecord {
+  ensureHydrated();
+  const po = getPurchaseOrderById(purchaseOrderId);
+  if (!po) throw new PurchaseInvoiceError("unknown-po");
+  if (!CONVERTIBLE_PO_STATUSES.has(po.status)) {
+    throw new PurchaseInvoiceError("po-not-convertible");
+  }
+
+  const reserved = reservedQtyByItem(po.id);
+  const lines = po.lines
+    .map((line) => {
+      const already = reserved.get(line.itemId) ?? 0;
+      const qty = Math.max(0, line.quantity - already);
+      return {
+        itemId: line.itemId,
+        quantity: String(qty),
+        unitPrice: String(line.unitPrice),
+      };
+    })
+    .filter((line) => Number(line.quantity) > 1e-9);
+
+  if (lines.length === 0) {
+    throw new PurchaseInvoiceError("nothing-to-invoice");
+  }
+
+  const grIds = listGoodsReceipts()
+    .filter((g) => g.purchaseOrderId === po.id)
+    .map((g) => g.id);
+
+  const record = createPurchaseInvoice(
+    {
+      supplierId: po.supplierId,
+      purchaseOrderId: po.id,
+      goodsReceiptIds: grIds,
+      supplierInvoiceNumber: options.supplierInvoiceNumber?.trim() || po.referenceNumber || "",
+      invoiceDate: options.invoiceDate || todayIsoDate(),
+      dueDate: options.dueDate || todayIsoDate(),
+      currency: po.currency === "EGP" ? "EGP" : "USD",
+      notes:
+        options.notes?.trim() ||
+        (po.notes?.trim()
+          ? `From PO ${po.number}. ${po.notes}`
+          : `From PO ${po.number}`),
+      paymentMethod: options.paymentMethod ?? "credit",
+      cashboxId: options.cashboxId ?? "",
+      bankAccountId: options.bankAccountId ?? "",
+      lines,
+    },
+    { requireReceived: false },
+  );
+
+  try {
+    logClientActivity({
+      entityType: "purchase_order",
+      entityId: po.id,
+      action: "convert",
+      summaryEn: `Converted purchase order ${po.number} to invoice ${record.number}`,
+      summaryAr: `تحويل أمر الشراء ${po.number} إلى فاتورة ${record.number}`,
+    });
+  } catch {
+    /* ignore */
+  }
+
   return record;
 }
 

@@ -209,6 +209,7 @@ export function __applyCashboxMovement(
   referenceId: string,
   noteEn: string,
   noteAr: string,
+  referenceType: CashMovement["referenceType"] = "receipt-payment",
 ): CashboxRecord {
   ensureHydrated();
   const box = getCashboxById(cashboxId);
@@ -223,7 +224,7 @@ export function __applyCashboxMovement(
     at: nowIso(),
     amount,
     balanceAfter: nextBalance,
-    referenceType: "receipt-payment",
+    referenceType,
     referenceId,
     noteEn,
     noteAr,

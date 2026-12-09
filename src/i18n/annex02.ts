@@ -76,14 +76,56 @@ export type Annex02Key =
   | "annex02.ptr.title"
   | "annex02.ptr.hint"
   | "annex02.ptr.code"
+  | "annex02.ptr.codeAuto"
   | "annex02.ptr.nameEn"
   | "annex02.ptr.nameAr"
+  | "annex02.ptr.phone"
+  | "annex02.ptr.entryDate"
   | "annex02.ptr.create"
   | "annex02.ptr.contribute"
   | "annex02.ptr.amount"
+  | "annex02.ptr.percent"
+  | "annex02.ptr.shareMode"
+  | "annex02.ptr.shareMode.amount"
+  | "annex02.ptr.shareMode.percent"
+  | "annex02.ptr.shareHint"
+  | "annex02.ptr.derivedAmount"
   | "annex02.ptr.ownership"
+  | "annex02.ptr.ownership.proRata"
+  | "annex02.ptr.ownership.manual"
   | "annex02.ptr.capitalTotal"
   | "annex02.ptr.empty"
+  | "annex02.ptr.partners"
+  | "annex02.ptr.allocated"
+  | "annex02.ptr.withdrawals"
+  | "annex02.ptr.outstanding"
+  | "annex02.ptr.ownershipPct"
+  | "annex02.ptr.capital"
+  | "annex02.ptr.earnings"
+  | "annex02.ptr.treasury"
+  | "annex02.ptr.treasuryNone"
+  | "annex02.ptr.cashbox"
+  | "annex02.ptr.bank"
+  | "annex02.ptr.currency"
+  | "annex02.ptr.distribute"
+  | "annex02.ptr.distributable"
+  | "annex02.ptr.suggestedProfit"
+  | "annex02.ptr.suggestedProfitHint"
+  | "annex02.ptr.fiscalYear"
+  | "annex02.ptr.openDetails"
+  | "annex02.ptr.back"
+  | "annex02.ptr.notFound"
+  | "annex02.ptr.tab.overview"
+  | "annex02.ptr.tab.contributions"
+  | "annex02.ptr.tab.statement"
+  | "annex02.ptr.tab.earnings"
+  | "annex02.ptr.tab.withdrawals"
+  | "annex02.ptr.tab.activity"
+  | "annex02.ptr.stmt.opening"
+  | "annex02.ptr.stmt.closing"
+  | "annex02.ptr.masked"
+  | "annex02.ptr.partner"
+  | "annex02.ptr.status"
   | "annex02.apw.title"
   | "annex02.apw.hint"
   | "annex02.apw.feHonesty"
@@ -181,16 +223,60 @@ const EN: Record<Annex02Key, string> = {
     "Operational snapshot close only — no double-entry GL posting (DEC-TA2-GL-01).",
   "annex02.ptr.title": "Partners & capital",
   "annex02.ptr.hint":
-    "Partner capital ledger (TA2-PIC). Contributions update capital only — they do not post cash or bank movements. Allocation uses ownership %, not sales share.",
+    "Partner capital on company equity (TA2-PIC). Codes are auto-assigned. Ownership defaults to capital pro-rata. Optional cash/bank posting links contributions and draws to treasury (financing — not operating revenue/expense).",
   "annex02.ptr.code": "Code",
+  "annex02.ptr.codeAuto": "Assigned automatically",
   "annex02.ptr.nameEn": "Name (EN)",
   "annex02.ptr.nameAr": "Name (AR)",
+  "annex02.ptr.phone": "Phone",
+  "annex02.ptr.entryDate": "Entry date",
   "annex02.ptr.create": "Add partner",
-  "annex02.ptr.contribute": "Record contribution",
+  "annex02.ptr.contribute": "Record share",
   "annex02.ptr.amount": "Amount",
-  "annex02.ptr.ownership": "Ownership schedule (manual)",
-  "annex02.ptr.capitalTotal": "Total posted capital",
+  "annex02.ptr.percent": "Ownership %",
+  "annex02.ptr.shareMode": "Share as",
+  "annex02.ptr.shareMode.amount": "Money",
+  "annex02.ptr.shareMode.percent": "Percentage",
+  "annex02.ptr.shareHint":
+    "Percentage converts to capital using current company capital: C = T × P ÷ (100 − P). Requires existing posted capital.",
+  "annex02.ptr.derivedAmount": "Derived contribution",
+  "annex02.ptr.ownership": "Ownership method",
+  "annex02.ptr.ownership.proRata": "From capital (pro-rata)",
+  "annex02.ptr.ownership.manual": "Manual schedule",
+  "annex02.ptr.capitalTotal": "Total company capital",
   "annex02.ptr.empty": "No partners yet.",
+  "annex02.ptr.partners": "Partners",
+  "annex02.ptr.allocated": "Allocated profit",
+  "annex02.ptr.withdrawals": "Withdrawals",
+  "annex02.ptr.outstanding": "Outstanding due",
+  "annex02.ptr.ownershipPct": "Ownership",
+  "annex02.ptr.capital": "Capital",
+  "annex02.ptr.earnings": "Partner earnings",
+  "annex02.ptr.treasury": "Treasury account",
+  "annex02.ptr.treasuryNone": "No cash/bank posting",
+  "annex02.ptr.cashbox": "Cashbox",
+  "annex02.ptr.bank": "Bank",
+  "annex02.ptr.currency": "Currency",
+  "annex02.ptr.distribute": "Record approved distribution",
+  "annex02.ptr.distributable": "Distributable profit",
+  "annex02.ptr.suggestedProfit": "Suggested (gross estimate)",
+  "annex02.ptr.suggestedProfitHint":
+    "Estimate from sales × catalog cost — not net accounting profit. Approve an explicit distributable amount.",
+  "annex02.ptr.fiscalYear": "Fiscal year",
+  "annex02.ptr.openDetails": "Open details",
+  "annex02.ptr.back": "Back to partners",
+  "annex02.ptr.notFound": "Partner not found.",
+  "annex02.ptr.tab.overview": "Overview",
+  "annex02.ptr.tab.contributions": "Contributions",
+  "annex02.ptr.tab.statement": "Statement",
+  "annex02.ptr.tab.earnings": "Earnings",
+  "annex02.ptr.tab.withdrawals": "Withdrawals",
+  "annex02.ptr.tab.activity": "Activity",
+  "annex02.ptr.stmt.opening": "Opening",
+  "annex02.ptr.stmt.closing": "Closing",
+  "annex02.ptr.masked": "Restricted",
+  "annex02.ptr.partner": "Partner",
+  "annex02.ptr.status": "Status",
   "annex02.apw.title": "Approvals",
   "annex02.apw.hint": "Configurable approval rules and requests (TA2-APW).",
   "annex02.apw.feHonesty":
@@ -290,16 +376,60 @@ const AR: Record<Annex02Key, string> = {
     "إقفال لقطة تشغيلية فقط — بدون ترحيل دفتر أستاذ مزدوج (DEC-TA2-GL-01).",
   "annex02.ptr.title": "الشركاء ورأس المال",
   "annex02.ptr.hint":
-    "دفتر رأس مال الشركاء (TA2-PIC). المساهمات تحدّث رأس المال فقط ولا ترحّل حركة نقدية أو بنكية. التوزيع حسب نسبة الملكية وليس حجم المبيعات.",
+    "رأس مال الشركاء على ملكية الشركة (TA2-PIC). الترميز تلقائي. الملكية افتراضيًا بنسبة رأس المال. يمكن ربط المساهمات والسحوبات بالصندوق/البنك (تمويل — وليست إيراد/مصروف تشغيل).",
   "annex02.ptr.code": "الرمز",
+  "annex02.ptr.codeAuto": "يُعيَّن تلقائيًا",
   "annex02.ptr.nameEn": "الاسم (إنجليزي)",
   "annex02.ptr.nameAr": "الاسم (عربي)",
+  "annex02.ptr.phone": "الهاتف",
+  "annex02.ptr.entryDate": "تاريخ الانضمام",
   "annex02.ptr.create": "إضافة شريك",
-  "annex02.ptr.contribute": "تسجيل مساهمة",
+  "annex02.ptr.contribute": "تسجيل المساهمة",
   "annex02.ptr.amount": "المبلغ",
-  "annex02.ptr.ownership": "جدول الملكية (يدوي)",
-  "annex02.ptr.capitalTotal": "إجمالي رأس المال المسجّل",
+  "annex02.ptr.percent": "نسبة الملكية %",
+  "annex02.ptr.shareMode": "المساهمة كـ",
+  "annex02.ptr.shareMode.amount": "مبلغ",
+  "annex02.ptr.shareMode.percent": "نسبة مئوية",
+  "annex02.ptr.shareHint":
+    "النسبة تُحوَّل لمبلغ من رأس مال الشركة الحالي: C = T × P ÷ (100 − P). يلزم وجود رأس مال مسجّل.",
+  "annex02.ptr.derivedAmount": "المساهمة المحسوبة",
+  "annex02.ptr.ownership": "طريقة الملكية",
+  "annex02.ptr.ownership.proRata": "من رأس المال (تناسبي)",
+  "annex02.ptr.ownership.manual": "جدول يدوي",
+  "annex02.ptr.capitalTotal": "إجمالي رأس مال الشركة",
   "annex02.ptr.empty": "لا يوجد شركاء بعد.",
+  "annex02.ptr.partners": "الشركاء",
+  "annex02.ptr.allocated": "الربح المخصص",
+  "annex02.ptr.withdrawals": "السحوبات",
+  "annex02.ptr.outstanding": "المستحق للشريك",
+  "annex02.ptr.ownershipPct": "الملكية",
+  "annex02.ptr.capital": "رأس المال",
+  "annex02.ptr.earnings": "أرباح الشريك",
+  "annex02.ptr.treasury": "حساب الخزينة",
+  "annex02.ptr.treasuryNone": "بدون ترحيل صندوق/بنك",
+  "annex02.ptr.cashbox": "صندوق",
+  "annex02.ptr.bank": "بنك",
+  "annex02.ptr.currency": "العملة",
+  "annex02.ptr.distribute": "تسجيل توزيع معتمد",
+  "annex02.ptr.distributable": "الربح القابل للتوزيع",
+  "annex02.ptr.suggestedProfit": "مقترح (تقدير إجمالي)",
+  "annex02.ptr.suggestedProfitHint":
+    "تقدير من المبيعات × تكلفة الكتالوج — ليس صافي ربح محاسبي. اعتمد مبلغًا صريحًا للتوزيع.",
+  "annex02.ptr.fiscalYear": "السنة المالية",
+  "annex02.ptr.openDetails": "فتح التفاصيل",
+  "annex02.ptr.back": "العودة للشركاء",
+  "annex02.ptr.notFound": "الشريك غير موجود.",
+  "annex02.ptr.tab.overview": "نظرة عامة",
+  "annex02.ptr.tab.contributions": "المساهمات",
+  "annex02.ptr.tab.statement": "كشف الحساب",
+  "annex02.ptr.tab.earnings": "الأرباح",
+  "annex02.ptr.tab.withdrawals": "السحوبات",
+  "annex02.ptr.tab.activity": "النشاط",
+  "annex02.ptr.stmt.opening": "افتتاحي",
+  "annex02.ptr.stmt.closing": "ختامي",
+  "annex02.ptr.masked": "مقيّد",
+  "annex02.ptr.partner": "الشريك",
+  "annex02.ptr.status": "الحالة",
   "annex02.apw.title": "الموافقات",
   "annex02.apw.hint": "قواعد وطلبات الموافقة (TA2-APW).",
   "annex02.apw.feHonesty":

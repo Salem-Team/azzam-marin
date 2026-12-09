@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   Activity,
@@ -22,6 +23,7 @@ import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { td } from "@/i18n/dashboard";
+import { purchaseInvoiceErrorMessage } from "@/i18n/import-finance";
 import { to, type OpsKey } from "@/i18n/ops";
 import { postedPurchaseInvoiceOutstandingByCurrency } from "@/lib/accounts-payable";
 import { cn } from "@/lib/cn";
@@ -46,6 +48,9 @@ import {
   evaluateInvoiceMatch,
 } from "@/lib/purchase-invoice-matching";
 import {
+  canConvertPurchaseOrderToInvoice,
+  convertPurchaseOrderToInvoice,
+  PurchaseInvoiceError,
   purchaseInvoiceTotal,
   usePurchaseInvoices,
 } from "@/lib/purchase-invoices-store";
@@ -290,6 +295,7 @@ function KpiTile({
 
 function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
   const { locale } = useLocale();
+  const router = useRouter();
   const toast = useToast();
   const receipts = useGoodsReceipts();
   const items = useItems();
@@ -299,6 +305,8 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
   const activityFeed = useClientActivity();
   const [tab, setTab] = useState<DetailTab>("overview");
   const [editOpen, setEditOpen] = useState(false);
+  const [convertOpen, setConvertOpen] = useState(false);
+  const [converting, setConverting] = useState(false);
   const [editForm, setEditForm] = useState<PurchaseOrderFormValues>(() => ({
     supplierId: order.supplierId,
     orderDate: order.orderDate,
@@ -406,9 +414,29 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
   const canReceive =
     (order.status === "approved" || order.status === "partially_received") &&
     order.lines.some((l) => outstandingQty(l) > 0);
-  const canCreateInvoice = matchLines.some(
-    (m) => m.remainingInvoiceableQty > 0,
-  );
+  // invoices reserved qty changes when drafts/posts update — re-check via store hook.
+  const canConvertToInvoice = canConvertPurchaseOrderToInvoice(order.id);
+
+  function confirmConvertToInvoice() {
+    if (converting) return;
+    setConverting(true);
+    try {
+      const invoice = convertPurchaseOrderToInvoice(order.id);
+      setConvertOpen(false);
+      toast.push(to(locale, "po.convertSuccess"));
+      router.push(purchaseInvoiceDetailsHref(invoice.id));
+    } catch (e) {
+      const code =
+        e instanceof PurchaseInvoiceError ? e.code : "generic";
+      toast.push(
+        purchaseInvoiceErrorMessage(locale, code) ||
+          to(locale, "po.convertError"),
+        "error",
+      );
+    } finally {
+      setConverting(false);
+    }
+  }
 
   function transition(next: PurchaseOrderStatus) {
     try {
@@ -586,13 +614,15 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
               {to(locale, "po.receiveGoods")}
             </Link>
           ) : null}
-          {canCreateInvoice ? (
-            <Link
-              href={purchaseInvoicesHref({ po: order.id })}
-              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-blue-700)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-blue-700)]"
+          {canConvertToInvoice ? (
+            <button
+              type="button"
+              className="am-btn am-btn--primary am-focus-ring"
+              onClick={() => setConvertOpen(true)}
             >
-              {to(locale, "po.createInvoice")}
-            </Link>
+              <FileText className="size-3.5" aria-hidden />
+              {to(locale, "po.convertToInvoice")}
+            </button>
           ) : null}
           {actions.map((a) => (
             <button
@@ -1286,14 +1316,22 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
                     <p className="text-[12.5px] text-[var(--am-text-secondary)]">
                       {to(locale, "po.invoicesEmpty")}
                     </p>
-                    <Link
-                      href={purchaseInvoicesHref({ po: order.id })}
-                      className="mt-2 inline-block text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:underline"
-                    >
-                      {canCreateInvoice
-                        ? to(locale, "po.createInvoice")
-                        : to(locale, "po.link.purchaseInvoices")}
-                    </Link>
+                    {canConvertToInvoice ? (
+                      <button
+                        type="button"
+                        className="mt-2 text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:underline"
+                        onClick={() => setConvertOpen(true)}
+                      >
+                        {to(locale, "po.convertToInvoice")}
+                      </button>
+                    ) : (
+                      <Link
+                        href={purchaseInvoicesHref()}
+                        className="mt-2 inline-block text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:underline"
+                      >
+                        {to(locale, "po.link.purchaseInvoices")}
+                      </Link>
+                    )}
                   </div>
                 ) : (
                   <ul className="divide-y divide-[var(--am-border-default)]">
@@ -1711,6 +1749,45 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
             ))}
           </div>
         </div>
+      </ModalDialog>
+
+      <ModalDialog
+        open={convertOpen}
+        onClose={() => {
+          if (!converting) setConvertOpen(false);
+        }}
+        title={to(locale, "po.convertTitle")}
+        size="md"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border px-3 text-[12.5px] font-semibold"
+              onClick={() => setConvertOpen(false)}
+              disabled={converting}
+            >
+              {to(locale, "ops.cancel")}
+            </button>
+            <button
+              type="button"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
+              onClick={confirmConvertToInvoice}
+              disabled={converting}
+            >
+              {to(locale, "po.convertToInvoice")}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-[12.5px] text-[var(--am-text-secondary)]">
+          {to(locale, "po.convertHint")}
+        </p>
+        <p
+          className="mt-3 font-mono text-[13px] font-semibold text-[var(--am-text-primary)]"
+          dir="ltr"
+        >
+          {order.number}
+        </p>
       </ModalDialog>
     </>
   );

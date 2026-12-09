@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   BadgeCheck,
@@ -9,6 +10,7 @@ import {
   Download,
   Eye,
   FileBarChart2,
+  FileText,
   Hourglass,
   PackageCheck,
   Pencil,
@@ -31,6 +33,7 @@ import { ModalDialog } from "@/components/ui/modal-dialog";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { translate } from "@/i18n";
+import { purchaseInvoiceErrorMessage } from "@/i18n/import-finance";
 import { to, toCount, type OpsKey } from "@/i18n/ops";
 import { todayIsoDate } from "@/lib/browser-entity-store";
 import { cn } from "@/lib/cn";
@@ -38,13 +41,22 @@ import { isoDateInRange, type DateRangeValue } from "@/lib/date-range";
 import { formatIsoDate, formatMoney } from "@/lib/format";
 import { useItems } from "@/lib/items-store";
 import {
+  canConvertPurchaseOrderToInvoice,
+  convertPurchaseOrderToInvoice,
+  PurchaseInvoiceError,
+  usePurchaseInvoices,
+} from "@/lib/purchase-invoices-store";
+import {
   outstandingQty,
   purchaseOrderTotal,
   setPurchaseOrderStatus,
   usePurchaseOrders,
   usePurchaseOrdersHydrated,
 } from "@/lib/purchase-orders-store";
-import { purchaseOrderDetailsHref } from "@/lib/record-routes";
+import {
+  purchaseInvoiceDetailsHref,
+  purchaseOrderDetailsHref,
+} from "@/lib/record-routes";
 import { useSuppliers } from "@/lib/suppliers-store";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
@@ -185,9 +197,11 @@ function poStatusTone(status: PurchaseOrderStatus): StatusTone {
 
 function PurchaseOrdersInner() {
   const { locale, dir } = useLocale();
+  const router = useRouter();
   const toast = useToast();
   const hydrated = usePurchaseOrdersHydrated();
   const orders = usePurchaseOrders();
+  usePurchaseInvoices();
   const suppliers = useSuppliers();
   const items = useItems();
   const warehouses = useWarehouses();
@@ -201,6 +215,8 @@ function PurchaseOrdersInner() {
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState(false);
   const [importNote, setImportNote] = useState(false);
+  const [convertOrderId, setConvertOrderId] = useState<string | null>(null);
+  const [converting, setConverting] = useState(false);
 
   const filtered = useMemo(() => {
     const q = appliedFilters.query.trim().toLowerCase();
@@ -356,6 +372,27 @@ function PurchaseOrdersInner() {
       }
       return next;
     });
+  }
+
+  function confirmConvertOrder() {
+    if (!convertOrderId || converting) return;
+    setConverting(true);
+    try {
+      const invoice = convertPurchaseOrderToInvoice(convertOrderId);
+      setConvertOrderId(null);
+      toast.push(to(locale, "po.convertSuccess"));
+      router.push(purchaseInvoiceDetailsHref(invoice.id));
+    } catch (e) {
+      const code =
+        e instanceof PurchaseInvoiceError ? e.code : "generic";
+      toast.push(
+        purchaseInvoiceErrorMessage(locale, code) ||
+          to(locale, "po.convertError"),
+        "error",
+      );
+    } finally {
+      setConverting(false);
+    }
   }
 
   function cancelOrder(order: PurchaseOrderRecord) {
@@ -684,6 +721,7 @@ function PurchaseOrdersInner() {
                       (o.status === "approved" ||
                         o.status === "partially_received") &&
                       o.lines.some((l) => outstandingQty(l) > 0);
+                    const canConvert = canConvertPurchaseOrderToInvoice(o.id);
                     const canCancel =
                       o.status === "draft" ||
                       o.status === "submitted" ||
@@ -825,6 +863,17 @@ function PurchaseOrdersInner() {
                                 />
                               </Link>
                             ) : null}
+                            {canConvert ? (
+                              <button
+                                type="button"
+                                className="am-focus-ring inline-flex size-8 items-center justify-center rounded-[8px] text-[var(--am-blue-700)] hover:bg-[var(--am-surface-page)]"
+                                aria-label={to(locale, "po.convertToInvoice")}
+                                title={to(locale, "po.convertToInvoice")}
+                                onClick={() => setConvertOrderId(o.id)}
+                              >
+                                <FileText className="size-3.5" aria-hidden />
+                              </button>
+                            ) : null}
                             {canCancel ? (
                               <button
                                 type="button"
@@ -915,6 +964,48 @@ function PurchaseOrdersInner() {
         <p className="text-[13px] text-[var(--am-text-secondary)]">
           {to(locale, "po.importUnavailable")}
         </p>
+      </ModalDialog>
+
+      <ModalDialog
+        open={Boolean(convertOrderId)}
+        onClose={() => {
+          if (!converting) setConvertOrderId(null);
+        }}
+        title={to(locale, "po.convertTitle")}
+        size="md"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border px-3 text-[12.5px] font-semibold"
+              onClick={() => setConvertOrderId(null)}
+              disabled={converting}
+            >
+              {to(locale, "ops.cancel")}
+            </button>
+            <button
+              type="button"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
+              onClick={confirmConvertOrder}
+              disabled={converting}
+            >
+              {to(locale, "po.convertToInvoice")}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-[12.5px] text-[var(--am-text-secondary)]">
+          {to(locale, "po.convertHint")}
+        </p>
+        {convertOrderId ? (
+          <p
+            className="mt-3 font-mono text-[13px] font-semibold text-[var(--am-text-primary)]"
+            dir="ltr"
+          >
+            {orders.find((o) => o.id === convertOrderId)?.number ??
+              convertOrderId}
+          </p>
+        ) : null}
       </ModalDialog>
     </PageFrame>
   );

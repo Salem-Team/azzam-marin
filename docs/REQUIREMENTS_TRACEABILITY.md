@@ -771,7 +771,7 @@ Next-phase CR readiness (no PASS elevation): [`NEXT_PHASE_ARCHITECTURE_READINESS
 | 2 | Cash Flow Management | `TA2-CFM-*` | §3 | **IMPLEMENTED_FE** | `cash-flow-statement` + period buckets + finance tab | CR-SCALE-01 | Transfers excluded; AR≠cash |
 | 3 | Fiscal Year Management | `TA2-FY-*` | §4 | **IMPLEMENTED_FE** | `/fiscal-years` store + UI | CR-AUTH-01 + CR-SCALE-01 | Soft controls; hard close → DEC |
 | 4 | FY Closing & Opening Balances | `TA2-FYC-*` | §5 | **IMPLEMENTED_FE** (ops snapshot) | Closing snapshot + opening link; no GL | `DEC-TA2-FY-CLOSE`, `DEC-TA2-GL-01`, CR-GL-01 | Reopen blocked by default |
-| 5 | Partners & Investors Capital | `TA2-PIC-*` | §6 | **IMPLEMENTED_FE** | `/partners` ledger + statement | `DEC-TA2-PIC-OWN/WD`, `DEC-TA2-PFI-DIST` | Manual ownership default |
+| 5 | Partners & Investors Capital | `TA2-PIC-*` | §6 | **IMPLEMENTED_FE** | `/partners` + `/partners/[id]` KPIs/statement/treasury | `DEC-TA2-PIC-OWN/WD`, `DEC-TA2-PFI-DIST` | Default ownership = capital pro-rata |
 | 6 | Containers & Shipments | `TA2-CSM-*` | §7 | **IMPLEMENTED_FE** (ops) | `/containers` + shipment history | `DEC-TA2-CSM-TRACE` | Exact profit unavailable |
 | 7 | Approval Workflow | `TA2-APW-*` | §8 | **IMPLEMENTED_FE** (local) | `/approvals` FE workflow | **CR-AUTH-01** | Explicitly not server RBAC |
 | 8 | Item Documents & Attachments | `TA2-IDA-*` | §9 | **IMPLEMENTED_FE** (browser) | Photos + PDF/cert/invoice IDB | CR-DOC-01, `DEC-TA2-IDA-PERSIST` | Honesty banner |
@@ -851,14 +851,14 @@ Next-phase CR readiness (no PASS elevation): [`NEXT_PHASE_ARCHITECTURE_READINESS
 
 | ID | Requirement (short) | Status | Classification | Notes |
 |----|---------------------|--------|----------------|-------|
-| TA2-PIC-01-01…09 | Partner profile fields | NOT_IMPLEMENTED | Frontend-compatible | Docs → IDA |
-| TA2-PIC-02-01…11 | Capital contributions ledger | NOT_IMPLEMENTED | Partial FE | Append-only |
-| TA2-PIC-03-01…05 | Ownership % + history + effective dates | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-PIC-OWN` |
-| TA2-PIC-04-01…08 | Profit allocation / distributable profit | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-PFI-DIST` |
-| TA2-PIC-05-01…05 | Withdrawals + classification | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-PIC-WD` |
-| TA2-PIC-06 | Partner statement | NOT_IMPLEMENTED | Frontend-compatible | — |
-| TA2-PIC-07-01…08 | Partner reports | NOT_IMPLEMENTED | Frontend-compatible | — |
-| TA2-PIC-AC-01…06 | Acceptance set | NOT_IMPLEMENTED | — | — |
+| TA2-PIC-01-01…09 | Partner profile fields | PARTIALLY_IMPLEMENTED | Frontend-compatible | Auto code; `/partners/[id]`; docs/attachments still IDA |
+| TA2-PIC-02-01…11 | Capital contributions ledger | PARTIALLY_IMPLEMENTED | Partial FE | Append-only; optional cash/bank financing post |
+| TA2-PIC-03-01…05 | Ownership % + history + effective dates | PARTIALLY_IMPLEMENTED | FE decision default | Default `capital_pro_rata` (`DEC-TA2-PIC-OWN` a); manual schedule available |
+| TA2-PIC-04-01…08 | Profit allocation / distributable profit | PARTIALLY_IMPLEMENTED | Partial FE | Explicit distributable + FY; estimate suggestion only |
+| TA2-PIC-05-01…05 | Withdrawals + classification | PARTIALLY_IMPLEMENTED | Partial FE | Classifications + optional treasury; not OpEx |
+| TA2-PIC-06 | Partner statement | PARTIALLY_IMPLEMENTED | Frontend-compatible | Detail statement + earnings tabs |
+| TA2-PIC-07-01…08 | Partner reports | PARTIALLY_IMPLEMENTED | Frontend-compatible | List KPIs / capital / ownership / earnings |
+| TA2-PIC-AC-01…06 | Acceptance set | PARTIALLY_IMPLEMENTED | FE demo | Durable multi-user equity → CR-SCALE-01 |
 
 #### 8.2.6 Module 06 — `TA2-CSM-*` (Annex §7)
 
