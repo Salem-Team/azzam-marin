@@ -14,7 +14,6 @@ import {
   Hourglass,
   PackageCheck,
   Pencil,
-  Plus,
   RotateCcw,
   Search,
   ShoppingCart,
@@ -27,7 +26,6 @@ import { CatalogKpiStrip } from "@/components/catalog/catalog-kpi-strip";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { StatusBadge, type StatusTone } from "@/components/dashboard/status-badge";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
-import { PurchaseOrderCreateDialog } from "@/components/purchasing/purchase-order-create-dialog";
 import { PurchaseOrderWorkspacePanel } from "@/components/purchasing/purchase-order-workspace-panel";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { PaginationBar } from "@/components/ui/pagination-bar";
@@ -39,7 +37,6 @@ import { todayIsoDate } from "@/lib/browser-entity-store";
 import { cn } from "@/lib/cn";
 import { isoDateInRange, type DateRangeValue } from "@/lib/date-range";
 import { formatIsoDate, formatMoney } from "@/lib/format";
-import { useItems } from "@/lib/items-store";
 import {
   canConvertPurchaseOrderToInvoice,
   convertPurchaseOrderToInvoice,
@@ -203,7 +200,6 @@ function PurchaseOrdersInner() {
   const orders = usePurchaseOrders();
   usePurchaseInvoices();
   const suppliers = useSuppliers();
-  const items = useItems();
   const warehouses = useWarehouses();
 
   const [draftFilters, setDraftFilters] = useState<DraftFilters>(EMPTY_FILTERS);
@@ -213,7 +209,6 @@ function PurchaseOrdersInner() {
   const [pageSize, setPageSize] = useState<(typeof PAGE_SIZES)[number]>(10);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set());
-  const [open, setOpen] = useState(false);
   const [importNote, setImportNote] = useState(false);
   const [convertOrderId, setConvertOrderId] = useState<string | null>(null);
   const [converting, setConverting] = useState(false);
@@ -457,15 +452,23 @@ function PurchaseOrdersInner() {
             <FileBarChart2 className="size-3.5" aria-hidden />
             {to(locale, "po.reports")}
           </Link>
-          <button
-            type="button"
+          <Link
+            href="/purchase-invoices?create=1"
             className="am-btn am-btn--primary am-focus-ring"
-            onClick={() => setOpen(true)}
           >
-            <Plus className="size-3.5" aria-hidden />
-            {to(locale, "po.add")}
-          </button>
+            {to(locale, "po.legacyCta")}
+          </Link>
         </div>
+      </div>
+
+      <div
+        role="status"
+        className="rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-warning-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-warning-600)_10%,var(--am-surface-raised))] px-3.5 py-3 text-[12.5px] text-[var(--am-text-primary)]"
+      >
+        <p className="font-semibold">{to(locale, "po.title")}</p>
+        <p className="mt-1 text-[var(--am-text-secondary)]">
+          {to(locale, "po.legacyBanner")}
+        </p>
       </div>
 
       <CatalogKpiStrip
@@ -926,23 +929,6 @@ function PurchaseOrdersInner() {
           order={selectedOrder}
         />
       ) : null}
-
-      <PurchaseOrderCreateDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        suppliers={suppliers}
-        items={items}
-        warehouses={warehouses}
-        onError={() => toast.push(to(locale, "ops.saveError"), "error")}
-        onCreated={(po) => {
-          toast.push(to(locale, "ops.saveSuccess"));
-          setOpen(false);
-          setSelectedId(po.id);
-          setAppliedFilters((prev) => ({ ...prev, query: po.number }));
-          setDraftFilters((prev) => ({ ...prev, query: po.number }));
-          setPage(1);
-        }}
-      />
 
       <ModalDialog
         open={importNote}

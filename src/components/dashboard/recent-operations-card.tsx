@@ -17,15 +17,15 @@ import { isoDateInRange, type DateRangeValue } from "@/lib/date-range";
 import { convertUsdToEgp } from "@/lib/exchange-rates-store";
 import { formatEgp, formatIsoDate } from "@/lib/format";
 import {
-  purchaseOrderTotal,
-  usePurchaseOrders,
-} from "@/lib/purchase-orders-store";
-import { purchaseOrderDetailsHref } from "@/lib/record-routes";
+  purchaseInvoiceTotal,
+  usePurchaseInvoices,
+} from "@/lib/purchase-invoices-store";
+import { purchaseInvoiceDetailsHref } from "@/lib/record-routes";
 import {
   salesInvoiceTotal,
   useSalesInvoices,
 } from "@/lib/sales-invoices-store";
-import type { PurchaseOrderStatus } from "@/types/purchase-order";
+import type { PurchaseInvoiceStatus } from "@/types/purchase-invoice";
 import type { SalesInvoiceStatus } from "@/types/sales";
 import { useLocale } from "@/providers/locale-provider";
 
@@ -41,32 +41,18 @@ interface OperationRow {
   tone: StatusTone;
 }
 
-function poStatusMeta(status: PurchaseOrderStatus): {
+function piStatusMeta(status: PurchaseInvoiceStatus): {
   statusEn: string;
   statusAr: string;
   tone: StatusTone;
 } {
   switch (status) {
-    case "approved":
-      return { statusEn: "Approved", statusAr: "معتمد", tone: "approved" };
-    case "partially_received":
-      return {
-        statusEn: "In transit",
-        statusAr: "قيد الشحن",
-        tone: "inTransit",
-      };
-    case "received":
-      return {
-        statusEn: "Delivered",
-        statusAr: "تم التسليم",
-        tone: "delivered",
-      };
-    case "submitted":
-      return { statusEn: "Submitted", statusAr: "مُرسل", tone: "pending" };
-    case "cancelled":
-      return { statusEn: "Cancelled", statusAr: "ملغى", tone: "out" };
+    case "posted":
+      return { statusEn: "Posted", statusAr: "مرحّل", tone: "finance" };
+    case "void":
+      return { statusEn: "Void", statusAr: "ملغى", tone: "out" };
     default:
-      return { statusEn: "Pending", statusAr: "قيد الانتظار", tone: "pending" };
+      return { statusEn: "Draft", statusAr: "مسودة", tone: "pending" };
   }
 }
 
@@ -100,23 +86,23 @@ export function RecentOperationsCard({
   period?: DateRangeValue;
 }) {
   const { locale } = useLocale();
-  const orders = usePurchaseOrders();
+  const purchaseInvoices = usePurchaseInvoices();
   const invoices = useSalesInvoices();
 
   const rows = useMemo(() => {
     const next: OperationRow[] = [];
 
-    for (const po of orders) {
-      if (po.status === "cancelled") continue;
-      const meta = poStatusMeta(po.status);
-      const amount = purchaseOrderTotal(po);
+    for (const pi of purchaseInvoices) {
+      if (pi.status === "void") continue;
+      const meta = piStatusMeta(pi.status);
+      const amount = purchaseInvoiceTotal(pi);
       next.push({
-        id: po.number || po.id,
-        href: purchaseOrderDetailsHref(po.id),
-        operationEn: "Purchase order",
-        operationAr: "أمر شراء",
-        date: po.orderDate || po.updatedAt,
-        amountEgp: toEgp(amount, po.currency, po.orderDate || po.updatedAt),
+        id: pi.number || pi.id,
+        href: purchaseInvoiceDetailsHref(pi.id),
+        operationEn: "Purchase invoice",
+        operationAr: "فاتورة شراء",
+        date: pi.invoiceDate || pi.updatedAt,
+        amountEgp: toEgp(amount, pi.currency, pi.invoiceDate || pi.updatedAt),
         ...meta,
       });
     }
@@ -147,7 +133,7 @@ export function RecentOperationsCard({
     return scoped
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, 5);
-  }, [orders, invoices, period]);
+  }, [purchaseInvoices, invoices, period]);
 
   const empty = (
     <p className="px-4 py-8 text-center text-[12.5px] text-[var(--am-text-secondary)]">
@@ -303,9 +289,7 @@ export function RecentOperationsCard({
         />
       }
     >
-      {rows.length === 0 ? (
-        empty
-      ) : (
+      {rows.length === 0 ? empty : (
         <>
           {mobileList}
           {table}

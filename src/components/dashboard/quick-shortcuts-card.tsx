@@ -3,11 +3,11 @@
 import Link from "next/link";
 import {
   ArrowLeftRight,
-  FilePlus2,
-  PackagePlus,
-  Receipt,
-  Truck,
-  UserPlus,
+  Box,
+  FileText,
+  ShoppingCart,
+  User,
+  Users,
   Zap,
 } from "lucide-react";
 
@@ -16,40 +16,27 @@ import { td, type DashboardKey } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
 import { useLocale } from "@/providers/locale-provider";
 
+/** Reference order (RTL visual): Customer · Supplier · Item / Movement · Sales invoice · Purchase order */
 const SHORTCUTS = [
   {
-    id: "item",
-    href: "/items",
-    labelKey: "shortcut.addItem" as const,
-    icon: PackagePlus,
-    tone: "blue",
+    id: "customer",
+    href: "/customers",
+    labelKey: "shortcut.addCustomer" as const,
+    icon: Users,
+    tone: "green",
   },
   {
     id: "supplier",
     href: "/suppliers",
     labelKey: "shortcut.addSupplier" as const,
-    icon: Truck,
+    icon: User,
     tone: "navy",
   },
   {
-    id: "customer",
-    href: "/customers",
-    labelKey: "shortcut.addCustomer" as const,
-    icon: UserPlus,
-    tone: "green",
-  },
-  {
-    id: "po",
-    href: "/purchase-orders",
-    labelKey: "shortcut.purchaseOrder" as const,
-    icon: FilePlus2,
-    tone: "orange",
-  },
-  {
-    id: "invoice",
-    href: "/sales-invoices",
-    labelKey: "shortcut.salesInvoice" as const,
-    icon: Receipt,
+    id: "item",
+    href: "/items",
+    labelKey: "shortcut.addItem" as const,
+    icon: Box,
     tone: "blue",
   },
   {
@@ -58,6 +45,20 @@ const SHORTCUTS = [
     labelKey: "shortcut.stockMovement" as const,
     icon: ArrowLeftRight,
     tone: "navy",
+  },
+  {
+    id: "invoice",
+    href: "/sales-invoices",
+    labelKey: "shortcut.salesInvoice" as const,
+    icon: FileText,
+    tone: "blue",
+  },
+  {
+    id: "po",
+    href: "/purchase-orders",
+    labelKey: "shortcut.purchaseOrder" as const,
+    icon: ShoppingCart,
+    tone: "orange",
   },
 ] as const;
 

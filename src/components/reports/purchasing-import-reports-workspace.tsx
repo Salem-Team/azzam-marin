@@ -7,8 +7,13 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { tif } from "@/i18n/import-finance";
 import type { DateRangeValue } from "@/lib/date-range";
-import { buildPurchasingImportReport, purchasingImportPoSummary } from "@/lib/purchasing-import-reports";
+import {
+  buildPurchasingImportReport,
+  purchasingImportPoSummary,
+  purchasingInvoiceSummary,
+} from "@/lib/purchasing-import-reports";
 import { useImportShipments } from "@/lib/import-shipments-store";
+import { usePurchaseInvoices } from "@/lib/purchase-invoices-store";
 import { usePurchaseOrders } from "@/lib/purchase-orders-store";
 import { useLocale } from "@/providers/locale-provider";
 
@@ -17,8 +22,13 @@ export function PurchasingImportReportsWorkspace() {
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
   useImportShipments();
   usePurchaseOrders();
+  usePurchaseInvoices();
   const rows = useMemo(() => buildPurchasingImportReport(period), [period]);
-  const po = useMemo(() => purchasingImportPoSummary(period), [period]);
+  const po = useMemo(
+    () => purchasingImportPoSummary(period, "employeeFacing"),
+    [period],
+  );
+  const invoices = useMemo(() => purchasingInvoiceSummary(period), [period]);
 
   return (
     <PageFrame className="am-page--flow gap-3">
@@ -33,7 +43,8 @@ export function PurchasingImportReportsWorkspace() {
         </div>
       </div>
       <p className="text-[12px] text-[var(--am-text-secondary)]" dir="ltr">
-        PO count: {po.count} · PO total: {po.total}
+        PI posted: {invoices.postedCount} · Legacy PO: {po.count} · PO total:{" "}
+        {po.total}
       </p>
       <PageSurface fill={false}>
         <table className="w-full text-[12.5px]">

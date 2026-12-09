@@ -97,7 +97,7 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
           kind: "nav",
           id: "suggested",
           labelKey: "shell.searchSuggested",
-          items: ALL_NAV_ITEMS.slice(0, 8),
+          items: ALL_NAV_ITEMS.filter((item) => !item.retired).slice(0, 8),
         },
       ];
     }
@@ -105,6 +105,7 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
     const matched: NavItem[] = [];
     for (const group of NAVIGATION_GROUPS) {
       for (const item of group.items) {
+        if (item.retired) continue;
         const label = t(item.labelKey).toLowerCase();
         if (!matchItem(item, q, label)) continue;
         matched.push(item);
@@ -127,7 +128,9 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
     }
 
     for (const group of NAVIGATION_GROUPS) {
-      const items = group.items.filter((item) => matchedIds.has(item.id));
+      const items = group.items.filter(
+        (item) => !item.retired && matchedIds.has(item.id),
+      );
       if (items.length === 0) continue;
       next.push({
         kind: "nav",

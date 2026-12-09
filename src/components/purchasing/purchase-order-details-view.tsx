@@ -548,6 +548,19 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
               <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
               {td(locale, "po.viewAll")}
             </Link>
+            <Link
+              href="/purchase-invoices?create=1"
+              className="am-btn am-btn--primary am-focus-ring h-9 px-3 text-[12.5px]"
+            >
+              {to(locale, "po.legacyCta")}
+            </Link>
+          </div>
+
+          <div
+            role="status"
+            className="mt-3 max-w-3xl rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-warning-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-warning-600)_10%,var(--am-surface-raised))] px-3.5 py-2.5 text-[12.5px] text-[var(--am-text-secondary)]"
+          >
+            {to(locale, "po.legacyBanner")}
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-2">

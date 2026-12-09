@@ -21,7 +21,11 @@ import {
   History,
   Landmark,
   Languages,
-  LayoutDashboard,
+  Box,
+  House,
+  Settings,
+  ShoppingCart,
+  Users,
   ListChecks,
   Cog,
   PackageCheck,
@@ -57,7 +61,7 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
       {
         id: "dashboard",
         href: "/dashboard",
-        icon: LayoutDashboard,
+        icon: House,
         labelKey: "nav.item.dashboard",
         permissionKey: "dashboard.view",
       },
@@ -73,6 +77,7 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
   {
     id: "products-inventory",
     labelKey: "nav.group.products-inventory",
+    icon: Box,
     items: [
       {
         id: "items",
@@ -149,6 +154,7 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
   {
     id: "purchasing-import",
     labelKey: "nav.group.purchasing-import",
+    icon: ShoppingCart,
     items: [
       {
         id: "suppliers",
@@ -177,6 +183,8 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
         icon: ClipboardList,
         labelKey: "nav.item.purchase-orders",
         permissionKey: "purchasing.orders.view",
+        /** Legacy archive only — CR-PURCHASE-INVOICE-02 */
+        retired: true,
       },
       {
         id: "goods-receipts",
@@ -211,6 +219,7 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
   {
     id: "sales-customers",
     labelKey: "nav.group.sales-customers",
+    icon: Users,
     items: [
       {
         id: "customers",
@@ -245,6 +254,7 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
   {
     id: "pricing-exchange",
     labelKey: "nav.group.pricing-exchange",
+    icon: CircleDollarSign,
     items: [
       {
         id: "price-lists",
@@ -286,6 +296,7 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
   {
     id: "finance",
     labelKey: "nav.group.finance",
+    icon: Wallet,
     items: [
       {
         id: "financial-overview",
@@ -355,6 +366,7 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
   {
     id: "reports-control",
     labelKey: "nav.group.reports-control",
+    icon: ChartColumnIncreasing,
     items: [
       {
         id: "sales-reports",
@@ -410,6 +422,7 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
   {
     id: "system-settings",
     labelKey: "nav.group.system-settings",
+    icon: Settings,
     items: [
       {
         id: "users-permissions",
@@ -468,6 +481,11 @@ export const ALL_NAV_ITEMS: readonly NavItem[] = NAVIGATION_GROUPS.flatMap(
   (group) => group.items,
 );
 
+/** Active employee-facing leaves (excludes retired legacy routes). */
+export const ACTIVE_NAV_ITEMS: readonly NavItem[] = ALL_NAV_ITEMS.filter(
+  (item) => !item.retired,
+);
+
 export function findNavItemByHref(pathname: string): NavItem | undefined {
   const exact = ALL_NAV_ITEMS.find((item) => item.href === pathname);
   if (exact) return exact;
@@ -487,8 +505,8 @@ export function findNavItemById(itemId: NavItemId) {
 }
 
 /**
- * Leaf navigation count.
- * Annex 01 baseline was 43 leaves; Annex 02 (owner-authorized FE implementation)
- * adds operational leaves (alerts, containers, FY, partners, approvals, PFD, SPH, CVP).
+ * Leaf navigation count (active only).
+ * Annex 01 baseline was 43 leaves; Annex 02 adds operational leaves.
+ * CR-PURCHASE-INVOICE-02 retires purchase-orders from the active count.
  */
-export const NAV_ITEM_COUNT = ALL_NAV_ITEMS.length;
+export const NAV_ITEM_COUNT = ACTIVE_NAV_ITEMS.length;

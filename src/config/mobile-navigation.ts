@@ -84,14 +84,17 @@ export const MOBILE_BOTTOM_TABS: readonly MobileTab[] = [
   {
     id: "purchasing",
     kind: "route",
-    href: findNavItemById("purchase-orders")?.href ?? "/purchase-orders",
+    href: findNavItemById("purchase-invoices")?.href ?? "/purchase-invoices",
     icon: ClipboardList,
     labelKey: "shell.mobile.tab.purchasing",
     matchIds: [
+      "purchase-invoices",
       "purchase-orders",
       "goods-receipts",
       "import-shipments",
       "import-costs",
+      "containers",
+      "supplier-purchase-prices",
     ],
   },
   {

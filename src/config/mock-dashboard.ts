@@ -46,7 +46,7 @@ export const KPI_CARDS = [
     sparkline: [90, 85, 82, 78, 75, 70, 68, 62, 58, 55, 50, 48],
     icon: "orders" as const,
     tone: "red" as const,
-    href: "/purchase-orders",
+    href: "/purchase-invoices",
   },
   {
     id: "receivables",

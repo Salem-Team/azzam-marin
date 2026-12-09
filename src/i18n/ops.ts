@@ -182,6 +182,8 @@ export type OpsKey =
   | "customers.col.status"
   | "po.title"
   | "po.subtitle"
+  | "po.legacyBanner"
+  | "po.legacyCta"
   | "po.crumb.purchasing"
   | "po.add"
   | "po.number"
@@ -685,9 +687,12 @@ const en: Record<OpsKey, string> = {
   "customers.statement.debit": "Debit",
   "customers.statement.credit": "Credit",
   "customers.col.status": "Status",
-  "po.title": "Purchase orders",
+  "po.title": "Purchase orders (legacy)",
   "po.subtitle":
-    "Manage the purchasing cycle from creating purchase orders through receipt and inventory linkage.",
+    "Read-only archive of historical purchase orders. New purchasing starts from Purchase Invoices.",
+  "po.legacyBanner":
+    "Purchase Orders are retired as an active workflow. Create and manage purchases from Purchase Invoices. Historical records stay here for reference and controlled conversion.",
+  "po.legacyCta": "Go to Purchase Invoices",
   "po.crumb.purchasing": "Purchasing",
   "po.add": "New purchase order",
   "po.number": "PO number",
@@ -755,7 +760,8 @@ const en: Record<OpsKey, string> = {
   "po.status.cancelled": "Cancelled",
   "po.notExternal":
     "Statuses are local workflow only — not sent to or acknowledged by the supplier.",
-  "po.empty": "No purchase orders yet. Create a draft using an existing supplier and items.",
+  "po.empty":
+    "No historical purchase orders in this archive. New purchasing starts from Purchase Invoices.",
   "po.import": "Import",
   "po.export": "Export",
   "po.reports": "Reports",
@@ -1206,9 +1212,12 @@ const ar: Record<OpsKey, string> = {
   "customers.statement.debit": "مدين",
   "customers.statement.credit": "دائن",
   "customers.col.status": "الحالة",
-  "po.title": "أوامر الشراء",
+  "po.title": "أوامر الشراء (أرشيف)",
   "po.subtitle":
-    "إدارة دورة المشتريات من إنشاء أوامر الشراء حتى الاستلام وربطها بالمخزون.",
+    "أرشيف للقراءة لأوامر الشراء التاريخية. المشتريات الجديدة تبدأ من فواتير الشراء.",
+  "po.legacyBanner":
+    "أوامر الشراء لم تعد مسار عمل نشطًا. أنشئ وأدر المشتريات من فواتير الشراء. السجلات التاريخية محفوظة هنا للمرجعية والتحويل المنضبط.",
+  "po.legacyCta": "الانتقال إلى فواتير الشراء",
   "po.crumb.purchasing": "المشتريات",
   "po.add": "أمر شراء جديد",
   "po.number": "رقم أمر الشراء",
@@ -1277,7 +1286,7 @@ const ar: Record<OpsKey, string> = {
   "po.notExternal":
     "الحالات سير عمل محلي فقط — لا تُرسل إلى المورد ولا تعني قبوله.",
   "po.empty":
-    "لا توجد أوامر شراء بعد. أنشئ مسودة باستخدام مورد وأصناف موجودة.",
+    "لا توجد أوامر شراء تاريخية في هذا الأرشيف. المشتريات الجديدة تبدأ من فواتير الشراء.",
   "po.import": "استيراد",
   "po.export": "تصدير",
   "po.reports": "تقارير",

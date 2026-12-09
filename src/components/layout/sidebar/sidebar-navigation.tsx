@@ -17,8 +17,9 @@ function filterGroups(groups: readonly NavGroup[]): NavGroup[] {
   return groups
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) =>
-        canViewNavItem(item.permissionKey, permissions),
+      items: group.items.filter(
+        (item) =>
+          !item.retired && canViewNavItem(item.permissionKey, permissions),
       ),
     }))
     .filter((group) => group.items.length > 0);

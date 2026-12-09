@@ -1,9 +1,8 @@
 # Typography
 
 ## Fonts (implemented)
-- Latin: **IBM Plex Sans** (`--font-app`)
-- Arabic: **IBM Plex Sans Arabic** (`--font-arabic`)
-- Loaded in `src/app/layout.tsx`
+- **Cairo** for Latin + Arabic (`--font-app` / `--font-arabic`) — single family across the ERP shell to match the client dashboard reference.
+- Loaded in `src/app/layout.tsx` via `next/font/google` (`--font-cairo`).
 
 **MUST NOT** add Inter/Roboto/Arial as brand fonts.  
 **MUST NOT** add extra font families without approval.

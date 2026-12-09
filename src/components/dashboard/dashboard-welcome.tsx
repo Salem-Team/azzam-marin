@@ -71,14 +71,11 @@ export function DashboardWelcome({
             />
           </div>
           <div className="min-w-0">
-            <h1 className="text-[16px] font-bold leading-tight tracking-[0.08em] text-white sm:text-[19px] lg:text-[22px]">
+            <h1 className="text-[18px] font-bold leading-none tracking-[0.04em] text-white sm:text-[22px] lg:text-[26px]">
               AZZAM MARINE
             </h1>
-            <p className="mt-0.5 text-[11.5px] font-medium text-white/90 sm:text-[12.5px]">
+            <p className="mt-1.5 text-[12px] font-medium leading-snug text-white/92 sm:text-[13px]">
               {td(locale, "welcome.tagline")}
-            </p>
-            <p className="mt-0.5 text-[11px] font-medium text-white/75 sm:text-[12px]">
-              {td(locale, "welcome.greeting")}
             </p>
           </div>
         </div>

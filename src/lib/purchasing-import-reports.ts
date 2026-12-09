@@ -10,9 +10,30 @@ import {
 } from "@/lib/import-shipments-store";
 import { listGoodsReceipts } from "@/lib/goods-receipts-store";
 import {
+  listPurchaseInvoices,
+  purchaseInvoiceTotal,
+} from "@/lib/purchase-invoices-store";
+import {
   listPurchaseOrders,
   purchaseOrderTotal,
 } from "@/lib/purchase-orders-store";
+import type { PurchaseOrderOrigin } from "@/types/purchase-order";
+
+export type PurchasingPoOriginFilter =
+  | "all"
+  | "manual"
+  | "direct_invoice"
+  | "employeeFacing";
+
+function matchesPoOriginFilter(
+  origin: PurchaseOrderOrigin | undefined,
+  filter: PurchasingPoOriginFilter = "all",
+): boolean {
+  const resolved = origin === "direct_invoice" ? "direct_invoice" : "manual";
+  if (filter === "all") return true;
+  if (filter === "employeeFacing") return resolved === "manual";
+  return resolved === filter;
+}
 
 export interface PurchasingImportRow {
   shipmentNumber: string;
@@ -59,8 +80,10 @@ export function buildPurchasingImportReport(
 
 export function purchasingImportPoSummary(
   period?: DateRangeValue,
+  originFilter: PurchasingPoOriginFilter = "all",
 ): { count: number; total: number } {
   const rows = listPurchaseOrders().filter((o) => {
+    if (!matchesPoOriginFilter(o.origin, originFilter)) return false;
     if (period && !isoDateInRange(o.orderDate, period)) return false;
     return true;
   });
@@ -73,9 +96,11 @@ export function purchasingImportPoSummary(
 /** Per-currency PO totals — do not mix currencies into one misleading figure. */
 export function purchasingPoTotalsByCurrency(
   period?: DateRangeValue,
+  originFilter: PurchasingPoOriginFilter = "all",
 ): ReadonlyArray<{ currency: "USD" | "EGP"; count: number; total: number }> {
   const map = new Map<"USD" | "EGP", { count: number; total: number }>();
   for (const o of listPurchaseOrders()) {
+    if (!matchesPoOriginFilter(o.origin, originFilter)) continue;
     if (period && !isoDateInRange(o.orderDate, period)) continue;
     if (o.status === "cancelled") continue;
     const cur = o.currency === "EGP" ? "EGP" : "USD";
@@ -90,7 +115,10 @@ export function purchasingPoTotalsByCurrency(
     .map((currency) => ({ currency, ...map.get(currency)! }));
 }
 
-export function purchasingPoStatusCounts(period?: DateRangeValue): {
+export function purchasingPoStatusCounts(
+  period?: DateRangeValue,
+  originFilter: PurchasingPoOriginFilter = "all",
+): {
   draft: number;
   submitted: number;
   approved: number;
@@ -111,6 +139,7 @@ export function purchasingPoStatusCounts(period?: DateRangeValue): {
     receivedQty: 0,
   };
   for (const o of listPurchaseOrders()) {
+    if (!matchesPoOriginFilter(o.origin, originFilter)) continue;
     if (period && !isoDateInRange(o.orderDate, period)) continue;
     counts[o.status] += 1;
     for (const line of o.lines) {
@@ -119,4 +148,48 @@ export function purchasingPoStatusCounts(period?: DateRangeValue): {
     }
   }
   return counts;
+}
+
+/** Posted purchase invoices — AP source of truth after CR-PI-02. */
+export function purchasingInvoiceSummary(period?: DateRangeValue): {
+  draftCount: number;
+  postedCount: number;
+  voidCount: number;
+  postedTotalUsd: number;
+  postedTotalEgp: number;
+  outstandingUsd: number;
+  outstandingEgp: number;
+} {
+  let draftCount = 0;
+  let postedCount = 0;
+  let voidCount = 0;
+  let postedTotalUsd = 0;
+  let postedTotalEgp = 0;
+  let outstandingUsd = 0;
+  let outstandingEgp = 0;
+  for (const inv of listPurchaseInvoices()) {
+    if (period && !isoDateInRange(inv.invoiceDate, period)) continue;
+    if (inv.status === "draft") draftCount += 1;
+    else if (inv.status === "void") voidCount += 1;
+    else {
+      postedCount += 1;
+      const total = purchaseInvoiceTotal(inv);
+      if (inv.currency === "EGP") {
+        postedTotalEgp += total;
+        outstandingEgp += inv.outstandingAmount;
+      } else {
+        postedTotalUsd += total;
+        outstandingUsd += inv.outstandingAmount;
+      }
+    }
+  }
+  return {
+    draftCount,
+    postedCount,
+    voidCount,
+    postedTotalUsd,
+    postedTotalEgp,
+    outstandingUsd,
+    outstandingEgp,
+  };
 }

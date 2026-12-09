@@ -17,6 +17,7 @@ import { listImportShipments } from "@/lib/import-shipments-store";
 import { listPurchaseOrders } from "@/lib/purchase-orders-store";
 import {
   buildPurchasingImportReport,
+  purchasingInvoiceSummary,
   purchasingPoStatusCounts,
   purchasingPoTotalsByCurrency,
 } from "@/lib/purchasing-import-reports";
@@ -28,7 +29,8 @@ function PurchasingImportReportInner() {
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
 
   const summary = useMemo(() => {
-    const pos = listPurchaseOrders().filter((po) => {
+    const legacyPos = listPurchaseOrders().filter((po) => {
+      if (po.origin === "direct_invoice") return false;
       if (period && !isoDateInRange(po.orderDate, period)) return false;
       return true;
     });
@@ -42,17 +44,18 @@ function PurchasingImportReportInner() {
       if (period && !isoDateInRange(d, period)) return false;
       return true;
     });
-    const byCurrency = purchasingPoTotalsByCurrency(period);
+    const byCurrency = purchasingPoTotalsByCurrency(period, "employeeFacing");
     const usd = byCurrency.find((r) => r.currency === "USD")?.total ?? 0;
     const egp = byCurrency.find((r) => r.currency === "EGP")?.total ?? 0;
-    const status = purchasingPoStatusCounts(period);
+    const status = purchasingPoStatusCounts(period, "all");
+    const invoices = purchasingInvoiceSummary(period);
     const open =
       status.draft +
       status.submitted +
       status.approved +
       status.partially_received;
     return {
-      poCount: pos.length,
+      poCount: legacyPos.length,
       usd,
       egp,
       grCount: grs.length,
@@ -62,6 +65,7 @@ function PurchasingImportReportInner() {
       received: status.received,
       openQty: status.openQty,
       receivedQty: status.receivedQty,
+      invoices,
     };
   }, [period]);
 
@@ -131,7 +135,24 @@ function PurchasingImportReportInner() {
       <div className="am-kpi-grid">
         <PageSurface fill={false} className="p-4">
           <p className="text-[12px] text-[var(--am-text-secondary)]">
-            {locale === "ar" ? "أوامر الشراء" : "Purchase orders"}
+            {locale === "ar" ? "فواتير الشراء (مرحّلة)" : "Purchase invoices (posted)"}
+          </p>
+          <p className="mt-2 text-[18px] font-bold" dir="ltr">
+            {summary.invoices.postedCount}
+          </p>
+          <p className="mt-1 text-[12px]" dir="ltr">
+            {formatMoney(summary.invoices.postedTotalUsd, "USD", locale)} ·{" "}
+            {formatMoney(summary.invoices.postedTotalEgp, "EGP", locale)}
+          </p>
+          <p className="mt-1 text-[11px] text-[var(--am-text-secondary)]" dir="ltr">
+            {locale === "ar" ? "مسودة" : "Draft"}: {summary.invoices.draftCount}
+          </p>
+        </PageSurface>
+        <PageSurface fill={false} className="p-4">
+          <p className="text-[12px] text-[var(--am-text-secondary)]">
+            {locale === "ar"
+              ? "أوامر شراء قديمة (يدوية)"
+              : "Legacy purchase orders (manual)"}
           </p>
           <p className="mt-2 text-[18px] font-bold" dir="ltr">
             {summary.poCount}

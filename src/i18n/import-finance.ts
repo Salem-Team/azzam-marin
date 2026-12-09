@@ -190,6 +190,17 @@ export type ImportFinanceKey =
   | "pi.mode.direct"
   | "pi.mode.matched"
   | "pi.mode.hint"
+  | "pi.col.date"
+  | "pi.col.status"
+  | "pi.col.receive"
+  | "pi.col.actions"
+  | "pi.filter.supplier"
+  | "pi.filter.status"
+  | "pi.filter.currency"
+  | "pi.filter.all"
+  | "pi.receive.done"
+  | "pi.receive.partial"
+  | "pi.receive.pending"
   | "pi.warehouse"
   | "pi.origin.direct"
   | "pi.origin.matched"
@@ -582,13 +593,24 @@ const en: Record<ImportFinanceKey, string> = {
   "pi.pay": "Pay Supplier",
   "pi.receive": "Receive Goods",
   "pi.viewSupplier": "View Supplier",
-  "pi.viewPo": "View Purchase Order",
+  "pi.viewPo": "View commitment / legacy PO",
   "pi.viewGr": "View Goods Receipts",
   "pi.viewMovements": "View Inventory Movement",
-  "pi.mode.direct": "Direct invoice",
-  "pi.mode.matched": "Match to purchase order",
+  "pi.mode.direct": "Direct invoice (primary)",
+  "pi.mode.matched": "Convert legacy purchase order",
   "pi.mode.hint":
-    "Direct invoice is the primary path. A linked purchase order is created automatically for receiving — stock increases only after goods receipt.",
+    "Direct invoice is the primary path. A linked commitment is created automatically for receiving — stock increases only after goods receipt. Use legacy conversion only for historical purchase orders.",
+  "pi.col.date": "Invoice date",
+  "pi.col.status": "Status",
+  "pi.col.receive": "Receiving",
+  "pi.col.actions": "Actions",
+  "pi.filter.supplier": "Supplier",
+  "pi.filter.status": "Status",
+  "pi.filter.currency": "Currency",
+  "pi.filter.all": "All",
+  "pi.receive.done": "Fully received",
+  "pi.receive.partial": "Partially received",
+  "pi.receive.pending": "Not received",
   "pi.warehouse": "Warehouse",
   "pi.origin.direct": "Direct",
   "pi.origin.matched": "Matched",
@@ -997,13 +1019,24 @@ const ar: Record<ImportFinanceKey, string> = {
   "pi.pay": "سداد المورد",
   "pi.receive": "استلام البضائع",
   "pi.viewSupplier": "عرض المورد",
-  "pi.viewPo": "عرض أمر الشراء",
+  "pi.viewPo": "عرض الالتزام / أمر شراء قديم",
   "pi.viewGr": "عرض إيصالات الاستلام",
   "pi.viewMovements": "عرض حركة المخزون",
-  "pi.mode.direct": "فاتورة مباشرة",
-  "pi.mode.matched": "مطابقة مع أمر شراء",
+  "pi.mode.direct": "فاتورة مباشرة (الأساسية)",
+  "pi.mode.matched": "تحويل أمر شراء قديم",
   "pi.mode.hint":
-    "الفاتورة المباشرة هي المسار الأساسي. يُنشأ أمر شراء مرتبط تلقائيًا للاستلام — المخزون يزيد فقط بعد إيصال الاستلام.",
+    "الفاتورة المباشرة هي المسار الأساسي. يُنشأ التزام مرتبط تلقائيًا للاستلام — المخزون يزيد فقط بعد إيصال الاستلام. استخدم التحويل فقط لأوامر الشراء التاريخية.",
+  "pi.col.date": "تاريخ الفاتورة",
+  "pi.col.status": "الحالة",
+  "pi.col.receive": "الاستلام",
+  "pi.col.actions": "إجراءات",
+  "pi.filter.supplier": "المورد",
+  "pi.filter.status": "الحالة",
+  "pi.filter.currency": "العملة",
+  "pi.filter.all": "الكل",
+  "pi.receive.done": "مستلم بالكامل",
+  "pi.receive.partial": "استلام جزئي",
+  "pi.receive.pending": "لم يُستلم",
   "pi.warehouse": "المخزن",
   "pi.origin.direct": "مباشرة",
   "pi.origin.matched": "مطابقة",

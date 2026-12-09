@@ -19,10 +19,10 @@ function parseInstant(value: string | Date): Date | null {
 }
 
 export function formatEgp(value: number, locale: Locale = "en"): string {
-  const formatted = new Intl.NumberFormat(
-    locale === "ar" ? "ar-EG" : "en-EG",
-    { maximumFractionDigits: 0 },
-  ).format(value);
+  const formatted = new Intl.NumberFormat(localeTag(locale), {
+    maximumFractionDigits: 0,
+    numberingSystem: "latn",
+  }).format(value);
   return locale === "ar" ? `${formatted} ج.م` : `EGP ${formatted}`;
 }
 
@@ -40,10 +40,10 @@ export function formatEgpCompact(value: number, locale: Locale = "en"): string {
 
 export function formatPercent(value: number, locale: Locale = "en"): string {
   const sign = value > 0 ? "+" : "";
-  const formatted = new Intl.NumberFormat(
-    locale === "ar" ? "ar-EG" : "en-US",
-    { maximumFractionDigits: 2 },
-  ).format(value);
+  const formatted = new Intl.NumberFormat(localeTag(locale), {
+    maximumFractionDigits: 2,
+    numberingSystem: "latn",
+  }).format(value);
   return `${sign}${formatted}%`;
 }
 
@@ -54,10 +54,10 @@ export function formatMoney(
   locale: Locale = "en",
 ): string {
   if (currency === "EGP") return formatEgp(value, locale);
-  const formatted = new Intl.NumberFormat(
-    locale === "ar" ? "ar-EG" : "en-US",
-    { maximumFractionDigits: 0 },
-  ).format(value);
+  const formatted = new Intl.NumberFormat(localeTag(locale), {
+    maximumFractionDigits: 0,
+    numberingSystem: "latn",
+  }).format(value);
   // Explicit ISO code — avoids locale-odd forms like "$US" and keeps currency clear.
   return `USD ${formatted}`;
 }
@@ -81,6 +81,7 @@ export function formatIsoDate(iso: string, locale: Locale = "en"): string {
     year: "numeric",
     month: "short",
     day: "numeric",
+    numberingSystem: "latn",
     ...(bare ? { timeZone: "UTC" } : { timeZone: PRODUCT_DISPLAY_TIMEZONE }),
   }).format(d);
 }
@@ -118,6 +119,7 @@ export function formatTime(
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
+    numberingSystem: "latn",
     timeZone: PRODUCT_DISPLAY_TIMEZONE,
   }).format(d);
 }
@@ -141,6 +143,7 @@ export function formatDateTime(
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
+    numberingSystem: "latn",
     timeZone: PRODUCT_DISPLAY_TIMEZONE,
   }).format(d);
 }

@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import {
-  AlertTriangle,
   ArrowDownRight,
   ArrowUpRight,
-  ChartColumnIncreasing,
-  Package,
-  Ship,
-  TrendingUp,
-  Wallet,
+  Banknote,
+  Box,
+  ChartLine,
+  ShoppingCart,
+  TriangleAlert,
+  Truck,
 } from "lucide-react";
 
 import { Sparkline } from "@/components/dashboard/sparkline";
@@ -25,12 +25,12 @@ import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 
 const ICONS = {
-  liquidity: Wallet,
-  trending: ChartColumnIncreasing,
-  inventory: Package,
-  profit: TrendingUp,
-  shipments: Ship,
-  shortages: AlertTriangle,
+  liquidity: Banknote,
+  trending: ShoppingCart,
+  inventory: Box,
+  profit: ChartLine,
+  shipments: Truck,
+  shortages: TriangleAlert,
 } as const;
 
 /** Semantic token tones — avoid hardcoded light-only hex that breaks dark mode. */
@@ -73,41 +73,40 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
       aria-label={`${td(locale, "dash.goTo")} ${label}`}
       dir={dir}
       className={cn(
-        "group flex h-full min-h-[108px] min-w-0 flex-col justify-between rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-3",
+        "group flex h-full min-h-[118px] min-w-0 flex-col justify-between rounded-[16px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3.5",
         "shadow-[var(--am-shadow-card)] outline-none am-transition-colors",
         "hover:border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] hover:shadow-[var(--am-shadow-md)]",
         "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
       )}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex items-start justify-between gap-2">
+        <p
+          className="min-w-0 flex-1 text-start text-[12.5px] font-semibold leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
+          title={label}
+          dir="auto"
+        >
+          {label}
+        </p>
         <span
           className={cn(
             "inline-flex size-9 shrink-0 items-center justify-center rounded-full am-transition-transform group-hover:scale-[1.04]",
             TONES[kpi.tone],
           )}
         >
-          <Icon className="size-[16px] stroke-[1.75]" aria-hidden />
+          <Icon className="size-[17px] stroke-[1.75]" aria-hidden />
         </span>
-        <p
-          className="min-w-0 flex-1 text-start text-[11.5px] font-semibold leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
-          title={label}
-          dir="auto"
-        >
-          {label}
-        </p>
       </div>
 
       <p
         className={cn(
-          "am-text-financial mt-2 text-start text-[17px] font-bold tracking-tight sm:text-[18px]",
+          "am-text-financial mt-2.5 text-start text-[20px] font-bold tracking-tight sm:text-[21px]",
           kpi.tone === "red"
             ? "text-[var(--am-danger-600)]"
             : kpi.tone === "orange"
               ? "text-[var(--am-warning-600)]"
-              : kpi.tone === "green"
-                ? "text-[var(--am-success-600)]"
-                : "text-[var(--am-text-primary)]",
+              : "text-[var(--am-text-primary)]",
         )}
+        dir="ltr"
       >
         {valueLabel}
       </p>

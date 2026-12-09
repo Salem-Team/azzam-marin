@@ -15,12 +15,12 @@ import { td } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
 import { formatEgp, formatIsoDate } from "@/lib/format";
 import {
-  purchaseOrderTotal,
-  usePurchaseOrders,
-} from "@/lib/purchase-orders-store";
-import { purchaseOrderDetailsHref } from "@/lib/record-routes";
+  purchaseInvoiceTotal,
+  usePurchaseInvoices,
+} from "@/lib/purchase-invoices-store";
+import { purchaseInvoiceDetailsHref } from "@/lib/record-routes";
 import { getSupplierById } from "@/lib/suppliers-store";
-import type { PurchaseOrderStatus } from "@/types/purchase-order";
+import type { PurchaseInvoiceStatus } from "@/types/purchase-invoice";
 import { useLocale } from "@/providers/locale-provider";
 
 const STATUS_KEY = {
@@ -30,18 +30,14 @@ const STATUS_KEY = {
   delivered: "po.status.delivered",
 } as const;
 
-type DashPoStatus = keyof typeof STATUS_KEY;
+type DashPiStatus = keyof typeof STATUS_KEY;
 
-function mapStatus(status: PurchaseOrderStatus): DashPoStatus {
+function mapStatus(status: PurchaseInvoiceStatus): DashPiStatus {
   switch (status) {
-    case "approved":
+    case "posted":
       return "approved";
-    case "partially_received":
-      return "inTransit";
-    case "received":
-      return "delivered";
-    case "submitted":
-    case "draft":
+    case "void":
+      return "pending";
     default:
       return "pending";
   }
@@ -71,26 +67,27 @@ const ICON_TONE = {
     "bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
 } as const;
 
+/** Dashboard purchasing card — primary source is Purchase Invoices (CR-02). */
 export function PurchaseOrdersCard() {
   const { locale } = useLocale();
-  const orders = usePurchaseOrders();
-  const rows = [...orders]
-    .filter((o) => o.status !== "cancelled")
+  const invoices = usePurchaseInvoices();
+  const rows = [...invoices]
+    .filter((inv) => inv.status !== "void")
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, 4);
 
   return (
     <DashboardCard
-      title={td(locale, "po.title")}
-      href="/purchase-orders"
-      hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "po.title")}`}
+      title={td(locale, "shortcut.purchaseInvoice")}
+      href="/purchase-invoices"
+      hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "shortcut.purchaseInvoice")}`}
       icon={<ShoppingCart className="size-3.5" strokeWidth={2.25} aria-hidden />}
       iconClassName="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-[color-mix(in_srgb,var(--am-danger-600)_14%,var(--am-surface-raised))] text-[var(--am-danger-600)]"
       bodyClassName="flex flex-col p-0"
       className="@container/po"
       action={
         <ViewAllLink
-          href="/purchase-orders"
+          href="/purchase-invoices"
           label={td(locale, "po.viewAll")}
         />
       }
@@ -98,22 +95,22 @@ export function PurchaseOrdersCard() {
       {rows.length === 0 ? (
         <p className="px-4 py-8 text-center text-[12.5px] text-[var(--am-text-secondary)]">
           {locale === "ar"
-            ? "لا توجد أوامر شراء محفوظة بعد"
-            : "No saved purchase orders yet"}
+            ? "لا توجد فواتير شراء محفوظة بعد"
+            : "No saved purchase invoices yet"}
         </p>
       ) : (
         <ul className="divide-y divide-[var(--am-border-default)]">
-          {rows.map((po, index) => {
+          {rows.map((inv, index) => {
             const meta = ROW_META[index % ROW_META.length]!;
             const Icon = ROW_ICONS[meta.icon];
-            const supplier = getSupplierById(po.supplierId);
-            const dashStatus = mapStatus(po.status);
-            const total = purchaseOrderTotal(po);
+            const supplier = getSupplierById(inv.supplierId);
+            const dashStatus = mapStatus(inv.status);
+            const total = purchaseInvoiceTotal(inv);
             return (
-              <li key={po.id}>
+              <li key={inv.id}>
                 <RecordCardLink
-                  href={purchaseOrderDetailsHref(po.id)}
-                  label={`${td(locale, "po.openRecord")} ${po.number}`}
+                  href={purchaseInvoiceDetailsHref(inv.id)}
+                  label={`${td(locale, "po.openRecord")} ${inv.number}`}
                   className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1.5 px-4 py-3 @[440px]/po:grid-cols-[auto_minmax(0,1fr)_auto_auto] @[440px]/po:gap-x-3"
                 >
                   <span
@@ -127,14 +124,14 @@ export function PurchaseOrdersCard() {
 
                   <div className="min-w-0">
                     <p className="text-[13px] font-bold leading-snug tracking-[-0.01em] text-[var(--am-text-primary)]">
-                      {po.number}
+                      {inv.number}
                     </p>
                     <p className="mt-0.5 truncate text-[12px] leading-snug text-[var(--am-text-secondary)]">
                       {supplier
                         ? locale === "ar"
                           ? supplier.nameAr
                           : supplier.nameEn
-                        : po.supplierId}
+                        : inv.supplierId}
                     </p>
                   </div>
 
@@ -148,12 +145,12 @@ export function PurchaseOrdersCard() {
 
                   <div className="flex shrink-0 flex-col items-end gap-1 self-start pt-0.5 @[440px]/po:self-center">
                     <p className="whitespace-nowrap text-[12.5px] font-bold tabular-nums leading-snug text-[var(--am-text-primary)]">
-                      {po.currency === "EGP"
+                      {inv.currency === "EGP"
                         ? formatEgp(total, locale)
                         : `${total.toLocaleString(locale === "ar" ? "ar-EG" : "en-US")} USD`}
                     </p>
                     <p className="whitespace-nowrap text-[11px] leading-none text-[var(--am-text-secondary)]">
-                      {formatIsoDate(po.orderDate, locale)}
+                      {formatIsoDate(inv.invoiceDate, locale)}
                     </p>
                   </div>
                 </RecordCardLink>

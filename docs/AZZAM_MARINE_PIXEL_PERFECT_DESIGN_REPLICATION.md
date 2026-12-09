@@ -29,12 +29,12 @@ The written brief’s lower-row sentence (exchange on the left) does **not** mat
 
 | Role | Family actually loaded |
 |------|------------------------|
-| Arabic UI | **IBM Plex Sans Arabic** (400–700) via `next/font/google` |
-| Latin UI | **IBM Plex Sans** (400–700) |
+| Arabic UI | **Cairo** (400–700) via `next/font/google` — client reference match |
+| Latin UI | **Cairo** (same family; single stack) |
 
-Chrome computed `font-family` on the Arabic dashboard: `"IBM Plex Sans Arabic", …, "IBM Plex Sans", …`.
+Chrome computed `font-family` on the Arabic dashboard: `"Cairo", …`.
 
-The original mockup font **cannot be identified** from a screenshot. IBM Plex is the product face already wired in `src/app/layout.tsx` and is a close professional Arabic/Latin pair. This is **not** a verified exact font match.
+The mock soft-geometric Arabic reads as Cairo/Almarai. Product face is **Cairo** (single family for AR + Latin) in `src/app/layout.tsx`.
 
 ---
 

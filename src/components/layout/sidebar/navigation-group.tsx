@@ -17,7 +17,7 @@ export function NavigationGroup({
   group,
   forceExpanded = false,
 }: NavigationGroupProps) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const { collapsed, isGroupExpanded, toggleGroup } = useShell();
   const isCompact = collapsed && !forceExpanded;
   const expanded = isGroupExpanded(group.id);
@@ -67,14 +67,21 @@ export function NavigationGroup({
         onClick={() => toggleGroup(group.id)}
         aria-expanded={expanded}
         className={cn(
-          "flex h-8 w-full items-center justify-between gap-2 rounded-[var(--am-radius-md)] px-3 text-start outline-none am-transition-colors",
-          "text-[var(--am-text-2xs)] font-semibold tracking-[0.06em] text-[var(--am-text-on-navy-subtle)]",
-          locale === "en" && "uppercase",
-          "hover:bg-[var(--am-surface-nav-hover)] hover:text-[var(--am-text-on-navy-muted)]",
+          "flex h-[32px] w-full items-center justify-between gap-1.5 rounded-[7px] px-1.5 text-start outline-none am-transition-colors",
+          "text-[11px] font-medium text-[var(--am-nav-label)]",
+          "hover:bg-[var(--am-surface-nav-hover)] hover:text-[var(--am-text-on-navy)]",
           "focus-visible:ring-2 focus-visible:ring-[var(--am-action-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-navy-950)]",
         )}
       >
-        <span className="truncate">{label}</span>
+        <span className="flex min-w-0 flex-1 items-center gap-1.5">
+          {group.icon ? (
+            <group.icon
+              className="size-[14px] shrink-0 stroke-[1.75] text-[var(--am-nav-icon-default)]"
+              aria-hidden
+            />
+          ) : null}
+          <span className="truncate">{label}</span>
+        </span>
         <ChevronDown
           className={cn(
             "size-3.5 shrink-0 stroke-[2] text-[var(--am-text-on-navy-subtle)] am-transition-transform motion-reduce:transition-none",

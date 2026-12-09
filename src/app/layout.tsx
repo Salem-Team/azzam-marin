@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Cairo } from "next/font/google";
 
 import { DevAutoReload } from "@/components/dev/dev-auto-reload";
 import { PreferencesHydrator } from "@/providers/preferences-hydrator";
@@ -9,16 +9,13 @@ import { getRequestDocumentPreferences } from "@/lib/request-preferences";
 
 import "./globals.css";
 
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-app",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const plexArabic = IBM_Plex_Sans_Arabic({
-  variable: "--font-arabic",
-  subsets: ["arabic"],
+/**
+ * Client dashboard reference typography — Cairo (soft geometric Arabic + Latin).
+ * Single family for the whole ERP shell so AR/EN/numerals stay visually consistent.
+ */
+const cairo = Cairo({
+  variable: "--font-cairo",
+  subsets: ["arabic", "latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
 });
@@ -60,7 +57,7 @@ export default async function RootLayout({
       dir={doc.dir}
       data-theme={doc.resolvedTheme}
       data-sidebar-collapsed={doc.preferences.sidebarCollapsed ? "1" : "0"}
-      className={`${plexSans.variable} ${plexArabic.variable} h-full antialiased`}
+      className={`${cairo.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

@@ -28,12 +28,14 @@ import { useItems } from "@/lib/items-store";
 import {
   postPurchaseInvoice,
   purchaseInvoiceCanReceiveGoods,
+  purchaseInvoiceOutstandingReceiveQty,
   purchaseInvoiceTotal,
   PurchaseInvoiceError,
   PURCHASE_INVOICES_STORAGE_KEY,
   usePurchaseInvoices,
 } from "@/lib/purchase-invoices-store";
 import { getPurchaseOrderById } from "@/lib/purchase-orders-store";
+import { getWarehouseById } from "@/lib/warehouses-store";
 import {
   goodsReceiptsHref,
   purchaseInvoiceDetailsHref,
@@ -61,6 +63,10 @@ function Inner() {
   const items = useItems();
   const warehouses = useWarehouses();
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
+  const [supplierFilter, setSupplierFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [currencyFilter, setCurrencyFilter] = useState("all");
+  const [query, setQuery] = useState("");
   const [importOpen, setImportOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [createPoId, setCreatePoId] = useState("");
@@ -70,14 +76,53 @@ function Inner() {
   const { externalUpdate, acknowledgeExternal, isStaleForSave } =
     useStaleFormGuard(PURCHASE_INVOICES_STORAGE_KEY, createOpen);
 
-  const filtered = useMemo(
-    () =>
-      invoices.filter((inv) => {
-        if (period && !isoDateInRange(inv.invoiceDate, period)) return false;
-        return true;
-      }),
-    [invoices, period],
-  );
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return invoices.filter((inv) => {
+      if (period && !isoDateInRange(inv.invoiceDate, period)) return false;
+      if (supplierFilter !== "all" && inv.supplierId !== supplierFilter) {
+        return false;
+      }
+      if (statusFilter !== "all" && inv.status !== statusFilter) return false;
+      if (currencyFilter !== "all" && inv.currency !== currencyFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const s = getSupplierById(inv.supplierId);
+      const po = getPurchaseOrderById(inv.purchaseOrderId);
+      return [
+        inv.number,
+        inv.supplierInvoiceNumber,
+        s?.code,
+        s?.nameEn,
+        s?.nameAr,
+        po?.number,
+        inv.status,
+        inv.currency,
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [
+    invoices,
+    period,
+    supplierFilter,
+    statusFilter,
+    currencyFilter,
+    query,
+  ]);
+
+  function receiveLabel(inv: PurchaseInvoiceRecord): string {
+    const remaining = purchaseInvoiceOutstandingReceiveQty(inv);
+    const po = getPurchaseOrderById(inv.purchaseOrderId);
+    const ordered =
+      po?.lines.reduce((sum, line) => sum + line.quantity, 0) ?? 0;
+    if (ordered <= 1e-9) return "—";
+    if (remaining <= 1e-9) return tif(locale, "pi.receive.done");
+    if (remaining + 1e-9 < ordered) return tif(locale, "pi.receive.partial");
+    return tif(locale, "pi.receive.pending");
+  }
 
   const aging = useMemo(
     () => listApAgingRows(),
@@ -350,6 +395,64 @@ function Inner() {
         </div>
       </div>
 
+      <PageSurface fill={false} className="!shadow-none">
+        <div className="flex flex-wrap items-end gap-2 px-4 py-3">
+          <label className="flex min-w-[10rem] flex-1 flex-col gap-1 text-[11px] font-medium text-[var(--am-text-secondary)]">
+            {locale === "ar" ? "بحث" : "Search"}
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-text-primary)]"
+              placeholder={
+                locale === "ar"
+                  ? "رقم الفاتورة / المورد…"
+                  : "Invoice # / supplier…"
+              }
+            />
+          </label>
+          <label className="flex min-w-[9rem] flex-col gap-1 text-[11px] font-medium text-[var(--am-text-secondary)]">
+            {tif(locale, "pi.filter.supplier")}
+            <select
+              value={supplierFilter}
+              onChange={(e) => setSupplierFilter(e.target.value)}
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px]"
+            >
+              <option value="all">{tif(locale, "pi.filter.all")}</option>
+              {suppliers.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {locale === "ar" ? s.nameAr : s.nameEn}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex min-w-[8rem] flex-col gap-1 text-[11px] font-medium text-[var(--am-text-secondary)]">
+            {tif(locale, "pi.filter.status")}
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px]"
+            >
+              <option value="all">{tif(locale, "pi.filter.all")}</option>
+              <option value="draft">draft</option>
+              <option value="posted">posted</option>
+              <option value="void">void</option>
+            </select>
+          </label>
+          <label className="flex min-w-[7rem] flex-col gap-1 text-[11px] font-medium text-[var(--am-text-secondary)]">
+            {tif(locale, "pi.filter.currency")}
+            <select
+              value={currencyFilter}
+              onChange={(e) => setCurrencyFilter(e.target.value)}
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px]"
+            >
+              <option value="all">{tif(locale, "pi.filter.all")}</option>
+              <option value="USD">USD</option>
+              <option value="EGP">EGP</option>
+            </select>
+          </label>
+        </div>
+      </PageSurface>
+
       <PageSurface fill={false}>
         {filtered.length === 0 ? (
           <p className="px-4 py-8 text-center text-[13px] text-[var(--am-text-secondary)]">
@@ -357,36 +460,48 @@ function Inner() {
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[48rem] text-[12.5px]">
+            <table className="w-full min-w-[56rem] text-[12.5px]">
               <thead className="am-table-head">
                 <tr>
                   <th className="px-3 py-2 text-start">
                     {tif(locale, "bal.code")}
                   </th>
                   <th className="px-3 py-2 text-start">
-                    {tif(locale, "bal.name")}
-                  </th>
-                  <th className="px-3 py-2 text-start">{tif(locale, "pi.po")}</th>
-                  <th className="px-3 py-2 text-start">
-                    {locale === "ar" ? "المصدر" : "Origin"}
+                    {tif(locale, "pi.supplier")}
                   </th>
                   <th className="px-3 py-2 text-start">
-                    {tif(locale, "pi.treasury")}
+                    {tif(locale, "pi.supplierInv")}
                   </th>
-                  <th className="px-3 py-2 text-start">{tif(locale, "pi.due")}</th>
+                  <th className="px-3 py-2 text-start">
+                    {tif(locale, "pi.col.date")}
+                  </th>
+                  <th className="px-3 py-2 text-start">
+                    {tif(locale, "pi.warehouse")}
+                  </th>
                   <th className="px-3 py-2 text-end">
-                    {tif(locale, "bal.balance")}
+                    {tif(locale, "pi.total")}
+                  </th>
+                  <th className="px-3 py-2 text-end">
+                    {tif(locale, "pi.outstanding")}
                   </th>
                   <th className="px-3 py-2 text-start">
-                    {tif(locale, "bal.code")}
+                    {tif(locale, "pi.col.receive")}
                   </th>
-                  <th className="px-3 py-2 text-end" />
+                  <th className="px-3 py-2 text-start">
+                    {tif(locale, "pi.col.status")}
+                  </th>
+                  <th className="px-3 py-2 text-end">
+                    {tif(locale, "pi.col.actions")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((inv) => {
                   const s = getSupplierById(inv.supplierId);
-                  const po = getPurchaseOrderById(inv.purchaseOrderId);
+                  const warehouse =
+                    inv.warehouseId
+                      ? getWarehouseById(inv.warehouseId)
+                      : undefined;
                   return (
                     <tr
                       key={inv.id}
@@ -408,19 +523,24 @@ function Inner() {
                         {locale === "ar" ? s?.nameAr : s?.nameEn}
                       </td>
                       <td className="px-3 py-2 font-mono" dir="ltr">
-                        {po?.number ?? inv.purchaseOrderId}
+                        {inv.supplierInvoiceNumber || "—"}
+                      </td>
+                      <td className="px-3 py-2" dir="ltr">
+                        {formatIsoDate(inv.invoiceDate, locale)}
                       </td>
                       <td className="px-3 py-2">
-                        {tif(
-                          locale,
-                          inv.origin === "direct"
-                            ? "pi.origin.direct"
-                            : "pi.origin.matched",
-                        )}
+                        {warehouse
+                          ? locale === "ar"
+                            ? warehouse.nameAr
+                            : warehouse.nameEn
+                          : "—"}
                       </td>
-                      <td className="px-3 py-2">{treasuryLabel(inv)}</td>
-                      <td className="px-3 py-2" dir="ltr">
-                        {formatIsoDate(inv.dueDate, locale)}
+                      <td className="px-3 py-2 text-end" dir="ltr">
+                        {formatMoney(
+                          purchaseInvoiceTotal(inv),
+                          inv.currency,
+                          locale,
+                        )}
                       </td>
                       <td className="px-3 py-2 text-end" dir="ltr">
                         {formatMoney(
@@ -431,6 +551,7 @@ function Inner() {
                           locale,
                         )}
                       </td>
+                      <td className="px-3 py-2">{receiveLabel(inv)}</td>
                       <td className="px-3 py-2">
                         <StatusBadge
                           tone={
@@ -500,10 +621,16 @@ function Inner() {
             <table className="w-full min-w-[40rem] text-[12.5px]">
               <thead className="am-table-head">
                 <tr>
-                  <th className="px-2 py-2 text-start">Invoice</th>
-                  <th className="px-2 py-2 text-start">Supplier</th>
+                  <th className="px-2 py-2 text-start">
+                    {tif(locale, "bal.code")}
+                  </th>
+                  <th className="px-2 py-2 text-start">
+                    {tif(locale, "pi.supplier")}
+                  </th>
                   <th className="px-2 py-2 text-start">{tif(locale, "pi.due")}</th>
-                  <th className="px-2 py-2 text-start">Bucket</th>
+                  <th className="px-2 py-2 text-start">
+                    {locale === "ar" ? "الفئة" : "Bucket"}
+                  </th>
                   <th className="px-2 py-2 text-end">
                     {tif(locale, "bal.balance")}
                   </th>

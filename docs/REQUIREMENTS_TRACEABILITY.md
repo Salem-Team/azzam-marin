@@ -231,7 +231,8 @@
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
 | TA-06-00 | إدارة المشتريات والاستيراد | Full purchase/import cycle | Purchasing | VERIFIED (FE) | Integrated Chrome PO→GR→PI→PAY 2026-12-05 | purchasing routes + stores | FE cycle verified; import shipment depth separate; no server |
-| TA-06-01-01 | 6.1 أمر الشراء | PO number | Purchasing | IMPLEMENTED | Unit + acceptance | `allocateDocumentNumber`, `purchase-orders-store` | Settings-backed FE numbering |
+| TA-06-01-UX | 6.1 + CR-PI-02 | PO active employee workflow retired | Purchasing | IMPLEMENTED (FE UX) | Chrome + `purchase-invoice-unified-workflow.test.ts` | Nav `retired`, `/purchase-invoices` primary, legacy `/purchase-orders` archive | Commitment PO retained under direct PI; see `PURCHASE_INVOICE_UNIFIED_WORKFLOW_REPORT.md` |
+| TA-06-01-01 | 6.1 أمر الشراء | PO number | Purchasing | IMPLEMENTED | Unit + acceptance | `allocateDocumentNumber`, `purchase-orders-store` | Settings-backed FE numbering; employee create via PI commitment |
 | TA-06-01-02 | 6.1 أمر الشراء | Supplier on PO | Purchasing | IMPLEMENTED | Unit + acceptance | PO create + supplier link | Active supplier required |
 | TA-06-01-03 | 6.1 أمر الشراء | Purchase date | Purchasing | IMPLEMENTED | Unit tests | `orderDate` | — |
 | TA-06-01-04 | 6.1 أمر الشراء | Currency | Purchasing | IMPLEMENTED | Acceptance E | USD/EGP + FX snapshot | Snapshot not rewritten on FX change |

@@ -126,12 +126,20 @@ export interface NavItem {
   labelKey: `nav.item.${NavItemId}`;
   /** Optional frontend visibility flag for future permission wiring */
   permissionKey?: string;
+  /**
+   * When true, item stays routable for legacy/read-only access and breadcrumbs
+   * but is omitted from active sidebar, mobile drawer lists, and search leaves.
+   * CR-PURCHASE-INVOICE-02: purchase-orders.
+   */
+  retired?: boolean;
 }
 
 export interface NavGroup {
   id: NavGroupId;
   labelKey: `nav.group.${NavGroupId}`;
   items: readonly NavItem[];
+  /** Outline icon shown on the group row, matching the reference sidebar. */
+  icon?: LucideIcon;
   /** When true, items render at the top level without a group header. */
   flat?: boolean;
 }
