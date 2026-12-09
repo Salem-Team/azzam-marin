@@ -6,12 +6,18 @@ import {
   FileText,
   ListOrdered,
   PackageSearch,
-  Search,
   Trash2,
   Warehouse,
 } from "lucide-react";
 
+import {
+  QuickCashboxCreateDialog,
+  QuickItemCreateDialog,
+  QuickSupplierCreateDialog,
+  QuickWarehouseCreateDialog,
+} from "@/components/purchasing/quick-entity-create-dialogs";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { WizardStepper } from "@/components/ui/wizard-stepper";
 import { purchaseInvoiceErrorMessage, tif } from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
@@ -21,6 +27,7 @@ import { useCashboxes } from "@/lib/cashboxes-store";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format";
 import { listGoodsReceipts } from "@/lib/goods-receipts-store";
+import { useItems } from "@/lib/items-store";
 import { buildPurchaseMatchLines } from "@/lib/purchase-invoice-matching";
 import {
   createDirectPurchaseInvoice,
@@ -52,22 +59,6 @@ const STEPS = [
 type CreateMode = "direct" | "matched";
 
 type LineDraft = { itemId: string; quantity: string; unitPrice: string };
-
-function itemMatchesQuery(item: CatalogItem, q: string): boolean {
-  if (!q) return true;
-  const hay = [
-    item.itemCode,
-    item.nameEn,
-    item.nameAr,
-    item.manufacturer,
-    item.oemNumber,
-    item.partNumber,
-    item.barcode,
-  ]
-    .join(" ")
-    .toLowerCase();
-  return hay.includes(q);
-}
 
 function defaultUnitPrice(item: CatalogItem, currency: "USD" | "EGP"): string {
   if (currency === "EGP" && item.costEgp != null && item.costEgp > 0) {
@@ -110,6 +101,8 @@ export function PurchaseInvoiceCreateDialog({
   const orders = usePurchaseOrders();
   const cashboxes = useCashboxes();
   const bankAccounts = useBankAccounts();
+  const liveItems = useItems();
+  const catalogItems = liveItems.length > 0 ? liveItems : items;
 
   const seededPo = initialPoId ? getPurchaseOrderById(initialPoId) : undefined;
   const [mode, setMode] = useState<CreateMode>(
@@ -137,8 +130,12 @@ export function PurchaseInvoiceCreateDialog({
   const [lines, setLines] = useState<LineDraft[]>([
     { itemId: "", quantity: "1", unitPrice: "" },
   ]);
-  const [itemQuery, setItemQuery] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [supplierCreateOpen, setSupplierCreateOpen] = useState(false);
+  const [warehouseCreateOpen, setWarehouseCreateOpen] = useState(false);
+  const [cashboxCreateOpen, setCashboxCreateOpen] = useState(false);
+  const [itemCreateOpen, setItemCreateOpen] = useState(false);
+  const [itemCreateLineIndex, setItemCreateLineIndex] = useState(0);
 
   const activeSuppliers = suppliers.filter(
     (s) =>
@@ -184,13 +181,6 @@ export function PurchaseInvoiceCreateDialog({
     () => matchLines.filter((l) => l.remainingInvoiceableQty > 0),
     [matchLines],
   );
-
-  const filteredItems = useMemo(() => {
-    const q = itemQuery.trim().toLowerCase();
-    return items.filter(
-      (item) => item.status === "active" && itemMatchesQuery(item, q),
-    );
-  }, [items, itemQuery]);
 
   const filledLines = lines.filter((l) => l.itemId.trim());
 
@@ -498,45 +488,52 @@ export function PurchaseInvoiceCreateDialog({
             <p className="text-[11.5px] text-[var(--am-text-secondary)]">
               {tif(locale, "pi.mode.hint")}
             </p>
-            <label className="grid gap-1 text-[12px]">
-              {tif(locale, "pi.supplier")}
-              <select
-                className="am-input"
+            <div className="grid gap-1 text-[12px]">
+              <span>{tif(locale, "pi.supplier")}</span>
+              <SearchableEntitySelect
+                label={tif(locale, "pi.supplier")}
                 value={supplierId}
-                onChange={(e) => {
-                  setSupplierId(e.target.value);
+                onChange={(id) => {
+                  setSupplierId(id);
                   setPurchaseOrderId("");
-                  const s = activeSuppliers.find((x) => x.id === e.target.value);
-                  // Supplier bank currency is currently USD-only in the model.
+                  const s = activeSuppliers.find((x) => x.id === id);
                   if (s?.bank?.currency === "USD") {
                     setCurrency("USD");
                   }
                 }}
-              >
-                <option value="">—</option>
-                {activeSuppliers.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.code} — {locale === "ar" ? s.nameAr : s.nameEn}
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={activeSuppliers.map((s) => ({
+                  id: s.id,
+                  label: locale === "ar" ? s.nameAr : s.nameEn,
+                  secondary: s.code,
+                  keywords: `${s.nameEn} ${s.nameAr} ${s.code}`,
+                }))}
+                placeholder="—"
+                searchPlaceholder={to(locale, "po.supplierSearch")}
+                emptyLabel={to(locale, "po.supplierEmpty")}
+                onAdd={() => setSupplierCreateOpen(true)}
+                addAriaLabel={to(locale, "po.supplierAdd")}
+              />
+            </div>
             {mode === "direct" ? (
-              <label className="grid gap-1 text-[12px]">
-                {tif(locale, "pi.warehouse")}
-                <select
-                  className="am-input"
+              <div className="grid gap-1 text-[12px]">
+                <span>{tif(locale, "pi.warehouse")}</span>
+                <SearchableEntitySelect
+                  label={tif(locale, "pi.warehouse")}
                   value={warehouseId}
-                  onChange={(e) => setWarehouseId(e.target.value)}
-                >
-                  <option value="">—</option>
-                  {activeWarehouses.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {w.code} — {locale === "ar" ? w.nameAr : w.nameEn}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  onChange={setWarehouseId}
+                  options={activeWarehouses.map((w) => ({
+                    id: w.id,
+                    label: locale === "ar" ? w.nameAr : w.nameEn,
+                    secondary: w.code,
+                    keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+                  }))}
+                  placeholder="—"
+                  searchPlaceholder={to(locale, "po.warehouseSearch")}
+                  emptyLabel={to(locale, "po.warehouseEmpty")}
+                  onAdd={() => setWarehouseCreateOpen(true)}
+                  addAriaLabel={to(locale, "po.warehouseAdd")}
+                />
+              </div>
             ) : (
               <label className="grid gap-1 text-[12px]">
                 {tif(locale, "pi.po")}
@@ -649,44 +646,48 @@ export function PurchaseInvoiceCreateDialog({
                 </select>
               </label>
             ) : null}
-            <label className="grid gap-1 text-[12px]">
-              {tif(locale, "pi.treasury")}
+            <div className="grid gap-1 text-[12px]">
+              <span>{tif(locale, "pi.treasury")}</span>
               {usesBank ? (
-                <select
-                  className="am-input"
+                <SearchableEntitySelect
+                  label={tif(locale, "pi.treasury")}
                   value={bankAccountId}
-                  onChange={(e) => setBankAccountId(e.target.value)}
-                >
-                  <option value="">—</option>
-                  {treasuryBanks.map((account) => (
-                    <option key={account.id} value={account.id}>
-                      {account.code} —{" "}
-                      {locale === "ar" ? account.nameAr : account.nameEn} (
-                      {formatMoney(account.balance, account.currency, locale)})
-                    </option>
-                  ))}
-                </select>
+                  onChange={setBankAccountId}
+                  options={treasuryBanks.map((account) => ({
+                    id: account.id,
+                    label:
+                      locale === "ar" ? account.nameAr : account.nameEn,
+                    secondary: `${account.code} · ${formatMoney(account.balance, account.currency, locale)}`,
+                    keywords: `${account.nameEn} ${account.nameAr} ${account.code}`,
+                  }))}
+                  placeholder="—"
+                  searchPlaceholder={to(locale, "po.treasurySearch")}
+                  emptyLabel={tif(locale, "pi.treasury.empty")}
+                />
               ) : (
-                <select
-                  className="am-input"
+                <SearchableEntitySelect
+                  label={tif(locale, "pi.treasury")}
                   value={cashboxId}
-                  onChange={(e) => setCashboxId(e.target.value)}
-                >
-                  <option value="">—</option>
-                  {treasuryCashboxes.map((box) => (
-                    <option key={box.id} value={box.id}>
-                      {box.code} — {locale === "ar" ? box.nameAr : box.nameEn} (
-                      {formatMoney(box.balance, box.currency, locale)})
-                    </option>
-                  ))}
-                </select>
+                  onChange={setCashboxId}
+                  options={treasuryCashboxes.map((box) => ({
+                    id: box.id,
+                    label: locale === "ar" ? box.nameAr : box.nameEn,
+                    secondary: `${box.code} · ${formatMoney(box.balance, box.currency, locale)}`,
+                    keywords: `${box.nameEn} ${box.nameAr} ${box.code}`,
+                  }))}
+                  placeholder="—"
+                  searchPlaceholder={to(locale, "po.treasurySearch")}
+                  emptyLabel={tif(locale, "pi.treasury.empty")}
+                  onAdd={() => setCashboxCreateOpen(true)}
+                  addAriaLabel={to(locale, "po.treasuryAdd")}
+                />
               )}
               <span className="text-[11.5px] text-[var(--am-text-secondary)]">
                 {(usesBank ? treasuryBanks : treasuryCashboxes).length
                   ? tif(locale, "pi.treasury.hint")
                   : tif(locale, "pi.treasury.empty")}
               </span>
-            </label>
+            </div>
             {mode === "direct" ? (
               <label className="grid gap-1 text-[12px]">
                 {locale === "ar" ? "ملاحظات" : "Notes"}
@@ -733,60 +734,64 @@ export function PurchaseInvoiceCreateDialog({
 
         {wizardStep === 3 && mode === "direct" ? (
           <div className="grid gap-3">
-            <label className="grid gap-1 text-[12px]">
-              <span className="inline-flex items-center gap-1.5">
-                <Search className="size-3.5" aria-hidden />
-                {locale === "ar"
-                  ? "بحث (اسم / رقم قطعة / OEM / باركود)"
-                  : "Search (name / part / OEM / barcode)"}
-              </span>
-              <input
-                className="am-input"
-                value={itemQuery}
-                onChange={(e) => setItemQuery(e.target.value)}
-                placeholder={
-                  locale === "ar" ? "تصفية قائمة الأصناف…" : "Filter items…"
-                }
-              />
-            </label>
             <div className="space-y-2">
               {lines.map((line, index) => {
-                const selected = items.find((i) => i.id === line.itemId);
+                const selected = catalogItems.find((i) => i.id === line.itemId);
+                const itemOptions = catalogItems
+                  .filter((item) => item.status === "active")
+                  .map((item) => ({
+                    id: item.id,
+                    label: locale === "ar" ? item.nameAr : item.nameEn,
+                    secondary: item.itemCode,
+                    keywords: [
+                      item.itemCode,
+                      item.nameEn,
+                      item.nameAr,
+                      item.manufacturer,
+                      item.oemNumber,
+                      item.partNumber,
+                      item.barcode,
+                    ]
+                      .filter(Boolean)
+                      .join(" "),
+                  }));
                 return (
                   <div
                     key={`pi-line-${index}`}
                     className="grid gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] p-2.5"
                   >
                     <div className="flex items-start gap-2">
-                      <label className="grid min-w-0 flex-1 gap-1 text-[12px]">
+                      <div className="grid min-w-0 flex-1 gap-1 text-[12px]">
                         <span className="inline-flex items-center gap-1">
                           <PackageSearch className="size-3.5" aria-hidden />
                           {tif(locale, "pi.col.item")}
                         </span>
-                        <select
-                          className="am-input"
+                        <SearchableEntitySelect
+                          label={tif(locale, "pi.col.item")}
                           value={line.itemId}
-                          onChange={(e) => {
-                            const item = items.find(
-                              (i) => i.id === e.target.value,
-                            );
+                          onChange={(id) => {
+                            const item = catalogItems.find((i) => i.id === id);
                             updateLine(index, {
-                              itemId: e.target.value,
+                              itemId: id,
                               unitPrice: item
                                 ? defaultUnitPrice(item, currency)
                                 : line.unitPrice,
                             });
                           }}
-                        >
-                          <option value="">—</option>
-                          {filteredItems.slice(0, 80).map((item) => (
-                            <option key={item.id} value={item.id}>
-                              {item.itemCode} —{" "}
-                              {locale === "ar" ? item.nameAr : item.nameEn}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                          options={itemOptions}
+                          placeholder={to(locale, "po.itemSelectPlaceholder")}
+                          searchPlaceholder={to(
+                            locale,
+                            "po.itemSearchPlaceholder",
+                          )}
+                          emptyLabel={to(locale, "po.itemEmpty")}
+                          onAdd={() => {
+                            setItemCreateLineIndex(index);
+                            setItemCreateOpen(true);
+                          }}
+                          addAriaLabel={to(locale, "po.itemAdd")}
+                        />
+                      </div>
                       <button
                         type="button"
                         className="am-focus-ring mt-5 rounded-md p-1.5 text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-muted)]"
@@ -951,6 +956,45 @@ export function PurchaseInvoiceCreateDialog({
           </div>
         ) : null}
       </div>
+
+      <QuickSupplierCreateDialog
+        open={supplierCreateOpen}
+        onClose={() => setSupplierCreateOpen(false)}
+        onCreated={(created) => {
+          setSupplierId(created.id);
+          setPurchaseOrderId("");
+          setSupplierCreateOpen(false);
+        }}
+      />
+      <QuickWarehouseCreateDialog
+        open={warehouseCreateOpen}
+        onClose={() => setWarehouseCreateOpen(false)}
+        onCreated={(created) => {
+          setWarehouseId(created.id);
+          setWarehouseCreateOpen(false);
+        }}
+      />
+      <QuickCashboxCreateDialog
+        open={cashboxCreateOpen}
+        onClose={() => setCashboxCreateOpen(false)}
+        defaultCurrency={currency}
+        onCreated={(created) => {
+          setCashboxId(created.id);
+          setCashboxCreateOpen(false);
+        }}
+      />
+      <QuickItemCreateDialog
+        open={itemCreateOpen}
+        onClose={() => setItemCreateOpen(false)}
+        defaultCurrency={currency}
+        onCreated={(created) => {
+          updateLine(itemCreateLineIndex, {
+            itemId: created.id,
+            unitPrice: defaultUnitPrice(created, currency) || "0",
+          });
+          setItemCreateOpen(false);
+        }}
+      />
     </ModalDialog>
   );
 }

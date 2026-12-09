@@ -85,6 +85,10 @@ function normalize(raw: PurchaseOrderRecord): PurchaseOrderRecord {
     status: raw.status || "draft",
     notes: raw.notes?.trim() ?? "",
     warehouseId: raw.warehouseId?.trim() ?? "",
+    cashboxId: raw.cashboxId?.trim() ?? "",
+    brandIds: Array.isArray(raw.brandIds)
+      ? raw.brandIds.map((id) => String(id).trim()).filter(Boolean)
+      : [],
     referenceNumber: raw.referenceNumber?.trim() ?? "",
     origin: raw.origin === "direct_invoice" ? "direct_invoice" : "manual",
     linkedPurchaseInvoiceId: raw.linkedPurchaseInvoiceId?.trim() || null,
@@ -270,6 +274,10 @@ export function createPurchaseOrder(
     status: "draft",
     notes: values.notes,
     warehouseId: values.warehouseId?.trim() ?? "",
+    cashboxId: values.cashboxId?.trim() ?? "",
+    brandIds: (values.brandIds ?? [])
+      .map((id) => id.trim())
+      .filter(Boolean),
     referenceNumber: values.referenceNumber?.trim() ?? "",
     origin: "manual",
     linkedPurchaseInvoiceId: null,
@@ -348,6 +356,10 @@ export function createDirectInvoiceCommitmentOrder(
     status: "approved",
     notes: values.notes,
     warehouseId: values.warehouseId?.trim() ?? "",
+    cashboxId: values.cashboxId?.trim() ?? "",
+    brandIds: (values.brandIds ?? [])
+      .map((id) => id.trim())
+      .filter(Boolean),
     referenceNumber: values.referenceNumber?.trim() ?? "",
     origin: "direct_invoice",
     linkedPurchaseInvoiceId: values.linkedPurchaseInvoiceId?.trim() || null,
@@ -430,6 +442,11 @@ export function updatePurchaseOrder(
     currency: values.currency,
     notes: values.notes,
     warehouseId: values.warehouseId?.trim() ?? existing.warehouseId,
+    cashboxId: values.cashboxId?.trim() ?? existing.cashboxId,
+    brandIds:
+      values.brandIds !== undefined
+        ? values.brandIds.map((id) => id.trim()).filter(Boolean)
+        : existing.brandIds,
     referenceNumber:
       values.referenceNumber?.trim() ?? existing.referenceNumber,
     // Keep original FX snapshot — do not rewrite on draft edits of other fields.

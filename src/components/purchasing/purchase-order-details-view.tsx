@@ -69,6 +69,8 @@ import {
   supplierDetailsHref,
   warehouseDetailsHref,
 } from "@/lib/record-routes";
+import { getBrandById } from "@/lib/brands-store";
+import { getCashboxById } from "@/lib/cashboxes-store";
 import { getSupplierById } from "@/lib/suppliers-store";
 import { getWarehouseById, useWarehouses } from "@/lib/warehouses-store";
 import { getCountryLabel } from "@/lib/world-countries";
@@ -304,6 +306,8 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
     currency: order.currency,
     notes: order.notes,
     warehouseId: order.warehouseId,
+    cashboxId: order.cashboxId,
+    brandIds: [...(order.brandIds ?? [])],
     referenceNumber: order.referenceNumber,
     lines: order.lines.map((l) => ({
       itemId: l.itemId,
@@ -423,6 +427,8 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
       currency: order.currency,
       notes: order.notes,
       warehouseId: order.warehouseId,
+      cashboxId: order.cashboxId,
+      brandIds: [...(order.brandIds ?? [])],
       referenceNumber: order.referenceNumber,
       lines: order.lines.map((l) => ({
         itemId: l.itemId,
@@ -848,6 +854,32 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
                         ) : (
                           order.warehouseId || "—"
                         )
+                      }
+                    />
+                    <DetailRow
+                      label={to(locale, "po.treasury")}
+                      value={(() => {
+                        const box = order.cashboxId
+                          ? getCashboxById(order.cashboxId)
+                          : undefined;
+                        if (!box) return order.cashboxId || "—";
+                        return locale === "ar" ? box.nameAr : box.nameEn;
+                      })()}
+                    />
+                    <DetailRow
+                      label={to(locale, "po.brands")}
+                      value={
+                        (order.brandIds ?? []).length
+                          ? (order.brandIds ?? [])
+                              .map((id) => {
+                                const brand = getBrandById(id);
+                                if (!brand) return id;
+                                return locale === "ar"
+                                  ? brand.nameAr
+                                  : brand.nameEn;
+                              })
+                              .join(" · ")
+                          : "—"
                       }
                     />
                   </dl>

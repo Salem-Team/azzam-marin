@@ -16,6 +16,9 @@ const subscribeNoop = () => () => {};
 const getClientMounted = () => true;
 const getServerMounted = () => false;
 
+/** Top-most open modal id — Escape / backdrop only close the stack top. */
+const modalStack: string[] = [];
+
 interface ModalDialogProps {
   open: boolean;
   onClose: () => void;
@@ -23,6 +26,11 @@ interface ModalDialogProps {
   children: ReactNode;
   footer?: ReactNode;
   size?: "md" | "lg" | "xl";
+  /**
+   * Stacking layer for nested dialogs (default 80).
+   * Use 90+ when opening from inside another modal.
+   */
+  layer?: number;
   /** Called before close when user hits Escape / backdrop; return false to block. */
   onRequestClose?: () => boolean | void;
 }
@@ -34,9 +42,11 @@ export function ModalDialog({
   children,
   footer,
   size = "lg",
+  layer = 80,
   onRequestClose,
 }: ModalDialogProps) {
   const titleId = useId();
+  const instanceId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const mounted = useSyncExternalStore(
     subscribeNoop,
@@ -46,6 +56,7 @@ export function ModalDialog({
 
   useEffect(() => {
     if (!open) return;
+    modalStack.push(instanceId);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const t = window.setTimeout(() => {
@@ -55,27 +66,34 @@ export function ModalDialog({
       focusable?.focus();
     }, 0);
     return () => {
-      document.body.style.overflow = prev;
+      const idx = modalStack.lastIndexOf(instanceId);
+      if (idx >= 0) modalStack.splice(idx, 1);
+      if (modalStack.length === 0) {
+        document.body.style.overflow = prev;
+      }
       window.clearTimeout(t);
     };
-  }, [open]);
+  }, [open, instanceId]);
 
   useEffect(() => {
     if (!open) return;
     function onKey(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
+      if (modalStack[modalStack.length - 1] !== instanceId) return;
       e.preventDefault();
+      e.stopImmediatePropagation();
       const ok = onRequestClose?.();
       if (ok === false) return;
       onClose();
     }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, onRequestClose]);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, onClose, onRequestClose, instanceId]);
 
   if (!open || !mounted) return null;
 
   function requestClose() {
+    if (modalStack[modalStack.length - 1] !== instanceId) return;
     const ok = onRequestClose?.();
     if (ok === false) return;
     onClose();
@@ -89,7 +107,10 @@ export function ModalDialog({
         : "sm:max-w-md";
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4">
+    <div
+      className="fixed inset-0 flex items-end justify-center sm:items-center sm:p-4"
+      style={{ zIndex: layer }}
+    >
       <button
         type="button"
         className="absolute inset-0 bg-[color-mix(in_srgb,var(--am-navy-950)_40%,transparent)] backdrop-blur-[1px] am-transition-colors"

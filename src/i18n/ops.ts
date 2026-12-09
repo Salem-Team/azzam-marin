@@ -198,6 +198,36 @@ export type OpsKey =
   | "po.itemCode"
   | "po.itemName"
   | "po.manufacturer"
+  | "po.brands"
+  | "po.brandsPlaceholder"
+  | "po.brandsSearch"
+  | "po.brandsEmpty"
+  | "po.brandsAdd"
+  | "po.treasury"
+  | "po.treasuryOptional"
+  | "po.treasurySearch"
+  | "po.treasuryEmpty"
+  | "po.treasuryAdd"
+  | "po.supplierSearch"
+  | "po.supplierEmpty"
+  | "po.supplierAdd"
+  | "po.warehouseSearch"
+  | "po.warehouseEmpty"
+  | "po.warehouseAdd"
+  | "po.quickAdd.supplier"
+  | "po.quickAdd.warehouse"
+  | "po.quickAdd.cashbox"
+  | "po.quickAdd.brand"
+  | "po.quickAdd.item"
+  | "po.itemAdd"
+  | "po.itemEmpty"
+  | "po.itemSelectPlaceholder"
+  | "po.quickAdd.code"
+  | "po.quickAdd.nameEn"
+  | "po.quickAdd.nameAr"
+  | "po.quickAdd.required"
+  | "po.quickAdd.duplicateCode"
+  | "po.quickAdd.brandDuplicate"
   | "po.uom"
   | "po.qty"
   | "po.unitPrice"
@@ -669,6 +699,36 @@ const en: Record<OpsKey, string> = {
   "po.itemCode": "Item code",
   "po.itemName": "Item name",
   "po.manufacturer": "Manufacturer",
+  "po.brands": "Brands",
+  "po.brandsPlaceholder": "Select brands…",
+  "po.brandsSearch": "Search brands…",
+  "po.brandsEmpty": "No brands found",
+  "po.brandsAdd": "Add brand",
+  "po.treasury": "Treasury",
+  "po.treasuryOptional": "Treasury (optional)",
+  "po.treasurySearch": "Search treasury…",
+  "po.treasuryEmpty": "No cashboxes found",
+  "po.treasuryAdd": "Add treasury",
+  "po.supplierSearch": "Search suppliers…",
+  "po.supplierEmpty": "No suppliers found",
+  "po.supplierAdd": "Add supplier",
+  "po.warehouseSearch": "Search warehouses…",
+  "po.warehouseEmpty": "No warehouses found",
+  "po.warehouseAdd": "Add warehouse",
+  "po.quickAdd.supplier": "New supplier",
+  "po.quickAdd.warehouse": "New warehouse",
+  "po.quickAdd.cashbox": "New treasury",
+  "po.quickAdd.brand": "New brand",
+  "po.quickAdd.item": "New item",
+  "po.itemAdd": "Add item",
+  "po.itemEmpty": "No items found",
+  "po.itemSelectPlaceholder": "Search and select item…",
+  "po.quickAdd.code": "Code",
+  "po.quickAdd.nameEn": "Name (English)",
+  "po.quickAdd.nameAr": "Name (Arabic)",
+  "po.quickAdd.required": "Fill all required fields.",
+  "po.quickAdd.duplicateCode": "This code already exists.",
+  "po.quickAdd.brandDuplicate": "This brand already exists.",
   "po.uom": "Unit",
   "po.qty": "Qty",
   "po.unitPrice": "Unit price",
@@ -1154,6 +1214,36 @@ const ar: Record<OpsKey, string> = {
   "po.itemCode": "كود الصنف",
   "po.itemName": "اسم الصنف",
   "po.manufacturer": "الشركة المصنعة",
+  "po.brands": "الماركات",
+  "po.brandsPlaceholder": "اختر الماركات…",
+  "po.brandsSearch": "بحث في الماركات…",
+  "po.brandsEmpty": "لا توجد ماركات",
+  "po.brandsAdd": "إضافة ماركة",
+  "po.treasury": "الخزينة",
+  "po.treasuryOptional": "الخزينة (اختياري)",
+  "po.treasurySearch": "بحث في الخزائن…",
+  "po.treasuryEmpty": "لا توجد خزائن",
+  "po.treasuryAdd": "إضافة خزينة",
+  "po.supplierSearch": "بحث في الموردين…",
+  "po.supplierEmpty": "لا يوجد موردون",
+  "po.supplierAdd": "إضافة مورد",
+  "po.warehouseSearch": "بحث في المخازن…",
+  "po.warehouseEmpty": "لا توجد مخازن",
+  "po.warehouseAdd": "إضافة مخزن",
+  "po.quickAdd.supplier": "مورد جديد",
+  "po.quickAdd.warehouse": "مخزن جديد",
+  "po.quickAdd.cashbox": "خزينة جديدة",
+  "po.quickAdd.brand": "ماركة جديدة",
+  "po.quickAdd.item": "صنف جديد",
+  "po.itemAdd": "إضافة صنف",
+  "po.itemEmpty": "لا توجد أصناف",
+  "po.itemSelectPlaceholder": "ابحث واختر الصنف…",
+  "po.quickAdd.code": "الكود",
+  "po.quickAdd.nameEn": "الاسم (إنجليزي)",
+  "po.quickAdd.nameAr": "الاسم (عربي)",
+  "po.quickAdd.required": "أكمل الحقول المطلوبة.",
+  "po.quickAdd.duplicateCode": "هذا الكود موجود مسبقاً.",
+  "po.quickAdd.brandDuplicate": "هذه الماركة موجودة مسبقاً.",
   "po.uom": "الوحدة",
   "po.qty": "الكمية",
   "po.unitPrice": "سعر الشراء",

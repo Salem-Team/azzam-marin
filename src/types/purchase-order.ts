@@ -40,6 +40,13 @@ export interface PurchaseOrderRecord {
   notes: string;
   /** Optional default receiving warehouse (receipt may still choose another active warehouse). */
   warehouseId: string;
+  /**
+   * Optional designated treasury (cashbox) for later settlement —
+   * informational on PO; payment still posts via purchase invoice / receipts.
+   */
+  cashboxId: string;
+  /** Brand / manufacturer ids associated with this order. */
+  brandIds: string[];
   /** Optional buyer reference / external document number. */
   referenceNumber: string;
   origin: PurchaseOrderOrigin;
@@ -72,6 +79,8 @@ export interface PurchaseOrderFormValues {
   currency: PurchaseOrderCurrency;
   notes: string;
   warehouseId?: string;
+  cashboxId?: string;
+  brandIds?: string[];
   referenceNumber?: string;
   lines: PurchaseOrderLineForm[];
 }

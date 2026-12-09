@@ -98,8 +98,8 @@
   --am-nav-icon-active: #ffffff;
   --am-nav-label: #c4d8ed;
 
-  /* Reference rail is 157/1024 ≈ 15.3%. Scale with viewport, cap so labels stay readable. */
-  --am-sidebar-expanded: clamp(168px, 15.3vw, 220px);
+  /* Wider than the 15.3% reference so long AR group labels (e.g. الحسابات والإدارة المالية) fit. */
+  --am-sidebar-expanded: clamp(200px, 18vw, 272px);
   --am-sidebar-collapsed: 64px;
   --am-topbar-height: 48px;
   --am-mobile-topbar-height: 52px;

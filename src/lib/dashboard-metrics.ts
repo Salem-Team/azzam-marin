@@ -312,6 +312,8 @@ export function buildDashboardKpis(
       href: "/receipts-payments",
       basisEn: `Active cashboxes + bank balances. ${basisFxEn}`,
       basisAr: `أرصدة الصناديق والحسابات البنكية النشطة. ${basisFxAr}`,
+      hintEn: "cashboxes + banks",
+      hintAr: "أرصدة الصناديق والبنوك",
     },
     {
       id: "total-sales",
@@ -340,6 +342,8 @@ export function buildDashboardKpis(
         "Ledger qty × catalog cost (estimate). Point-in-time, not period P&L.",
       basisAr:
         "كمية الدفتر × تكلفة الكتالوج (تقديري). لحظة زمنية وليس ربح الفترة.",
+      hintEn: "ledger × catalog cost",
+      hintAr: "كمية الدفتر × التكلفة",
     },
     {
       id: "gross-profit",

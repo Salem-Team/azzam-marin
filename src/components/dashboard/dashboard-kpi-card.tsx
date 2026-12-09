@@ -113,7 +113,7 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
       </p>
 
       <div className="mt-2 flex items-end justify-between gap-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-1">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1 gap-y-0.5">
           {hasChange ? (
             <>
               <span
@@ -127,17 +127,16 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
                 <TrendIcon className="size-3.5 shrink-0" aria-hidden />
                 {formatPercent(kpi.changePct ?? 0, locale)}
               </span>
-              <span className="text-[11px] text-[var(--am-text-secondary)]">
+              <span className="text-[11px] leading-snug text-[var(--am-text-secondary)]">
                 {td(locale, "kpi.vsLastPeriod")}
               </span>
             </>
-          ) : hint ? (
-            <span className="truncate text-[11px] font-medium text-[var(--am-text-secondary)]">
-              {hint}
-            </span>
           ) : (
-            <span className="truncate text-[11px] text-[var(--am-text-secondary)]">
-              {basis}
+            <span
+              className="text-[11px] font-medium leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
+              dir="auto"
+            >
+              {hint ?? basis}
             </span>
           )}
         </div>
@@ -147,13 +146,7 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
             positive={positive}
             className="hidden shrink-0 min-[380px]:block"
           />
-        ) : (
-          /* Reserve sparkline slot so same-row KPI cards keep equal rhythm. */
-          <span
-            className="hidden h-[28px] w-[56px] shrink-0 min-[380px]:block"
-            aria-hidden
-          />
-        )}
+        ) : null}
       </div>
     </Link>
   );
