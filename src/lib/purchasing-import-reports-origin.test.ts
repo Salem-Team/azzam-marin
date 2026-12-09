@@ -69,7 +69,8 @@ describe("purchasing reports origin split (CR-PI-02)", () => {
       itemCode: "RPT-ITM-1",
       nameEn: "Report Item",
       nameAr: "صنف تقرير",
-      unitCost: "10",
+      costUsd: "10",
+      costEgp: "480",
     });
     createPurchaseOrder({
       supplierId: supplier.id,
