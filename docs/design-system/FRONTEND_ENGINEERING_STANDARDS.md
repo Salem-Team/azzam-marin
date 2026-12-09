@@ -17,7 +17,7 @@ Next.js 16 · React 19 · TypeScript strict · Tailwind 4 (`@import "tailwindcss
 - Unnecessary dependencies  
 - Giant monolithic components  
 - Unsafe assertions as shortcuts  
-- Second icon library
+- Second icon library (reference dashboard glyphs under `src/components/icons/` are branded Lucide-compatible SVGs, not a second pack)
 
 ## File organization
 ```

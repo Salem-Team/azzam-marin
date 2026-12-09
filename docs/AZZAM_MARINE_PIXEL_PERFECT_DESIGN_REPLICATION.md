@@ -29,12 +29,12 @@ The written brief’s lower-row sentence (exchange on the left) does **not** mat
 
 | Role | Family actually loaded |
 |------|------------------------|
-| Arabic UI | **Cairo** (400–700) via `next/font/google` — client reference match |
+| Arabic UI | **Cairo** (400–800) via `next/font/google` — client reference match |
 | Latin UI | **Cairo** (same family; single stack) |
 
 Chrome computed `font-family` on the Arabic dashboard: `"Cairo", …`.
 
-The mock soft-geometric Arabic reads as Cairo/Almarai. Product face is **Cairo** (single family for AR + Latin) in `src/app/layout.tsx`.
+The client mock soft-geometric Arabic matches **Cairo**. Product face is that family (single stack for AR + Latin) in `src/app/layout.tsx`, with a larger clear type scale.
 
 ---
 

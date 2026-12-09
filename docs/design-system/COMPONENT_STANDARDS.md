@@ -67,7 +67,7 @@
 - Search shortcut Ctrl/Cmd+K for navigation search only (not fake DB search)
 
 ## Navigation items
-- Height 40px · icon 18px · stroke ~1.75  
+- Height 40px · icon 15–18px · stroke **2** (project Lucide default)  
 - Active: soft blue fill + start indicator — not neon blocks
 
 ## Dropdowns / dialogs / drawers

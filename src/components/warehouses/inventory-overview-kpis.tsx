@@ -126,18 +126,18 @@ export function InventoryOverviewKpis({ metrics }: InventoryOverviewKpisProps) {
             <div className="flex items-center gap-2.5">
               <span
                 className={cn(
-                  "inline-flex size-8 shrink-0 items-center justify-center rounded-lg",
+                  "am-icon-well inline-flex size-9 shrink-0 items-center justify-center rounded-full",
                   WAREHOUSE_KPI_TONES[kpi.tone],
                 )}
               >
-                <kpi.Icon className="size-4 stroke-[1.75]" aria-hidden />
+                <kpi.Icon className="size-[17px]" aria-hidden />
               </span>
-              <p className="min-w-0 flex-1 truncate text-[12px] font-medium text-[var(--am-text-secondary)]">
+              <p className="min-w-0 flex-1 truncate text-[13px] font-semibold text-[var(--am-text-secondary)]">
                 {kpi.label}
               </p>
             </div>
             <p
-              className="am-text-financial mt-2 text-[18px] font-bold tracking-tight text-[var(--am-text-primary)]"
+              className="am-text-financial mt-2 text-[20px] font-extrabold tracking-tight text-[var(--am-text-primary)]"
               dir="ltr"
             >
               {kpi.value}

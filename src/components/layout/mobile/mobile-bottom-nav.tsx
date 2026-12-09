@@ -86,8 +86,8 @@ export function MobileBottomNav() {
                       aria-hidden
                     />
                   ) : null}
-                  <Icon className="size-5 stroke-[1.75]" aria-hidden />
-                  <span className="max-w-full truncate text-[10px] font-semibold leading-none">
+                  <Icon className="size-5" strokeWidth={2} aria-hidden />
+                  <span className="max-w-full truncate text-[12px] font-semibold leading-none">
                     {label}
                   </span>
                 </button>
@@ -114,8 +114,8 @@ export function MobileBottomNav() {
                     aria-hidden
                   />
                 ) : null}
-                <Icon className="size-5 stroke-[1.75]" aria-hidden />
-                <span className="max-w-full truncate text-[10px] font-semibold leading-none">
+                <Icon className="size-5" strokeWidth={2} aria-hidden />
+                <span className="max-w-full truncate text-[12px] font-semibold leading-none">
                   {label}
                 </span>
               </Link>

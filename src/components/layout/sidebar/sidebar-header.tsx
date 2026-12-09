@@ -68,16 +68,16 @@ export function SidebarHeader({
         >
           <span
             className={cn(
-              "relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_6px_16px_rgba(3,31,67,0.3)] ring-2 ring-white/25",
-              isCompact ? "size-8" : "size-[40px]",
+              "relative shrink-0 overflow-hidden rounded-full bg-[var(--am-navy-950)] shadow-[0_6px_16px_rgba(3,31,67,0.35)] ring-2 ring-white/30",
+              isCompact ? "size-9" : "size-11",
             )}
           >
             <Image
               src="/brand/azzam-marine-logo.png"
               alt={t("app.shortName")}
-              width={40}
-              height={40}
-              className="size-full object-contain p-0.5"
+              fill
+              sizes={isCompact ? "36px" : "44px"}
+              className="scale-[1.08] object-cover object-center"
               priority
             />
           </span>

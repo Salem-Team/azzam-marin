@@ -10,13 +10,13 @@ import { getRequestDocumentPreferences } from "@/lib/request-preferences";
 import "./globals.css";
 
 /**
- * Client dashboard reference typography — Cairo (soft geometric Arabic + Latin).
- * Single family for the whole ERP shell so AR/EN/numerals stay visually consistent.
+ * Client dashboard reference typography — Cairo
+ * Soft geometric Arabic + Latin; optically large and clear at UI sizes.
  */
 const cairo = Cairo({
   variable: "--font-cairo",
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -57,13 +57,13 @@ export default async function RootLayout({
       dir={doc.dir}
       data-theme={doc.resolvedTheme}
       data-sidebar-collapsed={doc.preferences.sidebarCollapsed ? "1" : "0"}
-      className={`${cairo.variable} h-full antialiased`}
+      className={`${cairo.variable} ${cairo.className} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
-      <body className="min-h-full am-transition-colors">
+      <body className={`${cairo.className} min-h-full am-transition-colors`}>
         <PreferencesHydrator initial={doc.preferences}>
           {children}
           <DevAutoReload />

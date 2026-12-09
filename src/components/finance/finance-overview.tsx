@@ -197,8 +197,8 @@ function Inner() {
     value: s.value,
   }));
 
-  const iconSm = "size-3.5";
-  const iconKpi = "size-[18px] stroke-[1.75]";
+  const iconSm = "size-4";
+  const iconKpi = "size-[18px]";
   const toneBlue =
     "bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-raised))] text-[var(--am-blue-700)]";
   const toneGreen =

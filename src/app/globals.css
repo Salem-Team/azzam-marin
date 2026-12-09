@@ -98,8 +98,8 @@
   --am-nav-icon-active: #ffffff;
   --am-nav-label: #c4d8ed;
 
-  /* Client reference rail ≈15.3% @1440 (220px). Truncate long AR group labels in nav. */
-  --am-sidebar-expanded: clamp(168px, 15.3vw, 220px);
+  /* Wider rail so Arabic nav labels stay complete (no mid-glyph clip). ≈17% @1440. */
+  --am-sidebar-expanded: clamp(200px, 17vw, 260px);
   --am-sidebar-collapsed: 64px;
   --am-topbar-height: 48px;
   --am-mobile-topbar-height: 52px;
@@ -162,14 +162,15 @@
   --am-ease-enter: cubic-bezier(0, 0, 0, 1);
   --am-ease-exit: cubic-bezier(0.4, 0, 1, 1);
 
-  --am-text-2xs: 0.6875rem;
-  --am-text-xs: 0.75rem;
-  --am-text-sm: 0.8125rem;
-  --am-text-md: 0.875rem;
-  --am-text-lg: 1rem;
-  --am-text-xl: 1.25rem;
-  --am-text-2xl: 1.375rem;
-  --am-text-3xl: 1.5rem;
+  /* Project-wide Cairo scale — large, clear, proportionate (reference UI) */
+  --am-text-2xs: 0.8125rem; /* 13 */
+  --am-text-xs: 0.875rem; /* 14 */
+  --am-text-sm: 0.9375rem; /* 15 */
+  --am-text-md: 1rem; /* 16 */
+  --am-text-lg: 1.125rem; /* 18 */
+  --am-text-xl: 1.375rem; /* 22 */
+  --am-text-2xl: 1.625rem; /* 26 */
+  --am-text-3xl: 1.875rem; /* 30 */
 
   --am-leading-tight: 1.25;
   --am-leading-snug: 1.35;
@@ -312,9 +313,10 @@ html[data-theme="dark"] select:-webkit-autofill {
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  /* Point Tailwind font tokens at the loaded Cairo face (next/font --font-cairo). */
-  --font-sans: var(--font-cairo), ui-sans-serif, sans-serif;
-  --font-arabic: var(--font-cairo), ui-sans-serif, sans-serif;
+  /* Single family for the whole ERP — including Tailwind font-sans / font-mono. */
+  --font-sans: var(--font-cairo), "Cairo", ui-sans-serif, sans-serif;
+  --font-arabic: var(--font-cairo), "Cairo", ui-sans-serif, sans-serif;
+  --font-mono: var(--font-cairo), "Cairo", ui-sans-serif, sans-serif;
 }
 
 * {
@@ -322,9 +324,9 @@ html[data-theme="dark"] select:-webkit-autofill {
 }
 
 html {
-  /* Cairo — single family for AR + Latin (client dashboard reference match). */
-  --font-app: var(--font-cairo), ui-sans-serif, sans-serif;
-  --font-arabic: var(--font-cairo), ui-sans-serif, sans-serif;
+  /* Cairo — soft geometric AR + Latin (client dashboard reference family). */
+  --font-app: var(--font-cairo), "Cairo", ui-sans-serif, sans-serif;
+  --font-arabic: var(--font-cairo), "Cairo", ui-sans-serif, sans-serif;
   height: 100%;
   /* Shell <main> is the only vertical scroller — never let document steal wheel. */
   overflow: hidden;
@@ -337,7 +339,8 @@ body {
   overflow: hidden;
   background: var(--am-surface-page);
   color: var(--am-text-primary);
-  font-family: var(--font-cairo), var(--font-app), ui-sans-serif, sans-serif;
+  /* Prefer next/font var; hard "Cairo" keeps family if var is empty mid-boot. */
+  font-family: var(--font-cairo), "Cairo", ui-sans-serif, sans-serif !important;
   font-size: var(--am-text-sm);
   line-height: var(--am-leading-normal);
   -webkit-font-smoothing: antialiased;
@@ -345,7 +348,49 @@ body {
 }
 
 html[dir="rtl"] body {
-  font-family: var(--font-cairo), var(--font-arabic), var(--font-app), ui-sans-serif, sans-serif;
+  font-family: var(--font-cairo), "Cairo", ui-sans-serif, sans-serif !important;
+}
+
+/* Force Cairo on every control / node — one family for the whole product. */
+button,
+input,
+select,
+textarea,
+optgroup,
+label,
+table,
+th,
+td,
+a,
+p,
+span,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+summary {
+  font-family: inherit;
+}
+
+.font-sans,
+.font-mono {
+  font-family: var(--font-cairo), "Cairo", ui-sans-serif, sans-serif !important;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Reference Lucide stroke — clear outline icons across modules */
+svg.lucide {
+  stroke-width: 2;
+}
+
+/* Soft fill on KPI / chip icon wells (reference flat look) */
+.am-kpi-tile svg.lucide,
+.am-icon-well svg.lucide {
+  fill: currentColor;
+  fill-opacity: 0.22;
 }
 
 /* Product standard: lining/tabular Latin digits in AR + EN (see latin-digits.ts). */
@@ -1862,6 +1907,7 @@ a.am-activity-item {
   display: grid;
   width: 100%;
   min-width: 0;
+  flex-shrink: 0;
   align-items: stretch;
   gap: var(--am-space-3);
   grid-template-columns: minmax(0, 1fr);
@@ -1869,7 +1915,7 @@ a.am-activity-item {
 
 .am-dash-mid-grid > * {
   min-width: 0;
-  min-height: 0;
+  min-height: 260px;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -1896,6 +1942,11 @@ a.am-activity-item {
   .am-dash-mid-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.88fr);
     gap: 0.875rem;
+    min-height: 300px;
+  }
+
+  .am-dash-mid-grid > * {
+    min-height: 300px;
   }
 
   .am-dash-mid-grid > :last-child:nth-child(odd) {
@@ -2065,11 +2116,12 @@ a.am-activity-item {
   }
 }
 
-/* Dashboard bottom row: visual LTR Exchange | Shipments | Recent */
+/* Dashboard bottom row: visual LTR Recent | Shipments | Exchange */
 .am-dash-bottom-grid {
   display: grid;
   width: 100%;
   min-width: 0;
+  flex-shrink: 0;
   align-items: stretch;
   gap: var(--am-space-3);
   grid-template-columns: minmax(0, 1fr);
@@ -2079,6 +2131,7 @@ a.am-activity-item {
   min-width: 0;
   width: 100%;
   max-width: 100%;
+  min-height: 240px;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -2104,6 +2157,11 @@ a.am-activity-item {
   .am-dash-bottom-grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 0.875rem;
+    min-height: 280px;
+  }
+
+  .am-dash-bottom-grid > * {
+    min-height: 280px;
   }
 
   /* Recent (left, widest) */
@@ -2458,8 +2516,9 @@ a.am-activity-item {
 .am-error-screen__logo {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  padding: 0.2rem;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.08);
 }
 
 .am-error-screen__product {
@@ -2663,8 +2722,8 @@ a.am-activity-item {
   border: 1px solid color-mix(in srgb, var(--am-blue-700) 22%, var(--am-border-default));
   background: color-mix(in srgb, var(--am-blue-100) 55%, var(--am-surface-raised));
   padding: 0.2rem 0.55rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.75rem;
+  font-family: var(--font-cairo), "Cairo", ui-sans-serif, sans-serif;
+  font-size: var(--am-text-xs);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--am-blue-700);

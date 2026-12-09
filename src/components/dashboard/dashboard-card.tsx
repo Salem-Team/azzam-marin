@@ -56,7 +56,7 @@ export function DashboardCard({
   const titleEl = title ? (
     <h2
       className={cn(
-        "truncate text-[13px] font-semibold",
+        "truncate text-[14px] font-semibold",
         navy ? "text-white" : "text-[var(--am-text-primary)]",
       )}
     >

@@ -10,6 +10,18 @@ export type SalesKey =
   | "si.toast.exported"
   | "si.demoPersist"
   | "si.empty"
+  | "si.emptyFiltered"
+  | "si.search"
+  | "si.searchPlaceholder"
+  | "si.search.clear"
+  | "si.filter.customer"
+  | "si.filter.warehouse"
+  | "si.filter.status"
+  | "si.filter.payment"
+  | "si.filter.currency"
+  | "si.filter.all"
+  | "si.filter.reset"
+  | "si.filter.results"
   | "si.col.number"
   | "si.col.customer"
   | "si.col.warehouse"
@@ -125,7 +137,20 @@ const en: Record<SalesKey, string> = {
   "si.toast.exported": "Invoices exported.",
   "si.demoPersist":
     "Invoice data is stored locally in the browser. Not multi-user or production-grade.",
-  "si.empty": "No sales invoices in this period.",
+  "si.empty": "No sales invoices yet.",
+  "si.emptyFiltered": "No invoices match the current search and filters.",
+  "si.search": "Search",
+  "si.searchPlaceholder":
+    "Invoice #, customer, warehouse, item, notes…",
+  "si.search.clear": "Clear search",
+  "si.filter.customer": "Customer",
+  "si.filter.warehouse": "Warehouse",
+  "si.filter.status": "Status",
+  "si.filter.payment": "Payment",
+  "si.filter.currency": "Currency",
+  "si.filter.all": "All",
+  "si.filter.reset": "Reset filters",
+  "si.filter.results": "{shown} of {total}",
   "si.col.number": "Number",
   "si.col.customer": "Customer",
   "si.col.warehouse": "Warehouse",
@@ -246,7 +271,20 @@ const ar: Record<SalesKey, string> = {
   "si.toast.exported": "تم تصدير الفواتير.",
   "si.demoPersist":
     "بيانات الفواتير محلية في المتصفح. ليست متعددة المستخدمين وليست إنتاجية.",
-  "si.empty": "لا فواتير بيع في هذه الفترة.",
+  "si.empty": "لا توجد فواتير بيع بعد.",
+  "si.emptyFiltered": "لا فواتير تطابق البحث والفلاتر الحالية.",
+  "si.search": "بحث",
+  "si.searchPlaceholder":
+    "رقم الفاتورة، العميل، المخزن، الصنف، ملاحظات…",
+  "si.search.clear": "مسح البحث",
+  "si.filter.customer": "العميل",
+  "si.filter.warehouse": "المخزن",
+  "si.filter.status": "الحالة",
+  "si.filter.payment": "الدفع",
+  "si.filter.currency": "العملة",
+  "si.filter.all": "الكل",
+  "si.filter.reset": "إعادة ضبط الفلاتر",
+  "si.filter.results": "{shown} من {total}",
   "si.col.number": "الرقم",
   "si.col.customer": "العميل",
   "si.col.warehouse": "المخزن",

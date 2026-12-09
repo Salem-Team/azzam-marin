@@ -192,7 +192,7 @@ export function CrossRefPartPicker({
         <div
           id={listId}
           role="listbox"
-          className="absolute inset-x-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-md)]"
+          className="absolute inset-x-0 bottom-[calc(100%+6px)] z-50 overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-md)]"
         >
           <div className="border-b border-[var(--am-border-default)] p-2">
             <label className="relative block">

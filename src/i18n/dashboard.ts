@@ -368,7 +368,7 @@ const ar: Record<DashboardKey, string> = {
   "kpi.stockShortages": "نواقص المخزون",
   "kpi.openPurchaseOrders": "أوامر الشراء المفتوحة",
   "kpi.customerReceivables": "مستحقات العملاء",
-  "kpi.vsLastPeriod": "مقارنة بالشهر اللي فات",
+  "kpi.vsLastPeriod": "مقارنة بالشهر الماضي",
   "kpi.unavailable": "غير متاح",
   "ops.title": "العمليات الأخيرة",
   "ops.col.id": "المعرف",

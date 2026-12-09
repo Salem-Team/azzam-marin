@@ -31,17 +31,17 @@ export function SidebarUser({ forceExpanded = false }: SidebarUserProps) {
         )}
       >
         <span
-          className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--am-blue-700)] text-[10px] font-semibold tracking-wide text-[var(--am-text-on-navy)]"
+          className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--am-blue-700)] text-[12px] font-semibold tracking-wide text-[var(--am-text-on-navy)]"
           aria-hidden
         >
           {MOCK_USER.initials}
         </span>
         {!isCompact ? (
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[12px] font-medium text-[var(--am-text-on-navy)]">
+            <p className="truncate text-[13px] font-semibold text-[var(--am-text-on-navy)]">
               {displayName}
             </p>
-            <p className="truncate text-[10px] text-[var(--am-text-on-navy-subtle)]">
+            <p className="truncate text-[12px] text-[var(--am-text-on-navy-subtle)]">
               {displayRole}
             </p>
           </div>
@@ -67,7 +67,7 @@ export function SidebarUser({ forceExpanded = false }: SidebarUserProps) {
       >
         <LogOut className="size-3.5 shrink-0 stroke-[1.75]" aria-hidden />
         {!isCompact ? (
-          <span className="min-w-0 flex-1 truncate text-start text-[12px] font-semibold">
+          <span className="min-w-0 flex-1 truncate text-start text-[13px] font-semibold">
             {t("shell.user.signOut")}
           </span>
         ) : null}

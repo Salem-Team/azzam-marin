@@ -67,8 +67,8 @@ export function NavigationGroup({
         onClick={() => toggleGroup(group.id)}
         aria-expanded={expanded}
         className={cn(
-          "flex h-[32px] w-full items-center justify-between gap-1.5 rounded-[7px] px-1.5 text-start outline-none am-transition-colors",
-          "text-[11px] font-medium text-[var(--am-nav-label)]",
+          "flex min-h-[34px] w-full items-center justify-between gap-1.5 rounded-[7px] px-1.5 py-1 text-start outline-none am-transition-colors",
+          "text-[12.5px] font-semibold text-[var(--am-nav-label)]",
           "hover:bg-[var(--am-surface-nav-hover)] hover:text-[var(--am-text-on-navy)]",
           "focus-visible:ring-2 focus-visible:ring-[var(--am-action-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-navy-950)]",
         )}
@@ -76,11 +76,14 @@ export function NavigationGroup({
         <span className="flex min-w-0 flex-1 items-center gap-1.5">
           {group.icon ? (
             <group.icon
-              className="size-[14px] shrink-0 stroke-[1.75] text-[var(--am-nav-icon-default)]"
+              className="size-[15px] shrink-0 text-[var(--am-nav-icon-default)]"
+              strokeWidth={2}
               aria-hidden
             />
           ) : null}
-          <span className="truncate">{label}</span>
+          <span className="min-w-0 whitespace-normal break-words leading-snug">
+            {label}
+          </span>
         </span>
         <ChevronDown
           className={cn(

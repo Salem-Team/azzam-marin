@@ -29,12 +29,12 @@ export function DashboardHome() {
   );
 
   return (
-    <div className="am-dash-home relative flex w-full min-h-0 min-w-0 flex-1 flex-col gap-2.5 lg:gap-3">
+    <div className="am-dash-home relative flex w-full min-w-0 flex-col gap-2.5 lg:gap-2.5">
       <div className="am-dash-waves" aria-hidden />
 
-      <div className="relative z-[1]">
+      <div className="relative z-[1] shrink-0">
         <DashboardWelcome value={period} onChange={setPeriod} />
-        <div className="relative z-10 -mt-3 px-0 sm:-mt-4">
+        <div className="relative z-10 -mt-3 px-0 sm:-mt-3.5">
           <DashboardKpiRow period={period} />
         </div>
       </div>

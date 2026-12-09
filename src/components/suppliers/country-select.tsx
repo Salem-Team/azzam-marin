@@ -98,7 +98,7 @@ export function CountrySelect({
           id={listId}
           role="listbox"
           aria-label={label}
-          className="absolute inset-inline-0 top-[calc(100%+4px)] z-30 max-h-60 overflow-y-auto rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] py-1 shadow-[var(--am-shadow-md)]"
+          className="absolute inset-inline-0 bottom-[calc(100%+4px)] z-30 max-h-60 overflow-y-auto rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] py-1 shadow-[var(--am-shadow-md)]"
         >
           {COUNTRIES.map((code) => {
             const active = code === value;

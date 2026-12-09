@@ -1,18 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  Box,
-  ChartLine,
-  Coins,
-  ShoppingCart,
-  TriangleAlert,
-  Truck,
-} from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 
 import { Sparkline } from "@/components/dashboard/sparkline";
+import {
+  RefAlertIcon,
+  RefBoxIcon,
+  RefCartIcon,
+  RefChartUpIcon,
+  RefCoinsIcon,
+  RefTruckIcon,
+} from "@/components/icons/reference-dashboard-icons";
 import { td, type DashboardKey } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
 import {
@@ -24,25 +23,26 @@ import { formatCount, formatEgp, formatPercent } from "@/lib/format";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 
+/** Reference mock flat/duotone KPI glyphs. */
 const ICONS = {
-  liquidity: Coins,
-  trending: ShoppingCart,
-  inventory: Box,
-  profit: ChartLine,
-  shipments: Truck,
-  shortages: TriangleAlert,
+  liquidity: RefCoinsIcon,
+  trending: RefCartIcon,
+  inventory: RefBoxIcon,
+  profit: RefChartUpIcon,
+  shipments: RefTruckIcon,
+  shortages: RefAlertIcon,
 } as const;
 
-/** Semantic token tones — avoid hardcoded light-only hex that breaks dark mode. */
+/** Soft pastel wells matching the client mock tones. */
 const TONES = {
-  blue: "bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
+  blue: "bg-[color-mix(in_srgb,var(--am-blue-700)_18%,var(--am-surface-raised))] text-[var(--am-blue-700)]",
   green:
-    "bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)]",
+    "bg-[color-mix(in_srgb,var(--am-success-600)_18%,var(--am-surface-raised))] text-[var(--am-success-600)]",
   purple:
-    "bg-[color-mix(in_srgb,var(--am-purple-600)_12%,var(--am-surface-raised))] text-[var(--am-purple-600)]",
+    "bg-[color-mix(in_srgb,var(--am-purple-600)_16%,var(--am-surface-raised))] text-[var(--am-purple-600)]",
   orange:
-    "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
-  red: "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] text-[var(--am-danger-600)]",
+    "bg-[color-mix(in_srgb,var(--am-warning-600)_18%,var(--am-surface-raised))] text-[var(--am-warning-600)]",
+  red: "bg-[color-mix(in_srgb,var(--am-danger-600)_16%,var(--am-surface-raised))] text-[var(--am-danger-600)]",
 } as const;
 
 interface DashboardKpiCardProps {
@@ -55,7 +55,7 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
   const label = td(locale, kpi.labelKey as DashboardKey);
   const hasChange = kpi.changePct != null;
   const positive = (kpi.changePct ?? 0) >= 0;
-  const TrendIcon = positive ? ArrowUpRight : ArrowDownRight;
+  const TrendIcon = positive ? ArrowUp : ArrowDown;
   const basis = locale === "ar" ? kpi.basisAr : kpi.basisEn;
   const hint = locale === "ar" ? kpi.hintAr : kpi.hintEn;
 
@@ -73,7 +73,7 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
       aria-label={`${td(locale, "dash.goTo")} ${label}`}
       dir={dir}
       className={cn(
-        "group flex h-full min-h-[118px] min-w-0 flex-col justify-between rounded-[16px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3.5",
+        "group flex h-full min-h-[128px] min-w-0 flex-col justify-between rounded-[14px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 py-3.5",
         "shadow-[var(--am-shadow-card)] outline-none am-transition-colors",
         "hover:border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] hover:shadow-[var(--am-shadow-md)]",
         "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
@@ -81,7 +81,7 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
     >
       <div className="flex items-start justify-between gap-2">
         <p
-          className="min-w-0 flex-1 text-start text-[12.5px] font-semibold leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
+          className="min-w-0 flex-1 text-start text-[13px] font-semibold leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
           title={label}
           dir="auto"
         >
@@ -89,17 +89,17 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
         </p>
         <span
           className={cn(
-            "inline-flex size-9 shrink-0 items-center justify-center rounded-full am-transition-transform group-hover:scale-[1.04]",
+            "inline-flex size-11 shrink-0 items-center justify-center rounded-full am-transition-transform group-hover:scale-[1.04]",
             TONES[kpi.tone],
           )}
         >
-          <Icon className="size-[17px] stroke-[1.75]" aria-hidden />
+          <Icon className="size-[20px]" aria-hidden />
         </span>
       </div>
 
       <p
         className={cn(
-          "am-text-financial mt-2.5 text-start text-[20px] font-bold tracking-tight sm:text-[21px]",
+          "am-text-financial mt-2.5 text-start text-[22px] font-extrabold tracking-tight sm:text-[23px]",
           kpi.tone === "red"
             ? "text-[var(--am-danger-600)]"
             : kpi.tone === "orange"
@@ -117,22 +117,22 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
             <>
               <span
                 className={cn(
-                  "inline-flex items-center gap-0.5 text-[11.5px] font-semibold",
+                  "inline-flex items-center gap-0.5 text-[12.5px] font-bold tabular-nums",
                   positive
                     ? "text-[var(--am-success-600)]"
                     : "text-[var(--am-danger-600)]",
                 )}
               >
-                <TrendIcon className="size-3.5 shrink-0" aria-hidden />
+                <TrendIcon className="size-3.5 shrink-0 stroke-[2.5]" aria-hidden />
                 {formatPercent(kpi.changePct ?? 0, locale)}
               </span>
-              <span className="text-[11px] leading-snug text-[var(--am-text-secondary)]">
+              <span className="text-[11.5px] font-medium leading-snug text-[var(--am-text-secondary)]">
                 {td(locale, "kpi.vsLastPeriod")}
               </span>
             </>
           ) : (
             <span
-              className="text-[11px] font-medium leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
+              className="text-[12px] font-medium leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
               dir="auto"
             >
               {hint ?? basis}

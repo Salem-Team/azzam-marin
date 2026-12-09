@@ -56,24 +56,24 @@ export function CatalogKpiStrip({ cards }: { cards: readonly CatalogKpiCard[] })
               className={cn("absolute inset-y-0 start-0 w-[3px]", tone.accent)}
               aria-hidden
             />
-            <div className="flex min-h-[4.25rem] min-w-0 flex-1 items-center gap-3 px-3 py-3 ps-4">
+            <div className="flex min-h-[4.5rem] min-w-0 flex-1 items-center gap-3 px-3 py-3 ps-4">
               <span
                 className={cn(
-                  "inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-md)]",
+                  "am-icon-well inline-flex size-10 shrink-0 items-center justify-center rounded-full",
                   tone.icon,
                 )}
               >
-                <Icon className="size-4" aria-hidden />
+                <Icon className="size-[18px]" aria-hidden />
               </span>
               <div className="min-w-0">
                 <p
-                  className="line-clamp-2 text-[11px] font-semibold leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
+                  className="line-clamp-2 text-[13px] font-semibold leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
                   title={card.label}
                 >
                   {card.label}
                 </p>
                 <p
-                  className="mt-0.5 truncate text-[20px] font-bold leading-none tabular-nums tracking-tight text-[var(--am-text-primary)]"
+                  className="am-text-financial mt-0.5 truncate text-[22px] font-extrabold leading-none tracking-tight text-[var(--am-text-primary)]"
                   title={card.value}
                 >
                   {card.value}

@@ -155,7 +155,7 @@ export function WorldCountrySelect({
       </button>
 
       {open ? (
-        <div className="absolute inset-inline-0 top-[calc(100%+4px)] z-30 overflow-hidden rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-md)]">
+        <div className="absolute inset-inline-0 bottom-[calc(100%+4px)] z-30 overflow-hidden rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-md)]">
           <div className="border-b border-[var(--am-border-default)] p-2">
             <label htmlFor={searchId} className="sr-only">
               {searchPlaceholder ?? label}

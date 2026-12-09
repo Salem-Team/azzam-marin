@@ -1,13 +1,15 @@
 # Typography
 
 ## Fonts (implemented)
-- **Cairo** for Latin + Arabic (`--font-app` / `--font-arabic`) — single family across the ERP shell to match the client dashboard reference.
-- Loaded in `src/app/layout.tsx` via `next/font/google` (`--font-cairo`).
+- **Cairo** for **all** Latin + Arabic UI text (`--font-app` / `--font-arabic` / `--font-sans` / `--font-mono`) — single family across the entire ERP shell to match the client dashboard reference.
+- Loaded in `src/app/layout.tsx` via `next/font/google` (`--font-cairo`), weights 400–800.
+- Type scale is sized for clear, proportionate Arabic UI (body ≈ 15px).
+- `font-mono` / code-looking IDs still use **Cairo** with tabular numerals (no second family).
 
 **MUST NOT** add Inter/Roboto/Arial as brand fonts.  
 **MUST NOT** add extra font families without approval.
 
-## Semantic classes (`src/styles/utilities.css`)
+## Semantic classes (`src/styles/utilities.css` / `globals.css`)
 | Class | Use |
 |-------|-----|
 | `.am-text-page-title` | Page H1 |
@@ -21,7 +23,12 @@
 | `.am-text-financial` | Tabular nums for money/IDs |
 
 ## Size tokens
-`--am-text-2xs` 11 → `--am-text-3xl` 24
+`--am-text-2xs` 13 → `--am-text-3xl` 30
+
+## Icons (project-wide)
+- Lucide outline stroke defaults to **2** (`svg.lucide` in `globals.css`).
+- KPI / chip wells use `.am-icon-well` soft fill to match the client reference flat icons.
+- Dashboard KPI + quick actions use reference SVG glyphs in `src/components/icons/reference-dashboard-icons.tsx`.
 
 ## Rules
 - **MUST** keep EN/AR visually balanced (weight, size, line-height).

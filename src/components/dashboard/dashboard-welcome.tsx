@@ -60,13 +60,13 @@ export function DashboardWelcome({
         )}
       >
         <div className="flex min-w-0 max-w-xl flex-1 items-center gap-3 sm:gap-3.5">
-          <div className="relative hidden size-[52px] shrink-0 overflow-hidden rounded-full border-[3px] border-white/85 bg-white shadow-[0_8px_24px_rgba(3,31,67,0.28)] sm:block lg:size-[58px]">
+          <div className="relative hidden size-[64px] shrink-0 overflow-hidden rounded-full bg-[var(--am-navy-950)] shadow-[0_8px_24px_rgba(3,31,67,0.35)] ring-2 ring-white/35 sm:block lg:size-[72px]">
             <Image
               src="/brand/azzam-marine-logo.png"
               alt="AZZAM MARINE"
               fill
-              className="object-contain p-1.5"
-              sizes="58px"
+              className="scale-[1.08] object-cover object-center"
+              sizes="72px"
               priority
             />
           </div>

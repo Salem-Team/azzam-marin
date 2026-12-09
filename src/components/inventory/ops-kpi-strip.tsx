@@ -56,20 +56,20 @@ export function OpsKpiStrip({
               {Icon ? (
                 <span
                   className={cn(
-                    "inline-flex size-8 shrink-0 items-center justify-center rounded-lg",
+                    "am-icon-well inline-flex size-9 shrink-0 items-center justify-center rounded-full",
                     WAREHOUSE_KPI_TONES[TONE_TO_CHIP[tone]],
                   )}
                 >
-                  <Icon className="size-4 stroke-[1.75]" aria-hidden />
+                  <Icon className="size-[17px]" aria-hidden />
                 </span>
               ) : null}
-              <p className="min-w-0 flex-1 line-clamp-2 text-[12px] font-medium leading-snug text-[var(--am-text-secondary)]">
+              <p className="min-w-0 flex-1 line-clamp-2 text-[13px] font-semibold leading-snug text-[var(--am-text-secondary)]">
                 {kpi.label}
               </p>
             </div>
             <p
               className={cn(
-                "am-text-financial mt-2 text-[18px] font-bold tracking-tight",
+                "am-text-financial mt-2 text-[20px] font-extrabold tracking-tight",
                 VALUE_TONE[tone],
               )}
               dir="ltr"

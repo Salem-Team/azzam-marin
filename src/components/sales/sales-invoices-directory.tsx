@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Download, Plus, Trash2, Upload } from "lucide-react";
+import { Download, Plus, RotateCcw, Search, Trash2, Upload, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
 import { StatusBadge } from "@/components/dashboard/status-badge";
@@ -22,6 +22,7 @@ import {
 import { to } from "@/i18n/ops";
 import { todayIsoDate } from "@/lib/browser-entity-store";
 import { catalogSellUnitPriceString } from "@/lib/catalog-sell-price";
+import { cn } from "@/lib/cn";
 import { getCustomerById, useCustomers } from "@/lib/customers-store";
 import type { DateRangeValue } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
@@ -51,14 +52,95 @@ import {
   salesInvoicesHref,
 } from "@/lib/record-routes";
 import { createSubmitLock } from "@/lib/submit-lock";
-import { useWarehouses } from "@/lib/warehouses-store";
+import { getWarehouseById, useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
+import type { Locale } from "@/types/i18n";
 import type {
   SalesInvoiceFormValues,
   SalesInvoiceRecord,
   SalesInvoiceStatus,
   SalesPaymentMethod,
 } from "@/types/sales";
+
+const SI_STATUSES: readonly SalesInvoiceStatus[] = [
+  "draft",
+  "posted",
+  "cancelled",
+];
+const SI_PAYMENTS: readonly SalesPaymentMethod[] = [
+  "cash",
+  "credit",
+  "bank_transfer",
+];
+
+const FILTER_FIELD =
+  "am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-text-primary)] outline-none";
+
+function normalizeSearchText(value: string): string {
+  return value
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+}
+
+function invoiceSearchHaystack(
+  inv: SalesInvoiceRecord,
+  locale: Locale,
+): string {
+  const customer = getCustomerById(inv.customerId);
+  const warehouse = getWarehouseById(inv.warehouseId);
+  const total = salesInvoiceTotal(inv);
+  const parts = [
+    inv.id,
+    inv.number,
+    inv.invoiceDate,
+    inv.currency,
+    inv.notes,
+    inv.status,
+    inv.paymentMethod,
+    tsl(locale, `si.status.${inv.status}` as SalesKey),
+    tsl(locale, `si.payment.${inv.paymentMethod}` as SalesKey),
+    String(total),
+    total.toFixed(2),
+    formatMoney(total, inv.currency, "en"),
+    formatMoney(total, inv.currency, "ar"),
+    customer?.id,
+    customer?.code,
+    customer?.nameEn,
+    customer?.nameAr,
+    customer?.phone,
+    customer?.email,
+    customer?.whatsapp,
+    customer?.taxId,
+    warehouse?.id,
+    warehouse?.code,
+    warehouse?.nameEn,
+    warehouse?.nameAr,
+    ...inv.lines.flatMap((line) => [
+      line.itemId,
+      line.itemCode,
+      line.descriptionEn,
+      line.descriptionAr,
+      String(line.quantity),
+      String(line.unitPrice),
+    ]),
+  ];
+  return normalizeSearchText(parts.filter(Boolean).join(" "));
+}
+
+function invoiceMatchesQuery(
+  inv: SalesInvoiceRecord,
+  query: string,
+  locale: Locale,
+): boolean {
+  const tokens = normalizeSearchText(query)
+    .split(/\s+/)
+    .filter(Boolean);
+  if (tokens.length === 0) return true;
+  const haystack = invoiceSearchHaystack(inv, locale);
+  return tokens.every((token) => haystack.includes(token));
+}
 
 function csvCell(value: string): string {
   return `"${value.replace(/"/g, '""')}"`;
@@ -136,6 +218,12 @@ function SalesInvoicesInner() {
   const warehouses = useWarehouses();
   const items = useItems();
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
+  const [query, setQuery] = useState("");
+  const [customerFilter, setCustomerFilter] = useState("all");
+  const [warehouseFilter, setWarehouseFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [paymentFilter, setPaymentFilter] = useState("all");
+  const [currencyFilter, setCurrencyFilter] = useState("all");
   const [importNote, setImportNote] = useState(false);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<SalesInvoiceRecord | null>(null);
@@ -155,14 +243,62 @@ function SalesInvoicesInner() {
   const activeItems = items.filter((i) => i.status === "active");
   const canSaveDraft = isSalesInvoiceDraftValid(form);
 
+  const filtersActive =
+    Boolean(query.trim()) ||
+    Boolean(period) ||
+    customerFilter !== "all" ||
+    warehouseFilter !== "all" ||
+    statusFilter !== "all" ||
+    paymentFilter !== "all" ||
+    currencyFilter !== "all";
+
   const filtered = useMemo(() => {
     return [...invoices]
       .filter((inv) => {
         if (period && !isoDateInRange(inv.invoiceDate, period)) return false;
-        return true;
+        if (customerFilter !== "all" && inv.customerId !== customerFilter) {
+          return false;
+        }
+        if (warehouseFilter !== "all" && inv.warehouseId !== warehouseFilter) {
+          return false;
+        }
+        if (statusFilter !== "all" && inv.status !== statusFilter) {
+          return false;
+        }
+        if (paymentFilter !== "all" && inv.paymentMethod !== paymentFilter) {
+          return false;
+        }
+        if (currencyFilter !== "all" && inv.currency !== currencyFilter) {
+          return false;
+        }
+        return invoiceMatchesQuery(inv, query, locale);
       })
-      .sort((a, b) => b.invoiceDate.localeCompare(a.invoiceDate));
-  }, [invoices, period]);
+      .sort((a, b) => {
+        const byDate = b.invoiceDate.localeCompare(a.invoiceDate);
+        if (byDate !== 0) return byDate;
+        return b.number.localeCompare(a.number);
+      });
+  }, [
+    invoices,
+    period,
+    customerFilter,
+    warehouseFilter,
+    statusFilter,
+    paymentFilter,
+    currencyFilter,
+    query,
+    locale,
+  ]);
+
+  function resetFilters() {
+    setQuery("");
+    setPeriod(undefined);
+    setCustomerFilter("all");
+    setWarehouseFilter("all");
+    setStatusFilter("all");
+    setPaymentFilter("all");
+    setCurrencyFilter("all");
+  }
 
   useEffect(() => {
     if (!highlightId) return;
@@ -374,6 +510,10 @@ function SalesInvoicesInner() {
     toast.push(tsl(locale, "si.toast.exported"));
   }
 
+  const resultsLabel = tsl(locale, "si.filter.results")
+    .replace("{shown}", String(filtered.length))
+    .replace("{total}", String(invoices.length));
+
   return (
     <PageFrame className="am-page--flow gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -381,7 +521,6 @@ function SalesInvoicesInner() {
           <h1 className="am-text-page-title">{tsl(locale, "si.title")}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <DateRangeFilter value={period} onChange={setPeriod} />
           <TransactionFeedbackHistoryButton />
           <button
             type="button"
@@ -412,11 +551,142 @@ function SalesInvoicesInner() {
         </div>
       </div>
 
+      <PageSurface fill={false} className="am-po-filter-bar p-2">
+        <div className="am-po-filter-bar__row">
+          <div className="relative min-w-[12rem] flex-1 basis-[14rem]">
+            <Search
+              className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[var(--am-text-secondary)]"
+              aria-hidden
+            />
+            <input
+              className={cn(FILTER_FIELD, "w-full min-w-0 ps-8 pe-8")}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={tsl(locale, "si.searchPlaceholder")}
+              aria-label={tsl(locale, "si.search")}
+            />
+            {query.trim() ? (
+              <button
+                type="button"
+                className="am-focus-ring absolute end-1.5 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-[var(--am-radius-sm)] text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]"
+                aria-label={tsl(locale, "si.search.clear")}
+                onClick={() => setQuery("")}
+              >
+                <X className="size-3.5" aria-hidden />
+              </button>
+            ) : null}
+          </div>
+
+          <select
+            className={cn(FILTER_FIELD, "w-[9.5rem] shrink-0")}
+            aria-label={tsl(locale, "si.filter.customer")}
+            value={customerFilter}
+            onChange={(e) => setCustomerFilter(e.target.value)}
+          >
+            <option value="all">{tsl(locale, "si.filter.all")}</option>
+            {customers.map((c) => (
+              <option key={c.id} value={c.id}>
+                {locale === "ar" ? c.nameAr : c.nameEn} ({c.code})
+              </option>
+            ))}
+          </select>
+
+          <select
+            className={cn(FILTER_FIELD, "w-[9rem] shrink-0")}
+            aria-label={tsl(locale, "si.filter.warehouse")}
+            value={warehouseFilter}
+            onChange={(e) => setWarehouseFilter(e.target.value)}
+          >
+            <option value="all">{tsl(locale, "si.filter.all")}</option>
+            {warehouses.map((w) => (
+              <option key={w.id} value={w.id}>
+                {locale === "ar" ? w.nameAr : w.nameEn}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className={cn(FILTER_FIELD, "w-[7.5rem] shrink-0")}
+            aria-label={tsl(locale, "si.filter.status")}
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="all">{tsl(locale, "si.filter.all")}</option>
+            {SI_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {tsl(locale, `si.status.${status}` as SalesKey)}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className={cn(FILTER_FIELD, "w-[8rem] shrink-0")}
+            aria-label={tsl(locale, "si.filter.payment")}
+            value={paymentFilter}
+            onChange={(e) => setPaymentFilter(e.target.value)}
+          >
+            <option value="all">{tsl(locale, "si.filter.all")}</option>
+            {SI_PAYMENTS.map((method) => (
+              <option key={method} value={method}>
+                {tsl(locale, `si.payment.${method}` as SalesKey)}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className={cn(FILTER_FIELD, "w-[6.5rem] shrink-0")}
+            aria-label={tsl(locale, "si.filter.currency")}
+            value={currencyFilter}
+            onChange={(e) => setCurrencyFilter(e.target.value)}
+          >
+            <option value="all">{tsl(locale, "si.filter.all")}</option>
+            <option value="USD">USD</option>
+            <option value="EGP">EGP</option>
+          </select>
+
+          <div className="min-w-0 shrink-0">
+            <DateRangeFilter value={period} onChange={setPeriod} />
+          </div>
+
+          <div className="ms-auto flex shrink-0 items-center gap-2">
+            <span
+              className="whitespace-nowrap text-[11.5px] tabular-nums text-[var(--am-text-secondary)]"
+              dir="ltr"
+            >
+              {resultsLabel}
+            </span>
+            <button
+              type="button"
+              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12px] font-semibold text-[var(--am-text-primary)] disabled:cursor-not-allowed disabled:opacity-45"
+              onClick={resetFilters}
+              disabled={!filtersActive}
+            >
+              <RotateCcw className="size-3.5" aria-hidden />
+              {tsl(locale, "si.filter.reset")}
+            </button>
+          </div>
+        </div>
+      </PageSurface>
+
       <PageSurface fill={false} className="overflow-hidden">
         {filtered.length === 0 ? (
-          <p className="p-6 text-center text-[13px] text-[var(--am-text-secondary)]">
-            {tsl(locale, "si.empty")}
-          </p>
+          <div className="space-y-3 p-6 text-center">
+            <p className="text-[13px] text-[var(--am-text-secondary)]">
+              {filtersActive
+                ? tsl(locale, "si.emptyFiltered")
+                : tsl(locale, "si.empty")}
+            </p>
+            {filtersActive ? (
+              <button
+                type="button"
+                className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold"
+                onClick={resetFilters}
+              >
+                <RotateCcw className="size-3.5" aria-hidden />
+                {tsl(locale, "si.filter.reset")}
+              </button>
+            ) : null}
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[52rem] text-start text-[12.5px]">
