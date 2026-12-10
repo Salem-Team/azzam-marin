@@ -1,4 +1,5 @@
 import { tdx } from "@/i18n/document-export";
+import { documentBrandLogoSrc } from "@/lib/brand-logo";
 import type { DocumentExportModel } from "@/lib/document-export-model";
 
 function escapeHtml(value: string | number | null | undefined): string {
@@ -18,10 +19,15 @@ function cellText(value: string | number | null | undefined): string {
 /**
  * Branded bilingual print/PDF HTML for invoices and reports.
  * Uses system/Cairo-capable fonts so Arabic renders correctly.
+ * Always stamps the official AZZAM MARINE logo in the document header.
  */
-export function buildDocumentHtml(model: DocumentExportModel): string {
+export function buildDocumentHtml(
+  model: DocumentExportModel,
+  options?: { logoSrc?: string },
+): string {
   const dir = model.locale === "ar" ? "rtl" : "ltr";
   const lang = model.locale === "ar" ? "ar" : "en";
+  const logoSrc = options?.logoSrc?.trim() || documentBrandLogoSrc();
   const generated = new Date().toLocaleString(
     model.locale === "ar" ? "ar-EG" : "en-GB",
     {
@@ -149,17 +155,15 @@ export function buildDocumentHtml(model: DocumentExportModel): string {
       gap: 12px;
       min-width: 0;
     }
-    .brand-disk {
-      width: 46px;
-      height: 46px;
+    .brand-logo {
+      width: 52px;
+      height: 52px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.12);
-      border: 2px solid rgba(255,255,255,0.35);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      font-size: 11px;
+      object-fit: cover;
+      object-position: center;
+      background: #fff;
+      border: 2px solid rgba(255,255,255,0.45);
+      flex-shrink: 0;
     }
     .brand-name {
       font-size: 20px;
@@ -379,7 +383,13 @@ export function buildDocumentHtml(model: DocumentExportModel): string {
   <article class="sheet">
     <header class="brand">
       <div class="brand-mark">
-        <div class="brand-disk">AM</div>
+        <img
+          class="brand-logo"
+          src="${escapeHtml(logoSrc)}"
+          alt="${escapeHtml(tdx(model.locale, "dx.company"))}"
+          width="52"
+          height="52"
+        />
         <div>
           <p class="brand-name">${escapeHtml(tdx(model.locale, "dx.company"))}</p>
           <p class="brand-tag">${escapeHtml(tdx(model.locale, "dx.tagline"))}</p>
