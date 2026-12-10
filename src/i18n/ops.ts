@@ -413,9 +413,7 @@ export type OpsKey =
   | "gr.qtyToReceive"
   | "gr.successDetail"
   | "gr.successComplete"
-  | "gr.nextViewPo"
   | "gr.nextCreateInvoice"
-  | "gr.nextViewStock"
   | "gr.saveDisabled"
   | "gr.error.linesRequired"
   | "gr.error.duplicateLine"
@@ -934,9 +932,7 @@ const en: Record<OpsKey, string> = {
     "Received {received} of {ordered}. Stock updated. {remaining} remaining.",
   "gr.successComplete":
     "Received {received} units. Order fully received and stock updated.",
-  "gr.nextViewPo": "View purchase order",
   "gr.nextCreateInvoice": "Create purchase invoice",
-  "gr.nextViewStock": "View stock movements",
   "gr.saveDisabled": "Enter at least one quantity to receive.",
   "gr.error.linesRequired": "Enter at least one positive quantity.",
   "gr.error.duplicateLine": "Duplicate item lines are not allowed.",
@@ -1459,9 +1455,7 @@ const ar: Record<OpsKey, string> = {
     "تم استلام {received} من أصل {ordered}. تم تحديث المخزون. يتبقى {remaining}.",
   "gr.successComplete":
     "تم استلام {received} وحدة. اكتمل استلام الأمر وتحديث المخزون.",
-  "gr.nextViewPo": "عرض أمر الشراء",
   "gr.nextCreateInvoice": "إنشاء فاتورة مشتريات",
-  "gr.nextViewStock": "عرض حركات المخزون",
   "gr.saveDisabled": "أدخل كمية واحدة على الأقل للاستلام.",
   "gr.error.linesRequired": "أدخل كمية موجبة واحدة على الأقل.",
   "gr.error.duplicateLine": "لا يُسمح بتكرار نفس الصنف في البنود.",

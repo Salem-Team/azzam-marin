@@ -73,33 +73,35 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
       aria-label={`${td(locale, "dash.goTo")} ${label}`}
       dir={dir}
       className={cn(
-        "group flex h-full min-h-[118px] min-w-0 flex-col justify-between rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-3",
-        "shadow-[var(--am-shadow-card)] outline-none am-transition-colors",
+        "group flex h-full min-h-[96px] min-w-0 flex-col justify-between rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 py-2.5",
+        "shadow-[var(--am-shadow-card)] outline-none am-transition-colors lg:min-h-[104px]",
         "hover:border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] hover:shadow-[var(--am-shadow-md)]",
         "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
       )}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-start justify-between gap-1.5">
+        {/* Icon first in DOM so RTL places it on the visual right (client reference). */}
+        <span
+          className={cn(
+            "inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] am-transition-transform group-hover:scale-[1.04]",
+            "order-last rtl:order-first",
+            TONES[kpi.tone],
+          )}
+        >
+          <Icon className="size-[16px]" aria-hidden />
+        </span>
         <p
-          className="min-w-0 flex-1 text-start text-[13px] font-semibold leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
+          className="min-w-0 flex-1 text-start text-[12px] font-semibold leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere] lg:text-[12.5px]"
           title={label}
           dir="auto"
         >
           {label}
         </p>
-        <span
-          className={cn(
-            "inline-flex size-10 shrink-0 items-center justify-center rounded-full am-transition-transform group-hover:scale-[1.04]",
-            TONES[kpi.tone],
-          )}
-        >
-          <Icon className="size-[18px]" aria-hidden />
-        </span>
       </div>
 
       <p
         className={cn(
-          "am-text-financial mt-2 text-start text-[20px] font-extrabold tracking-tight sm:text-[22px]",
+          "am-text-financial mt-1.5 text-start text-[18px] font-extrabold tracking-tight sm:text-[20px] lg:text-[21px]",
           kpi.tone === "red"
             ? "text-[var(--am-danger-600)]"
             : kpi.tone === "orange"
@@ -111,13 +113,13 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
         {valueLabel}
       </p>
 
-      <div className="mt-2 flex items-end justify-between gap-2">
+      <div className="mt-1.5 flex items-end justify-between gap-1.5">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1 gap-y-0.5">
           {hasChange ? (
             <>
               <span
                 className={cn(
-                  "inline-flex items-center gap-0.5 text-[12.5px] font-bold tabular-nums",
+                  "inline-flex items-center gap-0.5 text-[11.5px] font-bold tabular-nums",
                   positive
                     ? "text-[var(--am-success-600)]"
                     : "text-[var(--am-danger-600)]",
@@ -126,13 +128,13 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
                 <TrendIcon className="size-3.5 shrink-0 stroke-[2.5]" aria-hidden />
                 {formatPercent(kpi.changePct ?? 0, locale)}
               </span>
-              <span className="text-[11.5px] font-medium leading-snug text-[var(--am-text-secondary)]">
+              <span className="text-[10.5px] font-medium leading-snug text-[var(--am-text-secondary)]">
                 {td(locale, "kpi.vsLastPeriod")}
               </span>
             </>
           ) : (
             <span
-              className="text-[12px] font-medium leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
+              className="text-[11px] font-medium leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
               dir="auto"
             >
               {hint ?? basis}

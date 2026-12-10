@@ -1,4 +1,8 @@
-import { ensureBrandLogoDataUrl } from "@/lib/brand-logo";
+import {
+  ensureBrandLogoDataUrl,
+  getBrandLogoSrcSync,
+  prefetchBrandLogo,
+} from "@/lib/brand-logo";
 import { downloadBlob } from "@/lib/download-blob";
 import { buildDocumentHtml } from "@/lib/document-html";
 import type { DocumentExportModel } from "@/lib/document-export-model";
@@ -8,52 +12,45 @@ export type DocumentPrintOptions = {
   withBarcode?: boolean;
 };
 
-async function htmlWithLogo(
+function buildHtmlNow(
   model: DocumentExportModel,
   options?: DocumentPrintOptions,
-): Promise<string> {
-  const logoSrc = await ensureBrandLogoDataUrl();
+): string {
+  // Sync path keeps download/print inside the user gesture.
+  // Prefetch warms a compact data URL; cold path uses absolute logo URL.
+  prefetchBrandLogo();
   return buildDocumentHtml(model, {
-    logoSrc,
+    logoSrc: getBrandLogoSrcSync(),
     withBarcode: options?.withBarcode,
   });
 }
 
+function documentFilename(
+  model: DocumentExportModel,
+  options?: DocumentPrintOptions,
+): string {
+  return `${model.fileStem}${options?.withBarcode ? "-barcode" : ""}.html`;
+}
+
 /**
- * PDF export: always download a printable HTML document, and best-effort open
- * a preview tab via document.write (no noopener — that returns a null handle).
+ * PDF export: download a printable HTML document immediately (sync).
  *
- * Frontend-only: users Save as PDF from the browser print dialog / preview.
- * Header always includes the official AZZAM MARINE logo.
+ * Frontend-only: users Save as PDF from the browser print dialog / file.
+ * Does not open a preview tab (that was slow and often blocked after await).
+ * Header uses cached compact logo when warm, else absolute official logo URL.
  */
 export function openDocumentPdf(
   model: DocumentExportModel,
   options?: DocumentPrintOptions,
 ): boolean {
   try {
-    void (async () => {
-      const html = await htmlWithLogo(model, options);
-      const filename = `${model.fileStem}${options?.withBarcode ? "-barcode" : ""}.html`;
-      downloadBlob(
-        new Blob([html], { type: "text/html;charset=utf-8" }),
-        filename,
-      );
-      try {
-        const win = window.open("", "_blank");
-        if (win?.document) {
-          win.document.open();
-          win.document.write(html);
-          win.document.close();
-          try {
-            win.focus();
-          } catch {
-            /* ignore */
-          }
-        }
-      } catch {
-        /* download already succeeded */
-      }
-    })();
+    const html = buildHtmlNow(model, options);
+    downloadBlob(
+      new Blob([html], { type: "text/html;charset=utf-8" }),
+      documentFilename(model, options),
+    );
+    // Warm compact embed for the next export (does not block this click).
+    void ensureBrandLogoDataUrl();
     return true;
   } catch {
     return false;
@@ -62,58 +59,58 @@ export function openDocumentPdf(
 
 /**
  * Print via a hidden iframe — no popup blocker, works inside table overflow.
- * Logo is embedded as a data URL so print preview always shows the brand mark.
+ * Builds HTML synchronously so print stays tied to the click gesture.
  */
 export function printDocument(
   model: DocumentExportModel,
   options?: DocumentPrintOptions,
 ): boolean {
   try {
-    void (async () => {
-      const html = await htmlWithLogo(model, options);
-      const iframe = document.createElement("iframe");
-      iframe.setAttribute("aria-hidden", "true");
-      iframe.style.cssText =
-        "position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none;";
-      document.body.appendChild(iframe);
+    const html = buildHtmlNow(model, options);
+    void ensureBrandLogoDataUrl();
 
-      const win = iframe.contentWindow;
-      const doc = iframe.contentDocument ?? win?.document;
-      if (!win || !doc) {
-        iframe.remove();
-        downloadBlob(
-          new Blob([html], { type: "text/html;charset=utf-8" }),
-          `${model.fileStem}${options?.withBarcode ? "-barcode" : ""}.html`,
-        );
-        return;
-      }
+    const iframe = document.createElement("iframe");
+    iframe.setAttribute("aria-hidden", "true");
+    iframe.style.cssText =
+      "position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none;";
+    document.body.appendChild(iframe);
 
-      doc.open();
-      doc.write(html);
-      doc.close();
+    const win = iframe.contentWindow;
+    const doc = iframe.contentDocument ?? win?.document;
+    if (!win || !doc) {
+      iframe.remove();
+      downloadBlob(
+        new Blob([html], { type: "text/html;charset=utf-8" }),
+        documentFilename(model, options),
+      );
+      return true;
+    }
 
-      const cleanup = () => {
-        window.setTimeout(() => {
-          try {
-            iframe.remove();
-          } catch {
-            /* ignore */
-          }
-        }, 1500);
-      };
+    doc.open();
+    doc.write(html);
+    doc.close();
 
-      const triggerPrint = () => {
+    const cleanup = () => {
+      window.setTimeout(() => {
         try {
-          win.focus();
-          win.print();
-        } finally {
-          cleanup();
+          iframe.remove();
+        } catch {
+          /* ignore */
         }
-      };
+      }, 1500);
+    };
 
-      // Wait for logo + Cairo font before print.
-      window.setTimeout(triggerPrint, 500);
-    })();
+    const triggerPrint = () => {
+      try {
+        win.focus();
+        win.print();
+      } finally {
+        cleanup();
+      }
+    };
+
+    // Short delay so the iframe document paints; keep it brief for snappy UX.
+    window.setTimeout(triggerPrint, 120);
     return true;
   } catch {
     return false;

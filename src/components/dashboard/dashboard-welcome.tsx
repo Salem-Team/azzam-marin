@@ -3,11 +3,15 @@
 import Image from "next/image";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
-import { td } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
 import type { DateRangeValue } from "@/lib/date-range";
 import { useLocale } from "@/providers/locale-provider";
 
+/**
+ * Client-reference branding ribbon:
+ * yacht photo on the open-water side, solid navy identity on the brand side,
+ * official logo + AZZAM MARINE + tagline. DateRangeFilter stays (dashboard rule).
+ */
 export function DashboardWelcome({
   value,
   onChange,
@@ -15,17 +19,17 @@ export function DashboardWelcome({
   value?: DateRangeValue;
   onChange?: (next: DateRangeValue) => void;
 }) {
-  const { locale, dir } = useLocale();
+  const { dir } = useLocale();
+  const rtl = dir === "rtl";
 
   return (
     <section
       className={cn(
-        "relative overflow-hidden rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-navy-900)] shadow-[var(--am-shadow-md)]",
-        /* Reference ribbon ≈97/576 → compact desktop height */
-        "min-h-[112px] sm:min-h-[120px]",
-        "lg:min-h-0 lg:h-[120px] xl:h-[128px]",
+        "am-dash-banner relative overflow-hidden rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-navy-900)] shadow-[var(--am-shadow-md)]",
+        "h-[108px] sm:h-[112px] lg:h-[118px] xl:h-[124px]",
       )}
     >
+      {/* Photo plane — yacht toward the content edge opposite the brand stack */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[12px]">
         <Image
           src="/brand/dashboard-welcome-banner.jpg"
@@ -34,48 +38,59 @@ export function DashboardWelcome({
           priority
           className={cn(
             "object-cover",
-            /* Ribbon crop: yacht fills the photo side of the banner */
-            dir === "rtl"
-              ? "object-[28%_52%] lg:object-[24%_50%]"
-              : "object-[72%_52%] lg:object-[76%_50%]",
+            rtl
+              ? "object-[18%_48%] scale-[1.08]"
+              : "object-[82%_48%] scale-[1.08]",
           )}
           sizes="(max-width: 1023px) 100vw, (max-width: 1536px) 1100px, 1400px"
         />
+        {/* Hard navy brand slab + soft photo blend (reference geometry) */}
         <div
-          className="am-welcome-scrim absolute inset-0"
+          className="absolute inset-0"
           style={{
-            background:
-              dir === "rtl"
-                ? "linear-gradient(255deg, rgba(3,31,67,0.94) 0%, rgba(6,43,87,0.82) 26%, rgba(6,43,87,0.38) 50%, rgba(3,31,67,0.1) 74%, rgba(3,31,67,0.02) 100%)"
-                : "linear-gradient(105deg, rgba(3,31,67,0.94) 0%, rgba(6,43,87,0.82) 26%, rgba(6,43,87,0.38) 50%, rgba(3,31,67,0.1) 74%, rgba(3,31,67,0.02) 100%)",
+            background: rtl
+              ? "linear-gradient(270deg, #031f43 0%, #031f43 34%, rgba(3,31,67,0.92) 42%, rgba(6,43,87,0.55) 55%, rgba(6,43,87,0.18) 68%, rgba(3,31,67,0.04) 82%, transparent 100%)"
+              : "linear-gradient(90deg, #031f43 0%, #031f43 34%, rgba(3,31,67,0.92) 42%, rgba(6,43,87,0.55) 55%, rgba(6,43,87,0.18) 68%, rgba(3,31,67,0.04) 82%, transparent 100%)",
           }}
         />
       </div>
 
       <div
         className={cn(
-          "relative z-[2] flex h-full items-center justify-between gap-3 px-4 py-2.5",
-          "sm:gap-4 sm:px-5 sm:py-3",
-          "lg:gap-4 lg:px-5 lg:py-3",
+          "relative z-[2] flex h-full items-center justify-between gap-3 px-3.5 py-2.5",
+          "sm:gap-4 sm:px-5",
         )}
       >
-        <div className="flex min-w-0 max-w-xl flex-1 items-center gap-3 sm:gap-3.5">
-          <div className="relative hidden size-[64px] shrink-0 overflow-hidden rounded-full bg-[var(--am-navy-950)] shadow-[0_8px_24px_rgba(3,31,67,0.35)] ring-2 ring-white/35 sm:block lg:size-[72px]">
+        <div className="flex min-w-0 max-w-[min(100%,28rem)] flex-1 items-center gap-3 sm:gap-3.5">
+          <div
+            className={cn(
+              "relative hidden shrink-0 overflow-hidden rounded-full bg-[var(--am-navy-950)]",
+              "shadow-[0_8px_24px_rgba(3,31,67,0.45)] ring-2 ring-white/40",
+              "size-[56px] sm:block lg:size-[64px] xl:size-[68px]",
+            )}
+          >
             <Image
               src="/brand/azzam-marine-logo.png"
               alt="AZZAM MARINE"
               fill
-              className="scale-[1.08] object-cover object-center"
-              sizes="72px"
+              className="scale-[1.1] object-cover object-center"
+              sizes="68px"
               priority
             />
           </div>
           <div className="min-w-0">
-            <h1 className="text-[18px] font-bold leading-none tracking-[0.04em] text-white sm:text-[22px] lg:text-[26px]">
+            <h1
+              dir="ltr"
+              className="text-[20px] font-bold leading-none tracking-[0.06em] text-white sm:text-[24px] lg:text-[28px]"
+            >
               AZZAM MARINE
             </h1>
-            <p className="mt-1.5 text-[12px] font-medium leading-snug text-white/92 sm:text-[13px]">
-              {td(locale, "welcome.tagline")}
+            <p
+              dir="ltr"
+              className="mt-1.5 text-[11.5px] font-medium leading-snug text-white/90 sm:text-[13px]"
+            >
+              {/* Latin brand lockup matches the client reference ribbon. */}
+              Marine Spare Parts • Global Trade
             </p>
           </div>
         </div>

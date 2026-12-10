@@ -397,45 +397,55 @@ export function PurchaseInvoiceCreateDialog({
       title={tif(locale, "pi.add")}
       size="xl"
       footer={
-        <div className="flex flex-wrap justify-between gap-2">
-          <button
-            type="button"
-            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-3 text-[12.5px] font-semibold"
-            onClick={onClose}
-          >
-            {to(locale, "ops.cancel")}
-          </button>
-          <div className="flex flex-wrap gap-2">
-            {wizardStep > 1 ? (
-              <button
-                type="button"
-                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-3 text-[12.5px] font-semibold"
-                onClick={() => {
-                  setWizardError("");
-                  setWizardStep((s) => Math.max(1, s - 1));
-                }}
-              >
-                {locale === "ar" ? "رجوع" : "Back"}
-              </button>
-            ) : null}
-            {wizardStep < 4 ? (
-              <button
-                type="button"
-                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
-                onClick={goNext}
-              >
-                {locale === "ar" ? "متابعة" : "Continue"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-60"
-                disabled={submitting}
-                onClick={submit}
-              >
-                {locale === "ar" ? "إنشاء المسودة" : "Create draft"}
-              </button>
-            )}
+        <div className="flex w-full flex-col gap-2.5">
+          {wizardError ? (
+            <p
+              role="alert"
+              className="w-full rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,transparent)] px-3 py-2 text-start text-[12.5px] font-medium text-[var(--am-danger-600)]"
+            >
+              {wizardError}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap justify-between gap-2">
+            <button
+              type="button"
+              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-3 text-[12.5px] font-semibold"
+              onClick={onClose}
+            >
+              {to(locale, "ops.cancel")}
+            </button>
+            <div className="flex flex-wrap gap-2">
+              {wizardStep > 1 ? (
+                <button
+                  type="button"
+                  className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] px-3 text-[12.5px] font-semibold"
+                  onClick={() => {
+                    setWizardError("");
+                    setWizardStep((s) => Math.max(1, s - 1));
+                  }}
+                >
+                  {locale === "ar" ? "رجوع" : "Back"}
+                </button>
+              ) : null}
+              {wizardStep < 4 ? (
+                <button
+                  type="button"
+                  className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+                  onClick={goNext}
+                >
+                  {locale === "ar" ? "متابعة" : "Continue"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white disabled:opacity-60"
+                  disabled={submitting}
+                  onClick={submit}
+                >
+                  {locale === "ar" ? "إنشاء المسودة" : "Create draft"}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       }
@@ -459,15 +469,6 @@ export function PurchaseInvoiceCreateDialog({
             }
           }}
         />
-
-        {wizardError ? (
-          <p
-            role="alert"
-            className="rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,transparent)] px-3 py-2 text-[12.5px] font-medium text-[var(--am-danger-600)]"
-          >
-            {wizardError}
-          </p>
-        ) : null}
 
         {externalUpdate ? (
           <div

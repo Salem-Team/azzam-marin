@@ -69,9 +69,9 @@ export function QuickShortcutsCard() {
       icon={<Zap className="size-3.5" aria-hidden />}
       headerTone="navy"
       className="min-h-0"
-      bodyClassName="flex min-h-0 flex-1 flex-col justify-center p-3"
+      bodyClassName="flex min-h-0 flex-1 flex-col justify-center p-2.5"
     >
-      <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+      <div className="grid h-full grid-cols-3 gap-1.5 sm:gap-2">
         {SHORTCUTS.map((item) => {
           const Icon = item.icon;
           return (
@@ -79,21 +79,21 @@ export function QuickShortcutsCard() {
               key={item.id}
               href={item.href}
               className={cn(
-                "group flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-[10px] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-1.5 py-2 text-center outline-none am-transition-colors",
+                "group flex min-h-0 flex-col items-center justify-center gap-1 rounded-[10px] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-1 py-1.5 text-center outline-none am-transition-colors",
                 "hover:border-[color-mix(in_srgb,var(--am-blue-700)_30%,var(--am-border-default))] hover:bg-[var(--am-surface-raised)] hover:shadow-[var(--am-shadow-card)]",
                 "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]",
               )}
             >
               <span
                 className={cn(
-                  "inline-flex size-10 items-center justify-center rounded-[10px] am-transition-colors",
+                  "inline-flex size-9 items-center justify-center rounded-[10px] am-transition-colors",
                   "bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-page))] text-[var(--am-blue-700)]",
                   "group-hover:bg-[var(--am-blue-700)] group-hover:text-white",
                 )}
               >
-                <Icon className="size-[18px]" aria-hidden />
+                <Icon className="size-[16px]" aria-hidden />
               </span>
-              <span className="text-[12px] font-semibold leading-snug text-[var(--am-text-primary)]">
+              <span className="text-[11px] font-semibold leading-snug text-[var(--am-text-primary)] sm:text-[12px]">
                 {td(locale, item.labelKey as DashboardKey)}
               </span>
             </Link>

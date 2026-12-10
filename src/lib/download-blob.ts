@@ -1,6 +1,7 @@
 /**
  * Shared browser download helper — one place for Blob → save-as.
  * Anchor must be in the document for Safari / some Chromium builds.
+ * Keep this synchronous so callers stay inside the user-activation window.
  */
 
 export function downloadBlob(blob: Blob, filename: string): void {
@@ -11,9 +12,11 @@ export function downloadBlob(blob: Blob, filename: string): void {
   a.rel = "noopener";
   a.style.display = "none";
   document.body.appendChild(a);
+  // Synchronous click — do not await anything before this in callers.
   a.click();
   a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 2_000);
+  // Keep the object URL alive briefly so the browser can finish the save.
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 export function downloadTextFile(

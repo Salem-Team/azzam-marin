@@ -290,44 +290,22 @@ function GoodsReceiptsInner() {
         sticky: true,
         titleEn:
           remainingQty <= 1e-9
-            ? "Goods receipt complete — stock updated"
-            : "Partial goods receipt — stock updated",
+            ? `Received ${receivedThis} — stock updated`
+            : `Received ${receivedThis} — ${remainingQty} remaining`,
         titleAr:
           remainingQty <= 1e-9
-            ? "اكتمل استلام البضاعة وتحديث المخزون"
-            : "استلام جزئي — تم تحديث المخزون",
+            ? `تم استلام ${receivedThis} — تم تحديث المخزون`
+            : `تم استلام ${receivedThis} — متبقي ${remainingQty}`,
         reference: record.number,
         entityType: "goods-receipt",
         entityId: record.id,
-        detailEn: toCount("en", remainingQty <= 1e-9 ? "gr.successComplete" : "gr.successDetail", {
-          received: receivedThis,
-          ordered: orderedQty,
-          remaining: remainingQty,
-        }),
-        detailAr: toCount("ar", remainingQty <= 1e-9 ? "gr.successComplete" : "gr.successDetail", {
-          received: receivedThis,
-          ordered: orderedQty,
-          remaining: remainingQty,
-        }),
         actions: [
-          {
-            id: "view-po",
-            labelEn: to("en", "gr.nextViewPo"),
-            labelAr: to("ar", "gr.nextViewPo"),
-            href: purchaseOrderDetailsHref(record.purchaseOrderId),
-          },
           {
             id: "invoice",
             labelEn: to("en", "gr.nextCreateInvoice"),
             labelAr: to("ar", "gr.nextCreateInvoice"),
             href: purchaseInvoicesHref({ po: record.purchaseOrderId }),
             primary: true,
-          },
-          {
-            id: "stock",
-            labelEn: to("en", "gr.nextViewStock"),
-            labelAr: to("ar", "gr.nextViewStock"),
-            href: "/stock-movements",
           },
           ...(remainingQty > 1e-9
             ? [

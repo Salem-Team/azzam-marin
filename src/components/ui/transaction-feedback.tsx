@@ -110,12 +110,12 @@ function ActionButtons({
   const { locale } = useLocale();
   if (!actions.length) return null;
   return (
-    <div className="mt-3 flex flex-wrap gap-2">
+    <div className="mt-2 flex flex-wrap gap-1.5">
       {actions.map((action) => {
         const label = locale === "ar" ? action.labelAr : action.labelEn;
         const className = action.primary
-          ? "am-btn am-btn--primary am-focus-ring h-9 px-3 text-[12.5px]"
-          : "am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold";
+          ? "am-btn am-btn--primary am-focus-ring h-8 px-2.5 text-[12px]"
+          : "am-focus-ring inline-flex h-8 items-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12px] font-semibold";
         if (action.href) {
           return (
             <Link
@@ -167,56 +167,50 @@ export function TransactionFeedbackBanner({
       aria-live="polite"
       data-tx-feedback={active.id}
       className={cn(
-        "rounded-[var(--am-radius-lg)] border p-4 shadow-[var(--am-shadow-sm)]",
+        "rounded-[var(--am-radius-lg)] border px-3 py-2.5 shadow-[var(--am-shadow-sm)]",
         toneClasses(active.tone),
         className,
       )}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-2.5">
         <ToneGlyph
           tone={active.tone}
-          className={cn("mt-0.5 size-5 shrink-0", toneText(active.tone))}
+          className={cn("mt-0.5 size-4 shrink-0", toneText(active.tone))}
         />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p
                 className={cn(
-                  "text-[13.5px] font-semibold",
+                  "text-[13px] font-semibold leading-snug",
                   toneText(active.tone),
                 )}
               >
                 {title}
+                {active.reference ? (
+                  <span
+                    className="ms-1.5 font-mono text-[12px] font-medium text-[var(--am-text-secondary)]"
+                    dir="ltr"
+                  >
+                    {active.reference}
+                  </span>
+                ) : null}
               </p>
-              {active.reference ? (
-                <p
-                  className="mt-0.5 font-mono text-[12px] text-[var(--am-text-secondary)]"
-                  dir="ltr"
-                >
-                  {active.reference}
-                </p>
-              ) : null}
             </div>
             <button
               type="button"
-              className="am-focus-ring inline-flex size-8 shrink-0 items-center justify-center rounded-[8px] text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]"
+              className="am-focus-ring inline-flex size-7 shrink-0 items-center justify-center rounded-[8px] text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]"
               aria-label={locale === "ar" ? "إغلاق" : "Dismiss"}
               onClick={() => dismissTransactionFeedback(active.id)}
             >
-              <X className="size-4" aria-hidden />
+              <X className="size-3.5" aria-hidden />
             </button>
           </div>
           {detail ? (
-            <p className="mt-1.5 whitespace-pre-line text-[12.5px] text-[var(--am-text-secondary)]">
+            <p className="mt-1 whitespace-pre-line text-[12px] leading-snug text-[var(--am-text-secondary)]">
               {detail}
             </p>
           ) : null}
-          <p
-            className="mt-1 text-[11px] text-[var(--am-text-secondary)]"
-            dir="ltr"
-          >
-            {formatDateTime(active.createdAt, locale)}
-          </p>
           {active.actions?.length ? (
             <ActionButtons actions={active.actions} feedbackId={active.id} />
           ) : null}
@@ -332,7 +326,7 @@ export function TransactionFeedbackHost() {
   if (!mounted || !active) return null;
   return createPortal(
     <div className="pointer-events-none fixed inset-x-0 top-[calc(var(--am-topbar-height,3.75rem)+0.5rem)] z-[85] flex justify-center px-3">
-      <div className="pointer-events-auto w-full max-w-2xl">
+      <div className="pointer-events-auto w-full max-w-md">
         <TransactionFeedbackBanner />
       </div>
     </div>,

@@ -1,0 +1,28 @@
+{
+  "viewport": {
+    "w": 1600,
+    "h": 900
+  },
+  "sidebar": {
+    "w": 246,
+    "pct": 15.38
+  },
+  "mainOverflow": false,
+  "homeHeight": 781,
+  "botBottom": 837,
+  "font": "Cairo",
+  "brandTagline": "Marine Spare Parts • Global Trade",
+  "kpiIconSide": "right",
+  "kpiCount": 6,
+  "midSlots": [
+    "sales-distribution",
+    "sales-trend",
+    "quick-actions"
+  ],
+  "botSlots": [
+    "recent-ops",
+    "shipments",
+    "exchange-rates"
+  ],
+  "meanAbsDiffVsReference": 67.39851157407409
+}

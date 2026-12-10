@@ -78,9 +78,9 @@ export function ShipmentStatusCard() {
       icon={<Ship className="size-3.5" aria-hidden />}
       headerTone="navy"
       className="min-h-0"
-      bodyClassName="flex min-h-0 flex-1 flex-col items-center justify-between gap-3 pt-2"
+      bodyClassName="flex min-h-0 flex-1 flex-col items-center justify-between gap-2 pt-1.5 pb-2"
     >
-      <div className="relative mx-auto size-[118px] shrink-0">
+      <div className="relative mx-auto size-[96px] shrink-0 lg:size-[108px]">
         <svg
           viewBox="0 0 128 128"
           className="size-full -rotate-90"

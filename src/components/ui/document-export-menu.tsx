@@ -21,6 +21,7 @@ import {
 
 import { useToast } from "@/components/ui/toast";
 import { tdx } from "@/i18n/document-export";
+import { prefetchBrandLogo } from "@/lib/brand-logo";
 import { cn } from "@/lib/cn";
 import type { DocumentExportModel } from "@/lib/document-export-model";
 import { downloadDocumentExcel } from "@/lib/document-excel";
@@ -102,6 +103,11 @@ export function DocumentExportMenu({
   );
 
   const close = useCallback(() => setOpen(false), []);
+
+  // Warm compact logo before the user picks PDF/Print so the click stays sync.
+  useEffect(() => {
+    prefetchBrandLogo();
+  }, []);
 
   const updateCoords = useCallback(() => {
     const trigger = triggerRef.current;

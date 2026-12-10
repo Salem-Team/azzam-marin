@@ -14,13 +14,14 @@ import { resolveDatePreset, type DateRangeValue } from "@/lib/date-range";
 import { useLocale } from "@/providers/locale-provider";
 
 /**
- * Exact reference composition from the uploaded mockup crop:
+ * Client-reference composition (visual LTR panel order, forced with dir=ltr):
  *
- * Visual LTR is forced with `dir="ltr"` on panel grids (do not rely on page RTL).
+ * Banner → 6 KPIs (Liquidity … Low Stock, left→right)
+ * Mid: Distribution | Trend | Quick Actions
+ * Bottom: Recent Ops | Shipments | Exchange Rates
  *
- * Mid left→right: Distribution | Trend | Quick Actions
- * Bottom left→right: Recent Ops | Shipments | Exchange Rates
- * KPI left→right: Liquidity → Sales → Inventory → Profit → Shipments → Low Stock
+ * Desktop locks into the shell main viewport so the full stack is visible
+ * at the 1600×900 acceptance size without vertical overflow.
  */
 export function DashboardHome() {
   const { dir } = useLocale();
@@ -29,33 +30,33 @@ export function DashboardHome() {
   );
 
   return (
-    <div className="am-dash-home relative flex w-full min-w-0 flex-col gap-2 lg:gap-2">
+    <div className="am-dash-home relative flex w-full min-w-0 flex-col">
       <div className="am-dash-waves" aria-hidden />
 
-      <div className="relative z-[1] shrink-0">
+      <div className="am-dash-banner-block relative z-[1] shrink-0">
         <DashboardWelcome value={period} onChange={setPeriod} />
-        <div className="relative z-10 -mt-3 px-0 sm:-mt-3.5">
+        <div className="am-dash-kpi-overlap relative z-10">
           <DashboardKpiRow period={period} />
         </div>
       </div>
 
       <div className="am-dash-mid-grid relative z-[1]" dir="ltr">
         <div
-          className="min-w-0 [&_>_*]:h-full"
+          className="min-w-0 min-h-0 [&_>_*]:h-full"
           dir={dir}
           data-dash-slot="sales-distribution"
         >
           <ProductCategoriesChart dateRange={period} />
         </div>
         <div
-          className="min-w-0 [&_>_*]:h-full"
+          className="min-w-0 min-h-0 [&_>_*]:h-full"
           dir={dir}
           data-dash-slot="sales-trend"
         >
           <SalesTrendChart dateRange={period} />
         </div>
         <div
-          className="min-w-0 [&_>_*]:h-full"
+          className="min-w-0 min-h-0 [&_>_*]:h-full"
           dir={dir}
           data-dash-slot="quick-actions"
         >
@@ -64,13 +65,17 @@ export function DashboardHome() {
       </div>
 
       <div className="am-dash-bottom-grid relative z-[1]" dir="ltr">
-        <div className="min-w-0 w-full" dir={dir} data-dash-slot="recent-ops">
+        <div className="min-w-0 min-h-0 w-full" dir={dir} data-dash-slot="recent-ops">
           <RecentOperationsCard period={period} />
         </div>
-        <div className="min-w-0 w-full" dir={dir} data-dash-slot="shipments">
+        <div className="min-w-0 min-h-0 w-full" dir={dir} data-dash-slot="shipments">
           <ShipmentStatusCard />
         </div>
-        <div className="min-w-0 w-full" dir={dir} data-dash-slot="exchange-rates">
+        <div
+          className="min-w-0 min-h-0 w-full"
+          dir={dir}
+          data-dash-slot="exchange-rates"
+        >
           <ExchangeRatesCard />
         </div>
       </div>
