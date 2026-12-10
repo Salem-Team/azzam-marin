@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 import {
+  scheduleStoreEmit,
   getBrowserLocalStorage,
   nowIso,
 } from "@/lib/browser-entity-store";
@@ -187,7 +188,7 @@ function scheduleHydrate() {
 function ensureHydrated() {
   if (hydrated || !canUseBrowserStorage()) return;
   applyStored();
-  emit();
+  scheduleStoreEmit(emit);
 }
 
 function subscribe(listener: Listener) {

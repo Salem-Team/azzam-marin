@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { scheduleStoreEmit } from "@/lib/browser-entity-store";
 
 import {
   INITIAL_SUPPLIERS,
@@ -93,7 +94,7 @@ function scheduleHydrate() {
 function ensureHydrated() {
   if (hydrated || !canUseBrowserStorage()) return;
   applyStoredCatalog();
-  emit();
+  scheduleStoreEmit(emit);
 }
 
 function subscribe(listener: Listener) {

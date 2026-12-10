@@ -15,9 +15,8 @@ import { useShell } from "@/providers/shell-provider";
 
 /**
  * Client-reference header (RTL):
- * Visual LEFT (flex end): Avatar · Bell · Theme · Date · Language
- * Visual CENTER→RIGHT: large pill search
- * Breadcrumbs removed — they are not in the client mock.
+ * Visual LEFT: Avatar · Bell · Theme · Date pill · Language
+ * Visual RIGHT (near sidebar): large light-blue search pill
  */
 export function Topbar() {
   const { t } = useLocale();
@@ -42,21 +41,19 @@ export function Topbar() {
 
       {/* First in DOM → RTL start (near sidebar / visual right): search */}
       <div className="mx-auto hidden min-w-0 flex-1 lg:block">
-        <div className="ms-auto min-w-0 w-full max-w-[760px]">
+        <div className="ms-auto min-w-0 w-full max-w-[720px]">
           <GlobalSearch />
         </div>
       </div>
 
-      {/* Last in DOM → RTL end (visual left): chrome cluster */}
+      {/* Last in DOM → RTL end (visual left): AA · Bell · Theme · Date · AR */}
       <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-1.5 lg:ms-0">
         <div className="lg:hidden">
           <GlobalSearch compact />
         </div>
-        <div className="am-topbar-actions flex items-center gap-0.5 rounded-[12px] p-0.5">
-          <UserMenu compact />
-          <NotificationsMenu />
-          <ThemeToggle />
-        </div>
+        <UserMenu compact />
+        <NotificationsMenu />
+        <ThemeToggle />
         <TopbarDate />
         <LanguageSelector />
       </div>

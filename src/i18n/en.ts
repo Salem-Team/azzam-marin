@@ -5,7 +5,7 @@ export const en: Record<TranslationKey, string> = {
   "app.shortName": "AZZAM MARINE",
   "app.descriptor": "MARINE ERP",
   "shell.searchPlaceholder":
-    "Search for products, part number, engine, customer, supplier...",
+    "Search item / part number / supplier...",
   "shell.searchHint": "Navigation search — jump to modules and settings",
   "shell.searchTitle": "Search",
   "shell.searchEmpty": "Start typing to find a module or product",

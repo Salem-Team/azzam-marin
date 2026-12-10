@@ -7,7 +7,9 @@ import {
   activityTimestampIso,
   currentActivityActor,
 } from "@/lib/activity-actor";
-import { nowIso } from "@/lib/browser-entity-store";
+import {
+  scheduleStoreEmit,
+  nowIso } from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import {
   loadMarineEnginesFromStorage,
@@ -75,7 +77,7 @@ function scheduleHydrate() {
 function ensureHydrated() {
   if (hydrated || !canUseBrowserStorage()) return;
   applyStored();
-  emit();
+  scheduleStoreEmit(emit);
 }
 
 function subscribe(listener: Listener) {

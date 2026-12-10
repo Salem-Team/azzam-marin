@@ -73,25 +73,26 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
       aria-label={`${td(locale, "dash.goTo")} ${label}`}
       dir={dir}
       className={cn(
-        "group flex h-full min-h-[96px] min-w-0 flex-col justify-between rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 py-2.5",
-        "shadow-[var(--am-shadow-card)] outline-none am-transition-colors lg:min-h-[104px]",
-        "hover:border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] hover:shadow-[var(--am-shadow-md)]",
+        /* Compact single-row KPI — reference height ~80–88px at 1600×900. */
+        "group flex min-h-0 min-w-0 flex-col justify-between rounded-[10px] border border-[color-mix(in_srgb,var(--am-blue-700)_22%,var(--am-border-default))] bg-white px-2 py-1.5",
+        "shadow-[var(--am-shadow-card)] outline-none am-transition-colors lg:h-[86px] lg:min-h-[86px] lg:max-h-[86px] lg:px-2.5 lg:py-1.5",
+        "hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))] hover:shadow-[var(--am-shadow-md)]",
         "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
       )}
     >
-      <div className="flex items-start justify-between gap-1.5">
+      <div className="flex items-center justify-between gap-1">
         {/* Icon first in DOM so RTL places it on the visual right (client reference). */}
         <span
           className={cn(
-            "inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] am-transition-transform group-hover:scale-[1.04]",
+            "inline-flex size-7 shrink-0 items-center justify-center rounded-[8px] am-transition-transform group-hover:scale-[1.04] lg:size-8",
             "order-last rtl:order-first",
             TONES[kpi.tone],
           )}
         >
-          <Icon className="size-[16px]" aria-hidden />
+          <Icon className="size-[14px] lg:size-[15px]" aria-hidden />
         </span>
         <p
-          className="min-w-0 flex-1 text-start text-[12px] font-semibold leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere] lg:text-[12.5px]"
+          className="min-w-0 flex-1 truncate text-start text-[11px] font-semibold leading-none text-[var(--am-text-secondary)] lg:text-[12px]"
           title={label}
           dir="auto"
         >
@@ -101,7 +102,7 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
 
       <p
         className={cn(
-          "am-text-financial mt-1.5 text-start text-[18px] font-extrabold tracking-tight sm:text-[20px] lg:text-[21px]",
+          "am-text-financial mt-1 truncate text-start text-[16px] font-extrabold leading-none tracking-tight sm:text-[17px] lg:text-[18px]",
           kpi.tone === "red"
             ? "text-[var(--am-danger-600)]"
             : kpi.tone === "orange"
@@ -113,39 +114,41 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
         {valueLabel}
       </p>
 
-      <div className="mt-1.5 flex items-end justify-between gap-1.5">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1 gap-y-0.5">
+      <div className="mt-1 flex min-h-[14px] items-center justify-between gap-1">
+        <div className="flex min-w-0 flex-1 items-center gap-x-1 overflow-hidden">
           {hasChange ? (
             <>
               <span
                 className={cn(
-                  "inline-flex items-center gap-0.5 text-[11.5px] font-bold tabular-nums",
+                  "inline-flex shrink-0 items-center gap-0.5 text-[10.5px] font-bold tabular-nums lg:text-[11px]",
                   positive
                     ? "text-[var(--am-success-600)]"
                     : "text-[var(--am-danger-600)]",
                 )}
               >
-                <TrendIcon className="size-3.5 shrink-0 stroke-[2.5]" aria-hidden />
+                <TrendIcon className="size-3 shrink-0 stroke-[2.5]" aria-hidden />
                 {formatPercent(kpi.changePct ?? 0, locale)}
               </span>
-              <span className="text-[10.5px] font-medium leading-snug text-[var(--am-text-secondary)]">
+              <span className="truncate text-[10px] font-medium leading-none text-[var(--am-text-secondary)]">
                 {td(locale, "kpi.vsLastPeriod")}
               </span>
             </>
           ) : (
             <span
-              className="text-[11px] font-medium leading-snug text-[var(--am-text-secondary)] [overflow-wrap:anywhere]"
+              className="truncate text-[10.5px] font-medium leading-none text-[var(--am-text-secondary)]"
               dir="auto"
+              title={hint ?? basis}
             >
               {hint ?? basis}
             </span>
           )}
         </div>
+        {/* Sparklines reserved for wider surfaces — dense dash KPIs stay compact. */}
         {kpi.sparkline.length > 0 ? (
           <Sparkline
             values={kpi.sparkline}
             positive={positive}
-            className="hidden shrink-0 min-[380px]:block"
+            className="hidden shrink-0 xl:block"
           />
         ) : null}
       </div>

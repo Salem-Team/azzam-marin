@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 
 import { APP_VERSION } from "@/lib/app-version";
 import { cn } from "@/lib/cn";
@@ -7,6 +10,12 @@ const ROOTK_SITE = "https://rootk-eg.com";
 
 /** Persistent shell footer — Rootk credit + product version on every ERP page. */
 export function AppFooter() {
+  const pathname = usePathname();
+  /* Client reference dashboard has no shell footer; reclaim vertical space. */
+  if (pathname === "/dashboard" || pathname === "/") {
+    return null;
+  }
+
   return (
     <footer
       aria-label="Application footer"

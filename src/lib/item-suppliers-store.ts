@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { scheduleStoreEmit } from "@/lib/browser-entity-store";
 
 import { getItemById } from "@/lib/items-store";
 import {
@@ -74,7 +75,7 @@ function scheduleHydrate() {
 function ensureHydrated() {
   if (hydrated || !canUseBrowserStorage()) return;
   applyStoredLinks();
-  emit();
+  scheduleStoreEmit(emit);
 }
 
 function subscribe(listener: Listener) {

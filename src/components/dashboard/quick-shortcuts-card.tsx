@@ -6,8 +6,8 @@ import { Zap } from "lucide-react";
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import {
   RefBoxIcon,
+  RefCartIcon,
   RefInvoiceIcon,
-  RefReceiptIcon,
   RefTransferIcon,
   RefUserIcon,
   RefUsersIcon,
@@ -17,9 +17,9 @@ import { cn } from "@/lib/cn";
 import { useLocale } from "@/providers/locale-provider";
 
 /**
- * Reference quick-action grid:
- * Item · Supplier · Customer / Purchase invoice · Sales invoice · Movement
- * Soft blue rounded-square wells + filled glyphs (client mock).
+ * Client-reference quick actions (RTL visual order):
+ * Top: Item · Supplier · Customer
+ * Bottom: Stock movement · Sales invoice · Purchase order
  */
 const SHORTCUTS = [
   {
@@ -41,10 +41,10 @@ const SHORTCUTS = [
     icon: RefUsersIcon,
   },
   {
-    id: "pi",
-    href: "/purchase-invoices",
-    labelKey: "shortcut.purchaseInvoice" as const,
-    icon: RefReceiptIcon,
+    id: "movement",
+    href: "/stock-movements",
+    labelKey: "shortcut.stockMovement" as const,
+    icon: RefTransferIcon,
   },
   {
     id: "invoice",
@@ -53,10 +53,10 @@ const SHORTCUTS = [
     icon: RefInvoiceIcon,
   },
   {
-    id: "movement",
-    href: "/stock-movements",
-    labelKey: "shortcut.stockMovement" as const,
-    icon: RefTransferIcon,
+    id: "po",
+    href: "/purchase-orders",
+    labelKey: "shortcut.purchaseOrder" as const,
+    icon: RefCartIcon,
   },
 ] as const;
 
@@ -69,9 +69,13 @@ export function QuickShortcutsCard() {
       icon={<Zap className="size-3.5" aria-hidden />}
       headerTone="navy"
       className="min-h-0"
-      bodyClassName="flex min-h-0 flex-1 flex-col justify-center p-2.5"
+      bodyClassName="flex min-h-0 flex-1 flex-col justify-center p-2"
     >
-      <div className="grid h-full grid-cols-3 gap-1.5 sm:gap-2">
+      {/* Force RTL so tile order matches the client mock regardless of page dir. */}
+      <div
+        dir="rtl"
+        className="grid h-full grid-cols-3 grid-rows-2 gap-1.5 sm:gap-2"
+      >
         {SHORTCUTS.map((item) => {
           const Icon = item.icon;
           return (
@@ -79,21 +83,22 @@ export function QuickShortcutsCard() {
               key={item.id}
               href={item.href}
               className={cn(
-                "group flex min-h-0 flex-col items-center justify-center gap-1 rounded-[10px] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-1 py-1.5 text-center outline-none am-transition-colors",
-                "hover:border-[color-mix(in_srgb,var(--am-blue-700)_30%,var(--am-border-default))] hover:bg-[var(--am-surface-raised)] hover:shadow-[var(--am-shadow-card)]",
+                "group flex min-h-0 min-w-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[10px] border border-[color-mix(in_srgb,var(--am-blue-700)_20%,var(--am-border-default))] px-1 py-1.5 text-center outline-none am-transition-colors",
+                "bg-[color-mix(in_srgb,var(--am-blue-700)_9%,white)]",
+                "hover:border-[var(--am-blue-700)] hover:bg-[color-mix(in_srgb,var(--am-blue-700)_14%,white)] hover:shadow-[var(--am-shadow-card)]",
                 "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]",
               )}
             >
               <span
                 className={cn(
-                  "inline-flex size-9 items-center justify-center rounded-[10px] am-transition-colors",
-                  "bg-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-surface-page))] text-[var(--am-blue-700)]",
-                  "group-hover:bg-[var(--am-blue-700)] group-hover:text-white",
+                  "inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] text-white am-transition-transform",
+                  "bg-[var(--am-blue-700)] shadow-[0_4px_10px_rgba(8,117,225,0.35)]",
+                  "group-hover:scale-[1.04] group-hover:bg-[var(--am-action-primary-hover)]",
                 )}
               >
-                <Icon className="size-[16px]" aria-hidden />
+                <Icon className="size-[16px] text-white" aria-hidden />
               </span>
-              <span className="text-[11px] font-semibold leading-snug text-[var(--am-text-primary)] sm:text-[12px]">
+              <span className="line-clamp-2 max-w-full px-0.5 text-[10.5px] font-semibold leading-tight text-[var(--am-text-primary)] sm:text-[11.5px]">
                 {td(locale, item.labelKey as DashboardKey)}
               </span>
             </Link>

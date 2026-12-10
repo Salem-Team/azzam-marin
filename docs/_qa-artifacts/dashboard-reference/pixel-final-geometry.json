@@ -1,0 +1,42 @@
+{
+  "viewport": {
+    "w": 1600,
+    "h": 900
+  },
+  "sidebar": {
+    "w": 246,
+    "pct": 15.375
+  },
+  "topbarH": 56,
+  "bannerH": 118,
+  "kpiH": 86,
+  "kpiOrderLtr": [
+    "liquidity",
+    "sales",
+    "inventory",
+    "profit",
+    "shipments",
+    "shortages"
+  ],
+  "kpiOrderRtlVisual": [
+    "shortages",
+    "shipments",
+    "profit",
+    "inventory",
+    "sales",
+    "liquidity"
+  ],
+  "mid": {
+    "distribution": 427,
+    "trend": 488,
+    "quick": 387
+  },
+  "bottom": {
+    "recent": 543,
+    "shipments": 433,
+    "fx": 322
+  },
+  "footer": false,
+  "overflow": false,
+  "meanDiff": 47.64238611111111
+}

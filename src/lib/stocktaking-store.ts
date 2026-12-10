@@ -10,6 +10,7 @@
 import { useSyncExternalStore } from "react";
 
 import {
+  scheduleStoreEmit,
   generatePrefixedId,
   getBrowserLocalStorage,
   loadJsonRecords,
@@ -291,7 +292,7 @@ function scheduleHydrate() {
 function ensureHydrated() {
   if (hydrated || !canUseBrowserStorage()) return;
   applyStored();
-  emit();
+  scheduleStoreEmit(emit);
 }
 
 function subscribe(listener: Listener) {

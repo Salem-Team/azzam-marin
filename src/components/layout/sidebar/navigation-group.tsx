@@ -67,16 +67,16 @@ export function NavigationGroup({
         onClick={() => toggleGroup(group.id)}
         aria-expanded={expanded}
         className={cn(
-          "flex min-h-[34px] w-full items-center justify-between gap-1.5 rounded-[7px] px-1.5 py-1 text-start outline-none am-transition-colors",
-          "text-[12.5px] font-semibold text-[var(--am-nav-label)]",
-          "hover:bg-[var(--am-surface-nav-hover)] hover:text-[var(--am-text-on-navy)]",
+          "flex min-h-[36px] w-full items-center justify-between gap-2 rounded-[8px] px-2 py-1.5 text-start outline-none am-transition-colors",
+          "text-[13px] font-semibold text-white/90",
+          "hover:bg-[var(--am-surface-nav-hover)] hover:text-white",
           "focus-visible:ring-2 focus-visible:ring-[var(--am-action-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-navy-950)]",
         )}
       >
-        <span className="flex min-w-0 flex-1 items-center gap-1.5">
+        <span className="flex min-w-0 flex-1 items-center gap-2">
           {group.icon ? (
             <group.icon
-              className="size-[15px] shrink-0 text-[var(--am-nav-icon-default)]"
+              className="size-4 shrink-0 text-white/85"
               strokeWidth={2}
               aria-hidden
             />
@@ -87,7 +87,7 @@ export function NavigationGroup({
         </span>
         <ChevronDown
           className={cn(
-            "size-3.5 shrink-0 stroke-[2] text-[var(--am-text-on-navy-subtle)] am-transition-transform motion-reduce:transition-none",
+            "size-3.5 shrink-0 stroke-[2] text-white/55 am-transition-transform motion-reduce:transition-none",
             expanded ? "rotate-0" : "-rotate-90 rtl:rotate-90",
           )}
           aria-hidden

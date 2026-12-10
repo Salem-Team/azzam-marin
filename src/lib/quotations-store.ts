@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 import {
+  scheduleStoreEmit,
   generatePrefixedId,
   getBrowserLocalStorage,
   loadJsonRecords,
@@ -130,7 +131,7 @@ function scheduleHydrate() {
 function ensureHydrated() {
   if (!hydrated && canUseBrowserStorage()) {
     applyStored();
-    emit();
+    scheduleStoreEmit(emit);
   } else if (hydrated) {
     applyQuotationExpiryRules();
   }

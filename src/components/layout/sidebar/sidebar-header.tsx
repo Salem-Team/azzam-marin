@@ -16,6 +16,10 @@ interface SidebarHeaderProps {
   showCollapseControl?: boolean;
 }
 
+/**
+ * Client-reference sidebar brand block:
+ * official logo mark + AZZAM MARINE + marine tagline.
+ */
 export function SidebarHeader({
   forceExpanded = false,
   className,
@@ -30,7 +34,7 @@ export function SidebarHeader({
     <div
       className={cn(
         "relative shrink-0 border-b border-[var(--am-border-on-navy)]",
-        isCompact ? "px-1 py-2" : "px-1.5 pb-2 pt-2",
+        isCompact ? "px-1 py-2.5" : "px-2 pb-3 pt-3",
         className,
       )}
     >
@@ -54,7 +58,7 @@ export function SidebarHeader({
       <div
         className={cn(
           "flex min-w-0 items-center",
-          isCompact ? "justify-center" : "flex-col gap-1 text-center",
+          isCompact ? "justify-center" : "flex-col gap-1.5 text-center",
         )}
       >
         <Link
@@ -62,22 +66,23 @@ export function SidebarHeader({
           className={cn(
             "group flex min-w-0 items-center rounded-[var(--am-radius-md)] outline-none",
             "focus-visible:ring-2 focus-visible:ring-[var(--am-action-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-navy-950)]",
-            isCompact ? "justify-center" : "w-full flex-col gap-1",
+            isCompact ? "justify-center" : "w-full flex-col gap-1.5",
           )}
           aria-label={t("app.name")}
         >
           <span
             className={cn(
-              "relative shrink-0 overflow-hidden rounded-full bg-[var(--am-navy-950)] shadow-[0_6px_16px_rgba(3,31,67,0.35)] ring-2 ring-white/30",
-              isCompact ? "size-9" : "size-11",
+              "relative shrink-0 overflow-hidden rounded-full bg-[var(--am-navy-950)]",
+              "shadow-[0_8px_20px_rgba(3,31,67,0.45)] ring-2 ring-white/35",
+              isCompact ? "size-10" : "size-14",
             )}
           >
             <Image
               src="/brand/azzam-marine-logo.png"
               alt={t("app.shortName")}
               fill
-              sizes={isCompact ? "36px" : "44px"}
-              className="scale-[1.08] object-cover object-center"
+              sizes={isCompact ? "40px" : "56px"}
+              className="scale-[1.06] object-cover object-center"
               priority
             />
           </span>
@@ -85,9 +90,15 @@ export function SidebarHeader({
             <span className="min-w-0 overflow-hidden px-0.5">
               <span
                 dir="ltr"
-                className="block truncate text-[10.5px] font-bold tracking-[0.04em] text-[var(--am-text-on-navy)]"
+                className="block truncate text-[12px] font-extrabold tracking-[0.06em] text-white"
               >
                 AZZAM MARINE
+              </span>
+              <span
+                dir="ltr"
+                className="mt-0.5 block truncate text-[9.5px] font-medium tracking-[0.02em] text-white/70"
+              >
+                Marine Spare Parts • Global Trade
               </span>
             </span>
           ) : null}

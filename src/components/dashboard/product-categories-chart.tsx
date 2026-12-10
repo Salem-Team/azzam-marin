@@ -142,9 +142,9 @@ export function ProductCategoriesChart({
       }
     >
       {data.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 py-2">
-          {/* Designed empty silhouette — muted ring matching reference empty crop */}
-          <div className="relative size-[132px] shrink-0" aria-hidden>
+        <div className="flex min-h-0 w-full flex-1 items-center gap-3 px-1">
+          {/* Preserve reference donut+legend geometry while empty. */}
+          <div className="relative size-[112px] shrink-0 lg:size-[124px]" aria-hidden>
             <svg viewBox="0 0 128 128" className="size-full -rotate-90">
               <circle
                 cx="64"
@@ -164,9 +164,28 @@ export function ProductCategoriesChart({
               </span>
             </div>
           </div>
-          <p className="max-w-[16rem] px-2 text-center text-[12px] font-medium leading-snug text-[var(--am-text-secondary)]">
-            {td(locale, "chart.categoriesEmpty")}
-          </p>
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <p className="text-[11.5px] font-medium leading-snug text-[var(--am-text-secondary)]">
+              {td(locale, "chart.categoriesEmpty")}
+            </p>
+            <ul className="space-y-1" aria-hidden>
+              {[0.55, 0.42, 0.36, 0.28].map((w, i) => (
+                <li key={i} className="flex items-center gap-2">
+                  <span
+                    className="size-2 shrink-0 rounded-full"
+                    style={{
+                      background: CATEGORY_COLORS[i % CATEGORY_COLORS.length],
+                      opacity: 0.45,
+                    }}
+                  />
+                  <span
+                    className="h-2 rounded-sm bg-[var(--am-border-default)]"
+                    style={{ width: `${w * 100}%` }}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       ) : (
         <DonutChartPanel

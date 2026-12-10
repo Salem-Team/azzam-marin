@@ -14,6 +14,7 @@ import { useLocale } from "@/providers/locale-provider";
 /**
  * Live import-shipment status from the authoritative store.
  * Empty store → honest zeros (no fabricated demo counts).
+ * Layout matches client reference: ring + vertical legend + track CTA.
  */
 export function ShipmentStatusCard() {
   const { locale } = useLocale();
@@ -78,70 +79,79 @@ export function ShipmentStatusCard() {
       icon={<Ship className="size-3.5" aria-hidden />}
       headerTone="navy"
       className="min-h-0"
-      bodyClassName="flex min-h-0 flex-1 flex-col items-center justify-between gap-2 pt-1.5 pb-2"
+      bodyClassName="flex min-h-0 flex-1 flex-col justify-between gap-2 p-2.5 pt-2"
     >
-      <div className="relative mx-auto size-[96px] shrink-0 lg:size-[108px]">
-        <svg
-          viewBox="0 0 128 128"
-          className="size-full -rotate-90"
-          aria-hidden
-        >
-          <circle
-            cx="64"
-            cy="64"
-            r="54"
-            fill="none"
-            stroke="color-mix(in srgb, var(--am-blue-700) 12%, var(--am-surface-page))"
-            strokeWidth="12"
-          />
-          <circle
-            cx="64"
-            cy="64"
-            r="54"
-            fill="none"
-            stroke="var(--am-blue-700)"
-            strokeWidth="12"
-            strokeLinecap="round"
-            strokeDasharray={`${dash} ${circumference}`}
-            className="am-transition-transform"
-          />
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <p className="text-[26px] font-bold leading-none tracking-tight text-[var(--am-text-primary)]">
-            {share}%
-          </p>
-          <p className="mt-1 max-w-[6.5rem] text-[10.5px] font-medium leading-snug text-[var(--am-text-secondary)]">
-            {tracked === 0
-              ? td(locale, "ship.emptyLive")
-              : td(locale, "ship.inTransitShare")}
-          </p>
-        </div>
-      </div>
-
-      <ul className="grid w-full grid-cols-3 gap-2">
-        {summary.map((row) => (
-          <li
-            key={row.id}
-            className="rounded-[10px] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2 py-2 text-center"
+      <div className="flex min-h-0 flex-1 items-center gap-3">
+        <div className="relative size-[92px] shrink-0 lg:size-[100px]">
+          <svg
+            viewBox="0 0 128 128"
+            className="size-full -rotate-90"
+            aria-hidden
           >
-            <p
-              className="text-[15px] font-bold tabular-nums text-[var(--am-text-primary)]"
-              style={{ color: row.color }}
+            <circle
+              cx="64"
+              cy="64"
+              r="54"
+              fill="none"
+              stroke="color-mix(in srgb, var(--am-blue-700) 12%, var(--am-surface-page))"
+              strokeWidth="12"
+            />
+            <circle
+              cx="64"
+              cy="64"
+              r="54"
+              fill="none"
+              stroke="var(--am-blue-700)"
+              strokeWidth="12"
+              strokeLinecap="round"
+              strokeDasharray={`${dash} ${circumference}`}
+              className="am-transition-transform"
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <p className="text-[22px] font-bold leading-none tracking-tight text-[var(--am-text-primary)] lg:text-[24px]">
+              {share}%
+            </p>
+            <p className="mt-0.5 max-w-[5.5rem] text-[9.5px] font-medium leading-snug text-[var(--am-text-secondary)]">
+              {tracked === 0
+                ? td(locale, "ship.emptyLive")
+                : td(locale, "ship.inTransitShare")}
+            </p>
+          </div>
+        </div>
+
+        <ul className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
+          {summary.map((row) => (
+            <li
+              key={row.id}
+              className="flex items-center justify-between gap-2 rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2 py-1.5"
             >
-              {row.count}
-            </p>
-            <p className="mt-0.5 truncate text-[10.5px] font-medium text-[var(--am-text-secondary)]">
-              {td(locale, row.labelKey as DashboardKey)}
-            </p>
-          </li>
-        ))}
-      </ul>
+              <span className="flex min-w-0 items-center gap-1.5">
+                <span
+                  className="size-2 shrink-0 rounded-full"
+                  style={{ background: row.color }}
+                  aria-hidden
+                />
+                <span className="truncate text-[11px] font-medium text-[var(--am-text-secondary)]">
+                  {td(locale, row.labelKey as DashboardKey)}
+                </span>
+              </span>
+              <span
+                className="shrink-0 text-[13px] font-bold tabular-nums"
+                style={{ color: row.color }}
+              >
+                {row.count}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <Link
         href="/import-shipments"
         onClick={(event) => event.stopPropagation()}
         className={cn(
-          "inline-flex h-9 w-full items-center justify-center rounded-[10px] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white outline-none am-transition-colors",
+          "inline-flex h-8 w-full shrink-0 items-center justify-center rounded-[10px] bg-[var(--am-blue-700)] px-3 text-[12px] font-semibold text-white outline-none am-transition-colors",
           "hover:bg-[var(--am-action-primary-hover)]",
           "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)] focus-visible:ring-offset-2",
         )}

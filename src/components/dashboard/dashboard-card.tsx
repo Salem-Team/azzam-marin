@@ -79,7 +79,7 @@ export function DashboardCard({
       {title ? (
         <header
           className={cn(
-            "relative z-20 flex shrink-0 items-center justify-between gap-2 overflow-visible px-3 py-2",
+            "relative z-20 flex shrink-0 items-center justify-between gap-2 overflow-visible px-2.5 py-1.5 lg:px-3",
             navy
               ? "border-b border-white/10 bg-[linear-gradient(90deg,var(--am-navy-900)_0%,var(--am-navy-800)_55%,var(--am-blue-700)_160%)]"
               : "border-b border-[var(--am-border-default)]",

@@ -490,9 +490,9 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
           onClick={togglePalette}
           className={cn(
             /* Client mock: light-blue pill search spanning the header. */
-            "group relative flex h-10 w-full max-w-[760px] items-center gap-2.5 rounded-full",
-            "border border-[color-mix(in_srgb,var(--am-blue-700)_16%,var(--am-border-default))]",
-            "bg-[color-mix(in_srgb,var(--am-blue-700)_7%,var(--am-surface-raised))] px-3.5 text-start outline-none",
+            "group relative flex h-9 w-full max-w-[760px] items-center gap-2.5 rounded-full lg:h-10",
+            "border border-[color-mix(in_srgb,var(--am-blue-700)_22%,var(--am-border-default))]",
+            "bg-[color-mix(in_srgb,var(--am-blue-700)_11%,var(--am-surface-raised))] px-3.5 text-start outline-none",
             "am-transition-colors",
             "hover:border-[color-mix(in_srgb,var(--am-blue-700)_35%,var(--am-border-default))] hover:bg-[var(--am-surface-raised)]",
             "focus-visible:border-[var(--am-blue-700)] focus-visible:bg-[var(--am-surface-raised)]",
@@ -510,15 +510,7 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
           <span className="min-w-0 flex-1 truncate text-[13px] text-[var(--am-text-secondary)]">
             {t("shell.searchPlaceholder")}
           </span>
-          <kbd
-            className={cn(
-              "hidden shrink-0 rounded-[6px] border border-[var(--am-border-default)]",
-              "bg-[var(--am-surface-raised)] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide",
-              "text-[var(--am-text-secondary)] sm:inline-block",
-            )}
-          >
-            {t("shell.searchShortcut")}
-          </kbd>
+          {/* Shortcut kbd omitted from the closed pill — not in the client mock. */}
         </button>
       )}
 

@@ -5,7 +5,7 @@ export const ar: Record<TranslationKey, string> = {
   "app.shortName": "عزام مارين",
   "app.descriptor": "نظام ERP",
   "shell.searchPlaceholder":
-    "ابحث عن الأصناف وأرقام القطع والمحركات والعملاء والموردين...",
+    "ابحث عن الصنف / رقم القطعة / المورد...",
   "shell.searchHint": "بحث تنقّل — الانتقال السريع للوحدات والإعدادات",
   "shell.searchTitle": "بحث",
   "shell.searchEmpty": "ابدأ الكتابة للبحث عن وحدة أو منتج",

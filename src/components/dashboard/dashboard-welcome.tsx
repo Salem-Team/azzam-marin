@@ -26,7 +26,8 @@ export function DashboardWelcome({
     <section
       className={cn(
         "am-dash-banner relative overflow-hidden rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-navy-900)] shadow-[var(--am-shadow-md)]",
-        "h-[108px] sm:h-[112px] lg:h-[118px] xl:h-[124px]",
+        /* Reference ribbon is wide + shallow (~120px at 900 viewport). */
+        "h-[100px] sm:h-[108px] lg:h-[112px] xl:h-[118px]",
       )}
     >
       {/* Photo plane — yacht toward the content edge opposite the brand stack */}
@@ -37,10 +38,9 @@ export function DashboardWelcome({
           fill
           priority
           className={cn(
+            /* No CSS scale — scale previously blew scrollWidth past main. */
             "object-cover",
-            rtl
-              ? "object-[18%_48%] scale-[1.08]"
-              : "object-[82%_48%] scale-[1.08]",
+            rtl ? "object-[18%_48%]" : "object-[82%_48%]",
           )}
           sizes="(max-width: 1023px) 100vw, (max-width: 1536px) 1100px, 1400px"
         />
@@ -48,9 +48,10 @@ export function DashboardWelcome({
         <div
           className="absolute inset-0"
           style={{
+            /* Lighter brand wash — keep yacht visible like the client ribbon. */
             background: rtl
-              ? "linear-gradient(270deg, #031f43 0%, #031f43 34%, rgba(3,31,67,0.92) 42%, rgba(6,43,87,0.55) 55%, rgba(6,43,87,0.18) 68%, rgba(3,31,67,0.04) 82%, transparent 100%)"
-              : "linear-gradient(90deg, #031f43 0%, #031f43 34%, rgba(3,31,67,0.92) 42%, rgba(6,43,87,0.55) 55%, rgba(6,43,87,0.18) 68%, rgba(3,31,67,0.04) 82%, transparent 100%)",
+              ? "linear-gradient(270deg, #031f43 0%, #031f43 22%, rgba(3,31,67,0.88) 32%, rgba(6,43,87,0.45) 48%, rgba(6,43,87,0.12) 62%, transparent 78%)"
+              : "linear-gradient(90deg, #031f43 0%, #031f43 22%, rgba(3,31,67,0.88) 32%, rgba(6,43,87,0.45) 48%, rgba(6,43,87,0.12) 62%, transparent 78%)",
           }}
         />
       </div>

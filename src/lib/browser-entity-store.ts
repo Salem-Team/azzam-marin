@@ -5,6 +5,16 @@
 
 export type PersistResult = { ok: true } | { ok: false; error: string };
 
+/**
+ * Notify external-store listeners after the current React render finishes.
+ * Sync `ensureHydrated()` during render must apply localStorage without calling
+ * listeners inline — otherwise React throws “Cannot update a component while
+ * rendering a different component”.
+ */
+export function scheduleStoreEmit(emit: () => void): void {
+  setTimeout(emit, 0);
+}
+
 export function getBrowserLocalStorage(): Storage | null {
   try {
     if (typeof globalThis === "undefined") return null;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { scheduleStoreEmit } from "@/lib/browser-entity-store";
 
 import { SPARE_PARTS } from "@/config/mock-catalog";
 import { getCountryLabel } from "@/lib/world-countries";
@@ -106,7 +107,7 @@ function scheduleHydrate() {
 function ensureHydrated() {
   if (hydrated || !canUseBrowserStorage()) return;
   applyStored();
-  emit();
+  scheduleStoreEmit(emit);
 }
 
 function subscribe(listener: Listener) {

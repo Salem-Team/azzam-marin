@@ -443,17 +443,18 @@ export function DateRangeFilter({
         aria-controls={open ? menuId : undefined}
         data-active={open ? "true" : undefined}
         className={cn(
-          "am-topbar-control group inline-flex max-w-[min(100vw-2rem,280px)] items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 outline-none",
+          "am-topbar-control group inline-flex items-center gap-1.5 rounded-[10px] outline-none",
           "text-[11px] font-semibold shadow-[var(--am-shadow-card)]",
+          /* Banner: icon-only chip so the yacht ribbon matches the client mock. */
           tone === "onNavy"
-            ? // White chip on navy banner: keep solid light tint (dark --am-blue-100 is translucent).
-              "border border-white/35 bg-white text-[var(--am-navy-950)] hover:border-white/55 hover:bg-[color-mix(in_srgb,var(--am-blue-700)_12%,white)] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-navy-900)]"
-            : "border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-primary)] hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))] hover:bg-[var(--am-blue-100)] focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
+            ? "size-9 max-w-none justify-center border border-white/35 bg-white/95 p-0 text-[var(--am-navy-950)] hover:border-white/55 hover:bg-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-navy-900)]"
+            : "max-w-[min(100vw-2rem,280px)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 py-1.5 text-[var(--am-text-primary)] hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))] hover:bg-[var(--am-blue-100)] focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
           open &&
             (tone === "onNavy"
-              ? "border-[var(--am-blue-700)] bg-[color-mix(in_srgb,var(--am-blue-700)_12%,white)] text-[var(--am-navy-950)]"
+              ? "border-[var(--am-blue-700)] bg-white text-[var(--am-navy-950)]"
               : "border-[var(--am-blue-700)] bg-[var(--am-blue-100)]"),
         )}
+        title={mounted ? triggerLabel : td(locale, "period.selectTitle")}
       >
         <CalendarRange
           className="size-3.5 shrink-0 text-[var(--am-blue-700)]"
@@ -464,19 +465,20 @@ export function DateRangeFilter({
           (preset bounds use `new Date()`). Defer the formatted range until mounted
           so the trigger does not hydrate-mismatch; aria-label stays on the button.
         */}
-        <span className="min-w-0 truncate" suppressHydrationWarning>
-          {mounted ? triggerLabel : td(locale, "period.selectTitle")}
-        </span>
-        <ChevronDown
-          className={cn(
-            "size-3.5 shrink-0 am-transition-transform",
-            tone === "onNavy"
-              ? "text-[var(--am-navy-700)]"
-              : "text-[var(--am-text-secondary)]",
-            open && "rotate-180 text-[var(--am-blue-700)]",
-          )}
-          aria-hidden
-        />
+        {tone === "onNavy" ? null : (
+          <>
+            <span className="min-w-0 truncate" suppressHydrationWarning>
+              {mounted ? triggerLabel : td(locale, "period.selectTitle")}
+            </span>
+            <ChevronDown
+              className={cn(
+                "size-3.5 shrink-0 am-transition-transform text-[var(--am-text-secondary)]",
+                open && "rotate-180 text-[var(--am-blue-700)]",
+              )}
+              aria-hidden
+            />
+          </>
+        )}
       </button>
       {overlay}
     </div>

@@ -46,28 +46,27 @@ export function NavigationItem({
       onClick={() => closeMobile()}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex min-h-[32px] items-center rounded-[7px] am-text-nav outline-none",
+        /* Client mock: denser navy rail rows + solid bright-blue active. */
+        "group relative flex min-h-[36px] items-center rounded-[8px] am-text-nav outline-none",
         "am-transition-colors motion-reduce:transition-none",
         "focus-visible:ring-2 focus-visible:ring-[var(--am-action-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-navy-950)]",
-        isCompact ? "justify-center px-0 py-0" : "gap-1.5 px-1.5 py-1",
+        isCompact ? "justify-center px-0 py-0" : "gap-2 px-2 py-1.5",
         active
-          ? "bg-[linear-gradient(135deg,var(--am-surface-nav-active)_0%,var(--am-surface-nav-active-end)_100%)] font-semibold text-white shadow-[0_6px_16px_rgba(8,117,225,0.38)]"
-          : "text-[var(--am-nav-label)] hover:bg-[var(--am-surface-nav-hover)] hover:text-[var(--am-text-on-navy)]",
+          ? "bg-[var(--am-blue-700)] font-semibold text-white shadow-[0_8px_18px_rgba(8,117,225,0.42)]"
+          : "text-white/90 hover:bg-[var(--am-surface-nav-hover)] hover:text-white",
       )}
     >
       <Icon
         className={cn(
-          "size-[15px] shrink-0",
-          active
-            ? "text-white"
-            : "text-[var(--am-nav-icon-default)] group-hover:text-[var(--am-text-on-navy)]",
+          "size-4 shrink-0",
+          active ? "text-white" : "text-white/85 group-hover:text-white",
         )}
         strokeWidth={2}
         aria-hidden
       />
       {!isCompact ? (
         <span
-          className="min-w-0 flex-1 truncate text-[12.5px] font-medium leading-snug"
+          className="min-w-0 flex-1 truncate text-[13px] font-medium leading-snug"
           title={label}
         >
           {label}
