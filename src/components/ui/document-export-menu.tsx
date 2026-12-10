@@ -16,6 +16,7 @@ import {
   FileSpreadsheet,
   FileText,
   Printer,
+  ScanBarcode,
 } from "lucide-react";
 
 import { useToast } from "@/components/ui/toast";
@@ -66,7 +67,7 @@ function computePanelCoords(
     Math.max(left, VIEWPORT_PAD),
     window.innerWidth - width - VIEWPORT_PAD,
   );
-  const estimatedHeight = 220;
+  const estimatedHeight = 300;
   const below = rect.bottom + PANEL_GAP;
   const above = rect.top - PANEL_GAP - estimatedHeight;
   const top =
@@ -146,7 +147,7 @@ export function DocumentExportMenu({
     };
   }, [open, close, updateCoords]);
 
-  function run(action: "pdf" | "excel" | "print") {
+  function run(action: "pdf" | "excel" | "print" | "printBarcode") {
     // Keep window.open / download inside the click gesture — close UI after.
     try {
       const model = getModel();
@@ -162,6 +163,14 @@ export function DocumentExportMenu({
         const ok = printDocument(model);
         toast.push(
           ok ? tdx(locale, "dx.toast.print") : tdx(locale, "dx.toast.error"),
+          ok ? "success" : "error",
+        );
+      } else if (action === "printBarcode") {
+        const ok = printDocument(model, { withBarcode: true });
+        toast.push(
+          ok
+            ? tdx(locale, "dx.toast.printBarcode")
+            : tdx(locale, "dx.toast.error"),
           ok ? "success" : "error",
         );
       } else {
@@ -196,6 +205,12 @@ export function DocumentExportMenu({
       label: tdx(locale, "dx.print"),
       hint: tdx(locale, "dx.printHint"),
       icon: Printer,
+    },
+    {
+      id: "printBarcode" as const,
+      label: tdx(locale, "dx.printBarcode"),
+      hint: tdx(locale, "dx.printBarcodeHint"),
+      icon: ScanBarcode,
     },
   ];
 

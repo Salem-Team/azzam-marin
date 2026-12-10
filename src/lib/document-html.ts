@@ -1,4 +1,5 @@
 import { tdx } from "@/i18n/document-export";
+import { buildCode128Svg } from "@/lib/barcode-code128";
 import { documentBrandLogoSrc } from "@/lib/brand-logo";
 import type { DocumentExportModel } from "@/lib/document-export-model";
 
@@ -23,11 +24,19 @@ function cellText(value: string | number | null | undefined): string {
  */
 export function buildDocumentHtml(
   model: DocumentExportModel,
-  options?: { logoSrc?: string },
+  options?: { logoSrc?: string; withBarcode?: boolean },
 ): string {
   const dir = model.locale === "ar" ? "rtl" : "ltr";
   const lang = model.locale === "ar" ? "ar" : "en";
   const logoSrc = options?.logoSrc?.trim() || documentBrandLogoSrc();
+  const withBarcode = Boolean(options?.withBarcode);
+  const barcodeValue = model.documentId || model.title;
+  const barcodeHtml = withBarcode
+    ? `<div class="barcode-block" dir="ltr">
+        ${buildCode128Svg(barcodeValue)}
+        <div class="barcode-caption">${escapeHtml(tdx(model.locale, "dx.barcode"))}</div>
+      </div>`
+    : "";
   const generated = new Date().toLocaleString(
     model.locale === "ar" ? "ar-EG" : "en-GB",
     {
@@ -198,6 +207,25 @@ export function buildDocumentHtml(
       justify-content: space-between;
       gap: 12px;
       border-bottom: 1px solid var(--line);
+    }
+    .barcode-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 12px 22px 4px;
+      border-bottom: 1px solid var(--line);
+    }
+    .barcode-block svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .barcode-caption {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
     .doc-title {
       margin: 0;
@@ -370,7 +398,7 @@ export function buildDocumentHtml(
     @media (max-width: 720px) {
       .meta { grid-template-columns: 1fr 1fr; }
       table { width: calc(100% - 24px); margin-inline: 12px; }
-      .brand, .doc-head, .meta, .section-title, .notes, .foot { padding-inline: 14px; }
+      .brand, .doc-head, .barcode-block, .meta, .section-title, .notes, .foot { padding-inline: 14px; }
     }
   </style>
 </head>
@@ -415,6 +443,8 @@ export function buildDocumentHtml(
           : ""
       }
     </div>
+
+    ${barcodeHtml}
 
     <section class="meta" aria-label="${escapeHtml(tdx(model.locale, "dx.meta"))}">
       ${metaHtml}

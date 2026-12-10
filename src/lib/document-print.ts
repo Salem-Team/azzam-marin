@@ -3,9 +3,20 @@ import { downloadBlob } from "@/lib/download-blob";
 import { buildDocumentHtml } from "@/lib/document-html";
 import type { DocumentExportModel } from "@/lib/document-export-model";
 
-async function htmlWithLogo(model: DocumentExportModel): Promise<string> {
+export type DocumentPrintOptions = {
+  /** Include Code 128 barcode of the document id. */
+  withBarcode?: boolean;
+};
+
+async function htmlWithLogo(
+  model: DocumentExportModel,
+  options?: DocumentPrintOptions,
+): Promise<string> {
   const logoSrc = await ensureBrandLogoDataUrl();
-  return buildDocumentHtml(model, { logoSrc });
+  return buildDocumentHtml(model, {
+    logoSrc,
+    withBarcode: options?.withBarcode,
+  });
 }
 
 /**
@@ -15,11 +26,14 @@ async function htmlWithLogo(model: DocumentExportModel): Promise<string> {
  * Frontend-only: users Save as PDF from the browser print dialog / preview.
  * Header always includes the official AZZAM MARINE logo.
  */
-export function openDocumentPdf(model: DocumentExportModel): boolean {
+export function openDocumentPdf(
+  model: DocumentExportModel,
+  options?: DocumentPrintOptions,
+): boolean {
   try {
     void (async () => {
-      const html = await htmlWithLogo(model);
-      const filename = `${model.fileStem}.html`;
+      const html = await htmlWithLogo(model, options);
+      const filename = `${model.fileStem}${options?.withBarcode ? "-barcode" : ""}.html`;
       downloadBlob(
         new Blob([html], { type: "text/html;charset=utf-8" }),
         filename,
@@ -50,10 +64,13 @@ export function openDocumentPdf(model: DocumentExportModel): boolean {
  * Print via a hidden iframe — no popup blocker, works inside table overflow.
  * Logo is embedded as a data URL so print preview always shows the brand mark.
  */
-export function printDocument(model: DocumentExportModel): boolean {
+export function printDocument(
+  model: DocumentExportModel,
+  options?: DocumentPrintOptions,
+): boolean {
   try {
     void (async () => {
-      const html = await htmlWithLogo(model);
+      const html = await htmlWithLogo(model, options);
       const iframe = document.createElement("iframe");
       iframe.setAttribute("aria-hidden", "true");
       iframe.style.cssText =
@@ -66,7 +83,7 @@ export function printDocument(model: DocumentExportModel): boolean {
         iframe.remove();
         downloadBlob(
           new Blob([html], { type: "text/html;charset=utf-8" }),
-          `${model.fileStem}.html`,
+          `${model.fileStem}${options?.withBarcode ? "-barcode" : ""}.html`,
         );
         return;
       }
