@@ -1,0 +1,20 @@
+{
+  "viewport": {
+    "w": 1600,
+    "h": 900
+  },
+  "sidebar": {
+    "w": 246,
+    "pct": 15.38
+  },
+  "searchPill": {
+    "w": 760,
+    "x": 233
+  },
+  "mainOverflow": false,
+  "font": "Cairo",
+  "titles": {
+    "distribution": "توزيع المبيعات حسب الفئة",
+    "trend": "اتجاه المبيعات الشهرية"
+  }
+}

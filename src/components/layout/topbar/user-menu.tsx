@@ -50,7 +50,7 @@ function computePanelCoords(trigger: HTMLElement): PanelCoords {
   return { top, left, width };
 }
 
-export function UserMenu() {
+export function UserMenu({ compact = false }: { compact?: boolean }) {
   const { t, locale } = useLocale();
   const [open, setOpen] = useState(false);
   const mounted = useSyncExternalStore(
@@ -256,12 +256,13 @@ export function UserMenu() {
         onClick={() => setOpen((value) => !value)}
         data-active={open ? "true" : undefined}
         className={cn(
-          "am-topbar-control inline-flex h-8 max-w-[200px] items-center gap-1.5 rounded-[10px] pe-1 ps-1 outline-none",
+          "am-topbar-control inline-flex h-8 items-center gap-1.5 rounded-[10px] pe-1 ps-1 outline-none",
           "border border-transparent",
           "hover:border-[var(--am-border-default)] hover:bg-[var(--am-surface-page)]",
           "focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-focus-ring-offset)]",
           open && "border-[var(--am-border-default)] bg-[var(--am-surface-page)]",
-          "lg:pe-1.5",
+          !compact && "max-w-[200px] lg:pe-1.5",
+          compact && "size-8 justify-center p-0 pe-0 ps-0",
         )}
         aria-label={t("shell.user.profile")}
         title={name}
@@ -271,31 +272,36 @@ export function UserMenu() {
       >
         <span
           className={cn(
-            "relative inline-flex size-6 items-center justify-center rounded-full text-[9px] font-bold text-white",
+            "relative inline-flex items-center justify-center rounded-full font-bold text-white",
             "bg-[linear-gradient(145deg,var(--am-blue-600)_0%,var(--am-navy-900)_100%)]",
             "ring-2 ring-[color-mix(in_srgb,var(--am-blue-700)_22%,transparent)]",
             "am-transition-transform",
+            compact ? "size-7 text-[10px]" : "size-6 text-[9px]",
             open &&
               "scale-105 ring-[color-mix(in_srgb,var(--am-blue-700)_40%,transparent)]",
           )}
         >
           {MOCK_USER.initials}
         </span>
-        <span className="hidden min-w-0 text-start xl:block">
-          <span className="block max-w-[110px] truncate text-[11.5px] font-semibold leading-tight text-[var(--am-text-primary)]">
-            {name}
-          </span>
-          <span className="block max-w-[110px] truncate text-[10px] leading-tight text-[var(--am-text-secondary)]">
-            {role}
-          </span>
-        </span>
-        <ChevronDown
-          className={cn(
-            "hidden size-3.5 text-[var(--am-text-secondary)] am-transition-transform xl:block",
-            open && "rotate-180 text-[var(--am-blue-700)]",
-          )}
-          aria-hidden
-        />
+        {!compact ? (
+          <>
+            <span className="hidden min-w-0 text-start xl:block">
+              <span className="block max-w-[110px] truncate text-[11.5px] font-semibold leading-tight text-[var(--am-text-primary)]">
+                {name}
+              </span>
+              <span className="block max-w-[110px] truncate text-[10px] leading-tight text-[var(--am-text-secondary)]">
+                {role}
+              </span>
+            </span>
+            <ChevronDown
+              className={cn(
+                "hidden size-3.5 text-[var(--am-text-secondary)] am-transition-transform xl:block",
+                open && "rotate-180 text-[var(--am-blue-700)]",
+              )}
+              aria-hidden
+            />
+          </>
+        ) : null}
       </button>
 
       {panel && mounted ? createPortal(panel, document.body) : null}

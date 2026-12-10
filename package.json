@@ -1,6 +1,6 @@
 {
   "name": "azzam-marin",
-  "version": "0.7.26",
+  "version": "0.7.27",
   "private": true,
   "scripts": {
     "dev": "open ./scripts/start-local.command",

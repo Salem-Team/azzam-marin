@@ -489,8 +489,10 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
           data-am-search-trigger
           onClick={togglePalette}
           className={cn(
-            "group relative flex h-9 w-full max-w-[520px] items-center gap-2 rounded-[10px]",
-            "border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2.5 text-start outline-none",
+            /* Client mock: light-blue pill search spanning the header. */
+            "group relative flex h-10 w-full max-w-[760px] items-center gap-2.5 rounded-full",
+            "border border-[color-mix(in_srgb,var(--am-blue-700)_16%,var(--am-border-default))]",
+            "bg-[color-mix(in_srgb,var(--am-blue-700)_7%,var(--am-surface-raised))] px-3.5 text-start outline-none",
             "am-transition-colors",
             "hover:border-[color-mix(in_srgb,var(--am-blue-700)_35%,var(--am-border-default))] hover:bg-[var(--am-surface-raised)]",
             "focus-visible:border-[var(--am-blue-700)] focus-visible:bg-[var(--am-surface-raised)]",

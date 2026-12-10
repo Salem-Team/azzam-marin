@@ -47,7 +47,8 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   locale: "en",
   theme: "light",
   sidebarCollapsed: false,
-  expandedGroups: ["products-inventory"],
+  /* Collapsed groups match the client mock's flat rail density by default. */
+  expandedGroups: [],
 };
 
 function isLocale(value: unknown): value is Locale {
@@ -326,7 +327,7 @@ export function getPreferencesBootScript(): string {
     "try{return window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){return 'light'}",
     "}",
     "function sanitize(raw){",
-    "var out={version:1,locale:'en',theme:'light',sidebarCollapsed:false,expandedGroups:['products-inventory']};",
+    "var out={version:1,locale:'en',theme:'light',sidebarCollapsed:false,expandedGroups:[]};",
     "if(!raw||typeof raw!=='object')return out;",
     "if(isLocale(raw.locale))out.locale=raw.locale;",
     "if(isTheme(raw.theme))out.theme=raw.theme;",
