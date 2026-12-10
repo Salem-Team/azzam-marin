@@ -26,8 +26,8 @@ export function DashboardWelcome({
     <section
       className={cn(
         "am-dash-banner relative overflow-hidden rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-navy-900)] shadow-[var(--am-shadow-md)]",
-        /* Reference ribbon is wide + shallow (~120px at 900 viewport). */
-        "h-[100px] sm:h-[108px] lg:h-[112px] xl:h-[118px]",
+        /* Wide shallow ribbon — keep under ~110px so mid/bottom breathe. */
+        "h-[96px] sm:h-[100px] lg:h-[104px] xl:h-[108px]",
       )}
     >
       {/* Photo plane — yacht toward the content edge opposite the brand stack */}

@@ -65,14 +65,22 @@ export function DashboardHome() {
       </div>
 
       <div className="am-dash-bottom-grid relative z-[1]" dir="ltr">
-        <div className="min-w-0 min-h-0 w-full" dir={dir} data-dash-slot="recent-ops">
+        <div
+          className="min-h-0 min-w-0 h-full w-full [&_>_*]:h-full"
+          dir={dir}
+          data-dash-slot="recent-ops"
+        >
           <RecentOperationsCard period={period} />
         </div>
-        <div className="min-w-0 min-h-0 w-full" dir={dir} data-dash-slot="shipments">
+        <div
+          className="min-h-0 min-w-0 h-full w-full [&_>_*]:h-full"
+          dir={dir}
+          data-dash-slot="shipments"
+        >
           <ShipmentStatusCard />
         </div>
         <div
-          className="min-w-0 min-h-0 w-full"
+          className="min-h-0 min-w-0 h-full w-full [&_>_*]:h-full"
           dir={dir}
           data-dash-slot="exchange-rates"
         >

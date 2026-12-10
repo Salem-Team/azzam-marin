@@ -69,12 +69,12 @@ export function QuickShortcutsCard() {
       icon={<Zap className="size-3.5" aria-hidden />}
       headerTone="navy"
       className="min-h-0"
-      bodyClassName="flex min-h-0 flex-1 flex-col justify-center p-2"
+      bodyClassName="flex min-h-0 flex-1 flex-col p-2.5"
     >
       {/* Force RTL so tile order matches the client mock regardless of page dir. */}
       <div
         dir="rtl"
-        className="grid h-full grid-cols-3 grid-rows-2 gap-1.5 sm:gap-2"
+        className="grid min-h-0 flex-1 grid-cols-3 grid-rows-2 gap-2 sm:gap-2.5"
       >
         {SHORTCUTS.map((item) => {
           const Icon = item.icon;

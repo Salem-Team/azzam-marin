@@ -731,6 +731,11 @@ export function PurchaseInvoiceCreateDialog({
               >
                 {tif(locale, "pi.payment")}
               </PiSectionTitle>
+              <p className="text-[11.5px] leading-snug text-[var(--am-text-secondary)]">
+                {locale === "ar"
+                  ? "اختَر خانة السداد: آجل، أو سداد المورد نقداً / تحويل بنكي عند ترحيل الفاتورة."
+                  : "Pick a settlement slot: on account, or pay the supplier by cash / bank when the invoice is posted."}
+              </p>
               <div className="grid gap-1.5 sm:grid-cols-3">
                 {(
                   [
@@ -758,7 +763,7 @@ export function PurchaseInvoiceCreateDialog({
                       key={opt.id}
                       type="button"
                       className={cn(
-                        "am-focus-ring flex items-center gap-2 rounded-[var(--am-radius-md)] border px-3 py-2.5 text-start text-[12.5px] font-semibold",
+                        "am-focus-ring flex min-h-[3.25rem] items-center gap-2 rounded-[var(--am-radius-md)] border px-3 py-2.5 text-start text-[12.5px] font-semibold",
                         active
                           ? "border-[var(--am-blue-700)] bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-800)]"
                           : "border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-primary)] hover:border-[color-mix(in_srgb,var(--am-blue-700)_35%,var(--am-border-default))]",
@@ -1166,6 +1171,20 @@ export function PurchaseInvoiceCreateDialog({
                           : "pi.payment.credit",
                     )}
                   </dd>
+                  {paymentMethod === "cash" ||
+                  paymentMethod === "bank_transfer" ? (
+                    <p className="mt-1 text-[11px] text-[var(--am-text-secondary)]">
+                      {locale === "ar"
+                        ? "يُنشأ سند سداد المورد تلقائياً عند ترحيل الفاتورة من الخزينة المختارة."
+                        : "A supplier payment voucher is created automatically when this invoice is posted from the selected treasury."}
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-[11px] text-[var(--am-text-secondary)]">
+                      {locale === "ar"
+                        ? "الذمة تبقى مفتوحة — استخدم «سداد المورد» من قائمة الإجراءات بعد الترحيل."
+                        : "AP stays open — use Pay supplier from the actions column after posting."}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <dt className="text-[11px] text-[var(--am-text-secondary)]">

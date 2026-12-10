@@ -227,6 +227,19 @@ function Inner() {
   function handleCreated(created: PurchaseInvoiceRecord) {
     const po = getPurchaseOrderById(created.purchaseOrderId);
     const total = purchaseInvoiceTotal(created);
+    const method = created.paymentMethod ?? "credit";
+    const settlementEn =
+      method === "cash"
+        ? "Supplier payment: cash on post."
+        : method === "bank_transfer"
+          ? "Supplier payment: bank transfer on post."
+          : "Supplier payment: on account — pay later from Actions.";
+    const settlementAr =
+      method === "cash"
+        ? "سداد المورد: نقداً عند الترحيل."
+        : method === "bank_transfer"
+          ? "سداد المورد: تحويل بنكي عند الترحيل."
+          : "سداد المورد: آجل — من خانة الإجراءات بعد الترحيل.";
     toast.push(to(locale, "ops.saveSuccess"), "success", {
       durationMs: 1800,
     });
@@ -241,6 +254,7 @@ function Inner() {
       detailEn: [
         po ? `Linked PO: ${po.number}` : null,
         `Total: ${formatMoney(total, created.currency, "en")}`,
+        settlementEn,
         "Inventory was not increased — receive goods next.",
         "Post the invoice when ready to update AP.",
       ]
@@ -249,6 +263,7 @@ function Inner() {
       detailAr: [
         po ? `أمر الشراء المرتبط: ${po.number}` : null,
         `الإجمالي: ${formatMoney(total, created.currency, "ar")}`,
+        settlementAr,
         "لم يُزد المخزون — استلم البضائع بعد ذلك.",
         "رحّل الفاتورة عند الجاهزية لتحديث ذمم المورد.",
       ]

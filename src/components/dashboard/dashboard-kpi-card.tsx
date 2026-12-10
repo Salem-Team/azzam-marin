@@ -73,9 +73,9 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
       aria-label={`${td(locale, "dash.goTo")} ${label}`}
       dir={dir}
       className={cn(
-        /* Compact single-row KPI — reference height ~80–88px at 1600×900. */
-        "group flex min-h-0 min-w-0 flex-col justify-between rounded-[10px] border border-[color-mix(in_srgb,var(--am-blue-700)_22%,var(--am-border-default))] bg-white px-2 py-1.5",
-        "shadow-[var(--am-shadow-card)] outline-none am-transition-colors lg:h-[86px] lg:min-h-[86px] lg:max-h-[86px] lg:px-2.5 lg:py-1.5",
+        /* Compact KPI — readable padding without starving mid/bottom rows. */
+        "group flex min-h-0 min-w-0 flex-col justify-between rounded-[12px] border border-[color-mix(in_srgb,var(--am-blue-700)_22%,var(--am-border-default))] bg-white px-2.5 py-2",
+        "shadow-[var(--am-shadow-card)] outline-none am-transition-colors lg:h-[92px] lg:min-h-[92px] lg:max-h-[92px] lg:px-3 lg:py-2",
         "hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))] hover:shadow-[var(--am-shadow-md)]",
         "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
       )}
