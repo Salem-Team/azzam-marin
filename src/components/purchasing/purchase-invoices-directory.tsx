@@ -10,6 +10,7 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { PurchaseInvoiceCreateDialog } from "@/components/purchasing/purchase-invoice-create-dialog";
+import { SupplierPaymentDialog } from "@/components/purchasing/supplier-payment-dialog";
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import {
@@ -41,7 +42,6 @@ import { getWarehouseById } from "@/lib/warehouses-store";
 import {
   goodsReceiptsHref,
   purchaseInvoiceDetailsHref,
-  receiptsPaymentsHref,
   supplierDetailsHref,
 } from "@/lib/record-routes";
 import { createSubmitLock } from "@/lib/submit-lock";
@@ -72,6 +72,9 @@ function Inner() {
   const [importOpen, setImportOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [createPoId, setCreatePoId] = useState("");
+  const [payInvoice, setPayInvoice] = useState<PurchaseInvoiceRecord | null>(
+    null,
+  );
   const requestedPoId = searchParams.get("po")?.trim() ?? "";
   const highlightId = searchParams.get("pi")?.trim() ?? "";
   const createRequested = searchParams.get("create") === "1";
@@ -334,10 +337,7 @@ function Inner() {
             id: "pay",
             labelEn: "Pay supplier",
             labelAr: "سداد المورد",
-            href: receiptsPaymentsHref({
-              create: "payment",
-              purchaseInvoiceId: posted.id,
-            }),
+            href: purchaseInvoiceDetailsHref(posted.id),
             primary: true,
           },
           {
@@ -595,15 +595,13 @@ function Inner() {
                           ) : null}
                           {inv.status === "posted" &&
                           inv.outstandingAmount > 0.009 ? (
-                            <Link
-                              href={receiptsPaymentsHref({
-                                create: "payment",
-                                purchaseInvoiceId: inv.id,
-                              })}
+                            <button
+                              type="button"
                               className="am-btn am-btn--secondary am-btn--sm"
+                              onClick={() => setPayInvoice(inv)}
                             >
                               {tif(locale, "pi.pay")}
-                            </Link>
+                            </button>
                           ) : null}
                         </div>
                       </td>
@@ -703,6 +701,12 @@ function Inner() {
           isStaleForSave={isStaleForSave}
         />
       ) : null}
+
+      <SupplierPaymentDialog
+        open={payInvoice != null}
+        invoice={payInvoice}
+        onClose={() => setPayInvoice(null)}
+      />
     </PageFrame>
   );
 }

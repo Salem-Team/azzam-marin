@@ -182,6 +182,10 @@ export type ImportFinanceKey =
   | "pi.empty"
   | "pi.post"
   | "pi.pay"
+  | "pi.pay.title"
+  | "pi.pay.submit"
+  | "pi.pay.success"
+  | "pi.pay.lastVoucher"
   | "pi.receive"
   | "pi.viewSupplier"
   | "pi.viewPo"
@@ -613,6 +617,10 @@ const en: Record<ImportFinanceKey, string> = {
   "pi.empty": "No purchase invoices yet.",
   "pi.post": "Post invoice",
   "pi.pay": "Pay Supplier",
+  "pi.pay.title": "Supplier payment",
+  "pi.pay.submit": "Post payment",
+  "pi.pay.success": "Payment voucher {number} posted.",
+  "pi.pay.lastVoucher": "Last payment voucher",
   "pi.receive": "Receive Goods",
   "pi.viewSupplier": "View Supplier",
   "pi.viewPo": "View commitment / legacy PO",
@@ -1062,6 +1070,10 @@ const ar: Record<ImportFinanceKey, string> = {
   "pi.empty": "لا توجد فواتير شراء بعد.",
   "pi.post": "ترحيل الفاتورة",
   "pi.pay": "سداد المورد",
+  "pi.pay.title": "سداد المورد",
+  "pi.pay.submit": "ترحيل السداد",
+  "pi.pay.success": "تم ترحيل سند الصرف {number}.",
+  "pi.pay.lastVoucher": "آخر سند صرف",
   "pi.receive": "استلام البضائع",
   "pi.viewSupplier": "عرض المورد",
   "pi.viewPo": "عرض الالتزام / أمر شراء قديم",

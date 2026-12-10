@@ -7,7 +7,11 @@ import type {
 } from "@/lib/document-export-model";
 import { formatIsoDate, formatMoney } from "@/lib/format";
 import { getItemById } from "@/lib/items-store";
+import { getBankAccountById } from "@/lib/bank-accounts-store";
+import { getCashboxById } from "@/lib/cashboxes-store";
+import type { GoodsReceiptRecord } from "@/lib/goods-receipts-store";
 import {
+  getPurchaseInvoiceById,
   purchaseInvoiceLineTotal,
   purchaseInvoiceTotal,
 } from "@/lib/purchase-invoices-store";
@@ -24,8 +28,8 @@ import {
 import { getSupplierById } from "@/lib/suppliers-store";
 import { getCustomerById } from "@/lib/customers-store";
 import { getWarehouseById } from "@/lib/warehouses-store";
-import type { GoodsReceiptRecord } from "@/lib/goods-receipts-store";
 import type { Locale } from "@/types/i18n";
+import type { ReceiptPaymentRecord } from "@/types/finance";
 import type { PurchaseInvoiceRecord } from "@/types/purchase-invoice";
 import type { PurchaseOrderRecord } from "@/types/purchase-order";
 import type { QuotationRecord } from "@/types/quotation";
@@ -169,6 +173,126 @@ export function buildPurchaseInvoiceDocument(
     ],
     notes: invoice.notes,
     fileStem: `azzam-marine-${invoice.number}`,
+  });
+}
+
+/** Posted/draft receipt or supplier payment voucher → printable document. */
+export function buildReceiptPaymentDocument(
+  voucher: ReceiptPaymentRecord,
+  locale: Locale,
+): DocumentExportModel {
+  const isPayment = voucher.type === "payment";
+  const party =
+    voucher.partyType === "supplier"
+      ? getSupplierById(voucher.partyId)
+      : getCustomerById(voucher.partyId);
+  const partyName =
+    (locale === "ar" ? party?.nameAr : party?.nameEn) ?? voucher.partyId;
+  const cashbox = voucher.cashboxId
+    ? getCashboxById(voucher.cashboxId)
+    : null;
+  const bank = voucher.bankAccountId
+    ? getBankAccountById(voucher.bankAccountId)
+    : null;
+  const treasury = cashbox
+    ? `${cashbox.code}${cashbox.nameEn ? ` — ${locale === "ar" ? cashbox.nameAr : cashbox.nameEn}` : ""}`
+    : bank
+      ? `${bank.code}${bank.nameEn ? ` — ${locale === "ar" ? bank.nameAr : bank.nameEn}` : ""}`
+      : "—";
+
+  const linkedPi = voucher.purchaseInvoiceId
+    ? getPurchaseInvoiceById(voucher.purchaseInvoiceId)
+    : undefined;
+  const linkedSi = voucher.salesInvoiceId
+    ? getSalesInvoiceById(voucher.salesInvoiceId)
+    : undefined;
+
+  return buildTableDocumentModel({
+    documentId: voucher.number,
+    title: voucher.number,
+    kindLabel: isPayment
+      ? locale === "ar"
+        ? "سند صرف — سداد مورد"
+        : "Payment voucher"
+      : locale === "ar"
+        ? "سند قبض"
+        : "Receipt voucher",
+    statusLabel: voucher.status,
+    locale,
+    meta: [
+      {
+        label: isPayment
+          ? locale === "ar"
+            ? "المورد"
+            : "Supplier"
+          : locale === "ar"
+            ? "العميل"
+            : "Customer",
+        value: partyName,
+      },
+      {
+        label: locale === "ar" ? "التاريخ" : "Date",
+        value: formatIsoDate(voucher.documentDate || "", locale),
+      },
+      {
+        label: locale === "ar" ? "الخزينة" : "Treasury",
+        value: treasury,
+      },
+      {
+        label: locale === "ar" ? "العملة" : "Currency",
+        value: voucher.currency,
+      },
+      ...(linkedPi
+        ? [
+            {
+              label: locale === "ar" ? "فاتورة الشراء" : "Purchase invoice",
+              value: linkedPi.number,
+            },
+          ]
+        : []),
+      ...(linkedSi
+        ? [
+            {
+              label: locale === "ar" ? "فاتورة البيع" : "Sales invoice",
+              value: linkedSi.number,
+            },
+          ]
+        : []),
+    ],
+    columns: [
+      {
+        key: "desc",
+        label: locale === "ar" ? "البيان" : "Description",
+        align: "start",
+      },
+      {
+        key: "amount",
+        label: locale === "ar" ? "المبلغ" : "Amount",
+        align: "end",
+      },
+    ],
+    rows: [
+      {
+        cells: {
+          desc: isPayment
+            ? locale === "ar"
+              ? "سداد جزئي / كامل للمورد"
+              : "Supplier payment (partial or full)"
+            : locale === "ar"
+              ? "تحصيل من العميل"
+              : "Customer receipt",
+          amount: money(voucher.amount, voucher.currency, locale),
+        },
+      },
+    ],
+    totals: [
+      {
+        label: tdx(locale, "dx.total"),
+        value: money(voucher.amount, voucher.currency, locale),
+      },
+    ],
+    notes: voucher.notes,
+    fileStem: `azzam-marine-${voucher.number}`,
   });
 }
 

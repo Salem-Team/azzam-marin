@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { use, useMemo } from "react";
+import { use, useMemo, useState } from "react";
 
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { SupplierPaymentDialog } from "@/components/purchasing/supplier-payment-dialog";
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ToastProvider, useToast } from "@/components/ui/toast";
-import { buildPurchaseInvoiceDocument } from "@/lib/build-document-models";
+import {
+  buildPurchaseInvoiceDocument,
+  buildReceiptPaymentDocument,
+} from "@/lib/build-document-models";
 import { purchaseInvoiceErrorMessage, tif } from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
 import { buildPurchaseInvoiceApBreakdown } from "@/lib/accounts-payable";
@@ -33,7 +37,6 @@ import {
   goodsReceiptsHref,
   itemDetailsHref,
   purchaseOrderDetailsHref,
-  receiptsPaymentsHref,
   supplierDetailsHref,
 } from "@/lib/record-routes";
 import { getSupplierById } from "@/lib/suppliers-store";
@@ -64,6 +67,7 @@ function Inner({ id }: { id: string }) {
   const toast = useToast();
   const invoices = usePurchaseInvoices();
   const vouchers = useReceiptsPayments();
+  const [payOpen, setPayOpen] = useState(false);
   const invoice = useMemo(
     () =>
       invoices.find((row) => row.id === id || row.number === id) ??
@@ -78,6 +82,15 @@ function Inner({ id }: { id: string }) {
     void vouchers;
     return invoice ? buildPurchaseInvoiceApBreakdown(invoice) : null;
   }, [invoice, vouchers]);
+  const paymentVouchers = useMemo(() => {
+    if (!invoice) return [];
+    return vouchers.filter(
+      (v) =>
+        v.type === "payment" &&
+        v.purchaseInvoiceId === invoice.id &&
+        v.status !== "void",
+    );
+  }, [vouchers, invoice]);
 
   if (!invoice) {
     return (
@@ -299,15 +312,13 @@ function Inner({ id }: { id: string }) {
             </Link>
           ) : null}
           {invoice.status === "posted" && invoice.outstandingAmount > 0.009 ? (
-            <Link
-              href={receiptsPaymentsHref({
-                create: "payment",
-                purchaseInvoiceId: invoice.id,
-              })}
+            <button
+              type="button"
               className="am-btn am-btn--primary"
+              onClick={() => setPayOpen(true)}
             >
               {tif(locale, "pi.pay")}
-            </Link>
+            </button>
           ) : null}
           <Link
             href={supplierDetailsHref(invoice.supplierId, { tab: "statement" })}
@@ -454,6 +465,51 @@ function Inner({ id }: { id: string }) {
           </div>
         </div>
       </PageSurface>
+
+      {paymentVouchers.length > 0 ? (
+        <PageSurface fill={false}>
+          <div className="border-b border-[var(--am-border-default)] px-4 py-2.5">
+            <p className="text-[12px] font-semibold text-[var(--am-text-primary)]">
+              {tif(locale, "pi.linkedPayments")}
+            </p>
+          </div>
+          <ul className="divide-y divide-[var(--am-border-default)]">
+            {paymentVouchers.map((v) => (
+              <li
+                key={v.id}
+                className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"
+              >
+                <div className="min-w-0">
+                  <p className="font-mono text-[13px] font-semibold" dir="ltr">
+                    {v.number}
+                  </p>
+                  <p className="text-[11.5px] text-[var(--am-text-secondary)]">
+                    <span dir="ltr">
+                      {formatIsoDate(v.documentDate, locale)}
+                    </span>
+                    {" · "}
+                    <span dir="ltr">
+                      {formatMoney(v.amount, v.currency, locale)}
+                    </span>
+                    {" · "}
+                    {v.status}
+                  </p>
+                </div>
+                <DocumentExportMenu
+                  compact
+                  getModel={() => buildReceiptPaymentDocument(v, locale)}
+                />
+              </li>
+            ))}
+          </ul>
+        </PageSurface>
+      ) : null}
+
+      <SupplierPaymentDialog
+        open={payOpen}
+        invoice={invoice}
+        onClose={() => setPayOpen(false)}
+      />
     </PageFrame>
   );
 }
