@@ -1,6 +1,6 @@
 # Phase 0 — Final closure report
 
-**Verdict: NOT CLOSED.** One action remains. All code, local gates and browser checks pass. The CI workflow (RT-00) has never run on GitHub, because nothing was committed or pushed and pushing was not authorized. Phase 0 closes once the work is committed and pushed and the first CI run is green.
+**Verdict: NOT CLOSED.** The only blocker is a GitHub billing lock: the code, local gates and browser checks pass. The Phase 0 work is committed (`814620e`, branch `phase-0-hardening`) and open as PR [#1](https://github.com/Salem-Team/azzam-marin/pull/1), but GitHub refuses to start the CI job (RT-00) because the account that owns the repository is locked for billing. Phase 0 closes once that lock is lifted and the CI run is green.
 
 - **Version tested:** `azzam-marin@0.7.33`, HEAD `fea0ef7`, plus the uncommitted Phase 0 working tree.
 - **Date and environment:** 2026-12-11, Node v22.23.1, npm 10.9.8, macOS.
@@ -177,9 +177,27 @@ Not run in the browser: the legacy cleanup UI, the file-picker restore and the p
 
 ## 7. CI status
 
-- **Workflow:** PASS (config test + local run of identical gates).
-- **Remote:** **NOT VERIFIED**. The workflow has never run on GitHub, because nothing was committed or pushed and pushing was not authorized.
-- **Remaining action:** commit the Phase 0 tree, push a branch, open a PR to `main`, and confirm the `CI` job is green. After that, enable branch protection requiring the check (a repository setting, done by the owner).
+**Workflow configuration:** PASS. Evidence: the config test, plus a local run of the same gates (`npm run verify`, exit 0).
+
+**Remote status: NOT VERIFIED, blocked by GitHub billing.** The work was pushed and the PR opened on 2026-12-11.
+
+| Item | Value |
+|---|---|
+| Pull request | https://github.com/Salem-Team/azzam-marin/pull/1 (head `phase-0-hardening` @ `814620e`, base `main` @ `fea0ef7`, mergeable) |
+| Workflow run | https://github.com/Salem-Team/azzam-marin/actions/runs/48814681864 |
+| Attempt 1 (15:32:24Z) | job `verify` failed in about 2 s |
+| Attempt 2 (15:53:10Z, re-run after billing was reported resolved) | job `verify` failed in about 2 s |
+| GitHub annotation (both attempts) | "The job was not started because your account is locked due to a billing issue." |
+| Logs | None: the runner never started, so no step ran (no install, test, typecheck, lint or build) |
+
+**Exact blocker.** The repository owner `Salem-Team` is a GitHub **user** account (`type: User`), not an organization. The lock has to be cleared under that personal account's Settings → Billing and plans. Fixing billing on a separate organization does not unlock this repository.
+
+**Remaining action:**
+1. The account owner clears the billing lock on the `Salem-Team` user account.
+2. Re-run run 48814681864, or push to the PR branch, and confirm `verify` is green.
+3. Optionally, have the owner enable branch protection that requires the check.
+
+No code failure was observed. PR #1 contains no annex or governance file. It changes 81 files; the annexes, `AGENTS.md`, `PROJECT_COMPLIANCE_RULES.md`, the traceability/compliance documents and `docs/design-system/` are all untouched.
 
 ## 8. Remaining risks
 
@@ -210,4 +228,4 @@ Not run in the browser: the legacy cleanup UI, the file-picker restore and the p
 - `2baad1b` 0.7.32
 - `fea0ef7` 0.7.33 (KPI card text; committed by another actor mid-work, not modified)
 
-Phase 0 itself has no commits: everything is in the working tree, and nothing has been pushed or reset.
+Phase 0 commit: `814620e` on `phase-0-hardening`, open as PR #1 and not merged. Nothing was reset, and nobody else's work was overwritten: `origin/main` is still `fea0ef7`.
