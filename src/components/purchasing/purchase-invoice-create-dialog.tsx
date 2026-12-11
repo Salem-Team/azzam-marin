@@ -23,6 +23,7 @@ import {
   QuickWarehouseCreateDialog,
 } from "@/components/purchasing/quick-entity-create-dialogs";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { EntitySelect } from "@/components/forms/entity-select";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { WizardStepper } from "@/components/ui/wizard-stepper";
 import { purchaseInvoiceErrorMessage, tif } from "@/i18n/import-finance";
@@ -45,6 +46,8 @@ import {
   getPurchaseOrderById,
   usePurchaseOrders,
 } from "@/lib/purchase-orders-store";
+import { useSuppliers } from "@/lib/suppliers-store";
+import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { CatalogItem } from "@/types/catalog";
 import type {
@@ -127,7 +130,13 @@ export function PurchaseInvoiceCreateDialog({
   const cashboxes = useCashboxes();
   const bankAccounts = useBankAccounts();
   const liveItems = useItems();
+  const liveSuppliers = useSuppliers();
+  const liveWarehouses = useWarehouses();
   const catalogItems = liveItems.length > 0 ? liveItems : items;
+  const supplierList =
+    liveSuppliers.length > 0 ? liveSuppliers : suppliers;
+  const warehouseList =
+    liveWarehouses.length > 0 ? liveWarehouses : warehouses;
 
   const seededPo = initialPoId ? getPurchaseOrderById(initialPoId) : undefined;
   const [mode, setMode] = useState<CreateMode>(
@@ -162,13 +171,13 @@ export function PurchaseInvoiceCreateDialog({
   const [itemCreateOpen, setItemCreateOpen] = useState(false);
   const [itemCreateLineIndex, setItemCreateLineIndex] = useState(0);
 
-  const activeSuppliers = suppliers.filter(
+  const activeSuppliers = supplierList.filter(
     (s) =>
       s.status === "active" &&
       (s.nameEn?.trim().length ?? 0) >= 3 &&
       (s.code?.trim().length ?? 0) >= 2,
   );
-  const activeWarehouses = warehouses.filter((w) => w.status === "active");
+  const activeWarehouses = warehouseList.filter((w) => w.status === "active");
   const treasuryCashboxes = cashboxes.filter(
     (box) => box.status === "active" && box.currency === currency,
   );
@@ -830,7 +839,9 @@ export function PurchaseInvoiceCreateDialog({
                     {tif(locale, "pi.treasury")}
                   </span>
                   {usesBank ? (
-                    <SearchableEntitySelect
+                    <EntitySelect
+                      quickCreate="bank"
+                      quickCreateCurrency={currency === "EGP" ? "EGP" : "USD"}
                       label={tif(locale, "pi.treasury")}
                       value={bankAccountId}
                       onChange={setBankAccountId}

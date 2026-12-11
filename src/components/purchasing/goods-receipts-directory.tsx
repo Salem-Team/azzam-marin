@@ -9,6 +9,8 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { EntitySelect } from "@/components/forms/entity-select";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import {
   publishTransactionFeedback,
   TransactionFeedbackHistoryButton,
@@ -506,40 +508,54 @@ function GoodsReceiptsInner() {
               {error}
             </p>
           ) : null}
-          <label className="block">
+          <div className="block">
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {to(locale, "gr.po")}
             </span>
-            <select
-              className={inputClass}
+            <SearchableEntitySelect
+              label={to(locale, "gr.po")}
               value={form.purchaseOrderId}
-              onChange={(e) => onPoChange(e.target.value)}
-            >
-              {receivableOrders.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.number}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
+              onChange={onPoChange}
+              options={receivableOrders.map((o) => ({
+                id: o.id,
+                label: o.number,
+                secondary: o.id,
+              }))}
+              placeholder="—"
+              searchPlaceholder={
+                locale === "ar"
+                  ? "بحث في أوامر الشراء…"
+                  : "Search purchase orders…"
+              }
+              emptyLabel={
+                locale === "ar"
+                  ? "لا توجد أوامر شراء"
+                  : "No purchase orders found"
+              }
+            />
+          </div>
+          <div className="block">
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {to(locale, "gr.warehouse")}
             </span>
-            <select
-              className={inputClass}
+            <EntitySelect
+              quickCreate="warehouse"
+              label={to(locale, "gr.warehouse")}
               value={form.warehouseId}
-              onChange={(e) =>
-                setForm({ ...form, warehouseId: e.target.value })
+              onChange={(id) =>
+                setForm({ ...form, warehouseId: id })
               }
-            >
-              {activeWarehouses.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {locale === "ar" ? w.nameAr : w.nameEn}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={activeWarehouses.map((w) => ({
+                id: w.id,
+                label: locale === "ar" ? w.nameAr : w.nameEn,
+                secondary: w.code,
+                keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+              }))}
+              placeholder="—"
+              searchPlaceholder={to(locale, "po.warehouseSearch")}
+              emptyLabel={to(locale, "po.warehouseEmpty")}
+            />
+          </div>
           <label className="block">
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {to(locale, "gr.date")}

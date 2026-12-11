@@ -18,7 +18,7 @@ interface SidebarHeaderProps {
 
 /**
  * Client-reference sidebar brand block:
- * official logo mark + AZZAM MARINE + marine tagline.
+ * official logo mark + stacked AZZAM / MARINE wordmark.
  */
 export function SidebarHeader({
   forceExpanded = false,
@@ -74,31 +74,32 @@ export function SidebarHeader({
             className={cn(
               "relative shrink-0 overflow-hidden rounded-full bg-[var(--am-navy-950)]",
               "shadow-[0_8px_20px_rgba(3,31,67,0.45)] ring-2 ring-white/35",
-              isCompact ? "size-10" : "size-14",
+              isCompact ? "size-10" : "size-[68px]",
             )}
           >
             <Image
               src="/brand/azzam-marine-logo.png"
               alt={t("app.shortName")}
               fill
-              sizes={isCompact ? "40px" : "56px"}
+              sizes={isCompact ? "40px" : "68px"}
               className="scale-[1.06] object-cover object-center"
               priority
             />
           </span>
           {!isCompact ? (
             <span className="min-w-0 overflow-hidden px-0.5">
+              {/* Reference wordmark: stacked AZZAM / MARINE under the official mark. */}
               <span
                 dir="ltr"
-                className="block truncate text-[12px] font-extrabold tracking-[0.06em] text-white"
+                className="block truncate text-[19px] font-extrabold leading-none tracking-[0.08em] text-white"
               >
-                AZZAM MARINE
+                AZZAM
               </span>
               <span
                 dir="ltr"
-                className="mt-0.5 block truncate text-[9.5px] font-medium tracking-[0.02em] text-white/70"
+                className="mt-1 block truncate text-[13px] font-bold leading-none tracking-[0.22em] text-white/90"
               >
-                Marine Spare Parts • Global Trade
+                MARINE
               </span>
             </span>
           ) : null}

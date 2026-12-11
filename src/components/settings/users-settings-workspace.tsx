@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { ts, tsRole } from "@/i18n/settings";
 import { to } from "@/i18n/ops";
@@ -146,27 +147,33 @@ function UsersInner() {
               ? "معاينة الدور (تصفية القائمة فقط — ليست صلاحيات خادم)"
               : "Demo persona (nav filter only — not server authz)"}
           </span>
-          <select
+          <SearchableEntitySelect
             className={inputClass}
+            label={
+              locale === "ar"
+                ? "معاينة الدور (تصفية القائمة فقط — ليست صلاحيات خادم)"
+                : "Demo persona (nav filter only — not server authz)"
+            }
             value={persona}
-            onChange={(e) => {
-              setDemoPersona(e.target.value as DemoPersonaId);
+            options={[
+              {
+                id: "all",
+                label: locale === "ar" ? "عرض الكل" : "Show all",
+              },
+              ...ANNEX_USER_ROLES.map((role) => ({
+                id: role,
+                label: tsRole(locale, role),
+              })),
+            ]}
+            onChange={(id) => {
+              setDemoPersona(id as DemoPersonaId);
               toast.push(
                 locale === "ar"
                   ? "تم تحديث معاينة الدور"
                   : "Demo persona updated",
               );
             }}
-          >
-            <option value="all">
-              {locale === "ar" ? "عرض الكل" : "Show all"}
-            </option>
-            {ANNEX_USER_ROLES.map((role) => (
-              <option key={role} value={role}>
-                {tsRole(locale, role)}
-              </option>
-            ))}
-          </select>
+          />
         </label>
       </PageSurface>
       <PageSurface fill={false} className="overflow-hidden">
@@ -304,39 +311,38 @@ function UsersInner() {
             <span className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
               {ts(locale, "set.users.role")}
             </span>
-            <select
+            <SearchableEntitySelect
               className={inputClass}
+              label={ts(locale, "set.users.role")}
               value={form.role}
-              onChange={(e) =>
-                setForm({ ...form, role: e.target.value as AnnexUserRole })
+              options={ANNEX_USER_ROLES.map((role) => ({
+                id: role,
+                label: tsRole(locale, role),
+              }))}
+              onChange={(id) =>
+                setForm({ ...form, role: id as AnnexUserRole })
               }
-            >
-              {ANNEX_USER_ROLES.map((role) => (
-                <option key={role} value={role}>
-                  {tsRole(locale, role)}
-                </option>
-              ))}
-            </select>
+            />
           </label>
           <label className="flex flex-col gap-1">
             <span className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
               {ts(locale, "set.users.status")}
             </span>
-            <select
+            <SearchableEntitySelect
               className={inputClass}
+              label={ts(locale, "set.users.status")}
               value={form.status}
-              onChange={(e) =>
+              options={[
+                { id: "active", label: to(locale, "ops.status.active") },
+                { id: "disabled", label: to(locale, "ops.status.inactive") },
+              ]}
+              onChange={(id) =>
                 setForm({
                   ...form,
-                  status: e.target.value as SettingsUserRecord["status"],
+                  status: id as SettingsUserRecord["status"],
                 })
               }
-            >
-              <option value="active">{to(locale, "ops.status.active")}</option>
-              <option value="disabled">
-                {to(locale, "ops.status.inactive")}
-              </option>
-            </select>
+            />
           </label>
         </div>
         {error ? (

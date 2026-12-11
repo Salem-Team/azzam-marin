@@ -6,6 +6,7 @@
  */
 
 import type { DateRangeValue } from "@/lib/date-range";
+import { isoDateString } from "@/lib/date-range";
 import { convertUsdToEgp, getLatestExchangeRate } from "@/lib/exchange-rates-store";
 import { buildFinanceOverviewKpis } from "@/lib/finance-balances";
 import { listImportShipments } from "@/lib/import-shipments-store";
@@ -66,8 +67,9 @@ function toEgp(amount: number, currency: "USD" | "EGP", asOf: string): number | 
   return convertUsdToEgp(amount, asOf);
 }
 
+/** Local calendar day — `toISOString()` shifts local midnight to the prior UTC day east of UTC. */
 function isoDay(d: Date): string {
-  return d.toISOString().slice(0, 10);
+  return isoDateString(d);
 }
 
 function periodBounds(period?: DateRangeValue): { from: string; to: string } | null {

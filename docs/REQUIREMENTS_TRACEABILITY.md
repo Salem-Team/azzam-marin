@@ -339,7 +339,7 @@
 
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
-| TA-12-00 | Dashboard | Main dashboard with role-based KPIs | Dashboard | PARTIALLY_IMPLEMENTED | dashboard-metrics 2026-12-03 | `dashboard-home`, `dashboard-metrics` | Live selectors; role filter not security |
+| TA-12-00 | Dashboard | Main dashboard with role-based KPIs | Dashboard | PARTIALLY_IMPLEMENTED | dashboard-metrics 2026-12-03 | `dashboard-home`, `dashboard-metrics` | Live selectors; role filter not security; 2026-12-11 visual refresh to client reference image (styling only — no new data/scope; FX stays USD/EGP per annex, EUR/GBP rows in the image raised as `docs/change-requests/CR-FX-MULTI-01.md`, pending client decision) |
 | TA-12-01 | Dashboard | Total sales KPI | Dashboard | IMPLEMENTED_UNVERIFIED | dashboard-metrics 2026-12-03 | posted sales invoices | Period-filtered; FE |
 | TA-12-02 | Dashboard | Total purchases KPI | Dashboard | IMPLEMENTED_UNVERIFIED | dashboard-metrics 2026-12-03 | posted PIs / POs | Period-filtered; FE |
 | TA-12-03 | Dashboard | Inventory value KPI | Dashboard | IMPLEMENTED_UNVERIFIED | dashboard-metrics | ledger estimate | Not WAC engine |
@@ -548,7 +548,7 @@
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
 | TA-28-01 | 28 | Dedicated FX management screen | Exchange Rates | IMPLEMENTED | Gap closure 2026-12-02 | `/exchange-rates` | FE store |
-| TA-28-02 | 28 | Show current approved USD rate | Exchange Rates | IMPLEMENTED | exchange-rates-store | `getLatestExchangeRate` | — |
+| TA-28-02 | 28 | Show current approved USD rate | Exchange Rates | IMPLEMENTED | exchange-rates-store | `getLatestExchangeRate` | USD only per §28; EUR/GBP = `CR-FX-MULTI-01` (pending; §27 multi-currency wording ambiguity recorded there) |
 | TA-28-03 | 28 | Update USD rate | Exchange Rates | IMPLEMENTED | `addExchangeRate` | directory UI | — |
 | TA-28-04 | 28 | Record update date/time & user | Exchange Rates | PARTIALLY_IMPLEMENTED | Gap closure 2026-12-02 | activity log on create | Session actor; not server auth |
 | TA-28-05 | 28 | Keep previous FX history | Exchange Rates | IMPLEMENTED | store list | chronological rows | — |

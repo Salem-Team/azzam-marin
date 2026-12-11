@@ -10,6 +10,8 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { OpsKpiStrip } from "@/components/inventory/ops-kpi-strip";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { EntitySelect } from "@/components/forms/entity-select";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { to } from "@/i18n/ops";
 import { cn } from "@/lib/cn";
@@ -149,6 +151,47 @@ function AdjustmentsInner() {
           ["opening", locale === "ar" ? "افتتاحي" : "Opening"],
         ] as const
       ),
+    [locale],
+  );
+
+  const warehouseOptions = useMemo(
+    () =>
+      warehouses.map((w) => ({
+        id: w.id,
+        label: locale === "ar" ? w.nameAr : w.nameEn,
+        secondary: w.code,
+        keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+      })),
+    [warehouses, locale],
+  );
+
+  const itemOptions = useMemo(
+    () =>
+      items.map((i) => ({
+        id: i.id,
+        label: locale === "ar" ? i.nameAr : i.nameEn,
+        secondary: i.itemCode,
+        keywords: `${i.itemCode} ${i.nameEn} ${i.nameAr}`,
+      })),
+    [items, locale],
+  );
+
+  const adjustReasonOptions = useMemo(
+    () =>
+      ADJUST_REASONS.map((r) => ({
+        id: r.id,
+        label: locale === "ar" ? r.ar : r.en,
+        keywords: `${r.en} ${r.ar}`,
+      })),
+    [locale],
+  );
+
+  const dirFilterOptions = useMemo(
+    () => [
+      { id: "", label: to(locale, "stock.filterTypeAll") },
+      { id: "increase", label: to(locale, "stock.kpi.adjUp") },
+      { id: "decrease", label: to(locale, "stock.kpi.adjDown") },
+    ],
     [locale],
   );
 
@@ -403,35 +446,31 @@ function AdjustmentsInner() {
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {to(locale, "gr.warehouse")}
             </span>
-            <select
+            <EntitySelect
+              quickCreate="warehouse"
               className={inputClass}
+              label={to(locale, "gr.warehouse")}
               value={warehouseId}
-              onChange={(e) => setWarehouseId(e.target.value)}
-            >
-              <option value="">—</option>
-              {warehouses.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {locale === "ar" ? w.nameAr : w.nameEn}
-                </option>
-              ))}
-            </select>
+              onChange={setWarehouseId}
+              options={warehouseOptions}
+              placeholder="—"
+              searchPlaceholder={to(locale, "ops.search")}
+            />
           </label>
           <label className="block min-w-0">
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {to(locale, "po.item")}
             </span>
-            <select
+            <EntitySelect
+              quickCreate="item"
               className={inputClass}
+              label={to(locale, "po.item")}
               value={itemId}
-              onChange={(e) => setItemId(e.target.value)}
-            >
-              <option value="">—</option>
-              {items.map((i) => (
-                <option key={i.id} value={i.id}>
-                  {i.itemCode} — {locale === "ar" ? i.nameAr : i.nameEn}
-                </option>
-              ))}
-            </select>
+              onChange={setItemId}
+              options={itemOptions}
+              placeholder="—"
+              searchPlaceholder={to(locale, "ops.search")}
+            />
           </label>
 
           {warehouseId && itemId ? (
@@ -519,17 +558,14 @@ function AdjustmentsInner() {
                 <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
                   {to(locale, "stock.reason")}
                 </span>
-                <select
+                <SearchableEntitySelect
                   className={inputClass}
+                  label={to(locale, "stock.reason")}
                   value={reasonPreset}
-                  onChange={(e) => setReasonPreset(e.target.value)}
-                >
-                  {ADJUST_REASONS.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {locale === "ar" ? r.ar : r.en}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setReasonPreset}
+                  options={adjustReasonOptions}
+                  searchPlaceholder={to(locale, "ops.search")}
+                />
               </label>
               <label className="block min-w-0">
                 <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
@@ -717,18 +753,16 @@ function AdjustmentsInner() {
             value={listQuery}
             onChange={(e) => setListQuery(e.target.value)}
           />
-          <select
+          <SearchableEntitySelect
             className={`${inputClass} w-auto min-w-[10rem]`}
-            aria-label={to(locale, "stock.filterType")}
+            label={to(locale, "stock.filterType")}
             value={dirFilter}
-            onChange={(e) =>
-              setDirFilter(e.target.value as "" | "increase" | "decrease")
+            onChange={(id) =>
+              setDirFilter(id as "" | "increase" | "decrease")
             }
-          >
-            <option value="">{to(locale, "stock.filterTypeAll")}</option>
-            <option value="increase">{to(locale, "stock.kpi.adjUp")}</option>
-            <option value="decrease">{to(locale, "stock.kpi.adjDown")}</option>
-          </select>
+            options={dirFilterOptions}
+            searchPlaceholder={to(locale, "ops.search")}
+          />
         </div>
         {adjustmentRows.length === 0 ? (
           <p className="p-6 text-center text-[13px] text-[var(--am-text-secondary)]">

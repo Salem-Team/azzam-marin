@@ -20,6 +20,7 @@ import {
 import { ItemCodeSelect } from "@/components/items/item-code-select";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { WizardStepper } from "@/components/ui/wizard-stepper";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { WorldCountrySelect } from "@/components/ui/world-country-select";
 import { tc, tcCount, type CatalogKey } from "@/i18n/catalog";
 import { cn } from "@/lib/cn";
@@ -237,6 +238,44 @@ function SparePartWizardBody({
         ...listItems().map((i) => i.unitOfMeasure),
       ]),
     [values.unitOfMeasure],
+  );
+
+  const partCategoryOptions = useMemo(
+    () =>
+      CATEGORIES.map((c) => ({
+        id: c,
+        label: tc(locale, `spare.category.${c}` as CatalogKey),
+      })),
+    [locale],
+  );
+
+  const manufacturerOptions = useMemo(
+    () =>
+      manufacturers.map((m) => ({ id: m, label: m, keywords: m })),
+    [manufacturers],
+  );
+
+  const unitOptions = useMemo(
+    () => units.map((u) => ({ id: u, label: u })),
+    [units],
+  );
+
+  const spareStatusOptions = useMemo(
+    () =>
+      (["active", "inactive", "discontinued"] as const).map((s) => ({
+        id: s,
+        label: tc(locale, `items.status.${s}` as CatalogKey),
+      })),
+    [locale],
+  );
+
+  const compatDegreeOptions = useMemo(
+    () =>
+      COMPATIBILITY_DEGREES.map((d) => ({
+        id: d,
+        label: tc(locale, `spare.compat.degree.${d}`),
+      })),
+    [locale],
   );
 
   const stepLabels = useMemo(
@@ -698,39 +737,31 @@ function SparePartWizardBody({
                 hint={tc(locale, "spare.wizard.classifyHint")}
               />
               <Field label={tc(locale, "spare.filter.category")}>
-                <select
-                  className={fieldClass}
+                <SearchableEntitySelect
+                  label={tc(locale, "spare.filter.category")}
+                  className="mt-1"
                   value={values.partCategory}
-                  onChange={(e) =>
-                    setField("partCategory", e.target.value as PartCategoryId)
+                  onChange={(id) =>
+                    setField("partCategory", id as PartCategoryId)
                   }
-                >
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {tc(locale, `spare.category.${c}` as CatalogKey)}
-                    </option>
-                  ))}
-                </select>
+                  options={partCategoryOptions}
+                />
               </Field>
               <Field
                 label={`${tc(locale, "catalog.filter.manufacturer")} *`}
                 error={errors.manufacturer}
               >
-                <select
-                  className={cn(
-                    fieldClass,
-                    errors.manufacturer && "border-[var(--am-danger-600)]",
-                  )}
+                <SearchableEntitySelect
+                  label={tc(locale, "catalog.filter.manufacturer")}
+                  required
+                  invalid={Boolean(errors.manufacturer)}
+                  className="mt-1"
+                  creatable
+                  addAriaLabel={locale === "ar" ? "إضافة شركة مصنعة" : "Add manufacturer"}
                   value={values.manufacturer}
-                  onChange={(e) => setField("manufacturer", e.target.value)}
-                  aria-invalid={Boolean(errors.manufacturer)}
-                >
-                  {manufacturers.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(id) => setField("manufacturer", id)}
+                  options={manufacturerOptions}
+                />
               </Field>
               <div className="min-w-0 sm:col-span-2">
                 <WorldCountrySelect
@@ -777,22 +808,17 @@ function SparePartWizardBody({
                 label={`${tc(locale, "items.col.uom")} *`}
                 error={errors.unitOfMeasure}
               >
-                <select
-                  className={cn(
-                    fieldClass,
-                    errors.unitOfMeasure && "border-[var(--am-danger-600)]",
-                  )}
-                  dir="ltr"
+                <SearchableEntitySelect
+                  label={tc(locale, "items.col.uom")}
+                  required
+                  invalid={Boolean(errors.unitOfMeasure)}
+                  className="mt-1"
+                  creatable
+                  addAriaLabel={locale === "ar" ? "إضافة وحدة" : "Add unit"}
                   value={values.unitOfMeasure}
-                  onChange={(e) => setField("unitOfMeasure", e.target.value)}
-                  aria-invalid={Boolean(errors.unitOfMeasure)}
-                >
-                  {units.map((u) => (
-                    <option key={u} value={u}>
-                      {u}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(id) => setField("unitOfMeasure", id)}
+                  options={unitOptions}
+                />
               </Field>
               <Field
                 label={tc(locale, "items.col.minStock")}
@@ -840,24 +866,18 @@ function SparePartWizardBody({
                 />
               </Field>
               <Field label={tc(locale, "spare.filter.status")}>
-                <select
-                  className={fieldClass}
+                <SearchableEntitySelect
+                  label={tc(locale, "spare.filter.status")}
+                  className="mt-1"
                   value={values.status}
-                  onChange={(e) =>
+                  onChange={(id) =>
                     setField(
                       "status",
-                      e.target.value as SparePartFormValues["status"],
+                      id as SparePartFormValues["status"],
                     )
                   }
-                >
-                  {(["active", "inactive", "discontinued"] as const).map(
-                    (s) => (
-                      <option key={s} value={s}>
-                        {tc(locale, `items.status.${s}` as CatalogKey)}
-                      </option>
-                    ),
-                  )}
-                </select>
+                  options={spareStatusOptions}
+                />
               </Field>
               <Field label={tc(locale, "items.overview.description")}>
                 <input
@@ -1000,23 +1020,15 @@ function SparePartWizardBody({
                             </span>
                           </label>
                           {checked ? (
-                            <select
-                              className="am-focus-ring h-8 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2 text-[11px]"
+                            <SearchableEntitySelect
+                              label={tc(locale, "spare.compat.degree")}
+                              className="min-w-[7.5rem]"
                               value={link?.degree ?? "exact"}
-                              onChange={(e) =>
-                                setAltDegree(
-                                  alt.id,
-                                  e.target.value as CompatibilityDegreeId,
-                                )
+                              onChange={(id) =>
+                                setAltDegree(alt.id, id as CompatibilityDegreeId)
                               }
-                              aria-label={tc(locale, "spare.compat.degree")}
-                            >
-                              {COMPATIBILITY_DEGREES.map((d) => (
-                                <option key={d} value={d}>
-                                  {tc(locale, `spare.compat.degree.${d}`)}
-                                </option>
-                              ))}
-                            </select>
+                              options={compatDegreeOptions}
+                            />
                           ) : null}
                         </div>
                       );

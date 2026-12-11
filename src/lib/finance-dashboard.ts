@@ -10,6 +10,7 @@ import { listClientActivity } from "@/lib/client-activity-store";
 import { listArAgingRows } from "@/lib/customer-ar";
 import {
   isoDateInRange,
+  isoDateString,
   type DateRangeValue,
 } from "@/lib/date-range";
 import { convertUsdToEgp } from "@/lib/exchange-rates-store";
@@ -61,7 +62,7 @@ export function buildFinancePeriodTotals(
   period?: DateRangeValue,
 ): FinancePeriodTotals {
   const asOf = period
-    ? period.end.toISOString().slice(0, 10)
+    ? isoDateString(period.end)
     : new Date().toISOString().slice(0, 10);
 
   let salesUsd = 0;

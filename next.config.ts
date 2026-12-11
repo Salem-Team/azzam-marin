@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const liveLocal = process.env.AZZAM_LIVE === "1";
 
 const nextConfig: NextConfig = {
+  // Browser automation / CDP often hits 127.0.0.1 while `next dev` binds localhost.
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,

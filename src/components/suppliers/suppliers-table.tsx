@@ -36,7 +36,6 @@ interface SuppliersTableProps {
   selectedIds: ReadonlySet<string>;
   onToggleSelect: (id: string) => void;
   onToggleSelectAll: (ids: readonly string[]) => void;
-  onPreview: (supplier: SupplierRecord) => void;
   onEdit: (supplier: SupplierRecord) => void;
   onToggleStatus: (supplier: SupplierRecord) => void;
   onRemove: (supplier: SupplierRecord) => void;
@@ -58,7 +57,6 @@ export function SuppliersTable({
   selectedIds,
   onToggleSelect,
   onToggleSelectAll,
-  onPreview,
   onEdit,
   onToggleStatus,
   onRemove,
@@ -93,7 +91,7 @@ export function SuppliersTable({
               <button
                 type="button"
                 className="am-focus-ring grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 rounded-[var(--am-radius-md)] px-0.5 py-0.5 text-start"
-                onClick={() => onPreview(s)}
+                onClick={() => onOpenProfile(s.id)}
                 aria-label={`${ts(locale, "suppliers.openRecord")} ${name}`}
               >
                 <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_6%,var(--am-surface-raised))_100%)] text-[10px] font-bold tracking-wide text-[var(--am-text-primary)] ring-1 ring-[var(--am-border-default)]">
@@ -248,7 +246,7 @@ export function SuppliersTable({
                       <button
                         type="button"
                         className="am-stretched-link flex min-w-0 max-w-[300px] items-center gap-2.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--am-blue-700)]"
-                        onClick={() => onPreview(s)}
+                        onClick={() => onOpenProfile(s.id)}
                         aria-label={`${ts(locale, "suppliers.openRecord")} ${name}`}
                       >
                         <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,color-mix(in_srgb,var(--am-navy-900)_6%,var(--am-surface-raised))_100%)] text-[10px] font-bold tracking-wide text-[var(--am-text-primary)] ring-1 ring-[var(--am-border-default)]">

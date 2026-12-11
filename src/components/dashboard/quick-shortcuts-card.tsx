@@ -67,9 +67,9 @@ export function QuickShortcutsCard() {
     <DashboardCard
       title={td(locale, "shortcut.title")}
       icon={<Zap className="size-3.5" aria-hidden />}
-      headerTone="navy"
+      headerTone="tab"
       className="min-h-0"
-      bodyClassName="flex min-h-0 flex-1 flex-col p-2.5"
+      bodyClassName="flex min-h-0 flex-1 flex-col p-3"
     >
       {/* Force RTL so tile order matches the client mock regardless of page dir. */}
       <div
@@ -83,22 +83,17 @@ export function QuickShortcutsCard() {
               key={item.id}
               href={item.href}
               className={cn(
-                "group flex min-h-0 min-w-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[10px] border border-[color-mix(in_srgb,var(--am-blue-700)_20%,var(--am-border-default))] px-1 py-1.5 text-center outline-none am-transition-colors",
-                "bg-[color-mix(in_srgb,var(--am-blue-700)_9%,white)]",
-                "hover:border-[var(--am-blue-700)] hover:bg-[color-mix(in_srgb,var(--am-blue-700)_14%,white)] hover:shadow-[var(--am-shadow-card)]",
+                "group flex min-h-0 min-w-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-[10px] border border-[color-mix(in_srgb,var(--am-blue-700)_16%,var(--am-border-default))] bg-[var(--am-surface-raised)] px-1 py-2 text-center outline-none am-transition-colors",
+                "shadow-[0_1px_6px_rgba(8,60,130,0.07)]",
+                "hover:border-[var(--am-blue-700)] hover:bg-[color-mix(in_srgb,var(--am-blue-700)_6%,var(--am-surface-raised))] hover:shadow-[var(--am-shadow-card)]",
                 "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]",
               )}
             >
-              <span
-                className={cn(
-                  "inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] text-white am-transition-transform",
-                  "bg-[var(--am-blue-700)] shadow-[0_4px_10px_rgba(8,117,225,0.35)]",
-                  "group-hover:scale-[1.04] group-hover:bg-[var(--am-action-primary-hover)]",
-                )}
-              >
-                <Icon className="size-[16px] text-white" aria-hidden />
-              </span>
-              <span className="line-clamp-2 max-w-full px-0.5 text-[10.5px] font-semibold leading-tight text-[var(--am-text-primary)] sm:text-[11.5px]">
+              <Icon
+                className="size-7 shrink-0 text-[var(--am-blue-700)] am-transition-transform group-hover:scale-[1.06] xl:size-8"
+                aria-hidden
+              />
+              <span className="line-clamp-2 max-w-full px-0.5 text-[11px] font-bold leading-tight text-[var(--am-text-primary)] sm:text-[12px]">
                 {td(locale, item.labelKey as DashboardKey)}
               </span>
             </Link>

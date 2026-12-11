@@ -5,6 +5,7 @@ import { Download } from "lucide-react";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ta2 } from "@/i18n/annex02";
 import { to } from "@/i18n/ops";
 import { todayIsoDate } from "@/lib/browser-entity-store";
@@ -128,33 +129,37 @@ export function SupplierPurchasePricesWorkspace() {
         <div className="grid gap-2 border-b border-[var(--am-border-default)] p-3 sm:grid-cols-2">
           <label className="block text-[11px] font-semibold text-[var(--am-text-muted)]">
             {ta2(locale, "annex02.sph.item")}
-            <select
+            <SearchableEntitySelect
               className={`${inputClass} mt-1`}
+              label={ta2(locale, "annex02.sph.item")}
               value={itemId}
-              onChange={(e) => setItemId(e.target.value)}
-            >
-              <option value="">—</option>
-              {items.map((i) => (
-                <option key={i.id} value={i.id}>
-                  {i.itemCode}
-                </option>
-              ))}
-            </select>
+              options={[
+                { id: "", label: "—" },
+                ...items.map((i) => ({
+                  id: i.id,
+                  label: i.itemCode,
+                  secondary: i.id,
+                })),
+              ]}
+              onChange={setItemId}
+            />
           </label>
           <label className="block text-[11px] font-semibold text-[var(--am-text-muted)]">
             {ta2(locale, "annex02.sph.supplier")}
-            <select
+            <SearchableEntitySelect
               className={`${inputClass} mt-1`}
+              label={ta2(locale, "annex02.sph.supplier")}
               value={supplierId}
-              onChange={(e) => setSupplierId(e.target.value)}
-            >
-              <option value="">—</option>
-              {suppliers.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.code}
-                </option>
-              ))}
-            </select>
+              options={[
+                { id: "", label: "—" },
+                ...suppliers.map((s) => ({
+                  id: s.id,
+                  label: s.code,
+                  keywords: s.id,
+                })),
+              ]}
+              onChange={setSupplierId}
+            />
           </label>
         </div>
 

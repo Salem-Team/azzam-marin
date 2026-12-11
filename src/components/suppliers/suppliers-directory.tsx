@@ -15,17 +15,16 @@ import {
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { SupplierCreateWizard } from "@/components/suppliers/supplier-create-wizard";
-import { SupplierPreviewDrawer } from "@/components/suppliers/supplier-preview-drawer";
 import { SupplierRemoveDialog } from "@/components/suppliers/supplier-remove-dialog";
 import { SupplierStatusDialog } from "@/components/suppliers/supplier-status-dialog";
 import { SupplierSummary } from "@/components/suppliers/supplier-summary";
 import { SuppliersTable } from "@/components/suppliers/suppliers-table";
 import { PaginationBar } from "@/components/ui/pagination-bar";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { SUPPLIER_COUNTRY_LABELS } from "@/config/mock-suppliers";
 import { ts, tsCount, type SupplierKey } from "@/i18n/suppliers";
 import type { DateRangeValue } from "@/lib/date-range";
-import { cn } from "@/lib/cn";
 import { supplierDetailsHref } from "@/lib/record-routes";
 import {
   DEFAULT_SUPPLIER_FILTERS,
@@ -102,7 +101,6 @@ function SuppliersDirectoryInner() {
   const [statusNext, setStatusNext] = useState<SupplierStatus | null>(null);
   const [statusSubmitting, setStatusSubmitting] = useState(false);
   const [importNoteOpen, setImportNoteOpen] = useState(false);
-  const [previewId, setPreviewId] = useState<string | null>(null);
 
   // Debounce search into committed filters
   useEffect(() => {
@@ -130,11 +128,6 @@ function SuppliersDirectoryInner() {
     [suppliers, filters, locale, period],
   );
 
-  const previewSupplier =
-    previewId != null
-      ? (suppliers.find((s) => s.id === previewId) ?? null)
-      : null;
-
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, pageCount);
 
@@ -147,6 +140,149 @@ function SuppliersDirectoryInner() {
     periodActive: periodIsActive(period),
     queryActive: Boolean(filters.query.trim()),
   });
+
+  const filterAllLabel = ts(locale, "suppliers.filter.all");
+
+  const countryFilterOptions = useMemo(
+    () => [
+      { id: "all", label: filterAllLabel },
+      ...COUNTRIES.map((code) => ({
+        id: code,
+        label:
+          locale === "ar"
+            ? SUPPLIER_COUNTRY_LABELS[code].ar
+            : SUPPLIER_COUNTRY_LABELS[code].en,
+        keywords: code,
+      })),
+    ],
+    [locale, filterAllLabel],
+  );
+
+  const categoryFilterOptions = useMemo(
+    () => [
+      { id: "all", label: filterAllLabel },
+      ...CATEGORIES.map((c) => ({
+        id: c,
+        label: ts(locale, `suppliers.category.${c}`),
+      })),
+    ],
+    [locale, filterAllLabel],
+  );
+
+  const statusFilterOptions = useMemo(
+    () => [
+      { id: "all", label: filterAllLabel },
+      {
+        id: "active",
+        label: ts(locale, "suppliers.status.active"),
+      },
+      {
+        id: "inactive",
+        label: ts(locale, "suppliers.status.inactive"),
+      },
+    ],
+    [locale, filterAllLabel],
+  );
+
+  const balanceFilterOptions = useMemo(
+    () => [
+      { id: "all", label: filterAllLabel },
+      {
+        id: "withBalance",
+        label: ts(locale, "suppliers.filter.withBalance"),
+      },
+      {
+        id: "zeroBalance",
+        label: ts(locale, "suppliers.filter.zeroBalance"),
+      },
+    ],
+    [locale, filterAllLabel],
+  );
+
+  const sortFilterOptions = useMemo(
+    () =>
+      (
+        [
+          "nameAsc",
+          "nameDesc",
+          "balanceDesc",
+          "purchasesDesc",
+          "lastTxDesc",
+        ] as const
+      ).map((sort) => ({
+        id: sort,
+        label: ts(locale, `suppliers.sort.${sort}`),
+      })),
+    [locale],
+  );
+
+  const statusToolbarOptions = useMemo(
+    () => [
+      {
+        id: "all",
+        label: `${ts(locale, "suppliers.filter.status")}: ${filterAllLabel}`,
+      },
+      {
+        id: "active",
+        label: ts(locale, "suppliers.status.active"),
+      },
+      {
+        id: "inactive",
+        label: ts(locale, "suppliers.status.inactive"),
+      },
+    ],
+    [locale, filterAllLabel],
+  );
+
+  const categoryToolbarOptions = useMemo(
+    () => [
+      {
+        id: "all",
+        label: `${ts(locale, "suppliers.filter.category")}: ${filterAllLabel}`,
+      },
+      ...CATEGORIES.map((c) => ({
+        id: c,
+        label: ts(locale, `suppliers.category.${c}`),
+      })),
+    ],
+    [locale, filterAllLabel],
+  );
+
+  const countryToolbarOptions = useMemo(
+    () => [
+      {
+        id: "all",
+        label: `${ts(locale, "suppliers.filter.country")}: ${filterAllLabel}`,
+      },
+      ...COUNTRIES.map((code) => ({
+        id: code,
+        label:
+          locale === "ar"
+            ? SUPPLIER_COUNTRY_LABELS[code].ar
+            : SUPPLIER_COUNTRY_LABELS[code].en,
+        keywords: code,
+      })),
+    ],
+    [locale, filterAllLabel],
+  );
+
+  const balanceToolbarOptions = useMemo(
+    () => [
+      {
+        id: "all",
+        label: `${ts(locale, "suppliers.filter.balance")}: ${filterAllLabel}`,
+      },
+      {
+        id: "withBalance",
+        label: ts(locale, "suppliers.filter.withBalance"),
+      },
+      {
+        id: "zeroBalance",
+        label: ts(locale, "suppliers.filter.zeroBalance"),
+      },
+    ],
+    [locale, filterAllLabel],
+  );
 
   function openAdd() {
     setCreateKey((k) => k + 1);
@@ -243,7 +379,6 @@ function SuppliersDirectoryInner() {
         next.delete(removeTarget.id);
         return next;
       });
-      if (previewId === removeTarget.id) setPreviewId(null);
       setRemoveTarget(null);
       setRemovePlan(null);
     } finally {
@@ -305,130 +440,97 @@ function SuppliersDirectoryInner() {
     });
   }
 
-  const selectClass =
-    "am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2.5 text-[12.5px] font-medium text-[var(--am-text-primary)] hover:bg-[var(--am-surface-raised)]";
-
   const filterFields = (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <label className="block min-w-0">
-        <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
+      <div className="block min-w-0">
+        <span className="mb-1 block text-[12px] font-semibold text-[var(--am-text-secondary)]">
           {ts(locale, "suppliers.filter.country")}
         </span>
-        <select
-          className={cn(selectClass, "mt-1 w-full")}
+        <SearchableEntitySelect
+          label={ts(locale, "suppliers.filter.country")}
+          className="w-full"
           value={draftFilters.country}
-          onChange={(e) =>
+          onChange={(id) =>
             setDraftFilters((prev) => ({
               ...prev,
-              country: e.target.value as SupplierCountryCode | "all",
+              country: id as SupplierCountryCode | "all",
             }))
           }
-        >
-          <option value="all">{ts(locale, "suppliers.filter.all")}</option>
-          {COUNTRIES.map((code) => (
-            <option key={code} value={code}>
-              {locale === "ar"
-                ? SUPPLIER_COUNTRY_LABELS[code].ar
-                : SUPPLIER_COUNTRY_LABELS[code].en}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="block min-w-0">
-        <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
+          options={countryFilterOptions}
+          placeholder={filterAllLabel}
+        />
+      </div>
+      <div className="block min-w-0">
+        <span className="mb-1 block text-[12px] font-semibold text-[var(--am-text-secondary)]">
           {ts(locale, "suppliers.filter.category")}
         </span>
-        <select
-          className={cn(selectClass, "mt-1 w-full")}
+        <SearchableEntitySelect
+          label={ts(locale, "suppliers.filter.category")}
+          className="w-full"
           value={draftFilters.category}
-          onChange={(e) =>
+          onChange={(id) =>
             setDraftFilters((prev) => ({
               ...prev,
-              category: e.target.value as SupplierCategoryId | "all",
+              category: id as SupplierCategoryId | "all",
             }))
           }
-        >
-          <option value="all">{ts(locale, "suppliers.filter.all")}</option>
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {ts(locale, `suppliers.category.${c}`)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="block min-w-0">
-        <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
+          options={categoryFilterOptions}
+          placeholder={filterAllLabel}
+        />
+      </div>
+      <div className="block min-w-0">
+        <span className="mb-1 block text-[12px] font-semibold text-[var(--am-text-secondary)]">
           {ts(locale, "suppliers.filter.status")}
         </span>
-        <select
-          className={cn(selectClass, "mt-1 w-full")}
+        <SearchableEntitySelect
+          label={ts(locale, "suppliers.filter.status")}
+          className="w-full"
           value={draftFilters.status}
-          onChange={(e) =>
+          onChange={(id) =>
             setDraftFilters((prev) => ({
               ...prev,
-              status: e.target.value as SupplierStatus | "all",
+              status: id as SupplierStatus | "all",
             }))
           }
-        >
-          <option value="all">{ts(locale, "suppliers.filter.all")}</option>
-          <option value="active">{ts(locale, "suppliers.status.active")}</option>
-          <option value="inactive">
-            {ts(locale, "suppliers.status.inactive")}
-          </option>
-        </select>
-      </label>
-      <label className="block min-w-0">
-        <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
+          options={statusFilterOptions}
+          placeholder={filterAllLabel}
+        />
+      </div>
+      <div className="block min-w-0">
+        <span className="mb-1 block text-[12px] font-semibold text-[var(--am-text-secondary)]">
           {ts(locale, "suppliers.filter.balance")}
         </span>
-        <select
-          className={cn(selectClass, "mt-1 w-full")}
+        <SearchableEntitySelect
+          label={ts(locale, "suppliers.filter.balance")}
+          className="w-full"
           value={draftFilters.balance}
-          onChange={(e) =>
+          onChange={(id) =>
             setDraftFilters((prev) => ({
               ...prev,
-              balance: e.target.value as SupplierFilters["balance"],
+              balance: id as SupplierFilters["balance"],
             }))
           }
-        >
-          <option value="all">{ts(locale, "suppliers.filter.all")}</option>
-          <option value="withBalance">
-            {ts(locale, "suppliers.filter.withBalance")}
-          </option>
-          <option value="zeroBalance">
-            {ts(locale, "suppliers.filter.zeroBalance")}
-          </option>
-        </select>
-      </label>
-      <label className="block min-w-0 sm:col-span-2">
-        <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
+          options={balanceFilterOptions}
+          placeholder={filterAllLabel}
+        />
+      </div>
+      <div className="block min-w-0 sm:col-span-2">
+        <span className="mb-1 block text-[12px] font-semibold text-[var(--am-text-secondary)]">
           {ts(locale, "suppliers.sort.label")}
         </span>
-        <select
-          className={cn(selectClass, "mt-1 w-full")}
+        <SearchableEntitySelect
+          label={ts(locale, "suppliers.sort.label")}
+          className="w-full"
           value={draftFilters.sort}
-          onChange={(e) =>
+          onChange={(id) =>
             setDraftFilters((prev) => ({
               ...prev,
-              sort: e.target.value as SupplierSortId,
+              sort: id as SupplierSortId,
             }))
           }
-        >
-          <option value="nameAsc">{ts(locale, "suppliers.sort.nameAsc")}</option>
-          <option value="nameDesc">
-            {ts(locale, "suppliers.sort.nameDesc")}
-          </option>
-          <option value="balanceDesc">
-            {ts(locale, "suppliers.sort.balanceDesc")}
-          </option>
-          <option value="purchasesDesc">
-            {ts(locale, "suppliers.sort.purchasesDesc")}
-          </option>
-          <option value="lastTxDesc">
-            {ts(locale, "suppliers.sort.lastTxDesc")}
-          </option>
-        </select>
-      </label>
+          options={sortFilterOptions}
+        />
+      </div>
     </div>
   );
 
@@ -459,7 +561,7 @@ function SuppliersDirectoryInner() {
 
       <PageSurface
         fill={false}
-        className="min-w-0 max-w-full overflow-x-clip p-0 shadow-[var(--am-shadow-card)]"
+        className="min-w-0 max-w-full p-0 shadow-[var(--am-shadow-card)]"
       >
         <div className="flex flex-col gap-2.5 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,var(--am-surface-raised))] px-3 py-3 sm:px-4">
           <div className="flex flex-col gap-2">
@@ -518,126 +620,71 @@ function SuppliersDirectoryInner() {
 
           {/* Filter row */}
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              className={cn(selectClass, "min-w-0 flex-1 sm:flex-none")}
+            <SearchableEntitySelect
+              label={ts(locale, "suppliers.filter.status")}
+              className="min-w-0 flex-1 sm:flex-none sm:min-w-[9rem]"
               value={filters.status}
-              onChange={(e) => {
+              onChange={(id) => {
                 setFilters((prev) => ({
                   ...prev,
-                  status: e.target.value as SupplierStatus | "all",
+                  status: id as SupplierStatus | "all",
                 }));
                 setPage(1);
               }}
-              aria-label={ts(locale, "suppliers.filter.status")}
-            >
-              <option value="all">
-                {ts(locale, "suppliers.filter.status")}:{" "}
-                {ts(locale, "suppliers.filter.all")}
-              </option>
-              <option value="active">
-                {ts(locale, "suppliers.status.active")}
-              </option>
-              <option value="inactive">
-                {ts(locale, "suppliers.status.inactive")}
-              </option>
-            </select>
-            <select
-              className={cn(selectClass, "min-w-0 flex-1 sm:flex-none")}
+              options={statusToolbarOptions}
+            />
+            <SearchableEntitySelect
+              label={ts(locale, "suppliers.filter.category")}
+              className="min-w-0 flex-1 sm:flex-none sm:min-w-[9rem]"
               value={filters.category}
-              onChange={(e) => {
+              onChange={(id) => {
                 setFilters((prev) => ({
                   ...prev,
-                  category: e.target.value as SupplierCategoryId | "all",
+                  category: id as SupplierCategoryId | "all",
                 }));
                 setPage(1);
               }}
-              aria-label={ts(locale, "suppliers.filter.category")}
-            >
-              <option value="all">
-                {ts(locale, "suppliers.filter.category")}:{" "}
-                {ts(locale, "suppliers.filter.all")}
-              </option>
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {ts(locale, `suppliers.category.${c}`)}
-                </option>
-              ))}
-            </select>
-            <select
-              className={cn(selectClass, "hidden min-w-0 sm:block")}
+              options={categoryToolbarOptions}
+            />
+            <SearchableEntitySelect
+              label={ts(locale, "suppliers.filter.country")}
+              className="hidden min-w-0 sm:block sm:min-w-[9rem]"
               value={filters.country}
-              onChange={(e) => {
+              onChange={(id) => {
                 setFilters((prev) => ({
                   ...prev,
-                  country: e.target.value as SupplierCountryCode | "all",
+                  country: id as SupplierCountryCode | "all",
                 }));
                 setPage(1);
               }}
-              aria-label={ts(locale, "suppliers.filter.country")}
-            >
-              <option value="all">
-                {ts(locale, "suppliers.filter.country")}:{" "}
-                {ts(locale, "suppliers.filter.all")}
-              </option>
-              {COUNTRIES.map((code) => (
-                <option key={code} value={code}>
-                  {locale === "ar"
-                    ? SUPPLIER_COUNTRY_LABELS[code].ar
-                    : SUPPLIER_COUNTRY_LABELS[code].en}
-                </option>
-              ))}
-            </select>
-            <select
-              className={cn(selectClass, "hidden md:block")}
+              options={countryToolbarOptions}
+            />
+            <SearchableEntitySelect
+              label={ts(locale, "suppliers.filter.balance")}
+              className="hidden min-w-[9rem] md:block"
               value={filters.balance}
-              onChange={(e) => {
+              onChange={(id) => {
                 setFilters((prev) => ({
                   ...prev,
-                  balance: e.target.value as SupplierFilters["balance"],
+                  balance: id as SupplierFilters["balance"],
                 }));
                 setPage(1);
               }}
-              aria-label={ts(locale, "suppliers.filter.balance")}
-            >
-              <option value="all">
-                {ts(locale, "suppliers.filter.balance")}:{" "}
-                {ts(locale, "suppliers.filter.all")}
-              </option>
-              <option value="withBalance">
-                {ts(locale, "suppliers.filter.withBalance")}
-              </option>
-              <option value="zeroBalance">
-                {ts(locale, "suppliers.filter.zeroBalance")}
-              </option>
-            </select>
-            <select
-              className={cn(selectClass, "hidden lg:block")}
+              options={balanceToolbarOptions}
+            />
+            <SearchableEntitySelect
+              label={ts(locale, "suppliers.sort.label")}
+              className="hidden min-w-[9rem] lg:block"
               value={filters.sort}
-              onChange={(e) => {
+              onChange={(id) => {
                 setFilters((prev) => ({
                   ...prev,
-                  sort: e.target.value as SupplierSortId,
+                  sort: id as SupplierSortId,
                 }));
                 setPage(1);
               }}
-              aria-label={ts(locale, "suppliers.sort.label")}
-            >
-              <option value="nameAsc">
-                {ts(locale, "suppliers.sort.nameAsc")}
-              </option>
-              <option value="nameDesc">
-                {ts(locale, "suppliers.sort.nameDesc")}
-              </option>
-              <option value="balanceDesc">
-                {ts(locale, "suppliers.sort.balanceDesc")}
-              </option>
-              <option value="purchasesDesc">
-                {ts(locale, "suppliers.sort.purchasesDesc")}
-              </option>
-              <option value="lastTxDesc">
-                {ts(locale, "suppliers.sort.lastTxDesc")}
-              </option>
-            </select>
+              options={sortFilterOptions}
+            />
             <button
               type="button"
               className="am-focus-ring relative inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-blue-700)_28%,var(--am-border-default))] bg-[var(--am-blue-100)] px-3 text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:bg-[color-mix(in_srgb,var(--am-blue-100)_70%,var(--am-surface-raised))]"
@@ -788,7 +835,6 @@ function SuppliersDirectoryInner() {
               selectedIds={selectedIds}
               onToggleSelect={toggleSelect}
               onToggleSelectAll={toggleSelectAll}
-              onPreview={(s) => setPreviewId(s.id)}
               onEdit={openEdit}
               onToggleStatus={handleToggleStatus}
               onRemove={openRemove}
@@ -827,17 +873,6 @@ function SuppliersDirectoryInner() {
           />
         ) : null}
       </PageSurface>
-
-      <SupplierPreviewDrawer
-        open={previewId != null}
-        supplier={previewSupplier}
-        locale={locale}
-        onClose={() => setPreviewId(null)}
-        onEdit={(s) => {
-          setPreviewId(null);
-          openEdit(s);
-        }}
-      />
 
       {filtersOpen ? (
         <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-4">

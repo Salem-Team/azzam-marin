@@ -15,6 +15,7 @@ import {
 import { CrossRefCompatBadge } from "@/components/cross-reference/cross-ref-compat-badge";
 import { CrossRefPartPicker } from "@/components/cross-reference/cross-ref-part-picker";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { WizardStepper } from "@/components/ui/wizard-stepper";
 import { tc, tcCount, type CatalogKey } from "@/i18n/catalog";
 import {
@@ -464,56 +465,59 @@ function CrossRefWizardBody({
                 title={tc(locale, "xref.wizard.step2")}
               />
               <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-4">
-                <label className="grid min-w-0 gap-0.5">
+                <div className="grid min-w-0 gap-0.5">
                   <span className={labelClass}>
                     {tc(locale, "xref.form.relationshipType")}
                   </span>
-                  <select
-                    className={fieldClass}
+                  <SearchableEntitySelect
+                    label={tc(locale, "xref.form.relationshipType")}
                     value={relationshipKind}
                     disabled={busy}
-                    onChange={(e) => {
-                      const kind = e.target.value as CrossRefRelationshipKind;
+                    onChange={(id) => {
+                      const kind = id as CrossRefRelationshipKind;
                       setRelationshipKind(kind);
                       const currentKind = relationshipKindFromDegree(degree);
                       if (currentKind !== kind) {
                         setDegree(kindToDefaultDegree(kind));
                       }
                     }}
-                  >
-                    <option value="alternative">
-                      {tc(locale, "xref.kind.alternative")}
-                    </option>
-                    <option value="compatible">
-                      {tc(locale, "xref.kind.compatible")}
-                    </option>
-                  </select>
-                </label>
+                    options={[
+                      {
+                        id: "alternative",
+                        label: tc(locale, "xref.kind.alternative"),
+                      },
+                      {
+                        id: "compatible",
+                        label: tc(locale, "xref.kind.compatible"),
+                      },
+                    ]}
+                    searchPlaceholder={locale === "ar" ? "بحث…" : "Search…"}
+                  />
+                </div>
 
-                <label className="grid min-w-0 gap-0.5">
+                <div className="grid min-w-0 gap-0.5">
                   <span className={labelClass}>
                     {tc(locale, "xref.form.degree")}
                   </span>
-                  <select
-                    className={fieldClass}
+                  <SearchableEntitySelect
+                    label={tc(locale, "xref.form.degree")}
                     value={degree}
                     disabled={busy}
-                    onChange={(e) => {
-                      const next = e.target.value as CompatibilityDegreeId;
+                    onChange={(id) => {
+                      const next = id as CompatibilityDegreeId;
                       setDegree(next);
                       setRelationshipKind(relationshipKindFromDegree(next));
                     }}
-                  >
-                    {COMPATIBILITY_DEGREES.map((d) => (
-                      <option key={d} value={d}>
-                        {tc(locale, `spare.compat.degree.${d}`)}
-                      </option>
-                    ))}
-                  </select>
+                    options={COMPATIBILITY_DEGREES.map((d) => ({
+                      id: d,
+                      label: tc(locale, `spare.compat.degree.${d}`),
+                    }))}
+                    searchPlaceholder={locale === "ar" ? "بحث…" : "Search…"}
+                  />
                   <span className="mt-1.5">
                     <CrossRefCompatBadge degree={degree} locale={locale} />
                   </span>
-                </label>
+                </div>
               </div>
             </section>
           ) : null}

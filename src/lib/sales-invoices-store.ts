@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import { buildDashboardSalesSeed } from "@/config/mock-dashboard-ops";
 import {
   scheduleStoreEmit,
   generatePrefixedId,
@@ -125,8 +126,13 @@ function applyStored() {
   if (hydrated || !canUseBrowserStorage()) return;
   hydrated = true;
   const stored = loadJsonRecords(STORAGE_KEY, isInvoice, normalize);
-  invoices = stored ?? [];
-  if (!stored) persist();
+  // Empty session → install dashboard demo pack so KPIs/charts are visible.
+  if (!stored || stored.length === 0) {
+    invoices = buildDashboardSalesSeed().map(normalize);
+    persist();
+    return;
+  }
+  invoices = stored;
 }
 
 function scheduleHydrate() {
@@ -146,13 +152,15 @@ function ensureHydrated() {
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
-  scheduleHydrate();
-  // Remount after hydrate (Strict Mode / soft nav): notify so React re-reads snapshot.
-  if (hydrated) {
-    queueMicrotask(() => {
-      if (listeners.has(listener)) listener();
-    });
+  if (!hydrated && canUseBrowserStorage()) {
+    applyStored();
+  } else {
+    scheduleHydrate();
   }
+  // Remount after hydrate (Strict Mode / soft nav): notify so React re-reads snapshot.
+  queueMicrotask(() => {
+    if (listeners.has(listener)) listener();
+  });
   return () => {
     listeners.delete(listener);
   };

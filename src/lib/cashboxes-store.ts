@@ -179,19 +179,22 @@ function ensureHydrated() {
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
-  scheduleHydrate();
-  if (hydrated) {
-    queueMicrotask(() => {
-      if (listeners.has(listener)) listener();
-    });
+  // Sync-load before first client snapshot so hooks never stick on an
+  // empty server snapshot while localStorage already has seed cashboxes.
+  if (!hydrated && canUseBrowserStorage()) {
+    applyStored();
+  } else {
+    scheduleHydrate();
   }
+  queueMicrotask(() => {
+    if (listeners.has(listener)) listener();
+  });
   return () => listeners.delete(listener);
 }
 
-const EMPTY: readonly CashboxRecord[] = [];
-
 export function useCashboxes(): readonly CashboxRecord[] {
-  return useSyncExternalStore(subscribe, () => cashboxes, () => EMPTY);
+  // SEED (not []) so hydration matches the in-memory default before LS apply.
+  return useSyncExternalStore(subscribe, () => cashboxes, () => SEED);
 }
 
 export function listCashboxes(): readonly CashboxRecord[] {

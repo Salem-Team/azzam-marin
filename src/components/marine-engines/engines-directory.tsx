@@ -26,6 +26,7 @@ import {
 import { EngineStatusDialog } from "@/components/marine-engines/engine-status-dialog";
 import { EnginesTable } from "@/components/marine-engines/engines-table";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { WorldCountrySelect } from "@/components/ui/world-country-select";
@@ -130,6 +131,51 @@ function EnginesDirectoryInner() {
         .filter(Boolean)
         .sort((a, b) => a.localeCompare(b)),
     [engines],
+  );
+
+  const filterAllLabel = tc(locale, "catalog.filter.all");
+
+  const manufacturerFilterOptions = useMemo(
+    () => [
+      { id: "", label: filterAllLabel },
+      ...manufacturers.map((m) => ({ id: m, label: m, keywords: m })),
+    ],
+    [filterAllLabel, manufacturers],
+  );
+
+  const engineStatusFilterOptions = useMemo(
+    () => [
+      { id: "", label: filterAllLabel },
+      { id: "active", label: tc(locale, "items.status.active") },
+      { id: "inactive", label: tc(locale, "items.status.inactive") },
+    ],
+    [filterAllLabel, locale],
+  );
+
+  const linkStatusFilterOptions = useMemo(
+    () => [
+      { id: "", label: filterAllLabel },
+      { id: "linked", label: tc(locale, "engines.filter.linkLinked") },
+      { id: "unlinked", label: tc(locale, "engines.filter.linkUnlinked") },
+    ],
+    [filterAllLabel, locale],
+  );
+
+  const sortFilterOptions = useMemo(
+    () =>
+      (
+        [
+          "modelAsc",
+          "modelDesc",
+          "hpDesc",
+          "yearDesc",
+          "manufacturerAsc",
+        ] as const
+      ).map((id) => ({
+        id,
+        label: tc(locale, `engines.sort.${id}`),
+      })),
+    [locale],
   );
 
   const extraSearchByEngineId = useMemo(() => {
@@ -453,25 +499,21 @@ function EnginesDirectoryInner() {
               </span>
             </label>
 
-            <label className="min-w-0">
+            <div className="min-w-0">
               <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
                 {tc(locale, "catalog.filter.manufacturer")}
               </span>
-              <select
+              <SearchableEntitySelect
+                label={tc(locale, "catalog.filter.manufacturer")}
                 value={draftFilters.manufacturer}
-                onChange={(e) =>
-                  patchCommittedFilter({ manufacturer: e.target.value })
-                }
-                className={selectClass}
-              >
-                <option value="">{tc(locale, "catalog.filter.all")}</option>
-                {manufacturers.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={(id) => patchCommittedFilter({ manufacturer: id })}
+                options={[
+                  { id: "", label: tc(locale, "catalog.filter.all") },
+                  ...manufacturers.map((m) => ({ id: m, label: m })),
+                ]}
+                placeholder={tc(locale, "catalog.filter.all")}
+              />
+            </div>
 
             <div className="min-w-0">
               <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
@@ -562,52 +604,39 @@ function EnginesDirectoryInner() {
               </div>
             </div>
 
-            <label className="min-w-0">
+            <div className="min-w-0">
               <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
                 {tc(locale, "engines.col.status")}
               </span>
-              <select
+              <SearchableEntitySelect
+                label={tc(locale, "engines.col.status")}
                 value={draftFilters.status}
-                onChange={(e) =>
+                onChange={(id) =>
                   patchCommittedFilter({
-                    status: e.target.value as EngineFilters["status"],
+                    status: id as EngineFilters["status"],
                   })
                 }
-                className={selectClass}
-              >
-                <option value="">{tc(locale, "catalog.filter.all")}</option>
-                <option value="active">
-                  {tc(locale, "items.status.active")}
-                </option>
-                <option value="inactive">
-                  {tc(locale, "items.status.inactive")}
-                </option>
-              </select>
-            </label>
+                options={engineStatusFilterOptions}
+                placeholder={filterAllLabel}
+              />
+            </div>
 
-            <label className="min-w-0">
+            <div className="min-w-0">
               <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
                 {tc(locale, "engines.filter.linkStatus")}
               </span>
-              <select
+              <SearchableEntitySelect
+                label={tc(locale, "engines.filter.linkStatus")}
                 value={draftFilters.linkStatus}
-                onChange={(e) =>
+                onChange={(id) =>
                   patchCommittedFilter({
-                    linkStatus: e.target
-                      .value as EngineFilters["linkStatus"],
+                    linkStatus: id as EngineFilters["linkStatus"],
                   })
                 }
-                className={selectClass}
-              >
-                <option value="">{tc(locale, "catalog.filter.all")}</option>
-                <option value="linked">
-                  {tc(locale, "engines.filter.linkLinked")}
-                </option>
-                <option value="unlinked">
-                  {tc(locale, "engines.filter.linkUnlinked")}
-                </option>
-              </select>
-            </label>
+                options={linkStatusFilterOptions}
+                placeholder={filterAllLabel}
+              />
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -634,33 +663,21 @@ function EnginesDirectoryInner() {
               ) : null}
             </button>
 
-            <label className="ms-auto inline-flex items-center gap-1.5 text-[12px] text-[var(--am-text-secondary)]">
-              <span>{tc(locale, "catalog.sort")}</span>
-              <select
+            <div className="ms-auto inline-flex min-w-[10rem] items-center gap-1.5 text-[12px] text-[var(--am-text-secondary)]">
+              <span className="shrink-0">{tc(locale, "catalog.sort")}</span>
+              <SearchableEntitySelect
+                label={tc(locale, "catalog.sort")}
+                className="min-w-[9rem] flex-1"
                 value={filters.sort}
-                onChange={(e) => {
-                  const sort = e.target.value as EngineSortId;
+                onChange={(id) => {
+                  const sort = id as EngineSortId;
                   setFilters((prev) => ({ ...prev, sort }));
                   setDraftFilters((prev) => ({ ...prev, sort }));
                   setPage(1);
                 }}
-                className="am-focus-ring h-10 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px]"
-              >
-                {(
-                  [
-                    "modelAsc",
-                    "modelDesc",
-                    "hpDesc",
-                    "yearDesc",
-                    "manufacturerAsc",
-                  ] as const
-                ).map((id) => (
-                  <option key={id} value={id}>
-                    {tc(locale, `engines.sort.${id}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={sortFilterOptions}
+              />
+            </div>
           </div>
 
           <p className="text-[12px] text-[var(--am-text-secondary)]">

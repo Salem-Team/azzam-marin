@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { ta2, type Annex02Key } from "@/i18n/annex02";
 import { tsRole } from "@/i18n/settings";
@@ -65,17 +66,16 @@ function CostVisibilityInner() {
       <PageSurface fill={false} className="p-4">
         <label className="block max-w-sm text-[11px] font-semibold text-[var(--am-text-muted)]">
           {ta2(locale, "annex02.cvp.role")}
-          <select
+          <SearchableEntitySelect
             className="am-focus-ring mt-1 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
+            label={ta2(locale, "annex02.cvp.role")}
             value={role}
-            onChange={(e) => setRole(e.target.value as AnnexUserRole)}
-          >
-            {ANNEX_USER_ROLES.map((r) => (
-              <option key={r} value={r}>
-                {tsRole(locale, r)}
-              </option>
-            ))}
-          </select>
+            options={ANNEX_USER_ROLES.map((r) => ({
+              id: r,
+              label: tsRole(locale, r),
+            }))}
+            onChange={(id) => setRole(id as AnnexUserRole)}
+          />
         </label>
 
         <ul className="mt-4 space-y-2">

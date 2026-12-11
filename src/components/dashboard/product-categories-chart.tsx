@@ -128,7 +128,7 @@ export function ProductCategoriesChart({
       href="/reports/sales"
       hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "chart.topCategories")}`}
       icon={<PieIcon className="size-3.5" aria-hidden />}
-      headerTone="navy"
+      headerTone="tab"
       className="min-h-0"
       bodyClassName="flex min-h-0 flex-1 flex-col justify-center overflow-hidden p-3"
       action={
@@ -137,7 +137,7 @@ export function ProductCategoriesChart({
           value={metric}
           options={metricOptions}
           onChange={setMetric}
-          tone="onNavy"
+          tone="default"
         />
       }
     >
@@ -195,7 +195,9 @@ export function ProductCategoriesChart({
           centerSecondary={centerSecondary}
           tooltipFormatter={tooltipFormatter}
           size="md"
-          className="w-full"
+          legendStart
+          fillHeight
+          className="w-full flex-1 min-h-0"
         />
       )}
     </DashboardCard>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   Activity,
@@ -25,6 +25,7 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { OpsKpiStrip } from "@/components/inventory/ops-kpi-strip";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { to } from "@/i18n/ops";
 import { tst } from "@/i18n/stocktaking";
@@ -141,6 +142,17 @@ type LineFilter =
   | "zero"
   | "recount";
 
+const LINE_FILTER_VALUES: readonly LineFilter[] = [
+  "all",
+  "uncounted",
+  "counted",
+  "variance",
+  "positive",
+  "negative",
+  "zero",
+  "recount",
+];
+
 type DetailTab = "count" | "review" | "activity";
 
 function matchesLineFilter(line: StocktakingLine, filter: LineFilter): boolean {
@@ -192,6 +204,15 @@ function SessionInner({ id }: { id: string }) {
     : undefined;
 
   const summary = session ? summarizeStocktaking(session) : null;
+
+  const lineFilterOptions = useMemo(
+    () =>
+      LINE_FILTER_VALUES.map((f) => ({
+        id: f,
+        label: tst(locale, `stk.filter.lines.${f}`),
+      })),
+    [locale],
+  );
 
   const sessionActivity = !session
     ? []
@@ -667,32 +688,17 @@ function SessionInner({ id }: { id: string }) {
               >
                 {formatCount(filteredLines.length, locale)}
               </span>
-              <select
-                className={`${selectClass} ms-auto`}
+              <SearchableEntitySelect
+                className={`${selectClass} ms-auto min-w-[11rem]`}
+                label={tst(locale, "stk.aria.lineFilter")}
                 value={lineFilter}
-                onChange={(e) => {
-                  setLineFilter(e.target.value as LineFilter);
+                onChange={(id) => {
+                  setLineFilter(id as LineFilter);
                   setPage(1);
                 }}
-                aria-label={tst(locale, "stk.aria.lineFilter")}
-              >
-                {(
-                  [
-                    "all",
-                    "uncounted",
-                    "counted",
-                    "variance",
-                    "positive",
-                    "negative",
-                    "zero",
-                    "recount",
-                  ] as const
-                ).map((f) => (
-                  <option key={f} value={f}>
-                    {tst(locale, `stk.filter.lines.${f}`)}
-                  </option>
-                ))}
-              </select>
+                options={lineFilterOptions}
+                searchPlaceholder={tst(locale, "stk.search")}
+              />
               <label className="relative min-w-0 max-w-xs flex-1 sm:flex-none">
                 <Search
                   className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[var(--am-text-secondary)]"

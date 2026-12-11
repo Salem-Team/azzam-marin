@@ -47,8 +47,8 @@ export function ShipmentStatusCard() {
   const share =
     tracked > 0 ? Math.round((counts.inTransit / tracked) * 100) : 0;
 
-  const circumference = 2 * Math.PI * 54;
-  const dash = (share / 100) * circumference;
+  const radius = 52;
+  const circumference = 2 * Math.PI * radius;
 
   const summary = [
     {
@@ -77,85 +77,96 @@ export function ShipmentStatusCard() {
       href="/import-shipments"
       hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "ship.title")}`}
       icon={<Ship className="size-3.5" aria-hidden />}
-      headerTone="navy"
+      headerTone="plain"
       className="min-h-0"
       bodyClassName="flex min-h-0 flex-1 flex-col justify-between gap-2 p-2.5 pt-2"
     >
-      <div className="flex min-h-0 flex-1 items-center gap-3">
-        <div className="relative size-[92px] shrink-0 lg:size-[100px]">
-          <svg
-            viewBox="0 0 128 128"
-            className="size-full -rotate-90"
-            aria-hidden
-          >
-            <circle
-              cx="64"
-              cy="64"
-              r="54"
-              fill="none"
-              stroke="color-mix(in srgb, var(--am-blue-700) 12%, var(--am-surface-page))"
-              strokeWidth="12"
-            />
-            <circle
-              cx="64"
-              cy="64"
-              r="54"
-              fill="none"
-              stroke="var(--am-blue-700)"
-              strokeWidth="12"
-              strokeLinecap="round"
-              strokeDasharray={`${dash} ${circumference}`}
-              className="am-transition-transform"
-            />
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <p className="text-[22px] font-bold leading-none tracking-tight text-[var(--am-text-primary)] lg:text-[24px]">
-              {share}%
-            </p>
-            <p className="mt-0.5 max-w-[5.5rem] text-[9.5px] font-medium leading-snug text-[var(--am-text-secondary)]">
-              {tracked === 0
-                ? td(locale, "ship.emptyLive")
-                : td(locale, "ship.inTransitShare")}
-            </p>
-          </div>
-        </div>
-
-        <ul className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
+      <div className="flex min-h-0 flex-1 items-center justify-between gap-3 px-1">
+        <ul className="flex min-w-0 flex-1 flex-col justify-center gap-3">
           {summary.map((row) => (
-            <li
-              key={row.id}
-              className="flex items-center justify-between gap-2 rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2 py-1.5"
-            >
-              <span className="flex min-w-0 items-center gap-1.5">
-                <span
-                  className="size-2 shrink-0 rounded-full"
-                  style={{ background: row.color }}
-                  aria-hidden
-                />
-                <span className="truncate text-[11px] font-medium text-[var(--am-text-secondary)]">
-                  {td(locale, row.labelKey as DashboardKey)}
-                </span>
-              </span>
+            <li key={row.id} className="flex min-w-0 items-center gap-2">
               <span
-                className="shrink-0 text-[13px] font-bold tabular-nums"
+                className="size-2.5 shrink-0 rounded-full"
+                style={{ background: row.color }}
+                aria-hidden
+              />
+              <span
+                className="shrink-0 text-[14px] font-extrabold tabular-nums"
                 style={{ color: row.color }}
               >
                 {row.count}
               </span>
+              <span className="truncate text-[12.5px] font-semibold text-[var(--am-text-primary)]">
+                {td(locale, row.labelKey as DashboardKey)}
+              </span>
             </li>
           ))}
         </ul>
+
+        <div className="flex shrink-0 flex-col items-center gap-1">
+          <div className="relative size-[104px] xl:size-[116px]">
+            <svg
+              viewBox="0 0 128 128"
+              className="size-full -rotate-90"
+              aria-hidden
+            >
+              <circle
+                cx="64"
+                cy="64"
+                r={radius}
+                fill="none"
+                stroke="color-mix(in srgb, var(--am-blue-700) 12%, var(--am-surface-page))"
+                strokeWidth="13"
+              />
+              {tracked > 0
+                ? (() => {
+                    let offset = 0;
+                    return summary.map((row) => {
+                      const len = (row.count / tracked) * circumference;
+                      const el =
+                        len > 0 ? (
+                          <circle
+                            key={row.id}
+                            cx="64"
+                            cy="64"
+                            r={radius}
+                            fill="none"
+                            stroke={row.color}
+                            strokeWidth="13"
+                            strokeDasharray={`${len} ${circumference - len}`}
+                            strokeDashoffset={-offset}
+                          />
+                        ) : null;
+                      offset += len;
+                      return el;
+                    });
+                  })()
+                : null}
+            </svg>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <p className="text-[24px] font-extrabold leading-none tracking-tight text-[var(--am-text-primary)] xl:text-[26px]">
+                {share}%
+              </p>
+            </div>
+          </div>
+          <p className="max-w-[8.5rem] text-center text-[11px] font-semibold leading-snug text-[var(--am-text-secondary)]">
+            {tracked === 0
+              ? td(locale, "ship.emptyLive")
+              : td(locale, "ship.inTransitShare")}
+          </p>
+        </div>
       </div>
 
       <Link
         href="/import-shipments"
         onClick={(event) => event.stopPropagation()}
         className={cn(
-          "inline-flex h-8 w-full shrink-0 items-center justify-center rounded-[10px] bg-[var(--am-blue-700)] px-3 text-[12px] font-semibold text-white outline-none am-transition-colors",
-          "hover:bg-[var(--am-action-primary-hover)]",
+          "mx-auto inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--am-navy-800)] px-4 text-[11.5px] font-semibold text-white outline-none am-transition-colors",
+          "hover:bg-[var(--am-blue-700)]",
           "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)] focus-visible:ring-offset-2",
         )}
       >
+        <Ship className="size-3.5" aria-hidden />
         {td(locale, "ship.track")}
       </Link>
     </DashboardCard>

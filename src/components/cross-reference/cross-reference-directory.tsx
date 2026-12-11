@@ -25,6 +25,7 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { PaginationBar } from "@/components/ui/pagination-bar";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { tc, tcCount, type CatalogKey } from "@/i18n/catalog";
 import { cn } from "@/lib/cn";
@@ -329,69 +330,82 @@ function CrossReferenceDirectoryInner() {
               />
             </label>
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <select
+              <SearchableEntitySelect
+                className="w-[10.5rem]"
+                label={tc(locale, "catalog.filter.manufacturer")}
                 value={filters.manufacturer}
-                aria-label={tc(locale, "catalog.filter.manufacturer")}
-                onChange={(e) => {
-                  setFilters((prev) => ({
-                    ...prev,
-                    manufacturer: e.target.value,
-                  }));
+                onChange={(id) => {
+                  setFilters((prev) => ({ ...prev, manufacturer: id }));
                   setPage(1);
                 }}
-                className={cn(filterSelectClass, "w-[10.5rem]")}
-              >
-                <option value="">
-                  {tc(locale, "catalog.filter.manufacturer")}
-                </option>
-                {manufacturers.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-              <select
+                options={[
+                  {
+                    id: "",
+                    label: tc(locale, "catalog.filter.manufacturer"),
+                  },
+                  ...manufacturers.map((m) => ({ id: m, label: m })),
+                ]}
+                placeholder="—"
+                searchPlaceholder={
+                  locale === "ar" ? "بحث…" : "Search…"
+                }
+                emptyLabel={locale === "ar" ? "لا نتائج" : "No matches"}
+              />
+              <SearchableEntitySelect
+                className="w-[10.5rem]"
+                label={tc(locale, "xref.col.degree")}
                 value={filters.degree}
-                aria-label={tc(locale, "xref.col.degree")}
-                onChange={(e) => {
+                onChange={(id) => {
                   setFilters((prev) => ({
                     ...prev,
-                    degree: e.target.value as CrossRefFilters["degree"],
+                    degree: id as CrossRefFilters["degree"],
                   }));
                   setPage(1);
                 }}
-                className={cn(filterSelectClass, "w-[10.5rem]")}
-              >
-                <option value="">{tc(locale, "xref.col.degree")}</option>
-                {COMPATIBILITY_DEGREES.map((d) => (
-                  <option key={d} value={d}>
-                    {tc(locale, `spare.compat.degree.${d}`)}
-                  </option>
-                ))}
-              </select>
-              <select
+                options={[
+                  { id: "", label: tc(locale, "xref.col.degree") },
+                  ...COMPATIBILITY_DEGREES.map((d) => ({
+                    id: d,
+                    label: tc(locale, `spare.compat.degree.${d}`),
+                  })),
+                ]}
+                placeholder="—"
+                searchPlaceholder={
+                  locale === "ar" ? "بحث…" : "Search…"
+                }
+                emptyLabel={locale === "ar" ? "لا نتائج" : "No matches"}
+              />
+              <SearchableEntitySelect
+                className="w-[10.5rem]"
+                label={tc(locale, "xref.form.relationshipType")}
                 value={filters.relationshipKind}
-                aria-label={tc(locale, "xref.form.relationshipType")}
-                onChange={(e) => {
+                onChange={(id) => {
                   setFilters((prev) => ({
                     ...prev,
-                    relationshipKind: e.target
-                      .value as "" | CrossRefRelationshipKind,
+                    relationshipKind: id as "" | CrossRefRelationshipKind,
                   }));
                   setPage(1);
                 }}
-                className={cn(filterSelectClass, "w-[10.5rem]")}
-              >
-                <option value="">
-                  {tc(locale, "xref.form.relationshipType")}
-                </option>
-                <option value="alternative">
-                  {tc(locale, "xref.kind.alternative")}
-                </option>
-                <option value="compatible">
-                  {tc(locale, "xref.kind.compatible")}
-                </option>
-              </select>
+                options={[
+                  {
+                    id: "",
+                    label: tc(locale, "xref.form.relationshipType"),
+                  },
+                  {
+                    id: "alternative",
+                    label: tc(locale, "xref.kind.alternative"),
+                  },
+                  {
+                    id: "compatible",
+                    label: tc(locale, "xref.kind.compatible"),
+                  },
+                ]}
+                placeholder="—"
+                searchPlaceholder={
+                  locale === "ar" ? "بحث…" : "Search…"
+                }
+                emptyLabel={locale === "ar" ? "لا نتائج" : "No matches"}
+              />
               <button
                 type="button"
                 className={cn(
@@ -410,38 +424,39 @@ function CrossReferenceDirectoryInner() {
           </div>
           {/* Secondary: sort + typed-reference filter (functional; not in visual mock) */}
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <SearchableEntitySelect
+              className="w-[10.5rem]"
+              label={tc(locale, "xref.col.refType")}
               value={filters.referenceType}
-              aria-label={tc(locale, "xref.col.refType")}
-              onChange={(e) => {
+              onChange={(id) => {
                 setFilters((prev) => ({
                   ...prev,
-                  referenceType: e.target
-                    .value as "" | CrossReferenceNumberTypeId,
+                  referenceType: id as "" | CrossReferenceNumberTypeId,
                 }));
                 setPage(1);
               }}
-              className={cn(filterSelectClass, "h-9 w-[10.5rem] text-[12px]")}
-            >
-              <option value="">{tc(locale, "xref.col.refType")}</option>
-              {CROSS_REFERENCE_NUMBER_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {tc(locale, `xref.refType.${t}` as CatalogKey)}
-                </option>
-              ))}
-            </select>
-            <select
+              options={[
+                { id: "", label: tc(locale, "xref.col.refType") },
+                ...CROSS_REFERENCE_NUMBER_TYPES.map((t) => ({
+                  id: t,
+                  label: tc(locale, `xref.refType.${t}` as CatalogKey),
+                })),
+              ]}
+              placeholder="—"
+              searchPlaceholder={locale === "ar" ? "بحث…" : "Search…"}
+              emptyLabel={locale === "ar" ? "لا نتائج" : "No matches"}
+            />
+            <SearchableEntitySelect
+              className="w-[10.5rem]"
+              label={tc(locale, "catalog.sort")}
               value={filters.sort}
-              aria-label={tc(locale, "catalog.sort")}
-              onChange={(e) => {
+              onChange={(id) => {
                 setFilters((prev) => ({
                   ...prev,
-                  sort: e.target.value as CrossRefSortId,
+                  sort: id as CrossRefSortId,
                 }));
               }}
-              className={cn(filterSelectClass, "h-9 w-[10.5rem] text-[12px]")}
-            >
-              {(
+              options={(
                 [
                   "updatedDesc",
                   "originalAsc",
@@ -449,12 +464,14 @@ function CrossReferenceDirectoryInner() {
                   "altAsc",
                   "degreeAsc",
                 ] as const
-              ).map((id) => (
-                <option key={id} value={id}>
-                  {tc(locale, `xref.sort.${id}` as CatalogKey)}
-                </option>
-              ))}
-            </select>
+              ).map((id) => ({
+                id,
+                label: tc(locale, `xref.sort.${id}` as CatalogKey),
+              }))}
+              placeholder="—"
+              searchPlaceholder={locale === "ar" ? "بحث…" : "Search…"}
+              emptyLabel={locale === "ar" ? "لا نتائج" : "No matches"}
+            />
           </div>
         </div>
 

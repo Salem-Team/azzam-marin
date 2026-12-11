@@ -36,6 +36,8 @@ import {
   purchaseOrderTotal,
 } from "@/lib/purchase-orders-store";
 import { supplierDetailsHref } from "@/lib/record-routes";
+import { useSuppliers } from "@/lib/suppliers-store";
+import { useWarehouses } from "@/lib/warehouses-store";
 import type { Locale } from "@/types/i18n";
 import { useLocale } from "@/providers/locale-provider";
 import type { CatalogItem } from "@/types/catalog";
@@ -153,9 +155,15 @@ export function PurchaseOrderCreateDialog({
   const { locale } = useLocale();
   const brands = useBrands();
   const cashboxes = useCashboxes();
-  /** Live catalog so quick-created items appear immediately in line pickers. */
+  /** Live stores so quick-created entities appear immediately in pickers. */
   const liveItems = useItems();
+  const liveSuppliers = useSuppliers();
+  const liveWarehouses = useWarehouses();
   const catalogItems = liveItems.length > 0 ? liveItems : items;
+  const supplierList =
+    liveSuppliers.length > 0 ? liveSuppliers : suppliers;
+  const warehouseList =
+    liveWarehouses.length > 0 ? liveWarehouses : warehouses;
   const [step, setStep] = useState<StepId>(1);
   const [form, setForm] = useState<PurchaseOrderFormValues>(emptyForm);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -166,13 +174,13 @@ export function PurchaseOrderCreateDialog({
   const [itemCreateOpen, setItemCreateOpen] = useState(false);
   const [itemCreateLineIndex, setItemCreateLineIndex] = useState(0);
 
-  const activeSuppliers = suppliers.filter(
+  const activeSuppliers = supplierList.filter(
     (s) =>
       s.status === "active" &&
       (s.nameEn?.trim().length ?? 0) >= 3 &&
       (s.code?.trim().length ?? 0) >= 2,
   );
-  const activeWarehouses = warehouses.filter((w) => w.status === "active");
+  const activeWarehouses = warehouseList.filter((w) => w.status === "active");
   const activeCashboxes = cashboxes.filter(
     (c) => c.status === "active" && c.currency === form.currency,
   );
@@ -577,28 +585,35 @@ export function PurchaseOrderCreateDialog({
                   }
                 />
               </label>
-              <label className="block">
+              <div className="block">
                 <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
                   {to(locale, "po.currency")} *
                 </span>
-                <select
-                  className={cn(
-                    inputClass,
-                    errors.currency && "border-[var(--am-danger-600)]",
-                  )}
+                <SearchableEntitySelect
+                  label={to(locale, "po.currency")}
+                  required
+                  invalid={Boolean(errors.currency)}
                   value={form.currency}
-                  onChange={(e) =>
+                  onChange={(id) =>
                     setForm({
                       ...form,
-                      currency: e.target.value as PurchaseOrderCurrency,
+                      currency: id as PurchaseOrderCurrency,
                       cashboxId: "",
                     })
                   }
-                >
-                  <option value="USD">USD</option>
-                  <option value="EGP">EGP</option>
-                </select>
-              </label>
+                  options={[
+                    { id: "USD", label: "USD" },
+                    { id: "EGP", label: "EGP" },
+                  ]}
+                  placeholder="—"
+                  searchPlaceholder={
+                    locale === "ar" ? "بحث في العملات…" : "Search currencies…"
+                  }
+                  emptyLabel={
+                    locale === "ar" ? "لا توجد عملات" : "No currencies"
+                  }
+                />
+              </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="block">

@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { EntitySelect } from "@/components/forms/entity-select";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { useToast } from "@/components/ui/toast";
 import { tst } from "@/i18n/stocktaking";
 import { to } from "@/i18n/ops";
@@ -97,6 +99,33 @@ function StocktakingCreateDialogInner({
     }
     return [...set].sort((a, b) => a.localeCompare(b));
   }, [items]);
+
+  const warehouseSelectOptions = useMemo(
+    () =>
+      activeWarehouses.map((w) => ({
+        id: w.id,
+        label: locale === "ar" ? w.nameAr : w.nameEn,
+        secondary: w.code,
+        keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+      })),
+    [activeWarehouses, locale],
+  );
+
+  const categorySelectOptions = useMemo(
+    () => [
+      { id: "", label: tst(locale, "stk.scope.allCategories") },
+      ...categoryOptions.map((c) => ({ id: c, label: c, keywords: c })),
+    ],
+    [categoryOptions, locale],
+  );
+
+  const manufacturerSelectOptions = useMemo(
+    () => [
+      { id: "", label: tst(locale, "stk.scope.allManufacturers") },
+      ...manufacturerOptions.map((m) => ({ id: m, label: m, keywords: m })),
+    ],
+    [manufacturerOptions, locale],
+  );
 
   const ledgerItemIds = useMemo(() => {
     if (!warehouseId) return new Set<string>();
@@ -293,18 +322,16 @@ function StocktakingCreateDialogInner({
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {tst(locale, "stk.step.warehouse")}
             </span>
-            <select
+            <EntitySelect
+              quickCreate="warehouse"
               className={inputClass}
+              label={tst(locale, "stk.step.warehouse")}
               value={warehouseId}
-              onChange={(e) => setWarehouseId(e.target.value)}
-            >
-              <option value="">—</option>
-              {activeWarehouses.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {locale === "ar" ? w.nameAr : w.nameEn}
-                </option>
-              ))}
-            </select>
+              onChange={setWarehouseId}
+              options={warehouseSelectOptions}
+              placeholder="—"
+              searchPlaceholder={tst(locale, "stk.search")}
+            />
           </label>
         ) : null}
 
@@ -345,39 +372,27 @@ function StocktakingCreateDialogInner({
                 <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
                   {tst(locale, "stk.scope.category")}
                 </span>
-                <select
+                <SearchableEntitySelect
                   className={inputClass}
+                  label={tst(locale, "stk.scope.category")}
                   value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                >
-                  <option value="">
-                    {tst(locale, "stk.scope.allCategories")}
-                  </option>
-                  {categoryOptions.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setCategoryFilter}
+                  options={categorySelectOptions}
+                  searchPlaceholder={tst(locale, "stk.search")}
+                />
               </label>
               <label className="block">
                 <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
                   {tst(locale, "stk.scope.manufacturer")}
                 </span>
-                <select
+                <SearchableEntitySelect
                   className={inputClass}
+                  label={tst(locale, "stk.scope.manufacturer")}
                   value={manufacturerFilter}
-                  onChange={(e) => setManufacturerFilter(e.target.value)}
-                >
-                  <option value="">
-                    {tst(locale, "stk.scope.allManufacturers")}
-                  </option>
-                  {manufacturerOptions.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setManufacturerFilter}
+                  options={manufacturerSelectOptions}
+                  searchPlaceholder={tst(locale, "stk.search")}
+                />
               </label>
             </div>
 

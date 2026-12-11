@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import {
   ChevronsLeft,
   ChevronsRight,
@@ -7,6 +8,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { cn } from "@/lib/cn";
 
 interface PaginationBarProps {
@@ -62,6 +64,14 @@ export function PaginationBar({
   const Last = dir === "rtl" ? ChevronsLeft : ChevronsRight;
   const safePages = Math.max(1, pageCount);
   const pages = showPageNumbers ? pageWindow(page, safePages) : [];
+  const pageSizeSelectOptions = useMemo(
+    () =>
+      pageSizeOptions.map((n) => ({
+        id: String(n),
+        label: String(n),
+      })),
+    [pageSizeOptions],
+  );
 
   const btn =
     "am-focus-ring inline-flex size-8 items-center justify-center rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-secondary)] am-transition-colors enabled:hover:bg-[var(--am-surface-page)] enabled:hover:text-[var(--am-text-primary)] disabled:cursor-not-allowed disabled:opacity-40";
@@ -74,20 +84,19 @@ export function PaginationBar({
       )}
     >
       <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--am-text-secondary)]">
-        <label className="inline-flex items-center gap-1.5">
+        <div className="inline-flex items-center gap-1.5">
           <span>{pageSizeLabel}</span>
-          <select
-            value={pageSize}
-            onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="am-focus-ring h-8 rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2 text-[12px] font-medium text-[var(--am-text-primary)]"
-          >
-            {pageSizeOptions.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
+          <SearchableEntitySelect
+            className="w-[4.75rem]"
+            label={pageSizeLabel}
+            value={String(pageSize)}
+            onChange={(id) => onPageSizeChange(Number(id))}
+            options={pageSizeSelectOptions}
+            placeholder="—"
+            searchPlaceholder={pageSizeLabel}
+            emptyLabel="—"
+          />
+        </div>
         <span className="tabular-nums">{label}</span>
       </div>
 

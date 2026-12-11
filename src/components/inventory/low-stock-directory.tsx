@@ -9,6 +9,7 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { OpsKpiStrip } from "@/components/inventory/ops-kpi-strip";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import {
   RecordCardLink,
   RecordTableRow,
@@ -85,6 +86,19 @@ function LowStockDirectoryInner() {
   const outCount = rows.filter((r) => r.status === "out").length;
   const lowCount = rows.length - outCount;
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
+
+  const warehouseFilterOptions = useMemo(
+    () => [
+      { id: "", label: td(locale, "lowStock.allWarehouses") },
+      ...activeWarehouses.map((w) => ({
+        id: w.id,
+        label: `${locale === "ar" ? w.nameAr : w.nameEn} (${w.code})`,
+        secondary: w.code,
+        keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+      })),
+    ],
+    [activeWarehouses, locale],
+  );
 
   function exportCsv() {
     const csv = exportLowStockReportCsv(rows, locale);
@@ -188,19 +202,14 @@ function LowStockDirectoryInner() {
                 aria-label={to(locale, "ops.search")}
               />
             </label>
-            <select
+            <SearchableEntitySelect
               className={cn(selectClass, "w-full sm:w-auto sm:min-w-[12rem]")}
+              label={td(locale, "lowStock.col.warehouse")}
               value={warehouseId}
-              onChange={(e) => setWarehouseId(e.target.value)}
-              aria-label={td(locale, "lowStock.col.warehouse")}
-            >
-              <option value="">{td(locale, "lowStock.allWarehouses")}</option>
-              {activeWarehouses.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {locale === "ar" ? w.nameAr : w.nameEn} ({w.code})
-                </option>
-              ))}
-            </select>
+              onChange={setWarehouseId}
+              options={warehouseFilterOptions}
+              searchPlaceholder={to(locale, "ops.search")}
+            />
             <p className="w-full text-[12px] font-medium tabular-nums text-[var(--am-text-secondary)] sm:ms-auto sm:w-auto">
               {toCount(locale, "ops.resultCount", { count: rows.length })}
             </p>

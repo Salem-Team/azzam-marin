@@ -19,8 +19,8 @@ export const AM_CHART_PALETTE = {
 
 /** Hex fallbacks for mock seed / non-CSS contexts (SVG flags, static configs). */
 export const AM_CHART_HEX = {
-  primary: "#0866C6",
-  secondary: "#062B57",
+  primary: "#0B7DDA",
+  secondary: "#0AA0C2",
   positive: "#159B68",
   negative: "#DC4545",
   warning: "#E99A26",

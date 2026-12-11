@@ -17,6 +17,8 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { EntitySelect } from "@/components/forms/entity-select";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { importCostErrorMessage, tif } from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
@@ -155,6 +157,52 @@ function Inner() {
     () => warehouses.filter((w) => w.status === "active"),
     [warehouses],
   );
+
+  const shipmentOptions = useMemo(
+    () =>
+      shipments.map((s) => ({
+        id: s.id,
+        label: s.number,
+        keywords: s.number,
+      })),
+    [shipments],
+  );
+
+  const allocationMethodOptions = useMemo(
+    () =>
+      (
+        ["value", "quantity", "weight", "manual"] as ImportCostAllocationMethod[]
+      ).map((id) => ({
+        id,
+        label: tif(locale, `ic.method.${id}` as "ic.method.value"),
+      })),
+    [locale],
+  );
+
+  const chargeMethodOptions = useMemo(
+    () => [
+      { id: "", label: tif(locale, "ic.chargeMethod.default") },
+      ...(
+        ["value", "quantity", "weight", "manual"] as ImportCostAllocationMethod[]
+      ).map((id) => ({
+        id,
+        label: tif(locale, `ic.method.${id}` as "ic.method.value"),
+      })),
+    ],
+    [locale],
+  );
+
+  const warehouseOptions = useMemo(() => {
+    if (activeWarehouses.length === 0) {
+      return [{ id: "", label: tif(locale, "ic.noWarehouse") }];
+    }
+    return activeWarehouses.map((w) => ({
+      id: w.id,
+      label: locale === "ar" ? w.nameAr : w.nameEn,
+      secondary: w.code,
+      keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+    }));
+  }, [activeWarehouses, locale]);
 
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
   const [importOpen, setImportOpen] = useState(false);
@@ -485,62 +533,49 @@ function Inner() {
             <span className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
               {tif(locale, "ic.shipment")}
             </span>
-            <select
+            <SearchableEntitySelect
               className={inputClass}
+              label={tif(locale, "ic.shipment")}
               value={shipmentId}
-              onChange={(e) => loadShipmentWorksheet(e.target.value)}
-            >
-              <option value="">{tif(locale, "ic.selectShipment")}</option>
-              {shipments.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.number}
-                </option>
-              ))}
-            </select>
+              onChange={loadShipmentWorksheet}
+              options={shipmentOptions}
+              placeholder={tif(locale, "ic.selectShipment")}
+              searchPlaceholder={to(locale, "ops.search")}
+            />
           </label>
 
           <label className="flex min-w-0 flex-col gap-1">
             <span className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
               {tif(locale, "ic.method")}
             </span>
-            <select
+            <SearchableEntitySelect
               className={inputClass}
+              label={tif(locale, "ic.method")}
               value={method}
               disabled={!canEdit}
-              onChange={(e) => {
-                setMethod(e.target.value as ImportCostAllocationMethod);
+              onChange={(id) => {
+                setMethod(id as ImportCostAllocationMethod);
                 setPreview(null);
               }}
-            >
-              <option value="value">{tif(locale, "ic.method.value")}</option>
-              <option value="quantity">
-                {tif(locale, "ic.method.quantity")}
-              </option>
-              <option value="weight">{tif(locale, "ic.method.weight")}</option>
-              <option value="manual">{tif(locale, "ic.method.manual")}</option>
-            </select>
+              options={allocationMethodOptions}
+              searchPlaceholder={to(locale, "ops.search")}
+            />
           </label>
 
           <label className="flex min-w-0 flex-col gap-1">
             <span className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
               {tif(locale, "ic.warehouse")}
             </span>
-            <select
+            <EntitySelect
+              quickCreate="warehouse"
               className={inputClass}
+              label={tif(locale, "ic.warehouse")}
               value={resolvedWarehouseId}
-              onChange={(e) => setWarehouseId(e.target.value)}
+              onChange={setWarehouseId}
               disabled={activeWarehouses.length === 0}
-            >
-              {activeWarehouses.length === 0 ? (
-                <option value="">{tif(locale, "ic.noWarehouse")}</option>
-              ) : (
-                activeWarehouses.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {locale === "ar" ? w.nameAr : w.nameEn}
-                  </option>
-                ))
-              )}
-            </select>
+              options={warehouseOptions}
+              searchPlaceholder={to(locale, "ops.search")}
+            />
           </label>
         </div>
 
@@ -604,36 +639,21 @@ function Inner() {
                     <span className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
                       {tif(locale, "ic.chargeMethod")}
                     </span>
-                    <select
+                    <SearchableEntitySelect
                       className={inputClass}
+                      label={tif(locale, "ic.chargeMethod")}
                       value={chargeMethods[kind]}
                       disabled={!canEdit}
-                      onChange={(e) => {
+                      onChange={(id) => {
                         setChargeMethods((prev) => ({
                           ...prev,
-                          [kind]: e.target
-                            .value as ImportCostAllocationMethod | "",
+                          [kind]: id as ImportCostAllocationMethod | "",
                         }));
                         setPreview(null);
                       }}
-                      aria-label={tif(locale, "ic.chargeMethod")}
-                    >
-                      <option value="">
-                        {tif(locale, "ic.chargeMethod.default")}
-                      </option>
-                      <option value="value">
-                        {tif(locale, "ic.method.value")}
-                      </option>
-                      <option value="quantity">
-                        {tif(locale, "ic.method.quantity")}
-                      </option>
-                      <option value="weight">
-                        {tif(locale, "ic.method.weight")}
-                      </option>
-                      <option value="manual">
-                        {tif(locale, "ic.method.manual")}
-                      </option>
-                    </select>
+                      options={chargeMethodOptions}
+                      searchPlaceholder={to(locale, "ops.search")}
+                    />
                   </label>
                 </div>
               </div>

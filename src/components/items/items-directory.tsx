@@ -27,6 +27,7 @@ import { ItemsTable } from "@/components/items/items-table";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { PaginationBar } from "@/components/ui/pagination-bar";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { useMarineEngines } from "@/lib/marine-engines-store";
 import { ta2 } from "@/i18n/annex02";
@@ -109,9 +110,6 @@ const SORTS: ItemSortId[] = [
   "nameDesc",
 ];
 
-const quickSelectClass =
-  "am-focus-ring h-9 min-w-0 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px] text-[var(--am-text-primary)]";
-
 export function ItemsDirectory() {
   return (
     <ToastProvider>
@@ -173,6 +171,70 @@ function ItemsDirectoryInner() {
   const units = useMemo(
     () => mergeUnitOptions(catalogItems.map((i) => i.unitOfMeasure)),
     [catalogItems],
+  );
+
+  const catalogFilterAll = tc(locale, "catalog.filter.all");
+
+  const statusQuickOptions = useMemo(
+    () => [
+      {
+        id: "",
+        label: `${tc(locale, "items.filter.status")}: ${catalogFilterAll}`,
+      },
+      ...STATUSES.map((status) => ({
+        id: status,
+        label: tc(locale, `items.status.${status}` as CatalogKey),
+      })),
+    ],
+    [locale, catalogFilterAll],
+  );
+
+  const typeQuickOptions = useMemo(
+    () => [
+      {
+        id: "",
+        label: `${tc(locale, "items.filter.type")}: ${catalogFilterAll}`,
+      },
+      ...ITEM_TYPES.map((type) => ({
+        id: type,
+        label: tc(locale, `items.type.${type}` as CatalogKey),
+      })),
+    ],
+    [locale, catalogFilterAll],
+  );
+
+  const categoryQuickOptions = useMemo(
+    () => [
+      {
+        id: "",
+        label: `${tc(locale, "items.filter.category")}: ${catalogFilterAll}`,
+      },
+      ...CATEGORIES.map((cat) => ({
+        id: cat,
+        label: tc(locale, `items.category.${cat}` as CatalogKey),
+      })),
+    ],
+    [locale, catalogFilterAll],
+  );
+
+  const manufacturerQuickOptions = useMemo(
+    () => [
+      {
+        id: "",
+        label: `${tc(locale, "catalog.filter.manufacturer")}: ${catalogFilterAll}`,
+      },
+      ...manufacturers.map((m) => ({ id: m, label: m, keywords: m })),
+    ],
+    [locale, catalogFilterAll, manufacturers],
+  );
+
+  const sortQuickOptions = useMemo(
+    () =>
+      SORTS.map((sort) => ({
+        id: sort,
+        label: tc(locale, `items.sort.${sort}` as CatalogKey),
+      })),
+    [locale],
   );
 
   /** Period-scoped catalog for KPIs (date-range rule: KPIs respect committed range). */
@@ -512,109 +574,53 @@ function ItemsDirectoryInner() {
           ) : null}
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              className={cn(quickSelectClass, "flex-1 sm:flex-none sm:min-w-[9.5rem]")}
+            <SearchableEntitySelect
+              label={tc(locale, "items.filter.status")}
+              className="min-w-0 flex-1 sm:flex-none sm:min-w-[9.5rem]"
               value={filters.statuses}
-              onChange={(e) =>
-                patchFilters({
-                  statuses: e.target.value as ItemStatusId | "",
-                })
+              onChange={(id) =>
+                patchFilters({ statuses: id as ItemStatusId | "" })
               }
-              aria-label={tc(locale, "items.filter.status")}
-            >
-              <option value="">
-                {tc(locale, "items.filter.status")}:{" "}
-                {tc(locale, "catalog.filter.all")}
-              </option>
-              {STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {tc(locale, `items.status.${status}` as CatalogKey)}
-                </option>
-              ))}
-            </select>
+              options={statusQuickOptions}
+            />
 
-            <select
-              className={cn(quickSelectClass, "flex-1 sm:flex-none sm:min-w-[10rem]")}
+            <SearchableEntitySelect
+              label={tc(locale, "items.filter.type")}
+              className="min-w-0 flex-1 sm:flex-none sm:min-w-[10rem]"
               value={filters.type}
-              onChange={(e) =>
-                patchFilters({ type: e.target.value as ItemTypeId | "" })
+              onChange={(id) =>
+                patchFilters({ type: id as ItemTypeId | "" })
               }
-              aria-label={tc(locale, "items.filter.type")}
-            >
-              <option value="">
-                {tc(locale, "items.filter.type")}:{" "}
-                {tc(locale, "catalog.filter.all")}
-              </option>
-              {ITEM_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {tc(locale, `items.type.${type}` as CatalogKey)}
-                </option>
-              ))}
-            </select>
+              options={typeQuickOptions}
+            />
 
-            <select
-              className={cn(
-                quickSelectClass,
-                "hidden min-w-[10.5rem] md:block",
-              )}
+            <SearchableEntitySelect
+              label={tc(locale, "items.filter.category")}
+              className="hidden min-w-[10.5rem] md:block"
               value={filters.category}
-              onChange={(e) =>
-                patchFilters({
-                  category: e.target.value as ItemCategoryId | "",
-                })
+              onChange={(id) =>
+                patchFilters({ category: id as ItemCategoryId | "" })
               }
-              aria-label={tc(locale, "items.filter.category")}
-            >
-              <option value="">
-                {tc(locale, "items.filter.category")}:{" "}
-                {tc(locale, "catalog.filter.all")}
-              </option>
-              {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {tc(locale, `items.category.${cat}` as CatalogKey)}
-                </option>
-              ))}
-            </select>
+              options={categoryQuickOptions}
+            />
 
-            <select
-              className={cn(
-                quickSelectClass,
-                "hidden min-w-[9rem] lg:block",
-              )}
+            <SearchableEntitySelect
+              label={tc(locale, "catalog.filter.manufacturer")}
+              className="hidden min-w-[9rem] lg:block"
               value={filters.manufacturer}
-              onChange={(e) =>
-                patchFilters({ manufacturer: e.target.value })
-              }
-              aria-label={tc(locale, "catalog.filter.manufacturer")}
-            >
-              <option value="">
-                {tc(locale, "catalog.filter.manufacturer")}:{" "}
-                {tc(locale, "catalog.filter.all")}
-              </option>
-              {manufacturers.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
+              onChange={(id) => patchFilters({ manufacturer: id })}
+              options={manufacturerQuickOptions}
+            />
 
-            <select
-              className={cn(
-                quickSelectClass,
-                "hidden min-w-[9.5rem] md:block",
-              )}
+            <SearchableEntitySelect
+              label={tc(locale, "items.sort.label")}
+              className="hidden min-w-[9.5rem] md:block"
               value={filters.sort}
-              onChange={(e) =>
-                patchFilters({ sort: e.target.value as ItemSortId })
+              onChange={(id) =>
+                patchFilters({ sort: id as ItemSortId })
               }
-              aria-label={tc(locale, "items.sort.label")}
-            >
-              {SORTS.map((sort) => (
-                <option key={sort} value={sort}>
-                  {tc(locale, `items.sort.${sort}` as CatalogKey)}
-                </option>
-              ))}
-            </select>
+              options={sortQuickOptions}
+            />
 
             <button
               type="button"

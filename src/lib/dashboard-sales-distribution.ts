@@ -5,6 +5,7 @@
  */
 
 import type { DateRangeValue } from "@/lib/date-range";
+import { isoDateString } from "@/lib/date-range";
 import { convertUsdToEgp } from "@/lib/exchange-rates-store";
 import { getItemById } from "@/lib/items-store";
 import {
@@ -31,8 +32,8 @@ function toEgp(
 function dayInRange(iso: string, period?: DateRangeValue): boolean {
   if (!period?.start || !period?.end) return true;
   const day = iso.slice(0, 10);
-  const from = period.start.toISOString().slice(0, 10);
-  const to = period.end.toISOString().slice(0, 10);
+  const from = isoDateString(period.start);
+  const to = isoDateString(period.end);
   return day >= from && day <= to;
 }
 

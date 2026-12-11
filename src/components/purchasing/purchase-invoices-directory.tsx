@@ -13,6 +13,7 @@ import { PurchaseInvoiceCreateDialog } from "@/components/purchasing/purchase-in
 import { SupplierPaymentDialog } from "@/components/purchasing/supplier-payment-dialog";
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import {
   publishTransactionFeedback,
   TransactionFeedbackHistoryButton,
@@ -427,46 +428,67 @@ function Inner() {
               }
             />
           </label>
-          <label className="flex min-w-[9rem] flex-col gap-1 text-[11px] font-medium text-[var(--am-text-secondary)]">
+          <div className="flex min-w-[9rem] flex-col gap-1 text-[11px] font-medium text-[var(--am-text-secondary)]">
             {tif(locale, "pi.filter.supplier")}
-            <select
+            <SearchableEntitySelect
+              label={tif(locale, "pi.filter.supplier")}
               value={supplierFilter}
-              onChange={(e) => setSupplierFilter(e.target.value)}
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px]"
-            >
-              <option value="all">{tif(locale, "pi.filter.all")}</option>
-              {suppliers.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {locale === "ar" ? s.nameAr : s.nameEn}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex min-w-[8rem] flex-col gap-1 text-[11px] font-medium text-[var(--am-text-secondary)]">
+              onChange={setSupplierFilter}
+              options={[
+                { id: "all", label: tif(locale, "pi.filter.all") },
+                ...suppliers.map((s) => ({
+                  id: s.id,
+                  label: locale === "ar" ? s.nameAr : s.nameEn,
+                  secondary: s.code,
+                  keywords: `${s.nameEn} ${s.nameAr} ${s.code}`,
+                })),
+              ]}
+              placeholder="—"
+              searchPlaceholder={to(locale, "po.supplierSearch")}
+              emptyLabel={to(locale, "po.supplierEmpty")}
+            />
+          </div>
+          <div className="flex min-w-[8rem] flex-col gap-1 text-[11px] font-medium text-[var(--am-text-secondary)]">
             {tif(locale, "pi.filter.status")}
-            <select
+            <SearchableEntitySelect
+              label={tif(locale, "pi.filter.status")}
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px]"
-            >
-              <option value="all">{tif(locale, "pi.filter.all")}</option>
-              <option value="draft">draft</option>
-              <option value="posted">posted</option>
-              <option value="void">void</option>
-            </select>
-          </label>
-          <label className="flex min-w-[7rem] flex-col gap-1 text-[11px] font-medium text-[var(--am-text-secondary)]">
+              onChange={setStatusFilter}
+              options={[
+                { id: "all", label: tif(locale, "pi.filter.all") },
+                { id: "draft", label: "draft" },
+                { id: "posted", label: "posted" },
+                { id: "void", label: "void" },
+              ]}
+              placeholder="—"
+              searchPlaceholder={
+                locale === "ar" ? "بحث في الحالات…" : "Search statuses…"
+              }
+              emptyLabel={
+                locale === "ar" ? "لا توجد حالات" : "No statuses found"
+              }
+            />
+          </div>
+          <div className="flex min-w-[7rem] flex-col gap-1 text-[11px] font-medium text-[var(--am-text-secondary)]">
             {tif(locale, "pi.filter.currency")}
-            <select
+            <SearchableEntitySelect
+              label={tif(locale, "pi.filter.currency")}
               value={currencyFilter}
-              onChange={(e) => setCurrencyFilter(e.target.value)}
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px]"
-            >
-              <option value="all">{tif(locale, "pi.filter.all")}</option>
-              <option value="USD">USD</option>
-              <option value="EGP">EGP</option>
-            </select>
-          </label>
+              onChange={setCurrencyFilter}
+              options={[
+                { id: "all", label: tif(locale, "pi.filter.all") },
+                { id: "USD", label: "USD" },
+                { id: "EGP", label: "EGP" },
+              ]}
+              placeholder="—"
+              searchPlaceholder={
+                locale === "ar" ? "بحث في العملات…" : "Search currencies…"
+              }
+              emptyLabel={
+                locale === "ar" ? "لا توجد عملات" : "No currencies"
+              }
+            />
+          </div>
         </div>
       </PageSurface>
 

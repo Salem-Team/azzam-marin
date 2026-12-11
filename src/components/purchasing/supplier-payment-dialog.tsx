@@ -4,6 +4,8 @@ import { useMemo, useRef, useState } from "react";
 
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { EntitySelect } from "@/components/forms/entity-select";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { useToast } from "@/components/ui/toast";
 import {
   receiptPaymentErrorMessage,
@@ -295,64 +297,76 @@ function SupplierPaymentDialogInner({
           </div>
         </dl>
 
-        <label className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1">
           <span className="text-[12px] font-medium text-[var(--am-text-secondary)]">
             {tif(locale, "rp.funding")}
           </span>
-          <select
-            className={fieldClass}
+          <SearchableEntitySelect
+            label={tif(locale, "rp.funding")}
             value={funding}
             disabled={settled}
-            onChange={(e) => {
-              const next = e.target.value as "cashbox" | "bank";
+            onChange={(id) => {
+              const next = id as "cashbox" | "bank";
               applyFundingPick(next, payAmount || outstanding);
             }}
-          >
-            <option value="cashbox">
-              {tif(locale, "fin.accounts.kind.cashbox")}
-            </option>
-            <option value="bank">
-              {tif(locale, "fin.accounts.kind.bank")}
-            </option>
-          </select>
-        </label>
+            options={[
+              {
+                id: "cashbox",
+                label: tif(locale, "fin.accounts.kind.cashbox"),
+              },
+              {
+                id: "bank",
+                label: tif(locale, "fin.accounts.kind.bank"),
+              },
+            ]}
+            placeholder="—"
+            searchPlaceholder={
+              locale === "ar" ? "بحث في مصادر التمويل…" : "Search funding…"
+            }
+            emptyLabel={tif(locale, "pi.treasury.empty")}
+          />
+        </div>
 
-        <label className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1">
           <span className="text-[12px] font-medium text-[var(--am-text-secondary)]">
             {tif(locale, "pi.treasury")}
           </span>
           {funding === "cashbox" ? (
-            <select
-              className={fieldClass}
+            <EntitySelect
+              quickCreate="cashbox"
+              quickCreateCurrency={currency === "EGP" ? "EGP" : "USD"}
+              label={tif(locale, "pi.treasury")}
               value={cashboxId}
               disabled={settled}
-              onChange={(e) => setCashboxId(e.target.value)}
-            >
-              {currencyCashboxes.length === 0 ? (
-                <option value="">{tif(locale, "pi.treasury.empty")}</option>
-              ) : null}
-              {currencyCashboxes.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.code} — {formatMoney(a.balance, a.currency, locale)}
-                </option>
-              ))}
-            </select>
+              onChange={setCashboxId}
+              options={currencyCashboxes.map((a) => ({
+                id: a.id,
+                label: locale === "ar" ? a.nameAr : a.nameEn,
+                secondary: `${a.code} · ${formatMoney(a.balance, a.currency, locale)}`,
+                keywords: `${a.nameEn} ${a.nameAr} ${a.code}`,
+              }))}
+              placeholder="—"
+              searchPlaceholder={to(locale, "po.treasurySearch")}
+              emptyLabel={tif(locale, "pi.treasury.empty")}
+            />
           ) : (
-            <select
-              className={fieldClass}
+            <EntitySelect
+              quickCreate="bank"
+              quickCreateCurrency={currency === "EGP" ? "EGP" : "USD"}
+              label={tif(locale, "pi.treasury")}
               value={bankAccountId}
               disabled={settled}
-              onChange={(e) => setBankAccountId(e.target.value)}
-            >
-              {currencyBanks.length === 0 ? (
-                <option value="">{tif(locale, "pi.treasury.empty")}</option>
-              ) : null}
-              {currencyBanks.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.code} — {formatMoney(a.balance, a.currency, locale)}
-                </option>
-              ))}
-            </select>
+              onChange={setBankAccountId}
+              options={currencyBanks.map((a) => ({
+                id: a.id,
+                label: locale === "ar" ? a.nameAr : a.nameEn,
+                secondary: `${a.code} · ${formatMoney(a.balance, a.currency, locale)}`,
+                keywords: `${a.nameEn} ${a.nameAr} ${a.code}`,
+              }))}
+              placeholder="—"
+              searchPlaceholder={to(locale, "po.treasurySearch")}
+              emptyLabel={tif(locale, "pi.treasury.empty")}
+            />
           )}
           {fundingBalance != null ? (
             <span className="text-[11.5px] text-[var(--am-text-secondary)]">
@@ -376,7 +390,7 @@ function SupplierPaymentDialogInner({
               ) : null}
             </span>
           ) : null}
-        </label>
+        </div>
 
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-medium text-[var(--am-text-secondary)]">

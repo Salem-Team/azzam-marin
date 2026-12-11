@@ -12,6 +12,7 @@ import {
   listSalesInvoices,
   salesInvoiceTotal,
 } from "@/lib/sales-invoices-store";
+import { isoDateString } from "@/lib/date-range";
 
 export interface SalesTrendMonthRow {
   key: string;
@@ -66,7 +67,7 @@ function toEgp(amount: number, currency: "USD" | "EGP", asOf: string): number {
 
 /** Last 12 calendar months ending at `asOf` (YYYY-MM-DD), EGP projection. */
 export function buildSalesTrendMonths(
-  asOfIso = new Date().toISOString().slice(0, 10),
+  asOfIso = isoDateString(new Date()),
 ): SalesTrendMonthRow[] {
   const end = new Date(`${asOfIso}T12:00:00Z`);
   const keys: string[] = [];

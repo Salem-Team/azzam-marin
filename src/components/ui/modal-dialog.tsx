@@ -80,6 +80,8 @@ export function ModalDialog({
     function onKey(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
       if (modalStack[modalStack.length - 1] !== instanceId) return;
+      // Portaled entity-select menus own Escape while open.
+      if (document.querySelector("[data-am-entity-select-panel]")) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       const ok = onRequestClose?.();

@@ -26,6 +26,7 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { DonutChartPanel } from "@/components/dashboard/donut-chart-panel";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider } from "@/components/ui/toast";
 import { buildReportDocumentFromMatrix } from "@/lib/report-document-export";
 import { AM_CHART_PALETTE } from "@/config/chart-palette";
@@ -482,19 +483,24 @@ function ReportsInner() {
               setGranularityOverride(null);
             }}
           />
-          <select
+          <SearchableEntitySelect
             className={inputClass}
+            label={tsr(locale, "srp.allWarehouses")}
             value={warehouseId}
-            onChange={(e) => setWarehouseId(e.target.value)}
-            aria-label={tsr(locale, "srp.allWarehouses")}
-          >
-            <option value="">{tsr(locale, "srp.allWarehouses")}</option>
-            {warehouses.map((w) => (
-              <option key={w.id} value={w.id}>
-                {locale === "ar" ? w.nameAr : w.nameEn} ({w.code})
-              </option>
-            ))}
-          </select>
+            options={[
+              { id: "", label: tsr(locale, "srp.allWarehouses") },
+              ...warehouses.map((w) => ({
+                id: w.id,
+                label: `${locale === "ar" ? w.nameAr : w.nameEn} (${w.code})`,
+                secondary: w.code,
+                keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+              })),
+            ]}
+            onChange={setWarehouseId}
+            searchPlaceholder={
+              locale === "ar" ? "بحث في المستودعات…" : "Search warehouses…"
+            }
+          />
           <DocumentExportMenu
             disabled={!hasRows}
             getModel={() => buildExportModel()}

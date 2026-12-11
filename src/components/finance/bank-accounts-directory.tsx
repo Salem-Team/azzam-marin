@@ -19,6 +19,7 @@ import {
 } from "@/components/finance/finance-ui";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { tif } from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
@@ -317,15 +318,19 @@ function Inner() {
             onChange={(e) => setBankName(e.target.value)}
             aria-label={tif(locale, "bank.name")}
           />
-          <select
-            className="am-input"
+          <SearchableEntitySelect
+            className="w-full"
+            label={tif(locale, "cb.currency")}
             value={currency}
-            onChange={(e) => setCurrency(e.target.value as "USD" | "EGP")}
-            aria-label={tif(locale, "cb.currency")}
-          >
-            <option value="USD">USD</option>
-            <option value="EGP">EGP</option>
-          </select>
+            onChange={(id) => setCurrency(id as "USD" | "EGP")}
+            options={[
+              { id: "USD", label: "USD" },
+              { id: "EGP", label: "EGP" },
+            ]}
+            searchPlaceholder={
+              locale === "ar" ? "بحث في العملة…" : "Search currency…"
+            }
+          />
           <input
             className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
             value={opening}
@@ -347,35 +352,41 @@ function Inner() {
           <label className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
             {tif(locale, "bank.transferFrom")}
           </label>
-          <select
-            className="am-input"
+          <SearchableEntitySelect
+            className="w-full"
+            label={tif(locale, "bank.transferFrom")}
             value={fromBankId}
-            onChange={(e) => setFromBankId(e.target.value)}
-          >
-            {accounts
+            onChange={setFromBankId}
+            options={accounts
               .filter((a) => a.status === "active")
-              .map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.code} — {formatMoney(a.balance, a.currency, locale)}
-                </option>
-              ))}
-          </select>
+              .map((a) => ({
+                id: a.id,
+                label: locale === "ar" ? a.nameAr : a.nameEn,
+                secondary: `${a.code} · ${formatMoney(a.balance, a.currency, locale)}`,
+                keywords: `${a.nameEn} ${a.nameAr} ${a.code}`,
+              }))}
+            placeholder="—"
+            searchPlaceholder={to(locale, "po.treasurySearch")}
+          />
           <label className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
             {tif(locale, "bank.transferTo")}
           </label>
-          <select
-            className="am-input"
+          <SearchableEntitySelect
+            className="w-full"
+            label={tif(locale, "bank.transferTo")}
             value={toBankId}
-            onChange={(e) => setToBankId(e.target.value)}
-          >
-            {accounts
+            onChange={setToBankId}
+            options={accounts
               .filter((a) => a.status === "active")
-              .map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.code} — {formatMoney(a.balance, a.currency, locale)}
-                </option>
-              ))}
-          </select>
+              .map((a) => ({
+                id: a.id,
+                label: locale === "ar" ? a.nameAr : a.nameEn,
+                secondary: `${a.code} · ${formatMoney(a.balance, a.currency, locale)}`,
+                keywords: `${a.nameEn} ${a.nameAr} ${a.code}`,
+              }))}
+            placeholder="—"
+            searchPlaceholder={to(locale, "po.treasurySearch")}
+          />
           <label className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
             {tif(locale, "bank.transferAmount")}
           </label>

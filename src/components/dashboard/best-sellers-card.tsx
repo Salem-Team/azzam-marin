@@ -7,6 +7,7 @@ import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { ViewAllLink } from "@/components/dashboard/view-all-link";
 import { td } from "@/i18n/dashboard";
 import type { DateRangeValue } from "@/lib/date-range";
+import { isoDateString } from "@/lib/date-range";
 import { buildBestSellingReport } from "@/lib/inventory-reports";
 import { useItems } from "@/lib/items-store";
 import { netSoldQuantityByItem } from "@/lib/sales-returns-store";
@@ -23,8 +24,8 @@ export function BestSellersCard({ period }: { period?: DateRangeValue }) {
     const net = netSoldQuantityByItem(
       period?.start && period?.end
         ? {
-            fromIso: period.start.toISOString().slice(0, 10),
-            toIso: period.end.toISOString().slice(0, 10),
+            fromIso: isoDateString(period.start),
+            toIso: isoDateString(period.end),
           }
         : undefined,
     );

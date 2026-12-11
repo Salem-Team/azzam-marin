@@ -7,6 +7,7 @@ import {
   RecordTableRow,
   StretchedRecordLink,
 } from "@/components/ui/record-row";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { ta2 } from "@/i18n/annex02";
 import { todayIsoDate } from "@/lib/browser-entity-store";
@@ -89,6 +90,52 @@ function PartnersInner() {
         .filter((y) => y.status === "open")
         .sort((a, b) => b.startDate.localeCompare(a.startDate))[0],
     [fiscalYears],
+  );
+
+  const partnerOptions = useMemo(
+    () => [
+      { id: "", label: "—" },
+      ...dash.rows.map((p) => ({
+        id: p.partnerId,
+        label: `${locale === "ar" ? p.nameAr : p.nameEn} (${p.partnerCode})`,
+        secondary: p.partnerCode,
+        keywords: `${p.nameEn} ${p.nameAr} ${p.partnerCode}`,
+      })),
+    ],
+    [dash.rows, locale],
+  );
+
+  const treasuryOptions = useMemo(() => {
+    const rows: { id: string; label: string; secondary?: string }[] = [
+      { id: "", label: ta2(locale, "annex02.ptr.treasuryNone") },
+    ];
+    for (const c of cashboxes.filter((x) => x.status === "active")) {
+      rows.push({
+        id: `cb:${c.id}`,
+        label: `${ta2(locale, "annex02.ptr.cashbox")}: ${c.code} (${c.currency})`,
+        secondary: c.code,
+      });
+    }
+    for (const b of banks.filter((x) => x.status === "active")) {
+      rows.push({
+        id: `bk:${b.id}`,
+        label: `${ta2(locale, "annex02.ptr.bank")}: ${b.code} (${b.currency})`,
+        secondary: b.code,
+      });
+    }
+    return rows;
+  }, [banks, cashboxes, locale]);
+
+  const fiscalYearOptions = useMemo(
+    () => [
+      { id: "", label: ta2(locale, "annex02.ptr.fiscalYear") },
+      ...fiscalYears.map((y) => ({
+        id: y.id,
+        label: `${y.code} (${y.status})`,
+        secondary: y.code,
+      })),
+    ],
+    [fiscalYears, locale],
   );
 
   function parseTreasury(): {
@@ -208,20 +255,22 @@ function PartnersInner() {
         </div>
         <label className="flex flex-col gap-1 text-[12px]">
           {ta2(locale, "annex02.ptr.ownership")}
-          <select
+          <SearchableEntitySelect
             className={`${inputClass} min-w-[200px]`}
+            label={ta2(locale, "annex02.ptr.ownership")}
             value={dash.ownershipMethod}
-            onChange={(e) =>
-              changeOwnership(e.target.value as OwnershipMethod)
-            }
-          >
-            <option value="capital_pro_rata">
-              {ta2(locale, "annex02.ptr.ownership.proRata")}
-            </option>
-            <option value="manual_schedule">
-              {ta2(locale, "annex02.ptr.ownership.manual")}
-            </option>
-          </select>
+            options={[
+              {
+                id: "capital_pro_rata",
+                label: ta2(locale, "annex02.ptr.ownership.proRata"),
+              },
+              {
+                id: "manual_schedule",
+                label: ta2(locale, "annex02.ptr.ownership.manual"),
+              },
+            ]}
+            onChange={(id) => changeOwnership(id as OwnershipMethod)}
+          />
         </label>
       </div>
 
@@ -339,35 +388,32 @@ function PartnersInner() {
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <label className="flex flex-col gap-1 text-[12px]">
               {ta2(locale, "annex02.ptr.partner")}
-              <select
+              <SearchableEntitySelect
                 className={inputClass}
+                label={ta2(locale, "annex02.ptr.partner")}
                 value={sharePartnerId}
-                onChange={(e) => setSharePartnerId(e.target.value)}
-              >
-                <option value="">—</option>
-                {dash.rows.map((p) => (
-                  <option key={p.partnerId} value={p.partnerId}>
-                    {locale === "ar" ? p.nameAr : p.nameEn} ({p.partnerCode})
-                  </option>
-                ))}
-              </select>
+                options={partnerOptions}
+                onChange={setSharePartnerId}
+              />
             </label>
             <label className="flex flex-col gap-1 text-[12px]">
               {ta2(locale, "annex02.ptr.shareMode")}
-              <select
+              <SearchableEntitySelect
                 className={inputClass}
+                label={ta2(locale, "annex02.ptr.shareMode")}
                 value={shareMode}
-                onChange={(e) =>
-                  setShareMode(e.target.value as ContributionShareMode)
-                }
-              >
-                <option value="amount">
-                  {ta2(locale, "annex02.ptr.shareMode.amount")}
-                </option>
-                <option value="percent">
-                  {ta2(locale, "annex02.ptr.shareMode.percent")}
-                </option>
-              </select>
+                options={[
+                  {
+                    id: "amount",
+                    label: ta2(locale, "annex02.ptr.shareMode.amount"),
+                  },
+                  {
+                    id: "percent",
+                    label: ta2(locale, "annex02.ptr.shareMode.percent"),
+                  },
+                ]}
+                onChange={(id) => setShareMode(id as ContributionShareMode)}
+              />
             </label>
             <label className="flex flex-col gap-1 text-[12px]">
               {shareMode === "percent"
@@ -385,42 +431,26 @@ function PartnersInner() {
             </label>
             <label className="flex flex-col gap-1 text-[12px]">
               {ta2(locale, "annex02.ptr.currency")}
-              <select
+              <SearchableEntitySelect
                 className={inputClass}
+                label={ta2(locale, "annex02.ptr.currency")}
                 value={currency}
-                onChange={(e) =>
-                  setCurrency(e.target.value as "USD" | "EGP")
-                }
-              >
-                <option value="EGP">EGP</option>
-                <option value="USD">USD</option>
-              </select>
+                options={[
+                  { id: "EGP", label: "EGP" },
+                  { id: "USD", label: "USD" },
+                ]}
+                onChange={(id) => setCurrency(id as "USD" | "EGP")}
+              />
             </label>
             <label className="flex flex-col gap-1 text-[12px] sm:col-span-2">
               {ta2(locale, "annex02.ptr.treasury")}
-              <select
+              <SearchableEntitySelect
                 className={inputClass}
+                label={ta2(locale, "annex02.ptr.treasury")}
                 value={treasury}
-                onChange={(e) => setTreasury(e.target.value)}
-              >
-                <option value="">
-                  {ta2(locale, "annex02.ptr.treasuryNone")}
-                </option>
-                {cashboxes
-                  .filter((c) => c.status === "active")
-                  .map((c) => (
-                    <option key={c.id} value={`cb:${c.id}`}>
-                      {ta2(locale, "annex02.ptr.cashbox")}: {c.code} ({c.currency})
-                    </option>
-                  ))}
-                {banks
-                  .filter((b) => b.status === "active")
-                  .map((b) => (
-                    <option key={b.id} value={`bk:${b.id}`}>
-                      {ta2(locale, "annex02.ptr.bank")}: {b.code} ({b.currency})
-                    </option>
-                  ))}
-              </select>
+                options={treasuryOptions}
+                onChange={setTreasury}
+              />
             </label>
           </div>
           <button
@@ -449,20 +479,13 @@ function PartnersInner() {
             </span>
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
-            <select
+            <SearchableEntitySelect
               className={`${inputClass} max-w-xs`}
+              label={ta2(locale, "annex02.ptr.fiscalYear")}
               value={fyId || openFy?.id || ""}
-              onChange={(e) => setFyId(e.target.value)}
-            >
-              <option value="">
-                {ta2(locale, "annex02.ptr.fiscalYear")}
-              </option>
-              {fiscalYears.map((y) => (
-                <option key={y.id} value={y.id}>
-                  {y.code} ({y.status})
-                </option>
-              ))}
-            </select>
+              options={fiscalYearOptions}
+              onChange={setFyId}
+            />
             <input
               className={`${inputClass} max-w-[180px]`}
               type="number"

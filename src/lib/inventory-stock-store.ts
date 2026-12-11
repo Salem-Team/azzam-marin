@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import { buildDashboardStockSeed } from "@/config/mock-dashboard-ops";
 import {
   scheduleStoreEmit,
   getBrowserLocalStorage,
@@ -152,13 +153,11 @@ function applyStored() {
   const next = readPersistedStock();
   if (!next) return;
   if (next.balances.length === 0 && next.movements.length === 0) {
-    const storage = getBrowserLocalStorage();
-    if (storage && !storage.getItem(STORAGE_KEY)) {
-      balances = [];
-      movements = [];
-      persist();
-      return;
-    }
+    // Empty ledger → dashboard demo stock so inventory KPI / shortages show.
+    balances = buildDashboardStockSeed().map(normalizeBalance);
+    movements = [];
+    persist();
+    return;
   }
   balances = next.balances;
   movements = next.movements;
@@ -733,17 +732,14 @@ export function transferStockBatch(input: TransferStockBatchInput): Array<{
   return results;
 }
 
-export function __resetInventoryStockStoreForTests(): void {
-  balances = [];
-  movements = [];
+export function __resetInventoryStockStoreForTests(
+  seed?: PersistedStock,
+): void {
+  balances = (seed?.balances ?? []).map(normalizeBalance);
+  movements = (seed?.movements ?? []).map(normalizeMovement);
   hydrated = true;
   hydrateScheduled = true;
   if (canUseBrowserStorage()) {
-    try {
-      getBrowserLocalStorage()?.removeItem(STORAGE_KEY);
-    } catch {
-      /* ignore */
-    }
     persist();
   }
   emit();

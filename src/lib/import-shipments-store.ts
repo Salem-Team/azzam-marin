@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import { buildDashboardShipmentSeed } from "@/config/mock-dashboard-ops";
 import {
   scheduleStoreEmit,
   generatePrefixedId,
@@ -154,8 +155,12 @@ function applyStored() {
   if (hydrated || !canUseBrowserStorage()) return;
   hydrated = true;
   const stored = loadJsonRecords(STORAGE_KEY, isShipment, normalize);
-  shipments = stored ?? [];
-  if (!stored) persist();
+  if (!stored || stored.length === 0) {
+    shipments = buildDashboardShipmentSeed().map(normalize);
+    persist();
+    return;
+  }
+  shipments = stored;
 }
 
 function scheduleHydrate() {
@@ -175,19 +180,21 @@ function ensureHydrated() {
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
-  scheduleHydrate();
-  if (hydrated) {
-    queueMicrotask(() => {
-      if (listeners.has(listener)) listener();
-    });
+  if (!hydrated && canUseBrowserStorage()) {
+    applyStored();
+  } else {
+    scheduleHydrate();
   }
+  queueMicrotask(() => {
+    if (listeners.has(listener)) listener();
+  });
   return () => listeners.delete(listener);
 }
 
-const EMPTY: readonly ImportShipmentRecord[] = [];
+const EMPTY_SHIPMENTS: readonly ImportShipmentRecord[] = [];
 
 export function useImportShipments(): readonly ImportShipmentRecord[] {
-  return useSyncExternalStore(subscribe, () => shipments, () => EMPTY);
+  return useSyncExternalStore(subscribe, () => shipments, () => EMPTY_SHIPMENTS);
 }
 
 export function listImportShipments(): readonly ImportShipmentRecord[] {

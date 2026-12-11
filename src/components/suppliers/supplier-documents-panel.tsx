@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { recordSupplierAudit } from "@/lib/suppliers/supplier-audit";
 import {
   SUPPLIER_DOC_ACCEPT_ATTR,
@@ -121,6 +122,23 @@ export function SupplierDocumentsPanel({
     void revision;
     return listSupplierDocuments(supplierId);
   }, [pendingMode, supplierId, revision]);
+
+  const documentCategoryOptions = useMemo(
+    () =>
+      CATEGORIES.map((c) => ({
+        id: c,
+        label: ts(locale, `suppliers.doc.${c}` as SupplierKey),
+      })),
+    [locale],
+  );
+
+  const documentFilterOptions = useMemo(
+    () => [
+      { id: "all", label: ts(locale, "suppliers.filter.all") },
+      ...documentCategoryOptions,
+    ],
+    [documentCategoryOptions, locale],
+  );
 
   function refresh() {
     setRevision((n) => n + 1);
@@ -313,44 +331,34 @@ export function SupplierDocumentsPanel({
       ) : null}
 
       <div className="flex flex-wrap items-end gap-2">
-        <label className="min-w-[10rem] flex-1 sm:flex-none">
-          <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
+        <div className="min-w-[10rem] flex-1 sm:flex-none">
+          <span className="mb-1 block text-[12px] font-semibold text-[var(--am-text-secondary)]">
             {ts(locale, "suppliers.details.documentsCategory")}
           </span>
-          <select
-            className="am-focus-ring mt-1 h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[13px]"
+          <SearchableEntitySelect
+            label={ts(locale, "suppliers.details.documentsCategory")}
+            className="w-full"
             value={category}
-            onChange={(e) =>
-              setCategory(e.target.value as SupplierDocumentCategory)
-            }
-          >
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {ts(locale, `suppliers.doc.${c}` as SupplierKey)}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={(id) => setCategory(id as SupplierDocumentCategory)}
+            options={documentCategoryOptions}
+          />
+        </div>
         {!pendingMode ? (
-          <label className="min-w-[10rem] flex-1 sm:flex-none">
-            <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
+          <div className="min-w-[10rem] flex-1 sm:flex-none">
+            <span className="mb-1 block text-[12px] font-semibold text-[var(--am-text-secondary)]">
               {ts(locale, "suppliers.filters")}
             </span>
-            <select
-              className="am-focus-ring mt-1 h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[13px]"
+            <SearchableEntitySelect
+              label={ts(locale, "suppliers.filters")}
+              className="w-full"
               value={filter}
-              onChange={(e) =>
-                setFilter(e.target.value as SupplierDocumentCategory | "all")
+              onChange={(id) =>
+                setFilter(id as SupplierDocumentCategory | "all")
               }
-            >
-              <option value="all">{ts(locale, "suppliers.filter.all")}</option>
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {ts(locale, `suppliers.doc.${c}` as SupplierKey)}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={documentFilterOptions}
+              placeholder={ts(locale, "suppliers.filter.all")}
+            />
+          </div>
         ) : null}
       </div>
 

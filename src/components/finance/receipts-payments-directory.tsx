@@ -22,6 +22,8 @@ import {
 } from "@/components/finance/finance-ui";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { EntitySelect } from "@/components/forms/entity-select";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { publishTransactionFeedback } from "@/components/ui/transaction-feedback";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import {
@@ -790,13 +792,13 @@ function Inner() {
         }
       >
         <div className="flex flex-col gap-4">
-          <VoucherField label={tif(locale, "rp.type")} htmlFor="rp-type">
-            <select
-              id="rp-type"
-              className={voucherFieldClass}
+          <VoucherField label={tif(locale, "rp.type")}>
+            <SearchableEntitySelect
+              className="mt-1.5 w-full"
+              label={tif(locale, "rp.type")}
               value={type}
-              onChange={(e) => {
-                const next = e.target.value as "receipt" | "payment";
+              onChange={(id) => {
+                const next = id as "receipt" | "payment";
                 setType(next);
                 setSalesInvoiceId("");
                 setPurchaseInvoiceId("");
@@ -807,45 +809,53 @@ function Inner() {
                 );
                 setAmount("100");
               }}
-            >
-              <option value="receipt">
-                {tif(locale, "rp.type.receipt")}
-              </option>
-              <option value="payment">
-                {tif(locale, "rp.type.payment")}
-              </option>
-            </select>
+              options={[
+                {
+                  id: "receipt",
+                  label: tif(locale, "rp.type.receipt"),
+                },
+                {
+                  id: "payment",
+                  label: tif(locale, "rp.type.payment"),
+                },
+              ]}
+              searchPlaceholder={
+                locale === "ar" ? "بحث في النوع…" : "Search type…"
+              }
+            />
           </VoucherField>
 
-          <VoucherField label={tif(locale, "rp.party")} htmlFor="rp-party">
-            <select
-              id="rp-party"
-              className={voucherFieldClass}
+          <VoucherField label={tif(locale, "rp.party")}>
+            <EntitySelect
+              quickCreate={type === "receipt" ? "customer" : "supplier"}
+              className="mt-1.5 w-full"
+              label={tif(locale, "rp.party")}
               value={partyId}
-              onChange={(e) => {
-                setPartyId(e.target.value);
+              onChange={(id) => {
+                setPartyId(id);
                 setSalesInvoiceId("");
                 setPurchaseInvoiceId("");
               }}
-            >
-              {parties.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {locale === "ar" ? p.nameAr : p.nameEn}
-                </option>
-              ))}
-            </select>
+              options={parties.map((p) => ({
+                id: p.id,
+                label: locale === "ar" ? p.nameAr : p.nameEn,
+                secondary: p.code,
+                keywords: `${p.nameEn} ${p.nameAr} ${p.code}`,
+              }))}
+              placeholder="—"
+              searchPlaceholder={
+                locale === "ar" ? "بحث في الطرف…" : "Search party…"
+              }
+            />
           </VoucherField>
 
-          <VoucherField
-            label={tif(locale, "cb.currency")}
-            htmlFor="rp-currency"
-          >
-            <select
-              id="rp-currency"
-              className={voucherFieldClass}
+          <VoucherField label={tif(locale, "cb.currency")}>
+            <SearchableEntitySelect
+              className="mt-1.5 w-full"
+              label={tif(locale, "cb.currency")}
               value={currency}
-              onChange={(e) => {
-                const next = e.target.value as "USD" | "EGP";
+              onChange={(id) => {
+                const next = id as "USD" | "EGP";
                 setCurrency(next);
                 setSalesInvoiceId("");
                 setPurchaseInvoiceId("");
@@ -857,22 +867,23 @@ function Inner() {
                 setCashboxId(picked.cashboxId);
                 setBankAccountId(picked.bankAccountId);
               }}
-            >
-              <option value="USD">USD</option>
-              <option value="EGP">EGP</option>
-            </select>
+              options={[
+                { id: "USD", label: "USD" },
+                { id: "EGP", label: "EGP" },
+              ]}
+              searchPlaceholder={
+                locale === "ar" ? "بحث في العملة…" : "Search currency…"
+              }
+            />
           </VoucherField>
 
-          <VoucherField
-            label={tif(locale, "rp.funding")}
-            htmlFor="rp-funding"
-          >
-            <select
-              id="rp-funding"
-              className={voucherFieldClass}
+          <VoucherField label={tif(locale, "rp.funding")}>
+            <SearchableEntitySelect
+              className="mt-1.5 w-full"
+              label={tif(locale, "rp.funding")}
               value={funding}
-              onChange={(e) => {
-                const next = e.target.value as "cashbox" | "bank";
+              onChange={(id) => {
+                const next = id as "cashbox" | "bank";
                 setFunding(next);
                 const picked = pickFundedTreasuryAccount({
                   funding: next,
@@ -882,19 +893,22 @@ function Inner() {
                 setCashboxId(picked.cashboxId);
                 setBankAccountId(picked.bankAccountId);
               }}
-            >
-              <option value="cashbox">
-                {tif(locale, "fin.accounts.kind.cashbox")}
-              </option>
-              <option value="bank">
-                {tif(locale, "fin.accounts.kind.bank")}
-              </option>
-            </select>
+              options={[
+                {
+                  id: "cashbox",
+                  label: tif(locale, "fin.accounts.kind.cashbox"),
+                },
+                {
+                  id: "bank",
+                  label: tif(locale, "fin.accounts.kind.bank"),
+                },
+              ]}
+              searchPlaceholder={to(locale, "po.treasurySearch")}
+            />
           </VoucherField>
 
           <VoucherField
             label={tif(locale, "pi.treasury")}
-            htmlFor="rp-treasury"
             hint={
               formFundingBalance != null || formPaymentShortfall > 0.009 ? (
                 <div className="space-y-1">
@@ -934,44 +948,57 @@ function Inner() {
             }
           >
             {funding === "cashbox" ? (
-              <select
-                id="rp-treasury"
-                className={voucherFieldClass}
+              <EntitySelect
+                quickCreate="cashbox"
+                quickCreateCurrency={currency === "EGP" ? "EGP" : "USD"}
+                className="mt-1.5 w-full"
+                label={tif(locale, "pi.treasury")}
                 value={cashboxId}
-                onChange={(e) => setCashboxId(e.target.value)}
-              >
-                {currencyCashboxes.length === 0 ? (
-                  <option value="">{tif(locale, "pi.treasury.empty")}</option>
-                ) : null}
-                {currencyCashboxes.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.code} — {formatMoney(a.balance, a.currency, locale)}
-                  </option>
-                ))}
-              </select>
+                onChange={setCashboxId}
+                options={[
+                  ...(currencyCashboxes.length === 0
+                    ? [{ id: "", label: tif(locale, "pi.treasury.empty") }]
+                    : []),
+                  ...currencyCashboxes.map((a) => ({
+                    id: a.id,
+                    label: locale === "ar" ? a.nameAr : a.nameEn,
+                    secondary: `${a.code} · ${formatMoney(a.balance, a.currency, locale)}`,
+                    keywords: `${a.nameEn} ${a.nameAr} ${a.code}`,
+                  })),
+                ]}
+                placeholder="—"
+                searchPlaceholder={to(locale, "po.treasurySearch")}
+                emptyLabel={tif(locale, "pi.treasury.empty")}
+              />
             ) : (
-              <select
-                id="rp-treasury"
-                className={voucherFieldClass}
+              <EntitySelect
+                quickCreate="bank"
+                quickCreateCurrency={currency === "EGP" ? "EGP" : "USD"}
+                className="mt-1.5 w-full"
+                label={tif(locale, "pi.treasury")}
                 value={bankAccountId}
-                onChange={(e) => setBankAccountId(e.target.value)}
-              >
-                {currencyBanks.length === 0 ? (
-                  <option value="">{tif(locale, "pi.treasury.empty")}</option>
-                ) : null}
-                {currencyBanks.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.code} — {formatMoney(a.balance, a.currency, locale)}
-                  </option>
-                ))}
-              </select>
+                onChange={setBankAccountId}
+                options={[
+                  ...(currencyBanks.length === 0
+                    ? [{ id: "", label: tif(locale, "pi.treasury.empty") }]
+                    : []),
+                  ...currencyBanks.map((a) => ({
+                    id: a.id,
+                    label: locale === "ar" ? a.nameAr : a.nameEn,
+                    secondary: `${a.code} · ${formatMoney(a.balance, a.currency, locale)}`,
+                    keywords: `${a.nameEn} ${a.nameAr} ${a.code}`,
+                  })),
+                ]}
+                placeholder="—"
+                searchPlaceholder={to(locale, "po.treasurySearch")}
+                emptyLabel={tif(locale, "pi.treasury.empty")}
+              />
             )}
           </VoucherField>
 
           {type === "receipt" ? (
             <VoucherField
               label={tif(locale, "rp.salesInvoice")}
-              htmlFor="rp-invoice"
               hint={
                 linkedOutstanding != null || formSettled || formOverpay ? (
                   <div className="space-y-1">
@@ -1000,12 +1027,11 @@ function Inner() {
                 ) : null
               }
             >
-              <select
-                id="rp-invoice"
-                className={voucherFieldClass}
+              <SearchableEntitySelect
+                className="mt-1.5 w-full"
+                label={tif(locale, "rp.salesInvoice")}
                 value={salesInvoiceId}
-                onChange={(e) => {
-                  const id = e.target.value;
+                onChange={(id) => {
                   setSalesInvoiceId(id);
                   if (!id) return;
                   const si = getSalesInvoiceById(id);
@@ -1016,22 +1042,29 @@ function Inner() {
                   setAmount(String(Math.max(due, 0)));
                   applyTreasuryPick("cashbox", si.currency, "receipt", 0);
                 }}
-              >
-                <option value="">{tif(locale, "rp.none")}</option>
-                {salesInvoiceOptions.map((inv) => {
-                  const due = salesInvoiceReceiptOutstanding(inv.id);
-                  return (
-                    <option key={inv.id} value={inv.id}>
-                      {inv.number} — {formatMoney(due, inv.currency, locale)}
-                    </option>
-                  );
-                })}
-              </select>
+                options={[
+                  { id: "", label: tif(locale, "rp.none") },
+                  ...salesInvoiceOptions.map((inv) => {
+                    const due = salesInvoiceReceiptOutstanding(inv.id);
+                    return {
+                      id: inv.id,
+                      label: inv.number,
+                      secondary: formatMoney(due, inv.currency, locale),
+                      keywords: inv.number,
+                    };
+                  }),
+                ]}
+                placeholder={tif(locale, "rp.none")}
+                searchPlaceholder={
+                  locale === "ar"
+                    ? "بحث في فواتير المبيعات…"
+                    : "Search sales invoices…"
+                }
+              />
             </VoucherField>
           ) : (
             <VoucherField
               label={tif(locale, "rp.purchaseInvoice")}
-              htmlFor="rp-invoice"
               hint={
                 linkedOutstanding != null || formSettled || formOverpay ? (
                   <div className="space-y-1">
@@ -1060,12 +1093,11 @@ function Inner() {
                 ) : null
               }
             >
-              <select
-                id="rp-invoice"
-                className={voucherFieldClass}
+              <SearchableEntitySelect
+                className="mt-1.5 w-full"
+                label={tif(locale, "rp.purchaseInvoice")}
                 value={purchaseInvoiceId}
-                onChange={(e) => {
-                  const id = e.target.value;
+                onChange={(id) => {
                   setPurchaseInvoiceId(id);
                   if (!id) return;
                   const pi = getPurchaseInvoiceById(id);
@@ -1082,20 +1114,28 @@ function Inner() {
                     pi.bankAccountId ?? pi.cashboxId,
                   );
                 }}
-              >
-                <option value="">{tif(locale, "rp.none")}</option>
-                {purchaseInvoiceOptions.map((inv) => {
-                  const due =
-                    "outstandingAmount" in inv
-                      ? Number(inv.outstandingAmount) || 0
-                      : 0;
-                  return (
-                    <option key={inv.id} value={inv.id}>
-                      {inv.number} — {formatMoney(due, inv.currency, locale)}
-                    </option>
-                  );
-                })}
-              </select>
+                options={[
+                  { id: "", label: tif(locale, "rp.none") },
+                  ...purchaseInvoiceOptions.map((inv) => {
+                    const due =
+                      "outstandingAmount" in inv
+                        ? Number(inv.outstandingAmount) || 0
+                        : 0;
+                    return {
+                      id: inv.id,
+                      label: inv.number,
+                      secondary: formatMoney(due, inv.currency, locale),
+                      keywords: inv.number,
+                    };
+                  }),
+                ]}
+                placeholder={tif(locale, "rp.none")}
+                searchPlaceholder={
+                  locale === "ar"
+                    ? "بحث في فواتير المشتريات…"
+                    : "Search purchase invoices…"
+                }
+              />
             </VoucherField>
           )}
 

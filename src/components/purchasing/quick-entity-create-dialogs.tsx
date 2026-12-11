@@ -1,22 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { CountrySelect } from "@/components/suppliers/country-select";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { WorldCountrySelect } from "@/components/ui/world-country-select";
 import { tc } from "@/i18n/catalog";
+import { tif } from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
 import { ts } from "@/i18n/suppliers";
 import { BrandError, createBrand } from "@/lib/brands-store";
+import { BankAccountError, createBankAccount } from "@/lib/bank-accounts-store";
 import { CashboxError, createCashbox } from "@/lib/cashboxes-store";
+import { createCustomer, EMPTY_CUSTOMER_FORM } from "@/lib/customers-store";
 import { cn } from "@/lib/cn";
 import {
   createItem,
   generateItemCode,
   isItemCodeTaken,
 } from "@/lib/items-store";
-import { ITEM_UNITS } from "@/lib/items/item-form-options";
+import { ITEM_MANUFACTURERS, ITEM_UNITS } from "@/lib/items/item-form-options";
 import {
   EMPTY_ITEM_FORM,
   validateItemForm,
@@ -38,7 +42,8 @@ import {
 import { useLocale } from "@/providers/locale-provider";
 import type { BrandRecord } from "@/types/brand";
 import type { CatalogItem } from "@/types/catalog";
-import type { CashboxRecord } from "@/types/finance";
+import type { CustomerRecord } from "@/types/customer";
+import type { BankAccountRecord, CashboxRecord } from "@/types/finance";
 import type { SupplierCountryCode, SupplierRecord } from "@/types/supplier";
 import type { WarehouseRecord } from "@/types/warehouse";
 
@@ -47,8 +52,22 @@ const inputClass =
 
 const NESTED_LAYER = 90;
 
+const ARABIC_RE = /[\u0600-\u06FF]/;
+
+/** Routes typed search text to the Arabic or English name field. */
+export function splitInitialName(text: string | undefined): {
+  en: string;
+  ar: string;
+} {
+  const value = (text ?? "").trim();
+  if (!value) return { en: "", ar: "" };
+  return ARABIC_RE.test(value) ? { en: "", ar: value } : { en: value, ar: "" };
+}
+
 interface QuickSupplierCreateDialogProps {
   open: boolean;
+  /** Prefills the name from the select search text. */
+  initialName?: string;
   onClose: () => void;
   onCreated: (supplier: SupplierRecord) => void;
 }
@@ -57,12 +76,13 @@ export function QuickSupplierCreateDialog({
   open,
   onClose,
   onCreated,
+  initialName = "",
 }: QuickSupplierCreateDialogProps) {
   const { locale } = useLocale();
   const suppliers = useSuppliers();
   const [code, setCode] = useState(() => generateSupplierCode(suppliers));
-  const [nameEn, setNameEn] = useState("");
-  const [nameAr, setNameAr] = useState("");
+  const [nameEn, setNameEn] = useState(() => splitInitialName(initialName).en);
+  const [nameAr, setNameAr] = useState(() => splitInitialName(initialName).ar);
   const [countryCode, setCountryCode] = useState<SupplierCountryCode>("EG");
   const [phone, setPhone] = useState("+20");
   const [email, setEmail] = useState("");
@@ -228,6 +248,8 @@ export function QuickSupplierCreateDialog({
 
 interface QuickWarehouseCreateDialogProps {
   open: boolean;
+  /** Prefills the name from the select search text. */
+  initialName?: string;
   onClose: () => void;
   onCreated: (warehouse: WarehouseRecord) => void;
 }
@@ -236,11 +258,12 @@ export function QuickWarehouseCreateDialog({
   open,
   onClose,
   onCreated,
+  initialName = "",
 }: QuickWarehouseCreateDialogProps) {
   const { locale } = useLocale();
   const [code, setCode] = useState(() => suggestNextWarehouseCode());
-  const [nameEn, setNameEn] = useState("");
-  const [nameAr, setNameAr] = useState("");
+  const [nameEn, setNameEn] = useState(() => splitInitialName(initialName).en);
+  const [nameAr, setNameAr] = useState(() => splitInitialName(initialName).ar);
   const [error, setError] = useState<string | null>(null);
 
   function reset() {
@@ -350,6 +373,8 @@ export function QuickWarehouseCreateDialog({
 
 interface QuickCashboxCreateDialogProps {
   open: boolean;
+  /** Prefills the name from the select search text. */
+  initialName?: string;
   onClose: () => void;
   onCreated: (cashbox: CashboxRecord) => void;
   defaultCurrency?: "USD" | "EGP";
@@ -360,11 +385,12 @@ export function QuickCashboxCreateDialog({
   onClose,
   onCreated,
   defaultCurrency = "USD",
+  initialName = "",
 }: QuickCashboxCreateDialogProps) {
   const { locale } = useLocale();
   const [code, setCode] = useState("CB");
-  const [nameEn, setNameEn] = useState("");
-  const [nameAr, setNameAr] = useState("");
+  const [nameEn, setNameEn] = useState(() => splitInitialName(initialName).en);
+  const [nameAr, setNameAr] = useState(() => splitInitialName(initialName).ar);
   const [currency, setCurrency] = useState<"USD" | "EGP">(defaultCurrency);
   const [error, setError] = useState<string | null>(null);
 
@@ -464,21 +490,29 @@ export function QuickCashboxCreateDialog({
             onChange={(e) => setNameAr(e.target.value)}
           />
         </label>
-        <label className="block">
+        <div className="block">
           <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
             {to(locale, "po.currency")}
           </span>
-          <select
-            className={inputClass}
+          <SearchableEntitySelect
+            label={to(locale, "po.currency")}
             value={currency}
-            onChange={(e) =>
-              setCurrency(e.target.value === "EGP" ? "EGP" : "USD")
+            onChange={(id) =>
+              setCurrency(id === "EGP" ? "EGP" : "USD")
             }
-          >
-            <option value="USD">USD</option>
-            <option value="EGP">EGP</option>
-          </select>
-        </label>
+            options={[
+              { id: "USD", label: "USD" },
+              { id: "EGP", label: "EGP" },
+            ]}
+            placeholder="—"
+            searchPlaceholder={
+              locale === "ar" ? "بحث في العملات…" : "Search currencies…"
+            }
+            emptyLabel={
+              locale === "ar" ? "لا توجد عملات" : "No currencies"
+            }
+          />
+        </div>
         {error ? (
           <p className="text-[12px] text-[var(--am-danger-600)]">{error}</p>
         ) : null}
@@ -489,6 +523,8 @@ export function QuickCashboxCreateDialog({
 
 interface QuickBrandCreateDialogProps {
   open: boolean;
+  /** Prefills the name from the select search text. */
+  initialName?: string;
   onClose: () => void;
   onCreated: (brand: BrandRecord) => void;
 }
@@ -497,10 +533,11 @@ export function QuickBrandCreateDialog({
   open,
   onClose,
   onCreated,
+  initialName = "",
 }: QuickBrandCreateDialogProps) {
   const { locale } = useLocale();
-  const [nameEn, setNameEn] = useState("");
-  const [nameAr, setNameAr] = useState("");
+  const [nameEn, setNameEn] = useState(() => splitInitialName(initialName).en);
+  const [nameAr, setNameAr] = useState(() => splitInitialName(initialName).ar);
   const [error, setError] = useState<string | null>(null);
 
   function reset() {
@@ -592,6 +629,8 @@ export function QuickBrandCreateDialog({
 
 interface QuickItemCreateDialogProps {
   open: boolean;
+  /** Prefills the name from the select search text. */
+  initialName?: string;
   onClose: () => void;
   onCreated: (item: CatalogItem) => void;
   /** Prefill manufacturer from PO brands when available. */
@@ -614,11 +653,12 @@ function QuickItemCreateDialogSession({
   onCreated,
   defaultManufacturer = "",
   defaultCurrency = "USD",
+  initialName = "",
 }: QuickItemCreateDialogProps) {
   const { locale } = useLocale();
   const [itemCode, setItemCode] = useState(() => generateItemCode());
-  const [nameEn, setNameEn] = useState("");
-  const [nameAr, setNameAr] = useState("");
+  const [nameEn, setNameEn] = useState(() => splitInitialName(initialName).en);
+  const [nameAr, setNameAr] = useState(() => splitInitialName(initialName).ar);
   const [manufacturer, setManufacturer] = useState(defaultManufacturer);
   const [countryCode, setCountryCode] = useState("JP");
   const [unitOfMeasure, setUnitOfMeasure] = useState("PCS");
@@ -725,24 +765,28 @@ function QuickItemCreateDialogSession({
             onChange={(e) => setNameAr(e.target.value)}
           />
         </label>
-        <label className="block">
+        <div className="block">
           <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
             {tc(locale, "items.col.manufacturer")} *
           </span>
-          <input
-            className={inputClass}
+          <SearchableEntitySelect
+            label={tc(locale, "items.col.manufacturer")}
+            required
+            creatable
             value={manufacturer}
-            onChange={(e) => setManufacturer(e.target.value)}
-            list="po-quick-item-manufacturers"
+            onChange={setManufacturer}
+            options={ITEM_MANUFACTURERS.map((name) => ({
+              id: name,
+              label: name,
+            }))}
+            placeholder="—"
+            addAriaLabel={locale === "ar" ? "إضافة شركة مصنعة" : "Add manufacturer"}
+            searchPlaceholder={
+              locale === "ar" ? "بحث في الشركات المصنعة…" : "Search manufacturers…"
+            }
+            emptyLabel={locale === "ar" ? "لا نتائج" : "No matches"}
           />
-          <datalist id="po-quick-item-manufacturers">
-            {["Yanmar", "Volvo Penta", "Caterpillar", "Cummins", "Parker"].map(
-              (name) => (
-                <option key={name} value={name} />
-              ),
-            )}
-          </datalist>
-        </label>
+        </div>
         <label className="block">
           <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
             {tc(locale, "items.col.origin")} *
@@ -757,22 +801,30 @@ function QuickItemCreateDialogSession({
           />
         </label>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block">
+          <div className="block">
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {tc(locale, "items.col.uom")} *
             </span>
-            <select
-              className={inputClass}
+            <SearchableEntitySelect
+              label={tc(locale, "items.col.uom")}
+              required
+              creatable
+              addAriaLabel={locale === "ar" ? "إضافة وحدة" : "Add unit"}
               value={unitOfMeasure}
-              onChange={(e) => setUnitOfMeasure(e.target.value)}
-            >
-              {ITEM_UNITS.map((unit) => (
-                <option key={unit} value={unit}>
-                  {unit}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={setUnitOfMeasure}
+              options={ITEM_UNITS.map((unit) => ({
+                id: unit,
+                label: unit,
+              }))}
+              placeholder="—"
+              searchPlaceholder={
+                locale === "ar" ? "بحث في الوحدات…" : "Search units…"
+              }
+              emptyLabel={
+                locale === "ar" ? "لا توجد وحدات" : "No units found"
+              }
+            />
+          </div>
           <label className="block">
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {to(locale, "po.unitPrice")} ({defaultCurrency})
@@ -785,6 +837,263 @@ function QuickItemCreateDialogSession({
               onChange={(e) => setUnitCost(e.target.value)}
             />
           </label>
+        </div>
+        {error ? (
+          <p className="text-[12px] text-[var(--am-danger-600)]">{error}</p>
+        ) : null}
+      </div>
+    </ModalDialog>
+  );
+}
+
+function QuickDialogFooter({
+  onCancel,
+  onSave,
+}: {
+  onCancel: () => void;
+  onSave: () => void;
+}) {
+  const { locale } = useLocale();
+  return (
+    <div className="flex flex-wrap gap-2">
+      <button
+        type="button"
+        className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border px-3 text-[12.5px] font-semibold"
+        onClick={onCancel}
+      >
+        {to(locale, "ops.cancel")}
+      </button>
+      <button
+        type="button"
+        className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+        onClick={onSave}
+      >
+        {to(locale, "ops.save")}
+      </button>
+    </div>
+  );
+}
+
+function QuickField({
+  label,
+  required,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <label className="block min-w-0">
+      <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+        {label}
+        {required ? " *" : ""}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+interface QuickCustomerCreateDialogProps {
+  open: boolean;
+  initialName?: string;
+  onClose: () => void;
+  onCreated: (customer: CustomerRecord) => void;
+}
+
+/** Mount on demand (parent renders it only while open). */
+export function QuickCustomerCreateDialog({
+  open,
+  initialName = "",
+  onClose,
+  onCreated,
+}: QuickCustomerCreateDialogProps) {
+  const { locale } = useLocale();
+  const [nameEn, setNameEn] = useState(() => splitInitialName(initialName).en);
+  const [nameAr, setNameAr] = useState(() => splitInitialName(initialName).ar);
+  const [phone, setPhone] = useState("+20");
+  const [error, setError] = useState<string | null>(null);
+
+  function save() {
+    if (!nameEn.trim() || !nameAr.trim()) {
+      setError(to(locale, "po.quickAdd.required"));
+      return;
+    }
+    try {
+      const created = createCustomer({
+        ...EMPTY_CUSTOMER_FORM,
+        nameEn: nameEn.trim(),
+        nameAr: nameAr.trim(),
+        phone: phone.trim() === "+20" ? "" : phone.trim(),
+        status: "active",
+      });
+      onCreated(created);
+    } catch (e) {
+      setError(
+        e instanceof Error && e.message === "duplicate-code"
+          ? to(locale, "po.quickAdd.duplicateCode")
+          : to(locale, "ops.saveError"),
+      );
+    }
+  }
+
+  return (
+    <ModalDialog
+      open={open}
+      onClose={onClose}
+      title={to(locale, "customers.add")}
+      size="md"
+      layer={NESTED_LAYER}
+      footer={<QuickDialogFooter onCancel={onClose} onSave={save} />}
+    >
+      <div className="grid gap-3">
+        <QuickField label={to(locale, "po.quickAdd.nameEn")} required>
+          <input
+            className={inputClass}
+            value={nameEn}
+            onChange={(e) => setNameEn(e.target.value)}
+          />
+        </QuickField>
+        <QuickField label={to(locale, "po.quickAdd.nameAr")} required>
+          <input
+            className={inputClass}
+            value={nameAr}
+            onChange={(e) => setNameAr(e.target.value)}
+          />
+        </QuickField>
+        <QuickField label={to(locale, "customers.phone")}>
+          <input
+            className={inputClass}
+            dir="ltr"
+            inputMode="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+        </QuickField>
+        {error ? (
+          <p className="text-[12px] text-[var(--am-danger-600)]">{error}</p>
+        ) : null}
+      </div>
+    </ModalDialog>
+  );
+}
+
+interface QuickBankAccountCreateDialogProps {
+  open: boolean;
+  initialName?: string;
+  defaultCurrency?: "USD" | "EGP";
+  onClose: () => void;
+  onCreated: (account: BankAccountRecord) => void;
+}
+
+/** Mount on demand (parent renders it only while open). */
+export function QuickBankAccountCreateDialog({
+  open,
+  initialName = "",
+  defaultCurrency = "USD",
+  onClose,
+  onCreated,
+}: QuickBankAccountCreateDialogProps) {
+  const { locale } = useLocale();
+  const [code, setCode] = useState("BNK");
+  const [nameEn, setNameEn] = useState(() => splitInitialName(initialName).en);
+  const [nameAr, setNameAr] = useState(() => splitInitialName(initialName).ar);
+  const [bankName, setBankName] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
+  const [currency, setCurrency] = useState<"USD" | "EGP">(defaultCurrency);
+  const [error, setError] = useState<string | null>(null);
+
+  function save() {
+    if (!code.trim() || !nameEn.trim() || !nameAr.trim()) {
+      setError(to(locale, "po.quickAdd.required"));
+      return;
+    }
+    try {
+      const created = createBankAccount({
+        code: code.trim(),
+        nameEn: nameEn.trim(),
+        nameAr: nameAr.trim(),
+        bankName: bankName.trim(),
+        accountNumber: accountNumber.trim(),
+        currency,
+        status: "active",
+        openingBalance: "0",
+      });
+      onCreated(created);
+    } catch (e) {
+      setError(
+        e instanceof BankAccountError && e.code === "duplicate-code"
+          ? to(locale, "po.quickAdd.duplicateCode")
+          : to(locale, "ops.saveError"),
+      );
+    }
+  }
+
+  return (
+    <ModalDialog
+      open={open}
+      onClose={onClose}
+      title={tif(locale, "bank.add")}
+      size="md"
+      layer={NESTED_LAYER}
+      footer={<QuickDialogFooter onCancel={onClose} onSave={save} />}
+    >
+      <div className="grid gap-3">
+        <QuickField label={to(locale, "po.quickAdd.code")} required>
+          <input
+            className={inputClass}
+            dir="ltr"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+        </QuickField>
+        <QuickField label={to(locale, "po.quickAdd.nameEn")} required>
+          <input
+            className={inputClass}
+            value={nameEn}
+            onChange={(e) => setNameEn(e.target.value)}
+          />
+        </QuickField>
+        <QuickField label={to(locale, "po.quickAdd.nameAr")} required>
+          <input
+            className={inputClass}
+            value={nameAr}
+            onChange={(e) => setNameAr(e.target.value)}
+          />
+        </QuickField>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <QuickField label={locale === "ar" ? "اسم البنك" : "Bank name"}>
+            <input
+              className={inputClass}
+              value={bankName}
+              onChange={(e) => setBankName(e.target.value)}
+            />
+          </QuickField>
+          <QuickField label={locale === "ar" ? "رقم الحساب" : "Account number"}>
+            <input
+              className={inputClass}
+              dir="ltr"
+              value={accountNumber}
+              onChange={(e) => setAccountNumber(e.target.value)}
+            />
+          </QuickField>
+        </div>
+        <div className="block">
+          <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+            {tif(locale, "cb.currency")}
+          </span>
+          <SearchableEntitySelect
+            label={tif(locale, "cb.currency")}
+            value={currency}
+            onChange={(id) => setCurrency(id === "EGP" ? "EGP" : "USD")}
+            options={[
+              { id: "USD", label: "USD" },
+              { id: "EGP", label: "EGP" },
+            ]}
+            searchPlaceholder={
+              locale === "ar" ? "بحث في العملات…" : "Search currencies…"
+            }
+          />
         </div>
         {error ? (
           <p className="text-[12px] text-[var(--am-danger-600)]">{error}</p>

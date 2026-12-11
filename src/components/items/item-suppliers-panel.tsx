@@ -14,6 +14,7 @@ import {
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { SUPPLIER_COUNTRY_LABELS } from "@/config/mock-suppliers";
 import { tc, tcCount, type CatalogKey } from "@/i18n/catalog";
 import { cn } from "@/lib/cn";
@@ -638,6 +639,29 @@ function ItemSupplierLinkDialog({
       );
   }, [suppliers, editing, linkedIds, query, locale]);
 
+  const linkStatusOptions = useMemo(
+    () => [
+      { id: "active", label: tc(locale, "items.link.status.active") },
+      { id: "inactive", label: tc(locale, "items.link.status.inactive") },
+    ],
+    [locale],
+  );
+
+  const linkCurrencyOptions = useMemo(
+    () => [
+      { id: "", label: "—" },
+      {
+        id: "USD",
+        label: tc(locale, "items.pricing.currencyUsd"),
+      },
+      {
+        id: "EGP",
+        label: tc(locale, "items.pricing.currencyEgp"),
+      },
+    ],
+    [locale],
+  );
+
   function setField<K extends keyof ItemSupplierLinkFormValues>(
     key: K,
     value: ItemSupplierLinkFormValues[K],
@@ -785,23 +809,18 @@ function ItemSupplierLinkDialog({
           <Field
             label={tc(locale, "items.link.status")}
           >
-            <select
-              className={inputClass}
+            <SearchableEntitySelect
+              label={tc(locale, "items.link.status")}
+              className="mt-1"
               value={values.status}
-              onChange={(e) =>
+              onChange={(id) =>
                 setField(
                   "status",
-                  e.target.value === "inactive" ? "inactive" : "active",
+                  id === "inactive" ? "inactive" : "active",
                 )
               }
-            >
-              <option value="active">
-                {tc(locale, "items.link.status.active")}
-              </option>
-              <option value="inactive">
-                {tc(locale, "items.link.status.inactive")}
-              </option>
-            </select>
+              options={linkStatusOptions}
+            />
           </Field>
           <Field
             label={tc(locale, "items.link.purchasePrice")}
@@ -819,26 +838,20 @@ function ItemSupplierLinkDialog({
             label={tc(locale, "items.link.currency")}
             error={errors.currency}
           >
-            <select
-              className={inputClass}
+            <SearchableEntitySelect
+              label={tc(locale, "items.link.currency")}
+              invalid={Boolean(errors.currency)}
+              className="mt-1"
               value={values.currency}
-              onChange={(e) =>
+              onChange={(id) =>
                 setField(
                   "currency",
-                  e.target.value === "USD" || e.target.value === "EGP"
-                    ? e.target.value
-                    : "",
+                  id === "USD" || id === "EGP" ? id : "",
                 )
               }
-            >
-              <option value="">—</option>
-              <option value="USD">
-                {tc(locale, "items.pricing.currencyUsd")}
-              </option>
-              <option value="EGP">
-                {tc(locale, "items.pricing.currencyEgp")}
-              </option>
-            </select>
+              options={linkCurrencyOptions}
+              placeholder="—"
+            />
           </Field>
           <Field
             label={tc(locale, "items.link.leadTimeDays")}

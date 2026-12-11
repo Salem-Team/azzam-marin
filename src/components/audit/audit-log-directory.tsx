@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { PaginationBar } from "@/components/ui/pagination-bar";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { tc, tcCount } from "@/i18n/catalog";
 import { to } from "@/i18n/ops";
 import {
@@ -98,42 +99,38 @@ export function AuditLogDirectory() {
               setPage(1);
             }}
           />
-          <select
+          <SearchableEntitySelect
             className={inputClass}
+            label={locale === "ar" ? "الوحدة" : "Module"}
             value={moduleFilter}
-            onChange={(e) => {
-              setModuleFilter(e.target.value);
+            options={[
+              {
+                id: "all",
+                label: locale === "ar" ? "كل الوحدات" : "All modules",
+              },
+              ...modules.map((m) => ({ id: m, label: m })),
+            ]}
+            onChange={(id) => {
+              setModuleFilter(id);
               setPage(1);
             }}
-            aria-label={locale === "ar" ? "الوحدة" : "Module"}
-          >
-            <option value="all">
-              {locale === "ar" ? "كل الوحدات" : "All modules"}
-            </option>
-            {modules.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-          <select
+          />
+          <SearchableEntitySelect
             className={inputClass}
+            label={locale === "ar" ? "الإجراء" : "Action"}
             value={actionFilter}
-            onChange={(e) => {
-              setActionFilter(e.target.value);
+            options={[
+              {
+                id: "all",
+                label: locale === "ar" ? "كل الإجراءات" : "All actions",
+              },
+              ...actions.map((a) => ({ id: a, label: a })),
+            ]}
+            onChange={(id) => {
+              setActionFilter(id);
               setPage(1);
             }}
-            aria-label={locale === "ar" ? "الإجراء" : "Action"}
-          >
-            <option value="all">
-              {locale === "ar" ? "كل الإجراءات" : "All actions"}
-            </option>
-            {actions.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
+          />
           <DateRangeFilter
             value={period}
             onChange={(next) => {

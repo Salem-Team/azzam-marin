@@ -7,6 +7,8 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { EntitySelect } from "@/components/forms/entity-select";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import {
   RecordTableRow,
   StretchedRecordLink,
@@ -84,6 +86,40 @@ function Inner() {
       })
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }, [shipments, period]);
+
+  const supplierOptions = useMemo(
+    () =>
+      suppliers.map((s) => ({
+        id: s.id,
+        label: locale === "ar" ? s.nameAr : s.nameEn,
+        secondary: s.code,
+        keywords: `${s.nameEn} ${s.nameAr} ${s.code}`,
+      })),
+    [suppliers, locale],
+  );
+
+  const purchaseOrderOptions = useMemo(
+    () =>
+      orders
+        .filter((o) => o.supplierId === form.supplierId)
+        .map((o) => ({
+          id: o.id,
+          label: o.number,
+          keywords: o.number,
+        })),
+    [orders, form.supplierId],
+  );
+
+  const itemOptions = useMemo(
+    () =>
+      items.map((item) => ({
+        id: item.id,
+        label: item.itemCode,
+        secondary: locale === "ar" ? item.nameAr : item.nameEn,
+        keywords: `${item.itemCode} ${item.nameEn} ${item.nameAr}`,
+      })),
+    [items, locale],
+  );
 
   function save() {
     try {
@@ -218,42 +254,35 @@ function Inner() {
               {error}
             </p>
           ) : null}
-          <label className="grid gap-1 text-sm">
-            {tif(locale, "ish.supplier")}
-            <select
+          <div className="grid gap-1 text-sm">
+            <span>{tif(locale, "ish.supplier")}</span>
+            <EntitySelect
+              quickCreate="supplier"
               className={inputClass}
+              label={tif(locale, "ish.supplier")}
               value={form.supplierId}
-              onChange={(e) =>
-                setForm({ ...form, supplierId: e.target.value })
+              onChange={(supplierId) =>
+                setForm({ ...form, supplierId, purchaseOrderId: "" })
               }
-            >
-              <option value="">—</option>
-              {suppliers.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {locale === "ar" ? s.nameAr : s.nameEn}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="grid gap-1 text-sm">
-            {tif(locale, "ish.po")}
-            <select
+              options={supplierOptions}
+              placeholder="—"
+              searchPlaceholder={to(locale, "ops.search")}
+            />
+          </div>
+          <div className="grid gap-1 text-sm">
+            <span>{tif(locale, "ish.po")}</span>
+            <SearchableEntitySelect
               className={inputClass}
+              label={tif(locale, "ish.po")}
               value={form.purchaseOrderId}
-              onChange={(e) =>
-                setForm({ ...form, purchaseOrderId: e.target.value })
+              onChange={(purchaseOrderId) =>
+                setForm({ ...form, purchaseOrderId })
               }
-            >
-              <option value="">—</option>
-              {orders
-                .filter((o) => o.supplierId === form.supplierId)
-                .map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.number}
-                  </option>
-                ))}
-            </select>
-          </label>
+              options={purchaseOrderOptions}
+              placeholder="—"
+              searchPlaceholder={to(locale, "ops.search")}
+            />
+          </div>
           <label className="grid gap-1 text-sm">
             {tif(locale, "ish.shipDate")}
             <input
@@ -331,26 +360,24 @@ function Inner() {
                   key={`line-${index}`}
                   className="grid gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-base)] p-2 sm:grid-cols-4"
                 >
-                  <label className="grid gap-1 text-[12px] sm:col-span-1">
-                    {tif(locale, "ish.item")}
-                    <select
+                  <div className="grid gap-1 text-[12px] sm:col-span-1">
+                    <span>{tif(locale, "ish.item")}</span>
+                    <EntitySelect
+                      quickCreate="item"
                       className={inputClass}
+                      label={tif(locale, "ish.item")}
                       value={line.itemId}
-                      onChange={(e) => {
+                      onChange={(itemId) => {
                         const next = form.lines.map((l, i) =>
-                          i === index ? { ...l, itemId: e.target.value } : l,
+                          i === index ? { ...l, itemId } : l,
                         );
                         setForm({ ...form, lines: next });
                       }}
-                    >
-                      <option value="">—</option>
-                      {items.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.itemCode}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      options={itemOptions}
+                      placeholder="—"
+                      searchPlaceholder={to(locale, "ops.search")}
+                    />
+                  </div>
                   <label className="grid gap-1 text-[12px]">
                     {tif(locale, "ish.qty")}
                     <input

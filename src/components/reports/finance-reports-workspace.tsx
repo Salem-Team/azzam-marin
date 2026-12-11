@@ -12,6 +12,7 @@ import {
 } from "@/components/finance/finance-ui";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { tif } from "@/i18n/import-finance";
 import { buildReportDocumentFromCsv } from "@/lib/report-document-export";
@@ -772,19 +773,24 @@ function ReportsInner() {
 
       {tab === "customer-statement" ? (
         <>
-          <select
+          <SearchableEntitySelect
             className={inputClass}
+            label={tif(locale, "rpt.fin.selectParty")}
             value={customerId}
-            onChange={(e) => setCustomerId(e.target.value)}
-            aria-label={tif(locale, "rpt.fin.selectParty")}
-          >
-            <option value="">{tif(locale, "rpt.fin.selectParty")}</option>
-            {customers.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.code} — {locale === "ar" ? c.nameAr : c.nameEn}
-              </option>
-            ))}
-          </select>
+            options={[
+              { id: "", label: tif(locale, "rpt.fin.selectParty") },
+              ...customers.map((c) => ({
+                id: c.id,
+                label: `${c.code} — ${locale === "ar" ? c.nameAr : c.nameEn}`,
+                secondary: c.code,
+                keywords: `${c.code} ${c.nameEn} ${c.nameAr}`,
+              })),
+            ]}
+            onChange={setCustomerId}
+            searchPlaceholder={
+              locale === "ar" ? "بحث عن عميل…" : "Search customer…"
+            }
+          />
           <PageSurface fill={false}>
             {!customerId || customerLines.length === 0 ? (
               <FinanceEmptyState message={tif(locale, "rpt.fin.noLines")} />
@@ -852,19 +858,24 @@ function ReportsInner() {
 
       {tab === "supplier-statement" ? (
         <>
-          <select
+          <SearchableEntitySelect
             className={inputClass}
+            label={tif(locale, "rpt.fin.selectParty")}
             value={supplierId}
-            onChange={(e) => setSupplierId(e.target.value)}
-            aria-label={tif(locale, "rpt.fin.selectParty")}
-          >
-            <option value="">{tif(locale, "rpt.fin.selectParty")}</option>
-            {suppliers.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.code} — {locale === "ar" ? s.nameAr : s.nameEn}
-              </option>
-            ))}
-          </select>
+            options={[
+              { id: "", label: tif(locale, "rpt.fin.selectParty") },
+              ...suppliers.map((s) => ({
+                id: s.id,
+                label: `${s.code} — ${locale === "ar" ? s.nameAr : s.nameEn}`,
+                secondary: s.code,
+                keywords: `${s.code} ${s.nameEn} ${s.nameAr}`,
+              })),
+            ]}
+            onChange={setSupplierId}
+            searchPlaceholder={
+              locale === "ar" ? "بحث عن مورد…" : "Search supplier…"
+            }
+          />
           <PageSurface fill={false}>
             {!supplierId || supplierLines.length === 0 ? (
               <FinanceEmptyState message={tif(locale, "rpt.fin.noLines")} />

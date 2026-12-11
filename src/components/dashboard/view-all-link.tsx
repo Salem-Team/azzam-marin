@@ -7,7 +7,7 @@ interface ViewAllLinkProps {
   href: string;
   label: string;
   className?: string;
-  tone?: "default" | "onNavy";
+  tone?: "default" | "onNavy" | "pill";
 }
 
 export function ViewAllLink({
@@ -25,6 +25,8 @@ export function ViewAllLink({
         tone === "onNavy"
           ? "text-white/90 hover:text-white"
           : "text-[var(--am-blue-700)]",
+        tone === "pill" &&
+          "h-6 rounded-full border border-[color-mix(in_srgb,var(--am-blue-700)_35%,var(--am-border-default))] bg-[var(--am-surface-raised)] px-2.5 hover:bg-[color-mix(in_srgb,var(--am-blue-700)_8%,var(--am-surface-raised))] hover:no-underline",
         className,
       )}
     >

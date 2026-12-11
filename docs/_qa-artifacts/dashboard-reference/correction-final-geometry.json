@@ -1,0 +1,19 @@
+{
+  "viewport": {
+    "w": 1600,
+    "h": 900
+  },
+  "sidebarPct": 15.375,
+  "topbarH": 56,
+  "bannerH": 118,
+  "kpiH": 86,
+  "midCols": [
+    427,
+    488,
+    387
+  ],
+  "botBottom": 894,
+  "footer": false,
+  "headerDate": "الخميس، 10 ديسمبر 2026",
+  "meanDiffVsRef": 46.973318055555566
+}

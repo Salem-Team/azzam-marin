@@ -43,6 +43,7 @@ import { SupplierRelatedItemsPanel } from "@/components/suppliers/supplier-relat
 import { SupplierRemoveDialog } from "@/components/suppliers/supplier-remove-dialog";
 import { SupplierStatusDialog } from "@/components/suppliers/supplier-status-dialog";
 import { DropdownPanel } from "@/components/ui/dropdown-panel";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { RecordCardLink, RecordTableRow } from "@/components/ui/record-row";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { SUPPLIER_COUNTRY_LABELS } from "@/config/mock-suppliers";
@@ -1221,6 +1222,32 @@ function LedgerPanel({
   const [type, setType] = useState<StatementMovementType>("all");
   const [stmtCurrency, setStmtCurrency] = useState<"USD" | "EGP">("USD");
 
+  const statementTypeOptions = useMemo(
+    () => [
+      {
+        id: "all",
+        label: ts(locale, "suppliers.statement.typeAll"),
+      },
+      {
+        id: "debit",
+        label: ts(locale, "suppliers.statement.typeDebit"),
+      },
+      {
+        id: "credit",
+        label: ts(locale, "suppliers.statement.typeCredit"),
+      },
+    ],
+    [locale],
+  );
+
+  const statementCurrencyOptions = useMemo(
+    () => [
+      { id: "USD", label: "USD" },
+      { id: "EGP", label: "EGP" },
+    ],
+    [],
+  );
+
   const rows = useMemo(() => {
     const derived = buildSupplierDerivedStatement(supplier.id, stmtCurrency);
     return derived.reduce<
@@ -1294,39 +1321,24 @@ function LedgerPanel({
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
-        <label className="min-w-[9rem]">
-          <span className="sr-only">{ts(locale, "suppliers.statement.type")}</span>
-          <select
-            className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[13px]"
+        <div className="min-w-[9rem]">
+          <SearchableEntitySelect
+            label={ts(locale, "suppliers.statement.type")}
+            className="w-full"
             value={type}
-            onChange={(e) => setType(e.target.value as StatementMovementType)}
-          >
-            <option value="all">
-              {ts(locale, "suppliers.statement.typeAll")}
-            </option>
-            <option value="debit">
-              {ts(locale, "suppliers.statement.typeDebit")}
-            </option>
-            <option value="credit">
-              {ts(locale, "suppliers.statement.typeCredit")}
-            </option>
-          </select>
-        </label>
-        <label className="min-w-[7rem]">
-          <span className="sr-only">
-            {ts(locale, "suppliers.details.currency")}
-          </span>
-          <select
-            className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[13px]"
+            onChange={(id) => setType(id as StatementMovementType)}
+            options={statementTypeOptions}
+          />
+        </div>
+        <div className="min-w-[7rem]">
+          <SearchableEntitySelect
+            label={ts(locale, "suppliers.details.currency")}
+            className="w-full"
             value={stmtCurrency}
-            onChange={(e) =>
-              setStmtCurrency(e.target.value as "USD" | "EGP")
-            }
-          >
-            <option value="USD">USD</option>
-            <option value="EGP">EGP</option>
-          </select>
-        </label>
+            onChange={(id) => setStmtCurrency(id as "USD" | "EGP")}
+            options={statementCurrencyOptions}
+          />
+        </div>
         {activeFilters ? (
           <button
             type="button"

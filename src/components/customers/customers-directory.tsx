@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import {
   RecordTableRow,
   StretchedRecordLink,
@@ -350,25 +351,32 @@ function CustomersInner() {
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {to(locale, "customers.country")}
             </span>
-            <select
-              className={inputClass}
+            <SearchableEntitySelect
+              className="w-full"
+              label={to(locale, "customers.country")}
               value={values.countryCode}
-              onChange={(e) =>
+              onChange={(id) =>
                 setValues({
                   ...values,
-                  countryCode: e.target
-                    .value as CustomerFormValues["countryCode"],
+                  countryCode: id as CustomerFormValues["countryCode"],
                 })
               }
-            >
-              {["EG", "AE", "SA", "US", "GB", "DE", "IT", "CN", "JP", "OTHER"].map(
-                (c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ),
-              )}
-            </select>
+              options={[
+                "EG",
+                "AE",
+                "SA",
+                "US",
+                "GB",
+                "DE",
+                "IT",
+                "CN",
+                "JP",
+                "OTHER",
+              ].map((c) => ({ id: c, label: c }))}
+              searchPlaceholder={
+                locale === "ar" ? "بحث في الدولة…" : "Search country…"
+              }
+            />
           </label>
           <label className="block">
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">

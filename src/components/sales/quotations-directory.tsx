@@ -10,6 +10,8 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { EntitySelect } from "@/components/forms/entity-select";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { buildQuotationDocument } from "@/lib/build-document-models";
 import { to } from "@/i18n/ops";
@@ -560,20 +562,24 @@ function QuotationsInner() {
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {tq(locale, "qt.customer")}
             </span>
-            <select
-              className={inputClass}
+            <EntitySelect
+              quickCreate="customer"
+              className="w-full"
+              label={tq(locale, "qt.customer")}
               value={form.customerId}
-              onChange={(e) =>
-                setForm({ ...form, customerId: e.target.value })
-              }
-            >
-              <option value="">—</option>
-              {activeCustomers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {locale === "ar" ? c.nameAr : c.nameEn} ({c.code})
-                </option>
-              ))}
-            </select>
+              onChange={(id) => setForm({ ...form, customerId: id })}
+              options={[
+                { id: "", label: "—" },
+                ...activeCustomers.map((c) => ({
+                  id: c.id,
+                  label: locale === "ar" ? c.nameAr : c.nameEn,
+                  secondary: c.code,
+                  keywords: `${c.nameEn} ${c.nameAr} ${c.code}`,
+                })),
+              ]}
+              placeholder="—"
+              searchPlaceholder={locale === "ar" ? "بحث في العملاء…" : "Search customers…"}
+            />
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
@@ -609,19 +615,24 @@ function QuotationsInner() {
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {tq(locale, "qt.currency")}
             </span>
-            <select
-              className={inputClass}
+            <SearchableEntitySelect
+              className="w-full"
+              label={tq(locale, "qt.currency")}
               value={form.currency}
-              onChange={(e) =>
+              onChange={(id) =>
                 setForm({
                   ...form,
-                  currency: e.target.value as "USD" | "EGP",
+                  currency: id as "USD" | "EGP",
                 })
               }
-            >
-              <option value="USD">USD</option>
-              <option value="EGP">EGP</option>
-            </select>
+              options={[
+                { id: "USD", label: "USD" },
+                { id: "EGP", label: "EGP" },
+              ]}
+              searchPlaceholder={
+                locale === "ar" ? "بحث في العملة…" : "Search currency…"
+              }
+            />
           </label>
           <label className="block">
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
@@ -665,19 +676,24 @@ function QuotationsInner() {
                 key={index}
                 className="grid gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] p-2 sm:grid-cols-[1fr_4rem_5rem_5rem_auto]"
               >
-                <select
-                  className={inputClass}
+                <EntitySelect
+                  quickCreate="item"
+                  className="w-full"
+                  label={tq(locale, "qt.lines")}
                   value={line.itemId}
-                  onChange={(e) => setLine(index, { itemId: e.target.value })}
-                >
-                  <option value="">—</option>
-                  {activeItems.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.itemCode} —{" "}
-                      {locale === "ar" ? item.nameAr : item.nameEn}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(id) => setLine(index, { itemId: id })}
+                  options={[
+                    { id: "", label: "—" },
+                    ...activeItems.map((item) => ({
+                      id: item.id,
+                      label: locale === "ar" ? item.nameAr : item.nameEn,
+                      secondary: item.itemCode,
+                      keywords: `${item.itemCode} ${item.nameEn} ${item.nameAr}`,
+                    })),
+                  ]}
+                  placeholder="—"
+                  searchPlaceholder={to(locale, "po.itemSearchPlaceholder")}
+                />
                 <input
                   className={inputClass}
                   dir="ltr"
@@ -755,38 +771,46 @@ function QuotationsInner() {
           <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
             {tq(locale, "qt.warehouse")}
           </span>
-          <select
-            className={inputClass}
+          <EntitySelect
+            quickCreate="warehouse"
+            className="w-full"
+            label={tq(locale, "qt.warehouse")}
             value={convertWarehouseId}
-            onChange={(e) => setConvertWarehouseId(e.target.value)}
-          >
-            <option value="">—</option>
-            {activeWarehouses.map((w) => (
-              <option key={w.id} value={w.id}>
-                {locale === "ar" ? w.nameAr : w.nameEn} ({w.code})
-              </option>
-            ))}
-          </select>
+            onChange={setConvertWarehouseId}
+            options={[
+              { id: "", label: "—" },
+              ...activeWarehouses.map((w) => ({
+                id: w.id,
+                label: locale === "ar" ? w.nameAr : w.nameEn,
+                secondary: w.code,
+                keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+              })),
+            ]}
+            placeholder="—"
+            searchPlaceholder={to(locale, "po.warehouseSearch")}
+          />
         </label>
         <label className="mt-3 block">
           <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
             {tq(locale, "qt.payment")}
           </span>
-          <select
-            className={inputClass}
+          <SearchableEntitySelect
+            className="w-full"
+            label={tq(locale, "qt.payment")}
             value={convertPaymentMethod}
-            onChange={(e) =>
-              setConvertPaymentMethod(e.target.value as SalesPaymentMethod)
+            onChange={(id) =>
+              setConvertPaymentMethod(id as SalesPaymentMethod)
             }
-          >
-            {(
-              ["cash", "credit", "bank_transfer"] as const
-            ).map((method) => (
-              <option key={method} value={method}>
-                {tsl(locale, `si.payment.${method}` as SalesKey)}
-              </option>
-            ))}
-          </select>
+            options={(["cash", "credit", "bank_transfer"] as const).map(
+              (method) => ({
+                id: method,
+                label: tsl(locale, `si.payment.${method}` as SalesKey),
+              }),
+            )}
+            searchPlaceholder={
+              locale === "ar" ? "بحث في الدفع…" : "Search payment…"
+            }
+          />
         </label>
       </ModalDialog>
 

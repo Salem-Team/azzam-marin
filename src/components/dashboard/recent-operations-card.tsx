@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { ClipboardList } from "lucide-react";
+import { Ship } from "lucide-react";
 
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { StatusBadge, type StatusTone } from "@/components/dashboard/status-badge";
@@ -147,7 +147,7 @@ export function RecentOperationsCard({
   );
 
   const mobileList = (
-    <ul className="divide-y divide-[var(--am-border-default)] @[560px]/ops:hidden">
+    <ul className="divide-y divide-[var(--am-border-default)] @[380px]/ops:hidden">
       {rows.map((row) => {
         const operation = locale === "ar" ? row.operationAr : row.operationEn;
         const statusLabel = locale === "ar" ? row.statusAr : row.statusEn;
@@ -193,31 +193,29 @@ export function RecentOperationsCard({
   );
 
   const table = (
-    <div className="hidden min-w-0 @[560px]/ops:block">
+    <div className="hidden min-w-0 px-2.5 pt-2 @[380px]/ops:block">
       <div className="am-table-scroll">
-        <table className="w-full min-w-0 table-fixed border-collapse text-start text-[12px] xl:text-[12.5px]">
+        <table className="w-full min-w-0 table-fixed border-separate border-spacing-0 text-start text-[12px] xl:text-[12.5px]">
           <colgroup>
-            <col className="w-[20%]" />
-            <col className="w-[24%]" />
-            <col className="w-[18%]" />
-            <col className="w-[20%]" />
-            <col className="w-[18%]" />
+            <col className="w-[6%]" />
+            <col className="w-[35%]" />
+            <col className="w-[22%]" />
+            <col className="w-[21%]" />
+            <col className="w-[16%]" />
           </colgroup>
           <thead>
-            <tr className="am-table-head">
-              <th className="px-3 py-2.5 font-semibold xl:px-3.5">
-                {td(locale, "ops.col.id")}
-              </th>
-              <th className="px-2 py-2.5 font-semibold">
+            <tr className="bg-[color-mix(in_srgb,var(--am-blue-700)_9%,var(--am-surface-raised))] text-[11.5px] text-[var(--am-text-primary)] [&>th:first-child]:rounded-s-[8px] [&>th:last-child]:rounded-e-[8px]">
+              <th className="px-2 py-2 text-center font-bold">#</th>
+              <th className="px-2 py-2 text-start font-bold">
                 {td(locale, "ops.col.operation")}
               </th>
-              <th className="px-2 py-2.5 font-semibold">
+              <th className="px-2 py-2 text-center font-bold">
                 {td(locale, "ops.col.date")}
               </th>
-              <th className="px-2 py-2.5 text-end font-semibold">
+              <th className="px-2 py-2 text-center font-bold">
                 {td(locale, "ops.col.amount")}
               </th>
-              <th className="px-3 py-2.5 text-end font-semibold xl:px-3.5">
+              <th className="px-2 py-2 text-center font-bold">
                 {td(locale, "ops.col.status")}
               </th>
             </tr>
@@ -233,38 +231,44 @@ export function RecentOperationsCard({
                 <RecordTableRow
                   key={row.id}
                   className={cn(
-                    "am-table-row-hover",
-                    index === 0 && "border-t-0",
+                    "am-table-row-hover [&>td]:border-b [&>td]:border-[var(--am-border-default)] last:[&>td]:border-b-0",
                   )}
                 >
-                  <td className="relative px-3 py-2.5 xl:px-3.5 xl:py-3">
+                  <td className="relative px-2 py-2 text-center font-semibold tabular-nums text-[var(--am-text-secondary)] xl:py-2.5">
                     <StretchedRecordLink
                       href={row.href}
                       label={`${td(locale, "dash.goTo")} ${row.id}`}
                     >
-                      <span
-                        dir="ltr"
-                        className="block truncate font-bold tabular-nums text-[var(--am-text-primary)]"
-                      >
-                        {row.id}
-                      </span>
+                      {index + 1}
                     </StretchedRecordLink>
                   </td>
-                  <td className="truncate px-2 py-2.5 font-medium text-[var(--am-text-primary)] xl:py-3">
-                    {operation}
+                  <td
+                    className="truncate whitespace-nowrap px-2 py-2 font-semibold text-[var(--am-text-primary)] xl:py-2.5"
+                    title={`${operation} ${row.id}`}
+                  >
+                    {operation}{" "}
+                    <span dir="ltr" className="tabular-nums">
+                      {row.id}
+                    </span>
                   </td>
-                  <td className="px-2 py-2.5 text-[var(--am-text-secondary)] xl:py-3">
+                  <td className="truncate whitespace-nowrap px-1.5 py-2 text-center text-[11.5px] text-[var(--am-text-secondary)] xl:py-2.5">
                     <span dir="ltr" className="tabular-nums">
                       {formatIsoDate(row.date, locale)}
                     </span>
                   </td>
-                  <td className="px-2 py-2.5 text-end font-semibold tabular-nums text-[var(--am-text-primary)] xl:py-3">
-                    {row.amountEgp == null
-                      ? "—"
-                      : formatEgp(row.amountEgp, locale)}
+                  <td className="truncate whitespace-nowrap px-1.5 py-2 text-center font-semibold tabular-nums text-[var(--am-text-primary)] xl:py-2.5">
+                    <span dir="ltr">
+                      {row.amountEgp == null
+                        ? "—"
+                        : formatEgp(row.amountEgp, locale)}
+                    </span>
                   </td>
-                  <td className="px-3 py-2.5 text-end xl:px-3.5 xl:py-3">
-                    <StatusBadge label={statusLabel} tone={row.tone} />
+                  <td className="px-2 py-2 text-center xl:py-2.5">
+                    <StatusBadge
+                      label={statusLabel}
+                      tone={row.tone}
+                      className="rounded-[6px] px-2.5"
+                    />
                   </td>
                 </RecordTableRow>
               );
@@ -280,15 +284,15 @@ export function RecentOperationsCard({
       title={td(locale, "ops.title")}
       href="/audit-log"
       hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "ops.title")}`}
-      icon={<ClipboardList className="size-3.5" aria-hidden />}
-      headerTone="navy"
+      icon={<Ship className="size-3.5" aria-hidden />}
+      headerTone="plain"
       bodyClassName="flex min-w-0 flex-col p-0"
       className="@container/ops min-w-0"
       action={
         <ViewAllLink
           href="/audit-log"
           label={td(locale, "po.viewAll")}
-          tone="onNavy"
+          tone="pill"
         />
       }
     >

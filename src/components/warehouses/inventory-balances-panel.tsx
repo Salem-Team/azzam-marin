@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Columns3, Download, MoreVertical, Package, Search, Upload } from "lucide-react";
 
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PageSurface } from "@/components/layout/page-frame";
 import { PaginationBar } from "@/components/ui/pagination-bar";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { useItemImageSrc } from "@/hooks/use-item-image-src";
 import { tc, tcCount } from "@/i18n/catalog";
 import { to, type OpsKey } from "@/i18n/ops";
@@ -127,6 +128,47 @@ export function InventoryBalancesPanel({
   const selectClass =
     "am-focus-ring h-9 min-w-0 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2.5 text-[12.5px] font-medium text-[var(--am-text-primary)]";
 
+  const warehouseFilterOptions = useMemo(
+    () => [
+      { id: "", label: to(locale, "warehouses.allWarehouses") },
+      ...warehouses.map((w) => ({
+        id: w.id,
+        label: `${locale === "ar" ? w.nameAr : w.nameEn} (${w.code})`,
+        secondary: w.code,
+        keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+      })),
+    ],
+    [warehouses, locale],
+  );
+
+  const statusFilterOptions = useMemo(
+    () => [
+      { id: "", label: to(locale, "warehouses.allStatuses") },
+      {
+        id: "available",
+        label: to(locale, "warehouses.status.available"),
+      },
+      { id: "low", label: to(locale, "warehouses.status.low") },
+      { id: "out", label: to(locale, "warehouses.status.out") },
+    ],
+    [locale],
+  );
+
+  const sortKeyOptions = useMemo(
+    () =>
+      (
+        [
+          ["itemCode", to(locale, "warehouses.col.itemCode")],
+          ["name", to(locale, "warehouses.col.itemName")],
+          ["warehouse", to(locale, "warehouses.col.warehouse")],
+          ["qty", to(locale, "warehouses.col.qty")],
+          ["minStock", to(locale, "warehouses.col.min")],
+          ["status", to(locale, "warehouses.col.status")],
+        ] as const
+      ).map(([id, label]) => ({ id, label })),
+    [locale],
+  );
+
   return (
     <PageSurface fill={false} className="overflow-hidden">
       <div className="flex flex-col gap-3 border-b border-[var(--am-border-default)] px-3 py-3 sm:px-4">
@@ -168,47 +210,32 @@ export function InventoryBalancesPanel({
               onChange={(e) => onQueryChange(e.target.value)}
             />
           </div>
-          <select
+          <SearchableEntitySelect
             className={selectClass}
+            label={to(locale, "warehouses.filterWarehouse")}
             value={warehouseFilter}
-            aria-label={to(locale, "warehouses.filterWarehouse")}
-            onChange={(e) => onWarehouseFilterChange(e.target.value)}
-          >
-            <option value="">{to(locale, "warehouses.allWarehouses")}</option>
-            {warehouses.map((w) => (
-              <option key={w.id} value={w.id}>
-                {locale === "ar" ? w.nameAr : w.nameEn} ({w.code})
-              </option>
-            ))}
-          </select>
-          <select
+            onChange={onWarehouseFilterChange}
+            options={warehouseFilterOptions}
+            searchPlaceholder={to(locale, "ops.search")}
+          />
+          <SearchableEntitySelect
             className={selectClass}
+            label={to(locale, "warehouses.filterStatus")}
             value={statusFilter}
-            aria-label={to(locale, "warehouses.filterStatus")}
-            onChange={(e) =>
-              onStatusFilterChange(e.target.value as "" | StockBalanceStatus)
+            onChange={(id) =>
+              onStatusFilterChange(id as "" | StockBalanceStatus)
             }
-          >
-            <option value="">{to(locale, "warehouses.allStatuses")}</option>
-            <option value="available">
-              {to(locale, "warehouses.status.available")}
-            </option>
-            <option value="low">{to(locale, "warehouses.status.low")}</option>
-            <option value="out">{to(locale, "warehouses.status.out")}</option>
-          </select>
-          <select
+            options={statusFilterOptions}
+            searchPlaceholder={to(locale, "ops.search")}
+          />
+          <SearchableEntitySelect
             className={selectClass}
+            label={to(locale, "warehouses.sortBy")}
             value={sortKey}
-            aria-label={to(locale, "warehouses.sortBy")}
-            onChange={(e) => onSortKeyChange(e.target.value as BalanceSortKey)}
-          >
-            <option value="itemCode">{to(locale, "warehouses.col.itemCode")}</option>
-            <option value="name">{to(locale, "warehouses.col.itemName")}</option>
-            <option value="warehouse">{to(locale, "warehouses.col.warehouse")}</option>
-            <option value="qty">{to(locale, "warehouses.col.qty")}</option>
-            <option value="minStock">{to(locale, "warehouses.col.min")}</option>
-            <option value="status">{to(locale, "warehouses.col.status")}</option>
-          </select>
+            onChange={(id) => onSortKeyChange(id as BalanceSortKey)}
+            options={sortKeyOptions}
+            searchPlaceholder={to(locale, "ops.search")}
+          />
           <div className="relative" ref={columnsRef}>
             <button
               type="button"

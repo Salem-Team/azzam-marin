@@ -184,19 +184,22 @@ function ensureHydrated() {
 
 function subscribe(listener: Listener) {
   listeners.add(listener);
-  scheduleHydrate();
-  if (hydrated) {
-    queueMicrotask(() => {
-      if (listeners.has(listener)) listener();
-    });
+  // Sync-load before first client snapshot so hooks never stick on the
+  // empty server snapshot while localStorage already has seed accounts.
+  if (!hydrated && canUseBrowserStorage()) {
+    applyStored();
+  } else {
+    scheduleHydrate();
   }
+  queueMicrotask(() => {
+    if (listeners.has(listener)) listener();
+  });
   return () => listeners.delete(listener);
 }
 
-const EMPTY: readonly BankAccountRecord[] = [];
-
 export function useBankAccounts(): readonly BankAccountRecord[] {
-  return useSyncExternalStore(subscribe, () => accounts, () => EMPTY);
+  // SEED (not []) so hydration matches the in-memory default before LS apply.
+  return useSyncExternalStore(subscribe, () => accounts, () => SEED);
 }
 
 export function listBankAccounts(): readonly BankAccountRecord[] {

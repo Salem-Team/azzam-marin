@@ -52,7 +52,7 @@ export function NavigationItem({
         "focus-visible:ring-2 focus-visible:ring-[var(--am-action-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-navy-950)]",
         isCompact ? "justify-center px-0 py-0" : "gap-2 px-2 py-1.5",
         active
-          ? "bg-[var(--am-blue-700)] font-semibold text-white shadow-[0_8px_18px_rgba(8,117,225,0.42)]"
+          ? "bg-[linear-gradient(90deg,var(--am-blue-600)_0%,var(--am-blue-500)_100%)] font-semibold text-white shadow-[0_8px_18px_rgba(8,117,225,0.42)]"
           : "text-white/90 hover:bg-[var(--am-surface-nav-hover)] hover:text-white",
       )}
     >

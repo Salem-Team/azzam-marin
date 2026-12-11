@@ -4,6 +4,7 @@
  */
 
 import type { DateRangeValue } from "@/lib/date-range";
+import { isoDateString } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
 import {
   listStockMovements,
@@ -118,8 +119,8 @@ export function buildStocktakingKpisForPeriod(
   if (!period?.start || !period?.end) {
     return buildDashboardStocktakingKpis(sessions);
   }
-  const from = period.start.toISOString().slice(0, 10);
-  const to = period.end.toISOString().slice(0, 10);
+  const from = isoDateString(period.start);
+  const to = isoDateString(period.end);
   return buildDashboardStocktakingKpis(sessions, {
     createdFrom: from,
     createdTo: to,

@@ -5,6 +5,7 @@ import { Bell, RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ta2 } from "@/i18n/annex02";
 import { formatDateTime } from "@/lib/format";
 import {
@@ -80,20 +81,19 @@ export function AlertsWorkspace() {
 
       <PageSurface fill={false} className="overflow-hidden">
         <div className="flex flex-wrap gap-2 border-b border-[var(--am-border-default)] p-3">
-          <select
+          <SearchableEntitySelect
             className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[12.5px]"
+            label={ta2(locale, "annex02.alerts.allTypes")}
             value={typeFilter}
-            onChange={(e) =>
-              setTypeFilter(e.target.value as SmartAlertType | "")
-            }
-          >
-            <option value="">{ta2(locale, "annex02.alerts.allTypes")}</option>
-            {(Object.keys(TYPE_LABEL) as SmartAlertType[]).map((t) => (
-              <option key={t} value={t}>
-                {ta2(locale, TYPE_LABEL[t])}
-              </option>
-            ))}
-          </select>
+            options={[
+              { id: "", label: ta2(locale, "annex02.alerts.allTypes") },
+              ...(Object.keys(TYPE_LABEL) as SmartAlertType[]).map((t) => ({
+                id: t,
+                label: ta2(locale, TYPE_LABEL[t]),
+              })),
+            ]}
+            onChange={(id) => setTypeFilter(id as SmartAlertType | "")}
+          />
         </div>
 
         {rows.length === 0 ? (

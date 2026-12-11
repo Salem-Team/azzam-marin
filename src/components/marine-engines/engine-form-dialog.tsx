@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { WizardStepper } from "@/components/ui/wizard-stepper";
 import { WorldCountrySelect } from "@/components/ui/world-country-select";
 import { tc, tcCount, type CatalogKey } from "@/i18n/catalog";
@@ -242,6 +243,27 @@ function EngineWizardBody({
           (linkedItemId != null && i.id === linkedItemId),
       ),
     [linkedItemId],
+  );
+
+  const engineStatusOptions = useMemo(
+    () => [
+      { id: "active", label: tc(locale, "items.status.active") },
+      { id: "inactive", label: tc(locale, "items.status.inactive") },
+    ],
+    [locale],
+  );
+
+  const linkableItemOptions = useMemo(
+    () => [
+      { id: "", label: tc(locale, "catalog.noLink") },
+      ...linkableItems.map((item) => ({
+        id: item.id,
+        label: `${item.itemCode} — ${locale === "ar" ? item.nameAr : item.nameEn}`,
+        secondary: item.itemCode,
+        keywords: [item.itemCode, item.nameEn, item.nameAr].join(" "),
+      })),
+    ],
+    [linkableItems, locale],
   );
 
   const linkedSet = useMemo(() => new Set(linkedSpareIds), [linkedSpareIds]);
@@ -650,38 +672,29 @@ function EngineWizardBody({
                 />
               </Field>
               <Field label={tc(locale, "engines.col.status")}>
-                <select
+                <SearchableEntitySelect
                   className={fieldClass}
+                  label={tc(locale, "engines.col.status")}
                   value={values.status}
-                  onChange={(e) =>
+                  onChange={(id) =>
                     patch({
-                      status: e.target
-                        .value as MarineEngineFormValues["status"],
+                      status: id as MarineEngineFormValues["status"],
                     })
                   }
-                >
-                  <option value="active">
-                    {tc(locale, "items.status.active")}
-                  </option>
-                  <option value="inactive">
-                    {tc(locale, "items.status.inactive")}
-                  </option>
-                </select>
+                  options={engineStatusOptions}
+                  searchPlaceholder={tc(locale, "catalog.search")}
+                />
               </Field>
               <Field label={tc(locale, "engines.col.item")}>
-                <select
+                <SearchableEntitySelect
                   className={fieldClass}
+                  label={tc(locale, "engines.col.item")}
                   value={values.itemId}
-                  onChange={(e) => patch({ itemId: e.target.value })}
-                >
-                  <option value="">{tc(locale, "catalog.noLink")}</option>
-                  {linkableItems.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.itemCode} —{" "}
-                      {locale === "ar" ? item.nameAr : item.nameEn}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(id) => patch({ itemId: id })}
+                  options={linkableItemOptions}
+                  placeholder={tc(locale, "catalog.noLink")}
+                  searchPlaceholder={tc(locale, "catalog.search")}
+                />
               </Field>
               <Field
                 label={tc(locale, "engines.form.description")}

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { WizardStepper } from "@/components/ui/wizard-stepper";
 import { WorldCountrySelect } from "@/components/ui/world-country-select";
 import { useItemImageSrc } from "@/hooks/use-item-image-src";
@@ -191,6 +192,33 @@ function ItemWizardBody({
   const [clearExistingImage, setClearExistingImage] = useState(false);
   const imageInputId = useId();
   const barcodeInputRef = useRef<HTMLInputElement>(null);
+
+  const manufacturerOptions = useMemo(
+    () => MANUFACTURERS.map((m) => ({ id: m, label: m, keywords: m })),
+    [],
+  );
+
+  const unitOptions = useMemo(
+    () => UNITS.map((u) => ({ id: u, label: u })),
+    [],
+  );
+
+  const serialTrackedOptions = useMemo(
+    () => [
+      { id: "no", label: tc(locale, "items.serialNotTracked") },
+      { id: "yes", label: tc(locale, "items.serialTracked") },
+    ],
+    [locale],
+  );
+
+  const fxSourceOptions = useMemo(
+    () =>
+      FX_SOURCES.map((src) => ({
+        id: src,
+        label: tc(locale, `items.fx.${src}` as CatalogKey),
+      })),
+    [locale],
+  );
 
   // Step 2: focus barcode so USB/keyboard-wedge scanners fill it immediately.
   useEffect(() => {
@@ -666,17 +694,17 @@ function ItemWizardBody({
                 label={`${tc(locale, "items.col.manufacturer")} *`}
                 error={errors.manufacturer}
               >
-                <select
-                  className={fieldClass}
+                <SearchableEntitySelect
+                  label={tc(locale, "items.col.manufacturer")}
+                  required
+                  invalid={Boolean(errors.manufacturer)}
+                  className="mt-1"
+                  creatable
+                  addAriaLabel={locale === "ar" ? "إضافة شركة مصنعة" : "Add manufacturer"}
                   value={values.manufacturer}
-                  onChange={(e) => setField("manufacturer", e.target.value)}
-                >
-                  {MANUFACTURERS.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(id) => setField("manufacturer", id)}
+                  options={manufacturerOptions}
+                />
               </Field>
               <Field
                 label={`${tc(locale, "items.col.origin")} *`}
@@ -739,33 +767,26 @@ function ItemWizardBody({
                 label={`${tc(locale, "items.col.uom")} *`}
                 error={errors.unitOfMeasure}
               >
-                <select
-                  className={fieldClass}
+                <SearchableEntitySelect
+                  label={tc(locale, "items.col.uom")}
+                  required
+                  invalid={Boolean(errors.unitOfMeasure)}
+                  className="mt-1"
+                  creatable
+                  addAriaLabel={locale === "ar" ? "إضافة وحدة" : "Add unit"}
                   value={values.unitOfMeasure}
-                  onChange={(e) => setField("unitOfMeasure", e.target.value)}
-                >
-                  {UNITS.map((u) => (
-                    <option key={u} value={u}>
-                      {u}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(id) => setField("unitOfMeasure", id)}
+                  options={unitOptions}
+                />
               </Field>
               <Field label={tc(locale, "items.col.serial")}>
-                <select
-                  className={fieldClass}
+                <SearchableEntitySelect
+                  label={tc(locale, "items.col.serial")}
+                  className="mt-1"
                   value={values.serialTracked ? "yes" : "no"}
-                  onChange={(e) =>
-                    setField("serialTracked", e.target.value === "yes")
-                  }
-                >
-                  <option value="no">
-                    {tc(locale, "items.serialNotTracked")}
-                  </option>
-                  <option value="yes">
-                    {tc(locale, "items.serialTracked")}
-                  </option>
-                </select>
+                  onChange={(id) => setField("serialTracked", id === "yes")}
+                  options={serialTrackedOptions}
+                />
               </Field>
               <Field
                 label={tc(locale, "items.col.barcode")}
@@ -952,22 +973,15 @@ function ItemWizardBody({
                 />
               </Field>
               <Field label={tc(locale, "items.col.fxSource")}>
-                <select
-                  className={fieldClass}
+                <SearchableEntitySelect
+                  label={tc(locale, "items.col.fxSource")}
+                  className="mt-1"
                   value={values.exchangeRateSource}
-                  onChange={(e) =>
-                    setField(
-                      "exchangeRateSource",
-                      e.target.value as ExchangeRateSourceId,
-                    )
+                  onChange={(id) =>
+                    setField("exchangeRateSource", id as ExchangeRateSourceId)
                   }
-                >
-                  {FX_SOURCES.map((src) => (
-                    <option key={src} value={src}>
-                      {tc(locale, `items.fx.${src}` as CatalogKey)}
-                    </option>
-                  ))}
-                </select>
+                  options={fxSourceOptions}
+                />
               </Field>
               <label className="flex items-start gap-2 sm:col-span-2">
                 <input

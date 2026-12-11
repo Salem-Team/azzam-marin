@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { tc, type CatalogKey } from "@/i18n/catalog";
 import {
   activityActorDisplayName,
@@ -149,6 +150,23 @@ export function ItemDocumentsPanel({
     return listItemDocuments(itemId);
   }, [itemId, revision, mounted]);
 
+  const documentCategoryOptions = useMemo(
+    () =>
+      DOC_CATEGORIES.map((c) => ({
+        id: c,
+        label: tc(locale, categoryKey(c)),
+      })),
+    [locale],
+  );
+
+  const documentFilterOptions = useMemo(
+    () => [
+      { id: "all", label: tc(locale, "items.attachments.filterAll") },
+      ...documentCategoryOptions,
+    ],
+    [documentCategoryOptions, locale],
+  );
+
   const visible =
     filter === "all" ? docs : docs.filter((d) => d.category === filter);
 
@@ -256,43 +274,35 @@ export function ItemDocumentsPanel({
       </p>
 
       <div className="flex flex-wrap items-end gap-2">
-        <label className="min-w-[10rem] flex-1 sm:flex-none">
-          <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
+        <div className="min-w-[10rem] flex-1 sm:flex-none">
+          <span className="mb-1 block text-[12px] font-semibold text-[var(--am-text-secondary)]">
             {tc(locale, "items.attachments.categoryLabel")}
           </span>
-          <select
-            className="am-focus-ring mt-1 h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[13px]"
+          <SearchableEntitySelect
+            label={tc(locale, "items.attachments.categoryLabel")}
+            className="w-full"
             value={category}
-            onChange={(e) =>
-              setCategory(e.target.value as ItemAttachmentDocumentCategory)
+            onChange={(id) =>
+              setCategory(id as ItemAttachmentDocumentCategory)
             }
-          >
-            {DOC_CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {tc(locale, categoryKey(c))}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="min-w-[10rem] flex-1 sm:flex-none">
-          <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
+            options={documentCategoryOptions}
+          />
+        </div>
+        <div className="min-w-[10rem] flex-1 sm:flex-none">
+          <span className="mb-1 block text-[12px] font-semibold text-[var(--am-text-secondary)]">
             {tc(locale, "items.attachments.filterLabel")}
           </span>
-          <select
-            className="am-focus-ring mt-1 h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[13px]"
+          <SearchableEntitySelect
+            label={tc(locale, "items.attachments.filterLabel")}
+            className="w-full"
             value={filter}
-            onChange={(e) =>
-              setFilter(e.target.value as ItemAttachmentDocumentCategory | "all")
+            onChange={(id) =>
+              setFilter(id as ItemAttachmentDocumentCategory | "all")
             }
-          >
-            <option value="all">{tc(locale, "items.attachments.filterAll")}</option>
-            {DOC_CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {tc(locale, categoryKey(c))}
-              </option>
-            ))}
-          </select>
-        </label>
+            options={documentFilterOptions}
+            placeholder={tc(locale, "items.attachments.filterAll")}
+          />
+        </div>
       </div>
 
       <div

@@ -28,6 +28,7 @@ import { StatusBadge, type StatusTone } from "@/components/dashboard/status-badg
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { PurchaseOrderWorkspacePanel } from "@/components/purchasing/purchase-order-workspace-panel";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { translate } from "@/i18n";
@@ -560,84 +561,109 @@ function PurchaseOrdersInner() {
             />
           </div>
 
-          <select
-            className={cn(fieldClass, "w-[9rem] shrink-0")}
-            aria-label={to(locale, "po.filterSupplier")}
+          <SearchableEntitySelect
+            className="w-[9rem] shrink-0"
+            label={to(locale, "po.filterSupplier")}
             value={draftFilters.supplierId}
-            onChange={(e) =>
+            onChange={(id) =>
               setDraftFilters((prev) => ({
                 ...prev,
-                supplierId: e.target.value,
+                supplierId: id,
               }))
             }
-          >
-            <option value="all">{to(locale, "po.filterSupplierAll")}</option>
-            {suppliers
-              .filter(
-                (s) =>
-                  (s.nameEn?.trim().length ?? 0) >= 3 &&
-                  (s.code?.trim().length ?? 0) >= 2,
-              )
-              .map((s) => (
-              <option key={s.id} value={s.id}>
-                {locale === "ar" ? s.nameAr : s.nameEn}
-              </option>
-            ))}
-          </select>
+            options={[
+              { id: "all", label: to(locale, "po.filterSupplierAll") },
+              ...suppliers
+                .filter(
+                  (s) =>
+                    (s.nameEn?.trim().length ?? 0) >= 3 &&
+                    (s.code?.trim().length ?? 0) >= 2,
+                )
+                .map((s) => ({
+                  id: s.id,
+                  label: locale === "ar" ? s.nameAr : s.nameEn,
+                  secondary: s.code,
+                  keywords: `${s.nameEn} ${s.nameAr} ${s.code}`,
+                })),
+            ]}
+            placeholder="—"
+            searchPlaceholder={to(locale, "po.supplierSearch")}
+            emptyLabel={to(locale, "po.supplierEmpty")}
+          />
 
-          <select
-            className={cn(fieldClass, "w-[9rem] shrink-0")}
-            aria-label={to(locale, "po.filterWarehouse")}
+          <SearchableEntitySelect
+            className="w-[9rem] shrink-0"
+            label={to(locale, "po.filterWarehouse")}
             value={draftFilters.warehouseId}
-            onChange={(e) =>
+            onChange={(id) =>
               setDraftFilters((prev) => ({
                 ...prev,
-                warehouseId: e.target.value,
+                warehouseId: id,
               }))
             }
-          >
-            <option value="all">{to(locale, "po.filterWarehouseAll")}</option>
-            {warehouses.map((w) => (
-              <option key={w.id} value={w.id}>
-                {locale === "ar" ? w.nameAr : w.nameEn}
-              </option>
-            ))}
-          </select>
+            options={[
+              { id: "all", label: to(locale, "po.filterWarehouseAll") },
+              ...warehouses.map((w) => ({
+                id: w.id,
+                label: locale === "ar" ? w.nameAr : w.nameEn,
+                secondary: w.code,
+                keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+              })),
+            ]}
+            placeholder="—"
+            searchPlaceholder={to(locale, "po.warehouseSearch")}
+            emptyLabel={to(locale, "po.warehouseEmpty")}
+          />
 
-          <select
-            className={cn(fieldClass, "w-[6.5rem] shrink-0")}
-            aria-label={to(locale, "po.filterCurrency")}
+          <SearchableEntitySelect
+            className="w-[6.5rem] shrink-0"
+            label={to(locale, "po.filterCurrency")}
             value={draftFilters.currency}
-            onChange={(e) =>
+            onChange={(id) =>
               setDraftFilters((prev) => ({
                 ...prev,
-                currency: e.target.value,
+                currency: id,
               }))
             }
-          >
-            <option value="all">{to(locale, "po.filterCurrencyAll")}</option>
-            <option value="USD">USD</option>
-            <option value="EGP">EGP</option>
-          </select>
+            options={[
+              { id: "all", label: to(locale, "po.filterCurrencyAll") },
+              { id: "USD", label: "USD" },
+              { id: "EGP", label: "EGP" },
+            ]}
+            placeholder="—"
+            searchPlaceholder={
+              locale === "ar" ? "بحث في العملات…" : "Search currencies…"
+            }
+            emptyLabel={
+              locale === "ar" ? "لا توجد عملات" : "No currencies"
+            }
+          />
 
-          <select
-            className={cn(fieldClass, "w-[7.5rem] shrink-0")}
-            aria-label={to(locale, "po.filterStatus")}
+          <SearchableEntitySelect
+            className="w-[7.5rem] shrink-0"
+            label={to(locale, "po.filterStatus")}
             value={draftFilters.status}
-            onChange={(e) =>
+            onChange={(id) =>
               setDraftFilters((prev) => ({
                 ...prev,
-                status: e.target.value,
+                status: id,
               }))
             }
-          >
-            <option value="all">{to(locale, "po.filterStatusAll")}</option>
-            {PO_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {to(locale, `po.status.${status}` as OpsKey)}
-              </option>
-            ))}
-          </select>
+            options={[
+              { id: "all", label: to(locale, "po.filterStatusAll") },
+              ...PO_STATUSES.map((status) => ({
+                id: status,
+                label: to(locale, `po.status.${status}` as OpsKey),
+              })),
+            ]}
+            placeholder="—"
+            searchPlaceholder={
+              locale === "ar" ? "بحث في الحالات…" : "Search statuses…"
+            }
+            emptyLabel={
+              locale === "ar" ? "لا توجد حالات" : "No statuses found"
+            }
+          />
 
           <div className="min-w-0 shrink-0">
             <DateRangeFilter

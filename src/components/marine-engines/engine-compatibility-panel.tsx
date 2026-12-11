@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { StatusBadge } from "@/components/dashboard/status-badge";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { PageSurface } from "@/components/layout/page-frame";
 import { useToast } from "@/components/ui/toast";
 import { tc } from "@/i18n/catalog";
@@ -55,6 +56,31 @@ export function EngineCompatibilityReviewPanel({
     useState<EngineCompatibilityEvidenceType>("manufacturer_catalog");
   const [serialRangeNote, setSerialRangeNote] = useState("");
 
+  const sparePartOptions = useMemo(
+    () =>
+      spareParts.map((p) => ({
+        id: p.id,
+        label: p.partNumber,
+        keywords: p.partNumber,
+      })),
+    [spareParts],
+  );
+
+  const evidenceTypeOptions = useMemo(
+    () =>
+      (
+        [
+          "manufacturer_catalog",
+          "oem_cross_reference",
+          "technical_document",
+          "approved_record",
+          "manual_verification",
+          "other",
+        ] as const
+      ).map((id) => ({ id, label: id })),
+    [],
+  );
+
   function submit() {
     try {
       createEngineCompatibility({
@@ -88,38 +114,31 @@ export function EngineCompatibilityReviewPanel({
         </p>
       </header>
       <div className="grid gap-2 border-b border-[var(--am-border-default)] px-4 py-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-[12px]">
+        <div className="grid gap-1 text-[12px]">
           Spare part
-          <select
+          <SearchableEntitySelect
             className="am-input"
+            label="Spare part"
             value={sparePartId}
-            onChange={(e) => setSparePartId(e.target.value)}
-          >
-            <option value="">—</option>
-            {spareParts.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.partNumber}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1 text-[12px]">
+            onChange={setSparePartId}
+            options={sparePartOptions}
+            placeholder="—"
+            searchPlaceholder={to(locale, "ops.search")}
+          />
+        </div>
+        <div className="grid gap-1 text-[12px]">
           Evidence type
-          <select
+          <SearchableEntitySelect
             className="am-input"
+            label="Evidence type"
             value={evidenceType}
-            onChange={(e) =>
-              setEvidenceType(e.target.value as EngineCompatibilityEvidenceType)
+            onChange={(id) =>
+              setEvidenceType(id as EngineCompatibilityEvidenceType)
             }
-          >
-            <option value="manufacturer_catalog">manufacturer_catalog</option>
-            <option value="oem_cross_reference">oem_cross_reference</option>
-            <option value="technical_document">technical_document</option>
-            <option value="approved_record">approved_record</option>
-            <option value="manual_verification">manual_verification</option>
-            <option value="other">other</option>
-          </select>
-        </label>
+            options={evidenceTypeOptions}
+            searchPlaceholder={to(locale, "ops.search")}
+          />
+        </div>
         <label className="grid gap-1 text-[12px] sm:col-span-2">
           Evidence reference
           <input

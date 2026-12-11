@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 
-import { Sparkline } from "@/components/dashboard/sparkline";
 import {
   RefAlertIcon,
   RefBoxIcon,
@@ -14,12 +13,18 @@ import {
 } from "@/components/icons/reference-dashboard-icons";
 import { td, type DashboardKey } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
+import { useBankAccounts } from "@/lib/bank-accounts-store";
+import { useCashboxes } from "@/lib/cashboxes-store";
 import {
   buildDashboardKpis,
   type DashboardKpiMetric,
 } from "@/lib/dashboard-metrics";
 import type { DateRangeValue } from "@/lib/date-range";
+import { useExchangeRates } from "@/lib/exchange-rates-store";
 import { formatCount, formatEgp, formatPercent } from "@/lib/format";
+import { useImportShipments } from "@/lib/import-shipments-store";
+import { useWarehouseStock } from "@/lib/inventory-stock-store";
+import { useSalesInvoices } from "@/lib/sales-invoices-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 
@@ -55,7 +60,7 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
   const label = td(locale, kpi.labelKey as DashboardKey);
   const hasChange = kpi.changePct != null;
   const positive = (kpi.changePct ?? 0) >= 0;
-  const TrendIcon = positive ? ArrowUp : ArrowDown;
+  const TrendIcon = positive ? ArrowUpRight : ArrowDownRight;
   const basis = locale === "ar" ? kpi.basisAr : kpi.basisEn;
   const hint = locale === "ar" ? kpi.hintAr : kpi.hintEn;
 
@@ -66,6 +71,17 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
         ? formatCount(kpi.value, locale)
         : formatEgp(kpi.value, locale);
 
+  const valueTone =
+    kpi.tone === "red"
+      ? "text-[var(--am-danger-600)]"
+      : kpi.tone === "orange"
+        ? "text-[var(--am-warning-600)]"
+        : kpi.tone === "green"
+          ? "text-[var(--am-success-600)]"
+          : kpi.tone === "blue"
+            ? "text-[var(--am-blue-700)]"
+            : "text-[var(--am-text-primary)]";
+
   return (
     <Link
       href={kpi.href}
@@ -73,83 +89,62 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
       aria-label={`${td(locale, "dash.goTo")} ${label}`}
       dir={dir}
       className={cn(
-        /* Compact KPI — readable padding without starving mid/bottom rows. */
-        "group flex min-h-0 min-w-0 flex-col justify-between rounded-[12px] border border-[color-mix(in_srgb,var(--am-blue-700)_22%,var(--am-border-default))] bg-white px-2.5 py-2",
-        "shadow-[var(--am-shadow-card)] outline-none am-transition-colors lg:h-[92px] lg:min-h-[92px] lg:max-h-[92px] lg:px-3 lg:py-2",
+        /* Reference KPI: icon well at the start edge, title + value beside it, footer row below. */
+        "group flex h-full min-h-[92px] min-w-0 flex-col justify-between gap-1.5 rounded-[12px] border border-[color-mix(in_srgb,var(--am-blue-700)_18%,var(--am-border-default))] bg-[var(--am-surface-raised)] px-3 py-2.5",
+        "shadow-[0_2px_10px_rgba(8,60,130,0.08)] outline-none am-transition-colors lg:px-3.5",
         "hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))] hover:shadow-[var(--am-shadow-md)]",
         "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
       )}
     >
-      <div className="flex items-center justify-between gap-1">
-        {/* Icon first in DOM so RTL places it on the visual right (client reference). */}
+      <div className="flex min-w-0 items-center gap-2.5">
         <span
           className={cn(
-            "inline-flex size-7 shrink-0 items-center justify-center rounded-[8px] am-transition-transform group-hover:scale-[1.04] lg:size-8",
-            "order-last rtl:order-first",
+            "inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] am-transition-transform group-hover:scale-[1.04] xl:size-11",
             TONES[kpi.tone],
           )}
         >
-          <Icon className="size-[14px] lg:size-[15px]" aria-hidden />
+          <Icon className="size-[20px] xl:size-[22px]" aria-hidden />
         </span>
-        <p
-          className="min-w-0 flex-1 truncate text-start text-[11px] font-semibold leading-none text-[var(--am-text-secondary)] lg:text-[12px]"
-          title={label}
-          dir="auto"
-        >
-          {label}
-        </p>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <p
+            className="truncate text-start text-[12px] font-bold leading-tight text-[var(--am-text-primary)] xl:text-[12.5px]"
+            title={label}
+            dir="auto"
+          >
+            {label}
+          </p>
+          <p
+            className={cn(
+              "am-text-financial truncate text-start text-[17px] font-extrabold leading-none tracking-tight xl:text-[19px]",
+              valueTone,
+            )}
+          >
+            <span dir="ltr">{valueLabel}</span>
+          </p>
+        </div>
       </div>
 
-      <p
-        className={cn(
-          "am-text-financial mt-1 truncate text-start text-[16px] font-extrabold leading-none tracking-tight sm:text-[17px] lg:text-[18px]",
-          kpi.tone === "red"
-            ? "text-[var(--am-danger-600)]"
-            : kpi.tone === "orange"
-              ? "text-[var(--am-warning-600)]"
-              : "text-[var(--am-text-primary)]",
-        )}
-        dir="ltr"
-      >
-        {valueLabel}
-      </p>
-
-      <div className="mt-1 flex min-h-[14px] items-center justify-between gap-1">
-        <div className="flex min-w-0 flex-1 items-center gap-x-1 overflow-hidden">
-          {hasChange ? (
-            <>
-              <span
-                className={cn(
-                  "inline-flex shrink-0 items-center gap-0.5 text-[10.5px] font-bold tabular-nums lg:text-[11px]",
-                  positive
-                    ? "text-[var(--am-success-600)]"
-                    : "text-[var(--am-danger-600)]",
-                )}
-              >
-                <TrendIcon className="size-3 shrink-0 stroke-[2.5]" aria-hidden />
-                {formatPercent(kpi.changePct ?? 0, locale)}
-              </span>
-              <span className="truncate text-[10px] font-medium leading-none text-[var(--am-text-secondary)]">
-                {td(locale, "kpi.vsLastPeriod")}
-              </span>
-            </>
-          ) : (
-            <span
-              className="truncate text-[10.5px] font-medium leading-none text-[var(--am-text-secondary)]"
-              dir="auto"
-              title={hint ?? basis}
-            >
-              {hint ?? basis}
-            </span>
-          )}
-        </div>
-        {/* Sparklines reserved for wider surfaces — dense dash KPIs stay compact. */}
-        {kpi.sparkline.length > 0 ? (
-          <Sparkline
-            values={kpi.sparkline}
-            positive={positive}
-            className="hidden shrink-0 xl:block"
-          />
+      <div className="flex min-h-[14px] min-w-0 items-center justify-between gap-2">
+        <span
+          className="min-w-0 flex-1 truncate text-start text-[10.5px] font-medium leading-none text-[var(--am-text-secondary)] xl:text-[11px]"
+          dir="auto"
+          title={hasChange ? undefined : (hint ?? basis)}
+        >
+          {hasChange ? td(locale, "kpi.vsLastPeriod") : (hint ?? basis)}
+        </span>
+        {hasChange ? (
+          <span
+            dir="ltr"
+            className={cn(
+              "inline-flex shrink-0 items-center gap-0.5 text-[11px] font-bold tabular-nums",
+              positive
+                ? "text-[var(--am-success-600)]"
+                : "text-[var(--am-danger-600)]",
+            )}
+          >
+            <TrendIcon className="size-3.5 shrink-0 stroke-[2.5]" aria-hidden />
+            {formatPercent(Math.abs(kpi.changePct ?? 0), locale).replace(/^[+\-−]/, "")}
+          </span>
         ) : null}
       </div>
     </Link>
@@ -245,6 +240,13 @@ export function DashboardKpiRow({
   // Gate store-backed KPIs until after mount so SSR HTML matches the first
   // client paint (localStorage session data ≠ empty SSR snapshot).
   const mounted = useClientMounted();
+  // Subscribe so KPI values refresh when finance/sales/stock hydrate or mutate.
+  useBankAccounts();
+  useCashboxes();
+  useSalesInvoices();
+  useExchangeRates();
+  useImportShipments();
+  useWarehouseStock();
   const kpis = mounted ? buildDashboardKpis(period) : SSR_KPI_PLACEHOLDERS;
   return (
     <div

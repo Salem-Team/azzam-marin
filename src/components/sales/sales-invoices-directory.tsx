@@ -10,6 +10,8 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { EntitySelect } from "@/components/forms/entity-select";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import {
   publishTransactionFeedback,
   TransactionFeedbackHistoryButton,
@@ -578,72 +580,88 @@ function SalesInvoicesInner() {
             ) : null}
           </div>
 
-          <select
-            className={cn(FILTER_FIELD, "w-[9.5rem] shrink-0")}
-            aria-label={tsl(locale, "si.filter.customer")}
+          <SearchableEntitySelect
+            className="w-[9.5rem] shrink-0"
+            label={tsl(locale, "si.filter.customer")}
             value={customerFilter}
-            onChange={(e) => setCustomerFilter(e.target.value)}
-          >
-            <option value="all">{tsl(locale, "si.filter.all")}</option>
-            {customers.map((c) => (
-              <option key={c.id} value={c.id}>
-                {locale === "ar" ? c.nameAr : c.nameEn} ({c.code})
-              </option>
-            ))}
-          </select>
+            onChange={setCustomerFilter}
+            options={[
+              { id: "all", label: tsl(locale, "si.filter.all") },
+              ...customers.map((c) => ({
+                id: c.id,
+                label: locale === "ar" ? c.nameAr : c.nameEn,
+                secondary: c.code,
+                keywords: `${c.nameEn} ${c.nameAr} ${c.code}`,
+              })),
+            ]}
+            searchPlaceholder={locale === "ar" ? "بحث في العملاء…" : "Search customers…"}
+          />
 
-          <select
-            className={cn(FILTER_FIELD, "w-[9rem] shrink-0")}
-            aria-label={tsl(locale, "si.filter.warehouse")}
+          <SearchableEntitySelect
+            className="w-[9rem] shrink-0"
+            label={tsl(locale, "si.filter.warehouse")}
             value={warehouseFilter}
-            onChange={(e) => setWarehouseFilter(e.target.value)}
-          >
-            <option value="all">{tsl(locale, "si.filter.all")}</option>
-            {warehouses.map((w) => (
-              <option key={w.id} value={w.id}>
-                {locale === "ar" ? w.nameAr : w.nameEn}
-              </option>
-            ))}
-          </select>
+            onChange={setWarehouseFilter}
+            options={[
+              { id: "all", label: tsl(locale, "si.filter.all") },
+              ...warehouses.map((w) => ({
+                id: w.id,
+                label: locale === "ar" ? w.nameAr : w.nameEn,
+                secondary: w.code,
+                keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+              })),
+            ]}
+            searchPlaceholder={to(locale, "po.warehouseSearch")}
+          />
 
-          <select
-            className={cn(FILTER_FIELD, "w-[7.5rem] shrink-0")}
-            aria-label={tsl(locale, "si.filter.status")}
+          <SearchableEntitySelect
+            className="w-[7.5rem] shrink-0"
+            label={tsl(locale, "si.filter.status")}
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="all">{tsl(locale, "si.filter.all")}</option>
-            {SI_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {tsl(locale, `si.status.${status}` as SalesKey)}
-              </option>
-            ))}
-          </select>
+            onChange={setStatusFilter}
+            options={[
+              { id: "all", label: tsl(locale, "si.filter.all") },
+              ...SI_STATUSES.map((status) => ({
+                id: status,
+                label: tsl(locale, `si.status.${status}` as SalesKey),
+              })),
+            ]}
+            searchPlaceholder={
+              locale === "ar" ? "بحث في الحالة…" : "Search status…"
+            }
+          />
 
-          <select
-            className={cn(FILTER_FIELD, "w-[8rem] shrink-0")}
-            aria-label={tsl(locale, "si.filter.payment")}
+          <SearchableEntitySelect
+            className="w-[8rem] shrink-0"
+            label={tsl(locale, "si.filter.payment")}
             value={paymentFilter}
-            onChange={(e) => setPaymentFilter(e.target.value)}
-          >
-            <option value="all">{tsl(locale, "si.filter.all")}</option>
-            {SI_PAYMENTS.map((method) => (
-              <option key={method} value={method}>
-                {tsl(locale, `si.payment.${method}` as SalesKey)}
-              </option>
-            ))}
-          </select>
+            onChange={setPaymentFilter}
+            options={[
+              { id: "all", label: tsl(locale, "si.filter.all") },
+              ...SI_PAYMENTS.map((method) => ({
+                id: method,
+                label: tsl(locale, `si.payment.${method}` as SalesKey),
+              })),
+            ]}
+            searchPlaceholder={
+              locale === "ar" ? "بحث في الدفع…" : "Search payment…"
+            }
+          />
 
-          <select
-            className={cn(FILTER_FIELD, "w-[6.5rem] shrink-0")}
-            aria-label={tsl(locale, "si.filter.currency")}
+          <SearchableEntitySelect
+            className="w-[6.5rem] shrink-0"
+            label={tsl(locale, "si.filter.currency")}
             value={currencyFilter}
-            onChange={(e) => setCurrencyFilter(e.target.value)}
-          >
-            <option value="all">{tsl(locale, "si.filter.all")}</option>
-            <option value="USD">USD</option>
-            <option value="EGP">EGP</option>
-          </select>
+            onChange={setCurrencyFilter}
+            options={[
+              { id: "all", label: tsl(locale, "si.filter.all") },
+              { id: "USD", label: "USD" },
+              { id: "EGP", label: "EGP" },
+            ]}
+            searchPlaceholder={
+              locale === "ar" ? "بحث في العملة…" : "Search currency…"
+            }
+          />
 
           <div className="min-w-0 shrink-0">
             <DateRangeFilter value={period} onChange={setPeriod} />
@@ -885,40 +903,48 @@ function SalesInvoicesInner() {
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {tsl(locale, "si.customer")}
             </span>
-            <select
-              className={inputClass}
+            <EntitySelect
+              quickCreate="customer"
+              className="w-full"
+              label={tsl(locale, "si.customer")}
               value={form.customerId}
-              onChange={(e) =>
-                setForm({ ...form, customerId: e.target.value })
-              }
-            >
-              <option value="">—</option>
-              {activeCustomers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {locale === "ar" ? c.nameAr : c.nameEn} ({c.code})
-                </option>
-              ))}
-            </select>
+              onChange={(id) => setForm({ ...form, customerId: id })}
+              options={[
+                { id: "", label: "—" },
+                ...activeCustomers.map((c) => ({
+                  id: c.id,
+                  label: locale === "ar" ? c.nameAr : c.nameEn,
+                  secondary: c.code,
+                  keywords: `${c.nameEn} ${c.nameAr} ${c.code}`,
+                })),
+              ]}
+              placeholder="—"
+              searchPlaceholder={locale === "ar" ? "بحث في العملاء…" : "Search customers…"}
+            />
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
               <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
                 {tsl(locale, "si.warehouse")}
               </span>
-              <select
-                className={inputClass}
+              <EntitySelect
+                quickCreate="warehouse"
+                className="w-full"
+                label={tsl(locale, "si.warehouse")}
                 value={form.warehouseId}
-                onChange={(e) =>
-                  setForm({ ...form, warehouseId: e.target.value })
-                }
-              >
-                <option value="">—</option>
-                {activeWarehouses.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {locale === "ar" ? w.nameAr : w.nameEn} ({w.code})
-                  </option>
-                ))}
-              </select>
+                onChange={(id) => setForm({ ...form, warehouseId: id })}
+                options={[
+                  { id: "", label: "—" },
+                  ...activeWarehouses.map((w) => ({
+                    id: w.id,
+                    label: locale === "ar" ? w.nameAr : w.nameEn,
+                    secondary: w.code,
+                    keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+                  })),
+                ]}
+                placeholder="—"
+                searchPlaceholder={to(locale, "po.warehouseSearch")}
+              />
             </label>
             <label className="block">
               <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
@@ -940,42 +966,47 @@ function SalesInvoicesInner() {
               <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
                 {tsl(locale, "si.payment")}
               </span>
-              <select
-                className={inputClass}
+              <SearchableEntitySelect
+                className="w-full"
+                label={tsl(locale, "si.payment")}
                 value={form.paymentMethod}
-                onChange={(e) =>
+                onChange={(id) =>
                   setForm({
                     ...form,
-                    paymentMethod: e.target.value as SalesPaymentMethod,
+                    paymentMethod: id as SalesPaymentMethod,
                   })
                 }
-              >
-                <option value="cash">{tsl(locale, "si.payment.cash")}</option>
-                <option value="credit">
-                  {tsl(locale, "si.payment.credit")}
-                </option>
-                <option value="bank_transfer">
-                  {tsl(locale, "si.payment.bank_transfer")}
-                </option>
-              </select>
+                options={SI_PAYMENTS.map((method) => ({
+                  id: method,
+                  label: tsl(locale, `si.payment.${method}` as SalesKey),
+                }))}
+                searchPlaceholder={
+                  locale === "ar" ? "بحث في الدفع…" : "Search payment…"
+                }
+              />
             </label>
             <label className="block">
               <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
                 {tsl(locale, "si.currency")}
               </span>
-              <select
-                className={inputClass}
+              <SearchableEntitySelect
+                className="w-full"
+                label={tsl(locale, "si.currency")}
                 value={form.currency}
-                onChange={(e) =>
+                onChange={(id) =>
                   setForm({
                     ...form,
-                    currency: e.target.value as "USD" | "EGP",
+                    currency: id as "USD" | "EGP",
                   })
                 }
-              >
-                <option value="USD">USD</option>
-                <option value="EGP">EGP</option>
-              </select>
+                options={[
+                  { id: "USD", label: "USD" },
+                  { id: "EGP", label: "EGP" },
+                ]}
+                searchPlaceholder={
+                  locale === "ar" ? "بحث في العملة…" : "Search currency…"
+                }
+              />
             </label>
           </div>
           <label className="block">
@@ -1020,19 +1051,24 @@ function SalesInvoicesInner() {
                 key={index}
                 className="grid gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] p-2 sm:grid-cols-[1fr_4rem_5rem_5rem_auto]"
               >
-                <select
-                  className={inputClass}
+                <EntitySelect
+                  quickCreate="item"
+                  className="w-full"
+                  label={tsl(locale, "si.lines")}
                   value={line.itemId}
-                  onChange={(e) => setLine(index, { itemId: e.target.value })}
-                >
-                  <option value="">—</option>
-                  {activeItems.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.itemCode} —{" "}
-                      {locale === "ar" ? item.nameAr : item.nameEn}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(id) => setLine(index, { itemId: id })}
+                  options={[
+                    { id: "", label: "—" },
+                    ...activeItems.map((item) => ({
+                      id: item.id,
+                      label: locale === "ar" ? item.nameAr : item.nameEn,
+                      secondary: item.itemCode,
+                      keywords: `${item.itemCode} ${item.nameEn} ${item.nameAr}`,
+                    })),
+                  ]}
+                  placeholder="—"
+                  searchPlaceholder={to(locale, "po.itemSearchPlaceholder")}
+                />
                 <input
                   className={inputClass}
                   dir="ltr"

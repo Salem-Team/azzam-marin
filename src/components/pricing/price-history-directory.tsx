@@ -6,6 +6,7 @@ import { Download, Upload } from "lucide-react";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { tp, priceHistorySourceLabel } from "@/i18n/pricing";
 import { to } from "@/i18n/ops";
@@ -31,6 +32,27 @@ function PriceHistoryInner() {
   const [source, setSource] = useState<PriceHistorySource | "">("");
   const [query, setQuery] = useState("");
   const [importNote, setImportNote] = useState(false);
+
+  const listFilterOptions = useMemo(
+    () => [
+      { id: "", label: tp(locale, "pricing.history.list") },
+      ...lists.map((l) => ({ id: l.id, label: l.code, keywords: l.code })),
+    ],
+    [lists, locale],
+  );
+
+  const sourceFilterOptions = useMemo(
+    () => [
+      { id: "", label: tp(locale, "pricing.history.source") },
+      {
+        id: "price_list_manual",
+        label: tp(locale, "pricing.source.manual"),
+      },
+      { id: "bulk_update", label: tp(locale, "pricing.source.bulk") },
+      { id: "auto_reprice", label: tp(locale, "pricing.source.auto") },
+    ],
+    [locale],
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -99,28 +121,24 @@ function PriceHistoryInner() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <select
+          <SearchableEntitySelect
             className={`${inputClass} w-auto min-w-[10rem]`}
+            label={tp(locale, "pricing.history.list")}
             value={listId}
-            onChange={(e) => setListId(e.target.value)}
-          >
-            <option value="">{tp(locale, "pricing.history.list")}</option>
-            {lists.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.code}
-              </option>
-            ))}
-          </select>
-          <select
+            onChange={setListId}
+            options={listFilterOptions}
+            placeholder={tp(locale, "pricing.history.list")}
+            searchPlaceholder={to(locale, "ops.search")}
+          />
+          <SearchableEntitySelect
             className={`${inputClass} w-auto min-w-[10rem]`}
+            label={tp(locale, "pricing.history.source")}
             value={source}
-            onChange={(e) => setSource(e.target.value as PriceHistorySource | "")}
-          >
-            <option value="">{tp(locale, "pricing.history.source")}</option>
-            <option value="price_list_manual">{tp(locale, "pricing.source.manual")}</option>
-            <option value="bulk_update">{tp(locale, "pricing.source.bulk")}</option>
-            <option value="auto_reprice">{tp(locale, "pricing.source.auto")}</option>
-          </select>
+            onChange={(id) => setSource(id as PriceHistorySource | "")}
+            options={sourceFilterOptions}
+            placeholder={tp(locale, "pricing.history.source")}
+            searchPlaceholder={to(locale, "ops.search")}
+          />
         </div>
         {filtered.length === 0 ? (
           <p className="p-6 text-center text-[13px] text-[var(--am-text-secondary)]">

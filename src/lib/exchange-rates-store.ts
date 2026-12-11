@@ -21,6 +21,29 @@ import type {
 const STORAGE_KEY = "azzam-marine:exchange-rates:v1";
 
 const SEED: readonly ExchangeRateRecord[] = [
+  // Earlier approved rates — history for the FX screen and dashboard change.
+  {
+    id: "fx-000a",
+    egpPerUsd: 48.2,
+    effectiveDate: "2025-12-01",
+    source: "system",
+    notes: "Seed demo rate — not live market data",
+    createdAt: "2025-12-01T09:00:00.000Z",
+    createdByUserId: "system",
+    createdByNameEn: "System",
+    createdByNameAr: "النظام",
+  },
+  {
+    id: "fx-000b",
+    egpPerUsd: 48.35,
+    effectiveDate: "2025-12-15",
+    source: "system",
+    notes: "Seed demo rate — not live market data",
+    createdAt: "2025-12-15T09:00:00.000Z",
+    createdByUserId: "system",
+    createdByNameEn: "System",
+    createdByNameAr: "النظام",
+  },
   {
     id: "fx-001",
     egpPerUsd: 48.5,
@@ -77,8 +100,18 @@ function applyStored() {
   if (hydrated || !canUseBrowserStorage()) return;
   hydrated = true;
   const stored = loadJsonRecords(STORAGE_KEY, isRate, normalize);
-  if (stored?.length) rates = stored;
-  else {
+  if (stored?.length) {
+    // Sessions created before the history seed: add missing seed rows only.
+    const seedIds = new Set(SEED.map((r) => r.id));
+    const onlySeed = stored.every((r) => seedIds.has(r.id));
+    const missing = SEED.filter((r) => !stored.some((x) => x.id === r.id));
+    if (onlySeed && missing.length > 0) {
+      rates = [...missing.map(normalize), ...stored];
+      persist();
+    } else {
+      rates = stored;
+    }
+  } else {
     rates = SEED.map(normalize);
     persist();
   }

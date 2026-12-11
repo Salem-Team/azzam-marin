@@ -23,6 +23,7 @@ import { CountryFlag } from "@/components/suppliers/country-flag";
 import { CountrySelect } from "@/components/suppliers/country-select";
 import { SupplierDocumentsPanel } from "@/components/suppliers/supplier-documents-panel";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { WizardStepper } from "@/components/ui/wizard-stepper";
 import { SUPPLIER_COUNTRY_LABELS } from "@/config/mock-suppliers";
 import { ts, tsCount, type SupplierKey } from "@/i18n/suppliers";
@@ -176,6 +177,23 @@ function SupplierWizardBody({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [pendingDocs, setPendingDocs] = useState<PendingSupplierDocument[]>(
     [],
+  );
+
+  const categoryOptions = useMemo(
+    () =>
+      CATEGORIES.map((c) => ({
+        id: c,
+        label: ts(locale, `suppliers.category.${c}`),
+      })),
+    [locale],
+  );
+
+  const statusOptions = useMemo(
+    () => [
+      { id: "active", label: ts(locale, "suppliers.status.active") },
+      { id: "inactive", label: ts(locale, "suppliers.status.inactive") },
+    ],
+    [locale],
   );
   const [pendingRemoveIds, setPendingRemoveIds] = useState<string[]>([]);
   const [docsWarning, setDocsWarning] = useState<string | null>(null);
@@ -564,35 +582,24 @@ function SupplierWizardBody({
               />
             </Field>
             <Field label={ts(locale, "suppliers.form.category")}>
-              <select
-                className={fieldClass}
+              <SearchableEntitySelect
+                label={ts(locale, "suppliers.form.category")}
+                className="mt-1"
                 value={values.category}
-                onChange={(e) =>
-                  setField("category", e.target.value as SupplierCategoryId)
+                onChange={(id) =>
+                  setField("category", id as SupplierCategoryId)
                 }
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {ts(locale, `suppliers.category.${c}`)}
-                  </option>
-                ))}
-              </select>
+                options={categoryOptions}
+              />
             </Field>
             <Field label={ts(locale, "suppliers.form.status")}>
-              <select
-                className={fieldClass}
+              <SearchableEntitySelect
+                label={ts(locale, "suppliers.form.status")}
+                className="mt-1"
                 value={values.status}
-                onChange={(e) =>
-                  setField("status", e.target.value as SupplierStatus)
-                }
-              >
-                <option value="active">
-                  {ts(locale, "suppliers.status.active")}
-                </option>
-                <option value="inactive">
-                  {ts(locale, "suppliers.status.inactive")}
-                </option>
-              </select>
+                onChange={(id) => setField("status", id as SupplierStatus)}
+                options={statusOptions}
+              />
             </Field>
             <Field label={ts(locale, "suppliers.form.taxId")}>
               <input

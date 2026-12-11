@@ -30,6 +30,7 @@ import {
   RecordTableRow,
   StretchedRecordLink,
 } from "@/components/ui/record-row";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { AM_CHART_PALETTE } from "@/config/chart-palette";
 import { tc } from "@/i18n/catalog";
@@ -124,9 +125,6 @@ const ITEM_TYPES: ItemTypeId[] = [
   "uncategorized",
 ];
 
-const selectClass =
-  "am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2 text-[12.5px]";
-
 function movementLabel(locale: "en" | "ar", type: StockMovement["type"]) {
   return to(locale, `stock.type.${type}` as OpsKey);
 }
@@ -174,6 +172,53 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
     for (const i of items) m.set(i.id, i);
     return m;
   }, [items]);
+
+  const balanceTypeFilterOptions = useMemo(
+    () => [
+      { id: "", label: twd(locale, "whd.allTypes") },
+      ...ITEM_TYPES.map((t) => ({
+        id: t,
+        label: tc(locale, `items.type.${t}`),
+      })),
+    ],
+    [locale],
+  );
+
+  const balanceStatusFilterOptions = useMemo(
+    () => [
+      { id: "", label: to(locale, "warehouses.allStatuses") },
+      {
+        id: "available",
+        label: to(locale, "warehouses.status.available"),
+      },
+      { id: "low", label: to(locale, "warehouses.status.low") },
+      { id: "out", label: to(locale, "warehouses.status.out") },
+    ],
+    [locale],
+  );
+
+  const balanceSortOptions = useMemo(
+    () =>
+      (
+        [
+          ["itemCode", to(locale, "warehouses.col.itemCode")],
+          ["name", to(locale, "warehouses.col.itemName")],
+          ["qty", to(locale, "warehouses.col.qty")],
+          ["minStock", to(locale, "warehouses.col.min")],
+          ["status", to(locale, "warehouses.col.status")],
+        ] as const
+      ).map(([id, label]) => ({ id, label })),
+    [locale],
+  );
+
+  const pageSizeOptions = useMemo(
+    () =>
+      PAGE_SIZE_OPTIONS.map((n) => ({
+        id: String(n),
+        label: String(n),
+      })),
+    [],
+  );
 
   const whBalances = useMemo(
     () => (warehouse ? balancesForWarehouse(balances, warehouse.id) : []),
@@ -807,51 +852,36 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
                   }}
                   placeholder={twd(locale, "whd.search")}
                 />
-                <select
-                  className={selectClass}
+                <SearchableEntitySelect
+                  className="min-w-[9rem]"
+                  label={twd(locale, "whd.filterType")}
                   value={typeFilter}
-                  aria-label={twd(locale, "whd.filterType")}
-                  onChange={(e) => {
-                    setTypeFilter(e.target.value as "" | ItemTypeId);
+                  onChange={(id) => {
+                    setTypeFilter(id as "" | ItemTypeId);
                     setPage(1);
                   }}
-                >
-                  <option value="">{twd(locale, "whd.allTypes")}</option>
-                  {ITEM_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {tc(locale, `items.type.${t}`)}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  className={selectClass}
+                  options={balanceTypeFilterOptions}
+                  searchPlaceholder={to(locale, "ops.search")}
+                />
+                <SearchableEntitySelect
+                  className="min-w-[9rem]"
+                  label={twd(locale, "whd.filterStatus")}
                   value={statusFilter}
-                  aria-label={twd(locale, "whd.filterStatus")}
-                  onChange={(e) => {
-                    setStatusFilter(e.target.value as "" | StockBalanceStatus);
+                  onChange={(id) => {
+                    setStatusFilter(id as "" | StockBalanceStatus);
                     setPage(1);
                   }}
-                >
-                  <option value="">{to(locale, "warehouses.allStatuses")}</option>
-                  <option value="available">
-                    {to(locale, "warehouses.status.available")}
-                  </option>
-                  <option value="low">{to(locale, "warehouses.status.low")}</option>
-                  <option value="out">{to(locale, "warehouses.status.out")}</option>
-                </select>
-                <select
-                  className={selectClass}
+                  options={balanceStatusFilterOptions}
+                  searchPlaceholder={to(locale, "ops.search")}
+                />
+                <SearchableEntitySelect
+                  className="min-w-[9rem]"
+                  label={to(locale, "warehouses.sortBy")}
                   value={sortKey}
-                  onChange={(e) =>
-                    setSortKey(e.target.value as BalanceSortKey)
-                  }
-                >
-                  <option value="itemCode">{to(locale, "warehouses.col.itemCode")}</option>
-                  <option value="name">{to(locale, "warehouses.col.itemName")}</option>
-                  <option value="qty">{to(locale, "warehouses.col.qty")}</option>
-                  <option value="minStock">{to(locale, "warehouses.col.min")}</option>
-                  <option value="status">{to(locale, "warehouses.col.status")}</option>
-                </select>
+                  onChange={(id) => setSortKey(id as BalanceSortKey)}
+                  options={balanceSortOptions}
+                  searchPlaceholder={to(locale, "ops.search")}
+                />
               </div>
             </div>
 
@@ -1019,20 +1049,16 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
                     {filteredRows.length}
                   </span>
                   <div className="flex flex-wrap items-center gap-2">
-                    <select
-                      className={selectClass}
-                      value={pageSize}
-                      onChange={(e) => {
-                        setPageSize(Number(e.target.value));
+                    <SearchableEntitySelect
+                      className="w-[5rem]"
+                      label={to(locale, "po.pageSize")}
+                      value={String(pageSize)}
+                      onChange={(id) => {
+                        setPageSize(Number(id));
                         setPage(1);
                       }}
-                    >
-                      {PAGE_SIZE_OPTIONS.map((n) => (
-                        <option key={n} value={n}>
-                          {n}
-                        </option>
-                      ))}
-                    </select>
+                      options={pageSizeOptions}
+                    />
                     <button
                       type="button"
                       className="am-focus-ring h-8 rounded border border-[var(--am-border-default)] px-2 disabled:opacity-40"

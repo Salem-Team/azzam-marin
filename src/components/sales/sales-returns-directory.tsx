@@ -9,6 +9,8 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { EntitySelect } from "@/components/forms/entity-select";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { buildSalesReturnDocument } from "@/lib/build-document-models";
 import {
@@ -88,6 +90,12 @@ function returnStatusTone(
   if (status === "rejected" || status === "cancelled") return "out";
   return "pending";
 }
+
+const SR_CONDITIONS: readonly SalesReturnCondition[] = [
+  "sellable",
+  "damaged",
+  "quarantine",
+];
 
 const EMPTY_FORM: SalesReturnFormValues = {
   invoiceId: "",
@@ -508,38 +516,50 @@ function SalesReturnsInner() {
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {tsl(locale, "sr.invoice")}
             </span>
-            <select
-              className={inputClass}
+            <SearchableEntitySelect
+              className="w-full"
+              label={tsl(locale, "sr.invoice")}
               value={form.invoiceId}
-              onChange={(e) => onInvoiceChange(e.target.value)}
-            >
-              <option value="">—</option>
-              {postedInvoices.map((inv) => (
-                <option key={inv.id} value={inv.id}>
-                  {inv.number}
-                </option>
-              ))}
-            </select>
+              onChange={onInvoiceChange}
+              options={[
+                { id: "", label: "—" },
+                ...postedInvoices.map((inv) => ({
+                  id: inv.id,
+                  label: inv.number,
+                  keywords: inv.number,
+                })),
+              ]}
+              placeholder="—"
+              searchPlaceholder={
+                locale === "ar"
+                  ? "بحث في فواتير المبيعات…"
+                  : "Search sales invoices…"
+              }
+            />
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
               <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
                 {tsl(locale, "sr.warehouse")}
               </span>
-              <select
-                className={inputClass}
+              <EntitySelect
+                quickCreate="warehouse"
+                className="w-full"
+                label={tsl(locale, "sr.warehouse")}
                 value={form.warehouseId}
-                onChange={(e) =>
-                  setForm({ ...form, warehouseId: e.target.value })
-                }
-              >
-                <option value="">—</option>
-                {activeWarehouses.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {locale === "ar" ? w.nameAr : w.nameEn} ({w.code})
-                  </option>
-                ))}
-              </select>
+                onChange={(id) => setForm({ ...form, warehouseId: id })}
+                options={[
+                  { id: "", label: "—" },
+                  ...activeWarehouses.map((w) => ({
+                    id: w.id,
+                    label: locale === "ar" ? w.nameAr : w.nameEn,
+                    secondary: w.code,
+                    keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+                  })),
+                ]}
+                placeholder="—"
+                searchPlaceholder={to(locale, "po.warehouseSearch")}
+              />
             </label>
             <label className="block">
               <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
@@ -617,26 +637,26 @@ function SalesReturnsInner() {
                       }
                       aria-label={tsl(locale, "sr.qty")}
                     />
-                    <select
-                      className={inputClass}
+                    <SearchableEntitySelect
+                      className="w-full"
+                      label={tsl(locale, "sr.condition")}
                       value={line.condition}
-                      onChange={(e) =>
+                      onChange={(id) =>
                         setLine(line.itemId, {
-                          condition: e.target.value as SalesReturnCondition,
+                          condition: id as SalesReturnCondition,
                         })
                       }
-                      aria-label={tsl(locale, "sr.condition")}
-                    >
-                      <option value="sellable">
-                        {tsl(locale, "sr.condition.sellable")}
-                      </option>
-                      <option value="damaged">
-                        {tsl(locale, "sr.condition.damaged")}
-                      </option>
-                      <option value="quarantine">
-                        {tsl(locale, "sr.condition.quarantine")}
-                      </option>
-                    </select>
+                      options={SR_CONDITIONS.map((condition) => ({
+                        id: condition,
+                        label: tsl(
+                          locale,
+                          `sr.condition.${condition}` as SalesKey,
+                        ),
+                      }))}
+                      searchPlaceholder={
+                        locale === "ar" ? "بحث في الحالة…" : "Search condition…"
+                      }
+                    />
                   </div>
                 );
               })

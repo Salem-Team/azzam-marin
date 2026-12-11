@@ -27,8 +27,9 @@
   --am-red-600: #dc4545;
 
   /* Chart / data visualization (semantic — keep meanings stable) */
-  --am-chart-primary: #0366d6;
-  --am-chart-secondary: #062b57;
+  /* Slightly brighter marine blue / teal-adjacent primary for reference charts */
+  --am-chart-primary: #0b7dda;
+  --am-chart-secondary: #0aa0c2;
   --am-chart-positive: #159b68;
   --am-chart-negative: #dc4545;
   --am-chart-warning: #e99a26;
@@ -70,7 +71,7 @@
   --am-surface-nav-active-end: #1688f5;
 
   --am-text-primary: #12345a;
-  --am-text-secondary: #60758f;
+  --am-text-secondary: #43586f;
   --am-text-muted: #8492a6;
   --am-text-disabled: #94a3b8;
   --am-text-on-navy: #ffffff;
@@ -232,7 +233,7 @@ html[data-theme="dark"] {
   --am-ink-400: #8496ae;
 
   --am-text-primary: #f5f8fc;
-  --am-text-secondary: #c5d0e0;
+  --am-text-secondary: #d4dde9;
   --am-text-muted: #a8b8cd;
   --am-text-disabled: #8091a8;
   --am-text-link: #7eb4ff;
@@ -448,9 +449,23 @@ html {
 
 .am-text-label {
   font-size: var(--am-text-xs);
-  font-weight: var(--am-weight-medium);
+  font-weight: var(--am-weight-semibold);
   line-height: var(--am-leading-normal);
   color: var(--am-text-secondary);
+}
+
+/*
+ * System-wide label clarity: small secondary/muted labels (KPI titles, field
+ * labels, stat captions) render semibold instead of medium so they read
+ * clearly in EN and AR. Specificity beats Tailwind's single-class .font-medium.
+ */
+.font-medium[class*="--am-text-secondary"],
+.font-medium[class*="--am-text-muted"],
+.am-chart-legend-label,
+.am-activity-time,
+.am-po-summary-card__label,
+.am-po-summary-card__eyebrow {
+  font-weight: var(--am-weight-semibold);
 }
 
 .am-text-caption {
@@ -1619,6 +1634,42 @@ a.am-activity-item {
   width: max-content;
   max-width: 100%;
   justify-self: center;
+}
+
+/* Legend on the inline-start side, ring on the end (dashboard reference). */
+@container donut (min-width: 270px) {
+  .am-donut-layout.am-donut-layout--legend-start {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--am-space-4);
+    padding-inline: var(--am-space-2);
+  }
+
+  .am-donut-layout--legend-start > .am-chart-legend {
+    order: -1;
+    gap: 0.6rem;
+  }
+
+  .am-donut-layout--legend-start .am-chart-legend-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--am-text-primary);
+  }
+
+  .am-donut-layout--legend-start .am-chart-legend-value {
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .am-donut-layout--legend-start .am-donut-center-primary {
+    font-size: clamp(13px, 11cqmin, 19px);
+    font-weight: 800;
+    color: var(--am-text-primary);
+  }
+
+  .am-donut-layout--legend-start .am-donut-center-secondary {
+    font-size: clamp(10px, 7cqmin, 12px);
+    font-weight: 600;
+  }
 }
 
 .am-donut-center {

@@ -19,6 +19,7 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { OpsKpiStrip } from "@/components/inventory/ops-kpi-strip";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { RecordTableRow } from "@/components/ui/record-row";
 import { ToastProvider, useToast } from "@/components/ui/toast";
@@ -119,6 +120,30 @@ function StockMovementsInner() {
     query,
     deepItemRecord,
   ]);
+
+  const typeFilterOptions = useMemo(
+    () => [
+      { id: "", label: to(locale, "stock.filterTypeAll") },
+      ...TYPE_FILTERS.filter(Boolean).map((t) => ({
+        id: t,
+        label: to(locale, `stock.type.${t}` as "stock.type.receipt"),
+      })),
+    ],
+    [locale],
+  );
+
+  const warehouseFilterOptions = useMemo(
+    () => [
+      { id: "", label: to(locale, "stock.filterWarehouseAll") },
+      ...warehouses.map((w) => ({
+        id: w.id,
+        label: locale === "ar" ? w.nameAr : w.nameEn,
+        secondary: w.code,
+        keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+      })),
+    ],
+    [warehouses, locale],
+  );
 
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   const safePage = Math.min(page, pageCount);
@@ -264,38 +289,28 @@ function StockMovementsInner() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <SearchableEntitySelect
               className={cn(selectClass, "flex-1 sm:flex-none sm:min-w-[10rem]")}
+              label={to(locale, "stock.filterType")}
               value={typeFilter}
-              onChange={(e) => {
-                setTypeFilter(e.target.value as StockMovementType | "");
+              onChange={(id) => {
+                setTypeFilter(id as StockMovementType | "");
                 resetPage();
               }}
-              aria-label={to(locale, "stock.filterType")}
-            >
-              <option value="">{to(locale, "stock.filterTypeAll")}</option>
-              {TYPE_FILTERS.filter(Boolean).map((t) => (
-                <option key={t} value={t}>
-                  {to(locale, `stock.type.${t}` as "stock.type.receipt")}
-                </option>
-              ))}
-            </select>
-            <select
+              options={typeFilterOptions}
+              searchPlaceholder={to(locale, "ops.search")}
+            />
+            <SearchableEntitySelect
               className={cn(selectClass, "flex-1 sm:flex-none sm:min-w-[12rem]")}
+              label={to(locale, "gr.warehouse")}
               value={warehouseId}
-              onChange={(e) => {
-                setWarehouseId(e.target.value);
+              onChange={(id) => {
+                setWarehouseId(id);
                 resetPage();
               }}
-              aria-label={to(locale, "gr.warehouse")}
-            >
-              <option value="">{to(locale, "stock.filterWarehouseAll")}</option>
-              {warehouses.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {locale === "ar" ? w.nameAr : w.nameEn}
-                </option>
-              ))}
-            </select>
+              options={warehouseFilterOptions}
+              searchPlaceholder={to(locale, "ops.search")}
+            />
           </div>
         </div>
 

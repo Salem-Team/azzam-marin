@@ -10,6 +10,7 @@ import { InventoryReportsOverview } from "@/components/reports/inventory-reports
 import { StocktakingReportsPanel } from "@/components/reports/stocktaking-reports-panel";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider } from "@/components/ui/toast";
 import { buildReportDocumentFromCsv } from "@/lib/report-document-export";
 import { tir } from "@/i18n/inventory-reports";
@@ -193,6 +194,19 @@ function ReportsInner() {
 
   const inputClass =
     "am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 py-1.5 text-[12.5px]";
+
+  const warehouseOptions = useMemo(
+    () => [
+      { id: "", label: tir(locale, "ir.allWarehouses") },
+      ...warehouses.map((w) => ({
+        id: w.id,
+        label: `${locale === "ar" ? w.nameAr : w.nameEn} (${w.code})`,
+        secondary: w.code,
+        keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+      })),
+    ],
+    [locale, warehouses],
+  );
 
   const valueReport = useMemo(
     () =>
@@ -461,22 +475,17 @@ function ReportsInner() {
               setPage(1);
             }}
           />
-          <select
-            className={`${inputClass} h-9`}
+          <SearchableEntitySelect
+            className="h-9 min-w-[10rem]"
+            label={tir(locale, "ir.allWarehouses")}
             value={warehouseId}
-            onChange={(e) => {
-              setWarehouseId(e.target.value);
+            options={warehouseOptions}
+            onChange={(id) => {
+              setWarehouseId(id);
               setPage(1);
             }}
-            aria-label={tir(locale, "ir.allWarehouses")}
-          >
-            <option value="">{tir(locale, "ir.allWarehouses")}</option>
-            {warehouses.map((w) => (
-              <option key={w.id} value={w.id}>
-                {locale === "ar" ? w.nameAr : w.nameEn} ({w.code})
-              </option>
-            ))}
-          </select>
+            searchPlaceholder={tir(locale, "ir.search")}
+          />
           <DocumentExportMenu
             disabled={availability.status === "blocked"}
             getModel={() => buildExportModel()}
@@ -555,21 +564,17 @@ function ReportsInner() {
           <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
             {tir(locale, "ir.col.warehouse")}
           </span>
-          <select
-            className={`${inputClass} w-full`}
+          <SearchableEntitySelect
+            className="w-full"
+            label={tir(locale, "ir.col.warehouse")}
             value={warehouseId}
-            onChange={(e) => {
-              setWarehouseId(e.target.value);
+            options={warehouseOptions}
+            onChange={(id) => {
+              setWarehouseId(id);
               setPage(1);
             }}
-          >
-            <option value="">{tir(locale, "ir.allWarehouses")}</option>
-            {warehouses.map((w) => (
-              <option key={w.id} value={w.id}>
-                {locale === "ar" ? w.nameAr : w.nameEn} ({w.code})
-              </option>
-            ))}
-          </select>
+            searchPlaceholder={tir(locale, "ir.search")}
+          />
         </label>
         <label className="min-w-[10rem] flex-[1.2]">
           <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
@@ -590,18 +595,18 @@ function ReportsInner() {
             <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
               {tir(locale, "ir.col.qty")}
             </span>
-            <select
-              className={`${inputClass} w-full`}
+            <SearchableEntitySelect
+              className="w-full"
+              label={tir(locale, "ir.col.qty")}
               value={qtyMode}
-              onChange={(e) =>
-                setQtyMode(e.target.value as "warehouse" | "consolidated")
+              options={[
+                { id: "warehouse", label: tir(locale, "ir.byWarehouse") },
+                { id: "consolidated", label: tir(locale, "ir.consolidated") },
+              ]}
+              onChange={(id) =>
+                setQtyMode(id as "warehouse" | "consolidated")
               }
-            >
-              <option value="warehouse">{tir(locale, "ir.byWarehouse")}</option>
-              <option value="consolidated">
-                {tir(locale, "ir.consolidated")}
-              </option>
-            </select>
+            />
           </label>
         ) : null}
         {tab === "slow-moving" ? (
@@ -622,18 +627,21 @@ function ReportsInner() {
             <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
               {tir(locale, "ir.col.outbound")}
             </span>
-            <select
-              className={`${inputClass} w-full`}
+            <SearchableEntitySelect
+              className="w-full"
+              label={tir(locale, "ir.col.outbound")}
               value={fastMode}
-              onChange={(e) =>
-                setFastMode(e.target.value as "issue" | "all-outbound")
+              options={[
+                { id: "issue", label: tir(locale, "ir.fastMode.issue") },
+                {
+                  id: "all-outbound",
+                  label: tir(locale, "ir.fastMode.allOutbound"),
+                },
+              ]}
+              onChange={(id) =>
+                setFastMode(id as "issue" | "all-outbound")
               }
-            >
-              <option value="issue">{tir(locale, "ir.fastMode.issue")}</option>
-              <option value="all-outbound">
-                {tir(locale, "ir.fastMode.allOutbound")}
-              </option>
-            </select>
+            />
           </label>
         ) : null}
         {tab === "stock-movements" ? (
@@ -641,20 +649,20 @@ function ReportsInner() {
             <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
               {tir(locale, "ir.col.type")}
             </span>
-            <select
-              className={`${inputClass} w-full`}
+            <SearchableEntitySelect
+              className="w-full"
+              label={tir(locale, "ir.col.type")}
               value={movementType}
-              onChange={(e) =>
-                setMovementType(e.target.value as StockMovementType | "")
-              }
-            >
-              <option value="">{tir(locale, "ir.type.all")}</option>
-              <option value="receipt">receipt</option>
-              <option value="issue">issue</option>
-              <option value="transfer_out">transfer_out</option>
-              <option value="transfer_in">transfer_in</option>
-              <option value="adjustment">adjustment</option>
-            </select>
+              options={[
+                { id: "", label: tir(locale, "ir.type.all") },
+                { id: "receipt", label: "receipt" },
+                { id: "issue", label: "issue" },
+                { id: "transfer_out", label: "transfer_out" },
+                { id: "transfer_in", label: "transfer_in" },
+                { id: "adjustment", label: "adjustment" },
+              ]}
+              onChange={(id) => setMovementType(id as StockMovementType | "")}
+            />
           </label>
         ) : null}
       </PageSurface>

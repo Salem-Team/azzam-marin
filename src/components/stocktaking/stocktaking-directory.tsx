@@ -19,6 +19,7 @@ import { OpsKpiStrip } from "@/components/inventory/ops-kpi-strip";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { StocktakingCreateDialog } from "@/components/stocktaking/stocktaking-create-dialog";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import {
   RecordCardLink,
   RecordTableRow,
@@ -102,6 +103,39 @@ function StocktakingDirectoryInner() {
     for (const w of warehouses) m.set(w.id, w);
     return m;
   }, [warehouses]);
+
+  const warehouseFilterOptions = useMemo(
+    () => [
+      { id: "", label: tst(locale, "stk.filter.allWarehouses") },
+      ...warehouses.map((w) => ({
+        id: w.id,
+        label: locale === "ar" ? w.nameAr : w.nameEn,
+        secondary: w.code,
+        keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+      })),
+    ],
+    [warehouses, locale],
+  );
+
+  const kindFilterOptions = useMemo(
+    () => [
+      { id: "", label: tst(locale, "stk.filter.allKinds") },
+      { id: "periodic", label: tst(locale, "stk.kind.periodic") },
+      { id: "surprise", label: tst(locale, "stk.kind.surprise") },
+    ],
+    [locale],
+  );
+
+  const statusFilterOptions = useMemo(
+    () => [
+      { id: "", label: tst(locale, "stk.filter.allStatuses") },
+      ...STATUS_OPTIONS.map((st) => ({
+        id: st,
+        label: stocktakingStatusLabel(locale, st),
+      })),
+    ],
+    [locale],
+  );
 
   const opsKpis = buildStocktakingOpsKpis(sessions);
 
@@ -290,46 +324,32 @@ function StocktakingDirectoryInner() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <SearchableEntitySelect
               className={cn(selectClass, "flex-1 sm:flex-none sm:min-w-[11rem]")}
+              label={tst(locale, "stk.aria.warehouse")}
               value={warehouseFilter}
-              onChange={(e) => setWarehouseFilter(e.target.value)}
-              aria-label={tst(locale, "stk.aria.warehouse")}
-            >
-              <option value="">{tst(locale, "stk.filter.allWarehouses")}</option>
-              {warehouses.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {locale === "ar" ? w.nameAr : w.nameEn}
-                </option>
-              ))}
-            </select>
-            <select
+              onChange={setWarehouseFilter}
+              options={warehouseFilterOptions}
+              searchPlaceholder={tst(locale, "stk.search")}
+            />
+            <SearchableEntitySelect
               className={cn(selectClass, "flex-1 sm:flex-none")}
+              label={tst(locale, "stk.aria.kind")}
               value={kindFilter}
-              onChange={(e) =>
-                setKindFilter(e.target.value as "" | StocktakingKind)
-              }
-              aria-label={tst(locale, "stk.aria.kind")}
-            >
-              <option value="">{tst(locale, "stk.filter.allKinds")}</option>
-              <option value="periodic">{tst(locale, "stk.kind.periodic")}</option>
-              <option value="surprise">{tst(locale, "stk.kind.surprise")}</option>
-            </select>
-            <select
+              onChange={(id) => setKindFilter(id as "" | StocktakingKind)}
+              options={kindFilterOptions}
+              searchPlaceholder={tst(locale, "stk.search")}
+            />
+            <SearchableEntitySelect
               className={cn(selectClass, "flex-1 sm:flex-none sm:min-w-[10rem]")}
+              label={tst(locale, "stk.aria.status")}
               value={statusFilter}
-              onChange={(e) =>
-                setStatusFilter(e.target.value as "" | StocktakingStatus)
+              onChange={(id) =>
+                setStatusFilter(id as "" | StocktakingStatus)
               }
-              aria-label={tst(locale, "stk.aria.status")}
-            >
-              <option value="">{tst(locale, "stk.filter.allStatuses")}</option>
-              {STATUS_OPTIONS.map((st) => (
-                <option key={st} value={st}>
-                  {stocktakingStatusLabel(locale, st)}
-                </option>
-              ))}
-            </select>
+              options={statusFilterOptions}
+              searchPlaceholder={tst(locale, "stk.search")}
+            />
           </div>
         </div>
 

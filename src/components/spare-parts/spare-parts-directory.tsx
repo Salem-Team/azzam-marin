@@ -31,6 +31,7 @@ import { SparePartDeleteDialog } from "@/components/spare-parts/spare-part-delet
 import { SparePartFormDialog } from "@/components/spare-parts/spare-part-form-dialog";
 import { SparePartsTable } from "@/components/spare-parts/spare-parts-table";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { CATALOG_ITEMS } from "@/config/mock-catalog";
@@ -276,6 +277,91 @@ function SparePartsDirectoryInner() {
   const selectedCategory: PartCategoryId | "" =
     filters.categories.length === 1 ? filters.categories[0]! : "";
 
+  const filterAllLabel = tc(locale, "catalog.filter.all");
+
+  const categoryFilterOptions = useMemo(
+    () => [
+      { id: "", label: filterAllLabel },
+      ...CATEGORIES.map((cat) => ({
+        id: cat,
+        label: tc(locale, `spare.category.${cat}` as CatalogKey),
+      })),
+    ],
+    [filterAllLabel, locale],
+  );
+
+  const subCategoryFilterOptions = useMemo(
+    () => [
+      { id: "", label: filterAllLabel },
+      ...subCategories.map(([value, label]) => ({
+        id: value,
+        label,
+        keywords: value,
+      })),
+    ],
+    [filterAllLabel, subCategories],
+  );
+
+  const manufacturerFilterOptions = useMemo(
+    () => [
+      { id: "", label: filterAllLabel },
+      ...manufacturers.map((m) => ({ id: m, label: m, keywords: m })),
+    ],
+    [filterAllLabel, manufacturers],
+  );
+
+  const engineFilterOptions = useMemo(
+    () => [
+      { id: "", label: filterAllLabel },
+      ...marineEngines.map((eng) => ({
+        id: eng.id,
+        label: `${eng.manufacturer} ${eng.model}${
+          eng.status === "inactive" ? " (inactive)" : ""
+        }`,
+        secondary: eng.id,
+        keywords: `${eng.manufacturer} ${eng.model} ${eng.id}`,
+      })),
+    ],
+    [filterAllLabel, marineEngines],
+  );
+
+  const statusFilterOptions = useMemo(
+    () => [
+      { id: "", label: filterAllLabel },
+      ...STATUSES.map((s) => ({
+        id: s,
+        label: tc(locale, `items.status.${s}` as CatalogKey),
+      })),
+    ],
+    [filterAllLabel, locale],
+  );
+
+  const stockLevelFilterOptions = useMemo(
+    () =>
+      STOCK_LEVELS.map((s) => ({
+        id: s,
+        label: tc(locale, `items.stockLevel.${s}` as CatalogKey),
+      })),
+    [locale],
+  );
+
+  const unitFilterOptions = useMemo(
+    () => [
+      { id: "", label: filterAllLabel },
+      ...units.map((u) => ({ id: u, label: u })),
+    ],
+    [filterAllLabel, units],
+  );
+
+  const sortFilterOptions = useMemo(
+    () =>
+      SORTS.map((id) => ({
+        id,
+        label: tc(locale, `spare.sort.${id}` as CatalogKey),
+      })),
+    [locale],
+  );
+
   const editingItem = editingPart
     ? (itemsById.get(editingPart.itemId) ?? null)
     : null;
@@ -501,104 +587,63 @@ function SparePartsDirectoryInner() {
           {advancedOpen ? (
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
               <FilterField label={tc(locale, "spare.filter.category")}>
-                <select
-                  className={selectClass}
+                <SearchableEntitySelect
+                  label={tc(locale, "spare.filter.category")}
                   value={selectedCategory}
-                  onChange={(e) =>
-                    setCategoryChip(
-                      (e.target.value || "") as PartCategoryId | "",
-                    )
+                  onChange={(id) =>
+                    setCategoryChip((id || "") as PartCategoryId | "")
                   }
-                >
-                  <option value="">{tc(locale, "catalog.filter.all")}</option>
-                  {CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {tc(locale, `spare.category.${cat}` as CatalogKey)}
-                    </option>
-                  ))}
-                </select>
+                  options={categoryFilterOptions}
+                  placeholder={filterAllLabel}
+                />
               </FilterField>
               <FilterField label={tc(locale, "spare.filter.subCategory")}>
-                <select
-                  className={selectClass}
+                <SearchableEntitySelect
+                  label={tc(locale, "spare.filter.subCategory")}
                   value={filters.subCategory}
-                  onChange={(e) =>
-                    patchFilters({ subCategory: e.target.value })
-                  }
-                >
-                  <option value="">{tc(locale, "catalog.filter.all")}</option>
-                  {subCategories.map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(id) => patchFilters({ subCategory: id })}
+                  options={subCategoryFilterOptions}
+                  placeholder={filterAllLabel}
+                />
               </FilterField>
               <FilterField label={tc(locale, "catalog.filter.manufacturer")}>
-                <select
-                  className={selectClass}
+                <SearchableEntitySelect
+                  label={tc(locale, "catalog.filter.manufacturer")}
                   value={filters.manufacturer}
-                  onChange={(e) =>
-                    patchFilters({ manufacturer: e.target.value })
-                  }
-                >
-                  <option value="">{tc(locale, "catalog.filter.all")}</option>
-                  {manufacturers.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(id) => patchFilters({ manufacturer: id })}
+                  options={manufacturerFilterOptions}
+                  placeholder={filterAllLabel}
+                />
               </FilterField>
               <FilterField label={tc(locale, "spare.filter.engine")}>
-                <select
-                  className={selectClass}
+                <SearchableEntitySelect
+                  label={tc(locale, "spare.filter.engine")}
                   value={filters.engineId}
-                  onChange={(e) => patchFilters({ engineId: e.target.value })}
-                >
-                  <option value="">{tc(locale, "catalog.filter.all")}</option>
-                  {marineEngines.map((eng) => (
-                    <option key={eng.id} value={eng.id}>
-                      {eng.manufacturer} {eng.model}
-                      {eng.status === "inactive" ? " (inactive)" : ""}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(id) => patchFilters({ engineId: id })}
+                  options={engineFilterOptions}
+                  placeholder={filterAllLabel}
+                />
               </FilterField>
               <FilterField label={tc(locale, "spare.filter.status")}>
-                <select
-                  className={selectClass}
+                <SearchableEntitySelect
+                  label={tc(locale, "spare.filter.status")}
                   value={filters.status}
-                  onChange={(e) =>
-                    patchFilters({
-                      status: e.target.value as ItemStatusId | "",
-                    })
+                  onChange={(id) =>
+                    patchFilters({ status: id as ItemStatusId | "" })
                   }
-                >
-                  <option value="">{tc(locale, "catalog.filter.all")}</option>
-                  {STATUSES.map((s) => (
-                    <option key={s} value={s}>
-                      {tc(locale, `items.status.${s}` as CatalogKey)}
-                    </option>
-                  ))}
-                </select>
+                  options={statusFilterOptions}
+                  placeholder={filterAllLabel}
+                />
               </FilterField>
               <FilterField label={tc(locale, "spare.filter.stock")}>
-                <select
-                  className={selectClass}
+                <SearchableEntitySelect
+                  label={tc(locale, "spare.filter.stock")}
                   value={filters.stockLevel}
-                  onChange={(e) =>
-                    patchFilters({
-                      stockLevel: e.target.value as StockLevelFilterId,
-                    })
+                  onChange={(id) =>
+                    patchFilters({ stockLevel: id as StockLevelFilterId })
                   }
-                >
-                  {STOCK_LEVELS.map((s) => (
-                    <option key={s} value={s}>
-                      {tc(locale, `items.stockLevel.${s}` as CatalogKey)}
-                    </option>
-                  ))}
-                </select>
+                  options={stockLevelFilterOptions}
+                />
               </FilterField>
               <FilterField label={tc(locale, "spare.filter.origin")}>
                 <WorldCountrySelect
@@ -612,20 +657,13 @@ function SparePartsDirectoryInner() {
                 />
               </FilterField>
               <FilterField label={tc(locale, "spare.filter.uom")}>
-                <select
-                  className={selectClass}
+                <SearchableEntitySelect
+                  label={tc(locale, "spare.filter.uom")}
                   value={filters.unitOfMeasure}
-                  onChange={(e) =>
-                    patchFilters({ unitOfMeasure: e.target.value })
-                  }
-                >
-                  <option value="">{tc(locale, "catalog.filter.all")}</option>
-                  {units.map((u) => (
-                    <option key={u} value={u}>
-                      {u}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(id) => patchFilters({ unitOfMeasure: id })}
+                  options={unitFilterOptions}
+                  placeholder={filterAllLabel}
+                />
               </FilterField>
               <FilterField label={tc(locale, "spare.filter.priceMin")}>
                 <input
@@ -705,22 +743,18 @@ function SparePartsDirectoryInner() {
                 count: filtered.length,
               })}
             </p>
-            <label className="inline-flex items-center gap-1.5 text-[12px] text-[var(--am-text-secondary)]">
-              <span>{tc(locale, "catalog.sort")}</span>
-              <select
+            <div className="inline-flex min-w-[9rem] items-center gap-1.5 text-[12px] text-[var(--am-text-secondary)]">
+              <span className="shrink-0">{tc(locale, "catalog.sort")}</span>
+              <SearchableEntitySelect
+                label={tc(locale, "catalog.sort")}
+                className="min-w-[9rem] flex-1"
                 value={filters.sort}
-                onChange={(e) =>
-                  patchFilters({ sort: e.target.value as SpareSortId })
+                onChange={(id) =>
+                  patchFilters({ sort: id as SpareSortId })
                 }
-                className={cn(selectClass, "h-9 w-auto min-w-[9rem]")}
-              >
-                {SORTS.map((id) => (
-                  <option key={id} value={id}>
-                    {tc(locale, `spare.sort.${id}` as CatalogKey)}
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={sortFilterOptions}
+              />
+            </div>
           </div>
         </div>
 

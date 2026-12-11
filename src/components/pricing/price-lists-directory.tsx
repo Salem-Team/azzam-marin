@@ -6,13 +6,15 @@ import { ChevronDown, Download, Plus, Upload } from "lucide-react";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { EntitySelect } from "@/components/forms/entity-select";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { tp } from "@/i18n/pricing";
 import { to } from "@/i18n/ops";
 import { todayIsoDate } from "@/lib/browser-entity-store";
 import { isoDateInRange, type DateRangeValue } from "@/lib/date-range";
 import { formatIsoDate } from "@/lib/format";
-import { listItems } from "@/lib/items-store";
+import { useItems } from "@/lib/items-store";
 import {
   PriceListError,
   createPriceList,
@@ -44,7 +46,7 @@ function PriceListsInner() {
   const { locale } = useLocale();
   const toast = useToast();
   const lists = usePriceLists();
-  const catalog = listItems();
+  const catalog = useItems();
   const [period, setPeriod] = useState<DateRangeValue | undefined>();
   const [query, setQuery] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(lists[0]?.id ?? null);
@@ -60,6 +62,33 @@ function PriceListsInner() {
   const [effectiveTo, setEffectiveTo] = useState("");
   const [importNote, setImportNote] = useState(false);
   const [formError, setFormError] = useState("");
+
+  const currencyOptions = useMemo(
+    () => [
+      { id: "USD", label: "USD" },
+      { id: "EGP", label: "EGP" },
+    ],
+    [],
+  );
+
+  const listStatusOptions = useMemo(
+    () => [
+      { id: "active", label: tp(locale, "pricing.lists.active") },
+      { id: "inactive", label: tp(locale, "pricing.lists.inactive") },
+    ],
+    [locale],
+  );
+
+  const catalogItemOptions = useMemo(
+    () =>
+      catalog.map((c) => ({
+        id: c.id,
+        label: `${c.itemCode} — ${locale === "ar" ? c.nameAr : c.nameEn}`,
+        secondary: c.itemCode,
+        keywords: [c.itemCode, c.nameEn, c.nameAr].join(" "),
+      })),
+    [catalog, locale],
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -385,37 +414,37 @@ function PriceListsInner() {
               <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
                 {tp(locale, "pricing.lists.currency")}
               </span>
-              <select
+              <SearchableEntitySelect
                 className={inputClass}
+                label={tp(locale, "pricing.lists.currency")}
                 value={listForm.currency}
-                onChange={(e) =>
+                onChange={(id) =>
                   setListForm((f) => ({
                     ...f,
-                    currency: e.target.value as PricingCurrency,
+                    currency: id as PricingCurrency,
                   }))
                 }
-              >
-                <option value="USD">USD</option>
-                <option value="EGP">EGP</option>
-              </select>
+                options={currencyOptions}
+                searchPlaceholder={to(locale, "ops.search")}
+              />
             </label>
             <label className="block">
               <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
                 {tp(locale, "pricing.lists.status")}
               </span>
-              <select
+              <SearchableEntitySelect
                 className={inputClass}
+                label={tp(locale, "pricing.lists.status")}
                 value={listForm.status}
-                onChange={(e) =>
+                onChange={(id) =>
                   setListForm((f) => ({
                     ...f,
-                    status: e.target.value as PriceListStatus,
+                    status: id as PriceListStatus,
                   }))
                 }
-              >
-                <option value="active">{tp(locale, "pricing.lists.active")}</option>
-                <option value="inactive">{tp(locale, "pricing.lists.inactive")}</option>
-              </select>
+                options={listStatusOptions}
+                searchPlaceholder={to(locale, "ops.search")}
+              />
             </label>
           </div>
         </div>
@@ -450,17 +479,15 @@ function PriceListsInner() {
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {tp(locale, "pricing.lists.item")}
             </span>
-            <select
+            <EntitySelect
+              quickCreate="item"
               className={inputClass}
+              label={tp(locale, "pricing.lists.item")}
               value={itemId}
-              onChange={(e) => setItemId(e.target.value)}
-            >
-              {catalog.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.itemCode} — {locale === "ar" ? c.nameAr : c.nameEn}
-                </option>
-              ))}
-            </select>
+              onChange={setItemId}
+              options={catalogItemOptions}
+              searchPlaceholder={to(locale, "ops.search")}
+            />
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
@@ -478,14 +505,14 @@ function PriceListsInner() {
               <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
                 {tp(locale, "pricing.lists.currency")}
               </span>
-              <select
+              <SearchableEntitySelect
                 className={inputClass}
+                label={tp(locale, "pricing.lists.currency")}
                 value={currency}
-                onChange={(e) => setCurrency(e.target.value as PricingCurrency)}
-              >
-                <option value="USD">USD</option>
-                <option value="EGP">EGP</option>
-              </select>
+                onChange={(id) => setCurrency(id as PricingCurrency)}
+                options={currencyOptions}
+                searchPlaceholder={to(locale, "ops.search")}
+              />
             </label>
           </div>
           <div className="grid grid-cols-2 gap-3">

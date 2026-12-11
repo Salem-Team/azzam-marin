@@ -21,6 +21,7 @@ import { StatusBadge, type StatusTone } from "@/components/dashboard/status-badg
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { EntitySelect } from "@/components/forms/entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { buildPurchaseOrderDocument } from "@/lib/build-document-models";
 import { td } from "@/i18n/dashboard";
@@ -1615,53 +1616,74 @@ function StorePurchaseOrderPanel({ order }: { order: PurchaseOrderRecord }) {
               }
             />
           </label>
-          <label className="block">
+          <div className="block">
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {to(locale, "po.warehouse")}
             </span>
-            <select
-              className={inputClass}
+            <EntitySelect
+              quickCreate="warehouse"
+              label={to(locale, "po.warehouse")}
               value={editForm.warehouseId ?? ""}
-              onChange={(e) =>
-                setEditForm({ ...editForm, warehouseId: e.target.value })
+              onChange={(id) =>
+                setEditForm({ ...editForm, warehouseId: id })
               }
-            >
-              <option value="">—</option>
-              {warehouses
-                .filter((w) => w.status === "active")
-                .map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {locale === "ar" ? w.nameAr : w.nameEn}
-                  </option>
-                ))}
-            </select>
-          </label>
+              options={[
+                { id: "", label: "—" },
+                ...warehouses
+                  .filter((w) => w.status === "active")
+                  .map((w) => ({
+                    id: w.id,
+                    label: locale === "ar" ? w.nameAr : w.nameEn,
+                    secondary: w.code,
+                    keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+                  })),
+              ]}
+              placeholder="—"
+              searchPlaceholder={to(locale, "po.warehouseSearch")}
+              emptyLabel={to(locale, "po.warehouseEmpty")}
+            />
+          </div>
           <div className="space-y-2">
             {editForm.lines.map((line, index) => (
               <div
                 key={index}
                 className="grid gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] p-2 sm:grid-cols-[1fr_5rem_6rem]"
               >
-                <select
-                  className={inputClass}
+                <EntitySelect
+                  quickCreate="item"
+                  label={to(locale, "po.item")}
                   value={line.itemId}
-                  onChange={(e) =>
+                  onChange={(id) =>
                     setEditForm({
                       ...editForm,
                       lines: editForm.lines.map((l, i) =>
-                        i === index ? { ...l, itemId: e.target.value } : l,
+                        i === index ? { ...l, itemId: id } : l,
                       ),
                     })
                   }
-                >
-                  <option value="">—</option>
-                  {items.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.itemCode} —{" "}
-                      {locale === "ar" ? item.nameAr : item.nameEn}
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    { id: "", label: "—" },
+                    ...items.map((item) => ({
+                      id: item.id,
+                      label:
+                        locale === "ar" ? item.nameAr : item.nameEn,
+                      secondary: item.itemCode,
+                      keywords: [
+                        item.itemCode,
+                        item.nameEn,
+                        item.nameAr,
+                        item.oemNumber,
+                        item.partNumber,
+                        item.barcode,
+                      ]
+                        .filter(Boolean)
+                        .join(" "),
+                    })),
+                  ]}
+                  placeholder="—"
+                  searchPlaceholder={to(locale, "po.itemSearchPlaceholder")}
+                  emptyLabel={to(locale, "po.itemEmpty")}
+                />
                 <input
                   className={inputClass}
                   dir="ltr"

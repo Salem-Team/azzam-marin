@@ -27,11 +27,15 @@ interface DonutChartPanelProps {
   tooltipFormatter?: (value: number, name: string, payload: DonutSlice) => ReactNode;
   className?: string;
   size?: "sm" | "md";
+  /** Legend on the inline-start side, chart on the end (dashboard reference). */
+  legendStart?: boolean;
+  /** Size the ring from the panel height (clamped) instead of a fixed frame. */
+  fillHeight?: boolean;
 }
 
-function radiiFor(sizePx: number, variant: "sm" | "md") {
+function radiiFor(sizePx: number, variant: "sm" | "md", cap?: number) {
   const box = Math.max(sizePx, 100);
-  const outerCap = variant === "sm" ? 64 : 72;
+  const outerCap = cap ?? (variant === "sm" ? 64 : 72);
   const outer = Math.min(Math.round(box * 0.38), outerCap);
   const inner = Math.round(outer * 0.72);
   return { inner, outer };
@@ -45,16 +49,43 @@ export function DonutChartPanel({
   tooltipFormatter,
   className,
   size = "md",
+  legendStart = false,
+  fillHeight = false,
 }: DonutChartPanelProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<HTMLDivElement>(null);
+  const panelSize = useElementSize(panelRef);
+  const fixedFrame = size === "sm" ? 132 : 148;
+  const frameH = fillHeight
+    ? Math.round(
+        Math.min(
+          Math.max((panelSize.height || fixedFrame) - 8, 120),
+          // Keep room for the legend beside the ring.
+          Math.max((panelSize.width || 400) * 0.48, 120),
+          196,
+        ),
+      )
+    : fixedFrame;
   const { width, height } = useElementSize(chartRef);
-  const box = Math.min(width || 140, height || 140) || 140;
-  const { inner, outer } = radiiFor(box, size);
-  const frameH = size === "sm" ? 132 : 148;
+  const box = Math.min(width || frameH, height || frameH) || frameH;
+  const { inner, outer } = radiiFor(
+    box,
+    size,
+    fillHeight ? Math.round(frameH * 0.47) : undefined,
+  );
 
   return (
-    <div className={cn("am-donut-panel", className)}>
-      <div className="am-donut-layout">
+    <div
+      ref={panelRef}
+      className={cn("am-donut-panel", fillHeight && "h-full", className)}
+    >
+      <div
+        className={cn(
+          "am-donut-layout",
+          fillHeight && "h-full",
+          legendStart && "am-donut-layout--legend-start",
+        )}
+      >
         <div
           ref={chartRef}
           className="am-donut-chart"
@@ -73,7 +104,7 @@ export function DonutChartPanel({
                   nameKey="name"
                   cx="50%"
                   cy="50%"
-                  innerRadius={inner}
+                  innerRadius={fillHeight ? Math.round(outer * 0.66) : inner}
                   outerRadius={outer}
                   paddingAngle={1.5}
                   stroke="none"
@@ -109,7 +140,10 @@ export function DonutChartPanel({
               </PieChart>
             </ResponsiveContainer>
           </ChartFrame>
-          <div className="am-donut-center">
+          <div
+            className="am-donut-center"
+            style={fillHeight ? { padding: "22%" } : undefined}
+          >
             <span className="am-donut-center-primary">{centerPrimary}</span>
             <span className="am-donut-center-secondary">{centerSecondary}</span>
           </div>

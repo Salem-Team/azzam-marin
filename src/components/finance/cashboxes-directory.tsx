@@ -11,6 +11,7 @@ import {
 } from "@/components/finance/finance-ui";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { tif } from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
@@ -245,15 +246,19 @@ function Inner() {
             onChange={(e) => setNameAr(e.target.value)}
             aria-label="Name AR"
           />
-          <select
-            className="am-input"
+          <SearchableEntitySelect
+            className="w-full"
+            label={tif(locale, "cb.currency")}
             value={currency}
-            onChange={(e) => setCurrency(e.target.value as "USD" | "EGP")}
-            aria-label={tif(locale, "cb.currency")}
-          >
-            <option value="USD">USD</option>
-            <option value="EGP">EGP</option>
-          </select>
+            onChange={(id) => setCurrency(id as "USD" | "EGP")}
+            options={[
+              { id: "USD", label: "USD" },
+              { id: "EGP", label: "EGP" },
+            ]}
+            searchPlaceholder={
+              locale === "ar" ? "بحث في العملة…" : "Search currency…"
+            }
+          />
           <input
             className="am-focus-ring rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]"
             value={opening}

@@ -8,6 +8,7 @@ import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { OpsKpiStrip } from "@/components/inventory/ops-kpi-strip";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { EntitySelect } from "@/components/forms/entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { to } from "@/i18n/ops";
 import type { DateRangeValue } from "@/lib/date-range";
@@ -62,6 +63,28 @@ function StockTransfersInner() {
 
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
   const activeItems = items.filter((i) => i.status === "active");
+
+  const warehouseOptions = useMemo(
+    () =>
+      activeWarehouses.map((w) => ({
+        id: w.id,
+        label: locale === "ar" ? w.nameAr : w.nameEn,
+        secondary: w.code,
+        keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+      })),
+    [activeWarehouses, locale],
+  );
+
+  const itemOptions = useMemo(
+    () =>
+      activeItems.map((item) => ({
+        id: item.id,
+        label: locale === "ar" ? item.nameAr : item.nameEn,
+        secondary: item.itemCode,
+        keywords: `${item.itemCode} ${item.nameEn} ${item.nameAr}`,
+      })),
+    [activeItems, locale],
+  );
 
   const transfers = useMemo(() => {
     const rows = listTransfersForOps(movements, warehouses, items, {
@@ -237,37 +260,33 @@ function StockTransfersInner() {
               <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
                 {to(locale, "stock.from")}
               </span>
-              <select
+              <EntitySelect
+                quickCreate="warehouse"
                 className={inputClass}
-                value={fromWarehouseId}
-                onChange={(e) => setFromWarehouseId(e.target.value)}
+                label={to(locale, "stock.from")}
                 required
-              >
-                <option value="">—</option>
-                {activeWarehouses.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {locale === "ar" ? w.nameAr : w.nameEn}
-                  </option>
-                ))}
-              </select>
+                value={fromWarehouseId}
+                onChange={setFromWarehouseId}
+                options={warehouseOptions}
+                placeholder="—"
+                searchPlaceholder={to(locale, "ops.search")}
+              />
             </label>
             <label className="block">
               <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
                 {to(locale, "stock.to")}
               </span>
-              <select
+              <EntitySelect
+                quickCreate="warehouse"
                 className={inputClass}
-                value={toWarehouseId}
-                onChange={(e) => setToWarehouseId(e.target.value)}
+                label={to(locale, "stock.to")}
                 required
-              >
-                <option value="">—</option>
-                {activeWarehouses.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {locale === "ar" ? w.nameAr : w.nameEn}
-                  </option>
-                ))}
-              </select>
+                value={toWarehouseId}
+                onChange={setToWarehouseId}
+                options={warehouseOptions}
+                placeholder="—"
+                searchPlaceholder={to(locale, "ops.search")}
+              />
             </label>
           </div>
 
@@ -293,22 +312,17 @@ function StockTransfersInner() {
                     <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
                       {to(locale, "po.item")}
                     </span>
-                    <select
+                    <EntitySelect
+                      quickCreate="item"
                       className={inputClass}
-                      value={line.itemId}
-                      onChange={(e) =>
-                        updateLine(line.key, { itemId: e.target.value })
-                      }
+                      label={to(locale, "po.item")}
                       required
-                    >
-                      <option value="">—</option>
-                      {activeItems.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.itemCode} —{" "}
-                          {locale === "ar" ? item.nameAr : item.nameEn}
-                        </option>
-                      ))}
-                    </select>
+                      value={line.itemId}
+                      onChange={(id) => updateLine(line.key, { itemId: id })}
+                      options={itemOptions}
+                      placeholder="—"
+                      searchPlaceholder={to(locale, "ops.search")}
+                    />
                   </label>
                   <label className="block">
                     <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">

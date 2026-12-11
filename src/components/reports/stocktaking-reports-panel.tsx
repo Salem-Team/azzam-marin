@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { PageSurface } from "@/components/layout/page-frame";
 import { PaginationBar } from "@/components/ui/pagination-bar";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { tir } from "@/i18n/inventory-reports";
 import { tst } from "@/i18n/stocktaking";
 import type { DateRangeValue } from "@/lib/date-range";
@@ -146,6 +147,28 @@ export function StocktakingReportsPanel({
     return locale === "ar" ? w.nameAr : w.nameEn;
   };
 
+  const warehouseOptions = useMemo(
+    () => [
+      { id: "", label: tir(locale, "ir.allWarehouses") },
+      ...warehouses.map((w) => ({
+        id: w.id,
+        label: `${locale === "ar" ? w.nameAr : w.nameEn} (${w.code})`,
+        secondary: w.code,
+        keywords: `${w.nameEn} ${w.nameAr} ${w.code}`,
+      })),
+    ],
+    [locale, warehouses],
+  );
+
+  const viewOptions = useMemo(
+    () =>
+      VIEWS.map((v) => ({
+        id: v,
+        label: viewLabel(locale, v),
+      })),
+    [locale],
+  );
+
   const summary = useMemo(
     () => buildStocktakingSummaryReport(sessions, filters),
     [sessions, filters],
@@ -229,77 +252,72 @@ export function StocktakingReportsPanel({
           <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
             {tir(locale, "ir.col.warehouse")}
           </span>
-          <select
-            className={`${inputClass} w-full`}
+          <SearchableEntitySelect
+            className="w-full"
+            label={tir(locale, "ir.col.warehouse")}
             value={warehouseId}
-            onChange={(e) => {
-              onWarehouseIdChange(e.target.value);
+            options={warehouseOptions}
+            onChange={(id) => {
+              onWarehouseIdChange(id);
               onPageChange(1);
             }}
-          >
-            <option value="">{tir(locale, "ir.allWarehouses")}</option>
-            {warehouses.map((w) => (
-              <option key={w.id} value={w.id}>
-                {locale === "ar" ? w.nameAr : w.nameEn} ({w.code})
-              </option>
-            ))}
-          </select>
+            searchPlaceholder={tir(locale, "ir.search")}
+          />
         </label>
         <label className="min-w-[9rem]">
           <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
             {tir(locale, "ir.stk.reportView")}
           </span>
-          <select
-            className={`${inputClass} w-full`}
+          <SearchableEntitySelect
+            className="w-full"
+            label={tir(locale, "ir.stk.reportView")}
             value={view}
-            onChange={(e) => {
-              setView(e.target.value as StocktakingReportView);
+            options={viewOptions}
+            onChange={(id) => {
+              setView(id as StocktakingReportView);
               onPageChange(1);
             }}
-          >
-            {VIEWS.map((v) => (
-              <option key={v} value={v}>
-                {viewLabel(locale, v)}
-              </option>
-            ))}
-          </select>
+          />
         </label>
         <label className="min-w-[8rem]">
           <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
             {tst(locale, "stk.col.kind")}
           </span>
-          <select
-            className={`${inputClass} w-full`}
+          <SearchableEntitySelect
+            className="w-full"
+            label={tst(locale, "stk.col.kind")}
             value={kind}
-            onChange={(e) => {
-              setKind(e.target.value as "" | StocktakingKind);
+            options={[
+              { id: "", label: tst(locale, "stk.filter.allKinds") },
+              { id: "periodic", label: tst(locale, "stk.kind.periodic") },
+              { id: "surprise", label: tst(locale, "stk.kind.surprise") },
+            ]}
+            onChange={(id) => {
+              setKind(id as "" | StocktakingKind);
               onPageChange(1);
             }}
-          >
-            <option value="">{tst(locale, "stk.filter.allKinds")}</option>
-            <option value="periodic">{tst(locale, "stk.kind.periodic")}</option>
-            <option value="surprise">{tst(locale, "stk.kind.surprise")}</option>
-          </select>
+          />
         </label>
         <label className="min-w-[9rem]">
           <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
             {tst(locale, "stk.col.status")}
           </span>
-          <select
-            className={`${inputClass} w-full`}
+          <SearchableEntitySelect
+            className="w-full"
+            label={tst(locale, "stk.col.status")}
             value={status}
-            onChange={(e) => {
-              setStatus(e.target.value as "" | StocktakingStatus);
+            options={[
+              { id: "", label: tst(locale, "stk.filter.allStatuses") },
+              ...STATUS_OPTIONS.map((st) => ({
+                id: st,
+                label: stocktakingStatusLabel(locale, st),
+              })),
+            ]}
+            onChange={(id) => {
+              setStatus(id as "" | StocktakingStatus);
               onPageChange(1);
             }}
-          >
-            <option value="">{tst(locale, "stk.filter.allStatuses")}</option>
-            {STATUS_OPTIONS.map((st) => (
-              <option key={st} value={st}>
-                {stocktakingStatusLabel(locale, st)}
-              </option>
-            ))}
-          </select>
+          />
         </label>
         {view === "variance" ||
         view === "item-history" ||
@@ -309,51 +327,43 @@ export function StocktakingReportsPanel({
               <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
                 {tir(locale, "ir.stk.varianceType")}
               </span>
-              <select
-                className={`${inputClass} w-full`}
+              <SearchableEntitySelect
+                className="w-full"
+                label={tir(locale, "ir.stk.varianceType")}
                 value={varianceType}
-                onChange={(e) => {
-                  setVarianceType(e.target.value as StocktakingVarianceFilter);
+                options={[
+                  { id: "all", label: tir(locale, "ir.stk.var.all") },
+                  { id: "any", label: tir(locale, "ir.stk.var.any") },
+                  { id: "positive", label: tir(locale, "ir.stk.var.positive") },
+                  { id: "negative", label: tir(locale, "ir.stk.var.negative") },
+                  { id: "zero", label: tir(locale, "ir.stk.var.zero") },
+                ]}
+                onChange={(id) => {
+                  setVarianceType(id as StocktakingVarianceFilter);
                   onPageChange(1);
                 }}
-              >
-                <option value="all">{tir(locale, "ir.stk.var.all")}</option>
-                <option value="any">{tir(locale, "ir.stk.var.any")}</option>
-                <option value="positive">
-                  {tir(locale, "ir.stk.var.positive")}
-                </option>
-                <option value="negative">
-                  {tir(locale, "ir.stk.var.negative")}
-                </option>
-                <option value="zero">{tir(locale, "ir.stk.var.zero")}</option>
-              </select>
+              />
             </label>
             <label className="min-w-[8rem]">
               <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">
                 {tir(locale, "ir.stk.postingStatus")}
               </span>
-              <select
-                className={`${inputClass} w-full`}
+              <SearchableEntitySelect
+                className="w-full"
+                label={tir(locale, "ir.stk.postingStatus")}
                 value={postingStatus}
-                onChange={(e) => {
-                  setPostingStatus(e.target.value as StocktakingPostingFilter);
+                options={[
+                  { id: "all", label: tir(locale, "ir.stk.post.all") },
+                  { id: "pending", label: tir(locale, "ir.stk.post.pending") },
+                  { id: "applied", label: tir(locale, "ir.stk.post.applied") },
+                  { id: "skipped", label: tir(locale, "ir.stk.post.skipped") },
+                  { id: "failed", label: tir(locale, "ir.stk.post.failed") },
+                ]}
+                onChange={(id) => {
+                  setPostingStatus(id as StocktakingPostingFilter);
                   onPageChange(1);
                 }}
-              >
-                <option value="all">{tir(locale, "ir.stk.post.all")}</option>
-                <option value="pending">
-                  {tir(locale, "ir.stk.post.pending")}
-                </option>
-                <option value="applied">
-                  {tir(locale, "ir.stk.post.applied")}
-                </option>
-                <option value="skipped">
-                  {tir(locale, "ir.stk.post.skipped")}
-                </option>
-                <option value="failed">
-                  {tir(locale, "ir.stk.post.failed")}
-                </option>
-              </select>
+              />
             </label>
             <label className="min-w-[10rem] flex-1">
               <span className="mb-1 block text-[11px] font-semibold text-[var(--am-text-secondary)]">

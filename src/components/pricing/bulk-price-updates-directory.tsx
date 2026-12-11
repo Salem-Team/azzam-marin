@@ -6,6 +6,7 @@ import { Download, Play, Upload } from "lucide-react";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { tp } from "@/i18n/pricing";
 import { to } from "@/i18n/ops";
@@ -27,6 +28,9 @@ const inputClass =
 
 function BulkPriceUpdatesInner() {
   const { locale } = useLocale();
+  const searchPh = locale === "ar" ? "بحث…" : "Search…";
+  const emptyPh = locale === "ar" ? "لا نتائج" : "No matches";
+  const allLabel = locale === "ar" ? "الكل" : "All";
   const toast = useToast();
   const jobs = useBulkPriceUpdateJobs();
   const lists = usePriceLists();
@@ -52,6 +56,35 @@ function BulkPriceUpdatesInner() {
     const set = new Set(listItems().map((i) => i.mainCategory).filter(Boolean));
     return [...set].sort();
   }, []);
+
+  const listOptions = useMemo(
+    () => lists.map((l) => ({ id: l.id, label: l.code, keywords: l.code })),
+    [lists],
+  );
+
+  const modeOptions = useMemo(
+    () => [
+      { id: "percent", label: tp(locale, "pricing.bulk.modePercent") },
+      { id: "absolute", label: tp(locale, "pricing.bulk.modeAbsolute") },
+    ],
+    [locale],
+  );
+
+  const manufacturerOptions = useMemo(
+    () => [
+      { id: "all", label: allLabel },
+      ...manufacturers.map((m) => ({ id: m, label: m, keywords: m })),
+    ],
+    [allLabel, manufacturers],
+  );
+
+  const categoryOptions = useMemo(
+    () => [
+      { id: "all", label: allLabel },
+      ...categories.map((c) => ({ id: c, label: c, keywords: c })),
+    ],
+    [allLabel, categories],
+  );
 
   const filteredJobs = useMemo(() => {
     return jobs.filter((j) => {
@@ -170,30 +203,27 @@ function BulkPriceUpdatesInner() {
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {tp(locale, "pricing.bulk.list")}
             </span>
-            <select
+            <SearchableEntitySelect
               className={inputClass}
+              label={tp(locale, "pricing.bulk.list")}
               value={listId}
-              onChange={(e) => setListId(e.target.value)}
-            >
-              {lists.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.code}
-                </option>
-              ))}
-            </select>
+              onChange={setListId}
+              options={listOptions}
+              searchPlaceholder={to(locale, "ops.search")}
+            />
           </label>
           <label className="block">
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {tp(locale, "pricing.bulk.mode")}
             </span>
-            <select
+            <SearchableEntitySelect
               className={inputClass}
+              label={tp(locale, "pricing.bulk.mode")}
               value={mode}
-              onChange={(e) => setMode(e.target.value as BulkUpdateMode)}
-            >
-              <option value="percent">{tp(locale, "pricing.bulk.modePercent")}</option>
-              <option value="absolute">{tp(locale, "pricing.bulk.modeAbsolute")}</option>
-            </select>
+              onChange={(id) => setMode(id as BulkUpdateMode)}
+              options={modeOptions}
+              searchPlaceholder={to(locale, "ops.search")}
+            />
           </label>
           <label className="block">
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
@@ -210,39 +240,29 @@ function BulkPriceUpdatesInner() {
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {locale === "ar" ? "الشركة المصنعة" : "Manufacturer"}
             </span>
-            <select
+            <SearchableEntitySelect
               className={inputClass}
+              label={locale === "ar" ? "الشركة المصنعة" : "Manufacturer"}
               value={manufacturer}
-              onChange={(e) => setManufacturer(e.target.value)}
-            >
-              <option value="all">
-                {locale === "ar" ? "الكل" : "All"}
-              </option>
-              {manufacturers.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
+              onChange={setManufacturer}
+              options={manufacturerOptions}
+              placeholder={allLabel}
+              searchPlaceholder={to(locale, "ops.search")}
+            />
           </label>
           <label className="block">
             <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
               {locale === "ar" ? "الفئة" : "Category"}
             </span>
-            <select
+            <SearchableEntitySelect
               className={inputClass}
+              label={locale === "ar" ? "الفئة" : "Category"}
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              <option value="all">
-                {locale === "ar" ? "الكل" : "All"}
-              </option>
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+              onChange={setCategory}
+              options={categoryOptions}
+              placeholder={allLabel}
+              searchPlaceholder={to(locale, "ops.search")}
+            />
           </label>
         </div>
         <p className="mt-2 text-[11.5px] text-[var(--am-text-secondary)]">

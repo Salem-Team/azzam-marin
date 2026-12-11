@@ -20,6 +20,7 @@ import { AM_CHART_PALETTE } from "@/config/chart-palette";
 import { td } from "@/i18n/dashboard";
 import { cn } from "@/lib/cn";
 import type { DateRangeValue } from "@/lib/date-range";
+import { isoDateString } from "@/lib/date-range";
 import {
   buildSalesTrendMonths,
   type SalesTrendMonthRow,
@@ -55,18 +56,12 @@ export function SalesTrendChart({
     // Stable empty until mount — avoids SSR seed vs localStorage #418.
     if (!mounted) return [] as SalesTrendMonthRow[];
     const asOf = dateRange?.end
-      ? dateRange.end.toISOString().slice(0, 10)
+      ? isoDateString(dateRange.end)
       : undefined;
-    const live = buildSalesTrendMonths(asOf);
-    // Live posted docs only — never fabricate demo series when empty.
-    if (!dateRange) return live;
-    return live.filter((row) => {
-      const [y, m] = row.key.split("-").map(Number);
-      if (!y || !m) return false;
-      const monthStart = new Date(Date.UTC(y, m - 1, 1));
-      const monthEnd = new Date(Date.UTC(y, m, 0, 23, 59, 59, 999));
-      return monthEnd >= dateRange.start && monthStart <= dateRange.end;
-    });
+    // Use period end as as-of; window buttons (1/3/6/12) control depth.
+    // Do not clip months to the KPI date-range — matches client reference
+    // monthly trend (independent 6-month ribbon).
+    return buildSalesTrendMonths(asOf);
   }, [salesInvoices, purchaseInvoices, dateRange, mounted]);
 
   const data = useMemo(() => {
@@ -114,12 +109,12 @@ export function SalesTrendChart({
       href="/reports/sales"
       hrefLabel={`${td(locale, "dash.goTo")} ${td(locale, "chart.salesTrend")}`}
       icon={<ChartColumn className="size-3.5" aria-hidden />}
-      headerTone="navy"
+      headerTone="tab"
       className="min-h-0"
       bodyClassName="flex min-h-0 flex-1 flex-col gap-1.5 pt-2"
       action={
         <div className="relative z-[6] flex flex-wrap items-center justify-end gap-1">
-          <div className="flex rounded-md border border-white/20 bg-black/15 p-0.5">
+          <div className="flex rounded-[8px] border border-[color-mix(in_srgb,var(--am-blue-700)_22%,var(--am-border-default))] bg-[var(--am-surface-page)] p-0.5">
             {windows.map((item) => (
               <button
                 key={item.value}
@@ -130,10 +125,10 @@ export function SalesTrendChart({
                   setWindowMonths(item.value);
                 }}
                 className={cn(
-                  "rounded px-2 py-1 text-[11px] font-semibold transition-colors duration-[var(--am-duration-fast)]",
+                  "rounded-[6px] px-2.5 py-1 text-[11px] font-semibold transition-colors duration-[var(--am-duration-fast)]",
                   windowMonths === item.value
-                    ? "bg-white text-[var(--am-navy-900)] shadow-sm"
-                    : "text-white/80 hover:bg-white/10 hover:text-white",
+                    ? "bg-[var(--am-navy-800)] text-white shadow-sm"
+                    : "text-[var(--am-text-secondary)] hover:bg-[color-mix(in_srgb,var(--am-blue-700)_8%,transparent)] hover:text-[var(--am-text-primary)]",
                 )}
               >
                 {item.label}
@@ -160,13 +155,30 @@ export function SalesTrendChart({
           </p>
         </div>
       ) : (
-        <ChartFrame className="w-full shrink-0">
+        <ChartFrame
+          useTokenHeight={false}
+          className="min-h-[var(--am-chart-h-mobile)] w-full flex-1 lg:min-h-0"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={data}
               margin={{ top: 8, right: 4, left: 0, bottom: 0 }}
-              barCategoryGap="18%"
+              barCategoryGap="30%"
             >
+              <defs>
+                <linearGradient id="am-trend-bar" x1="0" y1="0" x2="0" y2="1">
+                  <stop
+                    offset="0%"
+                    style={{
+                      stopColor: `color-mix(in srgb, ${AM_CHART_PALETTE.primary} 62%, white)`,
+                    }}
+                  />
+                  <stop
+                    offset="100%"
+                    style={{ stopColor: AM_CHART_PALETTE.primary }}
+                  />
+                </linearGradient>
+              </defs>
               <CartesianGrid
                 stroke={AM_CHART_PALETTE.grid}
                 strokeDasharray="3 3"
@@ -209,16 +221,18 @@ export function SalesTrendChart({
                 }}
               />
               <Legend
-                wrapperStyle={{ fontSize: 11, paddingTop: 6 }}
+                verticalAlign="top"
+                align="center"
+                wrapperStyle={{ fontSize: 11.5, paddingBottom: 6, fontWeight: 600 }}
                 iconType="circle"
                 iconSize={8}
               />
               <Bar
                 dataKey="sales"
                 name={`${td(locale, "chart.sales")} (EGP)`}
-                fill={AM_CHART_PALETTE.primary}
-                radius={[4, 4, 0, 0]}
-                maxBarSize={34}
+                fill="url(#am-trend-bar)"
+                radius={[5, 5, 0, 0]}
+                maxBarSize={30}
               />
               {hasProfit ? (
                 <Line
@@ -229,8 +243,9 @@ export function SalesTrendChart({
                   strokeWidth={2.25}
                   connectNulls={false}
                   dot={{
-                    r: 3,
-                    strokeWidth: 0,
+                    r: 4,
+                    strokeWidth: 2,
+                    stroke: "var(--am-surface-raised)",
                     fill: AM_CHART_PALETTE.positive,
                   }}
                   activeDot={{ r: 4 }}
