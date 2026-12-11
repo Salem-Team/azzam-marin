@@ -70,6 +70,8 @@ export type SalesKey =
   | "si.err.cancelled"
   | "si.err.insufficient-stock"
   | "si.err.generic"
+  | "si.err.cancel-has-returns"
+  | "si.err.cancel-has-receipts"
   | "sr.title"
   | "sr.create"
   | "sr.import"
@@ -200,6 +202,10 @@ const en: Record<SalesKey, string> = {
   "si.err.settlement-funding-missing":
     "No active cashbox/bank account available to settle this payment method.",
   "si.err.generic": "Could not complete the action.",
+  "si.err.cancel-has-returns":
+    "Cannot cancel: this invoice has posted returns. Cancelling would restock and credit the returned goods twice.",
+  "si.err.cancel-has-receipts":
+    "Cannot cancel: customer receipts are applied to this invoice. Void those receipts first.",
   "sr.title": "Sales returns",
   "sr.create": "Create return",
   "sr.import": "Import",
@@ -334,6 +340,10 @@ const ar: Record<SalesKey, string> = {
   "si.err.settlement-funding-missing":
     "لا يوجد صندوق/حساب بنكي نشط لتسوية طريقة الدفع هذه.",
   "si.err.generic": "تعذّر إتمام الإجراء.",
+  "si.err.cancel-has-returns":
+    "لا يمكن الإلغاء: على هذه الفاتورة مرتجعات مُرحّلة، والإلغاء سيعيد المخزون ويضيف رصيد المرتجع مرتين.",
+  "si.err.cancel-has-receipts":
+    "لا يمكن الإلغاء: توجد مقبوضات من العميل مرتبطة بهذه الفاتورة. ألغِ هذه المقبوضات أولًا.",
   "sr.title": "مرتجعات البيع",
   "sr.create": "إنشاء مرتجع",
   "sr.import": "استيراد",
