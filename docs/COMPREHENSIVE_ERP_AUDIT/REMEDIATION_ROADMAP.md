@@ -66,7 +66,7 @@ Pass 1 checks: 658/658, typecheck, lint 0 errors, build. At pass 2, RT-07/AM-06 
 | Traceability and reports | Updated, statuses held conservative | TA-27-03 and TA-27-11 remain PARTIALLY_IMPLEMENTED; AM-05 valuation and RT-17 historical FX remain open. Percentages unchanged pending full evidence re-audit. | `REQUIREMENTS_TRACEABILITY_MATRIX.md`, `BUSINESS_LOGIC_ACCEPTANCE_REPORT.md`, `COMPREHENSIVE_REGRESSION_REPORT.md` |
 | Codex P2 / item image writes from stale tabs | **Implemented and pushed; browser verification pending** | IndexedDB image put/remove now check `isPageStorageStale()` before opening the workspace database; upload error is bilingual. | `item-images.test.ts` (2 storage-boundary tests); full verify 662/662; browser not run after fix |
 
-Remote CI for live PR head `0bda821` is blocked: [run 48864842025](https://github.com/Salem-Team/azzam-marin/actions/runs/48864842025) did not start because GitHub reports the account is locked due to a billing issue. No remote code checks executed. No merge was performed.
+Remote CI for live PR head `07e0cc6` is blocked: [run 48866910064](https://github.com/Salem-Team/azzam-marin/actions/runs/48866910064) did not start because GitHub reports the account is locked due to a billing issue. No remote code checks executed. No merge was performed.
 
 ## Phase 1 — P0 integrity
 

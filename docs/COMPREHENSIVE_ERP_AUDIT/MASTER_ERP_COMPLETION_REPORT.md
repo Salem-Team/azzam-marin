@@ -18,11 +18,11 @@ The changes have direct regression coverage. AM-06 and the new image fix have no
 
 | Item | State |
 |---|---|
-| PR #1 | OPEN, live head `0bda821` on `phase-0-hardening`; not merged |
+| PR #1 | OPEN, live head `07e0cc6` on `phase-0-hardening`; not merged |
 | Main checkout | `phase-0-hardening` at `7e21fe4`, one local commit ahead of cached `origin/phase-0-hardening` (`0cce285`). Two other files are modified and `.claude/launch.json` is untracked; these were left untouched. The main checkout was not fetched because this session could not write `.git/FETCH_HEAD`. |
 | How this pass avoided conflicts | Work was made in the separate isolated worktree at the PR head. The main checkout’s commit and its existing/untracked changes were not modified. |
 | Review comments | P1 #4889966988 code fix is present but its thread remains unresolved. P1 #4891128991, P1 #4891129003, and P2 #4891129017 have prior fixes noted in PR replies; threads remain unresolved. New P2 on item images is fixed locally but has not been replied to or reviewed. |
-| Remote CI | Current PR-head run 48864842025 failed before starting because GitHub reports the account is locked due to a billing issue; no job steps ran. |
+| Remote CI | Current PR-head run 48866910064 failed before starting because GitHub reports the account is locked due to a billing issue; no job steps ran. |
 | Governance files | `TECHNICAL_ANNEX.md`, `TECHNICAL_ANNEX_02.md`, `AGENTS.md`, `PROJECT_COMPLIANCE_RULES.md` were not modified |
 
 ## Completion (from `REQUIREMENTS_TRACEABILITY_MATRIX.md`)
@@ -52,7 +52,7 @@ The percentages carry audit-time evidence. They rise only when a requirement's r
 
 Earlier pass gates: 658/658. Pass 2 after AM-06: 660/660. Current isolated worktree after image-write guard: `npm run verify` **662/662 tests**, typecheck pass, lint 0 errors / 7 warnings, production build pass (version `0.7.36`).
 
-Remote CI: run [48864842025](https://github.com/Salem-Team/azzam-marin/actions/runs/48864842025) did not start; its GitHub annotation says the account is locked due to a billing issue. Remote checks are not green and did not execute code. No PR merge was performed.
+Remote CI: run [48866910064](https://github.com/Salem-Team/azzam-marin/actions/runs/48866910064) did not start; its GitHub annotation says the account is locked due to a billing issue. Remote checks are not green and did not execute code. No PR merge was performed.
 
 ## Verdicts
 
