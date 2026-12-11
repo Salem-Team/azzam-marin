@@ -250,7 +250,7 @@ function Inner() {
       >
         <div className="grid gap-3 sm:grid-cols-2">
           {error ? (
-            <p className="sm:col-span-2 text-sm text-[var(--am-danger)]">
+            <p className="sm:col-span-2 text-sm text-[var(--am-danger-600)]">
               {error}
             </p>
           ) : null}
@@ -328,7 +328,7 @@ function Inner() {
               />
             </label>
           ))}
-          <div className="sm:col-span-2 border-t border-[var(--am-border-subtle)] pt-3">
+          <div className="sm:col-span-2 border-t border-[var(--am-border-default)] pt-3">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[12.5px] font-semibold text-[var(--am-text-primary)]">
                 {tif(locale, "ish.lines")}
@@ -358,7 +358,7 @@ function Inner() {
               {form.lines.map((line, index) => (
                 <li
                   key={`line-${index}`}
-                  className="grid gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-base)] p-2 sm:grid-cols-4"
+                  className="grid gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] p-2 sm:grid-cols-4"
                 >
                   <div className="grid gap-1 text-[12px] sm:col-span-1">
                     <span>{tif(locale, "ish.item")}</span>
@@ -428,7 +428,7 @@ function Inner() {
             </ul>
           </div>
         </div>
-        <div className="mt-4 flex justify-end gap-2 border-t border-[var(--am-border-subtle)] pt-4">
+        <div className="mt-4 flex justify-end gap-2 border-t border-[var(--am-border-default)] pt-4">
           <button
             type="button"
             className="am-btn am-btn--secondary"

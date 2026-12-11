@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 
-import { buildDashboardStockSeed } from "@/config/mock-dashboard-ops";
 import {
   scheduleStoreEmit,
   getBrowserLocalStorage,
@@ -152,13 +151,8 @@ function applyStored() {
   hydrated = true;
   const next = readPersistedStock();
   if (!next) return;
-  if (next.balances.length === 0 && next.movements.length === 0) {
-    // Empty ledger → dashboard demo stock so inventory KPI / shortages show.
-    balances = buildDashboardStockSeed().map(normalizeBalance);
-    movements = [];
-    persist();
-    return;
-  }
+  // An empty ledger stays empty: demo stock loads only on request and is
+  // posted as receipt movements (Settings → Demo data).
   balances = next.balances;
   movements = next.movements;
 }
@@ -730,6 +724,84 @@ export function transferStockBatch(input: TransferStockBatchInput): Array<{
     /* ignore */
   }
   return results;
+}
+
+/** Reference type stamped on demo-mode stock receipts. */
+export const DEMO_STOCK_REFERENCE_TYPE = "demo-opening";
+
+export function isDemoStockMovement(movement: StockMovement): boolean {
+  return movement.referenceType === DEMO_STOCK_REFERENCE_TYPE;
+}
+
+/**
+ * Warehouse/item pairs where removing demo receipts would push the balance
+ * below zero (real issues consumed demo stock). Empty = safe to remove.
+ */
+export function demoStockRemovalConflicts(): string[] {
+  ensureHydrated();
+  const delta = new Map<string, number>();
+  for (const m of movements) {
+    if (!isDemoStockMovement(m)) continue;
+    const k = `${m.warehouseId}/${m.itemId}`;
+    delta.set(k, (delta.get(k) ?? 0) + m.qty);
+  }
+  const conflicts: string[] = [];
+  for (const b of balances) {
+    const k = `${b.warehouseId}/${b.itemId}`;
+    const d = delta.get(k);
+    if (d != null && b.qty - d < -0.0001) conflicts.push(k);
+  }
+  return conflicts;
+}
+
+/**
+ * Demo mode only: reverses demo stock receipts (movement + balance) and,
+ * for browsers seeded by older builds, drops `legacyRows` balances that
+ * have no movement history at all. Returns how many rows changed.
+ */
+export function removeDemoStock(
+  legacyRows: ReadonlyArray<{ warehouseId: string; itemId: string }> = [],
+): number {
+  ensureHydrated();
+  const demo = movements.filter(isDemoStockMovement);
+  const remaining = movements.filter((m) => !isDemoStockMovement(m));
+  const key = (w: string, i: string) => `${w}::${i}`;
+  const qtyDelta = new Map<string, number>();
+  for (const m of demo) {
+    const k = key(m.warehouseId, m.itemId);
+    qtyDelta.set(k, (qtyDelta.get(k) ?? 0) + m.qty);
+  }
+  const withHistory = new Set(
+    remaining.flatMap((m) =>
+      m.toWarehouseId
+        ? [key(m.warehouseId, m.itemId), key(m.toWarehouseId, m.itemId)]
+        : [key(m.warehouseId, m.itemId)],
+    ),
+  );
+  const legacy = new Set(legacyRows.map((r) => key(r.warehouseId, r.itemId)));
+  let changed = demo.length;
+  const nextBalances: WarehouseStockBalance[] = [];
+  for (const b of balances) {
+    const k = key(b.warehouseId, b.itemId);
+    if (legacy.has(k) && !withHistory.has(k) && !qtyDelta.has(k)) {
+      changed += 1;
+      continue;
+    }
+    const delta = qtyDelta.get(k) ?? 0;
+    if (delta === 0) {
+      nextBalances.push(b);
+      continue;
+    }
+    const qty = roundStockQty(Math.max(0, b.qty - delta));
+    if (qty === 0 && !withHistory.has(k)) continue;
+    nextBalances.push({ ...b, qty, updatedAt: nowIso() });
+  }
+  if (changed === 0) return 0;
+  balances = nextBalances;
+  movements = remaining;
+  persist();
+  emit();
+  return changed;
 }
 
 export function __resetInventoryStockStoreForTests(

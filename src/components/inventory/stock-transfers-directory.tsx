@@ -306,7 +306,7 @@ function StockTransfersInner() {
               return (
                 <div
                   key={line.key}
-                  className="grid gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-subtle)] p-3 sm:grid-cols-[1fr_8rem_auto]"
+                  className="grid gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] p-3 sm:grid-cols-[1fr_8rem_auto]"
                 >
                   <label className="block min-w-0">
                     <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">

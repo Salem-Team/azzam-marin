@@ -140,7 +140,7 @@ function Inner({ id }: { id: string }) {
       value: (
         <Link
           href={supplierDetailsHref(invoice.supplierId)}
-          className="text-[var(--am-interactive)] hover:underline"
+          className="text-[var(--am-text-link)] hover:underline"
         >
           {locale === "ar" ? supplier?.nameAr : supplier?.nameEn}
         </Link>
@@ -158,7 +158,7 @@ function Inner({ id }: { id: string }) {
       value: (
         <Link
           href={purchaseOrderDetailsHref(invoice.purchaseOrderId)}
-          className="font-mono text-[var(--am-interactive)] hover:underline"
+          className="font-mono text-[var(--am-text-link)] hover:underline"
           dir="ltr"
         >
           {po?.number ?? invoice.purchaseOrderId}
@@ -170,7 +170,7 @@ function Inner({ id }: { id: string }) {
       value: (
         <Link
           href={goodsReceiptsHref({ po: invoice.purchaseOrderId })}
-          className="font-mono text-[var(--am-interactive)] hover:underline"
+          className="font-mono text-[var(--am-text-link)] hover:underline"
           dir="ltr"
         >
           {invoice.goodsReceiptIds.join(", ") ||
@@ -192,11 +192,11 @@ function Inner({ id }: { id: string }) {
     {
       label: tif(locale, "pi.treasury"),
       value: treasuryBank ? (
-        <Link href="/bank-accounts" className="text-[var(--am-interactive)] hover:underline">
+        <Link href="/bank-accounts" className="text-[var(--am-text-link)] hover:underline">
           {treasuryName}
         </Link>
       ) : treasuryBox ? (
-        <Link href="/cashboxes" className="text-[var(--am-interactive)] hover:underline">
+        <Link href="/cashboxes" className="text-[var(--am-text-link)] hover:underline">
           {treasuryName}
         </Link>
       ) : (
@@ -418,7 +418,7 @@ function Inner({ id }: { id: string }) {
                         <div className="flex min-w-0 flex-col gap-0.5">
                           <Link
                             href={itemDetailsHref(line.itemCode)}
-                            className="font-mono text-[11px] text-[var(--am-interactive)] hover:underline"
+                            className="font-mono text-[11px] text-[var(--am-text-link)] hover:underline"
                             dir="ltr"
                           >
                             {line.itemCode}

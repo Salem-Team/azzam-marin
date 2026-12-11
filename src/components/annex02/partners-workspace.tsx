@@ -249,7 +249,7 @@ function PartnersInner() {
           <p className="mt-1 max-w-3xl text-[12px] text-[var(--am-text-secondary)]">
             {ta2(locale, "annex02.ptr.hint")}
           </p>
-          <p className="mt-1 max-w-3xl text-[11px] text-[var(--am-text-tertiary)]">
+          <p className="mt-1 max-w-3xl text-[11px] text-[var(--am-text-muted)]">
             {ta2(locale, "annex02.honesty.feLocal")}
           </p>
         </div>
@@ -276,7 +276,7 @@ function PartnersInner() {
 
       <div className="am-kpi-grid">
         <PageSurface fill={false} className="p-4">
-          <p className="text-[11px] text-[var(--am-text-tertiary)]">
+          <p className="text-[11px] text-[var(--am-text-muted)]">
             {ta2(locale, "annex02.ptr.capitalTotal")}
           </p>
           <p className="mt-1 text-[18px] font-semibold tabular-nums" dir="ltr">
@@ -284,7 +284,7 @@ function PartnersInner() {
           </p>
         </PageSurface>
         <PageSurface fill={false} className="p-4">
-          <p className="text-[11px] text-[var(--am-text-tertiary)]">
+          <p className="text-[11px] text-[var(--am-text-muted)]">
             {ta2(locale, "annex02.ptr.partners")}
           </p>
           <p className="mt-1 text-[18px] font-semibold tabular-nums" dir="ltr">
@@ -292,7 +292,7 @@ function PartnersInner() {
           </p>
         </PageSurface>
         <PageSurface fill={false} className="p-4">
-          <p className="text-[11px] text-[var(--am-text-tertiary)]">
+          <p className="text-[11px] text-[var(--am-text-muted)]">
             {ta2(locale, "annex02.ptr.allocated")}
           </p>
           <p className="mt-1 text-[18px] font-semibold tabular-nums" dir="ltr">
@@ -300,7 +300,7 @@ function PartnersInner() {
           </p>
         </PageSurface>
         <PageSurface fill={false} className="p-4">
-          <p className="text-[11px] text-[var(--am-text-tertiary)]">
+          <p className="text-[11px] text-[var(--am-text-muted)]">
             {ta2(locale, "annex02.ptr.outstanding")}
           </p>
           <p className="mt-1 text-[18px] font-semibold tabular-nums" dir="ltr">
@@ -328,7 +328,7 @@ function PartnersInner() {
               dir="ltr"
               title={ta2(locale, "annex02.ptr.codeAuto")}
             />
-            <span className="text-[11px] text-[var(--am-text-tertiary)]">
+            <span className="text-[11px] text-[var(--am-text-muted)]">
               {ta2(locale, "annex02.ptr.codeAuto")}
             </span>
           </label>
@@ -382,7 +382,7 @@ function PartnersInner() {
           <h2 className="text-[13px] font-semibold">
             {ta2(locale, "annex02.ptr.contribute")}
           </h2>
-          <p className="mt-1 text-[11px] text-[var(--am-text-tertiary)]">
+          <p className="mt-1 text-[11px] text-[var(--am-text-muted)]">
             {ta2(locale, "annex02.ptr.shareHint")}
           </p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -469,7 +469,7 @@ function PartnersInner() {
           <h2 className="text-[13px] font-semibold">
             {ta2(locale, "annex02.ptr.distribute")}
           </h2>
-          <p className="mt-1 text-[11px] text-[var(--am-text-tertiary)]">
+          <p className="mt-1 text-[11px] text-[var(--am-text-muted)]">
             {ta2(locale, "annex02.ptr.suggestedProfitHint")}
           </p>
           <p className="mt-2 text-[12px] text-[var(--am-text-secondary)]">
@@ -514,7 +514,7 @@ function PartnersInner() {
         <PageSurface fill={false} className="overflow-x-auto p-0">
           <table className="am-table w-full min-w-[720px] text-start text-[13px]">
             <thead>
-              <tr className="border-b border-[var(--am-border-default)] text-[11px] text-[var(--am-text-tertiary)]">
+              <tr className="border-b border-[var(--am-border-default)] text-[11px] text-[var(--am-text-muted)]">
                 <th className="px-4 py-3 font-medium">
                   {ta2(locale, "annex02.ptr.code")}
                 </th>

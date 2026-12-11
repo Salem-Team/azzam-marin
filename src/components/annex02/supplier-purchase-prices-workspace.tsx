@@ -120,7 +120,7 @@ export function SupplierPurchasePricesWorkspace() {
           <Kpi label={ta2(locale, "annex02.sph.avg")} value={stats.avg != null && stats.last ? formatMoney(stats.avg, stats.last.currency, locale) : "—"} />
         </div>
       ) : (
-        <p className="rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-muted)] px-4 py-3 text-[13px] text-[var(--am-text-secondary)]">
+        <p className="rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-sunken)] px-4 py-3 text-[13px] text-[var(--am-text-secondary)]">
           {ta2(locale, "annex02.sph.masked")}
         </p>
       )}

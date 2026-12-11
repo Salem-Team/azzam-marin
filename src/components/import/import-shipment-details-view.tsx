@@ -130,7 +130,7 @@ function ImportShipmentDetailsInner({ shipmentId }: { shipmentId: string }) {
             <button
               type="button"
               disabled={busy}
-              className="am-focus-ring rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] px-2.5 py-1.5 text-[11.5px] font-semibold text-[var(--am-danger-700)]"
+              className="am-focus-ring rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] px-2.5 py-1.5 text-[11.5px] font-semibold text-[var(--am-red-700)]"
               onClick={() => changeStatus("cancelled")}
             >
               {tif(locale, "ish.status.cancelled")}

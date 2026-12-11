@@ -1,4 +1,10 @@
 import { getBrowserLocalStorage } from "@/lib/browser-entity-store";
+import {
+  DEMO_KEY_PREFIX,
+  RELOAD_SIGNAL_KEY,
+  WORKSPACE_FLAG_KEY,
+  getBootWorkspace,
+} from "@/lib/storage-workspace";
 import { parseCsvText } from "@/lib/cross-reference-csv";
 import { KNOWN_ERP_STORAGE_KEYS } from "@/lib/settings/known-storage-keys";
 
@@ -30,16 +36,27 @@ function csvEscape(value: string | number | null | undefined): string {
   return s;
 }
 
+/** Backups carry real-workspace ERP data only (never demo or control keys). */
+function isBackupKey(key: string): boolean {
+  return (
+    key.startsWith("azzam-marine:") &&
+    !key.startsWith(DEMO_KEY_PREFIX) &&
+    key !== WORKSPACE_FLAG_KEY &&
+    key !== RELOAD_SIGNAL_KEY
+  );
+}
+
 function collectAllKeys(storage: Storage): string[] {
   const keys = new Set<string>(KNOWN_ERP_STORAGE_KEYS);
   for (let i = 0; i < storage.length; i += 1) {
     const k = storage.key(i);
-    if (k?.startsWith("azzam-marine:")) keys.add(k);
+    if (k && isBackupKey(k)) keys.add(k);
   }
   return [...keys].sort();
 }
 
 export function exportBrowserBackup(): BrowserBackupPayload | null {
+  if (getBootWorkspace() !== "real") return null;
   const storage = getBrowserLocalStorage();
   if (!storage) return null;
   const allKeys = collectAllKeys(storage);
@@ -188,17 +205,36 @@ export function validateBrowserBackup(raw: string): BackupValidationResult {
   return validateBrowserBackupCsv(raw);
 }
 
+/**
+ * Writes a validated backup into the REAL workspace. All-or-nothing: if any
+ * write fails (e.g. quota), every key already written is put back to its
+ * previous value, so "Import failed — no changes applied" stays true.
+ * Refused in the demo workspace.
+ */
 export function applyBrowserBackup(payload: BrowserBackupPayload): boolean {
+  if (getBootWorkspace() !== "real") return false;
   const storage = getBrowserLocalStorage();
   if (!storage) return false;
+  const entries = Object.entries(payload.keys).filter(([key]) =>
+    isBackupKey(key),
+  );
+  const previous = new Map<string, string | null>();
   try {
-    for (const [key, value] of Object.entries(payload.keys)) {
-      if (!key.startsWith("azzam-marine:")) continue;
+    for (const [key, value] of entries) {
+      previous.set(key, storage.getItem(key));
       if (value === null) storage.removeItem(key);
       else storage.setItem(key, value);
     }
     return true;
   } catch {
+    for (const [key, value] of previous) {
+      try {
+        if (value === null) storage.removeItem(key);
+        else storage.setItem(key, value);
+      } catch {
+        /* best effort */
+      }
+    }
     return false;
   }
 }

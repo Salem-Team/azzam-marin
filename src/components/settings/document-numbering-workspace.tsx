@@ -80,7 +80,7 @@ function DocumentNumberingInner() {
               {rows.map((row) => (
                 <tr
                   key={row.kind}
-                  className="border-b border-[var(--am-border-subtle)]"
+                  className="border-b border-[var(--am-border-default)]"
                 >
                   <td className="px-3 py-2 font-medium">
                     {ts(locale, KIND_LABEL[row.kind])}
@@ -129,10 +129,10 @@ function DocumentNumberingInner() {
             </tbody>
           </table>
         </div>
-        <div className="flex justify-end border-t border-[var(--am-border-subtle)] p-3">
+        <div className="flex justify-end border-t border-[var(--am-border-default)] p-3">
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-interaction)] px-4 text-[12.5px] font-semibold text-white"
+            className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-semibold text-white"
             onClick={save}
           >
             {to(locale, "ops.save")}

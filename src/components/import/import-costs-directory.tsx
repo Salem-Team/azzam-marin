@@ -591,7 +591,7 @@ function Inner() {
             <span className="font-semibold text-[var(--am-text-primary)]" dir="ltr">
               {formatCount(selectedShipment.lines.length, locale)}
             </span>
-            <span className="mx-2 text-[var(--am-text-tertiary)]">·</span>
+            <span className="mx-2 text-[var(--am-text-muted)]">·</span>
             {tif(locale, "ic.charges")}:{" "}
             <span className="font-semibold text-[var(--am-text-primary)]" dir="ltr">
               {formatMoney(chargeTotalDraft, "USD", locale)}
@@ -599,7 +599,7 @@ function Inner() {
           </p>
         ) : null}
 
-        <div className="mt-5 border-t border-[var(--am-border-subtle)] pt-4">
+        <div className="mt-5 border-t border-[var(--am-border-default)] pt-4">
           <h3 className="text-[12.5px] font-semibold text-[var(--am-text-primary)]">
             {tif(locale, "ic.section.charges")}
           </h3>
@@ -607,7 +607,7 @@ function Inner() {
             {CHARGE_KINDS.map((kind) => (
               <div
                 key={kind}
-                className="rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-base)] p-3"
+                className="rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] p-3"
               >
                 <p className="text-[12px] font-semibold text-[var(--am-text-primary)]">
                   {tif(locale, `ic.charge.${kind}` as "ic.charge.freight")}
@@ -696,7 +696,7 @@ function Inner() {
           </div>
         ) : null}
 
-        <div className="mt-4 flex flex-col gap-3 border-t border-[var(--am-border-subtle)] pt-4">
+        <div className="mt-4 flex flex-col gap-3 border-t border-[var(--am-border-default)] pt-4">
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -716,7 +716,7 @@ function Inner() {
             </button>
             <button
               type="button"
-              className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-interaction)] px-4 text-[12.5px] font-semibold text-white disabled:opacity-50"
+              className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-semibold text-white disabled:opacity-50"
               disabled={!canEdit}
               onClick={allocate}
             >
@@ -739,7 +739,7 @@ function Inner() {
             </button>
             <button
               type="button"
-              className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-interaction)] px-4 text-[12.5px] font-semibold text-white disabled:opacity-50"
+              className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-semibold text-white disabled:opacity-50"
               disabled={!canAct}
               onClick={postStock}
             >
@@ -757,7 +757,7 @@ function Inner() {
             </h2>
             <p className="text-[12px] text-[var(--am-text-secondary)]">
               {methodLabel(locale, preview.method)}
-              <span className="mx-2 text-[var(--am-text-tertiary)]">·</span>
+              <span className="mx-2 text-[var(--am-text-muted)]">·</span>
               <span dir="ltr">
                 {formatMoney(preview.totalCharges, "USD", locale)}
               </span>
@@ -787,7 +787,7 @@ function Inner() {
                   return (
                     <tr
                       key={line.itemId}
-                      className="border-b border-[var(--am-border-subtle)]"
+                      className="border-b border-[var(--am-border-default)]"
                     >
                       <td className="px-3 py-2 font-mono" dir="ltr">
                         {item?.itemCode ?? line.itemId}
@@ -853,16 +853,16 @@ function Inner() {
                   return (
                     <tr
                       key={c.id}
-                      className={`border-b border-[var(--am-border-subtle)] ${
+                      className={`border-b border-[var(--am-border-default)] ${
                         selected
                           ? "bg-[color-mix(in_srgb,var(--am-blue-700)_8%,var(--am-surface-raised))]"
-                          : "hover:bg-[var(--am-surface-base)]"
+                          : "hover:bg-[var(--am-surface-raised)]"
                       }`}
                     >
                       <td className="px-3 py-2.5">
                         <button
                           type="button"
-                          className="am-focus-ring rounded-md font-mono text-[var(--am-interaction)] underline-offset-2 hover:underline"
+                          className="am-focus-ring rounded-md font-mono text-[var(--am-blue-700)] underline-offset-2 hover:underline"
                           dir="ltr"
                           onClick={() => loadShipmentWorksheet(c.shipmentId)}
                         >

@@ -43,6 +43,7 @@ import { useStaleFormGuard } from "@/hooks/use-stale-form-guard";
 import {
   cancelSalesInvoice,
   createSalesInvoice,
+  getSalesInvoiceById,
   postSalesInvoice,
   salesInvoiceToForm,
   salesInvoiceTotal,
@@ -241,7 +242,37 @@ function SalesInvoicesInner() {
       form.lines.some((l) => Boolean(l.itemId)) ||
       Boolean(editing));
   const { externalUpdate, acknowledgeExternal, isStaleForSave } =
-    useStaleFormGuard(SALES_INVOICES_STORAGE_KEY, formDirty);
+    useStaleFormGuard(SALES_INVOICES_STORAGE_KEY, formDirty, {
+      recordId: editing?.id ?? null,
+    });
+
+  /**
+   * Conflict recovery: replace this tab's unsaved edits with the version the
+   * other tab saved (never overwrite it). Closes the form when the invoice is
+   * no longer an editable draft.
+   */
+  function loadLatestVersion() {
+    if (!editing) {
+      acknowledgeExternal();
+      return;
+    }
+    const latest = getSalesInvoiceById(editing.id);
+    acknowledgeExternal();
+    setFormError("");
+    if (!latest || latest.status !== "draft") {
+      setOpen(false);
+      setEditing(null);
+      toast.push(
+        locale === "ar"
+          ? "لم تعد هذه الفاتورة مسودة قابلة للتعديل — تم تحميل أحدث حالة."
+          : "This invoice is no longer an editable draft — the latest state is shown.",
+        "error",
+      );
+      return;
+    }
+    setEditing(latest);
+    setForm(salesInvoiceToForm(latest));
+  }
 
   const activeCustomers = customers.filter((c) => c.status === "active");
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
@@ -364,8 +395,8 @@ function SalesInvoicesInner() {
       if (isStaleForSave()) {
         const msg =
           locale === "ar"
-            ? "تم تحديث هذه البيانات من نافذة أخرى. راجع البيانات قبل المتابعة."
-            : "This data was updated in another tab. Review before continuing.";
+            ? "تم حفظ نسخة أحدث من هذه الفاتورة في نافذة أخرى. لم يُحفظ تعديلك حتى لا تُستبدل النسخة الأحدث. اختر «تحميل أحدث نسخة» ثم أعد تعديلاتك."
+            : "A newer version of this invoice was saved in another tab. Your changes were not saved, so the newer version is not overwritten. Choose “Load latest version”, then re-apply your edits.";
         setFormError(msg);
         toast.push(msg, "error", { persistent: true });
         return;
@@ -883,19 +914,20 @@ function SalesInvoicesInner() {
           {externalUpdate ? (
             <div
               role="status"
-              className="flex flex-wrap items-center gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-muted)] px-3 py-2 text-[12.5px]"
+              className="flex flex-wrap items-center gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-sunken)] px-3 py-2 text-[12.5px]"
             >
               <span className="min-w-0 flex-1">
                 {locale === "ar"
-                  ? "تم تحديث هذه البيانات من نافذة أخرى. راجع البيانات قبل المتابعة. لم يتم تجاهل إدخالك."
-                  : "This data was updated in another tab. Review before continuing. Your unsaved input was kept."}
+                  ? "عُدّلت هذه الفاتورة في نافذة أخرى. لن يُسمح بالحفظ فوق النسخة الأحدث. حمّل أحدث نسخة ثم أعد تعديلاتك."
+                  : "This invoice was changed in another tab. Saving over the newer version is blocked. Load the latest version, then re-apply your edits."}
               </span>
               <button
                 type="button"
+                data-load-latest
                 className="am-focus-ring shrink-0 rounded-md px-2 py-1 text-[12px] font-semibold text-[var(--am-blue-700)]"
-                onClick={acknowledgeExternal}
+                onClick={loadLatestVersion}
               >
-                {locale === "ar" ? "حسناً" : "Got it"}
+                {locale === "ar" ? "تحميل أحدث نسخة" : "Load latest version"}
               </button>
             </div>
           ) : null}

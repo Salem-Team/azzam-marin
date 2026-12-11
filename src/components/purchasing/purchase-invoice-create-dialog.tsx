@@ -774,7 +774,7 @@ export function PurchaseInvoiceCreateDialog({
                       className={cn(
                         "am-focus-ring flex min-h-[3.25rem] items-center gap-2 rounded-[var(--am-radius-md)] border px-3 py-2.5 text-start text-[12.5px] font-semibold",
                         active
-                          ? "border-[var(--am-blue-700)] bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-800)]"
+                          ? "border-[var(--am-blue-700)] bg-[color-mix(in_srgb,var(--am-blue-700)_10%,var(--am-surface-raised))] text-[var(--am-blue-700)]"
                           : "border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-primary)] hover:border-[color-mix(in_srgb,var(--am-blue-700)_35%,var(--am-border-default))]",
                       )}
                       onClick={() => setPaymentMethod(opt.id)}

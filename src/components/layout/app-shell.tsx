@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { AppFooter } from "@/components/layout/app-footer";
+import { DemoDataBanner } from "@/components/layout/demo-data-banner";
 import { MobileBottomNav } from "@/components/layout/mobile/mobile-bottom-nav";
 import { MobileSidebar } from "@/components/layout/sidebar/mobile-sidebar";
 import { Sidebar } from "@/components/layout/sidebar/sidebar";
@@ -50,6 +51,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
       */}
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden">
         <Topbar />
+        <DemoDataBanner />
         <main
           className={cn(
             "flex min-h-0 flex-1 flex-col",

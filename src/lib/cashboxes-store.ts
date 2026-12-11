@@ -11,6 +11,10 @@ import {
   saveJsonRecords,
 } from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
+import {
+  withDemoOpening,
+  withoutDemoOpening,
+} from "@/lib/demo-opening-movements";
 import type {
   CashboxFormValues,
   CashboxRecord,
@@ -20,26 +24,12 @@ import type {
 
 const STORAGE_KEY = "azzam-marine:cashboxes:v1";
 
-/** Demo opening balances — legitimate `adjustment` funding, not fictitious receipts. */
-const SEED_OPENING_USD = 50_000;
-const SEED_OPENING_EGP = 500_000;
+/** Demo-mode opening balances (installed only by "Load demo data"). */
+const DEMO_OPENINGS: ReadonlyArray<readonly [string, string, number]> = [
+  ["cb-main", "cbm-main-open", 50_000],
+  ["cb-egp", "cbm-egp-open", 500_000],
+];
 
-function seedOpeningMovement(
-  cashboxId: string,
-  amount: number,
-  movementId: string,
-): CashMovement {
-  return {
-    id: movementId,
-    at: "2026-01-01T00:00:00.000Z",
-    amount,
-    balanceAfter: amount,
-    referenceType: "adjustment",
-    referenceId: cashboxId,
-    noteEn: "Opening balance",
-    noteAr: "رصيد افتتاحي",
-  };
-}
 
 const SEED: readonly CashboxRecord[] = [
   {
@@ -48,9 +38,9 @@ const SEED: readonly CashboxRecord[] = [
     nameEn: "Main cashbox",
     nameAr: "الصندوق الرئيسي",
     currency: "USD",
-    balance: SEED_OPENING_USD,
+    balance: 0,
     status: "active",
-    movements: [seedOpeningMovement("cb-main", SEED_OPENING_USD, "cbm-main-open")],
+    movements: [],
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
   },
@@ -60,9 +50,9 @@ const SEED: readonly CashboxRecord[] = [
     nameEn: "Main cashbox EGP",
     nameAr: "الصندوق الرئيسي جنيه",
     currency: "EGP",
-    balance: SEED_OPENING_EGP,
+    balance: 0,
     status: "active",
-    movements: [seedOpeningMovement("cb-egp", SEED_OPENING_EGP, "cbm-egp-open")],
+    movements: [],
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
   },
@@ -121,8 +111,8 @@ function persist() {
 }
 
 /**
- * Ensure canonical demo cashboxes exist. Pristine empty seed rows (never moved)
- * receive the funded opening balance so Pay→Post is usable without manual top-up.
+ * Ensure the canonical accounts exist (zero balance). Opening balances are
+ * never seeded here — demo openings load only via "Load demo data".
  */
 function ensureCanonicalSeeds(rows: readonly CashboxRecord[]): {
   rows: CashboxRecord[];
@@ -315,6 +305,55 @@ export function exportCashboxesCsv(rows: readonly CashboxRecord[]): string {
     [r.code, r.nameEn, r.currency, String(r.balance), r.status].join(","),
   );
   return [header, ...body].join("\n");
+}
+
+/** Demo mode only: adds the demo opening balances. Returns accounts changed. */
+export function installDemoCashboxOpenings(): number {
+  ensureHydrated();
+  const stamp = nowIso();
+  let changed = 0;
+  cashboxes = cashboxes.map((acc) => {
+    const spec = DEMO_OPENINGS.find(([id]) => id === acc.id);
+    if (!spec) return acc;
+    const next = withDemoOpening(acc, spec[1], spec[0], spec[2], stamp);
+    if (!next) return acc;
+    changed += 1;
+    return next;
+  });
+  if (changed > 0) {
+    persist();
+    emit();
+  }
+  return changed;
+}
+
+/** Demo mode only: removes demo opening balances (incl. ones seeded by old builds). */
+export function removeDemoCashboxOpenings(): number {
+  ensureHydrated();
+  const stamp = nowIso();
+  let changed = 0;
+  cashboxes = cashboxes.map((acc) => {
+    const spec = DEMO_OPENINGS.find(([id]) => id === acc.id);
+    if (!spec) return acc;
+    const next = withoutDemoOpening(acc, spec[1], stamp);
+    if (!next) return acc;
+    changed += 1;
+    return next;
+  });
+  if (changed > 0) {
+    persist();
+    emit();
+  }
+  return changed;
+}
+
+export function hasDemoCashboxOpenings(
+  rows: ReadonlyArray<{ id: string; movements: ReadonlyArray<{ id: string }> }>,
+): boolean {
+  return rows.some((acc) => {
+    const spec = DEMO_OPENINGS.find(([id]) => id === acc.id);
+    return Boolean(spec && acc.movements.some((m) => m.id === spec[1]));
+  });
 }
 
 export function __resetCashboxesStoreForTests(

@@ -126,13 +126,13 @@ function UsersInner() {
           <p className="mt-1 max-w-2xl text-[12px] text-[var(--am-text-secondary)]">
             {ts(locale, "set.users.hint")}
           </p>
-          <p className="mt-1 text-[11px] text-[var(--am-text-tertiary)]">
+          <p className="mt-1 text-[11px] text-[var(--am-text-muted)]">
             {ts(locale, "set.users.syncNote")}
           </p>
         </div>
         <button
           type="button"
-          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-interaction)] px-3 text-[12.5px] font-semibold text-white"
+          className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
           onClick={openCreate}
         >
           <Plus className="size-3.5" aria-hidden />
@@ -177,7 +177,7 @@ function UsersInner() {
         </label>
       </PageSurface>
       <PageSurface fill={false} className="overflow-hidden">
-        <div className="border-b border-[var(--am-border-subtle)] p-3">
+        <div className="border-b border-[var(--am-border-default)] p-3">
           <input
             className={inputClass}
             placeholder={to(locale, "ops.search")}
@@ -222,7 +222,7 @@ function UsersInner() {
                 {filtered.map((user) => (
                   <tr
                     key={user.id}
-                    className="border-b border-[var(--am-border-subtle)]"
+                    className="border-b border-[var(--am-border-default)]"
                   >
                     <td className="px-3 py-2" dir="ltr">
                       {user.email}
@@ -254,7 +254,7 @@ function UsersInner() {
                       <div className="inline-flex gap-1">
                         <button
                           type="button"
-                          className="am-focus-ring rounded-[var(--am-radius-sm)] px-2 py-1 text-[12px] font-semibold text-[var(--am-interaction)]"
+                          className="am-focus-ring rounded-[var(--am-radius-sm)] px-2 py-1 text-[12px] font-semibold text-[var(--am-blue-700)]"
                           onClick={() => openEdit(user)}
                         >
                           {to(locale, "ops.edit")}
@@ -346,7 +346,7 @@ function UsersInner() {
           </label>
         </div>
         {error ? (
-          <p className="mt-2 text-[12px] text-[var(--am-danger)]">{error}</p>
+          <p className="mt-2 text-[12px] text-[var(--am-danger-600)]">{error}</p>
         ) : null}
         <div className="mt-4 flex justify-end gap-2">
           <button
@@ -358,7 +358,7 @@ function UsersInner() {
           </button>
           <button
             type="button"
-            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-interaction)] px-4 text-[12.5px] font-semibold text-white"
+            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-semibold text-white"
             onClick={save}
           >
             {to(locale, "ops.save")}

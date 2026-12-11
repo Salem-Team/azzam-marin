@@ -553,7 +553,7 @@ function Inner() {
                       >
                         <Link
                           href={purchaseInvoiceDetailsHref(inv.id)}
-                          className="text-[var(--am-interactive)] hover:underline"
+                          className="text-[var(--am-text-link)] hover:underline"
                         >
                           {inv.number}
                         </Link>

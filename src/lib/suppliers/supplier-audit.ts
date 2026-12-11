@@ -8,6 +8,8 @@
 
 import { useSyncExternalStore } from "react";
 
+import { getBrowserLocalStorage } from "@/lib/browser-entity-store";
+
 import {
   activityTimestampIso,
   currentActivityActor,
@@ -87,12 +89,8 @@ function getAuditSnapshot(supplierId: string): SupplierAuditEvent[] {
 }
 
 function getLocalStorage(): Storage | null {
-  try {
-    if (typeof globalThis === "undefined") return null;
-    return (globalThis as { localStorage?: Storage }).localStorage ?? null;
-  } catch {
-    return null;
-  }
+  // Workspace-aware accessor (real vs demo) — see storage-workspace.ts.
+  return getBrowserLocalStorage();
 }
 
 function loadAll(): SupplierAuditEvent[] {

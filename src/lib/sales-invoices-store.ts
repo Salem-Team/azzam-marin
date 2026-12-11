@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { buildDashboardSalesSeed } from "@/config/mock-dashboard-ops";
+import { isDashboardSalesSeedId } from "@/config/mock-dashboard-ops";
 import {
   scheduleStoreEmit,
   generatePrefixedId,
@@ -126,13 +126,9 @@ function applyStored() {
   if (hydrated || !canUseBrowserStorage()) return;
   hydrated = true;
   const stored = loadJsonRecords(STORAGE_KEY, isInvoice, normalize);
-  // Empty session → install dashboard demo pack so KPIs/charts are visible.
-  if (!stored || stored.length === 0) {
-    invoices = buildDashboardSalesSeed().map(normalize);
-    persist();
-    return;
-  }
-  invoices = stored;
+  // An empty browser stays empty: demo data is loaded only on request
+  // (Settings → Demo data), never injected into operational stores.
+  invoices = stored ?? [];
 }
 
 function scheduleHydrate() {
@@ -643,6 +639,35 @@ export function cancelSalesInvoice(id: string): SalesInvoiceRecord {
     /* ignore */
   }
   return cancelled;
+}
+
+/**
+ * Demo mode only: replaces any demo-id invoices (`si-ref-*`) with `records`.
+ * Real invoices are never touched.
+ */
+export function installDemoSalesInvoices(
+  records: readonly SalesInvoiceRecord[],
+): void {
+  ensureHydrated();
+  invoices = [
+    ...invoices.filter((inv) => !isDashboardSalesSeedId(inv.id)),
+    ...records.filter((inv) => isDashboardSalesSeedId(inv.id)).map(normalize),
+  ];
+  persist();
+  emit();
+}
+
+/** Demo mode only: removes demo-id invoices. Returns how many were removed. */
+export function removeDemoSalesInvoices(): number {
+  ensureHydrated();
+  const before = invoices.length;
+  invoices = invoices.filter((inv) => !isDashboardSalesSeedId(inv.id));
+  const removed = before - invoices.length;
+  if (removed > 0) {
+    persist();
+    emit();
+  }
+  return removed;
 }
 
 export function __resetSalesInvoicesStoreForTests(

@@ -1,7 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { scheduleStoreEmit } from "@/lib/browser-entity-store";
+import {
+  getBrowserLocalStorage,
+  scheduleStoreEmit,
+} from "@/lib/browser-entity-store";
 
 import { CATALOG_ITEMS } from "@/config/mock-catalog";
 import {
@@ -53,7 +56,7 @@ function emit() {
 
 function canUseBrowserStorage(): boolean {
   try {
-    return typeof globalThis !== "undefined" && "localStorage" in globalThis;
+    return getBrowserLocalStorage() != null;
   } catch {
     return false;
   }

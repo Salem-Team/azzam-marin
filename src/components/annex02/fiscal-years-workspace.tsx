@@ -65,7 +65,7 @@ function FiscalYearsInner() {
         <p className="mt-1 max-w-3xl text-[12px] text-[var(--am-text-secondary)]">
           {ta2(locale, "annex02.fy.hint")}
         </p>
-        <p className="mt-1 max-w-3xl text-[11px] text-[var(--am-text-tertiary)]">
+        <p className="mt-1 max-w-3xl text-[11px] text-[var(--am-text-muted)]">
           {ta2(locale, "annex02.honesty.feLocal")}
         </p>
       </div>
@@ -153,7 +153,7 @@ function FiscalYearsInner() {
                   <span className="font-medium" dir="ltr">
                     {fy.code}
                   </span>
-                  <span className="mx-2 text-[var(--am-text-tertiary)]">·</span>
+                  <span className="mx-2 text-[var(--am-text-muted)]">·</span>
                   <span dir="ltr">
                     {formatIsoDate(fy.startDate)} – {formatIsoDate(fy.endDate)}
                   </span>
@@ -176,7 +176,7 @@ function FiscalYearsInner() {
             ))}
           </ul>
         )}
-        <p className="mt-3 text-[11px] text-[var(--am-text-tertiary)]">
+        <p className="mt-3 text-[11px] text-[var(--am-text-muted)]">
           {ta2(locale, "annex02.fy.closeNote")}
         </p>
       </PageSurface>

@@ -109,14 +109,14 @@ function Field({
       <span className={labelClass}>
         {label}
         {required ? (
-          <span className="ms-0.5 text-[var(--am-danger)]" aria-hidden>
+          <span className="ms-0.5 text-[var(--am-danger-600)]" aria-hidden>
             *
           </span>
         ) : null}
       </span>
       {children}
       {error ? (
-        <span className="text-[11px] font-medium text-[var(--am-danger)]">
+        <span className="text-[11px] font-medium text-[var(--am-danger-600)]">
           {error}
         </span>
       ) : null}
@@ -764,7 +764,7 @@ function EngineWizardBody({
                           </span>
                           <button
                             type="button"
-                            className="am-focus-ring inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-raised)] hover:text-[var(--am-danger)]"
+                            className="am-focus-ring inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-raised)] hover:text-[var(--am-danger-600)]"
                             onClick={() => togglePart(id)}
                             aria-label={tc(locale, "engines.form.removePart")}
                           >

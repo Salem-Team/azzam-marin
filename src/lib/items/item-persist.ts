@@ -3,6 +3,7 @@
  * Not a multi-user production database.
  */
 
+import { getBrowserLocalStorage } from "@/lib/browser-entity-store";
 import type { CatalogItem } from "@/types/catalog";
 
 export const ITEMS_STORAGE_KEY = "azzam-marine:items:v1";
@@ -13,12 +14,8 @@ interface PersistedItems {
 }
 
 function getLocalStorage(): Storage | null {
-  try {
-    if (typeof globalThis === "undefined") return null;
-    return (globalThis as { localStorage?: Storage }).localStorage ?? null;
-  } catch {
-    return null;
-  }
+  // Workspace-aware accessor (real vs demo) — see storage-workspace.ts.
+  return getBrowserLocalStorage();
 }
 
 function isItem(value: unknown): value is CatalogItem {

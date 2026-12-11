@@ -45,7 +45,7 @@ function ApprovalsInner() {
         <p className="mt-1 max-w-3xl text-[12px] text-[var(--am-text-secondary)]">
           {ta2(locale, "annex02.apw.hint")}
         </p>
-        <p className="mt-1 max-w-3xl text-[11px] text-[var(--am-status-warning)]">
+        <p className="mt-1 max-w-3xl text-[11px] text-[var(--am-state-warning)]">
           {ta2(locale, "annex02.apw.feHonesty")}
         </p>
       </div>
@@ -131,7 +131,7 @@ function ApprovalsInner() {
                 <span dir="ltr" className="font-medium">
                   {r.code}
                 </span>
-                <span className="mx-2 text-[var(--am-text-tertiary)]">·</span>
+                <span className="mx-2 text-[var(--am-text-muted)]">·</span>
                 <span dir="ltr">{r.operationType}</span>
                 {r.threshold != null ? (
                   <span className="ms-2" dir="ltr">

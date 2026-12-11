@@ -3,6 +3,7 @@
  * Not a multi-user production database.
  */
 
+import { getBrowserLocalStorage } from "@/lib/browser-entity-store";
 import { INITIAL_SUPPLIERS } from "@/config/mock-suppliers";
 import type { SupplierOrigin, SupplierRecord } from "@/types/supplier";
 
@@ -67,13 +68,8 @@ function isRecord(value: unknown): value is SupplierRecord {
 }
 
 function getLocalStorage(): Storage | null {
-  try {
-    if (typeof globalThis === "undefined") return null;
-    const storage = (globalThis as { localStorage?: Storage }).localStorage;
-    return storage ?? null;
-  } catch {
-    return null;
-  }
+  // Workspace-aware accessor (real vs demo) — see storage-workspace.ts.
+  return getBrowserLocalStorage();
 }
 
 export function loadSuppliersFromStorage(): SupplierRecord[] | null {

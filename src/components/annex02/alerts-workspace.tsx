@@ -134,7 +134,7 @@ export function AlertsWorkspace() {
                         {ta2(locale, severityKey)}
                       </span>
                       {dispositionKey ? (
-                        <span className="rounded-full bg-[var(--am-surface-muted)] px-2 py-0.5 text-[10px] font-semibold">
+                        <span className="rounded-full bg-[var(--am-surface-sunken)] px-2 py-0.5 text-[10px] font-semibold">
                           {ta2(locale, dispositionKey)}
                         </span>
                       ) : null}

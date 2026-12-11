@@ -31,6 +31,10 @@ import {
   subscribeEntityWrites,
   type CrossTabWriteEvent,
 } from "@/lib/cross-tab-sync";
+import {
+  RELOAD_SIGNAL_KEY,
+  WORKSPACE_FLAG_KEY,
+} from "@/lib/storage-workspace";
 import { useLocale } from "@/providers/locale-provider";
 
 const RELOADERS: Record<string, () => void> = {
@@ -52,6 +56,19 @@ export function CrossTabStoreBridge() {
     keys: string[];
     at: number;
   } | null>(null);
+
+  // Workspace switch (real ↔ demo) or backup restore in another tab: this
+  // page's in-memory stores are stale and its storage access is refused, so
+  // reload to pick up the current workspace.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === WORKSPACE_FLAG_KEY || event.key === RELOAD_SIGNAL_KEY) {
+        window.location.reload();
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   useEffect(() => {
     return subscribeEntityWrites((event: CrossTabWriteEvent) => {

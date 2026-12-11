@@ -24,8 +24,8 @@ export function LanguagesSettingsWorkspace() {
         <p className="text-[13px] text-[var(--am-text-secondary)]">
           {ts(locale, "set.lang.preferenceNote")}
         </p>
-        <div className="flex flex-wrap items-center gap-3 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-base)] p-4">
-          <Languages className="size-5 text-[var(--am-interaction)]" aria-hidden />
+        <div className="flex flex-wrap items-center gap-3 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] p-4">
+          <Languages className="size-5 text-[var(--am-blue-700)]" aria-hidden />
           <span className="text-[12.5px] font-semibold">
             {ts(locale, "set.lang.useHeader")}
           </span>

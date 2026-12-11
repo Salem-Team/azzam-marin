@@ -3,6 +3,8 @@
  * Not a multi-user production database.
  */
 
+import { getWorkspaceStorage } from "@/lib/storage-workspace";
+
 export type PersistResult = { ok: true } | { ok: false; error: string };
 
 /**
@@ -15,13 +17,12 @@ export function scheduleStoreEmit(emit: () => void): void {
   setTimeout(emit, 0);
 }
 
+/**
+ * Storage for the active workspace (real or demo — see storage-workspace.ts).
+ * Every ERP store must read and write through this accessor.
+ */
 export function getBrowserLocalStorage(): Storage | null {
-  try {
-    if (typeof globalThis === "undefined") return null;
-    return (globalThis as { localStorage?: Storage }).localStorage ?? null;
-  } catch {
-    return null;
-  }
+  return getWorkspaceStorage();
 }
 
 export function loadJsonRecords<T>(

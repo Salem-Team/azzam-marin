@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { buildDashboardShipmentSeed } from "@/config/mock-dashboard-ops";
+import { isDashboardShipmentSeedId } from "@/config/mock-dashboard-ops";
 import {
   scheduleStoreEmit,
   generatePrefixedId,
@@ -155,12 +155,8 @@ function applyStored() {
   if (hydrated || !canUseBrowserStorage()) return;
   hydrated = true;
   const stored = loadJsonRecords(STORAGE_KEY, isShipment, normalize);
-  if (!stored || stored.length === 0) {
-    shipments = buildDashboardShipmentSeed().map(normalize);
-    persist();
-    return;
-  }
-  shipments = stored;
+  // No demo injection: demo shipments load only on request (Settings → Demo data).
+  shipments = stored ?? [];
 }
 
 function scheduleHydrate() {
@@ -684,6 +680,32 @@ export function exportImportShipmentsCsv(
   ].join(","),
   );
   return [header, ...body].join("\n");
+}
+
+/** Demo mode only: replaces demo-id shipments (`ish-ref-*`) with `records`. */
+export function installDemoImportShipments(
+  records: readonly ImportShipmentRecord[],
+): void {
+  ensureHydrated();
+  shipments = [
+    ...shipments.filter((s) => !isDashboardShipmentSeedId(s.id)),
+    ...records.filter((s) => isDashboardShipmentSeedId(s.id)).map(normalize),
+  ];
+  persist();
+  emit();
+}
+
+/** Demo mode only: removes demo-id shipments. Returns how many were removed. */
+export function removeDemoImportShipments(): number {
+  ensureHydrated();
+  const before = shipments.length;
+  shipments = shipments.filter((s) => !isDashboardShipmentSeedId(s.id));
+  const removed = before - shipments.length;
+  if (removed > 0) {
+    persist();
+    emit();
+  }
+  return removed;
 }
 
 export function __resetImportShipmentsStoreForTests(

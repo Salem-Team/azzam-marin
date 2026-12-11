@@ -588,7 +588,7 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
       {kpis.distinctItems === 0 && readyOpeningCount > 0 ? (
         <div
           role="status"
-          className="flex flex-wrap items-center gap-2 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-muted)] px-3 py-2.5 text-[12.5px] text-[var(--am-text-secondary)]"
+          className="flex flex-wrap items-center gap-2 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-sunken)] px-3 py-2.5 text-[12.5px] text-[var(--am-text-secondary)]"
         >
           <span className="min-w-0 flex-1">
             {twd(locale, "whd.catalogSeedNotice").replace(

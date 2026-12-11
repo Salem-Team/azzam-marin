@@ -76,7 +76,40 @@ export type SettingsKey =
   | "set.backup.importSuccess"
   | "set.backup.importFailed"
   | "set.backup.invalidFile"
-  | "set.backup.keyCount";
+  | "set.backup.keyCount"
+  | "set.demo.title"
+  | "set.demo.body"
+  | "set.demo.enter"
+  | "set.demo.enterConfirm"
+  | "set.demo.enterConfirmBody"
+  | "set.demo.demoBody"
+  | "set.demo.exit"
+  | "set.demo.exitConfirm"
+  | "set.demo.exitConfirmBody"
+  | "set.demo.willDiscard"
+  | "set.demo.willKeep"
+  | "set.demo.exitDone"
+  | "set.demo.banner"
+  | "set.demo.bannerAction"
+  | "set.demo.legacyBanner"
+  | "set.demo.legacyAction"
+  | "set.demo.legacyTitle"
+  | "set.demo.legacyBody"
+  | "set.demo.legacyClean"
+  | "set.demo.legacyConfirm"
+  | "set.demo.legacyConfirmBody"
+  | "set.demo.legacyDone"
+  | "set.demo.linked"
+  | "set.demo.stockConsumed"
+  | "set.demo.cashConsumed"
+  | "set.demo.failed"
+  | "set.demo.backupDisabled"
+  | "set.demo.rec.salesInvoices"
+  | "set.demo.rec.salesReturns"
+  | "set.demo.rec.receiptsPayments"
+  | "set.demo.rec.importShipments"
+  | "set.demo.rec.purchaseOrders"
+  | "set.demo.rec.purchaseInvoices";
 
 const en: Record<SettingsKey, string> = {
   "set.company.title": "Company profile",
@@ -165,6 +198,72 @@ const en: Record<SettingsKey, string> = {
   "set.backup.importFailed": "Import failed — no changes applied.",
   "set.backup.invalidFile": "Invalid backup file.",
   "set.backup.keyCount": "Keys in file",
+  "set.demo.title":
+    "Demo data",
+  "set.demo.body":
+    "Opens a separate demo workspace with sample invoices, shipments, stock and cash/bank balances. Your real records are not read, changed or shown while the demo is open.",
+  "set.demo.enter":
+    "Open demo workspace",
+  "set.demo.enterConfirm":
+    "Open demo workspace?",
+  "set.demo.enterConfirmBody":
+    "The app reloads into a separate demo workspace. Everything shown or entered there is demo data and is discarded on exit. Your real data stays untouched and returns when you exit.",
+  "set.demo.demoBody":
+    "You are in the demo workspace. Records here are samples kept apart from your real data.",
+  "set.demo.exit":
+    "Exit demo workspace",
+  "set.demo.exitConfirm":
+    "Exit demo workspace?",
+  "set.demo.exitConfirmBody":
+    "All demo data, including anything entered in the demo workspace, is discarded. Your real records are kept unchanged:",
+  "set.demo.willDiscard":
+    "Demo records to discard",
+  "set.demo.willKeep":
+    "Real records kept",
+  "set.demo.exitDone":
+    "Demo workspace closed: {keys} demo storage entries discarded. Real records unchanged.",
+  "set.demo.banner":
+    "Demo workspace — sample data kept separate from your real records. Anything entered here is discarded on exit.",
+  "set.demo.bannerAction":
+    "Exit demo",
+  "set.demo.legacyBanner":
+    "Demo records from an older version are mixed into your real data.",
+  "set.demo.legacyAction":
+    "Clean up",
+  "set.demo.legacyTitle":
+    "Old demo records in real data",
+  "set.demo.legacyBody":
+    "Older versions added sample invoices, shipments, stock and cash/bank opening balances to real data. Cleaning removes only those sample records.",
+  "set.demo.legacyClean":
+    "Remove old demo records",
+  "set.demo.legacyConfirm":
+    "Remove old demo records?",
+  "set.demo.legacyConfirmBody":
+    "Sample invoices, shipments, stock and cash/bank openings added by older versions are removed. Your own records are kept. Nothing is removed if a real document depends on a sample record.",
+  "set.demo.legacyDone":
+    "Removed {inv} invoices, {sh} shipments, {st} stock rows, {tr} opening balances. Kept {pinv} invoices, {psh} shipments, {pst} stock rows, {prp} receipts/payments, {pret} returns.",
+  "set.demo.linked":
+    "Nothing removed: these real documents reference demo invoices:",
+  "set.demo.stockConsumed":
+    "Nothing removed: real stock issues used demo stock for:",
+  "set.demo.cashConsumed":
+    "Nothing removed: real payments used demo opening balances in:",
+  "set.demo.failed":
+    "The action failed — no changes applied.",
+  "set.demo.backupDisabled":
+    "Backup and restore are unavailable in the demo workspace.",
+  "set.demo.rec.salesInvoices":
+    "Sales invoices",
+  "set.demo.rec.salesReturns":
+    "Sales returns",
+  "set.demo.rec.receiptsPayments":
+    "Receipts & payments",
+  "set.demo.rec.importShipments":
+    "Import shipments",
+  "set.demo.rec.purchaseOrders":
+    "Purchase orders",
+  "set.demo.rec.purchaseInvoices":
+    "Purchase invoices",
 };
 
 const ar: Record<SettingsKey, string> = {
@@ -252,6 +351,72 @@ const ar: Record<SettingsKey, string> = {
   "set.backup.importFailed": "فشل الاستيراد — لم يُجرَ أي تغيير.",
   "set.backup.invalidFile": "ملف نسخ احتياطي غير صالح.",
   "set.backup.keyCount": "مفاتيح في الملف",
+  "set.demo.title":
+    "بيانات العرض التجريبي",
+  "set.demo.body":
+    "يفتح مساحة عرض منفصلة بها فواتير وشحنات ومخزون وأرصدة خزينة وبنوك تجريبية. لا تُقرأ سجلاتك الحقيقية ولا تُعدَّل ولا تُعرض أثناء فتح العرض.",
+  "set.demo.enter":
+    "فتح مساحة العرض",
+  "set.demo.enterConfirm":
+    "فتح مساحة العرض؟",
+  "set.demo.enterConfirmBody":
+    "يُعاد تحميل التطبيق في مساحة عرض منفصلة. كل ما يُعرض أو يُدخل فيها بيانات تجريبية تُحذف عند الخروج. تبقى بياناتك الحقيقية دون تغيير وتعود عند الخروج.",
+  "set.demo.demoBody":
+    "أنت في مساحة العرض. السجلات هنا نماذج منفصلة عن بياناتك الحقيقية.",
+  "set.demo.exit":
+    "الخروج من مساحة العرض",
+  "set.demo.exitConfirm":
+    "الخروج من مساحة العرض؟",
+  "set.demo.exitConfirmBody":
+    "تُحذف كل بيانات العرض، بما فيها ما أُدخل في مساحة العرض. تبقى سجلاتك الحقيقية دون تغيير:",
+  "set.demo.willDiscard":
+    "سجلات عرض ستُحذف",
+  "set.demo.willKeep":
+    "سجلات حقيقية تبقى",
+  "set.demo.exitDone":
+    "أُغلقت مساحة العرض: حُذف {keys} من مدخلات تخزين العرض. السجلات الحقيقية دون تغيير.",
+  "set.demo.banner":
+    "مساحة عرض تجريبية — بيانات نموذجية منفصلة عن سجلاتك الحقيقية. كل ما يُدخل هنا يُحذف عند الخروج.",
+  "set.demo.bannerAction":
+    "الخروج من العرض",
+  "set.demo.legacyBanner":
+    "سجلات عرض من إصدار سابق مختلطة ببياناتك الحقيقية.",
+  "set.demo.legacyAction":
+    "تنظيف",
+  "set.demo.legacyTitle":
+    "سجلات عرض قديمة في البيانات الحقيقية",
+  "set.demo.legacyBody":
+    "أضافت إصدارات سابقة فواتير وشحنات ومخزونًا وأرصدة افتتاحية تجريبية إلى البيانات الحقيقية. التنظيف يحذف هذه السجلات التجريبية فقط.",
+  "set.demo.legacyClean":
+    "حذف سجلات العرض القديمة",
+  "set.demo.legacyConfirm":
+    "حذف سجلات العرض القديمة؟",
+  "set.demo.legacyConfirmBody":
+    "تُحذف الفواتير والشحنات والمخزون والأرصدة الافتتاحية التجريبية التي أضافتها إصدارات سابقة. تبقى سجلاتك. لا يُحذف شيء إذا اعتمد مستند حقيقي على سجل تجريبي.",
+  "set.demo.legacyDone":
+    "حُذف {inv} فاتورة و{sh} شحنة و{st} صف مخزون و{tr} رصيد افتتاحي. بقي {pinv} فاتورة و{psh} شحنة و{pst} صف مخزون و{prp} سند و{pret} مرتجع.",
+  "set.demo.linked":
+    "لم يُحذف شيء: هذه المستندات الحقيقية مرتبطة بفواتير العرض:",
+  "set.demo.stockConsumed":
+    "لم يُحذف شيء: حركات صرف حقيقية استخدمت مخزون العرض في:",
+  "set.demo.cashConsumed":
+    "لم يُحذف شيء: مدفوعات حقيقية استخدمت أرصدة العرض الافتتاحية في:",
+  "set.demo.failed":
+    "فشل الإجراء — لم يُجرَ أي تغيير.",
+  "set.demo.backupDisabled":
+    "النسخ الاحتياطي والاستعادة غير متاحين في مساحة العرض.",
+  "set.demo.rec.salesInvoices":
+    "فواتير البيع",
+  "set.demo.rec.salesReturns":
+    "مرتجعات المبيعات",
+  "set.demo.rec.receiptsPayments":
+    "المقبوضات والمدفوعات",
+  "set.demo.rec.importShipments":
+    "شحنات الاستيراد",
+  "set.demo.rec.purchaseOrders":
+    "أوامر الشراء",
+  "set.demo.rec.purchaseInvoices":
+    "فواتير الشراء",
 };
 
 export function ts(locale: Locale, key: SettingsKey): string {

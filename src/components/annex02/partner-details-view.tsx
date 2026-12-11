@@ -180,7 +180,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
           </Link>
           <h1 className="am-text-page-title">
             <span dir="ltr">{partner.code}</span>
-            <span className="mx-2 text-[var(--am-text-tertiary)]">—</span>
+            <span className="mx-2 text-[var(--am-text-muted)]">—</span>
             {name}
           </h1>
           <p className="mt-1 text-[12px] text-[var(--am-text-secondary)]">
@@ -197,7 +197,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
 
       <div className="am-kpi-grid">
         <PageSurface fill={false} className="p-4">
-          <p className="text-[11px] text-[var(--am-text-tertiary)]">
+          <p className="text-[11px] text-[var(--am-text-muted)]">
             {ta2(locale, "annex02.ptr.capital")}
           </p>
           <p className="mt-1 text-[18px] font-semibold tabular-nums" dir="ltr">
@@ -205,7 +205,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
           </p>
         </PageSurface>
         <PageSurface fill={false} className="p-4">
-          <p className="text-[11px] text-[var(--am-text-tertiary)]">
+          <p className="text-[11px] text-[var(--am-text-muted)]">
             {ta2(locale, "annex02.ptr.ownershipPct")}
           </p>
           <p className="mt-1 text-[18px] font-semibold tabular-nums" dir="ltr">
@@ -217,7 +217,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
           </p>
         </PageSurface>
         <PageSurface fill={false} className="p-4">
-          <p className="text-[11px] text-[var(--am-text-tertiary)]">
+          <p className="text-[11px] text-[var(--am-text-muted)]">
             {ta2(locale, "annex02.ptr.earnings")}
           </p>
           <p className="mt-1 text-[18px] font-semibold tabular-nums" dir="ltr">
@@ -225,7 +225,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
           </p>
         </PageSurface>
         <PageSurface fill={false} className="p-4">
-          <p className="text-[11px] text-[var(--am-text-tertiary)]">
+          <p className="text-[11px] text-[var(--am-text-muted)]">
             {ta2(locale, "annex02.ptr.outstanding")}
           </p>
           <p className="mt-1 text-[18px] font-semibold tabular-nums" dir="ltr">
@@ -260,31 +260,31 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
         <PageSurface fill={false} className="p-4 md:p-5">
           <dl className="grid gap-3 sm:grid-cols-2 text-[13px]">
             <div>
-              <dt className="text-[11px] text-[var(--am-text-tertiary)]">
+              <dt className="text-[11px] text-[var(--am-text-muted)]">
                 {ta2(locale, "annex02.ptr.code")}
               </dt>
               <dd dir="ltr">{partner.code}</dd>
             </div>
             <div>
-              <dt className="text-[11px] text-[var(--am-text-tertiary)]">
+              <dt className="text-[11px] text-[var(--am-text-muted)]">
                 {ta2(locale, "annex02.ptr.phone")}
               </dt>
               <dd dir="ltr">{partner.phone || "—"}</dd>
             </div>
             <div>
-              <dt className="text-[11px] text-[var(--am-text-tertiary)]">
+              <dt className="text-[11px] text-[var(--am-text-muted)]">
                 {ta2(locale, "annex02.ptr.nameEn")}
               </dt>
               <dd>{partner.nameEn}</dd>
             </div>
             <div>
-              <dt className="text-[11px] text-[var(--am-text-tertiary)]">
+              <dt className="text-[11px] text-[var(--am-text-muted)]">
                 {ta2(locale, "annex02.ptr.nameAr")}
               </dt>
               <dd>{partner.nameAr}</dd>
             </div>
             <div>
-              <dt className="text-[11px] text-[var(--am-text-tertiary)]">
+              <dt className="text-[11px] text-[var(--am-text-muted)]">
                 {ta2(locale, "annex02.ptr.stmt.closing")}
               </dt>
               <dd dir="ltr">
@@ -292,7 +292,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] text-[var(--am-text-tertiary)]">
+              <dt className="text-[11px] text-[var(--am-text-muted)]">
                 {ta2(locale, "annex02.ptr.withdrawals")}
               </dt>
               <dd dir="ltr">
@@ -317,7 +317,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
               ] as const
             ).map(([key, value]) => (
               <div key={key}>
-                <dt className="text-[11px] text-[var(--am-text-tertiary)]">
+                <dt className="text-[11px] text-[var(--am-text-muted)]">
                   {ta2(locale, key)}
                 </dt>
                 <dd className="font-medium tabular-nums" dir="ltr">
@@ -326,7 +326,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
               </div>
             ))}
             <div>
-              <dt className="text-[11px] text-[var(--am-text-tertiary)]">
+              <dt className="text-[11px] text-[var(--am-text-muted)]">
                 {ta2(locale, "annex02.ptr.ownershipPct")}
               </dt>
               <dd className="font-medium tabular-nums" dir="ltr">
@@ -348,7 +348,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
           ) : (
             <table className="am-table w-full min-w-[560px] text-start text-[13px]">
               <thead>
-                <tr className="border-b border-[var(--am-border-default)] text-[11px] text-[var(--am-text-tertiary)]">
+                <tr className="border-b border-[var(--am-border-default)] text-[11px] text-[var(--am-text-muted)]">
                   <th className="px-4 py-3 font-medium">ID</th>
                   <th className="px-4 py-3 font-medium">
                     {ta2(locale, "annex02.ptr.amount")}
@@ -394,7 +394,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
           ) : (
             <table className="am-table w-full min-w-[640px] text-start text-[13px]">
               <thead>
-                <tr className="border-b border-[var(--am-border-default)] text-[11px] text-[var(--am-text-tertiary)]">
+                <tr className="border-b border-[var(--am-border-default)] text-[11px] text-[var(--am-text-muted)]">
                   <th className="px-4 py-3 font-medium">
                     {ta2(locale, "annex02.ptr.fiscalYear")}
                   </th>
@@ -451,7 +451,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
           ) : (
             <table className="am-table w-full min-w-[560px] text-start text-[13px]">
               <thead>
-                <tr className="border-b border-[var(--am-border-default)] text-[11px] text-[var(--am-text-tertiary)]">
+                <tr className="border-b border-[var(--am-border-default)] text-[11px] text-[var(--am-text-muted)]">
                   <th className="px-4 py-3 font-medium">ID</th>
                   <th className="px-4 py-3 font-medium">
                     {ta2(locale, "annex02.ptr.amount")}
@@ -503,7 +503,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
                     {locale === "ar" ? e.summaryAr : e.summaryEn}
                   </p>
                   <p
-                    className="mt-1 text-[11px] text-[var(--am-text-tertiary)]"
+                    className="mt-1 text-[11px] text-[var(--am-text-muted)]"
                     dir="ltr"
                   >
                     {formatDateTime(e.createdAt, locale)}

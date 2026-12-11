@@ -53,7 +53,7 @@ function HardwareInner() {
       </div>
       <PageSurface fill={false} className="p-4 md:p-5">
         <div className="mb-3 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--am-text-secondary)]">
-          <span className="rounded-full bg-[var(--am-surface-base)] px-2 py-0.5">
+          <span className="rounded-full bg-[var(--am-surface-raised)] px-2 py-0.5">
             {ts(locale, "set.hw.nonOperational")}
           </span>
         </div>
@@ -98,10 +98,10 @@ function HardwareInner() {
             />
           </label>
         </div>
-        <div className="mt-4 flex justify-end border-t border-[var(--am-border-subtle)] pt-4">
+        <div className="mt-4 flex justify-end border-t border-[var(--am-border-default)] pt-4">
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-interaction)] px-4 text-[12.5px] font-semibold text-white"
+            className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-semibold text-white"
             onClick={save}
           >
             {to(locale, "ops.save")}

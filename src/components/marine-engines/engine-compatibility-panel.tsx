@@ -256,7 +256,7 @@ function CompatibilityRows({
               {mode === "engine" ? (
                 <Link
                   href={sparePartDetailsHref(row.sparePartId)}
-                  className="font-mono font-semibold text-[var(--am-interactive)] hover:underline"
+                  className="font-mono font-semibold text-[var(--am-text-link)] hover:underline"
                   dir="ltr"
                 >
                   {spare?.partNumber ?? row.sparePartId}
@@ -264,7 +264,7 @@ function CompatibilityRows({
               ) : (
                 <Link
                   href={marineEngineDetailsHref(row.engineId)}
-                  className="font-semibold text-[var(--am-interactive)] hover:underline"
+                  className="font-semibold text-[var(--am-text-link)] hover:underline"
                 >
                   {engine
                     ? `${engine.manufacturer} ${engine.model}`

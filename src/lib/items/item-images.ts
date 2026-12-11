@@ -3,6 +3,8 @@
  * Frontend demo adapter — not multi-user / centrally backed-up media.
  */
 
+import { workspaceDbName } from "@/lib/storage-workspace";
+
 export const ITEM_IMAGE_MARKER = "idb:item-image";
 export const ITEM_IMAGES_DB = "azzam-marine-item-images";
 export const ITEM_IMAGES_STORE = "blobs";
@@ -29,7 +31,7 @@ function openDb(): Promise<IDBDatabase> {
       reject(new Error("indexeddb-unavailable"));
       return;
     }
-    const req = indexedDB.open(ITEM_IMAGES_DB, 1);
+    const req = indexedDB.open(workspaceDbName(ITEM_IMAGES_DB), 1);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(ITEM_IMAGES_STORE)) {

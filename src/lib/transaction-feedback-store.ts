@@ -3,7 +3,7 @@
  * Complements ephemeral toasts — critical ERP confirmations stay until dismissed.
  */
 
-import { nowIso } from "@/lib/browser-entity-store";
+import { getBrowserLocalStorage, nowIso } from "@/lib/browser-entity-store";
 
 export type TransactionFeedbackTone = "success" | "error" | "warning" | "info";
 
@@ -51,7 +51,7 @@ function loadHistory() {
   if (hydrated || typeof window === "undefined") return;
   hydrated = true;
   try {
-    const raw = window.localStorage.getItem(HISTORY_KEY);
+    const raw = getBrowserLocalStorage()?.getItem(HISTORY_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw) as { version?: number; items?: unknown };
     if (parsed?.version !== 1 || !Array.isArray(parsed.items)) return;
@@ -70,7 +70,7 @@ function loadHistory() {
 function persistHistory() {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(
+    getBrowserLocalStorage()?.setItem(
       HISTORY_KEY,
       JSON.stringify({ version: 1, items: history.slice(0, HISTORY_MAX) }),
     );

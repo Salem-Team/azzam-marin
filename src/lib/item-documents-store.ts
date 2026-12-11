@@ -3,6 +3,8 @@
  * Frontend adapter — not multi-user / cloud object storage (TA2-IDA-02-05).
  */
 
+import { workspaceDbName } from "@/lib/storage-workspace";
+import { getBrowserLocalStorage } from "@/lib/browser-entity-store";
 import { activityTimestampIso, currentActivityActor } from "@/lib/activity-actor";
 import type {
   ItemAttachmentDocumentCategory,
@@ -39,12 +41,8 @@ type MetaPayload = {
 };
 
 function getLocalStorage(): Storage | null {
-  try {
-    if (typeof globalThis === "undefined") return null;
-    return (globalThis as { localStorage?: Storage }).localStorage ?? null;
-  } catch {
-    return null;
-  }
+  // Workspace-aware accessor (real vs demo) — see storage-workspace.ts.
+  return getBrowserLocalStorage();
 }
 
 function isMeta(value: unknown): value is ItemDocumentMeta {
@@ -94,7 +92,7 @@ function openDb(): Promise<IDBDatabase> {
       reject(new Error("indexeddb-unavailable"));
       return;
     }
-    const req = indexedDB.open(ITEM_DOCS_DB, 1);
+    const req = indexedDB.open(workspaceDbName(ITEM_DOCS_DB), 1);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(ITEM_DOCS_STORE)) {

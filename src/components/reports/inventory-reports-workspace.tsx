@@ -525,7 +525,7 @@ function ReportsInner() {
               className={`shrink-0 rounded-[var(--am-radius-md)] px-3 py-1.5 text-[12px] font-semibold transition-colors ${
                 tab === id
                   ? "bg-[var(--am-navy-800)] text-white"
-                  : "bg-[var(--am-surface-raised)] text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-muted)]"
+                  : "bg-[var(--am-surface-raised)] text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-sunken)]"
               }`}
               onClick={() => onTab(id)}
             >
@@ -679,7 +679,7 @@ function ReportsInner() {
       ) : (
         <PageSurface className="overflow-hidden p-0">
           {tab === "inventory-value" ? (
-            <div className="border-b border-[var(--am-border-subtle)] bg-[var(--am-surface-muted)] px-3 py-2 text-[12px] text-[var(--am-text-secondary)]">
+            <div className="border-b border-[var(--am-border-default)] bg-[var(--am-surface-sunken)] px-3 py-2 text-[12px] text-[var(--am-text-secondary)]">
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 <span>
                   {tir(locale, "ir.value.basis")}:{" "}
@@ -1113,7 +1113,7 @@ function ReportsInner() {
           )}
 
           {filteredCount > 0 ? (
-            <div className="border-t border-[var(--am-border-subtle)] px-2 py-2">
+            <div className="border-t border-[var(--am-border-default)] px-2 py-2">
               <PaginationBar
                 page={safePage}
                 pageCount={pageCount}

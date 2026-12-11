@@ -61,7 +61,7 @@ function CompanyInner() {
       </div>
       <PageSurface fill={false} className="p-4 md:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:gap-6">
-          <div className="flex shrink-0 flex-col items-center gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-base)] p-4">
+          <div className="flex shrink-0 flex-col items-center gap-2 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] p-4">
             <Image
               src={saved.logoPath}
               alt=""
@@ -80,10 +80,10 @@ function CompanyInner() {
             locale={locale}
           />
         </div>
-        <div className="mt-4 flex justify-end border-t border-[var(--am-border-subtle)] pt-4">
+        <div className="mt-4 flex justify-end border-t border-[var(--am-border-default)] pt-4">
           <button
             type="button"
-            className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-interaction)] px-4 text-[12.5px] font-semibold text-white"
+            className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-4 text-[12.5px] font-semibold text-white"
             onClick={save}
           >
             {to(locale, "ops.save")}
