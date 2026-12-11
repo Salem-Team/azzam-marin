@@ -272,7 +272,9 @@ The earlier Phase 0 isolation tests missed this because none of them touched spa
 - typecheck pass; lint 0 errors / 7 pre-existing warnings; build pass; `npm run verify` exit 0.
 - Browser Tests A, B and C pass (`PHASE_0_BROWSER_EVIDENCE.md` § B8). They ran in the built-in Claude browser: the Claude in Chrome extension was not connected, and the user chose the built-in browser.
 
-**Review status.** The fix is pushed to PR #1. I replied to the review thread and asked for a fresh Codex review. The thread is left for the reviewer to resolve.
+**Review status.** The fix was pushed to PR #1 as `a1ec214`. I replied on the review thread ([r4891048179](https://github.com/Salem-Team/azzam-marin/pull/1#discussion_r4891048179)) and asked for a fresh Codex review ([comment](https://github.com/Salem-Team/azzam-marin/pull/1#issuecomment-7628100820)). The thread is left for the reviewer to resolve.
+
+**CI for `a1ec214`.** Run [48831767691](https://github.com/Salem-Team/azzam-marin/actions/runs/48831767691) also failed to start: "The job was not started because your account is locked due to a billing issue." Remote CI is still unverified, and Phase 0 stays NOT CLOSED.
 
 **Files changed for this finding:**
 - `src/lib/spare-parts/spare-part-persist.ts`, `src/lib/item-suppliers/item-supplier-persist.ts`
