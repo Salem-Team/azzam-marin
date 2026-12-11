@@ -23,11 +23,18 @@ import {
 } from "@/lib/sales-invoices-store";
 import { listImportShipments } from "@/lib/import-shipments-store";
 
-const FLAG_KEY = "azzam-marine:dashboard-reference-seed:v6";
+const FLAG_PREFIX = "azzam-marine:dashboard-reference-seed:v";
+const SEED_VERSION = 7;
+const FLAG_KEY = `${FLAG_PREFIX}${SEED_VERSION}`;
 
 /**
- * Seeds stock / sales / shipments when the session has no real user docs.
- * Safe to call from the dashboard client mount.
+ * Installs the dashboard demo pack next to whatever the browser already holds.
+ *
+ * User-created sales invoices and shipments are always kept; only records
+ * with demo ids (`si-ref-*`, `ish-ref-*`) are replaced by the current pack,
+ * so a browser with earlier test data still shows a populated dashboard.
+ * Runs once per seed version (FLAG_KEY); removing demo records afterwards
+ * sticks until the next version bump. Stock is seeded only when empty.
  */
 export function ensureDashboardReferenceSeed(): boolean {
   if (typeof window === "undefined") return false;
@@ -36,50 +43,34 @@ export function ensureDashboardReferenceSeed(): boolean {
   if (storage.getItem(FLAG_KEY) === "1") return false;
 
   try {
-    const existingSales = listSalesInvoices();
-    const hasUserPosted = existingSales.some(
-      (inv) => inv.status === "posted" && !isDashboardSalesSeedId(inv.id),
+    const userSales = listSalesInvoices().filter(
+      (inv) => !isDashboardSalesSeedId(inv.id),
     );
-    if (hasUserPosted) {
-      storage.setItem(FLAG_KEY, "1");
-      return false;
-    }
+    __resetSalesInvoicesStoreForTests([
+      ...userSales,
+      ...buildDashboardSalesSeed(),
+    ]);
 
-    const needsSales =
-      existingSales.length === 0 ||
-      existingSales.every((inv) => isDashboardSalesSeedId(inv.id));
-    // Refresh older demo packs (seed ids only) — never touch user shipments.
-    const existingShipments = listImportShipments();
-    const needsShipments =
-      existingShipments.length === 0 ||
-      existingShipments.every((s) => isDashboardShipmentSeedId(s.id));
-    const needsStock = listStockBalances().length === 0;
+    const userShipments = listImportShipments().filter(
+      (s) => !isDashboardShipmentSeedId(s.id),
+    );
+    __resetImportShipmentsStoreForTests([
+      ...userShipments,
+      ...buildDashboardShipmentSeed(),
+    ]);
 
-    if (!needsSales && !needsShipments && !needsStock) {
-      storage.setItem(FLAG_KEY, "1");
-      return false;
-    }
-
-    if (needsStock) {
+    if (listStockBalances().length === 0) {
       __resetInventoryStockStoreForTests({
         balances: buildDashboardStockSeed(),
         movements: [],
       });
     }
-    if (needsSales) {
-      __resetSalesInvoicesStoreForTests(buildDashboardSalesSeed());
-    }
-    if (needsShipments) {
-      __resetImportShipmentsStoreForTests(buildDashboardShipmentSeed());
-    }
 
     storage.setItem(FLAG_KEY, "1");
-    // Clear older flags from prior seed versions.
-    storage.removeItem("azzam-marine:dashboard-reference-seed:v1");
-    storage.removeItem("azzam-marine:dashboard-reference-seed:v2");
-    storage.removeItem("azzam-marine:dashboard-reference-seed:v3");
-    storage.removeItem("azzam-marine:dashboard-reference-seed:v4");
-    storage.removeItem("azzam-marine:dashboard-reference-seed:v5");
+    // Clear flags from prior seed versions.
+    for (let v = 1; v < SEED_VERSION; v += 1) {
+      storage.removeItem(`${FLAG_PREFIX}${v}`);
+    }
     return true;
   } catch {
     return false;
