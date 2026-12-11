@@ -1,6 +1,6 @@
 # Phase 0 — Final closure report
 
-**Verdict: NOT CLOSED.** The only blocker is a GitHub billing lock: the code, local gates and browser checks pass. The Phase 0 work is committed (`814620e`, branch `phase-0-hardening`) and open as PR [#1](https://github.com/Salem-Team/azzam-marin/pull/1), but GitHub refuses to start the CI job (RT-00) because the account that owns the repository is locked for billing. Phase 0 closes once that lock is lifted and the CI run is green.
+**Verdict: NOT CLOSED.** The P1 review finding on PR #1 is fixed, tested and verified in the browser (section 11). The only remaining blocker is the GitHub billing lock: GitHub refuses to start the CI job (RT-00) because the account that owns the repository is locked, so remote CI is not verified. Phase 0 closes once that lock is lifted and the CI run is green.
 
 - **Version tested:** `azzam-marin@0.7.33`, HEAD `fea0ef7`, plus the uncommitted Phase 0 working tree.
 - **Date and environment:** 2026-12-11, Node v22.23.1, npm 10.9.8, macOS.
@@ -212,6 +212,8 @@ No code failure was observed. PR #1 contains no annex or governance file. It cha
 | R-7 | Customers' stored aggregate fields are not recalculated for injected demo invoices. This affects the demo workspace only | Low | — |
 | R-8 | The first click on "Load latest version" was ignored once in the browser; the second worked. Not reproduced | Low | Phase 1 (observe) |
 | R-9 | All persistence is browser-local. Workspace isolation is per browser profile, not a central database, and not an authorization boundary | Informational | OUT OF APPROVED SCOPE (no backend) |
+| R-11 | React hydration warning #418 (text mismatch) seen once on `/spare-parts` inside the demo workspace; not seen on the same page in the real workspace or on a second demo load. Recoverable (React re-renders on the client) | Low | Phase 1 (investigate) |
+| R-12 | The demo exit report lists documents (invoices, returns, receipts, shipments, POs, purchase invoices) but not spare parts or supplier links. Those are discarded too (counted in "storage entries") | Low | Phase 1 (cosmetic) |
 | R-10 | The audit's other P0 defects (mixed-currency totals, etc.) are untouched | High | Phase 1 |
 
 ## 9. Open client decisions and CRs (not resolved here)
@@ -220,6 +222,65 @@ No code failure was observed. PR #1 contains no annex or governance file. It cha
 - **28 DEC-TA2 decisions:** remain BLOCKED BY CLIENT DECISION.
 - **Demo workspace as a product feature:** RT-02 was optional ("for sales demos"). Whether the client wants it in production builds is their decision; it can be hidden without affecting isolation.
 - **Dark-mode primary contrast (R-6):** a design-system owner decision.
+
+## 11. Codex P1 review finding on PR #1 (resolved in code)
+
+**Finding.** `chatgpt-codex-connector[bot]` left review comment 4889966988 on `src/lib/demo-data.ts`: "Route spare-part and supplier-link storage through the workspace view". It says `spare-part-persist.ts` and `item-supplier-persist.ts` still access `globalThis.localStorage` directly.
+
+**Reproduced: yes.** Both modules had a private `getLocalStorage()` that returned raw `globalThis.localStorage`, bypassing `getBrowserLocalStorage()` (the workspace accessor). Two consequences:
+- **Real records leaked into the demo.** The demo read the real `azzam-marine:spare-parts:v1` and `azzam-marine:item-suppliers:v1` keys, so real spare parts and links appeared there.
+- **The demo could overwrite real records.** Demo edits wrote straight into those real keys. Link IDs are sequential per store, so the first demo link gets the same ID as the first real link (`isl-0001`, observed in the browser) and would have replaced it.
+
+The earlier Phase 0 isolation tests missed this because none of them touched spare parts or supplier links.
+
+**Root cause.** These two persistence modules predate `browser-entity-store` and kept their own storage accessor. When the workspace layer was introduced, they were not routed through it.
+
+**Fix:**
+- In both modules, `getLocalStorage()` now returns `getBrowserLocalStorage()`. Storage keys are unchanged, so real-workspace behaviour and compatibility with existing data are preserved, and demo writes land in `azzam-marine:demo-ws:*`. No new storage abstraction was added.
+- The four test-reset helpers that called raw `globalThis.localStorage.removeItem` (`spare-parts-store`, `item-suppliers-store`, `marine-engines-store`, `items-store`) now go through the same accessor.
+
+**Full storage audit.** Every direct storage access in `src` was classified:
+
+| Usage | Classification |
+|---|---|
+| `spare-part-persist.ts`, `item-supplier-persist.ts` | **Unsafe bypass → fixed** |
+| 4 test-reset `removeItem` calls | Unsafe if ever called in demo → fixed |
+| All other business stores (about 40) | Workspace-aware already, through `browser-entity-store` or the routed private accessors (engines via `loadJsonRecords`) |
+| IndexedDB (item images, item documents, supplier documents) | Workspace-aware (`workspaceDbName`) |
+| `demo-data.ts` `indexedDB.deleteDatabase("…::demo-ws")` | Intentional: removes only demo databases |
+| `storage-workspace.ts` | Intentional: the accessor itself |
+| `preferences.ts`, plus the head boot script | Intentional: global UI preferences, shared by both workspaces by design |
+| `sessionStorage` in `error.tsx` (chunk-reload flag), `dev-auto-reload.tsx` (dev only), `backup-restore-workspace.tsx` (one-time exit report) | Intentional: per-tab UI state, not business records |
+| `"localStorage" in globalThis` checks in store `canUseBrowserStorage()` | Capability check only, no data access |
+
+**Second defect found during browser Test C, also fixed.** When another tab switched the workspace, every tab reloaded immediately. A tab with an open editor therefore lost unsaved input without warning. Writes were never at risk: a page whose workspace changed gets `null` storage, and saves fail with `persist-failed`. The fix, in `src/lib/workspace-switch-guard.ts` and `cross-tab-store-bridge.tsx`:
+- A tab with nothing open still reloads immediately.
+- A tab with an open editor dialog, or focus in a text field, stays put and shows a persistent bilingual alert: "This tab can no longer save. Copy any unsaved text, then reload", with a **Reload now** button.
+
+**Regression tests (13 new):**
+
+| File | Tests | What it covers |
+|---|---|---|
+| `demo-spare-supplier-isolation.test.ts` | 6 | Real spare part and link created. The demo doesn't see them. Demo create/edit of a spare part and a link writes only `demo-ws:` keys, with real keys byte-identical. A demo reload still shows demo records only. Backup holds the real values and no demo copies. Exit discards demo keys, and after reload the real workspace shows exactly the real part and link. |
+| `storage-bypass-audit.test.ts` | 3 | No module outside an allow-list (`storage-workspace.ts`, `preferences.ts`) touches raw localStorage. The two named modules call `getBrowserLocalStorage()`. Every `indexedDB.open` uses `workspaceDbName()`. |
+| `workspace-switch-guard.test.ts` | 4 | Reload when idle; hold with an open editor dialog; hold with focus in a field; ignore search and read-only fields. |
+
+**Mutation check.** Restoring the old raw accessor makes 7 of the 9 new isolation/audit tests fail. With the fix they pass.
+
+**Results:**
+- `npm test` 643/643 (was 630/630).
+- typecheck pass; lint 0 errors / 7 pre-existing warnings; build pass; `npm run verify` exit 0.
+- Browser Tests A, B and C pass (`PHASE_0_BROWSER_EVIDENCE.md` § B8). They ran in the built-in Claude browser: the Claude in Chrome extension was not connected, and the user chose the built-in browser.
+
+**Review status.** The fix is pushed to PR #1. I replied to the review thread and asked for a fresh Codex review. The thread is left for the reviewer to resolve.
+
+**Files changed for this finding:**
+- `src/lib/spare-parts/spare-part-persist.ts`, `src/lib/item-suppliers/item-supplier-persist.ts`
+- `src/lib/{spare-parts-store,item-suppliers-store,marine-engines-store,items-store}.ts`
+- `src/providers/cross-tab-store-bridge.tsx`
+- new: `src/lib/workspace-switch-guard.ts` and the three test files above
+
+**Not included.** Uncommitted changes to `src/app/globals.css` and `src/components/{dashboard,icons}/*` made by another developer during this work were left untouched and not committed.
 
 ## 10. Commits encountered during the work
 

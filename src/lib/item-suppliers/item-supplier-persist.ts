@@ -3,6 +3,7 @@
  * Not a multi-user production database.
  */
 
+import { getBrowserLocalStorage } from "@/lib/browser-entity-store";
 import type { ItemSupplierLink } from "@/types/item-supplier";
 
 export const ITEM_SUPPLIER_STORAGE_KEY = "azzam-marine:item-suppliers:v1";
@@ -12,13 +13,9 @@ interface PersistedLinks {
   records: ItemSupplierLink[];
 }
 
+/** Active storage workspace (real or demo) — never raw localStorage. */
 function getLocalStorage(): Storage | null {
-  try {
-    if (typeof globalThis === "undefined") return null;
-    return (globalThis as { localStorage?: Storage }).localStorage ?? null;
-  } catch {
-    return null;
-  }
+  return getBrowserLocalStorage();
 }
 
 function isLink(value: unknown): value is ItemSupplierLink {

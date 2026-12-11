@@ -40,7 +40,9 @@ Final state after the "Phase 0 — final hardening" pass. Full detail: `PHASE_0_
 | RT-03 | Done | Guard is per record (`{recordId}`), compares a single record snapshot; own saves never block; "Load latest version" replaces the overwrite-allowing "Got it". Purchase-invoice create stays whole-key (conservative) | `stale-form-tracker.test.ts`, `stale-form-record-scope.test.ts`; browser B3 scenarios A–D on two tabs |
 | Tokens | Done | 9 undefined `--am-*` tokens mapped to existing design-system tokens (e.g. `--am-interaction`→`--am-blue-700`, `--am-surface-base`→`--am-surface-raised`) | `design-tokens.test.ts`; browser B6: 0 invisible buttons on 11 pages, light/AR + dark/EN |
 
-Checks: `npm test` **630/630** (baseline 579/584); typecheck pass; lint 0 errors / 7 pre-existing warnings; build pass.
+| P1 review fix (PR #1) | Done | Codex P1: `spare-part-persist.ts` and `item-supplier-persist.ts` used raw localStorage, so demo mode could see and overwrite real spare parts and supplier links. Both now use `getBrowserLocalStorage()`; four test-reset helpers too. A tab switched by another tab no longer auto-reloads over an open editor (`workspace-switch-guard.ts`) | `demo-spare-supplier-isolation.test.ts`, `storage-bypass-audit.test.ts`, `workspace-switch-guard.test.ts`; browser B8 Tests A–C |
+
+Checks: `npm test` **643/643** (baseline 579/584); typecheck pass; lint 0 errors / 7 pre-existing warnings; build pass. Remote CI: blocked by the GitHub billing lock on the `Salem-Team` user account.
 
 Carried into Phase 1 from Phase 0: R-1 cross-tab reload for the remaining ~34 stores (RT-09), R-2 concurrent duplicate numbers (RT-30), R-4 conflict detection for other editors, R-5 mixed legacy stock rows; design-system decision R-6 (dark primary contrast 3.68:1).
 

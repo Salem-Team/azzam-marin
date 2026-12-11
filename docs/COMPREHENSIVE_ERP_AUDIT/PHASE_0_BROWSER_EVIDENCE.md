@@ -163,6 +163,49 @@ Mobile viewport 375×812, EN, dark.
 - The exit report again showed 37 demo invoices to discard and 2 real invoices kept. Exit returned to the real workspace with 0 demo keys and 2 real invoices.
 - Viewport reset to desktop; the test origin's preferences were restored to AR/light.
 
+## B8 — Codex P1: spare-part and supplier-link isolation (Tests A, B, C)
+
+**Environment:** production build of the fixed tree on port 3499, rebuilt once after the Test C fix. Browser: the **built-in Claude browser**, two tabs. The user asked for the connected Chrome, but the Claude in Chrome extension reported "not connected" twice. The user then chose the built-in browser. **Chrome itself was not used.**
+
+**Test A — real data protection**
+
+1. Storage was cleared and the real workspace used.
+2. Through the UI, a spare part was created with the "Add spare part" wizard: **`sp-008`**, PN-REAL-UI-1, OEM-REAL-UI-1, "REAL UI PART", item `item-020`.
+3. Through the UI, it was linked to Alexandria Marine Supplies: link **`isl-0001`**, REAL-LINK-CODE, USD 12.
+4. All 18 real keys were snapshotted.
+5. The demo was entered from tab A, with confirmation.
+6. In the demo, `/spare-parts` shows the 7 seed parts and no "REAL UI PART". `/spare-parts/sp-008` shows "Spare part not found".
+7. In the demo, seed part `sp-001` was edited through the UI (OEM → OEM-DEMO-EDIT, name → DEMO EDITED NAME), and a supplier link was created (DEMO-LINK-CODE, USD 99).
+8. Results:
+   - `demo-ws:spare-parts:v1` holds `sp-001` with OEM-DEMO-EDIT.
+   - `demo-ws:item-suppliers:v1` holds **`isl-0001`** (`item-sp-001`, DEMO-LINK-CODE). This is the same ID as the real link, so before the fix it would have replaced it.
+   - The real `item-suppliers:v1` still holds `isl-0001` with REAL-LINK-CODE and 12. The real `sp-001` OEM is still 129470-35150.
+   - Of the real keys, only `client-activity:v1` changed (the "Opened the demo workspace" audit entry).
+
+**Test C — tab switching with unsaved input**
+
+*First run, on the build without the guard.* Tab B had the real `sp-008` edit dialog open with the unsaved name "UNSAVED B EDIT". When tab A entered the demo, tab B reloaded at once and the text was lost. **FAIL**, fixed by `workspace-switch-guard.ts`.
+
+*After the fix:*
+1. Tab B (in the demo) opened the `sp-001` edit dialog and typed "UNSAVED TAB B TEXT".
+2. Tab A exited the demo.
+3. Tab B **did not reload**: its JS marker survived. It showed the alert "The data workspace (real / demo) was switched in another tab. This tab can no longer save. Copy any unsaved text, then reload." with **Reload now**, and the unsaved text stayed in the field.
+4. Saving from tab B was refused with "Could not save spare part in this browser.". No storage key contains "UNSAVED TAB B TEXT" and no demo key was recreated.
+5. **Reload now** brought tab B into the real workspace, showing the original `sp-001` ("Yanmar Oil Filter 6LY2", OEM 129470-35150) and no demo edit.
+6. Idle tab: tab B sat on the `/spare-parts` list with nothing focused. When tab A entered the demo again, tab B reloaded by itself into the demo and did not show "REAL UI PART".
+
+**Test B — demo isolation and removal**
+
+1. The demo pack loaded (37 invoices, 11 shipments, 7 seed spare parts).
+2. The demo spare-part edit survived a reload inside the demo.
+3. On exit, the report showed 37 invoices and 11 shipments to discard (spare parts and links aren't listed; see R-12).
+4. After exit: 0 `demo-ws:` keys, notice "17 demo storage entries discarded".
+5. The real spare-part, item and supplier-link keys are byte-identical to the snapshot. In the UI, `sp-008` shows "REAL UI PART" with REAL-LINK-CODE and no DEMO-LINK-CODE.
+6. The audit log gained only "Opened the demo workspace" and "Closed the demo workspace (… real records unchanged)".
+7. A second enter/exit cycle (12 entries discarded) again left every real business key byte-identical.
+
+**Observation:** React hydration warning #418 appeared once on `/spare-parts` in the demo (risk R-11). It did not recur on the next demo load or in the real workspace.
+
 ## Not run in the browser
 
 | Check | Status | Covered by |
@@ -170,3 +213,5 @@ Mobile viewport 375×812, EN, dark.
 | Legacy cleanup UI (pre-0.7.33 data in real keys) | NOT RUN in the browser | `demo-legacy-refusals.test.ts`, `demo-legacy-cleanup.test.ts` |
 | Backup export download and file-picker restore | NOT RUN in the browser | `storage-workspace.test.ts`. A successful restore now also reloads every tab. |
 | Purchase-invoice create dialog across two tabs | NOT RUN in the browser | See R-3 |
+| Scenarios A–D after the P1 fix | NOT RE-RUN in the browser (sales conflict path unchanged) | `stale-form-record-scope.test.ts` |
+| Any test in the user's Chrome | NOT RUN: the Claude in Chrome extension was not connected | Built-in browser used, at the user's choice |

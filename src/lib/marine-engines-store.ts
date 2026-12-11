@@ -8,8 +8,10 @@ import {
   currentActivityActor,
 } from "@/lib/activity-actor";
 import {
+  getBrowserLocalStorage,
   scheduleStoreEmit,
-  nowIso } from "@/lib/browser-entity-store";
+  nowIso,
+} from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import {
   loadMarineEnginesFromStorage,
@@ -434,7 +436,7 @@ export function __resetMarineEnginesStoreForTests(
   lastPersistError = null;
   if (canUseBrowserStorage()) {
     try {
-      globalThis.localStorage?.removeItem(
+      getBrowserLocalStorage()?.removeItem(
         "azzam-marine:marine-engines:v1",
       );
     } catch {

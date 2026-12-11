@@ -836,7 +836,7 @@ export function __resetItemsStoreForTests(
   lastPersistError = null;
   if (canUseBrowserStorage()) {
     try {
-      globalThis.localStorage?.removeItem("azzam-marine:items:v1");
+      getBrowserLocalStorage()?.removeItem("azzam-marine:items:v1");
     } catch {
       /* ignore */
     }

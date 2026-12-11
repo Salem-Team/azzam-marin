@@ -38,3 +38,22 @@ Totals: 24 checks, 0 FAIL. All 24 pass at the level stated in their row. Qualifi
 - PH0-22: the browser file restore was not driven.
 - PH0-23: the remote CI run is NOT VERIFIED.
 - PH0-06/07/11/12/13: unit-tested only.
+
+## Addendum — Codex P1 finding on PR #1 (spare-part / supplier-link storage)
+
+Browser runs used the built-in Claude browser, because the Claude in Chrome extension was not connected.
+
+| ID | Check | Status | Unit evidence | Browser evidence |
+|---|---|---|---|---|
+| PH0-P1-01 | Spare-part persistence uses workspace storage | PASS | `storage-bypass-audit.test.ts`; `demo-spare-supplier-isolation.test.ts` | B8: demo spare-part edit landed only in `demo-ws:spare-parts:v1` |
+| PH0-P1-02 | Supplier-link persistence uses workspace storage | PASS | same | B8: demo link (id `isl-0001`, same id as the real link) landed only in `demo-ws:item-suppliers:v1` |
+| PH0-P1-03 | Real spare parts and links not visible in the demo | PASS | isolation test | B8: real `sp-008` "Spare part not found" in the demo; the demo list shows 7 seed parts and no real part |
+| PH0-P1-04 | Real records byte-identical after demo operations and exit | PASS | isolation test (`realSnapshot` deepEqual) | B8: 18 real keys snapshotted; after demo edits, the exit and a blocked save, only `client-activity:v1` changed (enter/exit audit entries) |
+| PH0-P1-05 | Demo records discarded on exit | PASS | isolation test | B8: 0 `demo-ws:` keys after exit; tab B after reload shows the original `sp-001` |
+| PH0-P1-06 | Reload keeps isolation | PASS | isolation test (demo reload) | B8: the demo edit survives a demo reload; the real workspace shows real data after reload |
+| PH0-P1-07 | No other business-data storage bypass | PASS | `storage-bypass-audit.test.ts` (allow-list scan + IndexedDB) | — |
+| PH0-P1-08 | Workspace switch does not silently drop unsaved input | PASS (after fix) | `workspace-switch-guard.test.ts` | B8: before the fix, tab B's unsaved edit was lost on auto-reload (FAIL). After the fix, tab B keeps the text, shows the alert, and the save is refused with nothing written; Reload now works. An idle tab still auto-reloads |
+| PH0-P1-09 | Backup unaffected | PASS | isolation test (backup holds real values, no demo copies); existing `storage-workspace.test.ts` | — |
+| PH0-P1-10 | Legacy records stay safe | PASS | existing `demo-legacy-*.test.ts` unchanged and green | — |
+
+Scenarios A–D (PH0-18 to PH0-21) were not repeated in the browser after this change. The sales-invoice conflict path is untouched: the bridge change only affects the workspace-flag and reload-signal events. Their unit tests are green in the 643/643 run.

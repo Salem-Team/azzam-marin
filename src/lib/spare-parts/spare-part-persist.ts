@@ -3,6 +3,7 @@
  * Linked CatalogItem spine stays in items-store.
  */
 
+import { getBrowserLocalStorage } from "@/lib/browser-entity-store";
 import {
   codesFromTypedReferences,
   dedupeTypedReferences,
@@ -43,13 +44,9 @@ export const COMPATIBILITY_DEGREES: readonly CompatibilityDegreeId[] = [
   "functional",
 ];
 
+/** Active storage workspace (real or demo) — never raw localStorage. */
 function getLocalStorage(): Storage | null {
-  try {
-    if (typeof globalThis === "undefined") return null;
-    return (globalThis as { localStorage?: Storage }).localStorage ?? null;
-  } catch {
-    return null;
-  }
+  return getBrowserLocalStorage();
 }
 
 function isPartCategory(value: unknown): value is PartCategoryId {

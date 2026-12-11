@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { scheduleStoreEmit } from "@/lib/browser-entity-store";
+import { getBrowserLocalStorage, scheduleStoreEmit } from "@/lib/browser-entity-store";
 
 import { SPARE_PARTS } from "@/config/mock-catalog";
 import { getCountryLabel } from "@/lib/world-countries";
@@ -860,7 +860,7 @@ export function __resetSparePartsStoreForTests(
   lastPersistError = null;
   if (canUseBrowserStorage()) {
     try {
-      globalThis.localStorage?.removeItem(
+      getBrowserLocalStorage()?.removeItem(
         "azzam-marine:spare-parts:v1",
       );
     } catch {
