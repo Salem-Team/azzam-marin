@@ -131,6 +131,8 @@ export interface PartnerStatementRow {
   capitalBalance: number;
   entitlementToDate: number;
   distributedToDate: number;
+  /** All posted withdrawals (every classification) up to range end. */
+  withdrawalsToDate: number;
   outstandingDue: number;
 }
 

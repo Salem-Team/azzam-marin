@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
-import { CheckCircle2, CircleAlert } from "lucide-react";
+import { CheckCircle2, CircleAlert, Trash2 } from "lucide-react";
 
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
@@ -20,7 +20,12 @@ import {
   computePostedCapitalForPartner,
   contributionAmountForOwnershipPercent,
   createPartner,
+  deletePartner,
   EMPTY_PARTNER_FORM,
+  getPartnerById,
+  partnerHasLedger,
+  setPartnerStatus,
+  updatePartner,
   listOwnershipSchedule,
   listProfitDistributions,
   partnerStatement,
@@ -43,6 +48,8 @@ import type { Locale } from "@/types/i18n";
 
 export type PartnerDialogKind =
   | "partner"
+  | "edit"
+  | "delete"
   | "contribution"
   | "withdrawal"
   | "distribution"
@@ -228,21 +235,37 @@ function parseTreasury(value: string) {
 /* ─────────────────────────── Partner profile ─────────────────────────── */
 
 function PartnerProfileDialog({
+  editId,
   onClose,
   onCreated,
 }: {
+  /** When set the dialog edits this partner instead of creating one. */
+  editId?: string;
   onClose: () => void;
   onCreated: (partnerId: string) => void;
 }) {
   const { locale } = useLocale();
   const toast = useToast();
-  const [form, setForm] = useState<PartnerFormValues>(() => ({
-    ...EMPTY_PARTNER_FORM,
-    entryDate: todayIsoDate(),
-  }));
+  const existing = useMemo(() => (editId ? getPartnerById(editId) : undefined), [editId]);
+  const [form, setForm] = useState<PartnerFormValues>(() =>
+    existing
+      ? {
+          code: existing.code,
+          nameEn: existing.nameEn,
+          nameAr: existing.nameAr,
+          phone: existing.phone,
+          email: existing.email,
+          addressEn: existing.addressEn,
+          addressAr: existing.addressAr,
+          entryDate: existing.entryDate,
+          status: existing.status,
+          notes: existing.notes,
+        }
+      : { ...EMPTY_PARTNER_FORM, entryDate: todayIsoDate() },
+  );
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
-  const nextCode = useMemo(() => peekNextPartnerCode(), []);
+  const nextCode = useMemo(() => existing?.code ?? peekNextPartnerCode(), [existing]);
   const set = (patch: Partial<PartnerFormValues>) => setForm((f) => ({ ...f, ...patch }));
   const missing = !form.nameEn.trim() || !form.nameAr.trim() || !form.phone.trim() || !form.entryDate;
 
@@ -253,6 +276,12 @@ function PartnerProfileDialog({
       return;
     }
     try {
+      if (existing) {
+        updatePartner(existing.id, form);
+        toast.push(`${tp(locale, "ptr.crud.toast.updated")} · ${existing.code}`);
+        onClose();
+        return;
+      }
       const created = createPartner(form);
       toast.push(`${tp(locale, "ptr.toast.partner")} · ${created.code}`);
       onCreated(created.id);
@@ -267,7 +296,7 @@ function PartnerProfileDialog({
     <ModalDialog
       open
       onClose={onClose}
-      title={tp(locale, "ptr.dlg.partner")}
+      title={tp(locale, existing ? "ptr.crud.editTitle" : "ptr.dlg.partner")}
       size="lg"
       footer={<DialogFooter onCancel={onClose} onSubmit={submit} submitLabel={tp(locale, "ptr.dlg.save")} />}
     >
@@ -290,7 +319,7 @@ function PartnerProfileDialog({
             dir="ltr"
             value={form.nameEn}
             onChange={(e) => set({ nameEn: e.target.value })}
-            autoFocus
+            autoFocus={!existing}
           />
         </Field>
         <Field label={tp(locale, "ptr.f.nameAr")} required>
@@ -1137,6 +1166,94 @@ function ScheduleDialog({
   );
 }
 
+/* ─────────────────────────── Delete partner ─────────────────────────── */
+
+function DeletePartnerDialog({
+  partnerId,
+  onClose,
+  onDeleted,
+}: {
+  partnerId: string;
+  onClose: () => void;
+  onDeleted: () => void;
+}) {
+  const { locale } = useLocale();
+  const toast = useToast();
+  const partner = useMemo(() => getPartnerById(partnerId), [partnerId]);
+  const blocked = useMemo(() => partnerHasLedger(partnerId), [partnerId]);
+  const [error, setError] = useState<string | null>(null);
+  if (!partner) return null;
+  const name = partnerName(partner, locale);
+
+  function remove() {
+    try {
+      deletePartner(partnerId);
+      toast.push(`${tp(locale, "ptr.crud.toast.deleted")} · ${partner!.code}`);
+      onDeleted();
+    } catch (e) {
+      setError(partnerErrorMessage(locale, e));
+    }
+  }
+
+  function deactivate() {
+    setPartnerStatus(partnerId, "inactive");
+    toast.push(tp(locale, "ptr.d.toast.status"));
+    onClose();
+  }
+
+  return (
+    <ModalDialog
+      open
+      onClose={onClose}
+      title={tp(locale, "ptr.crud.deleteTitle")}
+      size="md"
+      footer={
+        <>
+          <button type="button" className="am-btn am-btn--secondary am-focus-ring" onClick={onClose}>
+            {tp(locale, "ptr.dlg.cancel")}
+          </button>
+          {blocked ? (
+            partner.status === "active" ? (
+              <button type="button" className="am-btn am-btn--primary am-focus-ring" onClick={deactivate}>
+                {tp(locale, "ptr.crud.deactivateInstead")}
+              </button>
+            ) : null
+          ) : (
+            <button
+              type="button"
+              className="am-btn am-focus-ring bg-[var(--am-danger-600)] text-white hover:bg-[color-mix(in_srgb,var(--am-danger-600)_88%,black)]"
+              onClick={remove}
+            >
+              <Trash2 className="size-4" aria-hidden />
+              {tp(locale, "ptr.crud.delete")}
+            </button>
+          )}
+        </>
+      }
+    >
+      <div className="flex flex-col items-center gap-3 text-center">
+        <span
+          className={cn(
+            "inline-flex size-12 items-center justify-center rounded-full",
+            blocked
+              ? "bg-[color-mix(in_srgb,var(--am-warning-600)_15%,var(--am-surface-raised))] text-[var(--am-warning-600)]"
+              : "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] text-[var(--am-danger-600)]",
+          )}
+        >
+          {blocked ? <CircleAlert className="size-6" aria-hidden /> : <Trash2 className="size-6" aria-hidden />}
+        </span>
+        <p className="text-[14px] font-bold text-[var(--am-text-primary)]">
+          {name} <span dir="ltr" className="text-[var(--am-text-muted)]">· {partner.code}</span>
+        </p>
+        <p className="max-w-sm text-[12.5px] leading-relaxed text-[var(--am-text-secondary)]">
+          {tp(locale, blocked ? "ptr.crud.deleteBlocked" : "ptr.crud.deleteConfirm")}
+        </p>
+        <ErrorLine message={error} />
+      </div>
+    </ModalDialog>
+  );
+}
+
 /* ─────────────────────────── Host ─────────────────────────── */
 
 export function PartnerDialogs({
@@ -1145,13 +1262,22 @@ export function PartnerDialogs({
   partnerId,
   onClose,
   onOpen,
+  onDeleted,
 }: {
   kind: PartnerDialogKind | null;
   rows: readonly PartnerCapitalSummaryRow[];
   partnerId?: string;
   onClose: () => void;
   onOpen: (kind: PartnerDialogKind, partnerId?: string) => void;
+  /** Called after a partner is deleted (defaults to closing). */
+  onDeleted?: () => void;
 }) {
+  if (kind === "edit" && partnerId) {
+    return <PartnerProfileDialog editId={partnerId} onClose={onClose} onCreated={onClose} />;
+  }
+  if (kind === "delete" && partnerId) {
+    return <DeletePartnerDialog partnerId={partnerId} onClose={onClose} onDeleted={onDeleted ?? onClose} />;
+  }
   if (kind === "partner") {
     return (
       <PartnerProfileDialog

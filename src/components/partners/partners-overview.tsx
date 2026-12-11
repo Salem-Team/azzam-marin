@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
@@ -21,12 +20,14 @@ import {
   HandCoins,
   Landmark,
   LineChart as LineChartIcon,
+  Pencil,
   PieChart as PieIcon,
   Plus,
   Scale,
   Search,
   ShieldCheck,
   Table2,
+  Trash2,
   UserPlus,
   Users,
   Wallet,
@@ -38,6 +39,7 @@ import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { DonutChartPanel } from "@/components/dashboard/donut-chart-panel";
 import { KpiTile } from "@/components/dashboard/kpi-tile";
+import { BANNER_BUTTON_CLASS, ModuleBanner } from "@/components/dashboard/module-banner";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { RecordCardLink, RecordTableRow, StretchedRecordLink } from "@/components/ui/record-row";
@@ -113,55 +115,26 @@ function PartnersBanner({
   onPeriod: (next: DateRangeValue) => void;
   onAdd: () => void;
 }) {
-  const { locale, dir } = useLocale();
-  const rtl = dir === "rtl";
+  const { locale } = useLocale();
   return (
-    <section className="am-dash-banner relative h-[96px] overflow-hidden rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-navy-900)] shadow-[var(--am-shadow-md)] sm:h-[100px] lg:h-[104px]">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[12px]">
-        <Image
-          src="/brand/dashboard-welcome-banner.jpg"
-          alt=""
-          fill
-          priority
-          className={cn("object-cover", rtl ? "object-[18%_48%]" : "object-[82%_48%]")}
-          sizes="(max-width: 1023px) 100vw, 1400px"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background: rtl
-              ? "linear-gradient(270deg, #031f43 0%, #031f43 26%, rgba(3,31,67,0.9) 36%, rgba(6,43,87,0.5) 54%, rgba(6,43,87,0.15) 70%, transparent 86%)"
-              : "linear-gradient(90deg, #031f43 0%, #031f43 26%, rgba(3,31,67,0.9) 36%, rgba(6,43,87,0.5) 54%, rgba(6,43,87,0.15) 70%, transparent 86%)",
-          }}
-        />
-      </div>
-      <div className="relative z-[2] flex h-full items-center justify-between gap-3 px-3.5 py-2.5 sm:px-5">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="hidden size-12 shrink-0 items-center justify-center rounded-full bg-white/12 text-white ring-2 ring-white/30 sm:inline-flex lg:size-14">
-            <Landmark className="size-6 lg:size-7" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <h1 className="truncate text-[19px] font-bold leading-tight text-white sm:text-[23px] lg:text-[26px]">
-              {tp(locale, "ptr.title")}
-            </h1>
-            <p className="mt-1 truncate text-[11.5px] font-medium text-white/85 sm:text-[12.5px]">
-              {tp(locale, "ptr.tagline")}
-            </p>
-          </div>
-        </div>
-        <div className="relative z-[3] flex shrink-0 items-start gap-1.5 self-start sm:gap-2">
+    <ModuleBanner
+      title={tp(locale, "ptr.title")}
+      subtitle={tp(locale, "ptr.tagline")}
+      leading={
+        <span className="inline-flex size-12 items-center justify-center rounded-full bg-white/12 text-white ring-2 ring-white/30 lg:size-14">
+          <Landmark className="size-6 lg:size-7" aria-hidden />
+        </span>
+      }
+      actions={
+        <>
           <DateRangeFilter value={period} onChange={onPeriod} tone="onNavy" />
-          <button
-            type="button"
-            onClick={onAdd}
-            className="am-focus-ring inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-white px-3 text-[12.5px] font-bold text-[var(--am-navy-900)] shadow-[var(--am-shadow-sm)] am-transition-colors hover:bg-[color-mix(in_srgb,white_88%,var(--am-blue-700))]"
-          >
+          <button type="button" onClick={onAdd} className={BANNER_BUTTON_CLASS}>
             <Plus className="size-4" aria-hidden />
             <span className="hidden sm:inline">{tp(locale, "ptr.addPartner")}</span>
           </button>
-        </div>
-      </div>
-    </section>
+        </>
+      }
+    />
   );
 }
 
@@ -544,6 +517,37 @@ function OperationsCard({
   );
 }
 
+function RowActions({ name, onEdit, onDelete }: { name: string; onEdit: () => void; onDelete: () => void }) {
+  const { locale } = useLocale();
+  const btn =
+    "am-focus-ring inline-flex size-8 items-center justify-center rounded-[8px] text-[var(--am-text-secondary)] am-transition-colors";
+  return (
+    <div className="flex items-center justify-center gap-0.5">
+      <button
+        type="button"
+        onClick={onEdit}
+        aria-label={`${tp(locale, "ptr.crud.edit")} ${name}`}
+        title={tp(locale, "ptr.crud.edit")}
+        className={cn(btn, "hover:bg-[var(--am-blue-100)] hover:text-[var(--am-blue-700)]")}
+      >
+        <Pencil className="size-4" aria-hidden />
+      </button>
+      <button
+        type="button"
+        onClick={onDelete}
+        aria-label={`${tp(locale, "ptr.crud.delete")} ${name}`}
+        title={tp(locale, "ptr.crud.delete")}
+        className={cn(
+          btn,
+          "hover:bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] hover:text-[var(--am-danger-600)]",
+        )}
+      >
+        <Trash2 className="size-4" aria-hidden />
+      </button>
+    </div>
+  );
+}
+
 /* ─────────────────────────── Partners table ─────────────────────────── */
 
 type StatusFilter = "all" | "active" | "inactive";
@@ -554,12 +558,14 @@ function PartnersTableCard({
   canSee,
   getExportModel,
   onAdd,
+  onRowAction,
 }: {
   dash: PartnersCapitalDashboard;
   money: Money;
   canSee: boolean;
   getExportModel: () => DocumentExportModel | null;
   onAdd: () => void;
+  onRowAction: (kind: "edit" | "delete", partnerId: string) => void;
 }) {
   const { locale } = useLocale();
   const [query, setQuery] = useState("");
@@ -676,6 +682,9 @@ function PartnersTableCard({
                   <th className={cn(th, "text-end")}>{tp(locale, "ptr.table.withdrawals")}</th>
                   <th className={cn(th, "text-end")}>{tp(locale, "ptr.table.outstanding")}</th>
                   <th className={cn(th, "text-end")}>{tp(locale, "ptr.table.balance")}</th>
+                  <th className={cn(th, "w-[72px] text-center")}>
+                    <span className="sr-only">{tp(locale, "ptr.crud.actions")}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -749,6 +758,9 @@ function PartnersTableCard({
                       <td className={cn(num, "font-semibold text-[var(--am-text-primary)]")} dir="ltr">
                         {money(r.closingBalance)}
                       </td>
+                      <td className="relative z-[2] px-1.5 py-2.5" data-row-ignore>
+                        <RowActions name={name} onEdit={() => onRowAction("edit", r.partnerId)} onDelete={() => onRowAction("delete", r.partnerId)} />
+                      </td>
                     </RecordTableRow>
                   );
                 })}
@@ -765,6 +777,7 @@ function PartnersTableCard({
                   <td className={num} dir="ltr">{money(totals.withdrawals)}</td>
                   <td className={num} dir="ltr">{money(totals.outstanding)}</td>
                   <td className={num} dir="ltr">{money(totals.balance)}</td>
+                  <td />
                 </tr>
               </tfoot>
             </table>
@@ -775,8 +788,11 @@ function PartnersTableCard({
             {rows.map((r, i) => {
               const name = partnerName(r, locale);
               return (
-                <li key={r.partnerId}>
-                  <RecordCardLink href={partnerDetailsHref(r.partnerId)} label={`${r.partnerCode} — ${name}`} className="px-3.5 py-3">
+                <li key={r.partnerId} className="relative">
+                  <div className="absolute end-2 top-2 z-[2]">
+                    <RowActions name={name} onEdit={() => onRowAction("edit", r.partnerId)} onDelete={() => onRowAction("delete", r.partnerId)} />
+                  </div>
+                  <RecordCardLink href={partnerDetailsHref(r.partnerId)} label={`${r.partnerCode} — ${name}`} className="px-3.5 py-3 pe-20">
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex min-w-0 items-center gap-2.5">
                         <span
@@ -1018,6 +1034,7 @@ export function PartnersOverview() {
             canSee={canSee}
             getExportModel={getExportModel}
             onAdd={() => setDialog({ kind: "partner" })}
+            onRowAction={(kind, partnerId) => setDialog({ kind, partnerId })}
           />
         </div>
         <div className="min-h-0 min-w-0">

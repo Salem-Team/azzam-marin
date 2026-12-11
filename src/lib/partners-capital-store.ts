@@ -968,8 +968,162 @@ export function partnerStatement(
     capitalBalance: netCapitalForPartner(partner.id, to),
     entitlementToDate: pos.entitlement,
     distributedToDate: pos.paid,
+    withdrawalsToDate: round2(
+      withdrawals
+        .filter((w) => w.partnerId === partner.id && w.status === "posted" && w.withdrawalDate <= to)
+        .reduce((sum, w) => sum + withdrawalEgp(w), 0),
+    ),
     outstandingDue: pos.outstanding,
   };
+}
+
+export type PartnerLedgerKind =
+  | "contribution"
+  | "allocation"
+  | WithdrawalClassification;
+
+export interface PartnerLedgerRow {
+  id: string;
+  date: string;
+  kind: PartnerLedgerKind;
+  /** Original transaction amount / currency (allocations are EGP). */
+  amount: number;
+  currency: "USD" | "EGP";
+  /** Signed effect on the partner balance in EGP base (null = FX missing). */
+  effectEgp: number | null;
+  balance: number;
+  reference: string;
+  /** Fiscal year code for allocations. */
+  period?: string;
+}
+
+/** Dated movements with running balance — statement drill-down (TA2-PIC-06). */
+export function partnerLedger(
+  partnerId: string,
+  range?: { from?: string; to?: string },
+): { opening: number; rows: PartnerLedgerRow[]; closing: number } {
+  ensureHydrated();
+  const stmt = partnerStatement(partnerId, range);
+  const from = range?.from?.slice(0, 10);
+  const to = (range?.to ?? todayIsoDate()).slice(0, 10);
+  if (!stmt) return { opening: 0, rows: [], closing: 0 };
+  const raw: Omit<PartnerLedgerRow, "balance">[] = [];
+  for (const c of contributions) {
+    if (c.partnerId !== partnerId || c.status !== "posted") continue;
+    if (!inDateRange(c.contributionDate, from, to)) continue;
+    const egp = baseEgp(c.amount, c.currency, c.contributionDate);
+    raw.push({
+      id: c.id,
+      date: c.contributionDate,
+      kind: "contribution",
+      amount: c.amount,
+      currency: c.currency,
+      effectEgp: egp,
+      reference: c.reference,
+    });
+  }
+  for (const w of withdrawals) {
+    if (w.partnerId !== partnerId || w.status !== "posted") continue;
+    if (!inDateRange(w.withdrawalDate, from, to)) continue;
+    const egp = baseEgp(w.amount, w.currency, w.withdrawalDate);
+    raw.push({
+      id: w.id,
+      date: w.withdrawalDate,
+      kind: w.classification,
+      amount: w.amount,
+      currency: w.currency,
+      effectEgp: egp == null ? null : -egp,
+      reference: w.reference,
+    });
+  }
+  for (const d of distributions) {
+    const line = d.lines.find((l) => l.partnerId === partnerId);
+    if (!line || !inDateRange(d.distributionDate, from, to)) continue;
+    raw.push({
+      id: d.id,
+      date: d.distributionDate,
+      kind: "allocation",
+      amount: line.allocatedAmount,
+      currency: "EGP",
+      effectEgp: line.allocatedAmount,
+      reference: d.fiscalYearCode,
+      period: d.fiscalYearCode,
+    });
+  }
+  raw.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  let balance = stmt.openingBalance;
+  const rows = raw.map((r) => {
+    balance = round2(balance + (r.effectEgp ?? 0));
+    return { ...r, balance };
+  });
+  return { opening: stmt.openingBalance, rows, closing: stmt.closingBalance };
+}
+
+/** True when the partner has any capital / profit / ownership history. */
+export function partnerHasLedger(id: string): boolean {
+  ensureHydrated();
+  return (
+    contributions.some((c) => c.partnerId === id) ||
+    withdrawals.some((w) => w.partnerId === id) ||
+    distributions.some((d) => d.lines.some((l) => l.partnerId === id)) ||
+    ownershipEntries.some((e) => id in e.partnerPercentages)
+  );
+}
+
+/** Edit profile fields. Code is system-assigned and never changes. */
+export function updatePartner(id: string, values: PartnerFormValues): PartnerRecord {
+  ensureHydrated();
+  const existing = getPartnerById(id);
+  if (!existing) throw new Error("partner-not-found");
+  if (!values.nameEn.trim() || !values.nameAr.trim()) throw new Error("required");
+  const next = normalizePartner({
+    ...existing,
+    ...values,
+    id: existing.id,
+    code: existing.code,
+    createdAt: existing.createdAt,
+    updatedAt: nowIso(),
+  });
+  partners = partners.map((p) => (p.id === existing.id ? next : p));
+  saveJsonRecords(PARTNERS_KEY, partners, normalizePartner);
+  emit();
+  try {
+    logClientActivity({
+      entityType: "partner",
+      entityId: existing.id,
+      action: "update",
+      summaryEn: `Updated partner ${existing.code}`,
+      summaryAr: `تعديل بيانات الشريك ${existing.code}`,
+    });
+  } catch {
+    /* ignore */
+  }
+  return next;
+}
+
+/**
+ * Delete a partner profile. Blocked once any capital / profit / ownership
+ * history exists (TA2-PIC-02-10, AC-03 append-only) — deactivate instead.
+ */
+export function deletePartner(id: string): void {
+  ensureHydrated();
+  const existing = getPartnerById(id);
+  if (!existing) throw new Error("partner-not-found");
+  if (partnerHasLedger(existing.id)) throw new Error("partner-has-ledger");
+  partners = partners.filter((p) => p.id !== existing.id);
+  saveJsonRecords(PARTNERS_KEY, partners, normalizePartner);
+  emit();
+  try {
+    logClientActivity({
+      entityType: "partner",
+      entityId: existing.id,
+      action: "delete",
+      summaryEn: `Deleted partner ${existing.code} (no ledger history)`,
+      summaryAr: `حذف الشريك ${existing.code} (بدون حركات)`,
+    });
+  } catch {
+    /* ignore */
+  }
 }
 
 export function setPartnerStatus(

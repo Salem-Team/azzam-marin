@@ -23,8 +23,12 @@ import {
   computeTotalPostedPartnerCapital,
   contributionAmountForOwnershipPercent,
   createPartner,
+  deletePartner,
+  getPartnerById,
+  updatePartner,
   EMPTY_PARTNER_FORM,
   getOwnershipMethod,
+  partnerLedger,
   partnerStatement,
   peekNextPartnerCode,
   recordPartnerShare,
@@ -388,5 +392,41 @@ describe("partners-capital-store", () => {
         }),
       (e: unknown) => e instanceof Error && e.message === "no-ownership",
     );
+  });
+
+  it("ledger running balance reconciles with the statement closing", () => {
+    const a = createPartner({ ...baseForm, nameEn: "A", nameAr: "أ" });
+    appendContribution({ partnerId: a.id, amount: 1_000, contributionDate: "2026-01-02" });
+    appendContribution({ partnerId: a.id, amount: 500, contributionDate: "2026-03-02" });
+    recordProfitDistribution({
+      fiscalYearId: "fy",
+      fiscalYearCode: "FY",
+      distributableProfit: 300,
+      distributionDate: "2026-04-01",
+    });
+    recordPartnerWithdrawal({
+      partnerId: a.id,
+      amount: 100,
+      classification: "approved_profit_distribution",
+      withdrawalDate: "2026-05-01",
+    });
+    const ledger = partnerLedger(a.id, { from: "2026-02-01", to: "2026-12-31" });
+    assert.equal(ledger.opening, 1_000);
+    assert.deepEqual(ledger.rows.map((r) => r.kind), ["contribution", "allocation", "approved_profit_distribution"]);
+    assert.equal(ledger.rows.at(-1)?.balance, ledger.closing);
+    assert.equal(ledger.closing, 1_700);
+  });
+
+  it("edits profile (code fixed) and deletes only partners without history", () => {
+    const a = createPartner({ ...baseForm, nameEn: "A", nameAr: "أ" });
+    const b = createPartner({ ...baseForm, nameEn: "B", nameAr: "ب" });
+    const edited = updatePartner(a.id, { ...baseForm, code: "HACK", nameEn: "A2", nameAr: "أ٢", phone: "123" });
+    assert.equal(edited.nameEn, "A2");
+    assert.equal(edited.code, a.code);
+    appendContribution({ partnerId: a.id, amount: 100 });
+    assert.throws(() => deletePartner(a.id), (e: unknown) => e instanceof Error && e.message === "partner-has-ledger");
+    deletePartner(b.id);
+    assert.equal(getPartnerById(b.id), undefined);
+    assert.ok(getPartnerById(a.id));
   });
 });
