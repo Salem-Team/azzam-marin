@@ -6,6 +6,8 @@ import {
   scheduleStoreEmit,
   getBrowserLocalStorage,
   nowIso,
+  isStorageKeyWriteBlocked,
+  quarantineStoredPayload,
 } from "@/lib/browser-entity-store";
 import { announceEntityWrite } from "@/lib/cross-tab-sync";
 import { logClientActivity } from "@/lib/log-client-activity";
@@ -111,6 +113,8 @@ function normalizeMovement(m: StockMovement): StockMovement {
 function persist() {
   const storage = getBrowserLocalStorage();
   if (!storage) return;
+  // Unreadable ledger that could not be preserved: never overwrite it (AM-09).
+  if (isStorageKeyWriteBlocked(STORAGE_KEY)) return;
   try {
     const payload: { version: 1 } & PersistedStock = {
       version: 1,
@@ -134,14 +138,29 @@ function readPersistedStock(): {
     const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return { balances: [], movements: [] };
     const parsed = JSON.parse(raw) as PersistedStock & { version?: number };
-    if (parsed?.version !== 1) return { balances: [], movements: [] };
+    if (parsed?.version !== 1) {
+      quarantineStoredPayload(storage, STORAGE_KEY, raw, "unsupported-version");
+      return { balances: [], movements: [] };
+    }
+    const rawBalances = Array.isArray(parsed.balances) ? parsed.balances : [];
+    const rawMovements = Array.isArray(parsed.movements) ? parsed.movements : [];
+    const balancesOk = rawBalances.filter(isBalance);
+    const movementsOk = rawMovements.filter(isMovement);
+    if (
+      balancesOk.length !== rawBalances.length ||
+      movementsOk.length !== rawMovements.length ||
+      (parsed.balances != null && !Array.isArray(parsed.balances)) ||
+      (parsed.movements != null && !Array.isArray(parsed.movements))
+    ) {
+      quarantineStoredPayload(storage, STORAGE_KEY, raw, "invalid-records");
+    }
     return {
-      balances: (parsed.balances ?? []).filter(isBalance).map(normalizeBalance),
-      movements: (parsed.movements ?? [])
-        .filter(isMovement)
-        .map(normalizeMovement),
+      balances: balancesOk.map(normalizeBalance),
+      movements: movementsOk.map(normalizeMovement),
     };
   } catch {
+    const raw = storage.getItem(STORAGE_KEY);
+    if (raw) quarantineStoredPayload(storage, STORAGE_KEY, raw, "unparseable");
     return { balances: [], movements: [] };
   }
 }
@@ -733,57 +752,90 @@ export function isDemoStockMovement(movement: StockMovement): boolean {
   return movement.referenceType === DEMO_STOCK_REFERENCE_TYPE;
 }
 
+/** A balance seeded by an older build (no movement), with its seeded qty. */
+export type LegacyStockSeedRow = {
+  warehouseId: string;
+  itemId: string;
+  qty: number;
+};
+
+const stockPairKey = (w: string, i: string) => `${w}::${i}`;
+
+/** Pairs that have at least one non-demo movement (either side of a transfer). */
+function pairsWithRealHistory(): Set<string> {
+  return new Set(
+    movements
+      .filter((m) => !isDemoStockMovement(m))
+      .flatMap((m) =>
+        m.toWarehouseId
+          ? [stockPairKey(m.warehouseId, m.itemId), stockPairKey(m.toWarehouseId, m.itemId)]
+          : [stockPairKey(m.warehouseId, m.itemId)],
+      ),
+  );
+}
+
 /**
- * Warehouse/item pairs where removing demo receipts would push the balance
- * below zero (real issues consumed demo stock). Empty = safe to remove.
+ * Demo quantity to take out of each balance: demo receipts plus, for legacy
+ * seeded rows that later got real movements, the known seeded quantity
+ * (Codex P1 — the seed is not in the ledger, so keeping it inflates stock).
+ * Legacy rows without real history are dropped whole and are not listed.
  */
-export function demoStockRemovalConflicts(): string[] {
-  ensureHydrated();
+function demoQtyToRemove(
+  legacyRows: ReadonlyArray<LegacyStockSeedRow>,
+  withHistory: Set<string>,
+): Map<string, number> {
   const delta = new Map<string, number>();
   for (const m of movements) {
     if (!isDemoStockMovement(m)) continue;
-    const k = `${m.warehouseId}/${m.itemId}`;
+    const k = stockPairKey(m.warehouseId, m.itemId);
     delta.set(k, (delta.get(k) ?? 0) + m.qty);
   }
+  for (const row of legacyRows) {
+    const k = stockPairKey(row.warehouseId, row.itemId);
+    if (!withHistory.has(k)) continue;
+    delta.set(k, (delta.get(k) ?? 0) + row.qty);
+  }
+  return delta;
+}
+
+/**
+ * Warehouse/item pairs where removing demo stock (demo receipts and legacy
+ * seeded quantities) would push the balance below zero, i.e. real issues
+ * consumed demo stock. Empty = safe to remove.
+ */
+export function demoStockRemovalConflicts(
+  legacyRows: ReadonlyArray<LegacyStockSeedRow> = [],
+): string[] {
+  ensureHydrated();
+  const delta = demoQtyToRemove(legacyRows, pairsWithRealHistory());
   const conflicts: string[] = [];
   for (const b of balances) {
-    const k = `${b.warehouseId}/${b.itemId}`;
-    const d = delta.get(k);
-    if (d != null && b.qty - d < -0.0001) conflicts.push(k);
+    const d = delta.get(stockPairKey(b.warehouseId, b.itemId));
+    if (d != null && b.qty - d < -0.0001) conflicts.push(`${b.warehouseId}/${b.itemId}`);
   }
   return conflicts;
 }
 
 /**
- * Demo mode only: reverses demo stock receipts (movement + balance) and,
- * for browsers seeded by older builds, drops `legacyRows` balances that
- * have no movement history at all. Returns how many rows changed.
+ * Reverses demo stock receipts (movement + balance). For browsers seeded by
+ * older builds, `legacyRows` balances with no real movement are dropped and
+ * those with real movements lose exactly the seeded quantity. Callers must
+ * check `demoStockRemovalConflicts(legacyRows)` first. Returns rows changed.
  */
 export function removeDemoStock(
-  legacyRows: ReadonlyArray<{ warehouseId: string; itemId: string }> = [],
+  legacyRows: ReadonlyArray<LegacyStockSeedRow> = [],
 ): number {
   ensureHydrated();
   const demo = movements.filter(isDemoStockMovement);
   const remaining = movements.filter((m) => !isDemoStockMovement(m));
-  const key = (w: string, i: string) => `${w}::${i}`;
-  const qtyDelta = new Map<string, number>();
-  for (const m of demo) {
-    const k = key(m.warehouseId, m.itemId);
-    qtyDelta.set(k, (qtyDelta.get(k) ?? 0) + m.qty);
-  }
-  const withHistory = new Set(
-    remaining.flatMap((m) =>
-      m.toWarehouseId
-        ? [key(m.warehouseId, m.itemId), key(m.toWarehouseId, m.itemId)]
-        : [key(m.warehouseId, m.itemId)],
-    ),
-  );
-  const legacy = new Set(legacyRows.map((r) => key(r.warehouseId, r.itemId)));
+  const withHistory = pairsWithRealHistory();
+  const qtyDelta = demoQtyToRemove(legacyRows, withHistory);
+  const legacy = new Set(legacyRows.map((r) => stockPairKey(r.warehouseId, r.itemId)));
   let changed = demo.length;
   const nextBalances: WarehouseStockBalance[] = [];
   for (const b of balances) {
-    const k = key(b.warehouseId, b.itemId);
-    if (legacy.has(k) && !withHistory.has(k) && !qtyDelta.has(k)) {
+    const k = stockPairKey(b.warehouseId, b.itemId);
+    if (legacy.has(k) && !withHistory.has(k)) {
       changed += 1;
       continue;
     }
@@ -792,6 +844,7 @@ export function removeDemoStock(
       nextBalances.push(b);
       continue;
     }
+    if (legacy.has(k)) changed += 1;
     const qty = roundStockQty(Math.max(0, b.qty - delta));
     if (qty === 0 && !withHistory.has(k)) continue;
     nextBalances.push({ ...b, qty, updatedAt: nowIso() });

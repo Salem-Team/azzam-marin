@@ -218,23 +218,45 @@ export function applyBrowserBackup(payload: BrowserBackupPayload): boolean {
   const entries = Object.entries(payload.keys).filter(([key]) =>
     isBackupKey(key),
   );
+  // Insertion order of `previous` is write order.
   const previous = new Map<string, string | null>();
   try {
     for (const [key, value] of entries) {
-      previous.set(key, storage.getItem(key));
+      if (!previous.has(key)) previous.set(key, storage.getItem(key));
       if (value === null) storage.removeItem(key);
       else storage.setItem(key, value);
     }
     return true;
   } catch {
-    for (const [key, value] of previous) {
+    rollbackBackupWrites(storage, previous);
+    return false;
+  }
+}
+
+/**
+ * Puts every touched key back to its pre-import value. Keys are restored in
+ * reverse write order (later writes consumed the quota earlier keys need), and
+ * keys that still fail are retried while each pass makes progress.
+ * Returns the keys that could not be restored (empty on full rollback).
+ */
+export function rollbackBackupWrites(
+  storage: Storage,
+  previous: Map<string, string | null>,
+): string[] {
+  let pending = [...previous.keys()].reverse();
+  while (pending.length > 0) {
+    const failed: string[] = [];
+    for (const key of pending) {
+      const value = previous.get(key) ?? null;
       try {
         if (value === null) storage.removeItem(key);
         else storage.setItem(key, value);
       } catch {
-        /* best effort */
+        failed.push(key);
       }
     }
-    return false;
+    if (failed.length === pending.length) return failed;
+    pending = failed;
   }
+  return [];
 }

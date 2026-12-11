@@ -27,11 +27,14 @@ import { logClientActivity } from "@/lib/log-client-activity";
 import {
   createReceiptPayment,
   getReceiptPaymentById,
+  listReceiptsPayments,
   postReceiptPayment,
   ReceiptPaymentError,
   voidReceiptPayment,
 } from "@/lib/receipts-payments-store";
 import { announceEntityWrite } from "@/lib/cross-tab-sync";
+// Function-level use only (sales-returns-store imports this module).
+import { listSalesReturns } from "@/lib/sales-returns-store";
 import { getWarehouseById } from "@/lib/warehouses-store";
 import type {
   SalesInvoiceFormValues,
@@ -563,6 +566,30 @@ export function postSalesInvoice(id: string): SalesInvoiceRecord {
  * Cancel posted invoice → reverse stock once via receive (idempotent).
  * Draft cancel has no stock effect.
  */
+/**
+ * Posted documents that keep a posted invoice from being cancelled: posted
+ * returns against it, and posted customer receipts applied to it other than
+ * its own cash settlement receipt (which cancel voids itself).
+ */
+export function salesInvoiceCancelBlockers(invoice: SalesInvoiceRecord): {
+  returns: string[];
+  receipts: string[];
+} {
+  if (invoice.status !== "posted") return { returns: [], receipts: [] };
+  const returns = listSalesReturns()
+    .filter((r) => r.invoiceId === invoice.id && r.status === "posted")
+    .map((r) => r.number);
+  const receipts = listReceiptsPayments()
+    .filter(
+      (r) =>
+        r.salesInvoiceId === invoice.id &&
+        r.status === "posted" &&
+        r.id !== invoice.settlementReceiptId,
+    )
+    .map((r) => r.number);
+  return { returns, receipts };
+}
+
 export function cancelSalesInvoice(id: string): SalesInvoiceRecord {
   ensureHydrated();
   const existing = getSalesInvoiceById(id);
@@ -579,6 +606,17 @@ export function cancelSalesInvoice(id: string): SalesInvoiceRecord {
     persist();
     emit();
     return cancelled;
+  }
+
+  // AM-02 / AM-03 (RT-05): refuse while other documents depend on the
+  // invoice. CD-01 (forbid vs convert to credit) is open; forbid is the safe
+  // default — nothing changes, so stock and AR cannot be counted twice.
+  const blocked = salesInvoiceCancelBlockers(existing);
+  if (blocked.returns.length > 0) {
+    throw new SalesInvoiceError("cancel-has-returns");
+  }
+  if (blocked.receipts.length > 0) {
+    throw new SalesInvoiceError("cancel-has-receipts");
   }
 
   // posted → reverse settlement first (fail closed), then stock.

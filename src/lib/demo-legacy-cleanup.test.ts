@@ -80,8 +80,11 @@ describe("legacy demo cleanup keeps every real record (PH0-05, PH0-08)", () => {
     }
   });
 
-  it("stock rows with real history are kept; movement-less demo rows go", () => {
-    assert.equal(getStockQty("wh-main", "item-001"), 85); // 80 legacy + 5 real, kept
+  it("stock rows with real history keep only the real qty; movement-less demo rows go", () => {
+    // 80 legacy seeded (no movement) + 5 real receipt: only the real 5 remain.
+    // Before the Codex P1 fix the seeded 80 stayed and inflated real stock.
+    assert.equal(getStockQty("wh-main", "item-001"), 5);
+    assert.ok(listStockBalances().some((b) => b.itemId === "item-001"));
     assert.ok(!listStockBalances().some((b) => b.itemId === "item-002"));
     assert.equal(hasLegacyDemoRecords(), false);
     assert.equal(globalThis.localStorage.getItem("azzam-marine:dashboard-reference-seed:v7"), null);

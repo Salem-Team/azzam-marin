@@ -1,7 +1,7 @@
 "use client";
 
-import { Download, FlaskConical, LogOut, Trash2, Upload } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Download, FlaskConical, LogOut, Trash2, TriangleAlert, Upload } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
@@ -27,7 +27,8 @@ import {
 import { signalAllTabsReload } from "@/lib/storage-workspace";
 import { logClientActivity } from "@/lib/log-client-activity";
 import { useLocale } from "@/providers/locale-provider";
-import { todayIsoDate } from "@/lib/browser-entity-store";
+import { listQuarantinedPayloads, todayIsoDate, type QuarantinedPayload } from "@/lib/browser-entity-store";
+import { formatDateTime } from "@/lib/format";
 
 const EXIT_REPORT_KEY = "azzam-marine:demo-exit-report";
 
@@ -42,6 +43,7 @@ const RECORD_LABELS = [
 
 function BackupInner() {
   const { locale } = useLocale();
+  const quarantined = useSyncExternalStore(noopSubscribe, quarantineSnapshot, emptyQuarantine);
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -273,6 +275,30 @@ function BackupInner() {
           }}
         />
       </PageSurface>
+      {quarantined.length > 0 ? (
+        <PageSurface
+          fill={false}
+          className="flex flex-col gap-2 border-[var(--am-state-warning)] p-4"
+        >
+          <div role="alert" className="flex flex-col gap-2">
+          <div className="flex items-center gap-2 text-[13px] font-semibold text-[var(--am-text-primary)]">
+            <TriangleAlert className="size-4 text-[var(--am-state-warning)]" aria-hidden />
+            {ts(locale, "set.quarantine.title")}
+          </div>
+          <p className="text-[12.5px] text-[var(--am-text-secondary)]">
+            {ts(locale, "set.quarantine.body")}
+          </p>
+          <ul className="flex flex-col gap-1 text-[12px] text-[var(--am-text-primary)]">
+            {quarantined.map((q) => (
+              <li key={q.storageKey} className="flex flex-wrap gap-x-2">
+                <span dir="ltr" className="font-mono">{q.key.replace(/^azzam-marine:/, "")}</span>
+                <span className="text-[var(--am-text-secondary)]">{formatDateTime(q.at, locale)}</span>
+              </li>
+            ))}
+          </ul>
+          </div>
+        </PageSurface>
+      ) : null}
 
       <PageSurface fill={false} className="flex flex-col gap-2 p-4" data-demo-panel>
         <h2 className="am-text-section-title">{ts(locale, "set.demo.title")}</h2>
@@ -463,6 +489,19 @@ function BackupInner() {
       </ModalDialog>
     </PageFrame>
   );
+}
+
+
+const noopSubscribe = () => () => {};
+const EMPTY_QUARANTINE: QuarantinedPayload[] = [];
+const emptyQuarantine = () => EMPTY_QUARANTINE;
+let quarantineCache: { sig: string; rows: QuarantinedPayload[] } = { sig: "", rows: EMPTY_QUARANTINE };
+/** Stable snapshot of quarantined payloads (re-read on each render pass). */
+function quarantineSnapshot(): QuarantinedPayload[] {
+  const rows = listQuarantinedPayloads();
+  const sig = rows.map((r) => r.storageKey).join("|");
+  if (sig !== quarantineCache.sig) quarantineCache = { sig, rows };
+  return quarantineCache.rows;
 }
 
 export function BackupRestoreWorkspace() {

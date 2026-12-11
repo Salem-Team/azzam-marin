@@ -365,7 +365,7 @@ export function cleanLegacyDemoRecords(): LegacyCleanupReport {
   if (linked.length > 0) throw new DemoDataError("linked-documents", linked);
 
   const legacyRows = hasLegacySeedFlag() ? buildDashboardStockSeed() : [];
-  const stockConflicts = demoStockRemovalConflicts();
+  const stockConflicts = demoStockRemovalConflicts(legacyRows);
   if (stockConflicts.length > 0) {
     throw new DemoDataError("stock-consumed", stockConflicts);
   }
