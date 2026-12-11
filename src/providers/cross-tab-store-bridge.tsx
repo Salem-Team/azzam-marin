@@ -105,8 +105,8 @@ export function CrossTabStoreBridge() {
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-[var(--am-state-warning)]" aria-hidden />
           <span className="min-w-0 flex-1 text-[var(--am-text-primary)]">
             {locale === "ar"
-              ? "تم تبديل مساحة البيانات (حقيقية / عرض) في نافذة أخرى. لا يمكن الحفظ من هذه النافذة. انسخ أي نص غير محفوظ ثم أعد التحميل."
-              : "The data workspace (real / demo) was switched in another tab. This tab can no longer save. Copy any unsaved text, then reload."}
+              ? "تم تغيير البيانات في نافذة أخرى (تبديل مساحة البيانات أو استعادة نسخة احتياطية). لا يمكن الحفظ من هذه النافذة. انسخ أي نص غير محفوظ ثم أعد التحميل."
+              : "Data was changed in another tab (workspace switch or backup restore). This tab can no longer save. Copy any unsaved text, then reload."}
           </span>
           <button
             type="button"

@@ -103,6 +103,8 @@ export type SettingsKey =
   | "set.demo.stockConsumed"
   | "set.demo.cashConsumed"
   | "set.demo.failed"
+  | "set.quarantine.title"
+  | "set.quarantine.body"
   | "set.demo.backupDisabled"
   | "set.demo.rec.salesInvoices"
   | "set.demo.rec.salesReturns"
@@ -250,6 +252,9 @@ const en: Record<SettingsKey, string> = {
     "Nothing removed: real payments used demo opening balances in:",
   "set.demo.failed":
     "The action failed — no changes applied.",
+  "set.quarantine.title": "Unreadable saved data was kept aside",
+  "set.quarantine.body":
+    "These saved lists could not be read in full. A copy of the original was kept in this browser and is included in Export. Do not clear browser data until it has been reviewed.",
   "set.demo.backupDisabled":
     "Backup and restore are unavailable in the demo workspace.",
   "set.demo.rec.salesInvoices":
@@ -403,6 +408,9 @@ const ar: Record<SettingsKey, string> = {
     "لم يُحذف شيء: مدفوعات حقيقية استخدمت أرصدة العرض الافتتاحية في:",
   "set.demo.failed":
     "فشل الإجراء — لم يُجرَ أي تغيير.",
+  "set.quarantine.title": "تم الاحتفاظ ببيانات محفوظة تعذّرت قراءتها",
+  "set.quarantine.body":
+    "تعذّرت قراءة هذه القوائم المحفوظة بالكامل. احتُفظ بنسخة من الأصل في هذا المتصفح وهي مضمّنة في التصدير. لا تمسح بيانات المتصفح قبل مراجعتها.",
   "set.demo.backupDisabled":
     "النسخ الاحتياطي والاستعادة غير متاحين في مساحة العرض.",
   "set.demo.rec.salesInvoices":

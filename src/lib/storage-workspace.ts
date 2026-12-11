@@ -56,11 +56,35 @@ export function readWorkspaceFlag(raw: Storage | null = getRawLocalStorage()): S
 }
 
 let bootWorkspace: StorageWorkspace | null = null;
+/** Reload-signal value this page accepted (at boot, or written by itself). */
+let acceptedReloadSignal: string | null = null;
+
+function readReloadSignal(raw: Storage | null = getRawLocalStorage()): string | null {
+  try {
+    return raw?.getItem(RELOAD_SIGNAL_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
 
 /** The workspace this page booted in (captured on first storage access). */
 export function getBootWorkspace(): StorageWorkspace {
-  if (bootWorkspace == null) bootWorkspace = readWorkspaceFlag();
+  if (bootWorkspace == null) {
+    bootWorkspace = readWorkspaceFlag();
+    acceptedReloadSignal = readReloadSignal();
+  }
   return bootWorkspace;
+}
+
+/**
+ * True when another tab has switched the workspace or restored a backup since
+ * this page loaded. Its in-memory stores are stale, so it must not write.
+ */
+export function isPageStorageStale(raw: Storage | null = getRawLocalStorage()): boolean {
+  if (!raw) return false;
+  const boot = getBootWorkspace();
+  if (readWorkspaceFlag(raw) !== boot) return true;
+  return readReloadSignal(raw) !== acceptedReloadSignal;
 }
 
 /** True when an ERP key belongs to a workspace (i.e. is not shared). */
@@ -141,7 +165,7 @@ export function getWorkspaceStorage(): Storage | null {
   const raw = getRawLocalStorage();
   if (!raw) return null;
   const boot = getBootWorkspace();
-  if (readWorkspaceFlag(raw) !== boot) return null;
+  if (isPageStorageStale(raw)) return null;
   if (boot === "real") return raw;
   if (!demoView || demoView.raw !== raw) {
     demoView = { raw, view: createDemoStorageView(raw) };
@@ -157,7 +181,13 @@ export function workspaceDbName(base: string): string {
 /** Ask every open tab (including this one, via the caller) to reload. */
 export function signalAllTabsReload(): void {
   try {
-    getRawLocalStorage()?.setItem(RELOAD_SIGNAL_KEY, String(Date.now()));
+    const raw = getRawLocalStorage();
+    if (!raw) return;
+    getBootWorkspace();
+    const value = String(Date.now());
+    raw.setItem(RELOAD_SIGNAL_KEY, value);
+    // This tab issued the signal; it reloads itself and stays writable until then.
+    acceptedReloadSignal = value;
   } catch {
     /* ignore */
   }
@@ -165,5 +195,6 @@ export function signalAllTabsReload(): void {
 
 export function __resetStorageWorkspaceForTests(): void {
   bootWorkspace = null;
+  acceptedReloadSignal = null;
   demoView = null;
 }
