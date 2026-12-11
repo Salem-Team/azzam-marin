@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { BarcodeScanButton } from "@/components/ui/barcode-scanner";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { EntitySelect } from "@/components/forms/entity-select";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
@@ -398,12 +399,26 @@ function StocktakingCreateDialogInner({
 
             {scopeMode === "selected" ? (
               <div className="grid gap-2">
-                <input
-                  className={inputClass}
-                  value={itemQuery}
-                  onChange={(e) => setItemQuery(e.target.value)}
-                  placeholder={tst(locale, "stk.detail.searchLines")}
-                />
+                <span className="relative block">
+                  <input
+                    className={`${inputClass} pe-10`}
+                    value={itemQuery}
+                    onChange={(e) => setItemQuery(e.target.value)}
+                    placeholder={tst(locale, "stk.detail.searchLines")}
+                  />
+                  <BarcodeScanButton
+                    className="absolute end-1 top-1/2 -translate-y-1/2"
+                    onDetected={(code) => {
+                      setItemQuery(code);
+                      const hit = items.find(
+                        (i) => i.status === "active" && (i.barcode ?? "").trim() === code,
+                      );
+                      if (hit) {
+                        setSelectedIds((prev) => (prev.includes(hit.id) ? prev : [...prev, hit.id]));
+                      }
+                    }}
+                  />
+                </span>
                 {unavailableSelected > 0 ? (
                   <p className="text-[12px] font-medium text-[var(--am-warning-600)]">
                     {tst(locale, "stk.scope.warnUnavailable")} ({unavailableSelected})

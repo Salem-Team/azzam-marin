@@ -64,6 +64,7 @@ import {
   warehouseDetailsHref,
 } from "@/lib/record-routes";
 import { OpsKpiStrip } from "@/components/inventory/ops-kpi-strip";
+import { DropdownPanel } from "@/components/ui/dropdown-panel";
 import {
   buildWarehouseStocktakingSummary,
   resolveMovementDocumentLink,
@@ -512,7 +513,11 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
               <ChevronDown className="size-3.5" aria-hidden />
             </button>
             {moveMenuOpen ? (
-              <div className="absolute end-0 z-20 mt-1 min-w-[11rem] rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] py-1 shadow-[var(--am-shadow-md)]">
+              <DropdownPanel
+                role="menu"
+                className="min-w-[11rem]"
+                onDismiss={() => setMoveMenuOpen(false)}
+              >
                 {(
                   [
                     ["/goods-receipts", "whd.tab.receipts"],
@@ -533,7 +538,7 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
                     {twd(locale, key)}
                   </Link>
                 ))}
-              </div>
+              </DropdownPanel>
             ) : null}
           </div>
           <button

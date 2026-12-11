@@ -1,11 +1,18 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 
-import { __resetBankAccountsStoreForTests } from "@/lib/bank-accounts-store";
+import {
+  __resetBankAccountsStoreForTests,
+  createBankAccount,
+  getBankAccountById,
+  updateBankAccount,
+} from "@/lib/bank-accounts-store";
 import {
   __resetCashboxesStoreForTests,
   createCashbox,
+  getCashboxById,
   listCashboxes,
+  updateCashbox,
 } from "@/lib/cashboxes-store";
 import {
   __resetCustomersStoreForTests,
@@ -21,6 +28,7 @@ import {
   pickFundedTreasuryAccount,
   postReceiptPayment,
   ReceiptPaymentError,
+  updateReceiptPaymentDraft,
   __resetReceiptsPaymentsStoreForTests,
 } from "@/lib/receipts-payments-store";
 import type { CustomerRecord } from "@/types/customer";
@@ -299,5 +307,73 @@ describe("receipts-payments-store posting", () => {
       (e: unknown) =>
         e instanceof ReceiptPaymentError && e.code === "overpayment",
     );
+  });
+});
+describe("financial dialogs — edit rules", () => {
+  beforeEach(() => {
+    ensureLocalStorage();
+    __resetCashboxesStoreForTests();
+    __resetBankAccountsStoreForTests();
+    __resetCustomersStoreForTests([customer]);
+    __resetReceiptsPaymentsStoreForTests();
+  });
+
+  const draftValues = {
+    type: "receipt" as const,
+    partyType: "customer" as const,
+    partyId: customer.id,
+    funding: "cashbox" as const,
+    cashboxId: "cb-main",
+    bankAccountId: "",
+    amount: "100",
+    currency: "USD" as const,
+    documentDate: "2026-05-01",
+    notes: "",
+  };
+
+  it("edits a draft voucher without touching treasury balances", () => {
+    const cashBefore = getCashboxById("cb-main")!.balance;
+    const draft = createReceiptPayment(draftValues);
+    const updated = updateReceiptPaymentDraft(draft.id, { ...draftValues, amount: "175", notes: "fixed" });
+    assert.equal(updated.number, draft.number);
+    assert.equal(updated.amount, 175);
+    assert.equal(updated.notes, "fixed");
+    assert.equal(updated.status, "draft");
+    assert.equal(getCashboxById("cb-main")!.balance, cashBefore);
+  });
+
+  it("refuses to edit posted vouchers or change the voucher type", () => {
+    const draft = createReceiptPayment(draftValues);
+    assert.throws(
+      () => updateReceiptPaymentDraft(draft.id, { ...draftValues, type: "payment" }),
+      (e: unknown) => e instanceof ReceiptPaymentError && e.code === "type-locked",
+    );
+    postReceiptPayment(draft.id);
+    assert.throws(
+      () => updateReceiptPaymentDraft(draft.id, { ...draftValues, amount: "1" }),
+      (e: unknown) => e instanceof ReceiptPaymentError && e.code === "not-draft",
+    );
+  });
+
+  it("edits cash box / bank profiles but keeps code, currency and balance", () => {
+    const box = createCashbox({ code: "CB-EDIT", nameEn: "Box", nameAr: "صندوق", currency: "EGP", status: "active", openingBalance: "50" });
+    const b2 = updateCashbox(box.id, { nameEn: "Front desk", nameAr: "الاستقبال", status: "inactive" });
+    assert.equal(b2.code, "CB-EDIT");
+    assert.equal(b2.currency, "EGP");
+    assert.equal(b2.balance, 50);
+    assert.equal(b2.nameEn, "Front desk");
+    assert.equal(b2.status, "inactive");
+    assert.throws(() => updateCashbox(box.id, { nameEn: "", nameAr: "x", status: "active" }));
+
+    const bank = createBankAccount({
+      code: "BNK-EDIT", nameEn: "Ops", nameAr: "تشغيل", bankName: "A", accountNumber: "1",
+      currency: "USD", status: "active", openingBalance: "10",
+    });
+    updateBankAccount(bank.id, { nameEn: "Ops 2", nameAr: "تشغيل 2", bankName: "B", accountNumber: "2", status: "active" });
+    const after = getBankAccountById(bank.id)!;
+    assert.equal(after.bankName, "B");
+    assert.equal(after.accountNumber, "2");
+    assert.equal(after.code, "BNK-EDIT");
+    assert.equal(after.balance, 10);
   });
 });

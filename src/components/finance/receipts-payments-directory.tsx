@@ -8,10 +8,40 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { Download, Plus, Upload } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  Ban,
+  Download,
+  FileClock,
+  Link2Off,
+  Receipt,
+  Scale,
+  Table2,
+  Upload,
+} from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
+import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
+import { BANNER_BUTTON_CLASS, BANNER_GHOST_BUTTON_CLASS } from "@/components/dashboard/module-banner";
+import {
+  accountName,
+  CurrencySwitch,
+  FinanceBanner,
+  FinanceHome,
+  FinanceKpiRow,
+  FinanceSectionNav,
+  HubSearch,
+  Segmented,
+  type Currency,
+  type HubKpi,
+} from "@/components/finance/finance-hub-ui";
+import { RecordTableRow, StretchedRecordLink } from "@/components/ui/record-row";
+import { tfh } from "@/i18n/finance-hub";
+import { buildVoucherKpis, voucherAccount, voucherParty } from "@/lib/finance-hub";
+import { formatCount } from "@/lib/format";
+import { useClientMounted } from "@/lib/use-client-mounted";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import {
   FinanceEmptyState,
@@ -20,7 +50,6 @@ import {
   financeThClass,
   financeTheadClass,
 } from "@/components/finance/finance-ui";
-import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { EntitySelect } from "@/components/forms/entity-select";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
@@ -34,7 +63,7 @@ import { to } from "@/i18n/ops";
 import { todayIsoDate } from "@/lib/browser-entity-store";
 import { useBankAccounts } from "@/lib/bank-accounts-store";
 import { useCashboxes } from "@/lib/cashboxes-store";
-import { useCustomers } from "@/lib/customers-store";
+import { getCustomerById, useCustomers } from "@/lib/customers-store";
 import {
   endOfDay,
   isoDateInRange,
@@ -69,9 +98,10 @@ import {
 import { useSalesReturns } from "@/lib/sales-returns-store";
 import {
   purchaseInvoiceDetailsHref,
+  receiptPaymentDetailsHref,
   salesInvoicesHref,
 } from "@/lib/record-routes";
-import { useSuppliers } from "@/lib/suppliers-store";
+import { getSupplierById, useSuppliers } from "@/lib/suppliers-store";
 import { resolveVoucherAllocationDisplay } from "@/lib/voucher-allocation-display";
 import { useLocale } from "@/providers/locale-provider";
 import { cn } from "@/lib/cn";
@@ -136,6 +166,7 @@ function Inner() {
   const createParam = searchParams.get("create")?.trim() ?? "";
   const piParam = searchParams.get("pi")?.trim() ?? "";
   const siParam = searchParams.get("si")?.trim() ?? "";
+  const partyParam = searchParams.get("party")?.trim() ?? "";
   const vouchers = useReceiptsPayments();
   const customers = useCustomers();
   const suppliers = useSuppliers();
@@ -152,20 +183,40 @@ function Inner() {
   const [saving, setSaving] = useState(false);
   const [type, setType] = useState<"receipt" | "payment">("receipt");
   const [partyId, setPartyId] = useState("");
-  const [amount, setAmount] = useState("100");
+  const [amount, setAmount] = useState("");
   const [funding, setFunding] = useState<"cashbox" | "bank">("cashbox");
   const [cashboxId, setCashboxId] = useState("");
   const [bankAccountId, setBankAccountId] = useState("");
   const [salesInvoiceId, setSalesInvoiceId] = useState("");
   const [purchaseInvoiceId, setPurchaseInvoiceId] = useState("");
   const [currency, setCurrency] = useState<"USD" | "EGP">("USD");
+  const mounted = useClientMounted();
+  const [typeFilter, setTypeFilter] = useState<"all" | "receipt" | "payment">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "draft" | "posted" | "void">("all");
+  const [query, setQuery] = useState("");
+  const [kpiCurrency, setKpiCurrency] = useState<Currency>("EGP");
+  const [voidTarget, setVoidTarget] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
-    return vouchers.filter((v) => {
-      if (period && !isoDateInRange(v.documentDate, period)) return false;
-      return true;
-    });
-  }, [vouchers, period]);
+    const q = query.trim().toLowerCase();
+    return vouchers
+      .filter((v) => {
+        if (period && !isoDateInRange(v.documentDate, period)) return false;
+        if (typeFilter !== "all" && v.type !== typeFilter) return false;
+        if (statusFilter !== "all" && v.status !== statusFilter) return false;
+        if (!q) return true;
+        const party = voucherParty(v);
+        return `${v.number} ${party.code} ${party.nameEn} ${party.nameAr} ${v.notes}`.toLowerCase().includes(q);
+      })
+      .sort((a, b) => b.documentDate.localeCompare(a.documentDate) || b.number.localeCompare(a.number));
+    // Party names come from the customer / supplier stores (search haystack).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vouchers, period, typeFilter, statusFilter, query, customers, suppliers]);
+
+  const kpis = useMemo(() => {
+    void [vouchers, cashboxes, banks];
+    return mounted ? buildVoucherKpis(period) : null;
+  }, [mounted, period, vouchers, cashboxes, banks]);
 
   void salesInvoices;
   void salesReturns;
@@ -212,16 +263,21 @@ function Inner() {
 
   function openCreate(
     kind: "receipt" | "payment" = "receipt",
-    opts?: { purchaseInvoiceId?: string; salesInvoiceId?: string },
+    opts?: { purchaseInvoiceId?: string; salesInvoiceId?: string; partyId?: string },
   ): "ok" | "unknown-invoice" | "settled" {
     setType(kind);
+    const parties = kind === "receipt" ? customers : suppliers;
+    // Read the store directly — the hook snapshot may predate hydration on deep links.
+    const linkedParty = opts?.partyId
+      ? kind === "receipt"
+        ? getCustomerById(opts.partyId)
+        : getSupplierById(opts.partyId)
+      : undefined;
     let nextParty =
-      kind === "receipt"
-        ? (customers.find((c) => c.status === "active")?.id ?? "")
-        : (suppliers.find((s) => s.status === "active")?.id ?? "");
+      linkedParty?.id || (parties.find((p) => p.status === "active")?.id ?? "");
     let nextFunding: "cashbox" | "bank" = "cashbox";
     let nextCurrency: "USD" | "EGP" = "USD";
-    let nextAmount = "100";
+    let nextAmount = "";
     let preferCashbox: string | null = null;
     let preferBank: string | null = null;
     let nextSalesInvoiceId = "";
@@ -321,7 +377,7 @@ function Inner() {
     linkedOutstanding > 0.009 &&
     (Number(amount) || 0) > linkedOutstanding + 0.009;
 
-  const deepLinkKey = `${createParam}|${piParam}|${siParam}`;
+  const deepLinkKey = `${createParam}|${piParam}|${siParam}|${partyParam}`;
   const appliedDeepLink = useRef("");
 
   useEffect(() => {
@@ -336,6 +392,7 @@ function Inner() {
     const outcome = openCreate(createParam, {
       purchaseInvoiceId: piParam || undefined,
       salesInvoiceId: siParam || undefined,
+      partyId: partyParam || undefined,
     });
     if (outcome === "unknown-invoice") {
       toast.push(
@@ -476,50 +533,148 @@ function Inner() {
     }
   }, [highlightId, filtered]);
 
+  const km = (v: number) => formatMoney(v, kpiCurrency, locale);
+  const kNet = kpis ? kpis.receipts[kpiCurrency] - kpis.payments[kpiCurrency] : 0;
+  const voucherTiles: HubKpi[] = [
+    {
+      id: "receipts",
+      icon: ArrowDownToLine,
+      tone: "green",
+      label: tfh(locale, "fh.v.kpi.receipts"),
+      value: km(kpis?.receipts[kpiCurrency] ?? 0),
+      footer: `${formatCount(kpis?.receiptCount ?? 0, locale)} ${tfh(locale, "fh.v.kpi.count")}`,
+    },
+    {
+      id: "payments",
+      icon: ArrowUpFromLine,
+      tone: "orange",
+      label: tfh(locale, "fh.v.kpi.payments"),
+      value: km(kpis?.payments[kpiCurrency] ?? 0),
+      footer: `${formatCount(kpis?.paymentCount ?? 0, locale)} ${tfh(locale, "fh.v.kpi.count")}`,
+    },
+    {
+      id: "net",
+      icon: Scale,
+      tone: kNet < 0 ? "red" : "blue",
+      label: tfh(locale, "fh.v.kpi.net"),
+      value: `${kNet > 0 ? "+" : ""}${km(kNet)}`,
+      footer: tfh(locale, "fh.v.kpi.netFoot"),
+    },
+    {
+      id: "drafts",
+      icon: FileClock,
+      tone: "purple",
+      label: tfh(locale, "fh.v.kpi.drafts"),
+      value: formatCount(kpis?.drafts ?? 0, locale),
+      footer: tfh(locale, "fh.v.kpi.draftsFoot"),
+    },
+    {
+      id: "unallocated",
+      icon: Link2Off,
+      tone: "orange",
+      label: tfh(locale, "fh.v.kpi.unallocated"),
+      value: formatCount(kpis?.unallocated ?? 0, locale),
+      footer: tfh(locale, "fh.v.kpi.unallocatedFoot"),
+      valueTone: "neutral",
+    },
+    {
+      id: "voided",
+      icon: Ban,
+      tone: "red",
+      label: tfh(locale, "fh.v.kpi.voided"),
+      value: formatCount(kpis?.voided ?? 0, locale),
+      footer: tfh(locale, "fh.v.kpi.voidedFoot"),
+      valueTone: "neutral",
+    },
+  ];
+
+  const voidVoucher = voidTarget ? vouchers.find((v) => v.id === voidTarget) : undefined;
+
   return (
-    <PageFrame className="am-page--flow gap-3">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="am-text-page-title">{tif(locale, "rp.title")}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <DateRangeFilter value={period} onChange={setPeriod} />
-          <button
-            type="button"
-            className="am-btn am-btn--secondary"
-            onClick={() => setImportOpen(true)}
-          >
-            <Upload className="size-3.5" aria-hidden />
-            {tif(locale, "rp.import")}
-          </button>
-          <button
-            type="button"
-            className="am-btn am-btn--secondary"
-            onClick={() => {
-              const blob = new Blob([exportReceiptsPaymentsCsv(filtered)], {
-                type: "text/csv",
-              });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement("a");
-              a.href = url;
-              a.download = "receipts-payments.csv";
-              a.click();
-              URL.revokeObjectURL(url);
-              toast.push(tif(locale, "rp.toast.exported"));
-            }}
-          >
-            <Download className="size-3.5" aria-hidden />
-            {tif(locale, "rp.export")}
-          </button>
-          <button
-            type="button"
-            className="am-btn am-btn--primary"
-            onClick={() => openCreate("receipt")}
-          >
-            <Plus className="size-3.5" aria-hidden />
-            {tif(locale, "rp.add")}
-          </button>
-        </div>
+    <FinanceHome>
+      <div className="relative z-[1] shrink-0">
+        <FinanceBanner
+          icon={Receipt}
+          title={tfh(locale, "fh.v.title")}
+          subtitle={tfh(locale, "fh.v.tagline")}
+          actions={
+            <>
+              <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
+              <CurrencySwitch value={kpiCurrency} onChange={setKpiCurrency} tone="onNavy" />
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)}>
+                <Upload className="size-4" aria-hidden />
+                <span className="hidden xl:inline">{tif(locale, "rp.import")}</span>
+              </button>
+              <button
+                type="button"
+                className={BANNER_GHOST_BUTTON_CLASS}
+                disabled={filtered.length === 0}
+                onClick={() => {
+                  const blob = new Blob([exportReceiptsPaymentsCsv(filtered)], {
+                    type: "text/csv",
+                  });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = "receipts-payments.csv";
+                  a.click();
+                  URL.revokeObjectURL(url);
+                  toast.push(tif(locale, "rp.toast.exported"));
+                }}
+              >
+                <Download className="size-4" aria-hidden />
+                <span className="hidden xl:inline">{tif(locale, "rp.export")}</span>
+              </button>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => openCreate("payment")}>
+                <ArrowUpFromLine className="size-4" aria-hidden />
+                <span className="hidden sm:inline">{tfh(locale, "fh.ov.newPayment")}</span>
+              </button>
+              <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => openCreate("receipt")}>
+                <ArrowDownToLine className="size-4" aria-hidden />
+                <span className="hidden sm:inline">{tfh(locale, "fh.ov.newReceipt")}</span>
+              </button>
+            </>
+          }
+        />
+        <FinanceKpiRow tiles={voucherTiles} />
       </div>
-      <PageSurface fill={false} className="overflow-hidden">
+
+      <FinanceSectionNav />
+
+      <div className="relative z-[1]">
+      <DashboardCard
+        title={tfh(locale, "fh.v.table")}
+        icon={<Table2 className="size-[18px]" aria-hidden />}
+        headerTone="plain"
+        className="h-auto min-h-0"
+        bodyClassName="flex min-h-0 flex-1 flex-col p-0"
+        action={
+          <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
+            <HubSearch value={query} onChange={setQuery} placeholder={tfh(locale, "fh.search")} />
+            <Segmented
+              value={typeFilter}
+              onChange={setTypeFilter}
+              ariaLabel={tif(locale, "rp.type")}
+              options={[
+                { id: "all", label: tfh(locale, "fh.v.type.all") },
+                { id: "receipt", label: tfh(locale, "fh.v.type.receipt") },
+                { id: "payment", label: tfh(locale, "fh.v.type.payment") },
+              ]}
+            />
+            <Segmented
+              value={statusFilter}
+              onChange={setStatusFilter}
+              ariaLabel={tif(locale, "rp.status")}
+              options={[
+                { id: "all", label: tfh(locale, "fh.status.all") },
+                { id: "draft", label: tfh(locale, "fh.v.status.draft") },
+                { id: "posted", label: tfh(locale, "fh.v.status.posted") },
+                { id: "void", label: tfh(locale, "fh.v.status.void") },
+              ]}
+            />
+          </div>
+        }
+      >
         {filtered.length === 0 ? (
           <FinanceEmptyState
             message={tif(locale, "rp.empty")}
@@ -536,6 +691,12 @@ function Inner() {
                   </th>
                   <th className={`${financeThClass} text-start`}>
                     {tif(locale, "rp.type")}
+                  </th>
+                  <th className={`${financeThClass} text-start`}>
+                    {tfh(locale, "fh.v.col.party")}
+                  </th>
+                  <th className={`${financeThClass} text-start`}>
+                    {tfh(locale, "fh.v.col.account")}
                   </th>
                   <th className={`${financeThClass} text-start`}>
                     {tif(locale, "rp.date")}
@@ -566,23 +727,59 @@ function Inner() {
                       ? getSalesInvoiceById(alloc.linkedDocumentId)
                       : undefined;
                   return (
-                  <tr
+                  <RecordTableRow
                     key={v.id}
-                    data-rp-id={v.id}
                     className={cn(
-                      "border-t border-[var(--am-border-default)] am-transition-colors hover:bg-[color-mix(in_srgb,var(--am-blue-100)_28%,transparent)]",
                       highlightId === v.id || highlightId === v.number
                         ? "bg-[color-mix(in_srgb,var(--am-blue-500)_12%,transparent)]"
                         : undefined,
                     )}
                   >
-                    <td className={`${financeTdClass} font-mono`} dir="ltr">
-                      {v.number}
+                    <td className={`${financeTdClass} relative font-mono`} dir="ltr" data-rp-id={v.id}>
+                      <StretchedRecordLink
+                        href={receiptPaymentDetailsHref(v.id)}
+                        label={v.number}
+                        className="font-bold text-[var(--am-blue-700)]"
+                      >
+                        {v.number}
+                      </StretchedRecordLink>
                     </td>
                     <td className={financeTdClass}>
-                      {v.type === "receipt"
-                        ? tif(locale, "rp.type.receipt")
-                        : tif(locale, "rp.type.payment")}
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1 text-[12px] font-bold",
+                          v.type === "receipt" ? "text-[var(--am-success-600)]" : "text-[var(--am-warning-600)]",
+                        )}
+                      >
+                        {v.type === "receipt" ? (
+                          <ArrowDownToLine className="size-3.5" aria-hidden />
+                        ) : (
+                          <ArrowUpFromLine className="size-3.5" aria-hidden />
+                        )}
+                        {v.type === "receipt"
+                          ? tif(locale, "rp.type.receipt")
+                          : tif(locale, "rp.type.payment")}
+                      </span>
+                    </td>
+                    <td className={`${financeTdClass} max-w-[12rem]`}>
+                      {(() => {
+                        const party = voucherParty(v);
+                        return (
+                          <span className="block truncate font-semibold text-[var(--am-text-primary)]" title={accountName(party, locale)}>
+                            {accountName(party, locale)}
+                          </span>
+                        );
+                      })()}
+                    </td>
+                    <td className={`${financeTdClass} whitespace-nowrap text-[var(--am-text-secondary)]`}>
+                      {(() => {
+                        const acct = voucherAccount(v);
+                        return acct ? (
+                          <span dir="ltr">{acct.code}</span>
+                        ) : (
+                          "—"
+                        );
+                      })()}
                     </td>
                     <td className={financeTdClass} dir="ltr">
                       {formatIsoDate(v.documentDate, locale)}
@@ -593,7 +790,7 @@ function Inner() {
                     >
                       {formatMoney(v.amount, v.currency, locale)}
                     </td>
-                    <td className={financeTdClass}>
+                    <td className={`${financeTdClass} relative z-[2]`} data-row-ignore>
                       {alloc.kind === "draft" ? (
                         <span className="text-[11px] text-[var(--am-text-muted)]">
                           {tif(locale, "rp.allocation.draft")}
@@ -662,7 +859,7 @@ function Inner() {
                         }
                       />
                     </td>
-                    <td className={`${financeTdClass} text-end`}>
+                    <td className={`${financeTdClass} relative z-[2] text-end`} data-row-ignore>
                       {v.status === "draft" ? (
                         (() => {
                           const shortfall = paymentFundingShortfall(v);
@@ -754,27 +951,21 @@ function Inner() {
                         <button
                           type="button"
                           className="am-btn am-btn--secondary text-[11px]"
-                          onClick={() => {
-                            try {
-                              voidReceiptPayment(v.id);
-                              toast.push(tif(locale, "rp.status.void"));
-                            } catch (e) {
-                              rpErrorToast(e);
-                            }
-                          }}
+                          onClick={() => setVoidTarget(v.id)}
                         >
                           {tif(locale, "rp.void")}
                         </button>
                       ) : null}
                     </td>
-                  </tr>
+                  </RecordTableRow>
                   );
                 })}
               </tbody>
             </table>
           </div>
         )}
-      </PageSurface>
+      </DashboardCard>
+      </div>
       <ModalDialog
         open={open}
         onClose={() => setOpen(false)}
@@ -1158,7 +1349,46 @@ function Inner() {
       >
         <p className="text-[13px]">{tif(locale, "rp.importUnavailable")}</p>
       </ModalDialog>
-    </PageFrame>
+      <ModalDialog
+        open={Boolean(voidVoucher)}
+        onClose={() => setVoidTarget(null)}
+        size="md"
+        title={tfh(locale, "fh.vd.voidTitle")}
+        footer={
+          <div className="flex justify-end gap-2">
+            <button type="button" className="am-btn am-btn--secondary am-focus-ring" onClick={() => setVoidTarget(null)}>
+              {tfh(locale, "fh.cancel")}
+            </button>
+            <button
+              type="button"
+              className="am-btn am-focus-ring bg-[var(--am-danger-600)] text-white hover:bg-[color-mix(in_srgb,var(--am-danger-600)_88%,black)]"
+              onClick={() => {
+                if (!voidVoucher) return;
+                try {
+                  voidReceiptPayment(voidVoucher.id);
+                  toast.push(tfh(locale, "fh.vd.voided"), "success");
+                } catch (e) {
+                  rpErrorToast(e);
+                } finally {
+                  setVoidTarget(null);
+                }
+              }}
+            >
+              {tfh(locale, "fh.vd.void")}
+            </button>
+          </div>
+        }
+      >
+        {voidVoucher ? (
+          <div className="flex flex-col gap-2 text-[13px]">
+            <p className="font-bold text-[var(--am-text-primary)]" dir="ltr">
+              {voidVoucher.number} · {formatMoney(voidVoucher.amount, voidVoucher.currency, locale)}
+            </p>
+            <p className="leading-relaxed text-[var(--am-text-secondary)]">{tfh(locale, "fh.vd.voidBody")}</p>
+          </div>
+        ) : null}
+      </ModalDialog>
+    </FinanceHome>
   );
 }
 

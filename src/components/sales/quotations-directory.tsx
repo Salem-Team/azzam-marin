@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Download, Plus, Trash2, Upload } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -179,8 +179,14 @@ function QuotationsInner() {
   const inputClass =
     "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2 text-[13px]";
 
-  function openCreate() {
-    const cust = activeCustomers[0];
+  // Deep link from the customer profile: `?create=1&customer=<id>`.
+  const createParam = searchParams.get("create") === "1";
+  const customerParam = searchParams.get("customer")?.trim() ?? "";
+  const appliedCreateLink = useRef("");
+  function openCreate(customerId?: string) {
+    // Read the store directly — the hook snapshot may predate hydration on deep links.
+    const linked = customerId ? getCustomerById(customerId) : undefined;
+    const cust = linked?.status === "active" ? linked : activeCustomers[0];
     const today = todayIsoDate();
     setEditing(null);
     setForm({
@@ -193,6 +199,16 @@ function QuotationsInner() {
     setOpen(true);
   }
 
+
+  useEffect(() => {
+    const key = createParam ? `create|${customerParam}` : "";
+    if (!key || appliedCreateLink.current === key) return;
+    if (customerParam && !getCustomerById(customerParam)) return;
+    appliedCreateLink.current = key;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- deep-link create once per query
+    openCreate(customerParam || undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createParam, customerParam, customers]);
   function openEdit(q: QuotationRecord) {
     setEditing(q);
     setForm(quotationToForm(q));
@@ -349,7 +365,7 @@ function QuotationsInner() {
           <button
             type="button"
             className="am-btn am-btn--primary am-focus-ring"
-            onClick={openCreate}
+            onClick={() => openCreate()}
             disabled={!activeCustomers.length}
           >
             <Plus className="size-3.5" aria-hidden />
@@ -688,7 +704,7 @@ function QuotationsInner() {
                       id: item.id,
                       label: locale === "ar" ? item.nameAr : item.nameEn,
                       secondary: item.itemCode,
-                      keywords: `${item.itemCode} ${item.nameEn} ${item.nameAr}`,
+                      keywords: `${item.itemCode} ${item.nameEn} ${item.nameAr} ${item.barcode ?? ""}`,
                     })),
                   ]}
                   placeholder="—"

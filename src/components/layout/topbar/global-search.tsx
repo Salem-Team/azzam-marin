@@ -21,6 +21,10 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+import {
+  BarcodeScanButton,
+  isInsideBarcodeScanner,
+} from "@/components/ui/barcode-scanner";
 import { IconButton } from "@/components/ui/icon-button";
 import { ALL_NAV_ITEMS, NAVIGATION_GROUPS } from "@/config/navigation";
 import { cn } from "@/lib/cn";
@@ -29,7 +33,8 @@ import {
   searchGlobalProducts,
   type GlobalProductHit,
 } from "@/lib/global-product-search";
-import { useItems } from "@/lib/items-store";
+import { listItems, useItems } from "@/lib/items-store";
+import { itemDetailsHref } from "@/lib/record-routes";
 import { useLocale } from "@/providers/locale-provider";
 import type { NavItem, TranslationKey } from "@/types/navigation";
 
@@ -205,6 +210,7 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
       const target = event.target as Node | null;
       if (!target) return;
       if (panelRef.current?.contains(target)) return;
+      if (isInsideBarcodeScanner(target)) return;
       if (
         target instanceof Element &&
         target.closest("[data-am-search-trigger]")
@@ -233,6 +239,20 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
     );
     active?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, open, flatResults.length]);
+
+  const onScanned = (code: string) => {
+    const value = code.trim();
+    const hits = listItems().filter(
+      (item) => (item.barcode ?? "").trim() === value,
+    );
+    if (hits.length === 1) {
+      goTo(itemDetailsHref(hits[0].itemCode));
+      return;
+    }
+    setQuery(value);
+    setActiveIndex(0);
+    dialogInputRef.current?.focus();
+  };
 
   const onDialogKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowDown") {
@@ -320,6 +340,10 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
                 <X className="size-3.5" aria-hidden />
               </button>
             ) : null}
+            <BarcodeScanButton
+              className="size-7 rounded-[8px]"
+              onDetected={onScanned}
+            />
             <kbd className="am-search-palette-esc">{t("shell.searchEsc")}</kbd>
           </div>
 

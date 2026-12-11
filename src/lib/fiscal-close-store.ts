@@ -101,8 +101,16 @@ function subscribe(listener: Listener) {
   return () => listeners.delete(listener);
 }
 
+/** Stable SSR snapshots — a fresh `[]` per call makes React loop. */
+const EMPTY_CLOSES: readonly FiscalCloseRecord[] = [];
+const EMPTY_OPENINGS: readonly FiscalOpeningBalanceRecord[] = [];
+
 export function useFiscalCloses(): readonly FiscalCloseRecord[] {
-  return useSyncExternalStore(subscribe, () => closes, () => []);
+  return useSyncExternalStore(subscribe, () => closes, () => EMPTY_CLOSES);
+}
+
+export function useFiscalOpenings(): readonly FiscalOpeningBalanceRecord[] {
+  return useSyncExternalStore(subscribe, () => openings, () => EMPTY_OPENINGS);
 }
 
 export function listFiscalCloses(): readonly FiscalCloseRecord[] {

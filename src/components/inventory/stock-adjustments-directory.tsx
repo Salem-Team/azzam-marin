@@ -171,7 +171,7 @@ function AdjustmentsInner() {
         id: i.id,
         label: locale === "ar" ? i.nameAr : i.nameEn,
         secondary: i.itemCode,
-        keywords: `${i.itemCode} ${i.nameEn} ${i.nameAr}`,
+        keywords: `${i.itemCode} ${i.nameEn} ${i.nameAr} ${i.barcode ?? ""}`,
       })),
     [items, locale],
   );

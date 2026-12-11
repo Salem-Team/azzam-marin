@@ -33,6 +33,15 @@ import {
   voidReceiptPayment,
 } from "@/lib/receipts-payments-store";
 import { announceEntityWrite } from "@/lib/cross-tab-sync";
+import {
+  createApprovalRequest,
+  listApprovalRequests,
+  rulesRequiringApproval,
+} from "@/lib/approvals-store";
+import type {
+  ApprovalRequestRecord,
+  ApprovalRuleRecord,
+} from "@/types/approval-workflow";
 // Function-level use only (sales-returns-store imports this module).
 import { listSalesReturns } from "@/lib/sales-returns-store";
 import { getWarehouseById } from "@/lib/warehouses-store";
@@ -193,6 +202,123 @@ export function salesInvoiceLineNet(line: SalesInvoiceLine): number {
 
 export function salesInvoiceTotal(invoice: SalesInvoiceRecord): number {
   return invoice.lines.reduce((sum, line) => sum + salesInvoiceLineNet(line), 0);
+}
+
+/** Sum of line amounts before discounts. */
+export function salesInvoiceGross(invoice: SalesInvoiceRecord): number {
+  return invoice.lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0);
+}
+
+/** Sum of line discounts (each capped at its line amount). */
+export function salesInvoiceDiscount(invoice: SalesInvoiceRecord): number {
+  return invoice.lines.reduce(
+    (sum, l) => sum + Math.min(l.discount, l.quantity * l.unitPrice),
+    0,
+  );
+}
+
+/** Discount as a share of the gross amount, 0–100 (0 when gross is 0). */
+export function salesInvoiceDiscountPct(invoice: SalesInvoiceRecord): number {
+  const gross = salesInvoiceGross(invoice);
+  if (gross <= 0) return 0;
+  return Math.round((salesInvoiceDiscount(invoice) / gross) * 10000) / 100;
+}
+
+/* ───────────── Discount approval gate (Annex 02 TA2-APW, FE-local) ───────────── */
+
+export type SalesInvoiceApprovalStatus =
+  | "not_required"
+  | "required"
+  | "pending"
+  | "approved"
+  | "rejected";
+
+export interface SalesInvoiceApprovalGate {
+  status: SalesInvoiceApprovalStatus;
+  discountPct: number;
+  /** Strictest active `discount_above_threshold` rule the discount meets. */
+  rule: ApprovalRuleRecord | null;
+  /** Latest request for this invoice at the current discount, if any. */
+  request: ApprovalRequestRecord | null;
+}
+
+function approvalValue(pct: number): string {
+  return `${pct.toFixed(2)}%`;
+}
+
+/**
+ * Whether posting needs a manager decision: an active
+ * `discount_above_threshold` rule matches the invoice discount %. An approval
+ * covers only the discount it was requested for — editing the lines to a new
+ * discount needs a new request. Browser-local guidance, not server-enforced
+ * authorization (TA2-APW-04 / CR-AUTH-01).
+ */
+export function salesInvoiceApprovalGate(
+  invoice: SalesInvoiceRecord,
+): SalesInvoiceApprovalGate {
+  const discountPct = salesInvoiceDiscountPct(invoice);
+  if (discountPct <= 0) {
+    return { status: "not_required", discountPct, rule: null, request: null };
+  }
+  const rules = rulesRequiringApproval("discount_above_threshold", {
+    proposedNumeric: discountPct,
+  });
+  if (rules.length === 0) {
+    return { status: "not_required", discountPct, rule: null, request: null };
+  }
+  const rule =
+    [...rules].sort((a, b) => (b.threshold ?? 0) - (a.threshold ?? 0))[0] ??
+    null;
+  const proposed = approvalValue(discountPct);
+  const request =
+    [...listApprovalRequests()]
+      .filter(
+        (r) =>
+          r.entityType === "sales-invoice" &&
+          r.entityId === invoice.id &&
+          r.operationType === "discount_above_threshold" &&
+          r.proposedValue === proposed &&
+          r.status !== "cancelled",
+      )
+      .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))[0] ?? null;
+  if (!request) return { status: "required", discountPct, rule, request };
+  if (request.status === "approved") {
+    return { status: "approved", discountPct, rule, request };
+  }
+  if (request.status === "rejected" || request.status === "returned_for_modification") {
+    return { status: "rejected", discountPct, rule, request };
+  }
+  return { status: "pending", discountPct, rule, request };
+}
+
+/** Submit the invoice discount for approval (draft invoices only). */
+export function requestSalesInvoiceDiscountApproval(
+  id: string,
+  reason: string,
+): ApprovalRequestRecord {
+  ensureHydrated();
+  const invoice = getSalesInvoiceById(id);
+  if (!invoice) throw new SalesInvoiceError("not-found");
+  if (invoice.status !== "draft") throw new SalesInvoiceError("not-draft");
+  const gate = salesInvoiceApprovalGate(invoice);
+  if (gate.status === "not_required" || gate.status === "approved") {
+    throw new SalesInvoiceError("approval-not-needed");
+  }
+  if (gate.status === "pending") {
+    throw new SalesInvoiceError("approval-pending");
+  }
+  if (!reason.trim()) throw new SalesInvoiceError("approval-reason-required");
+  return createApprovalRequest({
+    ruleId: gate.rule?.id ?? null,
+    operationType: "discount_above_threshold",
+    entityType: "sales-invoice",
+    entityId: invoice.id,
+    originalValue: approvalValue(gate.rule?.threshold ?? 0),
+    proposedValue: approvalValue(gate.discountPct),
+    reason,
+    relatedTransactionId: invoice.number,
+    proposedNumeric: gate.discountPct,
+  });
 }
 
 export class SalesInvoiceError extends Error {
@@ -475,6 +601,14 @@ export function postSalesInvoice(id: string): SalesInvoiceRecord {
   }
 
   if (existing.status === "posted") return existing;
+
+  const gate = salesInvoiceApprovalGate(existing);
+  if (gate.status === "required" || gate.status === "rejected") {
+    throw new SalesInvoiceError("approval-required");
+  }
+  if (gate.status === "pending") {
+    throw new SalesInvoiceError("approval-pending");
+  }
 
   const wh = getWarehouseById(existing.warehouseId);
   if (!wh || wh.status !== "active") {

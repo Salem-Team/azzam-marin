@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { OpsKpiStrip } from "@/components/inventory/ops-kpi-strip";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { BarcodeScanButton } from "@/components/ui/barcode-scanner";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import {
@@ -75,8 +76,9 @@ function LowStockDirectoryInner() {
     const q = query.trim().toLowerCase();
     if (q) {
       list = list.filter((r) => {
+        const barcode = items.find((i) => i.id === r.itemId)?.barcode ?? "";
         const hay =
-          `${r.itemCode} ${r.nameEn} ${r.nameAr} ${r.warehouseCode} ${r.warehouseNameEn} ${r.warehouseNameAr}`.toLowerCase();
+          `${r.itemCode} ${barcode} ${r.nameEn} ${r.nameAr} ${r.warehouseCode} ${r.warehouseNameEn} ${r.warehouseNameAr}`.toLowerCase();
         return hay.includes(q);
       });
     }
@@ -195,11 +197,15 @@ function LowStockDirectoryInner() {
               />
               <input
                 type="search"
-                className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] pe-3 ps-8 text-[13px] placeholder:text-[var(--am-text-muted)]"
+                className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] pe-9 ps-8 text-[13px] placeholder:text-[var(--am-text-muted)]"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={to(locale, "ops.search")}
                 aria-label={to(locale, "ops.search")}
+              />
+              <BarcodeScanButton
+                className="absolute end-1 top-1/2 -translate-y-1/2 size-7"
+                onDetected={(code) => setQuery(code)}
               />
             </label>
             <SearchableEntitySelect

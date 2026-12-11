@@ -482,6 +482,105 @@ export function updatePurchaseOrder(
   return next;
 }
 
+export interface CommitmentOrderSyncValues {
+  supplierId: string;
+  orderDate: string;
+  currency: "USD" | "EGP";
+  warehouseId: string;
+  referenceNumber: string;
+  notes: string;
+  lines: Array<{ itemId: string; quantity: string; unitPrice: string }>;
+}
+
+/**
+ * Keep a direct-invoice commitment PO in step with its draft invoice.
+ * Received quantities are preserved: a line cannot drop below what was
+ * already received, a received item cannot be removed, and supplier /
+ * currency are locked once any goods were received (stock cost snapshot).
+ */
+export function syncDirectInvoiceCommitmentOrder(
+  orderId: string,
+  values: CommitmentOrderSyncValues,
+): PurchaseOrderRecord {
+  ensureHydrated();
+  const existing = orders.find((o) => o.id === orderId);
+  if (!existing) throw new PurchaseOrderError("not-found");
+  if (existing.origin !== "direct_invoice") {
+    throw new PurchaseOrderError("not-commitment");
+  }
+  if (existing.status === "cancelled") throw new PurchaseOrderError("not-editable");
+  const supplier = listSuppliers().find((s) => s.id === values.supplierId);
+  if (!supplier) throw new PurchaseOrderError("unknown-supplier");
+  listItems();
+  const anyReceivedBefore = existing.lines.some((l) => l.receivedQty > 0);
+  if (anyReceivedBefore && supplier.id !== existing.supplierId) {
+    throw new PurchaseOrderError("supplier-locked");
+  }
+  if (anyReceivedBefore && values.currency !== existing.currency) {
+    throw new PurchaseOrderError("currency-locked");
+  }
+  const lines = buildLines(values.lines).map((line) => {
+    const prev = existing.lines.find((l) => l.itemId === line.itemId);
+    const receivedQty = prev?.receivedQty ?? 0;
+    if (line.quantity + 1e-9 < receivedQty) {
+      throw new PurchaseOrderError("qty-below-received");
+    }
+    return normalizeLine({ ...line, receivedQty });
+  });
+  for (const prev of existing.lines) {
+    if (prev.receivedQty > 0 && !lines.some((l) => l.itemId === prev.itemId)) {
+      throw new PurchaseOrderError("received-line-removed");
+    }
+  }
+  const allReceived = lines.every((l) => l.receivedQty >= l.quantity - 1e-9);
+  const anyReceived = lines.some((l) => l.receivedQty > 0);
+  const status: PurchaseOrderStatus = allReceived
+    ? "received"
+    : anyReceived
+      ? "partially_received"
+      : "approved";
+  const orderDate = values.orderDate || existing.orderDate;
+  const next = normalize({
+    ...existing,
+    supplierId: supplier.id,
+    orderDate,
+    currency: values.currency,
+    notes: values.notes,
+    warehouseId: values.warehouseId.trim() || existing.warehouseId,
+    referenceNumber: values.referenceNumber.trim() || existing.referenceNumber,
+    exchangeRateEgpPerUsd: anyReceivedBefore
+      ? existing.exchangeRateEgpPerUsd
+      : snapshotFx(orderDate),
+    lines,
+    status,
+    updatedAt: nowIso(),
+  });
+  const previous = orders;
+  orders = orders.map((o) => (o.id === orderId ? next : normalize(o)));
+  persist();
+  if (lastPersistError) {
+    orders = previous;
+    emit();
+    throw new PurchaseOrderError("persist-failed");
+  }
+  if (supplier.id !== existing.supplierId) {
+    try {
+      linkSupplierPurchaseOrder(supplier.id, next.id);
+    } catch {
+      /* best-effort */
+    }
+  }
+  emit();
+  logClientActivity({
+    entityType: "purchase_order",
+    entityId: next.id,
+    action: "update",
+    summaryEn: `Synced commitment PO ${next.number} with its draft purchase invoice`,
+    summaryAr: `تحديث أمر الشراء المرتبط ${next.number} مع مسودة فاتورة الشراء`,
+  });
+  return next;
+}
+
 const TRANSITIONS: Record<PurchaseOrderStatus, PurchaseOrderStatus[]> = {
   draft: ["submitted", "cancelled"],
   submitted: ["approved", "cancelled", "draft"],

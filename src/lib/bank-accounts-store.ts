@@ -266,6 +266,46 @@ export function createBankAccount(
   return record;
 }
 
+/**
+ * Edit a bank account profile. Code and currency stay fixed — movements and
+ * vouchers reference them. Balance changes only through movements.
+ */
+export function updateBankAccount(
+  id: string,
+  values: Pick<BankAccountFormValues, "nameEn" | "nameAr" | "bankName" | "accountNumber" | "status">,
+): BankAccountRecord {
+  ensureHydrated();
+  const acct = getBankAccountById(id);
+  if (!acct) throw new BankAccountError("not-found");
+  if (!values.nameEn.trim() || !values.nameAr.trim()) {
+    throw new BankAccountError("required");
+  }
+  const updated = normalize({
+    ...acct,
+    nameEn: values.nameEn,
+    nameAr: values.nameAr,
+    bankName: values.bankName,
+    accountNumber: values.accountNumber,
+    status: values.status,
+    updatedAt: nowIso(),
+  });
+  accounts = accounts.map((a) => (a.id === acct.id ? updated : a));
+  persist();
+  emit();
+  try {
+    logClientActivity({
+      entityType: "bank-account",
+      entityId: updated.id,
+      action: "update",
+      summaryEn: `Updated bank account ${updated.code}`,
+      summaryAr: `تعديل حساب بنكي ${updated.code}`,
+    });
+  } catch {
+    /* ignore */
+  }
+  return updated;
+}
+
 export function __applyBankMovement(
   bankId: string,
   amount: number,

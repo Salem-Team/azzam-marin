@@ -85,7 +85,7 @@ function PriceListsInner() {
         id: c.id,
         label: `${c.itemCode} — ${locale === "ar" ? c.nameAr : c.nameEn}`,
         secondary: c.itemCode,
-        keywords: [c.itemCode, c.nameEn, c.nameAr].join(" "),
+        keywords: [c.itemCode, c.nameEn, c.nameAr, c.barcode ?? ""].join(" "),
       })),
     [catalog, locale],
   );

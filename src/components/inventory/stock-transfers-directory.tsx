@@ -81,7 +81,7 @@ function StockTransfersInner() {
         id: item.id,
         label: locale === "ar" ? item.nameAr : item.nameEn,
         secondary: item.itemCode,
-        keywords: `${item.itemCode} ${item.nameEn} ${item.nameAr}`,
+        keywords: `${item.itemCode} ${item.nameEn} ${item.nameAr} ${item.barcode ?? ""}`,
       })),
     [activeItems, locale],
   );

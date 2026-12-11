@@ -116,7 +116,7 @@ function Inner() {
         id: item.id,
         label: item.itemCode,
         secondary: locale === "ar" ? item.nameAr : item.nameEn,
-        keywords: `${item.itemCode} ${item.nameEn} ${item.nameAr}`,
+        keywords: `${item.itemCode} ${item.nameEn} ${item.nameAr} ${item.barcode ?? ""}`,
       })),
     [items, locale],
   );

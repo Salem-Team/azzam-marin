@@ -23,6 +23,7 @@ import { CrossRefImportDialog } from "@/components/cross-reference/cross-ref-imp
 import { CrossRefPartCell } from "@/components/cross-reference/cross-ref-part-cell";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { BarcodeScanButton } from "@/components/ui/barcode-scanner";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
@@ -326,7 +327,11 @@ function CrossReferenceDirectoryInner() {
                 value={draftQuery}
                 onChange={(e) => setDraftQuery(e.target.value)}
                 placeholder={tc(locale, "xref.searchPlaceholder")}
-                className="am-focus-ring h-10 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] pe-3 ps-9 text-[13px] outline-none"
+                className="am-focus-ring h-10 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] pe-10 ps-9 text-[13px] outline-none"
+              />
+              <BarcodeScanButton
+                className="absolute end-1 top-1/2 -translate-y-1/2 size-8"
+                onDetected={(code) => setDraftQuery(code)}
               />
             </label>
             <div className="flex min-w-0 flex-wrap items-center gap-2">

@@ -4,26 +4,39 @@ import { useMemo, useState, type ReactNode } from "react";
 import {
   BadgeCheck,
   BadgePercent,
-  Check,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Cog,
+  EyeOff,
   Factory,
   Filter,
   GitCompareArrows,
   Globe2,
   Hash,
   Package,
+  Pencil,
+  Search,
   Ship,
   Tags,
+  TriangleAlert,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
 
 import { ItemCodeSelect } from "@/components/items/item-code-select";
+import { ItemCountryFlag } from "@/components/items/item-country-flag";
+import { SPARE_CATEGORY_ICONS } from "@/components/spare-parts/spare-part-visuals";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { WizardStepper } from "@/components/ui/wizard-stepper";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { WorldCountrySelect } from "@/components/ui/world-country-select";
 import { tc, tcCount, type CatalogKey } from "@/i18n/catalog";
+import { tsp } from "@/i18n/spare-hub";
 import { cn } from "@/lib/cn";
+import { canViewCostClass } from "@/lib/cost-visibility";
+import { useExchangeRates } from "@/lib/exchange-rates-store";
+import { formatMoney, formatShare } from "@/lib/format";
 import {
   getItemByCode,
   isItemCodeTaken,
@@ -187,6 +200,24 @@ function SparePartWizardBody({
 
   const busy = submitting || externalSubmitting;
   const dirty = JSON.stringify(values) !== baseline;
+  // Dialog only mounts client-side after a user action, so role checks are safe here.
+  const canSeeCost = canViewCostClass("item_cost");
+  const canSeeProfit = canViewCostClass("profitability");
+  const rates = useExchangeRates();
+  /** Latest approved EGP/USD on or before today (annex §27/§28). */
+  const approvedRate = useMemo(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    const row = [...rates]
+      .filter((r) => r.effectiveDate <= today && r.egpPerUsd > 0)
+      .sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate))[0];
+    return row?.egpPerUsd ?? null;
+  }, [rates]);
+  const livePricing = useMemo(
+    () => formPricing(values.sellEgp, values.costEgp, approvedRate),
+    [values.sellEgp, values.costEgp, approvedRate],
+  );
+  const [engineQuery, setEngineQuery] = useState("");
+  const [altQuery, setAltQuery] = useState("");
 
   const otherSpares = useMemo(
     () => listSpareParts().filter((p) => p.id !== part?.id),
@@ -489,21 +520,19 @@ function SparePartWizardBody({
       <ModalDialog
         open
         onClose={onClose}
-        title={dialogTitle}
-        size="lg"
+        title={tc(locale, "spare.form.saveSuccess")}
+        variant="brand"
+        icon={<CheckCircle2 className="size-5" aria-hidden />}
+        size="md"
         footer={
           <>
-            <button
-              type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
-              onClick={onClose}
-            >
+            <button type="button" className="am-btn am-btn--secondary am-focus-ring" onClick={onClose}>
               {tc(locale, "spare.wizard.done")}
             </button>
             {onOpenRecord ? (
               <button
                 type="button"
-                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3.5 text-[12.5px] font-semibold text-white hover:bg-[var(--am-blue-600)]"
+                className="am-btn am-btn--primary am-focus-ring"
                 onClick={() => onOpenRecord(saved.part.id)}
               >
                 {tc(locale, "spare.wizard.openRecord")}
@@ -512,24 +541,46 @@ function SparePartWizardBody({
           </>
         }
       >
-        <div className="flex flex-col items-center gap-3 py-6 text-center">
-          <span className="inline-flex size-14 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--am-blue-700)_12%,var(--am-surface-raised))] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_22%,transparent)]">
-            <Check className="size-7" aria-hidden />
+        <div className="flex items-center gap-3">
+          <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)]">
+            <CheckCircle2 className="size-6" aria-hidden />
           </span>
-          <p className="text-[15px] font-semibold text-[var(--am-text-primary)]">
-            {tc(locale, "spare.form.saveSuccess")}
-          </p>
-          <p className="text-[13px] text-[var(--am-text-secondary)]">{name}</p>
-          <p
-            className="font-mono text-[11.5px] text-[var(--am-text-muted)]"
-            dir="ltr"
-          >
-            {saved.part.partNumber} · {saved.item.itemCode}
-          </p>
+          <div className="min-w-0">
+            <p className="truncate text-[15px] font-bold text-[var(--am-text-primary)]">{name}</p>
+            <p className="font-mono text-[12.5px] tabular-nums text-[var(--am-blue-700)]" dir="ltr">
+              {saved.part.partNumber} · {saved.item.itemCode}
+            </p>
+          </div>
         </div>
+        <p className="mt-3 text-[11.5px] text-[var(--am-text-muted)]">{tsp(locale, "sp.form.local")}</p>
       </ModalDialog>
     );
   }
+
+  const previewName = (locale === "ar" ? values.nameAr : values.nameEn).trim();
+  const previewAlt = (locale === "ar" ? values.nameEn : values.nameAr).trim();
+  const StepIcon = STEP_ICONS[step];
+  const stepHints: Record<Step, string> = {
+    1: tc(locale, "spare.form.addHint"),
+    2: tc(locale, "spare.wizard.classifyHint"),
+    3: tc(locale, "items.wizard.stockHint"),
+    4: tc(locale, "spare.wizard.compatOptional"),
+    5: tc(locale, "spare.wizard.reviewHint"),
+  };
+  const eq = engineQuery.trim().toLowerCase();
+  const visibleEngines = eq
+    ? selectableEngines.filter((e) =>
+        `${e.manufacturer} ${e.model}`.toLowerCase().includes(eq),
+      )
+    : selectableEngines;
+  const aq = altQuery.trim().toLowerCase();
+  const visibleAlts = aq
+    ? otherSpares.filter((p) =>
+        `${p.partNumber} ${p.manufacturer} ${p.oemNumber ?? ""}`
+          .toLowerCase()
+          .includes(aq),
+      )
+    : otherSpares;
 
   return (
     <ModalDialog
@@ -537,23 +588,42 @@ function SparePartWizardBody({
       onClose={onClose}
       onRequestClose={requestClose}
       title={dialogTitle}
-      size="lg"
+      variant="brand"
+      icon={
+        isEdit ? (
+          <Pencil className="size-5" aria-hidden />
+        ) : (
+          <Wrench className="size-5" aria-hidden />
+        )
+      }
+      subtitle={
+        isEdit && part ? (
+          <span dir="ltr">
+            {part.partNumber}
+            {item ? ` · ${item.itemCode}` : ""}
+          </span>
+        ) : (
+          tsp(locale, "sp.form.addSubtitle")
+        )
+      }
+      size="2xl"
+      bodyClassName="bg-[color-mix(in_srgb,var(--am-blue-700)_3%,var(--am-surface-page))]"
       footer={
         confirmDiscard ? (
           <>
-            <p className="me-auto text-[12.5px] text-[var(--am-text-secondary)]">
+            <p className="me-auto text-[12.5px] font-medium text-[var(--am-text-secondary)]">
               {tc(locale, "items.wizard.unsaved")}
             </p>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
+              className="am-btn am-btn--secondary am-focus-ring"
               onClick={() => setConfirmDiscard(false)}
             >
               {tc(locale, "items.wizard.keepEditing")}
             </button>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-danger-600)] px-3.5 text-[12.5px] font-semibold text-white"
+              className="am-focus-ring inline-flex h-9 items-center rounded-[8px] bg-[var(--am-danger-600)] px-3.5 text-[12.5px] font-semibold text-white hover:opacity-90"
               onClick={() => {
                 setConfirmDiscard(false);
                 onClose();
@@ -564,9 +634,30 @@ function SparePartWizardBody({
           </>
         ) : (
           <>
+            <span className="me-auto hidden items-center gap-2 text-[12px] font-semibold text-[var(--am-text-secondary)] sm:inline-flex">
+              {tsp(locale, "sp.form.stepOf")}
+              <span className="tabular-nums text-[var(--am-text-primary)]" dir="ltr">
+                {step} / 5
+              </span>
+              <span className="flex gap-1" aria-hidden>
+                {STEPS.map((st) => (
+                  <span
+                    key={st}
+                    className={cn(
+                      "h-1.5 rounded-full am-transition-colors",
+                      st === step
+                        ? "w-5 bg-[var(--am-blue-700)]"
+                        : st < step
+                          ? "w-1.5 bg-[var(--am-blue-700)]/60"
+                          : "w-1.5 bg-[var(--am-border-default)]",
+                    )}
+                  />
+                ))}
+              </span>
+            </span>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
+              className="am-btn am-btn--secondary am-focus-ring"
               onClick={() => requestClose()}
               disabled={busy}
             >
@@ -575,28 +666,31 @@ function SparePartWizardBody({
             {step > 1 ? (
               <button
                 type="button"
-                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
+                className="am-btn am-btn--secondary am-focus-ring"
                 onClick={goBack}
                 disabled={busy}
               >
+                <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
                 {tc(locale, "spare.wizard.back")}
               </button>
             ) : null}
             {step < 5 ? (
               <button
                 type="button"
-                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3.5 text-[12.5px] font-semibold text-white hover:bg-[var(--am-blue-600)]"
+                className="am-btn am-btn--primary am-focus-ring"
                 onClick={goNext}
               >
                 {tc(locale, "spare.wizard.next")}
+                <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
               </button>
             ) : (
               <button
                 type="button"
-                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3.5 text-[12.5px] font-semibold text-white hover:bg-[var(--am-blue-600)] disabled:opacity-60"
+                className="am-btn am-btn--primary am-focus-ring disabled:opacity-60"
                 onClick={() => void handleFinalSubmit()}
                 disabled={busy}
               >
+                <CheckCircle2 className="size-4" aria-hidden />
                 {busy
                   ? tc(locale, "spare.form.saving")
                   : isEdit
@@ -608,7 +702,9 @@ function SparePartWizardBody({
         )
       }
     >
-      <div className="space-y-4">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_16.5rem]">
+      <div className="min-w-0 space-y-4">
+        <div className="rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2.5 shadow-[0_1px_6px_rgba(8,60,130,0.06)]">
         <WizardStepper
           progressLabel={tcCount(locale, "spare.wizard.stepLabel", {
             current: step,
@@ -622,6 +718,7 @@ function SparePartWizardBody({
             icon: STEP_ICONS[s],
           }))}
         />
+        </div>
 
         {submitError ? (
           <p
@@ -632,14 +729,22 @@ function SparePartWizardBody({
           </p>
         ) : null}
 
-        <div key={step} className="am-wizard-panel space-y-4">
+        <div
+          key={step}
+          className="am-wizard-panel overflow-hidden rounded-[12px] border border-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-border-default))] bg-[var(--am-surface-raised)] shadow-[0_2px_10px_rgba(8,60,130,0.08)]"
+        >
+          <div className="flex items-center gap-2.5 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-blue-700)_4%,var(--am-surface-raised))] px-4 py-2.5">
+            <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--am-navy-900)] text-white">
+              <StepIcon className="size-3.5" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-[13.5px] font-bold text-[var(--am-text-primary)]">{stepLabels[step]}</h3>
+              <p className="truncate text-[11.5px] text-[var(--am-text-secondary)]">{stepHints[step]}</p>
+            </div>
+          </div>
+          <div className="space-y-4 p-4">
           {step === 1 ? (
             <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <StepIntro
-                icon={Hash}
-                title={stepLabels[1]}
-                hint={tc(locale, "spare.form.addHint")}
-              />
               <Field
                 label={`${tc(locale, "items.col.code")} *`}
                 error={errors.itemCode}
@@ -658,6 +763,11 @@ function SparePartWizardBody({
                   emptyLabel={tc(locale, "spare.form.noItems")}
                   newCodeLabel={tc(locale, "spare.form.newItemCode")}
                 />
+                {isEdit ? (
+                  <span className="mt-1 block text-[11px] text-[var(--am-text-muted)]">
+                    {tsp(locale, "sp.form.codeLocked")}
+                  </span>
+                ) : null}
               </Field>
               <Field
                 label={`${tc(locale, "spare.col.part")} *`}
@@ -731,11 +841,6 @@ function SparePartWizardBody({
 
           {step === 2 ? (
             <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <StepIntro
-                icon={Tags}
-                title={stepLabels[2]}
-                hint={tc(locale, "spare.wizard.classifyHint")}
-              />
               <Field label={tc(locale, "spare.filter.category")}>
                 <SearchableEntitySelect
                   label={tc(locale, "spare.filter.category")}
@@ -799,11 +904,6 @@ function SparePartWizardBody({
 
           {step === 3 ? (
             <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <StepIntro
-                icon={BadgePercent}
-                title={stepLabels[3]}
-                hint={tc(locale, "items.wizard.stockHint")}
-              />
               <Field
                 label={`${tc(locale, "items.col.uom")} *`}
                 error={errors.unitOfMeasure}
@@ -850,6 +950,7 @@ function SparePartWizardBody({
                   onChange={(e) => setField("sellEgp", e.target.value)}
                 />
               </Field>
+              {canSeeCost ? (
               <Field
                 label={tc(locale, "items.col.costEgp")}
                 error={errors.costEgp}
@@ -865,6 +966,12 @@ function SparePartWizardBody({
                   onChange={(e) => setField("costEgp", e.target.value)}
                 />
               </Field>
+              ) : (
+                <div className="flex min-w-0 items-start gap-2 self-end rounded-[var(--am-radius-md)] border border-dashed border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-3 py-2 text-[11.5px] text-[var(--am-text-secondary)]">
+                  <EyeOff className="mt-px size-3.5 shrink-0" aria-hidden />
+                  {tsp(locale, "sp.form.costHidden")}
+                </div>
+              )}
               <Field label={tc(locale, "spare.filter.status")}>
                 <SearchableEntitySelect
                   label={tc(locale, "spare.filter.status")}
@@ -894,16 +1001,14 @@ function SparePartWizardBody({
                   }
                 />
               </Field>
+              {canSeeProfit ? (
+                <PricingStrip locale={locale} pricing={livePricing} />
+              ) : null}
             </section>
           ) : null}
 
           {step === 4 ? (
             <section className="grid gap-4">
-              <StepIntro
-                icon={GitCompareArrows}
-                title={stepLabels[4]}
-                hint={tc(locale, "spare.wizard.compatOptional")}
-              />
               <Field
                 label={tc(locale, "spare.col.xrefs")}
                 hint={tc(locale, "spare.form.crossRefHint")}
@@ -935,9 +1040,19 @@ function SparePartWizardBody({
                       </p>
                     </div>
                   </div>
+                  <ListSearch
+                    value={engineQuery}
+                    onChange={setEngineQuery}
+                    label={tsp(locale, "sp.form.searchEngines")}
+                  />
                 </div>
-                <div className="grid max-h-40 gap-1 overflow-y-auto rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] p-2 sm:grid-cols-2">
-                  {selectableEngines.map((eng) => {
+                <div className="grid max-h-44 gap-1 overflow-y-auto rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] p-2 sm:grid-cols-2">
+                  {visibleEngines.length === 0 ? (
+                    <p className="px-2 py-1.5 text-[12px] text-[var(--am-text-secondary)] sm:col-span-2">
+                      {tsp(locale, "sp.form.noMatch")}
+                    </p>
+                  ) : null}
+                  {visibleEngines.map((eng) => {
                     const checked = values.compatibleEngineIds.includes(eng.id);
                     return (
                       <label
@@ -966,7 +1081,8 @@ function SparePartWizardBody({
               </div>
 
               <div>
-                <div className="mb-2 flex items-center gap-2">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
                   <span className="inline-flex size-7 items-center justify-center rounded-[var(--am-radius-md)] bg-[color-mix(in_srgb,var(--am-navy-900)_10%,var(--am-surface-raised))] text-[var(--am-text-primary)]">
                     <Package className="size-3.5" aria-hidden />
                   </span>
@@ -980,14 +1096,22 @@ function SparePartWizardBody({
                       })}
                     </p>
                   </div>
+                  </div>
+                  <ListSearch
+                    value={altQuery}
+                    onChange={setAltQuery}
+                    label={tsp(locale, "sp.form.searchParts")}
+                  />
                 </div>
-                <div className="grid max-h-48 gap-1 overflow-y-auto rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] p-2">
-                  {otherSpares.length === 0 ? (
+                <div className="grid max-h-52 gap-1 overflow-y-auto rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] p-2">
+                  {visibleAlts.length === 0 ? (
                     <p className="px-2 py-1.5 text-[12px] text-[var(--am-text-secondary)]">
-                      {tc(locale, "spare.noAlternatives")}
+                      {otherSpares.length === 0
+                        ? tc(locale, "spare.noAlternatives")
+                        : tsp(locale, "sp.form.noMatch")}
                     </p>
                   ) : (
-                    otherSpares.map((alt) => {
+                    visibleAlts.map((alt) => {
                       const link = values.alternativeLinks.find(
                         (l) => l.partId === alt.id,
                       );
@@ -1041,11 +1165,6 @@ function SparePartWizardBody({
 
           {step === 5 ? (
             <section className="space-y-3">
-              <StepIntro
-                icon={BadgeCheck}
-                title={stepLabels[5]}
-                hint={tc(locale, "spare.wizard.reviewHint")}
-              />
               <div className="grid gap-3">
                 <ReviewSection
                   title={stepLabels[1]}
@@ -1150,7 +1269,13 @@ function SparePartWizardBody({
                     icon={BadgePercent}
                     tone="muted"
                     label={tc(locale, "items.col.costEgp")}
-                    value={values.costEgp ? `${values.costEgp} EGP` : "—"}
+                    value={
+                      !canSeeCost
+                        ? "••••"
+                        : values.costEgp
+                          ? `${values.costEgp} EGP`
+                          : "—"
+                    }
                     ltr
                     mono
                   />
@@ -1207,35 +1332,20 @@ function SparePartWizardBody({
               </div>
             </section>
           ) : null}
+          </div>
         </div>
       </div>
-    </ModalDialog>
-  );
-}
 
-function StepIntro({
-  icon: Icon,
-  title,
-  hint,
-}: {
-  icon: LucideIcon;
-  title: string;
-  hint: string;
-}) {
-  return (
-    <div className="sm:col-span-2 flex items-start gap-3 rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-blue-700)_5%,var(--am-surface-raised))] px-3 py-2.5">
-      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
-        <Icon className="size-4 stroke-[1.75]" aria-hidden />
-      </span>
-      <div className="min-w-0">
-        <p className="text-[13px] font-semibold text-[var(--am-text-primary)]">
-          {title}
-        </p>
-        <p className="mt-0.5 text-[11.5px] leading-relaxed text-[var(--am-text-secondary)]">
-          {hint}
-        </p>
+      <WizardPreview
+        locale={locale}
+        name={previewName}
+        altName={previewAlt}
+        values={values}
+        pricing={livePricing}
+        canSeeProfit={canSeeProfit}
+      />
       </div>
-    </div>
+    </ModalDialog>
   );
 }
 
@@ -1392,5 +1502,284 @@ function ReviewItem({
         </dd>
       </div>
     </div>
+  );
+}
+
+type FormPricing = {
+  sell: number | null;
+  cost: number | null;
+  profit: number | null;
+  marginPct: number | null;
+  markupPct: number | null;
+  sellUsd: number | null;
+  rate: number | null;
+};
+
+function num(raw: string): number | null {
+  const v = Number.parseFloat(raw.replace(/,/g, ""));
+  return Number.isFinite(v) ? v : null;
+}
+
+/**
+ * Live list pricing from the form (EGP). Margin and markup stay separate
+ * (TA2-PFI-01-02); a zero/blank cost is not an approved cost (TA2-PFI-AC-04).
+ */
+function formPricing(
+  sellRaw: string,
+  costRaw: string,
+  rate: number | null,
+): FormPricing {
+  const sell = num(sellRaw);
+  const cost = num(costRaw);
+  const hasCost = cost != null && cost > 0;
+  const profit = sell != null && hasCost ? sell - cost : null;
+  return {
+    sell,
+    cost: hasCost ? cost : null,
+    profit,
+    marginPct: profit != null && sell != null && sell > 0 ? (profit / sell) * 100 : null,
+    markupPct: profit != null && hasCost ? (profit / cost) * 100 : null,
+    sellUsd: sell != null && rate ? Math.round((sell / rate) * 100) / 100 : null,
+    rate,
+  };
+}
+
+function pct(v: number | null, locale: Locale): string {
+  return v == null ? "—" : formatShare(Math.round(v * 10) / 10, locale);
+}
+
+function ListSearch({
+  value,
+  onChange,
+  label,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  label: string;
+}) {
+  return (
+    <label className="relative block w-full sm:w-52">
+      <span className="sr-only">{label}</span>
+      <Search
+        className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[var(--am-text-muted)]"
+        aria-hidden
+      />
+      <input
+        type="search"
+        className="am-focus-ring h-8 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] ps-8 pe-2 text-[12.5px] text-[var(--am-text-primary)] outline-none placeholder:text-[var(--am-text-muted)]"
+        placeholder={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </label>
+  );
+}
+
+function PricingStrip({
+  locale,
+  pricing,
+}: {
+  locale: Locale;
+  pricing: FormPricing;
+}) {
+  const below = pricing.profit != null && pricing.profit < 0;
+  const tiles: { label: string; value: string; tone?: "warn" }[] = [
+    {
+      label: tsp(locale, "sp.form.profitUnit"),
+      value: pricing.profit == null ? "—" : formatMoney(pricing.profit, "EGP", locale),
+      tone: below ? "warn" : undefined,
+    },
+    { label: tsp(locale, "sp.form.margin"), value: pct(pricing.marginPct, locale), tone: below ? "warn" : undefined },
+    { label: tsp(locale, "sp.form.markup"), value: pct(pricing.markupPct, locale), tone: below ? "warn" : undefined },
+    {
+      label: tsp(locale, "sp.form.usdAt"),
+      value: pricing.sellUsd == null ? "—" : formatMoney(pricing.sellUsd, "USD", locale),
+    },
+  ];
+  return (
+    <div className="sm:col-span-2">
+      <div className="grid grid-cols-2 gap-2 rounded-[10px] bg-[color-mix(in_srgb,var(--am-blue-700)_5%,var(--am-surface-raised))] p-2 sm:grid-cols-4">
+        {tiles.map((t) => (
+          <div
+            key={t.label}
+            className="min-w-0 rounded-[8px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 py-2"
+          >
+            <p className="truncate text-[11px] font-semibold text-[var(--am-text-secondary)]">{t.label}</p>
+            <p
+              className={cn(
+                "mt-0.5 truncate text-[14px] font-extrabold tabular-nums",
+                t.tone === "warn" ? "text-[var(--am-danger-600)]" : "text-[var(--am-text-primary)]",
+              )}
+              dir="ltr"
+            >
+              {t.value}
+            </p>
+          </div>
+        ))}
+      </div>
+      {pricing.cost == null ? (
+        <p className="mt-1.5 text-[11px] text-[var(--am-text-muted)]">{tsp(locale, "sp.form.costMissing")}</p>
+      ) : below ? (
+        <p className="mt-1.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--am-danger-600)]">
+          <TriangleAlert className="size-3.5" aria-hidden />
+          {tsp(locale, "sp.form.belowCost")}
+        </p>
+      ) : null}
+      {pricing.rate == null ? (
+        <p className="mt-1 text-[11px] text-[var(--am-warning-600)]">{tsp(locale, "sp.form.noRate")}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function WizardPreview({
+  locale,
+  name,
+  altName,
+  values,
+  pricing,
+  canSeeProfit,
+}: {
+  locale: Locale;
+  name: string;
+  altName: string;
+  values: SparePartFormValues;
+  pricing: FormPricing;
+  canSeeProfit: boolean;
+}) {
+  const CategoryIcon = SPARE_CATEGORY_ICONS[values.partCategory] ?? Package;
+  const originLabel = values.countryCode
+    ? getCountryLabel(values.countryCode, locale) || values.countryOfOrigin
+    : "—";
+  const rows: { label: string; value: ReactNode; ltr?: boolean }[] = [
+    {
+      label: tc(locale, "catalog.filter.manufacturer"),
+      value: values.manufacturer || "—",
+    },
+    {
+      label: tc(locale, "spare.col.origin"),
+      value: (
+        <>
+          {values.countryCode ? <ItemCountryFlag code={values.countryCode} /> : null}
+          <span className="truncate">{originLabel}</span>
+        </>
+      ),
+    },
+    { label: tc(locale, "spare.col.oem"), value: values.oemNumber || "—", ltr: true },
+    { label: tc(locale, "items.col.uom"), value: values.unitOfMeasure || "—", ltr: true },
+    { label: tc(locale, "items.col.minStock"), value: values.minStock || "—", ltr: true },
+  ];
+  const links = [
+    { label: tsp(locale, "sp.form.engines"), value: values.compatibleEngineIds.length, icon: Ship },
+    { label: tsp(locale, "sp.form.alternatives"), value: values.alternativeLinks.length, icon: GitCompareArrows },
+    {
+      label: tsp(locale, "sp.form.xrefs"),
+      value: values.crossReferenceCodes.split(/[\n,]+/).filter((c) => c.trim()).length,
+      icon: Hash,
+    },
+  ];
+  return (
+    <aside className="hidden min-w-0 lg:block">
+      <div className="sticky top-0 overflow-hidden rounded-[12px] border border-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-border-default))] bg-[var(--am-surface-raised)] shadow-[0_2px_10px_rgba(8,60,130,0.08)]">
+        <div className="inline-block rounded-ee-[14px] bg-[linear-gradient(90deg,var(--am-navy-900)_0%,var(--am-navy-800)_100%)] px-3.5 py-1.5 text-[12px] font-bold text-white">
+          {tsp(locale, "sp.form.preview")}
+        </div>
+        <div className="flex flex-col items-center gap-2 px-4 pb-3 pt-3 text-center">
+          <span className="flex size-16 items-center justify-center rounded-[14px] bg-[color-mix(in_srgb,var(--am-blue-700)_8%,var(--am-surface-raised))] text-[var(--am-blue-700)] ring-1 ring-[var(--am-border-default)]">
+            <CategoryIcon className="size-7" aria-hidden />
+          </span>
+          <div className="min-w-0 max-w-full">
+            <p
+              className={cn(
+                "line-clamp-2 text-[14px] font-bold leading-snug",
+                name ? "text-[var(--am-text-primary)]" : "text-[var(--am-text-muted)]",
+              )}
+            >
+              {name || tsp(locale, "sp.form.noName")}
+            </p>
+            {altName ? (
+              <p className="truncate text-[11.5px] text-[var(--am-text-secondary)]" dir={locale === "ar" ? "ltr" : "rtl"}>
+                {altName}
+              </p>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            {values.partNumber ? (
+              <span className="rounded-[6px] bg-[var(--am-blue-100)] px-1.5 py-px font-mono text-[11px] font-bold text-[var(--am-blue-700)]" dir="ltr">
+                {values.partNumber}
+              </span>
+            ) : null}
+            <span className="rounded-full bg-[var(--am-surface-page)] px-2 py-px text-[11px] font-semibold text-[var(--am-text-secondary)]">
+              {tc(locale, `spare.category.${values.partCategory}` as CatalogKey)}
+            </span>
+            <span
+              className={cn(
+                "rounded-full px-2 py-px text-[11px] font-bold",
+                values.status === "active"
+                  ? "bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)]"
+                  : values.status === "discontinued"
+                    ? "bg-[color-mix(in_srgb,var(--am-danger-600)_10%,var(--am-surface-raised))] text-[var(--am-danger-600)]"
+                    : "bg-[var(--am-surface-page)] text-[var(--am-text-secondary)]",
+              )}
+            >
+              {tc(locale, `items.status.${values.status}` as CatalogKey)}
+            </span>
+          </div>
+        </div>
+
+        <div className="mx-3 rounded-[10px] bg-[color-mix(in_srgb,var(--am-blue-700)_6%,var(--am-surface-raised))] px-3 py-2.5 text-center">
+          <p className="text-[11px] font-semibold text-[var(--am-text-secondary)]">{tc(locale, "items.col.sellEgp")}</p>
+          <p className="text-[18px] font-extrabold tabular-nums text-[var(--am-blue-700)]" dir="ltr">
+            {pricing.sell != null ? formatMoney(pricing.sell, "EGP", locale) : "—"}
+          </p>
+          <p className="text-[11px] tabular-nums text-[var(--am-text-muted)]" dir="ltr">
+            {pricing.sellUsd != null ? formatMoney(pricing.sellUsd, "USD", locale) : "—"}
+          </p>
+          {canSeeProfit ? (
+            <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-[var(--am-border-default)] pt-2">
+              <div>
+                <p className="text-[10.5px] font-semibold text-[var(--am-text-secondary)]">{tsp(locale, "sp.form.margin")}</p>
+                <p className="text-[12.5px] font-bold tabular-nums text-[var(--am-text-primary)]" dir="ltr">
+                  {pct(pricing.marginPct, locale)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[10.5px] font-semibold text-[var(--am-text-secondary)]">{tsp(locale, "sp.form.markup")}</p>
+                <p className="text-[12.5px] font-bold tabular-nums text-[var(--am-text-primary)]" dir="ltr">
+                  {pct(pricing.markupPct, locale)}
+                </p>
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <dl className="divide-y divide-[var(--am-border-default)] px-3 py-1.5">
+          {rows.map((r) => (
+            <div key={r.label} className="flex items-center justify-between gap-2 py-1.5 text-[11.5px]">
+              <dt className="shrink-0 font-semibold text-[var(--am-text-secondary)]">{r.label}</dt>
+              <dd
+                className="flex min-w-0 items-center gap-1 truncate font-semibold text-[var(--am-text-primary)]"
+                dir={r.ltr ? "ltr" : undefined}
+              >
+                {r.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="grid grid-cols-3 gap-1.5 border-t border-[var(--am-border-default)] p-3">
+          {links.map((l) => {
+            const Icon = l.icon;
+            return (
+              <div key={l.label} className="min-w-0 rounded-[8px] bg-[var(--am-surface-page)] px-1.5 py-1.5 text-center">
+                <Icon className="mx-auto size-3.5 text-[var(--am-blue-700)]" aria-hidden />
+                <p className="mt-0.5 text-[13px] font-bold tabular-nums text-[var(--am-text-primary)]">{l.value}</p>
+                <p className="truncate text-[10.5px] text-[var(--am-text-secondary)]">{l.label}</p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </aside>
   );
 }

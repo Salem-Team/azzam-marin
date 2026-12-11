@@ -177,7 +177,7 @@ describe("customer-ar", () => {
     assert.equal(lines[0]!.debit, 1000);
     assert.equal(lines[1]!.credit, 200);
     assert.equal(lines[2]!.credit, 300);
-    assert.equal(lines[0]!.href, "/sales-invoices?si=si-1");
+    assert.equal(lines[0]!.href, "/sales-invoices/si-1");
     assert.equal(lines[1]!.href, "/sales-returns?sr=sr-1");
   });
 

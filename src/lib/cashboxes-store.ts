@@ -261,6 +261,44 @@ export function createCashbox(values: CashboxFormValues): CashboxRecord {
 }
 
 /** Internal — posting receipts/payments adjusts balance with movement history. */
+/**
+ * Edit a cash box profile. Code and currency stay fixed — movements and
+ * vouchers reference them. Balance changes only through movements.
+ */
+export function updateCashbox(
+  id: string,
+  values: Pick<CashboxFormValues, "nameEn" | "nameAr" | "status">,
+): CashboxRecord {
+  ensureHydrated();
+  const box = getCashboxById(id);
+  if (!box) throw new CashboxError("not-found");
+  if (!values.nameEn.trim() || !values.nameAr.trim()) {
+    throw new CashboxError("required");
+  }
+  const updated = normalize({
+    ...box,
+    nameEn: values.nameEn,
+    nameAr: values.nameAr,
+    status: values.status,
+    updatedAt: nowIso(),
+  });
+  cashboxes = cashboxes.map((c) => (c.id === box.id ? updated : c));
+  persist();
+  emit();
+  try {
+    logClientActivity({
+      entityType: "cashbox",
+      entityId: updated.id,
+      action: "update",
+      summaryEn: `Updated cashbox ${updated.code}`,
+      summaryAr: `تعديل صندوق ${updated.code}`,
+    });
+  } catch {
+    /* ignore */
+  }
+  return updated;
+}
+
 export function __applyCashboxMovement(
   cashboxId: string,
   amount: number,

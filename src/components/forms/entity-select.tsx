@@ -69,6 +69,7 @@ export function EntitySelect({
   onAdd,
   addAriaLabel,
   onChange,
+  scannable,
   ...rest
 }: EntitySelectProps) {
   const { locale } = useLocale();
@@ -107,6 +108,7 @@ export function EntitySelect({
     <>
       <SearchableEntitySelect
         {...rest}
+        scannable={scannable ?? quickCreate === "item"}
         onChange={onChange}
         onAdd={handleAdd}
         addAriaLabel={

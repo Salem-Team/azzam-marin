@@ -904,7 +904,7 @@ const en: Record<CatalogKey, string> = {
   "items.col.sell": "Sell price",
   "items.col.sellUsd": "Sell price (USD)",
   "items.col.sellEgp": "Sell price (EGP)",
-  "items.col.margin": "Target margin %",
+  "items.col.margin": "Target profit %",
   "items.col.fxRate": "Exchange rate used",
   "items.col.fxSource": "FX source / type",
   "items.col.excludeFromFxReprice": "Exclude from FX repricing",
@@ -986,7 +986,7 @@ const en: Record<CatalogKey, string> = {
     "Optional PNG, JPG, or WebP (max 2 MB, browser-local).",
   "items.form.originSearch": "Search country name or code…",
   "items.form.barcodeHint":
-    "Filled automatically. USB scan works here; icon regenerates.",
+    "Filled automatically. Scan with the camera or a USB scanner.",
   "items.form.barcodeGenerate": "Generate barcode",
   "items.form.barcodePlaceholder": "Scan or auto-generate",
   "items.form.save": "Save item",
@@ -1872,7 +1872,7 @@ const ar: Record<CatalogKey, string> = {
     "اختياري PNG أو JPG أو WebP (حد أقصى 2 ميجابايت، محلي في المتصفح).",
   "items.form.originSearch": "بحث باسم الدولة أو الكود…",
   "items.form.barcodeHint":
-    "يُملأ تلقائياً. الماسح USB يعمل هنا؛ الأيقونة تعيد التوليد.",
+    "يُملأ تلقائياً. امسح بالكاميرا أو بماسح USB.",
   "items.form.barcodeGenerate": "توليد باركود تلقائي",
   "items.form.barcodePlaceholder": "امسح أو يُولَّد تلقائياً",
   "items.form.save": "حفظ الصنف",

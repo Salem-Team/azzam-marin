@@ -133,9 +133,20 @@ export function quotationsHref(options?: { highlight?: string }): string {
 }
 
 /** Sales invoices list — optional record highlight (`?si=`). */
+/** Sales invoice record page (`/sales-invoices/[id]`). */
+export function salesInvoiceDetailsHref(
+  id: string,
+  options?: { tab?: string },
+): string {
+  const base = `/sales-invoices/${encodeURIComponent(id)}`;
+  if (!options?.tab) return base;
+  return `${base}?tab=${encodeURIComponent(options.tab)}`;
+}
+
+/** Sales invoices list, or one invoice's record page when `highlight` is set. */
 export function salesInvoicesHref(options?: { highlight?: string }): string {
   if (!options?.highlight) return "/sales-invoices";
-  return `/sales-invoices?si=${encodeURIComponent(options.highlight)}`;
+  return salesInvoiceDetailsHref(options.highlight);
 }
 
 /** Sales returns list — optional record highlight (`?sr=`). */
@@ -163,4 +174,34 @@ export function decodeRecordParam(param: string): string {
   } catch {
     return param;
   }
+}
+
+/** Cashbox details + statement (Annex 01 §10.1). */
+export function cashboxDetailsHref(id: string): string {
+  return `/cashboxes/${encodeURIComponent(id)}`;
+}
+
+/** Bank account details + statement (Annex 01 §10.2). */
+export function bankAccountDetailsHref(id: string): string {
+  return `/bank-accounts/${encodeURIComponent(id)}`;
+}
+
+/** Receipt / payment voucher details. */
+export function receiptPaymentDetailsHref(id: string): string {
+  return `/receipts-payments/${encodeURIComponent(id)}`;
+}
+
+/** Fiscal year details, close and opening balances (Annex 02 §4–§5). */
+export function fiscalYearDetailsHref(id: string): string {
+  return `/fiscal-years/${encodeURIComponent(id)}`;
+}
+
+/** Approval request record page (TA2-APW-03). */
+export function approvalRequestDetailsHref(id: string): string {
+  return `/approvals/${encodeURIComponent(id)}`;
+}
+
+/** Approval rule record page (TA2-APW-01). */
+export function approvalRuleDetailsHref(id: string): string {
+  return `/approvals/rules/${encodeURIComponent(id)}`;
 }

@@ -18,6 +18,7 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DateRangeFilter } from "@/components/dashboard/date-range-filter";
 import { OpsKpiStrip } from "@/components/inventory/ops-kpi-strip";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
+import { BarcodeScanButton } from "@/components/ui/barcode-scanner";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { PaginationBar } from "@/components/ui/pagination-bar";
@@ -274,7 +275,7 @@ function StockMovementsInner() {
               />
               <input
                 type="search"
-                className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] pe-3 ps-8 text-[13px] placeholder:text-[var(--am-text-muted)]"
+                className="am-focus-ring h-9 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] pe-9 ps-8 text-[13px] placeholder:text-[var(--am-text-muted)]"
                 placeholder={to(locale, "ops.search")}
                 value={query}
                 onChange={(e) => {
@@ -282,6 +283,13 @@ function StockMovementsInner() {
                   resetPage();
                 }}
                 aria-label={to(locale, "ops.search")}
+              />
+              <BarcodeScanButton
+                className="absolute end-1 top-1/2 -translate-y-1/2 size-7"
+                onDetected={(code) => {
+                  setQuery(code);
+                  resetPage();
+                }}
               />
             </label>
             <p className="w-full text-[12px] font-medium tabular-nums text-[var(--am-text-secondary)] sm:ms-auto sm:w-auto">

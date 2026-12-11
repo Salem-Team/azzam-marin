@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PageSurface } from "@/components/layout/page-frame";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
+import { DropdownPanel } from "@/components/ui/dropdown-panel";
 import { useItemImageSrc } from "@/hooks/use-item-image-src";
 import { tc, tcCount } from "@/i18n/catalog";
 import { to, type OpsKey } from "@/i18n/ops";
@@ -247,7 +248,7 @@ export function InventoryBalancesPanel({
               {to(locale, "warehouses.columns")}
             </button>
             {columnsOpen ? (
-              <div className="absolute end-0 z-20 mt-1 min-w-[11rem] rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] p-2 shadow-[var(--am-shadow-md)]">
+              <DropdownPanel className="min-w-[11rem] p-2">
                 {(
                   [
                     ["part", showPart, setShowPart, "warehouses.col.partNumber"],
@@ -267,7 +268,7 @@ export function InventoryBalancesPanel({
                     {to(locale, key)}
                   </label>
                 ))}
-              </div>
+              </DropdownPanel>
             ) : null}
           </div>
         </div>
@@ -455,11 +456,7 @@ export function InventoryBalancesPanel({
                           <MoreVertical className="size-3.5" aria-hidden />
                         </button>
                         {rowMenu === row.key ? (
-                          <div
-                            role="menu"
-                            className="absolute end-3 top-9 z-20 min-w-[9rem] rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] py-1 shadow-[var(--am-shadow-md)]"
-                            onMouseDown={(e) => e.stopPropagation()}
-                          >
+                          <DropdownPanel role="menu" className="min-w-[9rem]">
                             <Link
                               href={itemDetailsHref(row.itemCode)}
                               role="menuitem"
@@ -468,7 +465,7 @@ export function InventoryBalancesPanel({
                             >
                               {to(locale, "warehouses.openItem")}
                             </Link>
-                          </div>
+                          </DropdownPanel>
                         ) : null}
                       </td>
                     </tr>

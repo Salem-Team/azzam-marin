@@ -29,6 +29,7 @@ import {
   linkPurchaseOrderToInvoice,
   outstandingQty,
   PurchaseOrderError,
+  syncDirectInvoiceCommitmentOrder,
 } from "@/lib/purchase-orders-store";
 import { announceEntityWrite } from "@/lib/cross-tab-sync";
 import {
@@ -852,6 +853,100 @@ export function updatePurchaseInvoiceDraft(
   invoices = invoices.map((i) => (i.id === existing.id ? next : i));
   persist();
   emit();
+  logDraftUpdate(next);
+  return next;
+}
+
+function logDraftUpdate(invoice: PurchaseInvoiceRecord) {
+  try {
+    logClientActivity({
+      entityType: "purchase-invoice",
+      entityId: invoice.id,
+      action: "update",
+      summaryEn: `Updated draft purchase invoice ${invoice.number}${treasurySummaryEn(invoice)}`,
+      summaryAr: `تعديل مسودة فاتورة شراء ${invoice.number}${treasurySummaryAr(invoice)}`,
+    });
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Edit a direct draft invoice: header, payment / treasury and free lines.
+ * The backing commitment PO is synced first (receipt-safe); stock and AP are
+ * untouched because drafts do not post.
+ */
+export function updateDirectPurchaseInvoiceDraft(
+  id: string,
+  values: DirectPurchaseInvoiceFormValues,
+): PurchaseInvoiceRecord {
+  ensureHydrated();
+  const existing = getPurchaseInvoiceById(id);
+  if (!existing) throw new PurchaseInvoiceError("not-found");
+  if (existing.status !== "draft") throw new PurchaseInvoiceError("not-draft");
+  if (existing.origin !== "direct") throw new PurchaseInvoiceError("not-direct");
+  const supplier = getSupplierById(values.supplierId);
+  if (!supplier) throw new PurchaseInvoiceError("unknown-supplier");
+  if (supplier.status !== "active" && supplier.id !== existing.supplierId) {
+    throw new PurchaseInvoiceError("inactive-supplier");
+  }
+  if (!values.warehouseId?.trim()) {
+    throw new PurchaseInvoiceError("warehouse-required");
+  }
+  const lines = parseDirectLines(values);
+  const currency = values.currency === "EGP" ? "EGP" : "USD";
+  const treasury = bindTreasury({
+    paymentMethod: values.paymentMethod,
+    cashboxId: values.cashboxId,
+    bankAccountId: values.bankAccountId,
+    currency,
+  });
+  const settlementAmount = parseSettlementAmount(
+    treasury.paymentMethod,
+    values.settlementAmount,
+    lines,
+  );
+  const invoiceDate = values.invoiceDate || existing.invoiceDate;
+
+  try {
+    syncDirectInvoiceCommitmentOrder(existing.purchaseOrderId, {
+      supplierId: values.supplierId.trim(),
+      orderDate: invoiceDate,
+      currency,
+      warehouseId: values.warehouseId.trim(),
+      referenceNumber: values.supplierInvoiceNumber?.trim() || existing.number,
+      notes: values.notes?.trim() ? values.notes : `Direct PI ${existing.number}`,
+      lines: lines.map((l) => ({
+        itemId: l.itemId,
+        quantity: String(l.quantity),
+        unitPrice: String(l.unitPrice),
+      })),
+    });
+  } catch (e) {
+    if (e instanceof PurchaseOrderError) throw new PurchaseInvoiceError(e.code);
+    throw e;
+  }
+
+  const next = normalize({
+    ...existing,
+    supplierId: values.supplierId.trim(),
+    supplierInvoiceNumber: values.supplierInvoiceNumber,
+    invoiceDate,
+    dueDate: values.dueDate || existing.dueDate,
+    currency,
+    warehouseId: values.warehouseId.trim(),
+    notes: values.notes,
+    lines,
+    paymentMethod: treasury.paymentMethod,
+    cashboxId: treasury.cashboxId,
+    bankAccountId: treasury.bankAccountId,
+    settlementAmount,
+    updatedAt: nowIso(),
+  });
+  invoices = invoices.map((i) => (i.id === existing.id ? next : i));
+  persist();
+  emit();
+  logDraftUpdate(next);
   return next;
 }
 

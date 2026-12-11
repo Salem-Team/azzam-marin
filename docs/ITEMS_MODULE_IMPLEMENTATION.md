@@ -7,6 +7,17 @@
 
 ---
 
+## 0. Update 2026-12-11 — dashboard-style hub & record hero
+
+- `/items` now follows the dashboard composition (`ModuleBanner` → `KpiTile` row → mid grid → table card), reusing the Partners layout classes (`am-ptr-mid-grid`) plus `.am-items-home`.
+- KPIs: total/active, below-min/out (ledger only, links `/low-stock`), stock value at cost (ledger qty × unit cost, masked by `item_cost`), avg list markup + avg list gross margin (masked by `profitability`, labeled distinctly), cost missing (TA2-PFI-AC-04), EGP drift vs approved rate (§27, links `/automatic-repricing`).
+- Stock-health card filters the table by ledger classification (`ok` / `below_min` / `out` / `no_ledger`) as a removable chip.
+- Table: item (thumb, names, code · part · OEM), type/category, manufacturer + origin, on-hand/min meter, cost USD, sell EGP + USD (drift / FX-protected icons), markup, status.
+- `/items/[itemCode]`: navy record hero (back, image, code/type/manufacturer chips, status; edit / activate-deactivate / delete / related spare & engine), 6 KPIs, overview cards for §27 pricing check, stock by warehouse, sell-price trend.
+- Logic: `src/lib/items-overview.ts` (+ test). Strings: `src/i18n/items-hub.ts`. EN label `items.col.margin` → "Target profit %" (stored target is not a computed margin).
+- Honesty: all values are frontend-local; masking is UI-only (not server authz); drift is a flag, not an automatic reprice.
+- Add/Edit wizard (`item-create-drawer.tsx`): navy brand header (`ModalDialog variant="brand"`), stepper card, step card, sticky live-preview panel (≥ lg) and a dot progress footer. Steps, validation, dirty-discard and image flow are unchanged. On a failed save it now jumps to the first step with errors (it used to jump to step 1). Pricing step adds user-triggered helpers: EGP = USD × rate (§27), sell USD = cost × (1 + target %) (the target is applied on cost), and "use approved rate" (latest approved `egpPerUsd` ≤ today, which also prefills new items). Live gross margin and markup are labelled separately, and with no cost they show "—" (TA2-PFI-AC-04). Nothing is recalculated automatically.
+
 ## 1. Executive summary
 
 The Items (الأصناف) module is a working frontend item master with:

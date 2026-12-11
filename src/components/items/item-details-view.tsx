@@ -3,26 +3,23 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  useEffect,
   useId,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
 import {
   Activity,
-  AlertTriangle,
   ArrowLeft,
   BadgePercent,
   Boxes,
   CheckCircle2,
   Cog,
   FileImage,
+  FileText,
   FolderOpen,
-  Hash,
+  Info,
   LayoutDashboard,
-  MoreHorizontal,
   Package,
   PackageSearch,
   Pencil,
@@ -36,6 +33,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { DashboardCard } from "@/components/dashboard/dashboard-card";
+import {
+  BANNER_BUTTON_CLASS,
+  BANNER_GHOST_BUTTON_CLASS,
+  ModuleBanner,
+} from "@/components/dashboard/module-banner";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { ItemCountryFlag } from "@/components/items/item-country-flag";
 import { ItemCreateWizard } from "@/components/items/item-create-drawer";
@@ -43,14 +46,25 @@ import { ItemDeleteDialog } from "@/components/items/item-delete-dialog";
 import { ItemDocumentsPanel } from "@/components/items/item-documents-panel";
 import { ItemPurchaseHistoryPanel } from "@/components/items/item-purchase-history-panel";
 import {
+  ItemPriceTrendCard,
+  ItemPricingCard,
+  ItemRecordKpiRow,
+  ItemStockCard,
+} from "@/components/items/item-record-hub";
+import {
   ItemSuppliersOverviewCard,
   ItemSuppliersPanel,
 } from "@/components/items/item-suppliers-panel";
 import { ItemStatusDialog } from "@/components/items/item-status-dialog";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
-import { DropdownPanel } from "@/components/ui/dropdown-panel";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { tc, type CatalogKey } from "@/i18n/catalog";
+import { ti } from "@/i18n/items-hub";
+import { canViewCostClass } from "@/lib/cost-visibility";
+import { useExchangeRates } from "@/lib/exchange-rates-store";
+import { itemListPricing, type ItemListPricing } from "@/lib/items-overview";
+import { useDemoPersona } from "@/lib/settings/demo-persona-store";
+import { useClientMounted } from "@/lib/use-client-mounted";
 import {
   activityActorDisplayName,
   activityActorDisplayRole,
@@ -131,8 +145,6 @@ type DetailTab =
   | "attachments"
   | "activity";
 
-type PriceCurrency = "EGP" | "USD";
-
 const TABS: { id: DetailTab; labelKey: CatalogKey; icon: LucideIcon }[] = [
   { id: "overview", labelKey: "items.tab.overview", icon: LayoutDashboard },
   { id: "basic", labelKey: "items.tab.basic", icon: Package },
@@ -183,9 +195,19 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
   const [statusSubmitting, setStatusSubmitting] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteSubmitting, setDeleteSubmitting] = useState(false);
-  const [actionsOpen, setActionsOpen] = useState(false);
-  const actionsId = useId();
-  const actionsRef = useRef<HTMLDivElement>(null);
+  const mounted = useClientMounted();
+  const persona = useDemoPersona();
+  const rates = useExchangeRates();
+  const canSeeCost = mounted ? canViewCostClass("item_cost", persona) : true;
+  const canSeeProfit = mounted ? canViewCostClass("profitability", persona) : true;
+  const approvedRate = useMemo(() => {
+    if (!mounted) return null;
+    const today = new Date().toISOString().slice(0, 10);
+    const row = [...rates]
+      .filter((r) => r.effectiveDate <= today && r.egpPerUsd > 0)
+      .sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate))[0];
+    return row?.egpPerUsd ?? null;
+  }, [mounted, rates]);
 
   function setTab(next: DetailTab) {
     const params = new URLSearchParams(searchParams.toString());
@@ -195,23 +217,6 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
     router.replace(qs ? `?${qs}` : "?", { scroll: false });
   }
 
-  useEffect(() => {
-    if (!actionsOpen) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setActionsOpen(false);
-    }
-    function onPointer(e: MouseEvent) {
-      if (!actionsRef.current?.contains(e.target as Node)) {
-        setActionsOpen(false);
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("mousedown", onPointer);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("mousedown", onPointer);
-    };
-  }, [actionsOpen]);
 
   /**
    * Wait for client store hydration before rendering item HTML.
@@ -320,291 +325,146 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
     }
   }
 
-  const sellEgpLabel = formatMoney(item.sellEgp, "EGP", locale);
   const onHand = resolveItemOnHand(item);
-  const lowStock = onHand.qty < item.minStock;
+  const pricing = itemListPricing(item, approvedRate);
+  const displayName = locale === "ar" ? nameAr : nameEn;
+  const altName = locale === "ar" ? nameEn : nameAr;
 
   return (
-    <PageFrame className="am-page--flow gap-3 lg:gap-3.5">
-      <div className="flex flex-wrap items-center gap-2">
-        <Link
-          href="/items"
-          className="am-btn am-btn--secondary am-focus-ring"
-        >
-          <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
-          {tc(locale, "items.backToList")}
-        </Link>
-      </div>
+    <PageFrame className="am-page--flow am-items-home gap-3 lg:gap-3.5">
+      <div className="am-dash-waves" aria-hidden />
 
-      <PageSurface
-        fill={false}
-        className="min-w-0 overflow-visible p-0 shadow-[var(--am-shadow-card)]"
-      >
-        <header className="border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_40%,var(--am-surface-raised))]">
-          <div className="flex flex-col gap-3 px-3 py-3 sm:px-4 sm:py-3.5 lg:px-5">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
-              <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
-                <ItemThumb
-                  itemId={item.id}
-                  imageSrc={item.imageSrc}
-                  name={locale === "ar" ? nameAr : nameEn}
-                  onOpenImage={() => setTab("attachments")}
-                  locale={locale}
-                />
-                <div className="min-w-0 flex-1 space-y-2">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-                    <h1 className="am-text-page-title max-w-full break-words !text-[17px] sm:!text-[19px] lg:!text-[21px]">
-                      {locale === "ar" ? nameAr : nameEn}
-                    </h1>
-                    <StatusBadge
-                      label={tc(
-                        locale,
-                        `items.status.${item.status}` as CatalogKey,
-                      )}
-                      tone={statusTone(item.status)}
-                      className="shrink-0 px-2"
-                    />
-                  </div>
-                  <p
-                    className="truncate text-[12.5px] font-medium text-[var(--am-text-secondary)]"
-                    dir={locale === "ar" ? "ltr" : "rtl"}
-                    title={locale === "ar" ? nameEn : nameAr}
-                  >
-                    {locale === "ar" ? nameEn : nameAr}
-                  </p>
-                  <ul className="flex flex-wrap gap-1.5">
-                    <MetaChip>
-                      <ScanBarcode
-                        className="size-3 shrink-0 text-[var(--am-text-secondary)]"
-                        aria-hidden
-                      />
-                      <span className="font-mono tabular-nums" dir="ltr">
-                        {item.itemCode}
-                      </span>
-                    </MetaChip>
-                    <MetaChip>
-                      <Package
-                        className="size-3 shrink-0 text-[var(--am-text-secondary)]"
-                        aria-hidden
-                      />
-                      <span className="truncate">
-                        {tc(
-                          locale,
-                          `items.type.${item.itemType}` as CatalogKey,
-                        )}
-                      </span>
-                    </MetaChip>
-                    <MetaChip>
-                      <span className="truncate">{item.manufacturer}</span>
-                    </MetaChip>
-                    <MetaChip>
-                      <ItemCountryFlag code={item.countryCode} />
-                      <span className="truncate">{item.countryOfOrigin}</span>
-                    </MetaChip>
-                    <MetaChip>
-                      <Hash
-                        className="size-3 shrink-0 text-[var(--am-text-secondary)]"
-                        aria-hidden
-                      />
-                      <span dir="ltr">{item.unitOfMeasure}</span>
-                    </MetaChip>
-                    {(locale === "ar"
-                      ? item.subCategoryAr
-                      : item.subCategoryEn
-                    ).trim() ? (
-                      <MetaChip>
-                        <span className="truncate">
-                          {locale === "ar"
-                            ? item.subCategoryAr
-                            : item.subCategoryEn}
-                        </span>
-                      </MetaChip>
-                    ) : null}
-                  </ul>
-                </div>
-              </div>
-
-              <div className="flex w-full shrink-0 flex-wrap items-center gap-1.5 sm:gap-2 lg:w-auto lg:justify-end">
+      <div className="relative z-[1] shrink-0">
+        <ModuleBanner
+          eyebrow={
+            <Link
+              href="/items"
+              className="am-focus-ring inline-flex items-center gap-1 rounded text-[11.5px] font-semibold text-white/80 hover:text-white"
+            >
+              <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
+              {ti(locale, "ih.hero.back")}
+            </Link>
+          }
+          leading={
+            <ItemThumb
+              itemId={item.id}
+              imageSrc={item.imageSrc}
+              name={displayName}
+              onOpenImage={() => setTab("attachments")}
+              locale={locale}
+            />
+          }
+          title={displayName}
+          subtitle={
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="truncate" dir={locale === "ar" ? "ltr" : "rtl"}>
+                {altName}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-[6px] bg-white/14 px-1.5 py-px font-mono text-[11px] font-bold text-white ring-1 ring-white/25" dir="ltr">
+                <ScanBarcode className="size-3" aria-hidden />
+                {item.itemCode}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-[6px] bg-white/14 px-1.5 py-px text-[11px] font-bold text-white ring-1 ring-white/25">
+                <Package className="size-3" aria-hidden />
+                {tc(locale, `items.type.${item.itemType}` as CatalogKey)}
+              </span>
+              {item.manufacturer ? (
+                <span className="inline-flex items-center gap-1 rounded-[6px] bg-white/14 px-1.5 py-px text-[11px] font-bold text-white ring-1 ring-white/25">
+                  <ItemCountryFlag code={item.countryCode} />
+                  {item.manufacturer}
+                </span>
+              ) : null}
+              <StatusBadge
+                label={tc(locale, `items.status.${item.status}` as CatalogKey)}
+                tone={statusTone(item.status)}
+                className="shrink-0 px-2"
+              />
+            </span>
+          }
+          actions={
+            <>
+              {relatedSpare ? (
+                <Link href={sparePartDetailsHref(relatedSpare.id)} className={BANNER_GHOST_BUTTON_CLASS}>
+                  <Cog className="size-3.5" aria-hidden />
+                  <span className="hidden lg:inline">{tc(locale, "items.relatedSpare")}</span>
+                </Link>
+              ) : null}
+              {relatedEngine ? (
+                <Link href={marineEngineDetailsHref(relatedEngine.id)} className={BANNER_GHOST_BUTTON_CLASS}>
+                  <Ship className="size-3.5" aria-hidden />
+                  <span className="hidden lg:inline">{tc(locale, "items.relatedEngine")}</span>
+                </Link>
+              ) : null}
+              {item.status !== "discontinued" ? (
                 <button
                   type="button"
-                  className="am-focus-ring inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3.5 text-[12.5px] font-semibold text-white hover:bg-[var(--am-blue-600)] sm:flex-none"
+                  className={BANNER_GHOST_BUTTON_CLASS}
                   onClick={() => {
-                    setFormKey((k) => k + 1);
-                    setEditOpen(true);
+                    setStatusNext(statusAction);
+                    setStatusOpen(true);
                   }}
                 >
-                  <Pencil className="size-3.5 shrink-0" aria-hidden />
-                  {tc(locale, "items.edit")}
+                  {statusAction === "active" ? (
+                    <CheckCircle2 className="size-3.5" aria-hidden />
+                  ) : (
+                    <ShieldOff className="size-3.5" aria-hidden />
+                  )}
+                  <span className="hidden md:inline">
+                    {tc(locale, statusAction === "active" ? "items.activate" : "items.deactivate")}
+                  </span>
                 </button>
-                <div ref={actionsRef} className="relative shrink-0">
-                  <button
-                    type="button"
-                    className="am-focus-ring am-touch-target inline-flex size-9 items-center justify-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
-                    aria-label={tc(locale, "items.actions")}
-                    aria-haspopup="menu"
-                    aria-expanded={actionsOpen}
-                    aria-controls={actionsId}
-                    onClick={() => setActionsOpen((v) => !v)}
-                  >
-                    <MoreHorizontal className="size-4" aria-hidden />
-                  </button>
-                  {actionsOpen ? (
-                    <>
-                      <button
-                        type="button"
-                        className="fixed inset-0 z-[50] cursor-default"
-                        aria-hidden
-                        tabIndex={-1}
-                        onClick={() => setActionsOpen(false)}
-                      />
-                      <DropdownPanel
-                        id={actionsId}
-                        role="menu"
-                        className="z-[60] min-w-[12rem]"
-                      >
-                        {item.status !== "discontinued" ? (
-                          <button
-                            type="button"
-                            role="menuitem"
-                            className="flex w-full items-center gap-2 px-3 py-2 text-start text-[12.5px] font-medium text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]"
-                            onClick={() => {
-                              setActionsOpen(false);
-                              setStatusNext(statusAction);
-                              setStatusOpen(true);
-                            }}
-                          >
-                            <ShieldOff className="size-3.5" aria-hidden />
-                            {tc(
-                              locale,
-                              statusAction === "active"
-                                ? "items.activate"
-                                : "items.deactivate",
-                            )}
-                          </button>
-                        ) : null}
-                        <button
-                          type="button"
-                          role="menuitem"
-                          className="flex w-full items-center gap-2 px-3 py-2 text-start text-[12.5px] font-medium hover:bg-[var(--am-surface-page)]"
-                          onClick={() => {
-                            setActionsOpen(false);
-                            setTab("attachments");
-                          }}
-                        >
-                          <FileImage className="size-3.5" aria-hidden />
-                          {tc(locale, "items.tab.attachments")}
-                        </button>
-                        <button
-                          type="button"
-                          role="menuitem"
-                          className="flex w-full items-center gap-2 px-3 py-2 text-start text-[12.5px] font-medium hover:bg-[var(--am-surface-page)]"
-                          onClick={() => {
-                            setActionsOpen(false);
-                            setTab("activity");
-                          }}
-                        >
-                          <Activity className="size-3.5" aria-hidden />
-                          {tc(locale, "items.tab.activity")}
-                        </button>
-                        {relatedSpare ? (
-                          <Link
-                            href={sparePartDetailsHref(relatedSpare.id)}
-                            role="menuitem"
-                            className="flex w-full items-center gap-2 px-3 py-2 text-start text-[12.5px] font-medium hover:bg-[var(--am-surface-page)]"
-                            onClick={() => setActionsOpen(false)}
-                          >
-                            <Cog className="size-3.5" aria-hidden />
-                            {tc(locale, "items.relatedSpare")}
-                          </Link>
-                        ) : null}
-                        {relatedEngine ? (
-                          <Link
-                            href={marineEngineDetailsHref(relatedEngine.id)}
-                            role="menuitem"
-                            className="flex w-full items-center gap-2 px-3 py-2 text-start text-[12.5px] font-medium hover:bg-[var(--am-surface-page)]"
-                            onClick={() => setActionsOpen(false)}
-                          >
-                            <Ship className="size-3.5" aria-hidden />
-                            {tc(locale, "items.relatedEngine")}
-                          </Link>
-                        ) : null}
-                        <button
-                          type="button"
-                          role="menuitem"
-                          className="flex w-full items-center gap-2 border-t border-[var(--am-border-default)] px-3 py-2 text-start text-[12.5px] font-medium text-[var(--am-danger-600)] hover:bg-[var(--am-surface-page)]"
-                          onClick={() => {
-                            setActionsOpen(false);
-                            setDeleteOpen(true);
-                          }}
-                        >
-                          <Trash2 className="size-3.5" aria-hidden />
-                          {tc(locale, "items.delete")}
-                        </button>
-                      </DropdownPanel>
-                    </>
-                  ) : null}
-                </div>
-              </div>
-            </div>
+              ) : null}
+              <button
+                type="button"
+                className={BANNER_GHOST_BUTTON_CLASS}
+                aria-label={tc(locale, "items.delete")}
+                title={tc(locale, "items.delete")}
+                onClick={() => setDeleteOpen(true)}
+              >
+                <Trash2 className="size-3.5" aria-hidden />
+              </button>
+              <button
+                type="button"
+                className={BANNER_BUTTON_CLASS}
+                onClick={() => {
+                  setFormKey((k) => k + 1);
+                  setEditOpen(true);
+                }}
+              >
+                <Pencil className="size-3.5" aria-hidden />
+                <span className="hidden sm:inline">{tc(locale, "items.edit")}</span>
+              </button>
+            </>
+          }
+        />
+        <div className="am-dash-kpi-overlap relative z-10">
+          <ItemRecordKpiRow
+            item={item}
+            locale={locale}
+            pricing={pricing}
+            approvedRate={approvedRate}
+            supplierCount={supplierLinkCount}
+            canSeeCost={canSeeCost}
+            canSeeProfit={canSeeProfit}
+            suppliersHref="?tab=suppliers"
+          />
+        </div>
+      </div>
 
-            {onHand.catalogSeedQty !== onHand.qty ? (
-              <p className="text-[12px] text-[var(--am-text-secondary)]">
-                {tc(locale, "items.header.catalogNotWarehouse")}{" "}
-                <span dir="ltr">
-                  {tc(locale, "items.header.catalogQty")}: {onHand.catalogSeedQty}{" "}
-                  {item.unitOfMeasure}
-                </span>
-              </p>
-            ) : null}
+      {onHand.catalogSeedQty !== onHand.qty ? (
+        <p className="relative z-[1] text-[12px] text-[var(--am-text-secondary)]">
+          {tc(locale, "items.header.catalogNotWarehouse")}{" "}
+          <span dir="ltr">
+            {tc(locale, "items.header.catalogQty")}: {onHand.catalogSeedQty} {item.unitOfMeasure}
+          </span>
+        </p>
+      ) : null}
 
-            <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-              <HeaderStat
-                label={tc(locale, "items.header.availableQty")}
-                value={
-                  <span dir="ltr">
-                    {onHand.qty}
-                    <span className="ms-1 text-[11px] font-semibold opacity-70">
-                      {item.unitOfMeasure}
-                    </span>
-                  </span>
-                }
-                icon={Boxes}
-                tone={lowStock ? "danger" : "navy"}
-              />
-              <HeaderStat
-                label={tc(locale, "items.header.minStock")}
-                value={
-                  <span dir="ltr">
-                    {item.minStock}
-                    <span className="ms-1 text-[11px] font-semibold opacity-70">
-                      {item.unitOfMeasure}
-                    </span>
-                  </span>
-                }
-                icon={AlertTriangle}
-                tone="muted"
-              />
-              <HeaderStat
-                label={tc(locale, "items.col.sellEgp")}
-                value={<span dir="ltr">{sellEgpLabel}</span>}
-                icon={BadgePercent}
-                tone="blue"
-              />
-              <HeaderStat
-                label={tc(locale, "items.tab.suppliers")}
-                value={String(supplierLinkCount)}
-                icon={Truck}
-                tone="navy"
-                onClick={() => setTab("suppliers")}
-              />
-            </div>
-          </div>
-        </header>
-
+      <section className="relative z-[1] flex min-w-0 flex-col overflow-hidden rounded-[12px] border border-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-border-default))] bg-[var(--am-surface-raised)] shadow-[0_2px_10px_rgba(8,60,130,0.08)]">
         <nav
           role="tablist"
           aria-label={tc(locale, "items.details")}
-          className="flex gap-0.5 overflow-x-auto overscroll-x-contain border-b border-[var(--am-border-default)] px-1.5 py-1.5 sm:px-2 [scrollbar-width:thin]"
+          className="flex gap-0.5 overflow-x-auto overscroll-x-contain border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-blue-700)_4%,var(--am-surface-raised))] px-1.5 py-1.5 sm:px-2 [scrollbar-width:thin]"
         >
           {TABS.map((t) => {
             const Icon = t.icon;
@@ -617,10 +477,10 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
                 role="tab"
                 aria-selected={active}
                 className={cn(
-                  "am-focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-[var(--am-radius-md)] px-3 py-2 text-[12.5px] font-semibold am-transition-colors",
+                  "am-focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-[8px] px-3 py-2 text-[12.5px] font-semibold am-transition-colors",
                   active
                     ? "bg-[var(--am-navy-900)] text-white shadow-[var(--am-shadow-card)]"
-                    : "text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]",
+                    : "text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-raised)] hover:text-[var(--am-text-primary)]",
                 )}
                 onClick={() => setTab(t.id)}
               >
@@ -647,6 +507,9 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
             <OverviewPanel
               item={item}
               locale={locale}
+              pricing={pricing}
+              approvedRate={approvedRate}
+              canSeeProfit={canSeeProfit}
               onOpenSuppliers={() => setTab("suppliers")}
             />
           ) : null}
@@ -685,7 +548,7 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
             <ActivityPanel item={item} locale={locale} />
           ) : null}
         </div>
-      </PageSurface>
+      </section>
 
       <ItemCreateWizard
         key={formKey}
@@ -767,116 +630,21 @@ function ItemThumb({
   );
 }
 
-function MetaChip({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <li
-      className={cn(
-        "inline-flex min-w-0 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-2 py-1 text-[11px] font-medium text-[var(--am-text-primary)] sm:text-[11.5px]",
-        className,
-      )}
-    >
-      {children}
-    </li>
-  );
-}
-
-function HeaderStat({
-  label,
-  value,
-  icon: Icon,
-  tone,
-  title,
-  onClick,
-}: {
-  label: string;
-  value: ReactNode;
-  icon: LucideIcon;
-  tone: "navy" | "blue" | "danger" | "muted";
-  title?: string;
-  onClick?: () => void;
-}) {
-  const toneClass =
-    tone === "danger"
-      ? "border-[color-mix(in_srgb,var(--am-danger-600)_28%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_6%,var(--am-surface-raised))]"
-      : tone === "blue"
-        ? "border-[color-mix(in_srgb,var(--am-blue-700)_22%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-blue-100)_50%,var(--am-surface-raised))]"
-        : "border-[var(--am-border-default)] bg-[var(--am-surface-raised)]";
-
-  const iconClass =
-    tone === "danger"
-      ? "text-[var(--am-danger-600)]"
-      : tone === "blue"
-        ? "text-[var(--am-blue-700)]"
-        : "text-[var(--am-text-secondary)]";
-
-  const valueClass =
-    tone === "danger"
-      ? "text-[var(--am-danger-600)]"
-      : "text-[var(--am-text-primary)]";
-
-  const body = (
-    <>
-      <span
-        className={cn(
-          "inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--am-radius-md)] bg-[var(--am-surface-raised)] ring-1 ring-[var(--am-border-default)]",
-          iconClass,
-        )}
-      >
-        <Icon className="size-3.5" aria-hidden />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[10.5px] font-semibold text-[var(--am-text-secondary)]">
-          {label}
-        </span>
-        <span
-          className={cn(
-            "mt-0.5 block truncate text-[15px] font-bold tabular-nums leading-tight",
-            valueClass,
-          )}
-        >
-          {value}
-        </span>
-      </span>
-    </>
-  );
-
-  const className = cn(
-    "am-focus-ring flex min-w-0 items-center gap-2.5 rounded-[var(--am-radius-lg)] border px-3 py-2.5 text-start",
-    toneClass,
-    onClick && "cursor-pointer hover:brightness-[0.99]",
-  );
-
-  if (onClick) {
-    return (
-      <button type="button" title={title} onClick={onClick} className={className}>
-        {body}
-      </button>
-    );
-  }
-
-  return (
-    <div title={title} className={className}>
-      {body}
-    </div>
-  );
-}
-
 function OverviewPanel({
   item,
   locale,
+  pricing,
+  approvedRate,
+  canSeeProfit,
   onOpenSuppliers,
 }: {
   item: CatalogItem;
   locale: Locale;
+  pricing: ItemListPricing;
+  approvedRate: number | null;
+  canSeeProfit: boolean;
   onOpenSuppliers: () => void;
 }) {
-  const [currency, setCurrency] = useState<PriceCurrency>("EGP");
   const description =
     locale === "ar" ? item.descriptionAr : item.descriptionEn;
   const altDescription =
@@ -885,43 +653,23 @@ function OverviewPanel({
   const quick = useMemo(
     () => [
       {
-        label: tc(locale, "items.col.type"),
-        value: tc(locale, `items.type.${item.itemType}` as CatalogKey),
-      },
-      { label: tc(locale, "items.col.code"), value: item.itemCode, ltr: true },
-      { label: tc(locale, "items.col.nameAr"), value: item.nameAr },
-      { label: tc(locale, "items.col.nameEn"), value: item.nameEn, ltr: true },
-      {
-        label: tc(locale, "items.col.manufacturer"),
-        value: item.manufacturer,
-      },
-      { label: tc(locale, "items.col.origin"), value: item.countryOfOrigin },
-      {
         label: tc(locale, "items.col.category"),
-        value: tc(
-          locale,
-          `items.category.${item.mainCategory}` as CatalogKey,
-        ),
+        value: tc(locale, `items.category.${item.mainCategory}` as CatalogKey),
       },
       {
         label: tc(locale, "items.col.subCategory"),
-        value: locale === "ar" ? item.subCategoryAr : item.subCategoryEn,
+        value: (locale === "ar" ? item.subCategoryAr : item.subCategoryEn) || "—",
       },
+      { label: tc(locale, "items.col.manufacturer"), value: item.manufacturer || "—" },
+      { label: tc(locale, "items.col.origin"), value: item.countryOfOrigin || "—" },
+      { label: tc(locale, "items.col.part"), value: item.partNumber ?? "—", ltr: true },
+      { label: tc(locale, "items.col.oem"), value: item.oemNumber ?? "—", ltr: true },
+      { label: tc(locale, "items.col.barcode"), value: item.barcode ?? "—", ltr: true },
       {
-        label: tc(locale, "items.col.uom"),
-        value: item.unitOfMeasure,
-        ltr: true,
+        label: tc(locale, "items.col.relatedEngineType"),
+        value: item.relatedEngineType ?? "—",
       },
-      {
-        label: tc(locale, "items.col.minStock"),
-        value: `${item.minStock} ${item.unitOfMeasure}`,
-        ltr: true,
-        alert: resolveItemOnHand(item).qty < item.minStock,
-      },
-      {
-        label: tc(locale, "items.col.status"),
-        value: tc(locale, `items.status.${item.status}` as CatalogKey),
-      },
+      { label: tc(locale, "items.col.uom"), value: item.unitOfMeasure, ltr: true },
       {
         label: tc(locale, "items.createdAt"),
         value: formatIsoDate(item.createdAt ?? item.updatedAt, locale),
@@ -936,24 +684,36 @@ function OverviewPanel({
     [item, locale],
   );
 
-  const cost =
-    currency === "EGP"
-      ? item.costEgp != null
-        ? formatMoney(item.costEgp, "EGP", locale)
-        : "—"
-      : formatMoney(item.costUsd, "USD", locale);
-  const sell =
-    currency === "EGP"
-      ? formatMoney(item.sellEgp, "EGP", locale)
-      : formatMoney(item.sellUsd, "USD", locale);
-
   return (
-    <div className="grid gap-3 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.95fr)_minmax(0,1fr)]">
-      <PageSurface fill={false} className="overflow-hidden !shadow-none">
-        <CardHeader title={tc(locale, "items.overview.description")} />
-        <div className="space-y-4 px-4 py-3">
+    <div className="flex flex-col gap-3">
+      <div className="am-ptr-mid-grid">
+        <div className="min-h-0 min-w-0 [&_>_*]:h-full">
+          <ItemPricingCard
+            item={item}
+            locale={locale}
+            pricing={pricing}
+            approvedRate={approvedRate}
+            canSeeProfit={canSeeProfit}
+          />
+        </div>
+        <div className="min-h-0 min-w-0 [&_>_*]:h-full">
+          <ItemStockCard item={item} locale={locale} />
+        </div>
+        <div className="min-h-0 min-w-0 [&_>_*]:h-full">
+          <ItemPriceTrendCard item={item} locale={locale} />
+        </div>
+      </div>
+
+      <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <DashboardCard
+          title={tc(locale, "items.overview.description")}
+          icon={<FileText className="size-[18px]" aria-hidden />}
+          headerTone="plain"
+          className="h-auto min-h-0"
+          bodyClassName="flex min-h-0 flex-1 flex-col gap-2 px-4 py-3"
+        >
           {description.trim() ? (
-            <div className="space-y-2">
+            <>
               <p className="text-[13px] leading-relaxed text-[var(--am-text-primary)]">
                 {description}
               </p>
@@ -965,160 +725,39 @@ function OverviewPanel({
                   {altDescription}
                 </p>
               ) : null}
-            </div>
+            </>
           ) : (
             <EmptyNote>{tc(locale, "items.overview.descriptionEmpty")}</EmptyNote>
           )}
-          <div>
-            <h3 className="text-[12.5px] font-bold text-[var(--am-text-primary)]">
-              {tc(locale, "items.overview.features")}
-            </h3>
-            <EmptyNote className="mt-1.5">
-              {tc(locale, "items.overview.featuresEmpty")}
-            </EmptyNote>
-          </div>
-          <div>
-            <h3 className="text-[12.5px] font-bold text-[var(--am-text-primary)]">
-              {tc(locale, "items.overview.usage")}
-            </h3>
-            <EmptyNote className="mt-1.5">
-              {tc(locale, "items.overview.usageEmpty")}
-            </EmptyNote>
-          </div>
-        </div>
-      </PageSurface>
+        </DashboardCard>
 
-      <PageSurface fill={false} className="overflow-hidden !shadow-none">
-        <CardHeader title={tc(locale, "items.overview.quickInfo")} />
-        <dl className="divide-y divide-[var(--am-border-default)]">
-          {quick.map((row) => (
-            <div
-              key={row.label}
-              className="grid grid-cols-1 gap-0.5 px-4 py-2.5 sm:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)] sm:items-center"
-            >
-              <dt className="text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-                {row.label}
-              </dt>
-              <dd
-                className={cn(
-                  "text-[12.5px] font-semibold text-[var(--am-text-primary)]",
-                  row.alert && "text-[var(--am-danger-600)]",
-                )}
-                dir={row.ltr ? "ltr" : undefined}
+        <DashboardCard
+          title={tc(locale, "items.overview.quickInfo")}
+          icon={<Info className="size-[18px]" aria-hidden />}
+          headerTone="plain"
+          className="h-auto min-h-0"
+          bodyClassName="p-0"
+        >
+          <dl className="divide-y divide-[var(--am-border-default)]">
+            {quick.map((row) => (
+              <div
+                key={row.label}
+                className="grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)] items-center gap-2 px-4 py-2"
               >
-                {row.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </PageSurface>
-
-      <div className="grid gap-3 content-start">
-        <PageSurface fill={false} className="overflow-hidden !shadow-none">
-          <CardHeader
-            title={tc(locale, "items.section.commercial")}
-            trailing={
-              <div className="inline-flex rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] p-0.5">
-                {(["EGP", "USD"] as const).map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    className={cn(
-                      "am-focus-ring rounded-[calc(var(--am-radius-md)-2px)] px-2.5 py-1 text-[11px] font-bold",
-                      currency === c
-                        ? "bg-[var(--am-blue-700)] text-white"
-                        : "text-[var(--am-text-secondary)]",
-                    )}
-                    onClick={() => setCurrency(c)}
-                  >
-                    {tc(
-                      locale,
-                      c === "EGP"
-                        ? "items.pricing.currencyEgp"
-                        : "items.pricing.currencyUsd",
-                    )}
-                  </button>
-                ))}
+                <dt className="truncate text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+                  {row.label}
+                </dt>
+                <dd
+                  className="truncate text-[12.5px] font-semibold text-[var(--am-text-primary)]"
+                  dir={row.ltr ? "ltr" : undefined}
+                  title={row.value}
+                >
+                  {row.value}
+                </dd>
               </div>
-            }
-          />
-          <dl className="grid grid-cols-1 gap-px bg-[var(--am-border-default)] sm:grid-cols-2">
-            <PriceCell
-              label={
-                currency === "EGP"
-                  ? tc(locale, "items.col.costEgp")
-                  : tc(locale, "items.col.costUsd")
-              }
-              value={cost}
-            />
-            <PriceCell
-              label={
-                currency === "EGP"
-                  ? tc(locale, "items.col.sellEgp")
-                  : tc(locale, "items.col.sellUsd")
-              }
-              value={sell}
-            />
-            <PriceCell
-              label={tc(locale, "items.col.margin")}
-              value={`${item.targetMarginPct}%`}
-            />
-            <PriceCell
-              label={tc(locale, "items.col.priceUpdated")}
-              value={formatIsoDate(item.priceUpdatedAt, locale)}
-            />
-            <PriceCell
-              label={tc(locale, "items.col.fxRate")}
-              value={`${item.exchangeRate}`}
-              className="sm:col-span-2"
-            />
-            <PriceCell
-              label={tc(locale, "items.col.fxSource")}
-              value={tc(
-                locale,
-                `items.fx.${item.exchangeRateSource}` as CatalogKey,
-              )}
-              className="sm:col-span-2"
-            />
+            ))}
           </dl>
-          <p className="border-t border-[var(--am-border-default)] px-4 py-2 text-[11.5px] text-[var(--am-text-secondary)]">
-            {tc(locale, "items.pricing.noAutoFx")}
-          </p>
-        </PageSurface>
-
-        <PageSurface fill={false} className="overflow-hidden !shadow-none">
-          <CardHeader title={tc(locale, "items.section.stock")} />
-          <div className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-4">
-            <MiniStock
-              label={tc(locale, "items.header.warehouseQty")}
-              value={String(resolveItemOnHand(item).qty)}
-              tone="green"
-            />
-            <MiniStock
-              label={tc(locale, "items.header.catalogQty")}
-              value={String(resolveItemOnHand(item).catalogSeedQty)}
-              tone="blue"
-            />
-            <MiniStock
-              label={tc(locale, "items.inventory.reserved")}
-              value={tc(locale, "items.inventory.reservedNotTracked")}
-              tone="orange"
-            />
-            <MiniStock
-              label={tc(locale, "items.col.minStock")}
-              value={String(item.minStock)}
-              tone="red"
-            />
-          </div>
-          <div className="border-t border-[var(--am-border-default)] px-3 py-2.5">
-            <Link
-              href="?tab=inventory"
-              className="am-focus-ring inline-flex h-9 w-full items-center justify-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:bg-[var(--am-blue-100)]"
-            >
-              {tc(locale, "items.inventory.viewDetails")}
-            </Link>
-          </div>
-        </PageSurface>
+        </DashboardCard>
 
         <ItemSuppliersOverviewCard
           itemId={item.id}
@@ -1902,8 +1541,9 @@ function CardHeader({
   trailing?: ReactNode;
 }) {
   return (
-    <header className="flex items-center justify-between gap-2 border-b border-[var(--am-border-default)] px-4 py-3">
-      <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
+    <header className="flex items-center justify-between gap-2 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-blue-700)_4%,var(--am-surface-raised))] px-4 py-2.5">
+      <h2 className="flex items-center gap-2 text-[13px] font-bold text-[var(--am-text-primary)]">
+        <span className="h-4 w-1 rounded-full bg-[var(--am-blue-700)]" aria-hidden />
         {title}
       </h2>
       {trailing}
@@ -1927,35 +1567,6 @@ function EmptyNote({
     >
       {children}
     </p>
-  );
-}
-
-function PriceCell({
-  label,
-  value,
-  className,
-}: {
-  label: string;
-  value: string;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "bg-[var(--am-surface-raised)] px-3 py-2.5",
-        className,
-      )}
-    >
-      <dt className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
-        {label}
-      </dt>
-      <dd
-        className="mt-0.5 text-[13px] font-bold tabular-nums text-[var(--am-text-primary)]"
-        dir="ltr"
-      >
-        {value}
-      </dd>
-    </div>
   );
 }
 

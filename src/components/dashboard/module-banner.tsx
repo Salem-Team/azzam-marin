@@ -71,7 +71,7 @@ export function ModuleBanner({
           </div>
         </div>
         {actions ? (
-          <div className="relative z-[3] flex shrink-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+          <div className="relative z-[3] flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5 sm:gap-2">
             {actions}
           </div>
         ) : null}
@@ -86,4 +86,4 @@ export const BANNER_BUTTON_CLASS =
 
 /** Translucent secondary button for the navy banner. */
 export const BANNER_GHOST_BUTTON_CLASS =
-  "am-focus-ring inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-white/30 bg-white/10 px-3 text-[12.5px] font-bold text-white am-transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50";
+  "am-focus-ring inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-white/35 bg-[rgba(3,31,67,0.62)] px-3 text-[12.5px] font-bold text-white shadow-[var(--am-shadow-sm)] backdrop-blur-[2px] am-transition-colors hover:bg-[rgba(3,31,67,0.82)] disabled:cursor-not-allowed disabled:opacity-50";

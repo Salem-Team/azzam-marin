@@ -106,14 +106,14 @@ Priority: **P0** critical/acceptance blockers · **P1** core annex workflows · 
 | Route | Module | Frontend status | Evidence / notes |
 |-------|--------|-----------------|------------------|
 | `/dashboard` | Dashboard | PARTIAL | Rich mock KPIs/charts; DateRangeFilter not wired to data |
-| `/items` | Items | PARTIAL | Frontend closed 2026-10-26 (final): unit 120/120; CRUD 32/32; links 8/8; hydration 13/13; uncategorized≠other verified; `localStorage`/IndexedDB only — ITEMS_MODULE_IMPLEMENTATION.md |
-| `/items/[itemCode]` | Items | PARTIAL | Details: 8 tabs, IndexedDB primary image, relatedEngineType, suppliers links, pricing, edit + status; item↔supplier QA 8/8 |
+| `/items` | Items | PARTIAL | 2026-12-11: dashboard-style hub (banner, 6 KPIs, type donut, ledger stock health filter, quick actions, redesigned table with on-hand/min, role-masked cost, list markup, §27 EGP-drift flag); `items-overview.test.ts` 5/5. Earlier: unit 120/120; CRUD 32/32; `localStorage`/IndexedDB only — ITEMS_MODULE_IMPLEMENTATION.md |
+| `/items/[itemCode]` | Items | PARTIAL | 2026-12-11: record hero banner + 6 KPIs (ledger on-hand, sell EGP/USD, unit cost basis, list markup + gross margin labeled distinctly per TA2 §2.2, approved rate, suppliers); overview = §27 pricing check, stock by warehouse, price trend (§31 snapshots). Tabs unchanged: 9 tabs, IndexedDB image, suppliers links, edit + status |
 | `/products` | Products | PARTIAL | Redirects into `/items` (legacy path) |
 | `/products/[partNumber]` | Products | PARTIAL | Redirects into spare-parts / items catalog routes |
-| `/spare-parts` | Spare Parts | PARTIAL | Card/grid directory + filters/KPIs over `SparePartRecord`→Items spine; specialized create not persisted — see SPARE_PARTS_MODULE_IMPLEMENTATION.md |
-| `/spare-parts/[id]` | Spare Parts | PARTIAL | Hero + tabbed details over SparePart→Item spine; WH/movements only when stock store has rows — SPARE_PARTS_MODULE_IMPLEMENTATION.md §5a |
-| `/marine-engines` | Engines | PARTIAL | Directory KPIs/filters/table + wizard CRUD + delete cascade; localStorage; system A–J 2026-10-27 — MARINE_ENGINES_MODULE_IMPLEMENTATION.md |
-| `/marine-engines/[id]` | Engines | PARTIAL | Detail hero + tabs; live compatible/alternatives; stock via `effectiveSpareOnHandQty`; sales/docs honest empty; delete + status actions |
+| `/spare-parts` | Spare Parts | PARTIAL | Dashboard-style hub 2026-12-11: banner + 6 KPIs (stock value, reorder, period sales/profit, engine coverage), stock-health donut, movement chart, catalog table/grid with filters, filtered export, honest CSV import (preview + duplicate policy); browser-local only |
+| `/spare-parts/[id]` | Spare Parts | PARTIAL | Dashboard-style record 2026-12-11: banner + KPIs + tabs incl. Sales & profit (TA2-PFI-01, SI/SR drill-down) and Supplier prices (TA2-SPH); cost masked per TA2-CVP (FE only); WH/movements only when ledger has rows |
+| `/marine-engines` | Engines | PARTIAL | Dashboard-style hub 2026-12-11: banner + date range (scopes sales only), 6 KPIs (engines, manufacturers, parts coverage, compatible parts, related sales EGP, pending evidence reviews), manufacturer mix, coverage by engine, coverage gaps (no parts / all out of stock), top engines by sales, registry with filters + export + honest import dialog; wizard CRUD + delete cascade; localStorage — MARINE_ENGINES_MODULE_IMPLEMENTATION.md |
+| `/marine-engines/[id]` | Engines | PARTIAL | Dashboard-style record 2026-12-11: banner (S/N copy, link parts → wizard step 3, edit, status, delete), 6 KPIs, profile / parts availability (ledger) / specs, compatible parts + evidence review, alternatives, model parts (sibling serials), EGP sales trend + documents, documents via linked catalog item (TA2-IDA; honest when unlinked), activity; no date filter on record page |
 | `/cross-reference` | Cross Reference | PARTIAL | Typed refs + relationshipType + CSV import/export + indexed client search; browser-local — see `docs/CROSS_REFERENCE_MODULE_IMPLEMENTATION.md` |
 | `/warehouses` | Warehouses | PARTIAL | Directory + CRUD wizard + localStorage; delete refuses ledger balances (`has-stock`) — `WAREHOUSE_TECHNICAL_ANNEX_AUDIT.md` 2026-12-02 |
 | `/warehouses/[id]` | Warehouses | PARTIAL | Ledger-scoped details tabs; FE-only |
@@ -150,7 +150,7 @@ Priority: **P0** critical/acceptance blockers · **P1** core annex workflows · 
 | `/reports/inventory` | Reports | PARTIAL | 8 live reports incl. best-sellers 2026-12-02; valuation still catalog estimate — `WAREHOUSE_FINAL_COMPLIANCE_REPORT.md` |
 | `/reports/purchasing-import` | Reports | MISSING | ModulePlaceholder |
 | `/reports/profit` | Reports | MISSING | ModulePlaceholder |
-| `/reports/financial` | Reports | PASS (FE) | Annex tabs: snapshot/cash/bank/AR/AP/statements + CSV 2026-12-04 |
+| `/reports/financial` | Reports | PASS (FE) | Dashboard-style hub + inner pages (cash flow, cash-box, bank, AR/AP aging, customer/supplier statements + per-party statement) with PDF/Print/Excel 2026-12-11 |
 | `/audit-log` | Audit | MISSING | ModulePlaceholder |
 | `/settings/users` | Users | MISSING | ModulePlaceholder |
 | `/settings/company` | Settings | MISSING | ModulePlaceholder |
@@ -159,6 +159,9 @@ Priority: **P0** critical/acceptance blockers · **P1** core annex workflows · 
 | `/settings/hardware` | Hardware | MISSING | ModulePlaceholder |
 | `/settings/backup` | Backup | MISSING | ModulePlaceholder |
 | `/` | Platform | PASS | Redirects to /dashboard |
+| `/approvals` | Approvals (TA2-APW) | PARTIAL | 2026-12-11: dashboard-style hub — banner (date range, new rule, raise request), 6 KPIs (awaiting decision + oldest wait, approved + rate, rejected, returned, avg/median decision time, active rules), FE-honesty note (TA2-APW-04), status donut, requests-vs-decisions trend, quick actions, requests table (pending / returned / approved / rejected / all, search, operation filter, export) with row → record, rules list, duration by operation, threshold exceedances (TA2-APW-05). Browser-local; not server RBAC (CR-AUTH-01) |
+| `/approvals/[id]` | Approvals (TA2-APW) | PARTIAL | 2026-12-11: request record — status-driven actions (submit draft / approve step / return / reject / resubmit / cancel, comments required for reject + return), KPIs (original, proposed, matched threshold, step x/y, waiting/decision time, required role), details, value comparison, multi-step chain, append-only history, governing rule, link to SI/PI/FY/partner record. `approvals-store.test.ts` |
+| `/approvals/rules/[id]` | Approvals (TA2-APW) | PARTIAL | 2026-12-11: rule record — edit / activate-deactivate / delete only when unused, KPIs (requests, pending, approved, rejected, approval rate, avg decision), definition (TA2-APW-01-01…07), operation chain in step order, requests under the rule |
 
 ---
 
@@ -318,8 +321,8 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 | TA-04-02 | Manufacturer, model, year, HP, serial, origin, basics | Engines | P1 | PARTIAL | Wizard + validation + unique serial; unit + system tests | No server | — | Partial (UI now; APIs later) | Backend engine master |
 | TA-04-03 | Compatible parts for engine | Engines/Products | P2 | PARTIAL | `syncEngineCompatibleSpares` + live reverse; both-direction tests | No server | Spare Parts | Partial (UI now; APIs later) | API sync |
 | TA-04-04 | Alternative parts via engine | Engines | P1 | PARTIAL | `alternativePartsForEngine` from spare `alternativeLinks` (distinct from compatibility) | Not engine sales graph | Cross Reference, Spare Parts | Partial (UI now; APIs later) | Keep spare/cross-ref SoT |
-| TA-04-05 | Parts linked to a model | Engines | P1 | PARTIAL | Live spare↔engine ids on detail/directory + counts + search | No server model index | Spare Parts | Partial (UI now; APIs later) | Indexed model search later |
-| TA-04-06 | Sales history for engine when available | Engines/Sales | P2 | PASS | Derived from posted invoices of compatible spares 2026-12-02 | No dedicated engine sale document | Sales | Partial (UI now; APIs later) | Server sales history later |
+| TA-04-05 | Parts linked to a model | Engines | P1 | PARTIAL | Live spare↔engine ids on detail/directory + counts + search; `modelPartsForEngine` “Model parts” tab + unit tests 2026-12-11 | No server model index; sibling-only parts are review prompts, not auto-links | Spare Parts | Partial (UI now; APIs later) | Indexed model search later |
+| TA-04-06 | Sales history for engine when available | Engines/Sales | P2 | PASS | Derived from posted invoices of compatible spares 2026-12-02; returns netted + EGP at dated FX + 12-month trend 2026-12-11 | No dedicated engine sale document | Sales | Partial (UI now; APIs later) | Server sales history later |
 
 ### Warehouses & inventory
 
@@ -359,6 +362,7 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 | TA-06-01-07 | Purchase prices | Purchasing | P1 | PASS (FE) | Unit price + totals | — | — | Partial (UI now; APIs later) | Keep FE |
 | TA-06-01-08 | PO total | Purchasing | P1 | PASS (FE) | `purchaseOrderTotal` | Mixed-currency list KPI labeled | — | Partial (UI now; APIs later) | Keep FE |
 | TA-06-01-09 | PO status | Purchasing | P1 | PASS (FE) | Lifecycle + GR-driven partial/received | — | GR | Partial (UI now; APIs later) | Keep FE |
+| TA-06-01-UX | Purchase invoice hub + record page (dashboard composition) | Purchasing | P1 | PASS (FE) | `/purchase-invoices` + `/purchase-invoices/[id]` Chrome 2026-12-11 (AR/EN, mobile); `purchase-invoices-hub.test.ts` | FE-local stores only; no server GL; no PI import path (honest unavailable dialog) | Suppliers, GR, Payments, Approvals | Partial (UI now; APIs later) | Server persistence + AuthZ for approval gating (CR-AUTH-01) **2026-12-11 (add/edit popup):** create popup redesigned (brand modal, 4-step wizard, live summary + TA2-APW approval hint); draft **edit** for direct (`updateDirectPurchaseInvoiceDraft` + receipt-safe commitment-PO sync `syncDirectInvoiceCommitmentOrder`) and matched (`updatePurchaseInvoiceDraft`, qty ≤ received−invoiced) invoices; Edit actions in list row + record banner; activity logged with actor + ISO time; `purchase-invoice-draft-edit.test.ts`. FE-local only. |
 | TA-06-02-01 | Container number | Import | P1 | MISSING | Repo inspection; `/import-shipments` | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
 | TA-06-02-02 | Shipping company | Import | P1 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
 | TA-06-02-03 | Loading port | Import | P1 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
@@ -373,13 +377,13 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 
 | ID | Requirement | Module | Pri | Status | Evidence | Missing | Deps | Backend? | Next action |
 |----|-------------|--------|-----|--------|----------|---------|------|----------|-------------|
-| TA-07-01 | Integrated supplier profile | Suppliers | P1 | PARTIAL | `/suppliers`, `/suppliers/[id]` + Related items tab (`SupplierRelatedItemsPanel`); SUPPLIER_MODULE_IMPLEMENTATION.md | Server-backed AP ledger/history; related items are browser-local links only | Items | Partial (UI now; APIs later) | Maintain; wire APIs when backend exists |
+| TA-07-01 | Integrated supplier profile | Suppliers | P1 | PARTIAL | Dashboard hub 2026-12-11: `/suppliers` (`suppliers-overview`, `suppliers-hub.ts`) + `/suppliers/[id]` 11 tabs (overview, profile, POs, invoices, payments, statement, aging, prices TA2-SPH masked per TA2-CVP, items, documents, activity); supplier Import shows honest unavailable notice (DEC-TA2-XIE-ENT) | Server-backed AP ledger/history; related items are browser-local links only | Items | Partial (UI now; APIs later) | Maintain; wire APIs when backend exists |
 | TA-07-02 | Name, country, phone, email, WhatsApp, bank, basics | Suppliers | P1 | PARTIAL | Wizard/form/validation + localStorage; 46 tests | Multi-user DB persistence | — | Partial (UI now; APIs later) | API contract for supplier master |
-| TA-07-03 | Purchase orders history | Suppliers | P1 | PARTIAL | UI + route smoke; `mock-supplier-ledger.ts`, PO details fallback | Linked POs resolve to detail pages (USD); not full PO workflow | — | Yes | Close documented frontend gaps; do not claim production complete |
-| TA-07-04 | Purchases history | Suppliers | P1 | PARTIAL | UI + route smoke; `/purchases/[id]`, ledger catalog | Mock purchase records; not goods-receipt posting | — | Yes | Close documented frontend gaps; do not claim production complete |
-| TA-07-05 | Payments history | Suppliers | P1 | PARTIAL | UI + route smoke; `/supplier-payments/[id]` | Mock payment records; not bank reconciliation | — | Yes | Close documented frontend gaps; do not claim production complete |
-| TA-07-06 | Current balance | Suppliers | P1 | PARTIAL | Seed invariant check; directory + details KPIs | Seed `balance = purchases − payments` (USD); not AP posting | — | Yes | Close documented frontend gaps; do not claim production complete |
-| TA-07-07 | Account statement | Suppliers | P1 | PARTIAL | Code inspection; statement tab + analytics | Debit/credit/reference + running balance; period recompute; ends at supplier.balance; demo only | — | Yes | Close documented frontend gaps; do not claim production complete |
+| TA-07-03 | Purchase orders history | Suppliers | P1 | PARTIAL | Live PO store on Orders tab (open value, received %) (2026-12-11, FE projection) | Linked POs resolve to detail pages (USD); not full PO workflow | — | Yes | Close documented frontend gaps; do not claim production complete |
+| TA-07-04 | Purchases history | Suppliers | P1 | PARTIAL | Live PIs on Invoices tab; posted-only AP (2026-12-11, FE projection) | Mock purchase records; not goods-receipt posting | — | Yes | Close documented frontend gaps; do not claim production complete |
+| TA-07-05 | Payments history | Suppliers | P1 | PARTIAL | Live posted supplier payments on Payments tab (2026-12-11, FE projection) | Mock payment records; not bank reconciliation | — | Yes | Close documented frontend gaps; do not claim production complete |
+| TA-07-06 | Current balance | Suppliers | P1 | PARTIAL | AP outstanding/advance per currency from `listApAgingRows` (2026-12-11, FE projection) | Seed `balance = purchases − payments` (USD); not AP posting | — | Yes | Close documented frontend gaps; do not claim production complete |
+| TA-07-07 | Account statement | Suppliers | P1 | PARTIAL | `buildSupplierStatement` per-currency running payable (2026-12-11, FE projection) | Debit/credit/reference + running balance; period recompute; ends at supplier.balance; demo only | — | Yes | Close documented frontend gaps; do not claim production complete |
 | TA-07-08 | Transaction history | Suppliers | P1 | PARTIAL | UI inspection; history tab | Same movements as statement without running-balance column | — | Yes | Close documented frontend gaps; do not claim production complete |
 | TA-07-09 | Persistence of supplier data | Suppliers | P1 | PARTIAL | Tests 2026-10-21; `supplier-persist.ts`, `suppliers-store.ts`, `supplier-documents.ts`, `supplier-audit.ts` | Browser localStorage + IndexedDB adapters; not multi-user DB / DMS / RBAC — see `docs/SUPPLIER_MODUL | — | Yes | Close documented frontend gaps; do not claim production complete |
 
@@ -387,11 +391,11 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 
 | ID | Requirement | Module | Pri | Status | Evidence | Missing | Deps | Backend? | Next action |
 |----|-------------|--------|-----|--------|----------|---------|------|----------|-------------|
-| TA-08-01 | Integrated customer profile | Customers | P1 | PARTIAL | `/customers` directory CRUD via `customers-store`; demo AR balance disclosed | No detail tabs / sales history integration yet | Sales | Partial (UI now; APIs later) | Customer details + sales docs |
-| TA-08-02 | Name, phone, address, optional tax id, basics | Customers | P1 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
-| TA-08-03 | Purchases / invoices / payments / returns | Customers | P1 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
-| TA-08-04 | Outstanding balance & last transaction | Customers | P1 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
-| TA-08-05 | Account statement & operations log | Customers | P1 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
+| TA-08-01 | Integrated customer profile | Customers | P1 | VERIFIED (FE) | Dashboard hub `/customers` + 9-tab profile `/customers/[id]`; browser EN/AR/mobile 2026-12-11 | Server persistence | Sales | Partial (UI now; APIs later) | — |
+| TA-08-02 | Name, phone, address, optional tax id, basics | Customers | P1 | VERIFIED (FE) | Full create/edit form, CSV import, guarded delete (`customer-dialogs.tsx`) | Server persistence | — | Partial | — |
+| TA-08-03 | Purchases / invoices / payments / returns | Customers | P1 | VERIFIED (FE) | Profile tabs from posted docs (`customers-hub.ts`) | Server AR | — | Partial | — |
+| TA-08-04 | Outstanding balance & last transaction | Customers | P1 | VERIFIED (FE) | Per-currency outstanding, overdue, last transaction; `customers-hub.test.ts` | Server AR | — | Partial | — |
+| TA-08-05 | Account statement & operations log | Customers | P1 | VERIFIED (FE) | Statement with opening/running balance + export; activity tab | Immutable server audit | — | Partial | — |
 
 ### Sales
 
@@ -403,10 +407,10 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 | TA-09-01-03 | Generate PDF | Quotations | P2 | PASS | `quotation-pdf.ts` client download 2026-12-06 | Not email/WA attachment | Chrome quotations | Yes (FE) | WA/email remain BLOCKED |
 | TA-09-01-04 | Send via WhatsApp | Quotations | P2 | BLOCKED | AMB-02 | No delivery gateway | — | Yes | External integration |
 | TA-09-01-05 | Send via email | Quotations | P2 | BLOCKED | AMB-02 | No delivery gateway | — | Yes | External integration |
-| TA-09-02-01 | Cash sale | Invoices | P2 | MISSING | Repo inspection; `/sales-invoices` | Not implemented | — | Yes (for production) | Implement frontend workflow per roadmap priority |
-| TA-09-02-02 | Credit sale | Invoices | P2 | MISSING | Repo inspection | Not implemented | — | Yes (for production) | Implement frontend workflow per roadmap priority |
-| TA-09-02-03 | Bank transfer sale | Invoices | P2 | MISSING | Repo inspection | Not implemented | — | Yes (for production) | Implement frontend workflow per roadmap priority |
-| TA-09-02-04 | Invoice with customer/items/qty/prices/totals | Invoices | P2 | MISSING | Repo inspection | Not implemented | — | Yes (for production) | Implement frontend workflow per roadmap priority |
+| TA-09-02-01 | Cash sale | Invoices | P2 | PARTIAL | `/sales-invoices` hub + `/sales-invoices/[id]` 2026-12-11; `sales-invoices-hub.test.ts` | FE-local: post issues stock + posts cashbox receipt; no server persistence | — | Yes (for production) | Implement frontend workflow per roadmap priority |
+| TA-09-02-02 | Credit sale | Invoices | P2 | PARTIAL | `/sales-invoices` hub + `/sales-invoices/[id]` 2026-12-11; `sales-invoices-hub.test.ts` | FE-local: receivable per invoice, receipts linked later; no server persistence | — | Yes (for production) | Implement frontend workflow per roadmap priority |
+| TA-09-02-03 | Bank transfer sale | Invoices | P2 | PARTIAL | `/sales-invoices` hub + `/sales-invoices/[id]` 2026-12-11; `sales-invoices-hub.test.ts` | FE-local: post issues stock + posts bank receipt; no server persistence | — | Yes (for production) | Implement frontend workflow per roadmap priority |
+| TA-09-02-04 | Invoice with customer/items/qty/prices/totals | Invoices | P2 | PARTIAL | `/sales-invoices` hub + `/sales-invoices/[id]` 2026-12-11; `sales-invoices-hub.test.ts` | FE-local document + PDF/print; no tax setting in scope | — | Yes (for production) | Implement frontend workflow per roadmap priority |
 | TA-09-03-01 | Record return | Returns | P2 | MISSING | Repo inspection; `/sales-returns` | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
 | TA-09-03-02 | Restock per approved condition | Returns/Inventory | P2 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
 | TA-09-03-03 | Update stock qty | Returns/Inventory | P2 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
@@ -438,7 +442,7 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 | TA-11-02 | Sales by customer / by item | Reports | P1 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
 | TA-11-03 | Sales total, COGS, gross profit, net profit | Reports | P1 | MISSING | Repo inspection; `/reports/profit` | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
 | TA-11-04 | Inventory value, low/slow/fast, movements, warehouse balances | Reports | P1 | PASS | Full 8-tab pack 2026-12-02 | Valuation still estimate (TA-05-13 PARTIAL) | — | Partial | Costing engine later |
-| TA-11-05 | Customer/supplier statements, cash/bank movement, aging | Reports | P1 | VERIFIED (FE) | Chrome KPIs+export reconcile 2026-12-05 | Annex tabs + CSV from posted SoT | Unit + Chrome | Yes (server later) | Keep FE; no CoA/FS invented |
+| TA-11-05 | Customer/supplier statements, cash/bank movement, aging | Reports | P1 | VERIFIED (FE) | Chrome KPIs+export reconcile 2026-12-05; hub + inner pages + unit tests 2026-12-11 | Hub + 7 report pages from posted SoT | Unit + Chrome | Yes (server later) | Keep FE; no CoA/FS invented |
 | TA-11-06 | Purchasing/import reports route | Reports | P1 | MISSING | Repo inspection; `/reports/purchasing-import` | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
 
 ### Dashboard
@@ -464,7 +468,7 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 
 | ID | Requirement | Module | Pri | Status | Evidence | Missing | Deps | Backend? | Next action |
 |----|-------------|--------|-----|--------|----------|---------|------|----------|-------------|
-| TA-HW-01 | Barcode Scanner integration | Hardware | P1 | MISSING | Repo inspection; `/settings/hardware` | Not implemented | — | Yes | Implement frontend workflow per roadmap priority |
+| TA-HW-01 | Barcode Scanner integration | Hardware | P1 | PARTIAL | Browser check 2026-12-11 (photo decode on items search, topbar search, item picker); `src/components/ui/barcode-scanner.tsx` | Camera/photo scan in browser + USB wedge; no vendor device drivers; camera requires HTTPS/localhost | — | Partial (frontend scan only) | Confirm scanner models/protocols (AMB-03) |
 | TA-HW-02 | Invoice Printer integration | Hardware | P1 | MISSING | Repo inspection | Not implemented | — | Yes | Implement frontend workflow per roadmap priority |
 | TA-HW-03 | Barcode Printer integration | Hardware | P1 | MISSING | Repo inspection | Not implemented | — | Yes | Implement frontend workflow per roadmap priority |
 
@@ -565,7 +569,7 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 | TA-AC-11 | Suppliers management | Suppliers | P0 | PARTIAL | Supplier frontend provisionally accepted (frontend phase) | Production AP/RBAC | — | Partial (UI now; APIs later) | Do not reopen unless regression |
 | TA-AC-12 | Record shipment data | Import | P0 | MISSING | Repo inspection | Not implemented | — | Partial | Implement frontend workflow per roadmap priority |
 | TA-AC-13 | Allocate import costs | Import Costs | P0 | MISSING | Repo inspection | Not implemented | Import shipments, Products, PO | Yes (for production) | Implement frontend workflow per roadmap priority |
-| TA-AC-14 | Customers management | Customers | P0 | PARTIAL | Customers directory CRUD + localStorage 2026-10-22 | Details/sales history incomplete | — | Partial (UI now; APIs later) | Details + sales wiring |
+| TA-AC-14 | Customers management | Customers | P0 | VERIFIED (FE) | Hub + profile + CRUD/import 2026-12-11 | Server AR / persistence | — | Partial (UI now; APIs later) | — |
 | TA-AC-15 | Create quotations | Sales | P0 | PARTIAL | quotations-store FE 2026-12-03 | Browser-local only | Customers, Catalog | Yes (for production) | Backend |
 | TA-AC-16 | Issue sales invoices | Sales | P0 | MISSING | Repo inspection | Not implemented | Customers, Products, Inventory | Yes (for production) | Implement frontend workflow per roadmap priority |
 | TA-AC-17 | Record returns | Sales | P0 | MISSING | Repo inspection | Not implemented | Customers, Products, Inventory | Yes (for production) | Implement frontend workflow per roadmap priority |

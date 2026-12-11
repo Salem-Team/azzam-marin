@@ -107,8 +107,11 @@ function subscribe(listener: Listener) {
   return () => listeners.delete(listener);
 }
 
+/** Stable SSR snapshot — a fresh `[]` per call makes React loop. */
+const EMPTY_FISCAL_YEARS: readonly FiscalYearRecord[] = [];
+
 export function useFiscalYears(): readonly FiscalYearRecord[] {
-  return useSyncExternalStore(subscribe, () => fiscalYears, () => []);
+  return useSyncExternalStore(subscribe, () => fiscalYears, () => EMPTY_FISCAL_YEARS);
 }
 
 export function listFiscalYears(): readonly FiscalYearRecord[] {
