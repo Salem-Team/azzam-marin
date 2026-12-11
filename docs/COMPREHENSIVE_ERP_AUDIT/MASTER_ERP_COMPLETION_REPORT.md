@@ -1,6 +1,6 @@
 # Master ERP Completion Report
 
-> AZZAM MARINE ERP — Master Completion Program. **Pass 2 of many**, 2026-12-11. Frontend only. The isolated worktree is based on live PR #1 head `0cce285`; AM-06 and the item-image stale-tab fix are local and uncommitted.
+> AZZAM MARINE ERP — Master Completion Program. **Pass 2 of many**, 2026-12-11. Frontend only. AM-06 and the stale-tab item-image fix were committed as `0bda821` and pushed to PR #1; browser verification remains incomplete.
 
 ## Bottom line
 
@@ -18,11 +18,11 @@ The changes have direct regression coverage. AM-06 and the new image fix have no
 
 | Item | State |
 |---|---|
-| PR #1 | OPEN, live head `0cce285` on `phase-0-hardening`; not merged |
+| PR #1 | OPEN, live head `0bda821` on `phase-0-hardening`; not merged |
 | Main checkout | `phase-0-hardening` at `7e21fe4`, one local commit ahead of cached `origin/phase-0-hardening` (`0cce285`). Two other files are modified and `.claude/launch.json` is untracked; these were left untouched. The main checkout was not fetched because this session could not write `.git/FETCH_HEAD`. |
 | How this pass avoided conflicts | Work was made in the separate isolated worktree at the PR head. The main checkout’s commit and its existing/untracked changes were not modified. |
 | Review comments | P1 #4889966988 code fix is present but its thread remains unresolved. P1 #4891128991, P1 #4891129003, and P2 #4891129017 have prior fixes noted in PR replies; threads remain unresolved. New P2 on item images is fixed locally but has not been replied to or reviewed. |
-| Remote CI | Current PR-head run 48852817020 failed before starting because GitHub reports the account is locked due to a billing issue; no job steps ran. |
+| Remote CI | Current PR-head run 48864842025 failed before starting because GitHub reports the account is locked due to a billing issue; no job steps ran. |
 | Governance files | `TECHNICAL_ANNEX.md`, `TECHNICAL_ANNEX_02.md`, `AGENTS.md`, `PROJECT_COMPLIANCE_RULES.md` were not modified |
 
 ## Completion (from `REQUIREMENTS_TRACEABILITY_MATRIX.md`)
@@ -48,11 +48,11 @@ The percentages carry audit-time evidence. They rise only when a requirement's r
 | 5 | AM-03: cancel dropped applied receipts from AR | Business logic (P0) | Fixed, unit- and browser-verified | same |
 | 6 | AM-09: unreadable stored data overwritten | Data integrity (P0) | Fixed for 33 shared-loader stores and the stock ledger; warning on /settings/backup; unit- and browser-verified | same |
 | 7 | AM-06: USD cost used as EGP in margin pricing | Business logic (P0) | Fixed locally: use latest effective USD→EGP rate; fail closed without a rate; bilingual feedback and regression tests | `BUSINESS_LOGIC_ACCEPTANCE_REPORT.md` |
-| 8 | Codex P2: stale tabs could overwrite item-image blobs in IndexedDB | Data integrity | Fixed locally, unit-verified; browser verification pending | `DATA_INTEGRITY_ACCEPTANCE_REPORT.md` |
+| 8 | Codex P2: stale tabs could overwrite item-image blobs in IndexedDB | Data integrity | Committed as `0bda821`, unit-verified; browser verification pending | `DATA_INTEGRITY_ACCEPTANCE_REPORT.md` |
 
 Earlier pass gates: 658/658. Pass 2 after AM-06: 660/660. Current isolated worktree after image-write guard: `npm run verify` **662/662 tests**, typecheck pass, lint 0 errors / 7 warnings, production build pass (version `0.7.36`).
 
-Remote CI: run [48852817020](https://github.com/Salem-Team/azzam-marin/actions/runs/48852817020) did not start; its GitHub annotation says the account is locked due to a billing issue. Remote checks are not green and did not execute code. No PR merge was performed.
+Remote CI: run [48864842025](https://github.com/Salem-Team/azzam-marin/actions/runs/48864842025) did not start; its GitHub annotation says the account is locked due to a billing issue. Remote checks are not green and did not execute code. No PR merge was performed.
 
 ## Verdicts
 

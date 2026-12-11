@@ -58,15 +58,15 @@ Carried into Phase 1 from Phase 0: R-1 cross-tab reload for the remaining ~34 st
 
 Pass 1 checks: 658/658, typecheck, lint 0 errors, build. At pass 2, RT-07/AM-06 and the stale-tab item-image guard are implemented in the isolated worktree but remain uncommitted and not browser-verified. Still open in Phase 1: RT-04, RT-06, RT-08, RT-10, and the rest of RT-09 (cross-tab reload, atomic multi-store posting, write-failure surfacing); RT-07 acceptance awaits an approved UI path to exercise the rule, browser verification, and requirements re-verification.
 
-### Master Completion Program — pass 2 log (2026-12-11, worktree based on PR head `0cce285`)
+### Master Completion Program — pass 2 log (2026-12-11, worktree based on PR head `0cce285`; fixes committed/pushed as `0bda821`)
 
 | Task / finding | Status | What changed | Evidence |
 |---|---|---|---|
 | RT-07 / AM-06 (EGP margin pricing) | **Implemented locally; not yet accepted** | EGP rules use stored `costEgp`; when absent, USD cost is converted at the latest effective USD→EGP rate. Without a usable rate, preview and apply fail before price writes. UI error is bilingual. | `pricing-store.test.ts`: 18,500 USD × 48.5 × 1.45 = 1,301,012.50 EGP; missing-rate preview/apply refuse and preserve price. `npm run verify`: 662/662 after the image-write guard; typecheck/build pass; lint 0 errors / 7 existing warnings. Browser verification remains outstanding. |
 | Traceability and reports | Updated, statuses held conservative | TA-27-03 and TA-27-11 remain PARTIALLY_IMPLEMENTED; AM-05 valuation and RT-17 historical FX remain open. Percentages unchanged pending full evidence re-audit. | `REQUIREMENTS_TRACEABILITY_MATRIX.md`, `BUSINESS_LOGIC_ACCEPTANCE_REPORT.md`, `COMPREHENSIVE_REGRESSION_REPORT.md` |
-| Codex P2 / item image writes from stale tabs | **Implemented locally; browser verification pending** | IndexedDB image put/remove now check `isPageStorageStale()` before opening the workspace database; upload error is bilingual. | `item-images.test.ts` (2 storage-boundary tests); full verify 662/662; browser not run after fix |
+| Codex P2 / item image writes from stale tabs | **Implemented and pushed; browser verification pending** | IndexedDB image put/remove now check `isPageStorageStale()` before opening the workspace database; upload error is bilingual. | `item-images.test.ts` (2 storage-boundary tests); full verify 662/662; browser not run after fix |
 
-Remote CI for live PR head `0cce285` is blocked: [run 48852817020](https://github.com/Salem-Team/azzam-marin/actions/runs/48852817020) did not start because GitHub reports the account is locked due to a billing issue. No remote code checks executed. No merge was performed.
+Remote CI for live PR head `0bda821` is blocked: [run 48864842025](https://github.com/Salem-Team/azzam-marin/actions/runs/48864842025) did not start because GitHub reports the account is locked due to a billing issue. No remote code checks executed. No merge was performed.
 
 ## Phase 1 — P0 integrity
 

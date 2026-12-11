@@ -1,6 +1,6 @@
 # Comprehensive Regression Report
 
-> Master Completion Program, pass 2 (2026-12-11). Isolated worktree based on live PR #1 head `0cce285`; AM-06 and the item-image stale-tab guard are local and uncommitted. Application version tested: `0.7.36`.
+> Master Completion Program, pass 2 (2026-12-11). Changes committed as `0bda821` and pushed to live PR #1 head `0bda821`; browser verification remains incomplete. Application version tested: `0.7.36`.
 
 ## Gates (run locally)
 
@@ -10,7 +10,7 @@
 | TypeScript (`npm run typecheck`) | Pass | same run |
 | ESLint | 0 errors, 7 pre-existing warnings | same run |
 | Production build | Pass | same run, version `0.7.36` |
-| Remote CI (GitHub Actions) | **NOT RUN**: run 48852817020 was blocked before jobs by GitHub billing lock annotation | [Run 48852817020](https://github.com/Salem-Team/azzam-marin/actions/runs/48852817020) |
+| Remote CI (GitHub Actions) | **NOT RUN**: run 48864842025 was blocked before jobs by GitHub billing lock annotation | [Run 48852817020](https://github.com/Salem-Team/azzam-marin/actions/runs/48864842025) |
 
 The first build attempt in the worktree failed because `node_modules` was a symlink, which Turbopack refuses to follow. That was environmental. After a real `npm ci` the build passed with no code change.
 

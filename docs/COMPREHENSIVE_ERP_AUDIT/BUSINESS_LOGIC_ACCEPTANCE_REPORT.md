@@ -1,6 +1,6 @@
 # Business Logic Acceptance Report
 
-> Master Completion Program, pass 2 (2026-12-11). Frontend-only. AM-06 is implemented in the isolated worktree based on live PR #1 head `0cce285`; changes remain uncommitted. Nothing here is server-side or a General Ledger.
+> Master Completion Program, pass 2 (2026-12-11). Frontend-only. AM-06 was committed and pushed in `0bda821`; browser verification remains incomplete. Nothing here is server-side or a General Ledger.
 
 **Acceptance status: NOT ACCEPTED.** P0 business-logic defects remain open (see "Open").
 
@@ -25,7 +25,7 @@ Phase 1 of the roadmap: critical financial and inventory correctness that can be
 |---|---|---|---|
 | AM-04 | P0 | USD and EGP amounts are added without conversion in profit, customer and supplier totals, partners | Needs RT-04 (one FX helper used by about 10 reports). Planned next |
 | AM-05 | P0 | Inventory value drops USD-only items | Depends on RT-04 |
-| AM-06 | P0 | EGP margin pricing used USD cost as EGP | Fixed locally; still requires production-browser verification and full traceability re-audit before acceptance |
+| AM-06 | P0 | EGP margin pricing used USD cost as EGP | Fixed and pushed in `0bda821`; still requires production-browser verification and full traceability re-audit before acceptance |
 | AM-07 | P0 | FY close snapshot taken at click time | RT-10; hard-close policy is DEC-TA2-FY-CLOSE |
 | AM-08 | P0 | Stock balances and movements diverge; adjustments unsigned | RT-08 (ledger redesign, high risk) |
 | AM-14/33 | P1 | Landed cost currency; cost basis | RT-12; cost basis DEC-TA2-COST-01 / CD-02 |

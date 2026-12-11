@@ -4,7 +4,7 @@
 
 **Acceptance status: NOT ACCEPTED.** Integrity is better than at the audit, but cross-tab reload for about 34 stores, atomic multi-store posting (AM-52), the ledger model (AM-08) and per-key backup validation (AM-36) remain open.
 
-## Additional pass 2 finding — locally fixed, browser verification pending
+## Additional pass 2 finding — fixed in commit `0bda821`, browser verification pending
 
 | Finding | Root cause | Fix | Evidence |
 |---|---|---|---|
