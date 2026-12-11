@@ -1311,9 +1311,11 @@ html[data-theme="dark"] .am-po-summary-card {
 }
 
 @media (min-width: 1100px) {
+  /* Fill <main> on tall screens; grow (main scrolls) on short ones instead of clipping. */
   .am-page.am-dash-page {
-    flex: 1 1 0;
-    height: 100%;
+    flex: 1 0 auto;
+    height: auto;
+    min-height: 100%;
   }
 
   /* Tight but breathable chrome so mid+bottom both fit 900px. */
@@ -2285,11 +2287,10 @@ a.am-activity-item {
    */
   .am-dash-home {
     display: flex;
-    flex: 1 1 0;
-    height: 100%;
-    min-height: 0;
+    flex: 1 0 auto;
+    height: auto;
+    min-height: 100%;
     gap: 0.75rem;
-    overflow: hidden;
   }
 
   .am-dash-banner-block {
@@ -2300,14 +2301,21 @@ a.am-activity-item {
     margin-top: -0.5rem;
   }
 
+  /*
+   * Rows share spare height on tall screens but never shrink below a
+   * readable floor (charts, shortcut labels, 5 table rows) — short
+   * windows at 100% zoom scroll instead of crushing the cards.
+   */
   .am-dash-mid-grid {
-    flex: 1 1 0;
-    min-height: 0;
+    flex: 1 0 300px;
+    min-height: 300px;
+    height: auto;
   }
 
   .am-dash-bottom-grid {
-    flex: 1 1 0;
-    min-height: 0;
+    flex: 1 0 300px;
+    min-height: 300px;
+    height: auto;
   }
 }
 

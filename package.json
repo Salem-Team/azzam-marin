@@ -1,6 +1,6 @@
 {
   "name": "azzam-marin",
-  "version": "0.7.34",
+  "version": "0.7.36",
   "private": true,
   "scripts": {
     "dev": "open ./scripts/start-local.command",
@@ -9,7 +9,6 @@
     "start": "next start --hostname 127.0.0.1 --port 3456",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "verify": "npm test && npm run typecheck && npm run lint && npm run build",
     "test": "tsx --test $(find src -name '*.test.ts')",
     "test:watch": "tsx --test --watch $(find src -name '*.test.ts')",
     "dev:stop": "lsof -tiTCP:3456 -sTCP:LISTEN | xargs kill -9 2>/dev/null || true; pkill -f \"scripts/live-server.mjs\" 2>/dev/null || true"
