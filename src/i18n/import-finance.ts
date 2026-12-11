@@ -239,6 +239,9 @@ export type ImportFinanceKey =
   | "pi.treasury.hint"
   | "pi.treasury.empty"
   | "pi.err.treasury-required"
+  | "pi.err.invalid-settlement-amount"
+  | "pi.err.settlement-exceeds-total"
+  | "pi.payment.amount"
   | "pi.err.treasury-inactive"
   | "pi.err.treasury-currency"
   | "pi.err.treasury-ambiguous"
@@ -679,6 +682,9 @@ const en: Record<ImportFinanceKey, string> = {
     "Linked to cashboxes and bank accounts. Cash and bank settlement deduct this account when the invoice is posted.",
   "pi.treasury.empty": "No active account in this currency.",
   "pi.err.treasury-required": "Select the treasury account this invoice settles from.",
+  "pi.err.invalid-settlement-amount": "Enter a valid payment amount greater than zero.",
+  "pi.err.settlement-exceeds-total": "Payment amount cannot exceed the invoice total.",
+  "pi.payment.amount": "Payment amount",
   "pi.err.treasury-inactive": "That treasury account is inactive.",
   "pi.err.treasury-currency": "Treasury currency must match the invoice.",
   "pi.err.treasury-ambiguous": "Choose either a cashbox or a bank account.",
@@ -1132,6 +1138,9 @@ const ar: Record<ImportFinanceKey, string> = {
     "مرتبطة بالصناديق والحسابات البنكية. السداد النقدي أو البنكي يخصم هذا الحساب عند ترحيل الفاتورة.",
   "pi.treasury.empty": "لا يوجد حساب نشط بهذه العملة.",
   "pi.err.treasury-required": "اختر الخزينة أو الحساب الذي ستُسدد منه الفاتورة.",
+  "pi.err.invalid-settlement-amount": "أدخل مبلغ سداد صحيح أكبر من صفر.",
+  "pi.err.settlement-exceeds-total": "مبلغ السداد لا يمكن أن يتجاوز إجمالي الفاتورة.",
+  "pi.payment.amount": "مبلغ السداد",
   "pi.err.treasury-inactive": "حساب الخزينة غير نشط.",
   "pi.err.treasury-currency": "عملة الخزينة يجب أن تطابق عملة الفاتورة.",
   "pi.err.treasury-ambiguous": "اختر صندوقاً أو حساباً بنكياً، وليس الاثنين.",

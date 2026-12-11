@@ -55,6 +55,11 @@ export interface PurchaseInvoiceRecord {
   bankAccountId?: string | null;
   /** Posted supplier payment created when cash / bank settlement runs. */
   settlementPaymentId?: string | null;
+  /**
+   * Amount paid immediately on post (cash / bank only). Null = full invoice total.
+   * Any remainder stays open on AP.
+   */
+  settlementAmount?: number | null;
   /** Remaining unpaid amount after linked payments (posted invoices). */
   outstandingAmount: number;
   postedAt: string | null;
@@ -76,6 +81,8 @@ export interface PurchaseInvoiceFormValues {
   paymentMethod?: PurchasePaymentMethod;
   cashboxId?: string;
   bankAccountId?: string;
+  /** Cash / bank only. Empty = pay the full invoice total. */
+  settlementAmount?: string;
   lines: Array<{
     itemId: string;
     quantity: string;
@@ -96,6 +103,8 @@ export interface DirectPurchaseInvoiceFormValues {
   paymentMethod?: PurchasePaymentMethod;
   cashboxId?: string;
   bankAccountId?: string;
+  /** Cash / bank only. Empty = pay the full invoice total. */
+  settlementAmount?: string;
   lines: Array<{
     itemId: string;
     quantity: string;

@@ -113,6 +113,8 @@ function normalize(raw: PurchaseInvoiceRecord): PurchaseInvoiceRecord {
     cashboxId: raw.cashboxId?.trim() || null,
     bankAccountId: raw.bankAccountId?.trim() || null,
     settlementPaymentId: raw.settlementPaymentId?.trim() || null,
+    settlementAmount:
+      Number(raw.settlementAmount) > 0 ? Number(raw.settlementAmount) : null,
     outstandingAmount: Math.max(0, Number(raw.outstandingAmount) || 0),
     postedAt: raw.postedAt ?? null,
     voidedAt: raw.voidedAt ?? null,
@@ -195,6 +197,36 @@ export function purchaseInvoiceLineTotal(line: PurchaseInvoiceLine): number {
 
 export function purchaseInvoiceTotal(invoice: PurchaseInvoiceRecord): number {
   return invoice.lines.reduce((sum, line) => sum + purchaseInvoiceLineTotal(line), 0);
+}
+
+/** Amount drawn from the treasury on post: the chosen partial amount, capped at the total. */
+export function purchaseInvoiceSettlementAmount(
+  invoice: PurchaseInvoiceRecord,
+): number {
+  const total = purchaseInvoiceTotal(invoice);
+  const chosen = Number(invoice.settlementAmount);
+  if (!Number.isFinite(chosen) || chosen <= 0) return total;
+  return Math.min(chosen, total);
+}
+
+/** Parse the form's payment amount. Empty → null (full total). Credit → null. */
+function parseSettlementAmount(
+  method: PurchasePaymentMethod,
+  raw: string | undefined,
+  lines: PurchaseInvoiceLine[],
+): number | null {
+  if (method === "credit") return null;
+  const text = raw?.trim() ?? "";
+  if (!text) return null;
+  const amount = Number(text);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new PurchaseInvoiceError("invalid-settlement-amount");
+  }
+  const total = lines.reduce((sum, line) => sum + purchaseInvoiceLineTotal(line), 0);
+  if (amount > total + 0.009) {
+    throw new PurchaseInvoiceError("settlement-exceeds-total");
+  }
+  return Math.abs(amount - total) < 0.009 ? null : amount;
 }
 
 function normalizePaymentMethod(value: unknown): PurchasePaymentMethod {
@@ -483,6 +515,11 @@ export function createPurchaseInvoice(
     cashboxId: treasury.cashboxId,
     bankAccountId: treasury.bankAccountId,
     settlementPaymentId: null,
+    settlementAmount: parseSettlementAmount(
+      treasury.paymentMethod,
+      values.settlementAmount,
+      lines,
+    ),
     outstandingAmount: 0,
     postedAt: null,
     voidedAt: null,
@@ -699,6 +736,11 @@ export function createDirectPurchaseInvoice(
     cashboxId: treasury.cashboxId,
     bankAccountId: treasury.bankAccountId,
     settlementPaymentId: null,
+    settlementAmount: parseSettlementAmount(
+      treasury.paymentMethod,
+      values.settlementAmount,
+      lines,
+    ),
     outstandingAmount: 0,
     postedAt: null,
     voidedAt: null,
@@ -795,6 +837,16 @@ export function updatePurchaseInvoiceDraft(
     paymentMethod: treasury.paymentMethod,
     cashboxId: treasury.cashboxId,
     bankAccountId: treasury.bankAccountId,
+    settlementAmount:
+      values.settlementAmount !== undefined
+        ? parseSettlementAmount(
+            treasury.paymentMethod,
+            values.settlementAmount,
+            lines,
+          )
+        : treasury.paymentMethod === "credit"
+          ? null
+          : existing.settlementAmount ?? null,
     updatedAt: nowIso(),
   });
   invoices = invoices.map((i) => (i.id === existing.id ? next : i));
@@ -847,7 +899,7 @@ function settlePostedPurchaseInvoice(invoice: PurchaseInvoiceRecord): string | n
           cashboxId: invoice.cashboxId ?? "",
           bankAccountId: "",
         };
-  const total = purchaseInvoiceTotal(invoice);
+  const amount = purchaseInvoiceSettlementAmount(invoice);
   let draftId: string | null = null;
   try {
     const draft = createReceiptPayment({
@@ -857,7 +909,7 @@ function settlePostedPurchaseInvoice(invoice: PurchaseInvoiceRecord): string | n
       funding: funding.funding,
       cashboxId: funding.cashboxId,
       bankAccountId: funding.bankAccountId,
-      amount: String(total),
+      amount: String(amount),
       currency: invoice.currency,
       documentDate: invoice.invoiceDate,
       notes: `Settlement for purchase invoice ${invoice.number}`,
@@ -911,8 +963,7 @@ export function postPurchaseInvoice(id: string): PurchaseInvoiceRecord {
     needsSettlement &&
     !existing.settlementPaymentId
   ) {
-    const total = purchaseInvoiceTotal(existing);
-    assertImmediateFunds(existing, total);
+    assertImmediateFunds(existing, purchaseInvoiceSettlementAmount(existing));
     const settlementPaymentId = settlePostedPurchaseInvoice(existing);
     const resumed = normalize({
       ...getPurchaseInvoiceById(existing.id)!,
@@ -928,7 +979,9 @@ export function postPurchaseInvoice(id: string): PurchaseInvoiceRecord {
   if (existing.status === "posted") return existing;
 
   const total = purchaseInvoiceTotal(existing);
-  if (needsSettlement) assertImmediateFunds(existing, total);
+  if (needsSettlement) {
+    assertImmediateFunds(existing, purchaseInvoiceSettlementAmount(existing));
+  }
 
   applySupplierPurchasePosting(existing.supplierId, total, existing.id);
 

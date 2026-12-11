@@ -22,6 +22,12 @@ import {
   QuickSupplierCreateDialog,
   QuickWarehouseCreateDialog,
 } from "@/components/purchasing/quick-entity-create-dialogs";
+import {
+  SettlementAmountPanel,
+  SettlementSummary,
+  resolveSettlement,
+  type SettlementMode,
+} from "@/components/purchasing/settlement-amount-panel";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { EntitySelect } from "@/components/forms/entity-select";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
@@ -160,6 +166,9 @@ export function PurchaseInvoiceCreateDialog({
   );
   const [cashboxId, setCashboxId] = useState("");
   const [bankAccountId, setBankAccountId] = useState("");
+  /** Cash / bank: amount paid on post. Empty = full total. */
+  const [settlementAmount, setSettlementAmount] = useState("");
+  const [settlementMode, setSettlementMode] = useState<SettlementMode>("full");
   const [notes, setNotes] = useState("");
   const [lines, setLines] = useState<LineDraft[]>([
     { itemId: "", quantity: "1", unitPrice: "" },
@@ -187,6 +196,7 @@ export function PurchaseInvoiceCreateDialog({
   const usesBank =
     paymentMethod === "bank_transfer" ||
     (paymentMethod === "credit" && creditFunding === "bank");
+  const paysNow = paymentMethod === "cash" || paymentMethod === "bank_transfer";
   const selectedTreasury = usesBank
     ? treasuryBanks.find((account) => account.id === bankAccountId)
     : treasuryCashboxes.find((box) => box.id === cashboxId);
@@ -233,6 +243,12 @@ export function PurchaseInvoiceCreateDialog({
     }, 0);
   }, [mode, invoiceableLines, filledLines]);
 
+  const reviewSettlement = resolveSettlement(
+    settlementMode,
+    settlementAmount,
+    draftTotal,
+  );
+
   function validateStep(step: number): string {
     if (step === 1) {
       if (!supplierId) {
@@ -258,6 +274,15 @@ export function PurchaseInvoiceCreateDialog({
       }
       if (usesBank && !bankAccountId) {
         return tif(locale, "pi.err.treasury-required");
+      }
+      if (paysNow && settlementMode === "partial") {
+        const amount = Number(settlementAmount);
+        if (!settlementAmount.trim() || !Number.isFinite(amount) || amount <= 0) {
+          return tif(locale, "pi.err.invalid-settlement-amount");
+        }
+        if (mode === "matched" && amount > draftTotal + 0.009) {
+          return tif(locale, "pi.err.settlement-exceeds-total");
+        }
       }
     }
     if (step === 3 || step === 4) {
@@ -288,6 +313,13 @@ export function PurchaseInvoiceCreateDialog({
             ? "لا يمكن تكرار الصنف في بنود الفاتورة."
             : "Duplicate item lines are not allowed.";
         }
+      }
+      if (
+        paysNow &&
+        settlementMode === "partial" &&
+        Number(settlementAmount) > draftTotal + 0.009
+      ) {
+        return tif(locale, "pi.err.settlement-exceeds-total");
       }
     }
     return "";
@@ -349,6 +381,8 @@ export function PurchaseInvoiceCreateDialog({
           paymentMethod,
           cashboxId: usesBank ? "" : cashboxId,
           bankAccountId: usesBank ? bankAccountId : "",
+          settlementAmount:
+            paysNow && settlementMode === "partial" ? settlementAmount : "",
           lines: filledLines,
         };
         created = createDirectPurchaseInvoice(values);
@@ -370,6 +404,8 @@ export function PurchaseInvoiceCreateDialog({
           paymentMethod,
           cashboxId: usesBank ? "" : cashboxId,
           bankAccountId: usesBank ? bankAccountId : "",
+          settlementAmount:
+            paysNow && settlementMode === "partial" ? settlementAmount : "",
           lines: invoiceableLines.map((l) => ({
             itemId: l.itemId,
             quantity: String(l.remainingInvoiceableQty),
@@ -877,6 +913,20 @@ export function PurchaseInvoiceCreateDialog({
                 </div>
               </div>
 
+              {paysNow ? (
+                <div className="border-t border-[var(--am-border-default)] pt-3">
+                  <SettlementAmountPanel
+                    locale={locale}
+                    currency={currency}
+                    total={draftTotal}
+                    mode={settlementMode}
+                    onModeChange={setSettlementMode}
+                    amount={settlementAmount}
+                    onAmountChange={setSettlementAmount}
+                  />
+                </div>
+              ) : null}
+
               {mode === "direct" ? (
                 <label className="block">
                   <span className={fieldLabelClass}>
@@ -1182,6 +1232,7 @@ export function PurchaseInvoiceCreateDialog({
                           : "pi.payment.credit",
                     )}
                   </dd>
+
                   {paymentMethod === "cash" ||
                   paymentMethod === "bank_transfer" ? (
                     <p className="mt-1 text-[11px] text-[var(--am-text-secondary)]">
@@ -1218,6 +1269,15 @@ export function PurchaseInvoiceCreateDialog({
                   </dd>
                 </div>
               </dl>
+              {paysNow && draftTotal > 0 ? (
+                <SettlementSummary
+                  locale={locale}
+                  currency={currency}
+                  total={draftTotal}
+                  paid={reviewSettlement}
+                  className="mt-1"
+                />
+              ) : null}
             </div>
 
             <div className="rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-blue-700)_6%,var(--am-surface-raised))] px-4 py-3">
