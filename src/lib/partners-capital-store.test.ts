@@ -290,4 +290,103 @@ describe("partners-capital-store", () => {
     assert.equal(updated!.balance, 12_000);
     assert.equal(updated!.movements[0]?.referenceType, "partner-capital");
   });
+
+  it("separates entitlement, paid distributions and classified offsets", () => {
+    const a = createPartner({ ...baseForm, nameEn: "A", nameAr: "أ" });
+    const b = createPartner({ ...baseForm, nameEn: "B", nameAr: "ب" });
+    appendContribution({ partnerId: a.id, amount: 2_000_000, contributionDate: "2026-01-05" });
+    appendContribution({ partnerId: b.id, amount: 500_000, contributionDate: "2026-01-05" });
+    recordProfitDistribution({
+      fiscalYearId: "fy-2026",
+      fiscalYearCode: "FY2026",
+      distributableProfit: 1_000_000,
+      distributionDate: "2026-06-30",
+    });
+    // Same fiscal year with a different amount is still a duplicate allocation.
+    assert.throws(
+      () =>
+        recordProfitDistribution({
+          fiscalYearId: "fy-2026",
+          fiscalYearCode: "FY2026",
+          distributableProfit: 900_000,
+          distributionDate: "2026-07-01",
+        }),
+      (e: unknown) => e instanceof Error && e.message === "duplicate-distribution",
+    );
+    recordPartnerWithdrawal({
+      partnerId: a.id,
+      amount: 300_000,
+      classification: "approved_profit_distribution",
+      withdrawalDate: "2026-07-10",
+    });
+    recordPartnerWithdrawal({
+      partnerId: a.id,
+      amount: 100_000,
+      classification: "advance_against_profit",
+      withdrawalDate: "2026-07-11",
+    });
+    assert.throws(
+      () =>
+        recordPartnerWithdrawal({
+          partnerId: a.id,
+          amount: 600_000,
+          classification: "approved_profit_distribution",
+          withdrawalDate: "2026-07-12",
+        }),
+      (e: unknown) => e instanceof Error && e.message === "exceeds-entitlement",
+    );
+    const stmt = partnerStatement(a.id, { from: "2026-01-01", to: "2026-12-31" });
+    assert.equal(stmt?.allocatedProfit, 800_000);
+    assert.equal(stmt?.approvedDistributions, 300_000);
+    assert.equal(stmt?.advances, 100_000);
+    assert.equal(stmt?.withdrawals, 400_000);
+    assert.equal(stmt?.outstandingDue, 400_000);
+    assert.equal(stmt?.capitalBalance, 2_000_000);
+  });
+
+  it("capital reduction lowers capital and pro-rata ownership; cannot exceed capital", () => {
+    const a = createPartner({ ...baseForm, nameEn: "A", nameAr: "أ" });
+    const b = createPartner({ ...baseForm, nameEn: "B", nameAr: "ب" });
+    appendContribution({ partnerId: a.id, amount: 600_000, contributionDate: "2026-01-01" });
+    appendContribution({ partnerId: b.id, amount: 400_000, contributionDate: "2026-01-01" });
+    assert.throws(
+      () =>
+        recordPartnerWithdrawal({
+          partnerId: b.id,
+          amount: 500_000,
+          classification: "capital_reduction",
+          withdrawalDate: "2026-02-01",
+        }),
+      (e: unknown) => e instanceof Error && e.message === "exceeds-capital",
+    );
+    recordPartnerWithdrawal({
+      partnerId: b.id,
+      amount: 200_000,
+      classification: "capital_reduction",
+      withdrawalDate: "2026-02-01",
+    });
+    assert.equal(computeTotalPostedPartnerCapital("2026-03-01"), 800_000);
+    assert.equal(resolveOwnershipAsOf("2026-03-01")[a.id], 75);
+    // Ownership history is preserved: before the reduction it was 60/40.
+    assert.equal(resolveOwnershipAsOf("2026-01-15")[a.id], 60);
+    const dash = buildPartnersCapitalDashboard({ to: "2026-03-01" });
+    assert.equal(dash.ownershipTotal, 100);
+    assert.deepEqual(
+      dash.capitalTimeline.map((p) => p.capital),
+      [1_000_000, 800_000],
+    );
+  });
+
+  it("manual schedule distribution requires a 100% ownership base", () => {
+    setOwnershipMethod("manual_schedule");
+    assert.throws(
+      () =>
+        recordProfitDistribution({
+          fiscalYearId: "fy-x",
+          fiscalYearCode: "FYX",
+          distributableProfit: 10_000,
+        }),
+      (e: unknown) => e instanceof Error && e.message === "no-ownership",
+    );
+  });
 });

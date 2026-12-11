@@ -852,13 +852,13 @@ Next-phase CR readiness (no PASS elevation): [`NEXT_PHASE_ARCHITECTURE_READINESS
 
 | ID | Requirement (short) | Status | Classification | Notes |
 |----|---------------------|--------|----------------|-------|
-| TA2-PIC-01-01…09 | Partner profile fields | PARTIALLY_IMPLEMENTED | Frontend-compatible | Auto code; `/partners/[id]`; docs/attachments still IDA |
-| TA2-PIC-02-01…11 | Capital contributions ledger | PARTIALLY_IMPLEMENTED | Partial FE | Append-only; optional cash/bank financing post |
-| TA2-PIC-03-01…05 | Ownership % + history + effective dates | PARTIALLY_IMPLEMENTED | FE decision default | Default `capital_pro_rata` (`DEC-TA2-PIC-OWN` a); manual schedule available |
-| TA2-PIC-04-01…08 | Profit allocation / distributable profit | PARTIALLY_IMPLEMENTED | Partial FE | Explicit distributable + FY; estimate suggestion only |
-| TA2-PIC-05-01…05 | Withdrawals + classification | PARTIALLY_IMPLEMENTED | Partial FE | Classifications + optional treasury; not OpEx |
-| TA2-PIC-06 | Partner statement | PARTIALLY_IMPLEMENTED | Frontend-compatible | Detail statement + earnings tabs |
-| TA2-PIC-07-01…08 | Partner reports | PARTIALLY_IMPLEMENTED | Frontend-compatible | List KPIs / capital / ownership / earnings |
+| TA2-PIC-01-01…09 | Partner profile fields | PARTIALLY_IMPLEMENTED | Frontend-compatible | Auto code; full profile dialog on `/partners` (name EN/AR, phone required, email/address optional, entry date, status, notes); docs/attachments still IDA |
+| TA2-PIC-02-01…11 | Capital contributions ledger | PARTIALLY_IMPLEMENTED | Partial FE | Append-only; date, method, currency-matched cash/bank account, reference, notes; USD converted to EGP base at dated FX (no silent mixed-currency sums; missing rate flagged) |
+| TA2-PIC-03-01…05 | Ownership % + history + effective dates | PARTIALLY_IMPLEMENTED | FE decision default | Default `capital_pro_rata` (`DEC-TA2-PIC-OWN` a) on net capital (capital reductions included, dated history); manual schedule dialog with 100% gate + history; ownership-total KPI |
+| TA2-PIC-04-01…08 | Profit allocation / distributable profit | PARTIALLY_IMPLEMENTED | Partial FE | FY-scoped approval dialog: company profit estimate shown separately, explicit distributable + confirmation, allocation preview by ownership; one allocation per FY (04-07); 100% ownership base required. Not linked to Module 07 approval requests |
+| TA2-PIC-05-01…05 | Withdrawals + classification | PARTIALLY_IMPLEMENTED | Partial FE | Withdrawal dialog with 4 classifications; profit payment capped at unpaid entitlement, capital reduction capped at capital; not OpEx. Approval status (05-02) not wired to Module 07 |
+| TA2-PIC-06 | Partner statement | PARTIALLY_IMPLEMENTED | Frontend-compatible | Statement now separates capital balance / entitlement / paid distributions / advances / draws; outstanding = entitlement − paid − offsets (default offsets pending `DEC-TA2-PIC-WD`) |
+| TA2-PIC-07-01…08 | Partner reports | PARTIALLY_IMPLEMENTED | Frontend-compatible | Dashboard-style `/partners`: period filter, 6 KPIs, ownership donut, capital history (07-07), partner ledger table + export, distribution history. Annual performance statement (07-08) not a dedicated report |
 | TA2-PIC-AC-01…06 | Acceptance set | PARTIALLY_IMPLEMENTED | FE demo | Durable multi-user equity → CR-SCALE-01 |
 
 #### 8.2.6 Module 06 — `TA2-CSM-*` (Annex §7)

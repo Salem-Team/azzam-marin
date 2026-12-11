@@ -14,7 +14,7 @@ import {
   formatDateTime,
   formatIsoDate,
   formatMoney,
-  formatPercent,
+  formatShare,
 } from "@/lib/format";
 import {
   buildPartnerCapitalSummary,
@@ -210,7 +210,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
           </p>
           <p className="mt-1 text-[18px] font-semibold tabular-nums" dir="ltr">
             {canSee && summary.ownershipPercent != null
-              ? formatPercent(summary.ownershipPercent, locale)
+              ? formatShare(summary.ownershipPercent, locale)
               : canSee
                 ? "—"
                 : ta2(locale, "annex02.ptr.masked")}
@@ -331,7 +331,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
               </dt>
               <dd className="font-medium tabular-nums" dir="ltr">
                 {canSee && stmt.ownershipPercent != null
-                  ? formatPercent(stmt.ownershipPercent, locale)
+                  ? formatShare(stmt.ownershipPercent, locale)
                   : "—"}
               </dd>
             </div>
@@ -420,7 +420,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
                     </td>
                     <td className="px-4 py-3 tabular-nums" dir="ltr">
                       {canSee
-                        ? formatPercent(row.ownershipPercent, locale)
+                        ? formatShare(row.ownershipPercent, locale)
                         : ta2(locale, "annex02.ptr.masked")}
                     </td>
                     <td className="px-4 py-3 tabular-nums" dir="ltr">

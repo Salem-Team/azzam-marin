@@ -13,6 +13,7 @@ import {
   todayIsoDate,
 } from "@/lib/browser-entity-store";
 import { __applyCashboxMovement, getCashboxById } from "@/lib/cashboxes-store";
+import { convertEgpToUsd, convertUsdToEgp } from "@/lib/exchange-rates-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import type {
   CapitalContributionRecord,
@@ -21,6 +22,7 @@ import type {
   OwnershipMethod,
   OwnershipScheduleEntry,
   PartnerCapitalSummaryRow,
+  PartnerCapitalTimelinePoint,
   PartnerFormValues,
   PartnerRecord,
   PartnersCapitalDashboard,
@@ -58,10 +60,18 @@ const EMPTY_DASHBOARD: PartnersCapitalDashboard = {
   activeCount: 0,
   totalCapital: 0,
   ownershipMethod: "capital_pro_rata",
+  ownershipTotal: 0,
   totalAllocatedProfit: 0,
+  totalDistributed: 0,
   totalWithdrawals: 0,
+  totalOutstanding: 0,
+  fxMissingCount: 0,
+  capitalTimeline: [],
   rows: [],
 };
+
+/** Bumped on every emit — lets range-scoped views recompute on any ledger change. */
+let revision = 0;
 
 /** Stable snapshot for useSyncExternalStore — must not allocate a new object each read. */
 let dashboardSnapshot: PartnersCapitalDashboard = EMPTY_DASHBOARD;
@@ -73,6 +83,7 @@ function refreshDashboardSnapshot(): void {
 }
 
 function emit() {
+  revision += 1;
   refreshDashboardSnapshot();
   for (const l of listeners) l();
 }
@@ -269,6 +280,11 @@ export function usePostedPartnerCapitalTotal(): number {
   );
 }
 
+/** Ledger revision — changes on any partner / contribution / withdrawal / distribution write. */
+export function usePartnersRevision(): number {
+  return useSyncExternalStore(subscribe, () => revision, () => 0);
+}
+
 export function usePartnersCapitalDashboard(): PartnersCapitalDashboard {
   return useSyncExternalStore(
     subscribe,
@@ -410,12 +426,7 @@ export function contributionAmountForOwnershipPercent(
   const p = Number(targetPercent);
   if (!(p > 0) || p >= 100) throw new Error("invalid-percent");
   const d = (asOfDate || todayIsoDate()).slice(0, 10);
-  let total = 0;
-  for (const c of contributions) {
-    if (c.status !== "posted") continue;
-    if (c.contributionDate > d) continue;
-    total += c.amount;
-  }
+  const total = computeTotalPostedPartnerCapital(d);
   if (!(total > 0)) throw new Error("need-base-capital");
   return Math.round(((total * p) / (100 - p)) * 100) / 100;
 }
@@ -439,6 +450,7 @@ export function appendContribution(input: {
   if (!(amount > 0)) throw new Error("invalid-amount");
   const currency = input.currency ?? "EGP";
   const status: ContributionStatus = input.status ?? "posted";
+  const contributionDate = (input.contributionDate || todayIsoDate()).slice(0, 10);
   const record: CapitalContributionRecord = {
     id: generatePrefixedId(
       "pct",
@@ -447,7 +459,7 @@ export function appendContribution(input: {
     partnerId: input.partnerId,
     amount,
     currency,
-    contributionDate: (input.contributionDate || todayIsoDate()).slice(0, 10),
+    contributionDate,
     paymentMethod: input.paymentMethod?.trim() || "cash",
     cashboxId: input.cashboxId?.trim() || null,
     bankAccountId: input.bankAccountId?.trim() || null,
@@ -523,10 +535,17 @@ export function recordPartnerShare(input: {
   }
 
   const percent = Number(input.percent);
-  const amount = contributionAmountForOwnershipPercent(
+  const amountEgp = contributionAmountForOwnershipPercent(
     percent,
     input.contributionDate,
   );
+  // Capital base is EGP; a USD contribution needs the dated FX rate.
+  let amount = amountEgp;
+  if ((input.currency ?? "EGP") === "USD") {
+    const usd = convertEgpToUsd(amountEgp, input.contributionDate);
+    if (usd == null) throw new Error("fx-missing");
+    amount = usd;
+  }
   const note =
     input.notes?.trim() ||
     `Ownership target ${percent}% → contribution ${amount}`;
@@ -593,11 +612,11 @@ export function resolveOwnershipAsOf(
   if (ownershipMethod === "capital_pro_rata") {
     const totals = new Map<string, number>();
     let sum = 0;
-    for (const c of contributions) {
-      if (c.status !== "posted") continue;
-      if (c.contributionDate > d) continue;
-      totals.set(c.partnerId, (totals.get(c.partnerId) ?? 0) + c.amount);
-      sum += c.amount;
+    for (const p of partners) {
+      const amt = netCapitalForPartner(p.id, d);
+      if (amt <= 0) continue;
+      totals.set(p.id, amt);
+      sum += amt;
     }
     if (sum <= 0) return {};
     const out: Record<string, number> = {};
@@ -611,17 +630,113 @@ export function resolveOwnershipAsOf(
   return latest ? { ...latest.partnerPercentages } : {};
 }
 
-export function computePostedCapitalForPartner(partnerId: string): number {
-  return listContributions(partnerId)
-    .filter((c) => c.status === "posted")
-    .reduce((s, c) => s + c.amount, 0);
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * EGP base amount for a ledger line. USD lines convert at the FX rate in
+ * force on the transaction date; with no rate the line is excluded (null)
+ * instead of being summed as if it were EGP.
+ */
+function baseEgp(
+  amount: number,
+  currency: "USD" | "EGP",
+  date: string,
+): number | null {
+  if (currency !== "USD") return amount;
+  return convertUsdToEgp(amount, date.slice(0, 10));
 }
 
-export function computeTotalPostedPartnerCapital(): number {
+function contributionEgp(c: CapitalContributionRecord): number {
+  return baseEgp(c.amount, c.currency, c.contributionDate) ?? 0;
+}
+
+function withdrawalEgp(w: PartnerWithdrawalRecord): number {
+  return baseEgp(w.amount, w.currency, w.withdrawalDate) ?? 0;
+}
+
+function countFxMissing(): number {
+  let n = 0;
+  for (const c of contributions) {
+    if (c.status === "posted" && baseEgp(c.amount, c.currency, c.contributionDate) == null) n += 1;
+  }
+  for (const w of withdrawals) {
+    if (w.status === "posted" && baseEgp(w.amount, w.currency, w.withdrawalDate) == null) n += 1;
+  }
+  return n;
+}
+
+/** Contributions − capital reductions (EGP base) up to `asOf`. */
+function netCapitalForPartner(partnerId: string, asOf?: string): number {
+  const d = asOf?.slice(0, 10);
+  let total = 0;
+  for (const c of contributions) {
+    if (c.partnerId !== partnerId || c.status !== "posted") continue;
+    if (d && c.contributionDate > d) continue;
+    total += contributionEgp(c);
+  }
+  for (const w of withdrawals) {
+    if (w.partnerId !== partnerId || w.status !== "posted") continue;
+    if (w.classification !== "capital_reduction") continue;
+    if (d && w.withdrawalDate > d) continue;
+    total -= withdrawalEgp(w);
+  }
+  return round2(total);
+}
+
+export function computePostedCapitalForPartner(
+  partnerId: string,
+  asOf?: string,
+): number {
   ensureHydrated();
-  return contributions
-    .filter((c) => c.status === "posted")
-    .reduce((s, c) => s + c.amount, 0);
+  return netCapitalForPartner(partnerId, asOf);
+}
+
+export function computeTotalPostedPartnerCapital(asOf?: string): number {
+  ensureHydrated();
+  return round2(
+    partners.reduce((s, p) => s + netCapitalForPartner(p.id, asOf), 0),
+  );
+}
+
+/** Cumulative entitlement / paid / offsets for one partner up to `asOf`. */
+function partnerEntitlementPosition(partnerId: string, asOf?: string) {
+  const d = asOf?.slice(0, 10);
+  let entitlement = 0;
+  for (const dist of distributions) {
+    if (d && dist.distributionDate > d) continue;
+    const line = dist.lines.find((l) => l.partnerId === partnerId);
+    if (line) entitlement += line.allocatedAmount;
+  }
+  let paid = 0;
+  let advances = 0;
+  let draws = 0;
+  for (const w of withdrawals) {
+    if (w.partnerId !== partnerId || w.status !== "posted") continue;
+    if (d && w.withdrawalDate > d) continue;
+    const egp = withdrawalEgp(w);
+    if (w.classification === "approved_profit_distribution") paid += egp;
+    else if (w.classification === "advance_against_profit") advances += egp;
+    else if (w.classification === "current_account_draw") draws += egp;
+  }
+  return {
+    entitlement: round2(entitlement),
+    paid: round2(paid),
+    advances: round2(advances),
+    draws: round2(draws),
+    /**
+     * Outstanding due = entitlement − distributed − classified offsets.
+     * Default offsets (pending DEC-TA2-PIC-WD): advances against profit and
+     * current-account draws. Capital reductions never offset entitlement.
+     */
+    outstanding: round2(entitlement - paid - advances - draws),
+  };
+}
+
+/** Remaining approved entitlement a partner can still be paid. */
+export function partnerUnpaidEntitlement(partnerId: string): number {
+  ensureHydrated();
+  const pos = partnerEntitlementPosition(partnerId);
+  return round2(pos.entitlement - pos.paid);
 }
 
 export function recordPartnerWithdrawal(input: {
@@ -644,6 +759,22 @@ export function recordPartnerWithdrawal(input: {
   if (!(amount > 0)) throw new Error("invalid-amount");
   const currency = input.currency ?? "EGP";
   const status: WithdrawalStatus = input.status ?? "posted";
+  const withdrawalDate = (input.withdrawalDate || todayIsoDate()).slice(0, 10);
+  if (status === "posted") {
+    const egp = baseEgp(amount, currency, withdrawalDate);
+    if (egp == null) throw new Error("fx-missing");
+    if (input.classification === "capital_reduction") {
+      if (egp > netCapitalForPartner(partner.id, withdrawalDate) + 0.005) {
+        throw new Error("exceeds-capital");
+      }
+    }
+    if (input.classification === "approved_profit_distribution") {
+      const pos = partnerEntitlementPosition(partner.id, withdrawalDate);
+      if (egp > pos.entitlement - pos.paid + 0.005) {
+        throw new Error("exceeds-entitlement");
+      }
+    }
+  }
   const record: PartnerWithdrawalRecord = {
     id: generatePrefixedId(
       "pwd",
@@ -652,7 +783,7 @@ export function recordPartnerWithdrawal(input: {
     partnerId: input.partnerId,
     amount,
     currency,
-    withdrawalDate: (input.withdrawalDate || todayIsoDate()).slice(0, 10),
+    withdrawalDate,
     paymentMethod: input.paymentMethod?.trim() || "cash",
     cashboxId: input.cashboxId?.trim() || null,
     bankAccountId: input.bankAccountId?.trim() || null,
@@ -704,11 +835,8 @@ export function recordProfitDistribution(input: {
   ensureHydrated();
   const distributableProfit = Number(input.distributableProfit);
   if (!(distributableProfit > 0)) throw new Error("invalid-amount");
-  const dup = distributions.find(
-    (d) =>
-      d.fiscalYearId === input.fiscalYearId &&
-      Math.abs(d.distributableProfit - distributableProfit) < 0.0001,
-  );
+  // TA2-PIC-04-07: one approved allocation per fiscal year / period.
+  const dup = distributions.find((d) => d.fiscalYearId === input.fiscalYearId);
   if (dup) throw new Error("duplicate-distribution");
 
   const asOf = (input.distributionDate || todayIsoDate()).slice(0, 10);
@@ -722,6 +850,9 @@ export function recordProfitDistribution(input: {
     });
   }
   if (lines.length === 0) throw new Error("no-ownership");
+  const ownershipSum = lines.reduce((s, l) => s + l.ownershipPercent, 0);
+  // TA2-PIC-03-02: allocation needs a complete 100% ownership base.
+  if (Math.abs(ownershipSum - 100) > 0.05) throw new Error("ownership-not-100");
 
   const record: ProfitDistributionRecord = {
     id: generatePrefixedId(
@@ -768,46 +899,55 @@ export function partnerStatement(
   ensureHydrated();
   const partner = getPartnerById(partnerId);
   if (!partner) return undefined;
-  const from = range?.from;
-  const to = range?.to ?? todayIsoDate();
+  const from = range?.from?.slice(0, 10);
+  const to = (range?.to ?? todayIsoDate()).slice(0, 10);
+  const before = (iso: string) => Boolean(from && iso.slice(0, 10) < from);
 
-  const allContribs = listContributions(partnerId).filter(
-    (c) => c.status === "posted",
-  );
-  const contribsBefore = allContribs
-    .filter((c) => from && c.contributionDate < from.slice(0, 10))
-    .reduce((s, c) => s + c.amount, 0);
-  const contribsIn = allContribs
-    .filter((c) => inDateRange(c.contributionDate, from, to))
-    .reduce((s, c) => s + c.amount, 0);
+  let contribsBefore = 0;
+  let contribsIn = 0;
+  for (const c of contributions) {
+    if (c.partnerId !== partner.id || c.status !== "posted") continue;
+    const egp = contributionEgp(c);
+    if (before(c.contributionDate)) contribsBefore += egp;
+    else if (inDateRange(c.contributionDate, from, to)) contribsIn += egp;
+  }
 
-  const allWd = listPartnerWithdrawals(partnerId).filter(
-    (w) => w.status === "posted",
-  );
-  const wdBefore = allWd
-    .filter((w) => from && w.withdrawalDate < from.slice(0, 10))
-    .reduce((s, w) => s + w.amount, 0);
-  const wdIn = allWd
-    .filter((w) => inDateRange(w.withdrawalDate, from, to))
-    .reduce((s, w) => s + w.amount, 0);
+  let wdBefore = 0;
+  let wdIn = 0;
+  let reductionsIn = 0;
+  let paidIn = 0;
+  let advancesIn = 0;
+  let drawsIn = 0;
+  for (const w of withdrawals) {
+    if (w.partnerId !== partner.id || w.status !== "posted") continue;
+    const egp = withdrawalEgp(w);
+    if (before(w.withdrawalDate)) {
+      wdBefore += egp;
+      continue;
+    }
+    if (!inDateRange(w.withdrawalDate, from, to)) continue;
+    wdIn += egp;
+    if (w.classification === "capital_reduction") reductionsIn += egp;
+    else if (w.classification === "approved_profit_distribution") paidIn += egp;
+    else if (w.classification === "advance_against_profit") advancesIn += egp;
+    else drawsIn += egp;
+  }
 
   let allocatedBefore = 0;
   let allocatedIn = 0;
-  let distributedIn = 0;
   for (const dist of distributions) {
-    const line = dist.lines.find((l) => l.partnerId === partnerId);
+    const line = dist.lines.find((l) => l.partnerId === partner.id);
     if (!line) continue;
-    if (from && dist.distributionDate < from.slice(0, 10)) {
-      allocatedBefore += line.allocatedAmount;
-    } else if (inDateRange(dist.distributionDate, from, to)) {
+    if (before(dist.distributionDate)) allocatedBefore += line.allocatedAmount;
+    else if (inDateRange(dist.distributionDate, from, to)) {
       allocatedIn += line.allocatedAmount;
-      distributedIn += line.allocatedAmount;
     }
   }
 
-  const ownershipPct = resolveOwnershipAsOf(to)[partnerId] ?? null;
-  const openingBalance = contribsBefore - wdBefore + allocatedBefore;
-  const closingBalance = openingBalance + contribsIn + allocatedIn - wdIn;
+  const ownershipPct = resolveOwnershipAsOf(to)[partner.id] ?? null;
+  const openingBalance = round2(contribsBefore - wdBefore + allocatedBefore);
+  const closingBalance = round2(openingBalance + contribsIn + allocatedIn - wdIn);
+  const pos = partnerEntitlementPosition(partner.id, to);
 
   return {
     partnerId: partner.id,
@@ -815,13 +955,20 @@ export function partnerStatement(
     nameEn: partner.nameEn,
     nameAr: partner.nameAr,
     openingBalance,
-    capitalContributions: contribsIn,
+    capitalContributions: round2(contribsIn),
+    capitalReductions: round2(reductionsIn),
     ownershipPercent: ownershipPct,
-    allocatedProfit: allocatedIn,
-    approvedDistributions: distributedIn,
-    withdrawals: wdIn,
+    allocatedProfit: round2(allocatedIn),
+    approvedDistributions: round2(paidIn),
+    withdrawals: round2(wdIn),
+    advances: round2(advancesIn),
+    currentDraws: round2(drawsIn),
     adjustments: 0,
     closingBalance,
+    capitalBalance: netCapitalForPartner(partner.id, to),
+    entitlementToDate: pos.entitlement,
+    distributedToDate: pos.paid,
+    outstandingDue: pos.outstanding,
   };
 }
 
@@ -850,51 +997,90 @@ export function setPartnerStatus(
   return next;
 }
 
+export interface PartnersRange {
+  from?: string;
+  to?: string;
+}
+
+function normalizeRange(range?: PartnersRange | string): PartnersRange {
+  if (typeof range === "string") return { to: range.slice(0, 10) };
+  return {
+    from: range?.from?.slice(0, 10),
+    to: (range?.to || todayIsoDate()).slice(0, 10),
+  };
+}
+
 export function buildPartnerCapitalSummary(
   partnerId: string,
-  asOfDate?: string,
+  range?: PartnersRange | string,
 ): PartnerCapitalSummaryRow | undefined {
   ensureHydrated();
   const partner = getPartnerById(partnerId);
   if (!partner) return undefined;
-  const asOf = (asOfDate || todayIsoDate()).slice(0, 10);
-  const stmt = partnerStatement(partnerId, { to: asOf });
+  const r = normalizeRange(range);
+  const stmt = partnerStatement(partner.id, r);
   if (!stmt) return undefined;
-  const capital = computePostedCapitalForPartner(partner.id);
-  const ownership = resolveOwnershipAsOf(asOf)[partner.id] ?? null;
   return {
     partnerId: partner.id,
     partnerCode: partner.code,
     nameEn: partner.nameEn,
     nameAr: partner.nameAr,
     status: partner.status,
-    capital,
-    ownershipPercent: ownership,
+    capital: stmt.capitalBalance,
+    ownershipPercent: stmt.ownershipPercent,
     allocatedProfit: stmt.allocatedProfit,
+    distributed: stmt.approvedDistributions,
     withdrawals: stmt.withdrawals,
-    outstandingDue: Math.round((stmt.allocatedProfit - stmt.withdrawals) * 100) / 100,
+    outstandingDue: stmt.outstandingDue,
     closingBalance: stmt.closingBalance,
   };
 }
 
+/** Company net capital after each dated movement (TA2-PIC-07-07). */
+function buildCapitalTimeline(to: string): PartnerCapitalTimelinePoint[] {
+  const deltas = new Map<string, number>();
+  for (const c of contributions) {
+    if (c.status !== "posted" || c.contributionDate > to) continue;
+    deltas.set(c.contributionDate, (deltas.get(c.contributionDate) ?? 0) + contributionEgp(c));
+  }
+  for (const w of withdrawals) {
+    if (w.status !== "posted" || w.classification !== "capital_reduction") continue;
+    if (w.withdrawalDate > to) continue;
+    deltas.set(w.withdrawalDate, (deltas.get(w.withdrawalDate) ?? 0) - withdrawalEgp(w));
+  }
+  let running = 0;
+  return [...deltas.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, delta]) => {
+      running += delta;
+      return { date, capital: round2(running) };
+    });
+}
+
 export function buildPartnersCapitalDashboard(
-  asOfDate?: string,
+  range?: PartnersRange | string,
 ): PartnersCapitalDashboard {
   ensureHydrated();
-  const asOf = (asOfDate || todayIsoDate()).slice(0, 10);
+  const r = normalizeRange(range);
   const rows: PartnerCapitalSummaryRow[] = [];
   for (const p of partners) {
-    const row = buildPartnerCapitalSummary(p.id, asOf);
+    const row = buildPartnerCapitalSummary(p.id, r);
     if (row) rows.push(row);
   }
-  rows.sort((a, b) => b.capital - a.capital);
+  rows.sort((a, b) => b.capital - a.capital || a.partnerCode.localeCompare(b.partnerCode));
+  const ownership = resolveOwnershipAsOf(r.to!);
   return {
     partnerCount: partners.length,
     activeCount: partners.filter((p) => p.status === "active").length,
-    totalCapital: computeTotalPostedPartnerCapital(),
+    totalCapital: computeTotalPostedPartnerCapital(r.to),
     ownershipMethod,
-    totalAllocatedProfit: rows.reduce((s, r) => s + r.allocatedProfit, 0),
-    totalWithdrawals: rows.reduce((s, r) => s + r.withdrawals, 0),
+    ownershipTotal: round2(Object.values(ownership).reduce((s, v) => s + v, 0)),
+    totalAllocatedProfit: round2(rows.reduce((s, x) => s + x.allocatedProfit, 0)),
+    totalDistributed: round2(rows.reduce((s, x) => s + x.distributed, 0)),
+    totalWithdrawals: round2(rows.reduce((s, x) => s + x.withdrawals, 0)),
+    totalOutstanding: round2(rows.reduce((s, x) => s + x.outstandingDue, 0)),
+    fxMissingCount: countFxMissing(),
+    capitalTimeline: buildCapitalTimeline(r.to!),
     rows,
   };
 }

@@ -112,13 +112,26 @@ export interface PartnerStatementRow {
   nameEn: string;
   nameAr: string;
   openingBalance: number;
+  /** Contributions posted inside the range (EGP base). */
   capitalContributions: number;
+  /** Withdrawals classified as capital reduction inside the range. */
+  capitalReductions: number;
   ownershipPercent: number | null;
+  /** Profit entitlement allocated inside the range (approved distributable × %). */
   allocatedProfit: number;
+  /** Paid distributions = withdrawals classified approved_profit_distribution. */
   approvedDistributions: number;
+  /** All posted withdrawals inside the range (every classification). */
   withdrawals: number;
+  advances: number;
+  currentDraws: number;
   adjustments: number;
   closingBalance: number;
+  /** Cumulative as of range end — TA2-PIC-06 mandatory distinctions. */
+  capitalBalance: number;
+  entitlementToDate: number;
+  distributedToDate: number;
+  outstandingDue: number;
 }
 
 /** Snapshot row for list KPIs / partner performance (TA2-PIC-07). */
@@ -128,13 +141,24 @@ export interface PartnerCapitalSummaryRow {
   nameEn: string;
   nameAr: string;
   status: PartnerStatus;
+  /** Net capital balance (EGP base) as of range end. */
   capital: number;
   ownershipPercent: number | null;
+  /** Entitlement allocated in range. */
   allocatedProfit: number;
+  /** Paid distributions in range. */
+  distributed: number;
+  /** All withdrawals in range. */
   withdrawals: number;
-  /** Entitlement − withdrawals (frontend-local outstanding). */
+  /** Entitlement − paid − classified offsets (cumulative). */
   outstandingDue: number;
   closingBalance: number;
+}
+
+export interface PartnerCapitalTimelinePoint {
+  date: string;
+  /** Company net capital (EGP base) after movements on this date. */
+  capital: number;
 }
 
 export interface PartnersCapitalDashboard {
@@ -142,7 +166,14 @@ export interface PartnersCapitalDashboard {
   activeCount: number;
   totalCapital: number;
   ownershipMethod: OwnershipMethod;
+  /** Sum of ownership % as of range end (should be 100). */
+  ownershipTotal: number;
   totalAllocatedProfit: number;
+  totalDistributed: number;
   totalWithdrawals: number;
+  totalOutstanding: number;
+  /** USD movements skipped because no FX rate existed on their date. */
+  fxMissingCount: number;
+  capitalTimeline: PartnerCapitalTimelinePoint[];
   rows: PartnerCapitalSummaryRow[];
 }
