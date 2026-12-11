@@ -1442,7 +1442,10 @@ function AttachmentsTab({
     try {
       const put = await putItemImageBlob(item.id, file);
       if (!put.ok) {
-        onToast(tc(locale, "items.attachments.error.storage"), "error");
+        const message = put.error === "workspace-stale"
+          ? "items.attachments.error.workspaceStale"
+          : "items.attachments.error.storage";
+        onToast(tc(locale, message), "error");
         return;
       }
       setItemImageSrc(item.id, ITEM_IMAGE_MARKER);

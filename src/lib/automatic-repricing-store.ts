@@ -229,6 +229,13 @@ export function updateAutoRepriceRule(
   return updated;
 }
 
+export class AutoRepriceError extends Error {
+  constructor(readonly code: "missing-cost-fx") {
+    super(code);
+    this.name = "AutoRepriceError";
+  }
+}
+
 function proposedPriceForLine(
   rule: AutoRepriceRule,
   itemId: string,
@@ -237,14 +244,29 @@ function proposedPriceForLine(
   if (!item) return null;
 
   if (rule.ruleType === "margin_on_cost") {
+    const fx = rule.currency === "EGP" && item.costEgp == null
+      ? getLatestExchangeRate()
+      : undefined;
+    const convertedCost =
+      rule.currency === "EGP" && item.costEgp == null && fx
+        ? convertUsdToEgp(item.costUsd, fx.effectiveDate)
+        : null;
     const cost =
-      rule.currency === "USD" ? item.costUsd : item.costEgp ?? item.costUsd;
+      rule.currency === "USD"
+        ? item.costUsd
+        : item.costEgp ?? convertedCost;
+    if (cost == null) throw new AutoRepriceError("missing-cost-fx");
+
     const price = Math.round(cost * (1 + rule.marginPct / 100) * 100) / 100;
-    return {
-      price,
-      reasonEn: `Cost ${cost} + ${rule.marginPct}% margin`,
-      reasonAr: `تكلفة ${cost} + هامش ${rule.marginPct}%`,
-    };
+    const reasonEn =
+      rule.currency === "EGP" && item.costEgp == null && fx
+        ? `USD cost ${item.costUsd} converted at ${fx.egpPerUsd} EGP/USD on ${fx.effectiveDate} + ${rule.marginPct}% margin`
+        : `Cost ${cost} + ${rule.marginPct}% margin`;
+    const reasonAr =
+      rule.currency === "EGP" && item.costEgp == null && fx
+        ? `تكلفة ${item.costUsd} دولار محولة بسعر ${fx.egpPerUsd} جنيه/دولار بتاريخ ${fx.effectiveDate} + هامش ${rule.marginPct}%`
+        : `تكلفة ${cost} + هامش ${rule.marginPct}%`;
+    return { price, reasonEn, reasonAr };
   }
 
   const fx = getLatestExchangeRate();

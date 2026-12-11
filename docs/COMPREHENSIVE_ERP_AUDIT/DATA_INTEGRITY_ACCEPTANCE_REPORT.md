@@ -1,10 +1,16 @@
 # Data Integrity Acceptance Report
 
-> Master Completion Program, pass 1 (2026-12-11). Browser-local storage only: this is not a centralized database, not a cloud backup and not disaster recovery.
+> Master Completion Program, pass 2 update (2026-12-11). Browser-local storage only: this is not a centralized database, not a cloud backup and not disaster recovery.
 
 **Acceptance status: NOT ACCEPTED.** Integrity is better than at the audit, but cross-tab reload for about 34 stores, atomic multi-store posting (AM-52), the ledger model (AM-08) and per-key backup validation (AM-36) remain open.
 
-## Fixed in this pass
+## Additional pass 2 finding — fixed in commit `0bda821`, browser verification pending
+
+| Finding | Root cause | Fix | Evidence |
+|---|---|---|---|
+| Codex P2 (`item-images.ts`): a held stale tab could overwrite or delete an item image in IndexedDB after workspace switch/restore; the UI could report success for a same-marker replacement | IndexedDB writes bypassed the page-stale guard used by localStorage | `putItemImageBlob` now returns `workspace-stale` before opening IndexedDB; `removeItemImageBlob` becomes a no-op for stale pages. Upload UI shows a bilingual stale-tab message. | `item-images.test.ts`: two tests assert zero IndexedDB opens for stale upload and deletion. Full `npm run verify`: 662/662; typecheck, lint and build pass. Browser check not run.
+
+## Fixed in earlier pass
 
 | ID | Defect (reproduced) | Root cause | Fix | Evidence |
 |---|---|---|---|---|

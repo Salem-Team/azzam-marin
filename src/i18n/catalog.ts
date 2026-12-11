@@ -313,6 +313,7 @@ export type CatalogKey =
   | "items.attachments.error.docTooLarge"
   | "items.attachments.error.docInvalidType"
   | "items.attachments.error.storage"
+  | "items.attachments.error.workspaceStale"
   | "items.attachments.success"
   | "items.attachments.removed"
   | "items.col.relatedEngineType"
@@ -1150,6 +1151,7 @@ const en: Record<CatalogKey, string> = {
   "items.attachments.error.docTooLarge": "Each document must be 2 MB or smaller.",
   "items.attachments.error.docInvalidType": "Use PDF, PNG, JPG, or WebP only.",
   "items.attachments.error.storage": "Could not save in this browser.",
+  "items.attachments.error.workspaceStale": "This tab has stale data. Reload before changing item images.",
   "items.attachments.success": "Item image saved.",
   "items.attachments.removed": "Item image removed.",
   "items.overview.features": "Key features",
@@ -2035,6 +2037,7 @@ const ar: Record<CatalogKey, string> = {
   "items.attachments.error.docTooLarge": "يجب ألا يزيد كل مستند عن 2 ميجابايت.",
   "items.attachments.error.docInvalidType": "استخدم PDF أو PNG أو JPG أو WebP فقط.",
   "items.attachments.error.storage": "تعذر الحفظ في هذا المتصفح.",
+  "items.attachments.error.workspaceStale": "بيانات هذه النافذة قديمة. أعد تحميل الصفحة قبل تغيير صور الأصناف.",
   "items.attachments.success": "تم حفظ صورة الصنف.",
   "items.attachments.removed": "تم إزالة صورة الصنف.",
   "items.overview.features": "أهم المميزات",
