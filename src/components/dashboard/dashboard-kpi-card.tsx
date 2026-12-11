@@ -263,6 +263,7 @@ export function DashboardKpiRow({
       dir="ltr"
       className="am-kpi-grid"
       data-count="6"
+      data-compact="true"
       role="list"
       aria-label="KPIs"
     >

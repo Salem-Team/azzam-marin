@@ -74,6 +74,22 @@ export function DonutChartPanel({
     fillHeight ? Math.round(frameH * 0.47) : undefined,
   );
 
+  /*
+   * Fit the centre value on one line inside the hole: font from the hole
+   * diameter (~0.62 × ring box) and the label length, never wrapping into
+   * the caption below.
+   */
+  const holeD = frameH * 0.62;
+  const primaryChars =
+    typeof centerPrimary === "string" || typeof centerPrimary === "number"
+      ? String(centerPrimary).length
+      : 8;
+  const primaryFont = fillHeight
+    ? Math.round(
+        Math.min(19, Math.max(10, (holeD * 0.86) / (primaryChars * 0.6))),
+      )
+    : undefined;
+
   return (
     <div
       ref={panelRef}
@@ -144,8 +160,28 @@ export function DonutChartPanel({
             className="am-donut-center"
             style={fillHeight ? { padding: "22%" } : undefined}
           >
-            <span className="am-donut-center-primary">{centerPrimary}</span>
-            <span className="am-donut-center-secondary">{centerSecondary}</span>
+            <span
+              className={cn(
+                "am-donut-center-primary",
+                fillHeight && "whitespace-nowrap",
+              )}
+              style={primaryFont ? { fontSize: primaryFont } : undefined}
+            >
+              {centerPrimary}
+            </span>
+            <span
+              className={cn(
+                "am-donut-center-secondary",
+                fillHeight && "whitespace-nowrap",
+              )}
+              style={
+                primaryFont
+                  ? { fontSize: Math.max(9, Math.min(12, primaryFont * 0.66)) }
+                  : undefined
+              }
+            >
+              {centerSecondary}
+            </span>
           </div>
         </div>
 

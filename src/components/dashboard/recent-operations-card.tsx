@@ -198,10 +198,10 @@ export function RecentOperationsCard({
         <table className="w-full min-w-0 table-fixed border-separate border-spacing-0 text-start text-[12px] xl:text-[12.5px]">
           <colgroup>
             <col className="w-[6%]" />
-            <col className="w-[35%]" />
+            <col className="w-[33%]" />
             <col className="w-[22%]" />
             <col className="w-[21%]" />
-            <col className="w-[16%]" />
+            <col className="w-[18%]" />
           </colgroup>
           <thead>
             <tr className="bg-[color-mix(in_srgb,var(--am-blue-700)_9%,var(--am-surface-raised))] text-[11.5px] text-[var(--am-text-primary)] [&>th:first-child]:rounded-s-[8px] [&>th:last-child]:rounded-e-[8px]">
@@ -263,11 +263,11 @@ export function RecentOperationsCard({
                         : formatEgp(row.amountEgp, locale)}
                     </span>
                   </td>
-                  <td className="px-2 py-2 text-center xl:py-2.5">
+                  <td className="px-1 py-2 text-center xl:py-2.5">
                     <StatusBadge
                       label={statusLabel}
                       tone={row.tone}
-                      className="rounded-[6px] px-2.5"
+                      className="rounded-[6px] px-2 xl:px-2.5"
                     />
                   </td>
                 </RecordTableRow>
