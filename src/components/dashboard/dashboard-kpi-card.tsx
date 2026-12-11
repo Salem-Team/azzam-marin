@@ -90,7 +90,7 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
       dir={dir}
       className={cn(
         /* Reference KPI: icon well at the start edge, title + value beside it, footer row below. */
-        "@container/kpi group flex h-full min-h-[92px] min-w-0 flex-col justify-between gap-1.5 rounded-[12px] border border-[color-mix(in_srgb,var(--am-blue-700)_18%,var(--am-border-default))] bg-[var(--am-surface-raised)] px-3 py-2.5",
+        "@container/kpi group flex h-full min-h-[92px] min-w-0 flex-col justify-between gap-1.5 rounded-[12px] border border-[color-mix(in_srgb,var(--am-blue-700)_18%,var(--am-border-default))] bg-[var(--am-surface-raised)] px-3 py-2.5 @max-[170px]/kpi:px-2.5",
         "shadow-[0_2px_10px_rgba(8,60,130,0.08)] outline-none am-transition-colors lg:px-3.5",
         "hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))] hover:shadow-[var(--am-shadow-md)]",
         "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--am-surface-page)]",
@@ -101,22 +101,22 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
         Narrow card (<170px content, e.g. 1024–1440 desktops): value drops to
         its own full-width row and scales with the card so it never truncates.
       */}
-      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1 @max-[170px]/kpi:gap-x-2">
+      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1 @max-[170px]/kpi:gap-x-1.5">
         <span
           className={cn(
             "row-span-2 inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] am-transition-transform group-hover:scale-[1.04] xl:size-11",
-            "@max-[170px]/kpi:row-span-1 @max-[170px]/kpi:size-8",
+            "@max-[170px]/kpi:row-span-1 @max-[170px]/kpi:size-7 @max-[170px]/kpi:rounded-[8px]",
             TONES[kpi.tone],
           )}
         >
           <Icon
-            className="size-[20px] xl:size-[22px] @max-[170px]/kpi:size-[17px]"
+            className="size-[20px] xl:size-[22px] @max-[170px]/kpi:size-[15px]"
             aria-hidden
           />
         </span>
         <p
-          className="self-end truncate text-start text-[12px] font-bold leading-tight text-[var(--am-text-primary)] xl:text-[12.5px] @max-[170px]/kpi:self-center"
-          title={label}
+          /* Full title, never ellipsized: wraps (balanced) when the card is narrow. */
+          className="min-w-0 self-end text-balance break-words text-start text-[12px] font-bold leading-snug text-[var(--am-text-primary)] xl:text-[12.5px] @max-[170px]/kpi:self-center @max-[170px]/kpi:text-[11.5px]"
           dir="auto"
         >
           {label}
@@ -133,11 +133,11 @@ export function DashboardKpiCard({ kpi }: DashboardKpiCardProps) {
         </p>
       </div>
 
-      <div className="flex min-h-[14px] min-w-0 items-center justify-between gap-2">
+      <div className="flex min-h-[14px] min-w-0 items-end justify-between gap-1.5">
         <span
-          className="min-w-0 flex-1 truncate text-start text-[10.5px] font-medium leading-none text-[var(--am-text-secondary)] xl:text-[11px]"
+          /* Full footer text, wraps instead of ellipsis on narrow cards. */
+          className="min-w-0 flex-1 text-balance break-words text-start text-[10.5px] font-medium leading-tight text-[var(--am-text-secondary)] xl:text-[11px] @max-[170px]/kpi:text-[10px]"
           dir="auto"
-          title={hasChange ? undefined : (hint ?? basis)}
         >
           {hasChange ? td(locale, "kpi.vsLastPeriod") : (hint ?? basis)}
         </span>
