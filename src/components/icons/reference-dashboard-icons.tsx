@@ -17,7 +17,10 @@ function RefIcon({
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden
-      className={cn("size-[1em] shrink-0", className)}
+      /* 1em default as attributes so any size-* class passed in wins (cn does not merge). */
+      width="1em"
+      height="1em"
+      className={cn("shrink-0", className)}
       {...props}
     >
       {children}

@@ -2048,6 +2048,14 @@ a.am-activity-item {
   height: 100%;
 }
 
+/* Dashboard KPIs (compact cards with a narrow layout): two per row on phones too. */
+@media (max-width: 379px) {
+  .am-kpi-grid[data-compact="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+}
+
 @media (min-width: 380px) and (max-width: 1023px) {
   .am-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

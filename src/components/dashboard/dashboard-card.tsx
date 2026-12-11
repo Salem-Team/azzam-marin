@@ -28,7 +28,7 @@ interface DashboardCardProps {
  * rounded so the tab reads as a label sitting on the light header strip.
  */
 const TAB_CLASS =
-  "self-stretch max-w-[78%] rounded-ee-[14px] bg-[linear-gradient(90deg,var(--am-navy-900)_0%,var(--am-navy-800)_70%,color-mix(in_srgb,var(--am-blue-700)_55%,var(--am-navy-800))_100%)] px-3.5 py-1.5 shadow-[0_2px_6px_rgba(6,26,58,0.25)] rtl:bg-[linear-gradient(270deg,var(--am-navy-900)_0%,var(--am-navy-800)_70%,color-mix(in_srgb,var(--am-blue-700)_55%,var(--am-navy-800))_100%)] lg:px-4";
+  "self-stretch max-w-full shrink-0 rounded-ee-[14px] bg-[linear-gradient(90deg,var(--am-navy-900)_0%,var(--am-navy-800)_70%,color-mix(in_srgb,var(--am-blue-700)_55%,var(--am-navy-800))_100%)] px-3.5 py-1.5 shadow-[0_2px_6px_rgba(6,26,58,0.25)] rtl:bg-[linear-gradient(270deg,var(--am-navy-900)_0%,var(--am-navy-800)_70%,color-mix(in_srgb,var(--am-blue-700)_55%,var(--am-navy-800))_100%)] lg:px-4";
 
 export function DashboardCard({
   title,
@@ -108,7 +108,8 @@ export function DashboardCard({
       {title ? (
         <header
           className={cn(
-            "relative z-20 flex shrink-0 items-center justify-between gap-2 overflow-visible",
+            /* Wraps: when the title and action do not fit, the action drops to its own line instead of truncating the title. */
+            "relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 overflow-visible",
             tab
               ? "min-h-[34px] border-b border-[color-mix(in_srgb,var(--am-blue-700)_16%,var(--am-border-default))] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--am-blue-700)_6%,var(--am-surface-raised)),var(--am-surface-raised))] pe-2 lg:pe-2.5"
               : "px-2.5 py-1.5 lg:px-3",
@@ -148,7 +149,8 @@ export function DashboardCard({
           {action ? (
             <div
               className={cn(
-                "relative z-30 shrink-0",
+                "relative z-30 ms-auto shrink-0",
+                tab && "py-1",
                 navy &&
                   "[&_button]:border-white/20 [&_button]:bg-white/10 [&_button]:text-white [&_button[data-active=true]]:bg-white [&_button[data-active=true]]:text-[var(--am-navy-900)]",
               )}

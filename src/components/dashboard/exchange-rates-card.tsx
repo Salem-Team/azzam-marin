@@ -119,7 +119,8 @@ export function ExchangeRatesCard() {
               {locale === "ar" ? "آخر تحديث" : "Last update"}
               {": "}
             </span>
-            <span dir="ltr" className="tabular-nums">
+            {/* Locale direction keeps the Arabic day before the month (bidi). */}
+            <span dir={locale === "ar" ? "rtl" : "ltr"} className="tabular-nums">
               {formatDateTime(latest.createdAt, locale)}
             </span>
           </p>
