@@ -46,6 +46,18 @@ Checks: `npm test` **643/643** (baseline 579/584); typecheck pass; lint 0 errors
 
 Carried into Phase 1 from Phase 0: R-1 cross-tab reload for the remaining ~34 stores (RT-09), R-2 concurrent duplicate numbers (RT-30), R-4 conflict detection for other editors, R-5 mixed legacy stock rows; design-system decision R-6 (dark primary contrast 3.68:1).
 
+### Master Completion Program — pass 1 log (2026-12-11, branch `master-completion-p1`)
+
+| Task / finding | Status | What changed | Evidence |
+|---|---|---|---|
+| RT-05 (AM-02, AM-03) | **Done (safe default; CD-01 open)** | `cancelSalesInvoice` refuses while posted returns (`cancel-has-returns`) or other posted receipts (`cancel-has-receipts`) exist; nothing changes; bilingual messages | `sales-inventory.test.ts` (2 new, both fail on old code); browser: cancel refused in demo with a posted receipt |
+| RT-09 part (AM-09) | **Done for read failures** | Shared loader and stock ledger copy unreadable, newer-version or partly invalid payloads to `quarantine:v1:*` before any overwrite; saves refused if the copy fails; /settings/backup lists them | `storage-quarantine*.test.ts` (6); browser EN/AR |
+| Codex P1 held-tab writes | Done | Storage refused after another tab's reload signal; restoring tab stays writable | `held-tab-write-block.test.ts` |
+| Codex P1 legacy stock | Done | Known seeded qty removed from rows with real history; refuse and keep marker when consumed | `demo-legacy-seed-stock.test.ts`, `demo-legacy-cleanup.test.ts` |
+| Codex P2 rollback order | Done | Reverse-order rollback with retry passes | `held-tab-write-block.test.ts` |
+
+Checks: 658/658, typecheck, lint 0 errors, build. Remote CI not executed (billing lock). Still open in Phase 1: RT-04, RT-06, RT-07, RT-08, RT-10, and the rest of RT-09 (cross-tab reload, atomic multi-store posting, write-failure surfacing).
+
 ## Phase 1 — P0 integrity
 
 | Task ID | Description | Requirement IDs | Root cause | Proposed solution | Files likely affected | Risk | Depends on | Acceptance criteria | Regression tests |
