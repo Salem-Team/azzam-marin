@@ -68,6 +68,7 @@ export type PricingKey =
   | "pricing.auto.proposed"
   | "pricing.auto.reason"
   | "pricing.auto.toast.applied"
+  | "pricing.auto.fxUnavailable"
   | "pricing.source.manual"
   | "pricing.source.bulk"
   | "pricing.source.auto";
@@ -143,6 +144,8 @@ const en: Record<PricingKey, string> = {
   "pricing.auto.proposed": "Proposed",
   "pricing.auto.reason": "Reason",
   "pricing.auto.toast.applied": "Automatic repricing applied.",
+  "pricing.auto.fxUnavailable":
+    "Cannot price in EGP: at least one selected item has no EGP cost and no effective USD to EGP rate.",
   "pricing.source.manual": "Manual list",
   "pricing.source.bulk": "Bulk update",
   "pricing.source.auto": "Auto reprice",
@@ -221,6 +224,8 @@ const ar: Record<PricingKey, string> = {
   "pricing.auto.proposed": "المقترح",
   "pricing.auto.reason": "السبب",
   "pricing.auto.toast.applied": "تم تطبيق إعادة التسعير التلقائي.",
+  "pricing.auto.fxUnavailable":
+    "تعذر التسعير بالجنيه: يوجد صنف محدد بلا تكلفة بالجنيه ولا سعر صرف ساري للدولار إلى الجنيه.",
   "pricing.source.manual": "قائمة يدوية",
   "pricing.source.bulk": "تحديث جماعي",
   "pricing.source.auto": "تسعير تلقائي",

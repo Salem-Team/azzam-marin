@@ -1,26 +1,28 @@
 # Master ERP Completion Report
 
-> AZZAM MARINE ERP — Master Completion Program. **Pass 1 of many**, 2026-12-11. Frontend only. Branch `master-completion-p1` (worktree `azzam-marin-p1`), based on PR #1 head `9855cc9`; not yet pushed.
+> AZZAM MARINE ERP — Master Completion Program. **Pass 2 of many**, 2026-12-11. Frontend only. The isolated worktree is based on live PR #1 head `0cce285`; AM-06 and the item-image stale-tab fix are local and uncommitted.
 
 ## Bottom line
 
 The application is **not** at 100% on any acceptance axis, and one pass cannot get it there. The remediation roadmap estimates roughly 25–38 working days of frontend work, plus client decisions and CR approvals that no amount of frontend work can replace. This pass did the following:
 
 1. Built the program baseline and the requirements traceability matrix.
-2. Fixed the three new Codex findings on PR #1 (two P1, one P2).
+2. Fixed three earlier Codex findings on PR #1 (two P1, one P2); fixed a newly reported item-image P2 locally in this pass.
 3. Fixed three P0 audit defects: AM-02 and AM-03 (invoice cancel reversals) and AM-09 (stored data silently overwritten).
+4. Fixed AM-06 locally: EGP margin pricing converts USD cost using the latest effective rate and refuses the operation when no usable rate exists.
+5. Fixed the new stale-tab item-image P2 locally: upload and deletion refuse IndexedDB writes after the page becomes stale.
 
-Each fix has a regression test that fails on the old code. Full gates are green locally.
+The changes have direct regression coverage. AM-06 and the new image fix have not been mutation-tested. Local gates pass; browser acceptance is incomplete.
 
 ## Baseline (2026-12-11)
 
 | Item | State |
 |---|---|
-| PR #1 | OPEN, head `9855cc9` on `phase-0-hardening`; not merged |
-| Local `phase-0-hardening` | 1 commit ahead of origin: `3710ce3` "Release 0.7.34" (dashboard polish), committed by another session and **not pushed**. Plus uncommitted purchase-invoice changes (5 files) in progress in the main checkout |
-| How this pass avoided conflicts | All work in a separate worktree based on the pushed PR head. Nothing in the main checkout was touched |
-| Review comments | Codex P1 #4889966988 (fixed earlier, replied). New: P1 #4891128991, P1 #4891129003, P2 #4891129017, all fixed in this pass |
-| Remote CI | Blocked by the GitHub account billing lock (run 48831767691). Not a code failure |
+| PR #1 | OPEN, live head `0cce285` on `phase-0-hardening`; not merged |
+| Main checkout | `phase-0-hardening` at `7e21fe4`, one local commit ahead of cached `origin/phase-0-hardening` (`0cce285`). Two other files are modified and `.claude/launch.json` is untracked; these were left untouched. The main checkout was not fetched because this session could not write `.git/FETCH_HEAD`. |
+| How this pass avoided conflicts | Work was made in the separate isolated worktree at the PR head. The main checkout’s commit and its existing/untracked changes were not modified. |
+| Review comments | P1 #4889966988 code fix is present but its thread remains unresolved. P1 #4891128991, P1 #4891129003, and P2 #4891129017 have prior fixes noted in PR replies; threads remain unresolved. New P2 on item images is fixed locally but has not been replied to or reviewed. |
+| Remote CI | Current PR-head run 48852817020 failed before starting because GitHub reports the account is locked due to a billing issue; no job steps ran. |
 | Governance files | `TECHNICAL_ANNEX.md`, `TECHNICAL_ANNEX_02.md`, `AGENTS.md`, `PROJECT_COMPLIANCE_RULES.md` were not modified |
 
 ## Completion (from `REQUIREMENTS_TRACEABILITY_MATRIX.md`)
@@ -45,15 +47,19 @@ The percentages carry audit-time evidence. They rise only when a requirement's r
 | 4 | AM-02: cancel after return restocked twice | Business logic (P0) | Fixed (forbid, CD-01 safe default), unit-verified | `BUSINESS_LOGIC_ACCEPTANCE_REPORT.md` |
 | 5 | AM-03: cancel dropped applied receipts from AR | Business logic (P0) | Fixed, unit- and browser-verified | same |
 | 6 | AM-09: unreadable stored data overwritten | Data integrity (P0) | Fixed for 33 shared-loader stores and the stock ledger; warning on /settings/backup; unit- and browser-verified | same |
+| 7 | AM-06: USD cost used as EGP in margin pricing | Business logic (P0) | Fixed locally: use latest effective USD→EGP rate; fail closed without a rate; bilingual feedback and regression tests | `BUSINESS_LOGIC_ACCEPTANCE_REPORT.md` |
+| 8 | Codex P2: stale tabs could overwrite item-image blobs in IndexedDB | Data integrity | Fixed locally, unit-verified; browser verification pending | `DATA_INTEGRITY_ACCEPTANCE_REPORT.md` |
 
-Gates: 658/658 tests, typecheck, lint (0 errors), build. Remote CI not executed (billing).
+Earlier pass gates: 658/658. Pass 2 after AM-06: 660/660. Current isolated worktree after image-write guard: `npm run verify` **662/662 tests**, typecheck pass, lint 0 errors / 7 warnings, production build pass (version `0.7.36`).
+
+Remote CI: run [48852817020](https://github.com/Salem-Team/azzam-marin/actions/runs/48852817020) did not start; its GitHub annotation says the account is locked due to a billing issue. Remote checks are not green and did not execute code. No PR merge was performed.
 
 ## Verdicts
 
 | # | Area | Verdict | Why |
 |---|---|---|---|
 | 1 | Frontend functional acceptance | **NOT ACCEPTED** | 11.8% of in-scope requirements verified |
-| 2 | Business logic acceptance | **NOT ACCEPTED** | Open P0: AM-04 mixed currency, AM-05, AM-06, AM-07, AM-08 |
+| 2 | Business logic acceptance | **NOT ACCEPTED** | Open P0: AM-04 mixed currency, AM-05, AM-07, AM-08. AM-06 and the item-image guard are locally fixed but need browser verification and full traceability re-audit. |
 | 3 | Business process acceptance | **NOT ACCEPTED** | No journey re-verified end to end |
 | 4 | UI/UX acceptance | **NOT ACCEPTED** | No multi-width visual comparison yet |
 | 5 | Data integrity acceptance | **NOT ACCEPTED** | Better; AM-08, AM-11, AM-52, AM-36 open |
@@ -66,8 +72,8 @@ CD-01 (cancel with returns or receipts: forbid, implemented as the interim, or c
 
 ## Next tasks, in order
 
-1. **Push decision.** This pass is committed on `master-completion-p1`. Publishing it to `phase-0-hardening` would leave the other session's unpushed `3710ce3` to be rebased or merged. Needs the owner's call.
-2. **RT-04: one FX conversion helper** that refuses when no rate exists and returns per-currency subtotals, then apply it to AM-04, AM-05 and AM-06 (P0, highest remaining risk).
+1. Reconcile the local `phase-0-hardening` commit `7e21fe4` with the live PR head `0cce285` without rewriting either history; preserve the main checkout’s other developer changes.
+2. **RT-04:** use explicit per-currency subtotals or approved conversion across remaining AM-04/AM-05 report and valuation paths. AM-06 auto-repricing is fixed locally; browser verification is next.
 3. **RT-08: signed stock ledger** and balance = Σ movements reconciliation (AM-08), then RT-19 stocktaking (AM-32).
 4. **RT-09 remainder:** cross-tab reload for the remaining stores, atomic multi-store posting, surfacing write failures (AM-11, AM-52).
 5. **First E2E journey files** (B3 sales, B4 returns) with independent expected values; add Playwright to CI.

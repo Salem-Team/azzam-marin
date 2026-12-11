@@ -13,6 +13,7 @@ import { todayIsoDate } from "@/lib/browser-entity-store";
 import { isoDateInRange, type DateRangeValue } from "@/lib/date-range";
 import {
   applyAutoReprice,
+  AutoRepriceError,
   dryRunAutoReprice,
   useAutoRepriceRules,
 } from "@/lib/automatic-repricing-store";
@@ -62,8 +63,13 @@ function AutomaticRepricingInner() {
       const lines = dryRunAutoReprice(selectedRule.id);
       setPreview(lines);
       setSelectedItemIds(new Set(lines.map((l) => l.itemId)));
-    } catch {
-      toast.push(to(locale, "ops.saveError"), "error");
+    } catch (error) {
+      toast.push(
+        error instanceof AutoRepriceError && error.code === "missing-cost-fx"
+          ? tp(locale, "pricing.auto.fxUnavailable")
+          : to(locale, "ops.saveError"),
+        "error",
+      );
     }
   }
 
@@ -90,8 +96,13 @@ function AutomaticRepricingInner() {
       setPreview(lines);
       setSelectedItemIds(new Set(lines.map((l) => l.itemId)));
       toast.push(tp(locale, "pricing.auto.toast.applied"));
-    } catch {
-      toast.push(to(locale, "ops.saveError"), "error");
+    } catch (error) {
+      toast.push(
+        error instanceof AutoRepriceError && error.code === "missing-cost-fx"
+          ? tp(locale, "pricing.auto.fxUnavailable")
+          : to(locale, "ops.saveError"),
+        "error",
+      );
     } finally {
       setConfirmApply(false);
     }

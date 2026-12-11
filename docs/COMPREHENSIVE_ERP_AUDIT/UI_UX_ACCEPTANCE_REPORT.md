@@ -11,6 +11,7 @@
 | New quarantine warning on /settings/backup uses `PageSurface`, `--am-state-warning`, Lucide `TriangleAlert`, bilingual text, 12-hour `formatDateTime`, and LTR isolation for the storage key | Browser screenshots EN and AR (RTL correct) at 1024 px |
 | New invoice-cancel refusal messages use the existing error toast (EN verified in the browser) | Browser, demo workspace |
 | Held-tab alert text updated to name both causes (workspace switch or backup restore), EN and AR | Code; no new layout |
+| AM-06 missing-FX pricing error | Added bilingual toast copy for preview/apply; production-browser appearance has not yet been checked |
 
 ## Observed (not fixed)
 
