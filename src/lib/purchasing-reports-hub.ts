@@ -24,8 +24,9 @@
  * Business rules:
  *   - Only posted purchase invoices count as purchases (by invoice date).
  *     Drafts are listed separately; void invoices are reported as status only.
- *   - The system has no purchase-return document; voiding is the only reversal
- *     and a void invoice is excluded entirely. Nothing is netted that does not exist.
+ *   - Posted purchase returns (Annex 03 TA3-PRT-06) are netted by return date:
+ *     negative facts at the returned line cost, in the return's warehouse. Invoice
+ *     rows and invoice counts stay gross; void invoices / returns are excluded.
  *   - Amounts convert to the report currency at the document-date rate;
  *     documents without a rate are excluded and counted in `fxMissing`.
  *   - Supplier outstanding is the AP aging position (all posted invoices, linked
@@ -45,6 +46,7 @@ import { listImportShipments } from "@/lib/import-shipments-store";
 import { getItemById } from "@/lib/items-store";
 import { getPurchaseInvoiceById, listPurchaseInvoices, purchaseInvoiceLineTotal } from "@/lib/purchase-invoices-store";
 import { getPurchaseOrderById, listPurchaseOrders } from "@/lib/purchase-orders-store";
+import { listPurchaseReturns } from "@/lib/purchase-returns-store";
 import { listReceiptsPayments } from "@/lib/receipts-payments-store";
 import {
   autoGranularity,
@@ -189,8 +191,12 @@ export function purchasingReportShipmentHref(shipmentId: string, q?: PurchasingR
 
 /** One posted purchase invoice line, in report currency. */
 export interface PurchaseFact {
-  /** Stable row id: invoice id + line index. */
+  /** Stable row id: invoice id + line index, or return id + line id. */
   id: string;
+  /** "return" facts carry negative quantity / amount (TA3-PRT-06). */
+  kind: "invoice" | "return";
+  /** Purchase return id for return facts. */
+  returnId?: string;
   date: string;
   invoiceId: string;
   invoiceNumber: string;
@@ -249,6 +255,7 @@ function collectFacts(f: PurchaseReportFilters): FactSet {
       if (f.itemId && line.itemId !== f.itemId) return;
       facts.push({
         id: `${inv.id}:${idx}`,
+        kind: "invoice",
         date: inv.invoiceDate,
         invoiceId: inv.id,
         invoiceNumber: inv.number,
@@ -268,6 +275,44 @@ function collectFacts(f: PurchaseReportFilters): FactSet {
     });
   }
 
+  for (const ret of listPurchaseReturns()) {
+    if (ret.status !== "posted" || !inRange(ret.returnDate, f.from, f.to)) continue;
+    if (f.supplierId && ret.supplierId !== f.supplierId) continue;
+    if (f.warehouseId && ret.warehouseId !== f.warehouseId) continue;
+    if (f.itemId && !ret.lines.some((l) => l.itemId === f.itemId)) continue;
+    const inv = getPurchaseInvoiceById(ret.invoiceId);
+    if (!inv) continue;
+    if (toReportCurrency(1, ret.currency, ret.returnDate, cur) == null) {
+      fxMissing += 1;
+      continue;
+    }
+    const conv = (n: number) => toReportCurrency(n, ret.currency, ret.returnDate, cur) ?? 0;
+    for (const line of ret.lines) {
+      if (f.itemId && line.itemId !== f.itemId) continue;
+      if (line.quantity <= 0) continue;
+      facts.push({
+        id: `${ret.id}:${line.id}`,
+        kind: "return",
+        returnId: ret.id,
+        date: ret.returnDate,
+        invoiceId: inv.id,
+        invoiceNumber: inv.number,
+        supplierInvoiceNumber: inv.supplierInvoiceNumber,
+        supplierId: ret.supplierId,
+        warehouseId: ret.warehouseId,
+        purchaseOrderId: inv.purchaseOrderId,
+        origin: inv.origin,
+        paymentMethod: inv.paymentMethod ?? "credit",
+        docCurrency: ret.currency,
+        itemId: line.itemId,
+        itemCode: line.itemCode,
+        quantity: -line.quantity,
+        unitPrice: conv(line.unitCost),
+        amount: -conv(line.quantity * line.unitCost),
+      });
+    }
+  }
+
   drafts.sort((a, b) => b.invoiceDate.localeCompare(a.invoiceDate) || b.number.localeCompare(a.number));
   return { facts, fxMissing, drafts, voidCount };
 }
@@ -275,7 +320,13 @@ function collectFacts(f: PurchaseReportFilters): FactSet {
 /* ─────────────────────────── Aggregates ─────────────────────────── */
 
 export interface PurchaseTotals {
+  /** Net of posted purchase returns in the period. */
   purchases: number;
+  /** Posted invoice value before returns. */
+  grossPurchases: number;
+  /** Posted purchase returns in the period (positive). */
+  returns: number;
+  returnCount: number;
   invoiceCount: number;
   avgInvoice: number;
   supplierCount: number;
@@ -292,8 +343,10 @@ export interface PurchaseTotals {
 
 function totalsOf(facts: readonly PurchaseFact[]): PurchaseTotals {
   let purchases = 0;
+  let returns = 0;
   let units = 0;
   let credit = 0;
+  const returnDocs = new Set<string>();
   const invoices = new Set<string>();
   const direct = new Set<string>();
   const suppliers = new Set<string>();
@@ -302,15 +355,23 @@ function totalsOf(facts: readonly PurchaseFact[]): PurchaseTotals {
     purchases += f.amount;
     units += f.quantity;
     if (f.paymentMethod === "credit") credit += f.amount;
-    invoices.add(f.invoiceId);
-    if (f.origin === "direct") direct.add(f.invoiceId);
     suppliers.add(f.supplierId);
     items.add(f.itemId);
+    if (f.kind === "return") {
+      returns -= f.amount;
+      if (f.returnId) returnDocs.add(f.returnId);
+      continue;
+    }
+    invoices.add(f.invoiceId);
+    if (f.origin === "direct") direct.add(f.invoiceId);
   }
   return {
     purchases: round2(purchases),
+    grossPurchases: round2(purchases + returns),
+    returns: round2(returns),
+    returnCount: returnDocs.size,
     invoiceCount: invoices.size,
-    avgInvoice: invoices.size > 0 ? round2(purchases / invoices.size) : 0,
+    avgInvoice: invoices.size > 0 ? round2((purchases + returns) / invoices.size) : 0,
     supplierCount: suppliers.size,
     itemCount: items.size,
     units,
@@ -344,7 +405,7 @@ function seriesOf(facts: readonly PurchaseFact[], from: string, to: string, g: P
     p.purchases += f.amount;
     if (f.paymentMethod === "credit") p.creditPurchases += f.amount;
     p.units += f.quantity;
-    p.inv.add(f.invoiceId);
+    if (f.kind === "invoice") p.inv.add(f.invoiceId);
   }
   return [...map.values()].map(({ inv, ...p }) => ({
     ...p,
@@ -365,7 +426,7 @@ function paymentMixOf(facts: readonly PurchaseFact[]): PurchasePaymentMixRow[] {
   for (const f of facts) {
     const row = map.get(f.paymentMethod)!;
     row.purchases += f.amount;
-    row.inv.add(f.invoiceId);
+    if (f.kind === "invoice") row.inv.add(f.invoiceId);
   }
   return [...map.values()].map((r) => ({ method: r.method, invoices: r.inv.size, purchases: round2(r.purchases) }));
 }
@@ -403,7 +464,7 @@ function suppliersOf(facts: readonly PurchaseFact[], total: number): SupplierPur
         units: t.units,
         items: t.itemCount,
         sharePct: total > EPS ? round2((t.purchases / total) * 100) : 0,
-        lastPurchase: fs.reduce<string | null>((m, x) => (m == null || x.date > m ? x.date : m), null),
+        lastPurchase: fs.reduce<string | null>((m, x) => (x.kind === "invoice" && (m == null || x.date > m) ? x.date : m), null),
       };
     })
     .sort((a, b) => b.purchases - a.purchases);
@@ -438,8 +499,9 @@ function itemsOf(facts: readonly PurchaseFact[], total: number): ItemPurchaseRow
   return [...map.entries()]
     .map(([itemId, fs]) => {
       const t = totalsOf(fs);
-      const latest = [...fs].sort((a, b) => b.date.localeCompare(a.date) || b.invoiceNumber.localeCompare(a.invoiceNumber))[0];
-      const prices = fs.map((x) => x.unitPrice);
+      const bought = fs.filter((x) => x.kind === "invoice");
+      const latest = [...bought].sort((a, b) => b.date.localeCompare(a.date) || b.invoiceNumber.localeCompare(a.invoiceNumber))[0];
+      const prices = (bought.length > 0 ? bought : fs).map((x) => x.unitPrice);
       return {
         itemId,
         ...itemNames(itemId, fs[0]?.itemCode ?? itemId),
@@ -479,6 +541,7 @@ export interface InvoicePurchaseRow {
 function invoicesOf(facts: readonly PurchaseFact[], currency: ReportCurrency): InvoicePurchaseRow[] {
   const map = new Map<string, InvoicePurchaseRow>();
   for (const f of facts) {
+    if (f.kind !== "invoice") continue;
     let row = map.get(f.invoiceId);
     if (!row) {
       const inv = getPurchaseInvoiceById(f.invoiceId);

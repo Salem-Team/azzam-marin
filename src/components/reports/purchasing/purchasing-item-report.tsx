@@ -144,7 +144,7 @@ export function PurchasingItemReport({ itemId }: { itemId: string }) {
       tone: "purple",
       label: tprh(locale, "prh.kpi.purchases"),
       value: t ? mm(t.purchases) : dash,
-      footer: tprh(locale, "prh.kpi.purchasesFoot"),
+      footer: t && t.returns > 0.009 ? `${tprh(locale, "prh.kpi.returnsLess")}: ${mm(t.returns)}` : tprh(locale, "prh.kpi.purchasesFoot"),
     },
     {
       id: "avg",

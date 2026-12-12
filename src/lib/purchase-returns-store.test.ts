@@ -17,6 +17,7 @@ import {
   voidPurchaseInvoice,
   __resetPurchaseInvoicesStoreForTests,
 } from "@/lib/purchase-invoices-store";
+import { purchaseInvoicePaidAmount, purchaseInvoiceReturnCredit } from "@/lib/purchase-invoices-hub";
 import { createPurchaseOrder, setPurchaseOrderStatus, __resetPurchaseOrdersStoreForTests } from "@/lib/purchase-orders-store";
 import {
   createPurchaseReturn,
@@ -166,6 +167,9 @@ describe("purchase returns (TA3-PRT)", () => {
     assert.equal(posted.appliedToInvoice, 60);
     assert.equal(getStockQty(WH, itemId), 7);
     assert.equal(getPurchaseInvoiceById(invoice.id)!.outstandingAmount, 140);
+    // Return credit is not a payment on the invoice's Paid figure.
+    assert.equal(purchaseInvoiceReturnCredit(getPurchaseInvoiceById(invoice.id)!), 60);
+    assert.equal(purchaseInvoicePaidAmount(getPurchaseInvoiceById(invoice.id)!), 0);
     assert.equal(supplierRow().outstandingUsd, 140);
     assert.equal(supplierRow().returnCreditsUsd, 60);
     assert.equal(getSupplierById(supplier.id)!.totalPurchases, 140);

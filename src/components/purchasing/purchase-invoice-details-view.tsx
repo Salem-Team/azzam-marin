@@ -77,6 +77,7 @@ import {
   purchaseInvoiceCanPost,
   purchaseInvoiceOverdueDays,
   purchaseInvoicePaidAmount,
+  purchaseInvoiceReturnCredit,
   purchaseInvoicePaymentState,
   purchaseInvoiceProcess,
   purchaseInvoiceReceiveProgress,
@@ -288,9 +289,11 @@ function DetailsInner({ id }: { id: string }) {
     void purchaseOrders;
     void approvalRules;
     void approvalRequests;
+    void purchaseReturns;
     return {
       total: purchaseInvoiceTotal(invoice),
       paid: purchaseInvoicePaidAmount(invoice),
+      returned: purchaseInvoiceReturnCredit(invoice),
       remaining: purchaseInvoiceRemaining(invoice),
       pay: purchaseInvoicePaymentState(invoice),
       recv: purchaseInvoiceReceiveState(invoice),
@@ -305,7 +308,7 @@ function DetailsInner({ id }: { id: string }) {
       match: evaluateInvoiceMatch(invoice),
       egp: toEgpAmount(purchaseInvoiceTotal(invoice), invoice.currency, invoice.invoiceDate),
     };
-  }, [invoice, receiptsAll, purchaseOrders, approvalRules, approvalRequests]);
+  }, [invoice, receiptsAll, purchaseOrders, approvalRules, approvalRequests, purchaseReturns]);
 
   const breakdown = useMemo(() => {
     void vouchers;
@@ -430,7 +433,10 @@ function DetailsInner({ id }: { id: string }) {
       tone: "green" as const,
       label: tpi(locale, "pih.d.kpi.paid"),
       value: money(d.paid),
-      footer: tpi(locale, "pih.d.kpi.paidFoot", { n: formatCount(activePayments.length, locale) }),
+      footer:
+        d.returned > 0.009
+          ? `${tpi(locale, "pih.d.kpi.paidFoot", { n: formatCount(activePayments.length, locale) })} · ${tpi(locale, "pih.d.kpi.returnedFoot", { amt: money(d.returned) })}`
+          : tpi(locale, "pih.d.kpi.paidFoot", { n: formatCount(activePayments.length, locale) }),
     },
     {
       id: "remaining",

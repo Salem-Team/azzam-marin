@@ -101,7 +101,11 @@ export function purchasingKpis(
       tone: "blue",
       label: tprh(locale, "prh.kpi.purchases"),
       value: t ? mm(t.purchases) : dash,
-      footer: t ? `${tprh(locale, "prh.kpi.credit")}: ${formatShare(t.creditPct, locale)} ${tprh(locale, "prh.kpi.ofPurchases")}` : "",
+      footer: t
+        ? t.returns > 0.009
+          ? `${tprh(locale, "prh.kpi.returnsLess")}: ${mm(t.returns)}`
+          : `${tprh(locale, "prh.kpi.credit")}: ${formatShare(t.creditPct, locale)} ${tprh(locale, "prh.kpi.ofPurchases")}`
+        : "",
       footerEnd: t && p && m.values ? <DeltaChip value={changePct(t.purchases, p.purchases)} /> : undefined,
     },
     {

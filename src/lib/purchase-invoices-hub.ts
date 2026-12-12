@@ -13,6 +13,7 @@ import { todayIsoDate } from "@/lib/browser-entity-store";
 import { convertUsdToEgp } from "@/lib/exchange-rates-store";
 import { listGoodsReceipts } from "@/lib/goods-receipts-store";
 import { getPurchaseOrderById } from "@/lib/purchase-orders-store";
+import { postedPurchaseReturnsForInvoice } from "@/lib/purchase-returns-store";
 import {
   purchaseInvoiceOutstandingReceiveQty,
   purchaseInvoiceTotal,
@@ -61,10 +62,16 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
-/** Amount paid against a posted invoice (total − remaining). */
+/** Outstanding reduced by posted purchase returns (TA3-PRT-04) — not a payment. */
+export function purchaseInvoiceReturnCredit(inv: PurchaseInvoiceRecord): number {
+  if (inv.status !== "posted") return 0;
+  return round2(postedPurchaseReturnsForInvoice(inv.id).reduce((s, r) => s + r.appliedToInvoice, 0));
+}
+
+/** Paid by payments only: total − outstanding − return credits applied. */
 export function purchaseInvoicePaidAmount(inv: PurchaseInvoiceRecord): number {
   if (inv.status !== "posted") return 0;
-  return round2(Math.max(0, purchaseInvoiceTotal(inv) - inv.outstandingAmount));
+  return round2(Math.max(0, purchaseInvoiceTotal(inv) - inv.outstandingAmount - purchaseInvoiceReturnCredit(inv)));
 }
 
 /** Remaining payable: posted → live outstanding; draft → full total; void → 0. */

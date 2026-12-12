@@ -18,12 +18,14 @@ import {
   purchasingReportShipmentHref,
   purchasingReportSupplierHref,
 } from "@/lib/purchasing-reports-hub";
+import { __resetPurchaseReturnsStoreForTests } from "@/lib/purchase-returns-store";
 import { __resetReceiptsPaymentsStoreForTests } from "@/lib/receipts-payments-store";
 import type { ExchangeRateRecord } from "@/types/exchange-rate";
 import type { ReceiptPaymentRecord } from "@/types/finance";
 import type { ImportShipmentRecord } from "@/types/import-shipment";
 import type { PurchaseInvoiceRecord } from "@/types/purchase-invoice";
 import type { PurchaseOrderRecord } from "@/types/purchase-order";
+import type { PurchaseReturnRecord } from "@/types/purchase-return";
 
 if (typeof globalThis.localStorage === "undefined") {
   const mem = new Map<string, string>();
@@ -164,6 +166,7 @@ beforeEach(() => {
   __resetImportShipmentsStoreForTests([]);
   __resetImportCostsStoreForTests();
   __resetGoodsReceiptsStoreForTests();
+  __resetPurchaseReturnsStoreForTests([]);
 });
 
 describe("purchasing-reports-hub · purchases (posted only)", () => {
@@ -338,5 +341,73 @@ describe("purchasing-reports-hub · routes", () => {
     );
     assert.equal(purchasingReportPeriodHref("2026-W11", { from: "2026-01-01", to: "2026-12-31" }), "/reports/purchasing-import/periods/2026-W11");
     assert.equal(purchasingReportShipmentHref("SHP-1"), "/reports/purchasing-import/shipments/SHP-1");
+  });
+});
+
+function purchaseReturn(p: Partial<PurchaseReturnRecord> & Pick<PurchaseReturnRecord, "id" | "invoiceId" | "returnDate">): PurchaseReturnRecord {
+  return {
+    number: p.id,
+    supplierId: "s-1",
+    currency: "USD",
+    warehouseId: "wh-1",
+    reason: "",
+    notes: "",
+    status: "posted",
+    lines: [],
+    creditAmount: 0,
+    appliedToInvoice: 0,
+    postedAt: STAMP,
+    voidedAt: null,
+    createdAt: STAMP,
+    updatedAt: STAMP,
+    ...p,
+  };
+}
+
+function returnLine(itemId: string, quantity: number, unitCost: number) {
+  return { id: `r-${itemId}`, invoiceLineId: `${itemId}-l`, itemId, itemCode: itemId, descriptionEn: itemId, descriptionAr: itemId, quantity, unitCost, landedCostFlag: false };
+}
+
+describe("purchasing-reports-hub · purchase returns (TA3-PRT-06)", () => {
+  it("nets posted returns by return date; invoice rows stay gross", () => {
+    __resetPurchaseInvoicesStoreForTests([
+      invoice({ id: "PI-1", invoiceDate: "2026-02-10", lines: [line("i-1", 10, 20)] }),
+    ]);
+    __resetPurchaseReturnsStoreForTests([
+      purchaseReturn({ id: "PRT-1", invoiceId: "PI-1", returnDate: "2026-03-01", lines: [returnLine("i-1", 3, 20)], creditAmount: 60 }),
+      purchaseReturn({ id: "PRT-V", invoiceId: "PI-1", returnDate: "2026-03-02", status: "void", lines: [returnLine("i-1", 1, 20)] }),
+      purchaseReturn({ id: "PRT-D", invoiceId: "PI-1", returnDate: "2026-03-03", status: "draft", lines: [returnLine("i-1", 1, 20)] }),
+    ]);
+    const r = buildPurchaseReport({ ...RANGE, currency: "USD" }, "month");
+    assert.equal(r.totals.grossPurchases, 200);
+    assert.equal(r.totals.returns, 60);
+    assert.equal(r.totals.returnCount, 1);
+    assert.equal(r.totals.purchases, 140);
+    assert.equal(r.totals.units, 7);
+    assert.equal(r.totals.invoiceCount, 1);
+    assert.equal(r.totals.avgInvoice, 200);
+    assert.equal(r.invoices.length, 1);
+    assert.equal(r.invoices[0]!.amount, 200);
+
+    const sum = (xs: readonly { purchases: number }[]) => Math.round(xs.reduce((s, x) => s + x.purchases, 0) * 100) / 100;
+    assert.equal(sum(r.series), 140);
+    assert.equal(sum(r.suppliers), 140);
+    assert.equal(sum(r.items), 140);
+    assert.equal(sum(r.paymentMix), 140);
+    const feb = r.series.find((x) => x.key === "2026-02")!;
+    const mar = r.series.find((x) => x.key === "2026-03")!;
+    assert.equal(feb.purchases, 200);
+    assert.equal(mar.purchases, -60);
+    assert.equal(mar.invoiceCount, 0);
+    const i1 = r.items.find((x) => x.itemId === "i-1")!;
+    assert.equal(i1.units, 7);
+    assert.equal(i1.avgUnitCost, 20);
+    assert.equal(i1.lastPurchase, "2026-02-10");
+
+    // Out-of-range return, other warehouse or other supplier: not netted.
+    const febOnly = buildPurchaseReport({ from: "2026-02-01", to: "2026-02-28", currency: "USD" }, "month");
+    assert.equal(febOnly.totals.purchases, 200);
+    assert.equal(buildPurchaseReport({ ...RANGE, currency: "USD", warehouseId: "wh-2" }).totals.returns, 0);
+    assert.equal(buildPurchaseReport({ ...RANGE, currency: "USD", supplierId: "s-2" }).totals.returns, 0);
   });
 });
