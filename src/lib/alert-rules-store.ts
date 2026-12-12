@@ -34,6 +34,7 @@ export const SMART_ALERT_TYPES: readonly SmartAlertType[] = [
   "overdue_ar",
   "due_invoice",
   "container_arrival",
+  "cheque_due",
 ];
 
 export const SMART_ALERT_ROLES: readonly { id: SmartAlertRoleId; en: string; ar: string }[] = [
@@ -99,6 +100,16 @@ export const SMART_ALERT_TYPE_FIELDS: Record<
     minAmount: false,
     stockMode: false,
     arrival: true,
+  },
+  cheque_due: {
+    scopes: ["all"],
+    leadDays: true,
+    graceDays: false,
+    criticalDays: true,
+    creditTerms: false,
+    minAmount: true,
+    stockMode: false,
+    arrival: false,
   },
 };
 
@@ -176,6 +187,17 @@ export const DEFAULT_ALERT_RULES: readonly SmartAlertRuleFormValues[] = [
     leadDays: 3,
     notifyOnArrival: true,
     visibleRoles: ["owner", "manager", "purchasing", "warehouse"],
+  },
+  {
+    ...DEFAULT_RULE_BASE,
+    code: "ALR-CHQ",
+    nameEn: "Cheques due",
+    nameAr: "شيكات مستحقة",
+    type: "cheque_due",
+    scope: "all",
+    leadDays: 7,
+    criticalDays: 14,
+    visibleRoles: ["owner", "manager", "finance_manager", "accountant"],
   },
 ];
 
@@ -264,6 +286,20 @@ function applyStored() {
   const stored = loadJsonRecords(ALERT_RULES_STORAGE_KEY, isRule, normalizeRule);
   if (stored) {
     rules = stored;
+    // Rule types added after first run (e.g. cheque_due, TA3-CHQ-04) are seeded once.
+    const missing = DEFAULT_ALERT_RULES.filter(
+      (d) => !rules.some((r) => r.type === d.type && r.scope === d.scope) && !rules.some((r) => r.code === d.code),
+    );
+    if (missing.length > 0) {
+      const stamp = nowIso();
+      for (const values of missing) {
+        rules = [
+          ...rules,
+          normalizeRule({ ...values, id: generatePrefixedId("alr", rules.map((r) => r.id)), createdAt: stamp, updatedAt: stamp }),
+        ];
+      }
+      persist();
+    }
   } else {
     rules = buildDefaults();
     persist();

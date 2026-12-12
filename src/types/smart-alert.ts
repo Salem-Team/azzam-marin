@@ -6,7 +6,9 @@ export type SmartAlertType =
   | "low_stock"
   | "overdue_ar"
   | "due_invoice"
-  | "container_arrival";
+  | "container_arrival"
+  /** TA3-CHQ-04 — open cheques due within N days. */
+  | "cheque_due";
 
 export type SmartAlertSeverity = "info" | "warning" | "critical";
 
@@ -39,7 +41,7 @@ export interface SmartAlertRuleRecord {
   nameAr: string;
   type: SmartAlertType;
   scope: SmartAlertScope;
-  /** due_invoice: days before due · container_arrival: days before ETA. */
+  /** due_invoice / cheque_due: days before due · container_arrival: days before ETA. */
   leadDays: number;
   /** overdue_ar: days past due before an alert is raised (≥ 1). */
   graceDays: number;

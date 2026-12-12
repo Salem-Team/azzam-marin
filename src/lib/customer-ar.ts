@@ -13,11 +13,13 @@ import {
   salesInvoiceTotal,
 } from "@/lib/sales-invoices-store";
 import { listSalesReturns } from "@/lib/sales-returns-store";
+import { chequeCreditByCurrency, chequeCredits, chequesForParty } from "@/lib/cheques-store";
 import { postedSettlementDiscounts } from "@/lib/settlement-discounts-store";
 import {
   customerDetailsHref,
   salesInvoicesHref,
   salesReturnsHref,
+  chequeDetailsHref,
   settlementDiscountDetailsHref,
 } from "@/lib/record-routes";
 import type { ApAgingBucket } from "@/lib/accounts-payable";
@@ -53,6 +55,9 @@ export interface CustomerHistorySummary {
   /** Posted discounts allowed (TA3-SDS-01) — no cash. */
   discountsUsd: number;
   discountsEgp: number;
+  /** Received cheques not bounced (TA3-CHQ-02) — credit from receipt. */
+  chequesUsd: number;
+  chequesEgp: number;
   outstandingUsd: number;
   outstandingEgp: number;
 }
@@ -152,8 +157,9 @@ export function buildCustomerHistorySummary(
   const returnedTotal = returnedBy.USD + returnedBy.EGP;
   const receiptsTotal = receiptsUsd + receiptsEgp;
   const discountsBy = postedDiscountsAllowedByCurrency(customerId);
-  const outstandingUsd = Math.max(0, invoicedUsd - returnedBy.USD - receiptsUsd - discountsBy.USD);
-  const outstandingEgp = Math.max(0, invoicedEgp - returnedBy.EGP - receiptsEgp - discountsBy.EGP);
+  const chequesBy = chequeCreditByCurrency("received", customerId);
+  const outstandingUsd = Math.max(0, invoicedUsd - returnedBy.USD - receiptsUsd - discountsBy.USD - chequesBy.USD);
+  const outstandingEgp = Math.max(0, invoicedEgp - returnedBy.EGP - receiptsEgp - discountsBy.EGP - chequesBy.EGP);
 
   return {
     invoiceCount: invoices.length,
@@ -171,6 +177,8 @@ export function buildCustomerHistorySummary(
     receiptsEgp,
     discountsUsd: discountsBy.USD,
     discountsEgp: discountsBy.EGP,
+    chequesUsd: chequesBy.USD,
+    chequesEgp: chequesBy.EGP,
     outstandingUsd,
     outstandingEgp,
   };
@@ -256,6 +264,34 @@ export function buildCustomerDerivedStatement(
       currency: d.currency,
       href: settlementDiscountDetailsHref(d.id),
     });
+  }
+
+  // TA3-CHQ-02 — a received cheque credits on receipt; a bounce debits it back.
+  for (const c of chequesForParty("received", customerId)) {
+    lines.push({
+      id: c.id,
+      date: c.documentDate,
+      kind: "credit",
+      labelEn: `Cheque received ${c.chequeNumber} (${c.number})`,
+      labelAr: `شيك مستلم ${c.chequeNumber} (${c.number})`,
+      debit: 0,
+      credit: c.amount,
+      currency: c.currency,
+      href: chequeDetailsHref(c.id),
+    });
+    if (c.status === "bounced" && c.closedOn) {
+      lines.push({
+        id: `${c.id}:bounce`,
+        date: c.closedOn,
+        kind: "credit",
+        labelEn: `Cheque bounced ${c.chequeNumber} (${c.number})`,
+        labelAr: `شيك مرتد ${c.chequeNumber} (${c.number})`,
+        debit: c.amount,
+        credit: 0,
+        currency: c.currency,
+        href: chequeDetailsHref(c.id),
+      });
+    }
   }
 
   return lines.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
@@ -356,6 +392,14 @@ export function listArAgingRows(asOfDate = todayIsoDate()): ArAgingRow[] {
     ...discounts
       .filter((d) => !d.salesInvoiceId)
       .map((d) => ({ id: d.id, partyId: d.partyId, currency: d.currency, amount: d.amount, documentDate: d.documentDate })),
+    // TA3-CHQ-02 — received cheques not bounced as of the date.
+    ...chequeCredits({ direction: "received", asOf: asOfDate }).map((c) => ({
+      id: c.id,
+      partyId: c.partyId,
+      currency: c.currency,
+      amount: c.amount,
+      documentDate: c.documentDate,
+    })),
   ]
     .sort(
       (a, b) =>

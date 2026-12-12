@@ -90,6 +90,7 @@ import {
   itemDetailsHref,
   purchaseInvoiceDetailsHref,
   purchaseReturnDetailsHref,
+  chequeDetailsHref,
   settlementDiscountDetailsHref,
   purchaseInvoicesHref,
   purchaseOrderDetailsHref,
@@ -1013,7 +1014,9 @@ function StatementTab({
                                     ? purchaseReturnDetailsHref(e.id)
                                     : e.kind === "discount"
                                       ? settlementDiscountDetailsHref(e.id)
-                                      : receiptPaymentDetailsHref(e.id)
+                                      : e.kind === "cheque" || e.kind === "chequeCancelled"
+                                        ? chequeDetailsHref(e.id)
+                                        : receiptPaymentDetailsHref(e.id)
                               }
                             >
                               {e.number}

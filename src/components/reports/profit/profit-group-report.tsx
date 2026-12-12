@@ -15,6 +15,7 @@ import {
   ReportHero,
   SalesReportPage,
   SegmentedControl,
+  SalespersonSelect,
   WarehouseSelect,
   useCanSeeProfit,
   useReportFilters,
@@ -109,7 +110,7 @@ export function ProfitGroupReport({ kind, groupKey }: { kind: "category" | "bran
   const key = kind === "brand" ? groupKey.trim().toLowerCase() || BRAND_NONE : groupKey;
   const validCategory = kind !== "category" || CATEGORY_IDS.includes(key as ItemCategoryId);
   const groupFilter = kind === "category" ? { categoryId: key } : { brandKey: key };
-  const scope = { currency: f.currency, warehouseId: f.warehouseId || undefined, ...groupFilter };
+  const scope = { currency: f.currency, warehouseId: f.warehouseId || undefined, salespersonId: f.salespersonId || undefined, ...groupFilter };
 
   const report = useMemo(
     () => (ready && canSeeProfit && validCategory ? buildProfitReport({ from: f.from, to: f.to, ...scope }) : null),
@@ -195,6 +196,7 @@ export function ProfitGroupReport({ kind, groupKey }: { kind: "category" | "bran
           <DateRangeFilter value={f.period} onChange={f.setPeriod} tone="onNavy" />
           <FiscalYearSelect period={f.period} onPeriod={f.setPeriod} />
           <WarehouseSelect value={f.warehouseId} onChange={f.setWarehouse} />
+          <SalespersonSelect value={f.salespersonId} onChange={f.setSalesperson} />
           <CurrencyToggle value={c} onChange={f.setCurrency} />
           {canSeeProfit ? <DocumentExportMenu getModel={getExportModel} disabled={!report || report.facts.length === 0} compact align="end" /> : null}
           <NewOperationsMenu invoiceInitial={f.warehouseId ? { warehouseId: f.warehouseId } : undefined} />

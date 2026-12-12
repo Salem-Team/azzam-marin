@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import {
+  ScanBarcode,
   AlertTriangle,
   Banknote,
   CalendarClock,
@@ -18,7 +19,10 @@ import {
   UserRound,
   Wallet,
 } from "lucide-react";
+import { tpos } from "@/i18n/pos";
+import { applyScanToLines, findItemByScan } from "@/lib/pos-print";
 
+import { SalespersonPicker } from "@/components/salespeople/salesperson-field";
 import { EntitySelect } from "@/components/forms/entity-select";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { useToast } from "@/components/ui/toast";
@@ -107,6 +111,7 @@ function initialForm(
   const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   return {
     customerId: initial?.customerId || fallback.customerId,
+    salespersonId: "",
     warehouseId: initial?.warehouseId || fallback.warehouseId,
     invoiceDate: initial?.invoiceDate || iso,
     paymentMethod: "cash",
@@ -213,6 +218,9 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
   void useWarehouseStock();
   void useSalesInvoices();
   const formRef = useRef<HTMLFormElement>(null);
+  const scanRef = useRef<HTMLInputElement>(null);
+  const [scan, setScan] = useState("");
+  const [scanMsg, setScanMsg] = useState<{ text: string; ok: boolean } | null>(null);
 
   const activeCustomers = customers.filter((c) => c.status === "active");
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
@@ -323,6 +331,43 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
     setForm((prev) => ({ ...prev, lines: [...prev.lines, { ...BLANK_LINE }] }));
   }
 
+  // TA3-POS-02 — F2 / Alt+N work anywhere while the invoice popup is open.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "F2") {
+        e.preventDefault();
+        scanRef.current?.focus();
+        scanRef.current?.select();
+      } else if (e.altKey && e.code === "KeyN") {
+        e.preventDefault();
+        setForm((prev) => ({ ...prev, lines: [...prev.lines, { ...BLANK_LINE }] }));
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  /** TA3-POS-01 — barcode-first entry: Enter adds the item, a repeat scan adds 1. */
+  function submitScan() {
+    const code = scan.trim();
+    if (!code) return;
+    const item = findItemByScan(code, items);
+    if (!item) {
+      setScanMsg({ text: tpos(locale, "pos.scan.notFound", { code }), ok: false });
+      scanRef.current?.select();
+      return;
+    }
+    const name = locale === "ar" ? item.nameAr || item.nameEn : item.nameEn || item.nameAr;
+    const r = applyScanToLines(form.lines, item.id, catalogSellUnitPriceString(item, form.currency), { ...BLANK_LINE });
+    setForm((prev) => ({ ...prev, lines: r.lines }));
+    setScanMsg({
+      text: r.incremented ? tpos(locale, "pos.scan.plus", { name, qty: r.lines[r.index]!.quantity }) : tpos(locale, "pos.scan.added", { name }),
+      ok: true,
+    });
+    setScan("");
+    scanRef.current?.focus();
+  }
+
   function loadLatest() {
     acknowledgeExternal();
     setError("");
@@ -388,9 +433,23 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
     </div>
   ) : (
     <div className="flex w-full flex-wrap items-center justify-between gap-2">
-      <span className="hidden items-center gap-1.5 text-[11px] font-medium text-[var(--am-text-muted)] lg:inline-flex">
-        <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd>
-        {tsih(locale, "sih.form.shortcut")}
+      <span className="hidden flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-[var(--am-text-muted)] lg:inline-flex" aria-label={tpos(locale, "pos.keys")}>
+        <span className="inline-flex items-center gap-1">
+          <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd>
+          {tpos(locale, "pos.key.save")}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Kbd>F2</Kbd>
+          {tpos(locale, "pos.key.scan")}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Kbd>Alt</Kbd>+<Kbd>N</Kbd>
+          {tpos(locale, "pos.key.add")}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Kbd>Esc</Kbd>
+          {tpos(locale, "pos.key.close")}
+        </span>
       </span>
       <p className="text-[12px] text-[var(--am-text-secondary)] lg:hidden">
         {tsih(locale, "sih.form.total")}:{" "}
@@ -473,7 +532,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
 
           {/* 1 · Customer & document */}
           <SectionCard step={1} total={4} icon={UserRound} title={tsih(locale, "sih.form.section.party")}>
-            <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.85fr)]">
+            <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.85fr)]">
               <Field
                 label={tsih(locale, "sih.form.customer")}
                 className="sm:col-span-2 xl:col-span-1"
@@ -504,6 +563,13 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
                   ]}
                   placeholder="—"
                   searchPlaceholder={tsih(locale, "sih.form.customer")}
+                />
+              </Field>
+              <Field label={tsih(locale, "sih.form.salesperson")}>
+                <SalespersonPicker
+                  className="w-full"
+                  value={form.salespersonId ?? ""}
+                  onChange={(id) => setForm((prev) => ({ ...prev, salespersonId: id }))}
                 />
               </Field>
               <Field label={tsih(locale, "sih.form.warehouse")}>
@@ -618,6 +684,40 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
               </span>
             }
           >
+            <div className="flex flex-col gap-1.5 border-b border-[var(--am-border-default)] px-4 py-3">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="relative min-w-0 flex-1">
+                  <ScanBarcode className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-[var(--am-text-muted)]" aria-hidden />
+                  <input
+                    ref={scanRef}
+                    type="text"
+                    dir="ltr"
+                    autoComplete="off"
+                    aria-label={tpos(locale, "pos.scan")}
+                    placeholder={tpos(locale, "pos.scan")}
+                    className={cn(INPUT, "ps-9 font-mono")}
+                    value={scan}
+                    onChange={(e) => {
+                      setScan(e.target.value);
+                      if (scanMsg) setScanMsg(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        submitScan();
+                      }
+                    }}
+                  />
+                </span>
+                <span className="hidden shrink-0 items-center gap-1 text-[11px] text-[var(--am-text-muted)] sm:inline-flex">
+                  <Kbd>F2</Kbd>
+                </span>
+              </div>
+              <p role="status" aria-live="polite" className={cn("text-[11.5px]", scanMsg ? (scanMsg.ok ? "font-semibold text-[var(--am-success-600)]" : "font-semibold text-[var(--am-danger-600)]") : "text-[var(--am-text-muted)]")}>
+                {scanMsg ? scanMsg.text : tpos(locale, "pos.scan.hint")}
+              </p>
+            </div>
             <div
               className={cn(
                 "hidden gap-2 border-b border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-4 py-2 text-[11px] font-bold text-[var(--am-text-secondary)] @[860px]/lines:grid",

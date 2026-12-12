@@ -47,6 +47,7 @@ import {
   SalesReportPage,
   SalesTrendCard,
   SegmentedControl,
+  SalespersonSelect,
   WarehouseSelect,
   granularityLabel,
   money,
@@ -76,20 +77,20 @@ export function SalesPeriodReport({ periodKey }: { periodKey: string }) {
   const prevKey = range ? shiftPeriodKey(range.key, -1) : null;
   const nextKey = range ? shiftPeriodKey(range.key, 1) : null;
   // Drill-down keeps scope (warehouse, currency); the period itself comes from the key.
-  const scopeQuery = { warehouseId: f.warehouseId || undefined, currency: f.currency };
+  const scopeQuery = { warehouseId: f.warehouseId || undefined, salespersonId: f.salespersonId || undefined, currency: f.currency };
   const rangeQuery = range ? { ...scopeQuery, from: range.from, to: range.to } : scopeQuery;
 
   const report = useMemo(
     () =>
       ready && range
-        ? buildSalesReport({ from: range.from, to: range.to, currency: f.currency, warehouseId: f.warehouseId || undefined }, child ?? "day")
+        ? buildSalesReport({ from: range.from, to: range.to, currency: f.currency, warehouseId: f.warehouseId || undefined, salespersonId: f.salespersonId || undefined }, child ?? "day")
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ready, periodKey, f.currency, f.warehouseId, token],
   );
   const prev = useMemo(() => {
     const pr = prevKey ? parsePeriodKey(prevKey) : null;
-    return ready && pr ? buildSalesReport({ from: pr.from, to: pr.to, currency: f.currency, warehouseId: f.warehouseId || undefined }) : null;
+    return ready && pr ? buildSalesReport({ from: pr.from, to: pr.to, currency: f.currency, warehouseId: f.warehouseId || undefined, salespersonId: f.salespersonId || undefined }) : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, prevKey, f.currency, f.warehouseId, token]);
 
@@ -196,6 +197,7 @@ export function SalesPeriodReport({ periodKey }: { periodKey: string }) {
               ) : null}
             </div>
             <WarehouseSelect value={f.warehouseId} onChange={f.setWarehouse} />
+          <SalespersonSelect value={f.salespersonId} onChange={f.setSalesperson} />
             <CurrencyToggle value={c} onChange={f.setCurrency} />
             <Link href={backHref} className={cn(BANNER_LINK_CLASS, "hidden lg:inline-flex")}>
               <CalendarDays className="size-3.5" aria-hidden />

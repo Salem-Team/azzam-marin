@@ -16,6 +16,7 @@ import {
   ReportHero,
   SalesReportPage,
   SegmentedControl,
+  SalespersonSelect,
   WarehouseSelect,
   money,
   periodLabel,
@@ -119,7 +120,7 @@ export function ProfitReportsOverview() {
   const [tab, setTab] = useState<DetailTab>("period");
   const [search, setSearch] = useState("");
 
-  const scope = { currency: f.currency, warehouseId: f.warehouseId || undefined };
+  const scope = { currency: f.currency, warehouseId: f.warehouseId || undefined, salespersonId: f.salespersonId || undefined };
   const report = useMemo(
     () => (ready && canSeeProfit ? buildProfitReport({ from: f.from, to: f.to, ...scope }) : null),
     // Store snapshots: recompute whenever any linked document changes.
@@ -165,6 +166,7 @@ export function ProfitReportsOverview() {
           <DateRangeFilter value={f.period} onChange={f.setPeriod} tone="onNavy" />
           <FiscalYearSelect period={f.period} onPeriod={f.setPeriod} />
           <WarehouseSelect value={f.warehouseId} onChange={f.setWarehouse} />
+          <SalespersonSelect value={f.salespersonId} onChange={f.setSalesperson} />
           <CurrencyToggle value={c} onChange={f.setCurrency} />
           <Link href={profitabilityDashboardHref(q)} className={BANNER_LINK_CLASS}>
             <LayoutDashboard className="size-3.5" aria-hidden />

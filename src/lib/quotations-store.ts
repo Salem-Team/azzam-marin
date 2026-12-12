@@ -104,6 +104,7 @@ function normalize(raw: QuotationRecord): QuotationRecord {
     notes: raw.notes?.trim() ?? "",
     lines: (raw.lines ?? []).map(normalizeLine),
     convertToInvoiceId: raw.convertToInvoiceId?.trim() || undefined,
+    salespersonId: raw.salespersonId?.trim() || null,
     createdAt: raw.createdAt || nowIso(),
     updatedAt: raw.updatedAt || nowIso(),
   };
@@ -307,6 +308,7 @@ export function createQuotation(
     currency: values.currency === "EGP" ? "EGP" : "USD",
     status: "draft",
     notes: values.notes?.trim() ?? "",
+    salespersonId: values.salespersonId?.trim() || null,
     lines,
     createdAt: now,
     updatedAt: now,
@@ -331,6 +333,7 @@ export function createQuotation(
 export function quotationToForm(q: QuotationRecord): QuotationFormValues {
   return {
     customerId: q.customerId,
+    salespersonId: q.salespersonId ?? "",
     quoteDate: q.quoteDate,
     validUntil: q.validUntil,
     currency: q.currency,
@@ -362,6 +365,7 @@ export function updateQuotation(
     validUntil: values.validUntil || existing.validUntil,
     currency: values.currency === "EGP" ? "EGP" : "USD",
     notes: values.notes?.trim() ?? "",
+    salespersonId: values.salespersonId?.trim() || null,
     lines,
     updatedAt: nowIso(),
   };
@@ -482,6 +486,7 @@ function quotationToInvoiceForm(
   validateConvertOptions(options);
   return {
     customerId: quotation.customerId,
+    salespersonId: quotation.salespersonId ?? "",
     warehouseId: options.warehouseId.trim(),
     invoiceDate: todayIsoDate(),
     paymentMethod: options.paymentMethod ?? "cash",

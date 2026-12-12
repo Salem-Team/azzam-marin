@@ -20,6 +20,10 @@ import {
   TREASURY_VOUCHERS_STORAGE_KEY,
   reloadTreasuryVouchersFromStorage,
 } from "@/lib/treasury-vouchers-store";
+import { CHEQUES_STORAGE_KEY, reloadChequesFromStorage } from "@/lib/cheques-store";
+import { reloadTreasuryTransfersFromStorage, TREASURY_TRANSFERS_STORAGE_KEY } from "@/lib/treasury-transfers-store";
+import { JOB_TITLES_STORAGE_KEY, reloadSalespeopleFromStorage, SALESPEOPLE_STORAGE_KEY } from "@/lib/salespeople-store";
+import { NET_WORTH_STORAGE_KEY, reloadNetWorthFromStorage } from "@/lib/net-worth-store";
 import {
   GOODS_RECEIPTS_STORAGE_KEY,
   reloadGoodsReceiptsFromStorage,
@@ -67,6 +71,11 @@ const RELOADERS: Record<string, () => void> = {
   [PURCHASE_RETURNS_STORAGE_KEY]: reloadPurchaseReturnsFromStorage,
   [SETTLEMENT_DISCOUNTS_STORAGE_KEY]: reloadSettlementDiscountsFromStorage,
   [TREASURY_VOUCHERS_STORAGE_KEY]: reloadTreasuryVouchersFromStorage,
+  [CHEQUES_STORAGE_KEY]: reloadChequesFromStorage,
+  [TREASURY_TRANSFERS_STORAGE_KEY]: reloadTreasuryTransfersFromStorage,
+  [SALESPEOPLE_STORAGE_KEY]: reloadSalespeopleFromStorage,
+  [JOB_TITLES_STORAGE_KEY]: reloadSalespeopleFromStorage,
+  [NET_WORTH_STORAGE_KEY]: reloadNetWorthFromStorage,
 };
 
 /**

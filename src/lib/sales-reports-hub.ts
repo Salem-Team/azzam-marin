@@ -50,6 +50,8 @@ export interface SalesReportFilters {
   warehouseId?: string;
   customerId?: string;
   itemId?: string;
+  /** TA3-SLP-04 — only invoices of this salesperson; "none" = without salesperson. */
+  salespersonId?: string;
 }
 
 const EPS = 0.009;
@@ -287,6 +289,7 @@ function collectFacts(f: SalesReportFilters): FactSet {
     if (!inRange(inv.invoiceDate, f.from, f.to)) continue;
     if (f.warehouseId && inv.warehouseId !== f.warehouseId) continue;
     if (f.customerId && inv.customerId !== f.customerId) continue;
+    if (f.salespersonId && (inv.salespersonId ?? "none") !== f.salespersonId) continue;
     if (f.itemId && !inv.lines.some((l) => l.itemId === f.itemId)) continue;
     if (inv.status === "draft") {
       draftCount += 1;

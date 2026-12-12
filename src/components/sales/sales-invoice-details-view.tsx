@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  Printer,
+  UserRoundCheck,
   ArrowLeft,
   BadgePercent,
   Ban,
@@ -44,6 +46,8 @@ import { useSalesInvoiceActions } from "@/components/sales/sales-invoice-actions
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { RecordTableRow, StretchedRecordLink } from "@/components/ui/record-row";
 import { ToastProvider } from "@/components/ui/toast";
+import { ReceiptDialog } from "@/components/pos/receipt-dialog";
+import { tpos } from "@/i18n/pos";
 import { tsih, tsihf, type SalesInvoicesHubKey } from "@/i18n/sales-invoices-hub";
 import { tsl, type SalesKey } from "@/i18n/sales";
 import { useApprovalRequests, useApprovalRules } from "@/lib/approvals-store";
@@ -77,7 +81,10 @@ import {
 } from "@/lib/sales-invoices-store";
 import { useSalesReturns } from "@/lib/sales-returns-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
+import { salespersonDetailsHref } from "@/lib/record-routes";
 import { useWarehouses } from "@/lib/warehouses-store";
+import { salespersonName, useSalespeople } from "@/lib/salespeople-store";
+import { tsp } from "@/i18n/salespeople";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { SalesInvoiceRecord } from "@/types/sales";
@@ -217,6 +224,7 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
   const customers = useCustomers();
   const items = useItems();
   const warehouses = useWarehouses();
+  const salespeople = useSalespeople();
   const cashboxes = useCashboxes();
   const banks = useBankAccounts();
   const rates = useExchangeRates();
@@ -226,6 +234,7 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
   const actions = useSalesInvoiceActions();
   const canSeeProfit = mounted ? canViewCostClass("profitability") : true;
   const [editing, setEditing] = useState(false);
+  const [receiptOpen, setReceiptOpen] = useState(false);
   const [tab, setTab] = useState<InvoiceTab>(() => {
     const raw = searchParams.get("tab");
     return isTab(raw) ? raw : "overview";
@@ -279,6 +288,7 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
   const customer = getCustomerById(inv.customerId);
   const customerName = customer ? (locale === "ar" ? customer.nameAr || customer.nameEn : customer.nameEn || customer.nameAr) : inv.customerId;
   const wh = warehouses.find((w) => w.id === inv.warehouseId);
+  const salesperson = inv.salespersonId ? salespeople.find((p) => p.id === inv.salespersonId) : undefined;
   const whName = wh ? (locale === "ar" ? wh.nameAr : wh.nameEn) : inv.warehouseId;
   const isDraft = inv.status === "draft";
   const isPosted = inv.status === "posted";
@@ -511,6 +521,19 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
             <InfoRow icon={ReceiptText} label={tsih(locale, "sih.d.doc.number")} value={inv.number} ltr />
             <InfoRow icon={CalendarDays} label={tsih(locale, "sih.d.doc.date")} value={formatIsoDate(inv.invoiceDate, locale)} ltr />
             <InfoRow icon={Warehouse} label={tsih(locale, "sih.d.doc.warehouse")} value={whName} />
+            <InfoRow
+              icon={UserRoundCheck}
+              label={tsih(locale, "sih.form.salesperson")}
+              value={
+                salesperson ? (
+                  <Link href={salespersonDetailsHref(salesperson.id)} className="am-focus-ring text-[var(--am-blue-700)] hover:underline">
+                    {salespersonName(salesperson, locale)}
+                  </Link>
+                ) : (
+                  tsp(locale, "sp.none")
+                )
+              }
+            />
             <InfoRow icon={Wallet} label={tsih(locale, "sih.d.doc.payment")} value={`${tsih(locale, `sih.pay.${inv.paymentMethod}` as SalesInvoicesHubKey)} · ${inv.currency}`} />
             <InfoRow icon={History} label={tsih(locale, "sih.d.doc.created")} value={formatDateTime(inv.createdAt, locale)} ltr />
             {inv.stockPostedAt ? <InfoRow icon={Send} label={tsih(locale, "sih.d.doc.posted")} value={formatDateTime(inv.stockPostedAt, locale)} ltr /> : null}
@@ -883,6 +906,12 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
                 <span className="rounded-[8px] bg-white p-0.5 shadow-[var(--am-shadow-sm)]">
                   <DocumentExportMenu compact align="end" getModel={() => buildSalesInvoiceDocument(inv, locale)} />
                 </span>
+                {inv.status !== "cancelled" ? (
+                  <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setReceiptOpen(true)} aria-label={tpos(locale, "pos.receipt")}>
+                    <Printer className="size-3.5" aria-hidden />
+                    <span className="hidden md:inline">{tpos(locale, "pos.receipt")}</span>
+                  </button>
+                ) : null}
                 {isDraft ? (
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setEditing(true)} aria-label={tsih(locale, "sih.act.edit")}>
                     <Pencil className="size-3.5" aria-hidden />
@@ -1029,6 +1058,7 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
 
       <SalesInvoiceFormDialog open={editing} editing={inv} onClose={() => setEditing(false)} />
       {actions.dialog}
+      {receiptOpen ? <ReceiptDialog invoice={inv} onClose={() => setReceiptOpen(false)} /> : null}
     </PageFrame>
   );
 }

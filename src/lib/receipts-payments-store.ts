@@ -57,6 +57,7 @@ import type {
 } from "@/types/finance";
 
 import { announceEntityWrite } from "@/lib/cross-tab-sync";
+import { chequeCredits } from "@/lib/cheques-store";
 import { postedDiscountsForSalesInvoice, postedSettlementDiscounts } from "@/lib/settlement-discounts-store";
 import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 
@@ -291,6 +292,10 @@ function unlinkedPostedTotal(
   for (const d of postedSettlementDiscounts({ kind: kind === "receipt" ? "allowed" : "earned", partyId })) {
     if (d.currency !== currency || d.salesInvoiceId || d.purchaseInvoiceId) continue;
     sum += d.amount;
+  }
+  // TA3-CHQ: received / issued cheques credit the account (not bounced / cancelled).
+  for (const c of chequeCredits({ direction: kind === "receipt" ? "received" : "issued", partyId })) {
+    if (c.currency === currency) sum += c.amount;
   }
   return sum;
 }

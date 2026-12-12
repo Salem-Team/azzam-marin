@@ -13,8 +13,10 @@ import { listReceiptsPayments } from "@/lib/receipts-payments-store";
 import {
   purchaseInvoiceDetailsHref,
   purchaseReturnDetailsHref,
+  chequeDetailsHref,
   settlementDiscountDetailsHref,
 } from "@/lib/record-routes";
+import { chequeCredits, chequesForParty } from "@/lib/cheques-store";
 import { postedSettlementDiscounts } from "@/lib/settlement-discounts-store";
 import { getSupplierById, listSuppliers } from "@/lib/suppliers-store";
 import type { PurchaseInvoiceRecord } from "@/types/purchase-invoice";
@@ -154,13 +156,23 @@ export function listApAgingRows(asOfDate = todayIsoDate()): ApAgingRow[] {
     }
   }
 
-  // 2) FIFO unallocated payments + leftover return credits + unlinked discounts per supplier + currency (on/before asOf)
+  // 1d) Issued cheques not cancelled as of the date (TA3-CHQ-03) settle like a payment.
+  const chequePool: typeof returnExcess = chequeCredits({ direction: "issued", asOf: asOfDate }).map((c) => ({
+    partyId: c.partyId,
+    currency: c.currency,
+    amount: c.amount,
+    documentDate: c.documentDate,
+    id: c.id,
+  }));
+
+  // 2) FIFO unallocated payments + leftover return credits + unlinked discounts + cheques per supplier + currency (on/before asOf)
   const unallocated = [
     ...payments
       .filter((v) => !v.purchaseInvoiceId && v.documentDate <= asOfDate)
       .map((v) => ({ partyId: v.partyId, currency: v.currency, amount: v.amount, documentDate: v.documentDate, id: v.id })),
     ...returnExcess,
     ...discountPool,
+    ...chequePool,
   ].sort(
       (a, b) =>
         a.documentDate.localeCompare(b.documentDate) ||
@@ -293,6 +305,35 @@ export function buildSupplierDerivedStatement(
       currency: d.currency,
       href: settlementDiscountDetailsHref(d.id),
     });
+  }
+
+  // TA3-CHQ-03 — an issued cheque settles on issue; a cancellation reinstates it.
+  for (const c of chequesForParty("issued", supplierId)) {
+    if (currency && c.currency !== currency) continue;
+    lines.push({
+      id: c.id,
+      date: c.documentDate,
+      kind: "payment",
+      labelEn: `Cheque issued ${c.chequeNumber} (${c.number})`,
+      labelAr: `شيك صادر ${c.chequeNumber} (${c.number})`,
+      debit: 0,
+      credit: c.amount,
+      currency: c.currency,
+      href: chequeDetailsHref(c.id),
+    });
+    if (c.status === "cancelled" && c.closedOn) {
+      lines.push({
+        id: `${c.id}:cancel`,
+        date: c.closedOn,
+        kind: "credit",
+        labelEn: `Cheque cancelled ${c.chequeNumber} (${c.number})`,
+        labelAr: `شيك ملغى ${c.chequeNumber} (${c.number})`,
+        debit: c.amount,
+        credit: 0,
+        currency: c.currency,
+        href: chequeDetailsHref(c.id),
+      });
+    }
   }
 
   return lines.sort((a, b) => a.date.localeCompare(b.date));

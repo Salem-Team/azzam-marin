@@ -237,6 +237,8 @@ const EN = {
   "cu.d.kind.return": "Sales return",
   "cu.d.kind.receipt": "Receipt",
   "cu.d.kind.discount": "Discount allowed",
+  "cu.d.kind.cheque": "Cheque received",
+  "cu.d.kind.chequeBounced": "Cheque bounced",
 
   "cu.d.col.number": "Number",
   "cu.d.col.date": "Date",
@@ -526,6 +528,8 @@ const AR: Record<CustomersKey, string> = {
   "cu.d.kind.return": "مرتجع مبيعات",
   "cu.d.kind.receipt": "سند قبض",
   "cu.d.kind.discount": "خصم مسموح به",
+  "cu.d.kind.cheque": "شيك مستلم",
+  "cu.d.kind.chequeBounced": "شيك مرتد",
 
   "cu.d.col.number": "الرقم",
   "cu.d.col.date": "التاريخ",

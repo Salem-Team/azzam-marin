@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  Barcode,
   Activity,
   ArrowLeft,
   BadgePercent,
@@ -56,6 +57,8 @@ import {
   ItemSuppliersPanel,
 } from "@/components/items/item-suppliers-panel";
 import { ItemStatusDialog } from "@/components/items/item-status-dialog";
+import { BarcodeLabelsDialog } from "@/components/pos/barcode-labels-dialog";
+import { tpos } from "@/i18n/pos";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { tc, type CatalogKey } from "@/i18n/catalog";
@@ -191,6 +194,7 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
   const [editOpen, setEditOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [statusOpen, setStatusOpen] = useState(false);
+  const [labelsOpen, setLabelsOpen] = useState(false);
   const [statusNext, setStatusNext] = useState<ItemStatusId | null>(null);
   const [statusSubmitting, setStatusSubmitting] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -390,6 +394,10 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
           }
           actions={
             <>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setLabelsOpen(true)} aria-label={tpos(locale, "pos.labels")}>
+                <Barcode className="size-3.5" aria-hidden />
+                <span className="hidden lg:inline">{tpos(locale, "pos.labels")}</span>
+              </button>
               {relatedSpare ? (
                 <Link href={sparePartDetailsHref(relatedSpare.id)} className={BANNER_GHOST_BUTTON_CLASS}>
                   <Cog className="size-3.5" aria-hidden />
@@ -568,6 +576,7 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
         onSubmit={handleEditSubmit}
       />
 
+      {labelsOpen ? <BarcodeLabelsDialog item={item} onClose={() => setLabelsOpen(false)} /> : null}
       <ItemStatusDialog
         open={statusOpen}
         locale={locale}

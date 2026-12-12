@@ -26,7 +26,7 @@ import { convertUsdToEgp } from "@/lib/exchange-rates-store";
 import { buildCustomerBalanceRows, buildSupplierBalanceRows } from "@/lib/finance-balances";
 import { listReceiptsPayments } from "@/lib/receipts-payments-store";
 import { getSupplierById } from "@/lib/suppliers-store";
-import { treasuryVoucherDetailsHref } from "@/lib/record-routes";
+import { chequeDetailsHref, treasuryTransferDetailsHref, treasuryVoucherDetailsHref } from "@/lib/record-routes";
 import { getTreasuryVoucherById } from "@/lib/treasury-vouchers-store";
 import type { CashMovement, ReceiptPaymentRecord } from "@/types/finance";
 
@@ -82,6 +82,13 @@ export function classifyMovement(
   if (m.referenceType === "expense") {
     // Operating expense (TA3-EXP-05): an outflow; its void (+) nets on the same side.
     return { category: "payment", inflow: 0, outflow: -m.amount, voucher: undefined };
+  }
+  if (m.referenceType === "cheque") {
+    // TA3-CHQ — a collected received cheque is a customer collection (+); a
+    // cleared issued cheque is a supplier payment (−).
+    return m.amount >= 0
+      ? { category: "collection", inflow: m.amount, outflow: 0, voucher: undefined }
+      : { category: "payment", inflow: 0, outflow: -m.amount, voucher: undefined };
   }
   if (m.referenceType === "treasury-voucher") {
     // Deposits add (+), withdrawals take (−); a void lands on the same side and nets.
@@ -454,6 +461,8 @@ export function movementHref(m: Pick<CashMovement, "referenceType" | "referenceI
   if (m.referenceType === "partner-capital") return "/partners";
   if (m.referenceType === "expense") return `/expenses/${encodeURIComponent(m.referenceId)}`;
   if (m.referenceType === "treasury-voucher") return treasuryVoucherDetailsHref(m.referenceId);
+  if (m.referenceType === "cheque") return chequeDetailsHref(m.referenceId);
+  if (m.referenceType === "transfer" && m.referenceId.startsWith("ttr-")) return treasuryTransferDetailsHref(m.referenceId);
   return null;
 }
 
@@ -718,7 +727,7 @@ export function buildPartyBalances(kind: PartyKind): PartyBalance[] {
       href: `/customers/${encodeURIComponent(r.customerId)}?tab=statement`,
       billed: { USD: r.invoicedUsd, EGP: r.invoicedEgp },
       credits: { USD: r.returnedUsd + r.discountsUsd, EGP: r.returnedEgp + r.discountsEgp },
-      settled: { USD: r.receiptsUsd, EGP: r.receiptsEgp },
+      settled: { USD: r.receiptsUsd + r.chequesUsd, EGP: r.receiptsEgp + r.chequesEgp },
       outstanding: { USD: Math.max(0, r.outstandingUsd), EGP: Math.max(0, r.outstandingEgp) },
       surplus: { USD: r.creditSurplusUsd, EGP: r.creditSurplusEgp },
     }));
@@ -731,12 +740,12 @@ export function buildPartyBalances(kind: PartyKind): PartyBalance[] {
     href: `/suppliers/${encodeURIComponent(r.supplierId)}?tab=statement`,
     billed: { USD: r.postedInvoicesUsd, EGP: r.postedInvoicesEgp },
     credits: { USD: r.returnCreditsUsd + r.discountsEarnedUsd, EGP: r.returnCreditsEgp + r.discountsEarnedEgp },
-    settled: { USD: r.paymentsUsd, EGP: r.paymentsEgp },
+    settled: { USD: r.paymentsUsd + r.chequesUsd, EGP: r.paymentsEgp + r.chequesEgp },
     outstanding: { USD: Math.max(0, r.outstandingUsd), EGP: Math.max(0, r.outstandingEgp) },
     // Paid or credited beyond what was billed — a supplier credit balance.
     surplus: {
-      USD: Math.max(0, Math.round((r.paymentsUsd + r.returnCreditsUsd + r.discountsEarnedUsd - r.postedInvoicesUsd) * 100) / 100),
-      EGP: Math.max(0, Math.round((r.paymentsEgp + r.returnCreditsEgp + r.discountsEarnedEgp - r.postedInvoicesEgp) * 100) / 100),
+      USD: Math.max(0, Math.round((r.paymentsUsd + r.chequesUsd + r.returnCreditsUsd + r.discountsEarnedUsd - r.postedInvoicesUsd) * 100) / 100),
+      EGP: Math.max(0, Math.round((r.paymentsEgp + r.chequesEgp + r.returnCreditsEgp + r.discountsEarnedEgp - r.postedInvoicesEgp) * 100) / 100),
     },
   }));
 }

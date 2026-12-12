@@ -9,7 +9,9 @@ export type CashMovementReferenceType =
   /** Operating expense voucher (Annex 03 TA3-EXP-05) — operating outflow. */
   | "expense"
   /** General treasury deposit / withdrawal (Annex 03 TA3-GTM) — class from its classification. */
-  | "treasury-voucher";
+  | "treasury-voucher"
+  /** Cheque collected (+) / cleared (−) at the bank (Annex 03 TA3-CHQ). */
+  | "cheque";
 
 export interface CashMovement {
   id: string;

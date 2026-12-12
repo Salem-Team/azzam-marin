@@ -92,6 +92,12 @@ function ruleSteps(locale: Locale, r: SmartAlertRuleRecord): Step[] {
         { severity: "warning", text: ar ? "تجاوز تاريخ الاستحقاق" : "Past the due date" },
         ...crit,
       ];
+    case "cheque_due":
+      return [
+        { severity: "info", text: ar ? `يستحق خلال ${d(r.leadDays)}` : `Due within ${d(r.leadDays)}` },
+        { severity: "warning", text: ar ? "تجاوز تاريخ الاستحقاق ولم يُحصّل / يُصرف" : "Past due and not yet collected / cleared" },
+        ...crit,
+      ];
     case "container_arrival":
       return [
         { severity: "info", text: ar ? `الوصول المتوقع خلال ${d(r.leadDays)}` : `ETA within ${d(r.leadDays)}` },

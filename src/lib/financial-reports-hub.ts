@@ -83,6 +83,7 @@ export function classifyMovement(m: Pick<CashMovement, "referenceType" | "refere
   }
   if (m.referenceType === "adjustment") return "opening_adjustment";
   if (m.referenceType === "expense") return "operating_expense";
+  if (m.referenceType === "cheque") return m.amount >= 0 ? "customer_collection" : "supplier_payment";
   if (m.referenceType === "treasury-voucher") {
     // TA3-GTM-03 — class fixed by the voucher's classification.
     const tv = getTreasuryVoucherById(m.referenceId);

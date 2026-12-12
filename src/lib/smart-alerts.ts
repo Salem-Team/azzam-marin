@@ -22,11 +22,15 @@ import {
   saveJsonRecords,
   todayIsoDate,
 } from "@/lib/browser-entity-store";
+import { chequeDaysToDue, chequesDueWithin } from "@/lib/cheques-store";
 import { listArAgingRows } from "@/lib/customer-ar";
+import { getCustomerById } from "@/lib/customers-store";
 import { listImportShipments } from "@/lib/import-shipments-store";
 import { listLowStockRows } from "@/lib/inventory-low-stock";
 import { logClientActivity } from "@/lib/log-client-activity";
+import { getSupplierById } from "@/lib/suppliers-store";
 import {
+  chequeDetailsHref,
   customerDetailsHref,
   importShipmentDetailsHref,
   itemDetailsHref,
@@ -310,6 +314,47 @@ export function computeSmartAlerts(
           eta,
           daysToDue: daysToEta,
         },
+      });
+    }
+  }
+
+  // TA3-CHQ-04 — open cheques due within the lead window (past due escalates).
+  const chqRule = activeAlertRule("cheque_due", "all", source);
+  if (chqRule) {
+    for (const c of chequesDueWithin(chqRule.leadDays, asOfDate)) {
+      if (chqRule.minAmount > 0 && c.amount < chqRule.minAmount) continue;
+      const daysToDue = chequeDaysToDue(c, asOfDate);
+      const overdue = daysToDue < 0;
+      const received = c.direction === "received";
+      const party = received ? getCustomerById(c.partyId) : getSupplierById(c.partyId);
+      alerts.push({
+        key: `cheque_due:${c.id}`,
+        type: "cheque_due",
+        severity: overdue ? escalate(-daysToDue, chqRule, "warning") : "info",
+        entityType: "cheque",
+        entityId: c.id,
+        href: chequeDetailsHref(c.id),
+        partyHref: received ? customerDetailsHref(c.partyId) : supplierDetailsHref(c.partyId),
+        ruleId: chqRule.id,
+        ruleCode: chqRule.code,
+        titleEn: received
+          ? overdue ? "Received cheque past due" : "Received cheque due soon"
+          : overdue ? "Issued cheque past due" : "Issued cheque due soon",
+        titleAr: received
+          ? overdue ? "شيك مستلم تجاوز الاستحقاق" : "شيك مستلم يستحق قريبًا"
+          : overdue ? "شيك صادر تجاوز الاستحقاق" : "شيك صادر يستحق قريبًا",
+        bodyEn: `${c.chequeNumber} (${c.number}) · ${party?.nameEn ?? c.partyId} · ${c.currency} ${money(c.amount)} · due ${c.dueDate}.`,
+        bodyAr: `${c.chequeNumber} (${c.number}) · ${party?.nameAr ?? c.partyId} · ${c.currency} ${money(c.amount)} · استحقاق ${c.dueDate}.`,
+        facts: {
+          entityRef: c.number,
+          partyEn: party?.nameEn,
+          partyAr: party?.nameAr,
+          amount: c.amount,
+          currency: c.currency,
+          dueDate: c.dueDate,
+          daysToDue,
+        },
+        generatedAt,
       });
     }
   }

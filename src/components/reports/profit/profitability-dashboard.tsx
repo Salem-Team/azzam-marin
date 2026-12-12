@@ -17,6 +17,7 @@ import {
   ReportHero,
   SalesReportPage,
   SegmentedControl,
+  SalespersonSelect,
   WarehouseSelect,
   money,
   moneyCompact,
@@ -98,7 +99,7 @@ export function ProfitabilityDashboard() {
   const granularity = gState?.key === rangeKey ? gState.g : dashGranularity(f.from, f.to);
   const [tab, setTab] = useState<Tab>("period");
 
-  const scope = { currency: f.currency, warehouseId: f.warehouseId || undefined };
+  const scope = { currency: f.currency, warehouseId: f.warehouseId || undefined, salespersonId: f.salespersonId || undefined };
   const report = useMemo(
     () => (ready && canSeeProfit ? buildProfitReport({ from: f.from, to: f.to, ...scope }, "month") : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -178,6 +179,7 @@ export function ProfitabilityDashboard() {
           <DateRangeFilter value={f.period} onChange={f.setPeriod} tone="onNavy" />
           <FiscalYearSelect period={f.period} onPeriod={f.setPeriod} />
           <WarehouseSelect value={f.warehouseId} onChange={f.setWarehouse} />
+          <SalespersonSelect value={f.salespersonId} onChange={f.setSalesperson} />
           <CurrencyToggle value={c} onChange={f.setCurrency} />
           <Link href={profitReportsHref(q)} className={BANNER_LINK_CLASS}>
             <PercentCircle className="size-3.5" aria-hidden />

@@ -63,6 +63,7 @@ import {
   SalesReportPage,
   SalesTrendCard,
   SegmentedControl,
+  SalespersonSelect,
   WarehouseSelect,
   money,
   moneyCompact,
@@ -87,7 +88,7 @@ export function SalesCustomerReport({ customerId }: { customerId: string }) {
   const [tab, setTab] = useState<Tab>("items");
 
   const customer = ready ? getCustomerById(customerId) : undefined;
-  const scope = { currency: f.currency, warehouseId: f.warehouseId || undefined, customerId: customer?.id ?? customerId };
+  const scope = { currency: f.currency, warehouseId: f.warehouseId || undefined, salespersonId: f.salespersonId || undefined, customerId: customer?.id ?? customerId };
 
   const report = useMemo(
     () => (ready ? buildSalesReport({ from: f.from, to: f.to, ...scope }) : null),
@@ -246,6 +247,7 @@ export function SalesCustomerReport({ customerId }: { customerId: string }) {
             <DateRangeFilter value={f.period} onChange={f.setPeriod} tone="onNavy" />
             <FiscalYearSelect period={f.period} onPeriod={f.setPeriod} />
             <WarehouseSelect value={f.warehouseId} onChange={f.setWarehouse} />
+          <SalespersonSelect value={f.salespersonId} onChange={f.setSalesperson} />
             <CurrencyToggle value={c} onChange={f.setCurrency} />
             <Link href={customerDetailsHref(customerId)} className={BANNER_LINK_CLASS}>
               <FileText className="size-3.5" aria-hidden />

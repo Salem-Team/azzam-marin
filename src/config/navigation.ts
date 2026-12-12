@@ -1,4 +1,7 @@
 import {
+  BookOpenText,
+  Scale,
+  Repeat,
   ArrowLeftRight,
   ArrowRightLeft,
   Bell,
@@ -259,6 +262,13 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
         labelKey: "nav.item.sales-returns",
         permissionKey: "sales.returns.view",
       },
+      {
+        id: "salespeople",
+        href: "/salespeople",
+        icon: UserRoundCheck,
+        labelKey: "nav.item.salespeople",
+        permissionKey: "sales.salespeople.view",
+      },
     ],
   },
   {
@@ -356,6 +366,34 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
         icon: ArrowLeftRight,
         labelKey: "nav.item.treasury-vouchers",
         permissionKey: "finance.treasury_vouchers.view",
+      },
+      {
+        id: "cheques",
+        href: "/cheques",
+        icon: FileText,
+        labelKey: "nav.item.cheques",
+        permissionKey: "finance.cheques.view",
+      },
+      {
+        id: "treasury-transfers",
+        href: "/treasury-transfers",
+        icon: Repeat,
+        labelKey: "nav.item.treasury-transfers",
+        permissionKey: "finance.treasury_transfers.view",
+      },
+      {
+        id: "net-worth",
+        href: "/net-worth",
+        icon: Scale,
+        labelKey: "nav.item.net-worth",
+        permissionKey: "finance.net_worth.view",
+      },
+      {
+        id: "daily-journal",
+        href: "/daily-journal",
+        icon: BookOpenText,
+        labelKey: "nav.item.daily-journal",
+        permissionKey: "finance.daily_journal.view",
       },
       {
         id: "customer-balances",

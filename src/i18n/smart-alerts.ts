@@ -29,10 +29,12 @@ const EN = {
   "san.type.overdue_ar": "Overdue customer balances",
   "san.type.due_invoice": "Due invoices",
   "san.type.container_arrival": "Container arrival",
+  "san.type.cheque_due": "Cheques due",
   "san.typeShort.low_stock": "Stock",
   "san.typeShort.overdue_ar": "Receivables",
   "san.typeShort.due_invoice": "Invoices",
   "san.typeShort.container_arrival": "Containers",
+  "san.typeShort.cheque_due": "Cheques",
 
   "san.scope.all": "All",
   "san.scope.purchase": "Supplier invoices",
@@ -159,6 +161,7 @@ const EN = {
   "san.f.leadDays": "Days before",
   "san.f.leadDaysHint.due_invoice": "Warn this many days before the due date",
   "san.f.leadDaysHint.container_arrival": "Warn this many days before the ETA",
+  "san.f.leadDaysHint.cheque_due": "Warn this many days before the cheque's due date",
   "san.f.graceDays": "Days overdue before alert",
   "san.f.criticalDays": "Critical after (days overdue)",
   "san.f.criticalHint": "Leave blank to never escalate",
@@ -179,6 +182,7 @@ const EN = {
   "san.f.sev.overdue_ar": "Overdue = warning · past critical days = critical",
   "san.f.sev.due_invoice": "Due soon = info · overdue = warning · past critical days = critical",
   "san.f.sev.container_arrival": "Expected / arrived = info · ETA passed = warning · past critical days = critical",
+  "san.f.sev.cheque_due": "Due soon = info · past due = warning · past critical days = critical",
 
   "san.err.name-required": "Enter a rule name in English or Arabic.",
   "san.err.invalid-days": "Day values must be whole numbers between 0 and 3650.",
@@ -267,6 +271,7 @@ const EN = {
   "san.r.src.due_invoice.purchase": "Posted supplier invoices with an outstanding balance",
   "san.r.src.due_invoice.sales": "Posted credit sales invoices with an outstanding balance",
   "san.r.src.container_arrival": "In-transit and arrived import shipments",
+  "san.r.src.cheque_due": "Received cheques not yet collected and issued cheques not yet cleared",
 
   "san.dur.min": "min",
   "san.dur.h": "h",
@@ -303,10 +308,12 @@ const AR: Record<SmartAlertsKey, string> = {
   "san.type.overdue_ar": "أرصدة عملاء متأخرة",
   "san.type.due_invoice": "فواتير مستحقة",
   "san.type.container_arrival": "وصول الحاويات",
+  "san.type.cheque_due": "شيكات مستحقة",
   "san.typeShort.low_stock": "المخزون",
   "san.typeShort.overdue_ar": "الذمم المدينة",
   "san.typeShort.due_invoice": "الفواتير",
   "san.typeShort.container_arrival": "الحاويات",
+  "san.typeShort.cheque_due": "الشيكات",
 
   "san.scope.all": "الكل",
   "san.scope.purchase": "فواتير الموردين",
@@ -433,6 +440,7 @@ const AR: Record<SmartAlertsKey, string> = {
   "san.f.leadDays": "أيام مسبقة",
   "san.f.leadDaysHint.due_invoice": "تنبيه قبل تاريخ الاستحقاق بهذا العدد من الأيام",
   "san.f.leadDaysHint.container_arrival": "تنبيه قبل موعد الوصول بهذا العدد من الأيام",
+  "san.f.leadDaysHint.cheque_due": "تنبيه قبل تاريخ استحقاق الشيك بهذا العدد من الأيام",
   "san.f.graceDays": "أيام التأخير قبل التنبيه",
   "san.f.criticalDays": "حرج بعد (أيام تأخير)",
   "san.f.criticalHint": "اتركه فارغًا لعدم التصعيد",
@@ -453,6 +461,7 @@ const AR: Record<SmartAlertsKey, string> = {
   "san.f.sev.overdue_ar": "متأخر = تحذير · بعد أيام الحرج = حرج",
   "san.f.sev.due_invoice": "قريب الاستحقاق = معلومة · متأخر = تحذير · بعد أيام الحرج = حرج",
   "san.f.sev.container_arrival": "متوقع / وصل = معلومة · تجاوز الموعد = تحذير · بعد أيام الحرج = حرج",
+  "san.f.sev.cheque_due": "قريب الاستحقاق = معلومة · متأخر = تحذير · بعد أيام الحرج = حرج",
 
   "san.err.name-required": "أدخل اسم القاعدة بالعربية أو الإنجليزية.",
   "san.err.invalid-days": "يجب أن تكون الأيام أعدادًا صحيحة بين 0 و3650.",
@@ -541,6 +550,7 @@ const AR: Record<SmartAlertsKey, string> = {
   "san.r.src.due_invoice.purchase": "فواتير الموردين المرحّلة ذات الرصيد المتبقي",
   "san.r.src.due_invoice.sales": "فواتير البيع الآجلة المرحّلة ذات الرصيد المتبقي",
   "san.r.src.container_arrival": "شحنات الاستيراد في الطريق أو الواصلة",
+  "san.r.src.cheque_due": "شيكات مستلمة لم تُحصّل وشيكات صادرة لم تُصرف",
 
   "san.dur.min": "د",
   "san.dur.h": "س",

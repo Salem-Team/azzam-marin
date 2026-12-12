@@ -96,6 +96,8 @@ const EN = {
   "sh.kind.payment": "Payment",
   "sh.kind.return": "Purchase return",
   "sh.kind.discount": "Discount earned",
+  "sh.kind.cheque": "Cheque issued",
+  "sh.kind.chequeCancelled": "Cheque cancelled",
   "sh.kind.order": "Purchase (no invoice)",
 
   "sh.toast.created": "Supplier created",
@@ -403,6 +405,8 @@ const AR: Record<SuppliersHubKey, string> = {
   "sh.kind.payment": "سند صرف",
   "sh.kind.return": "مرتجع مشتريات",
   "sh.kind.discount": "خصم مكتسب",
+  "sh.kind.cheque": "شيك صادر",
+  "sh.kind.chequeCancelled": "شيك ملغى",
   "sh.kind.order": "مشتريات بدون فاتورة",
 
   "sh.toast.created": "تم إنشاء المورد",

@@ -39,12 +39,16 @@ export interface SalesInvoiceRecord {
    * Credit sales leave this unset. Frontend-local — not a GL posting.
    */
   settlementReceiptId?: string | null;
+  /** Optional salesperson (TA3-SLP-03); null = without salesperson. */
+  salespersonId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface SalesInvoiceFormValues {
   customerId: string;
+  /** Optional salesperson (TA3-SLP-03); empty = without salesperson. */
+  salespersonId?: string;
   warehouseId: string;
   invoiceDate: string;
   paymentMethod: SalesPaymentMethod;

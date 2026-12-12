@@ -90,6 +90,7 @@ import {
   receiptsPaymentsHref,
   salesInvoicesHref,
   salesReturnsHref,
+  chequeDetailsHref,
   settlementDiscountDetailsHref,
 } from "@/lib/record-routes";
 import { useSalesInvoices } from "@/lib/sales-invoices-store";
@@ -677,7 +678,9 @@ function StatementTab({
                               ? salesReturnsHref({ highlight: e.id })
                               : e.kind === "discount"
                                 ? settlementDiscountDetailsHref(e.id)
-                                : receiptPaymentDetailsHref(e.id);
+                                : e.kind === "cheque" || e.kind === "chequeBounced"
+                                  ? chequeDetailsHref(e.id)
+                                  : receiptPaymentDetailsHref(e.id);
                         return (
                           <tr key={`${e.kind}-${e.id}`} className="border-t border-[var(--am-border-default)]">
                             <td className={cn(TD, "whitespace-nowrap")} dir="ltr">

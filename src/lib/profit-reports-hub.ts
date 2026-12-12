@@ -696,7 +696,7 @@ export function buildProfitReport(filters: ProfitReportFilters, granularity?: Sa
   const totals = profitTotalsOf(facts);
   const g = granularity ?? autoGranularity(filters.from, filters.to);
   const scoped = Boolean(categoryId || brandKey);
-  const netScoped = scoped || Boolean(salesFilters.warehouseId || salesFilters.customerId || salesFilters.itemId);
+  const netScoped = scoped || Boolean(salesFilters.warehouseId || salesFilters.customerId || salesFilters.itemId || salesFilters.salespersonId);
   const itemIds = scoped ? new Set(facts.map((f) => f.itemId)) : null;
   const drafts = itemIds ? sales.drafts.filter((d) => d.lines.some((l) => itemIds.has(l.itemId))) : sales.drafts;
   return {
@@ -745,6 +745,7 @@ export interface ProfitReportQuery {
   from?: string;
   to?: string;
   warehouseId?: string;
+  salespersonId?: string;
   currency?: ReportCurrency;
 }
 
@@ -754,6 +755,7 @@ function search(q?: ProfitReportQuery, withRange = true): string {
   if (withRange && q.from) p.set("from", q.from);
   if (withRange && q.to) p.set("to", q.to);
   if (q.warehouseId) p.set("wh", q.warehouseId);
+  if (q.salespersonId) p.set("sp", q.salespersonId);
   if (q.currency && q.currency !== "USD") p.set("cur", q.currency);
   const s = p.toString();
   return s ? `?${s}` : "";

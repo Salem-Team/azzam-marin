@@ -119,6 +119,7 @@ function normalize(raw: SalesInvoiceRecord): SalesInvoiceRecord {
     notes: raw.notes?.trim() ?? "",
     lines: (raw.lines ?? []).map(normalizeLine),
     settlementReceiptId: raw.settlementReceiptId ?? null,
+    salespersonId: raw.salespersonId?.trim() || null,
     createdAt: raw.createdAt || nowIso(),
     updatedAt: raw.updatedAt || nowIso(),
   };
@@ -402,6 +403,7 @@ export function createSalesInvoice(
     status: "draft",
     currency: values.currency === "EGP" ? "EGP" : "USD",
     notes: values.notes?.trim() ?? "",
+    salespersonId: values.salespersonId?.trim() || null,
     lines,
     createdAt: now,
     updatedAt: now,
@@ -428,6 +430,7 @@ export function salesInvoiceToForm(
 ): SalesInvoiceFormValues {
   return {
     customerId: inv.customerId,
+    salespersonId: inv.salespersonId ?? "",
     warehouseId: inv.warehouseId,
     invoiceDate: inv.invoiceDate,
     paymentMethod: inv.paymentMethod,
@@ -546,6 +549,7 @@ export function updateSalesInvoice(
     paymentMethod: values.paymentMethod,
     currency: values.currency === "EGP" ? "EGP" : "USD",
     notes: values.notes?.trim() ?? "",
+    salespersonId: values.salespersonId?.trim() || null,
     lines,
     updatedAt: nowIso(),
   };
