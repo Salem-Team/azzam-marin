@@ -46,9 +46,9 @@
   --am-slate-300: #cbd5e1;
 
   --am-ink-900: #12345a;
-  --am-ink-600: #60758f;
-  --am-ink-500: #8492a6;
-  --am-ink-400: #94a3b8;
+  --am-ink-600: #4b5b70;
+  --am-ink-500: #3f5068;
+  --am-ink-400: #56677d;
 
   --am-success-600: #159b68;
   --am-warning-600: #e99a26;
@@ -71,12 +71,12 @@
   --am-surface-nav-active-end: #1688f5;
 
   --am-text-primary: #12345a;
-  --am-text-secondary: #43586f;
-  --am-text-muted: #8492a6;
+  --am-text-secondary: #2c3f57; /* ~10.7:1 on white */
+  --am-text-muted: #3f5068; /* ~8:1 on white — readable IDs/codes/captions */
   --am-text-disabled: #94a3b8;
   --am-text-on-navy: #ffffff;
   --am-text-on-navy-muted: #c4d8ed;
-  --am-text-on-navy-subtle: rgba(196, 216, 237, 0.72);
+  --am-text-on-navy-subtle: rgba(196, 216, 237, 0.84);
   --am-text-link: #0866c6;
   --am-text-inverse: #ffffff;
 
@@ -230,18 +230,18 @@ html[data-theme="dark"] {
   --am-ink-900: #f1f5f9;
   --am-ink-600: #b6c3d6;
   --am-ink-500: #9aabc2;
-  --am-ink-400: #8496ae;
+  --am-ink-400: #9aabc2;
 
   --am-text-primary: #f5f8fc;
-  --am-text-secondary: #d4dde9;
-  --am-text-muted: #a8b8cd;
+  --am-text-secondary: #e2e8f0;
+  --am-text-muted: #d0dae7;
   --am-text-disabled: #8091a8;
   --am-text-link: #7eb4ff;
 
   --am-nav-label: rgba(255, 255, 255, 0.82);
   --am-nav-icon-default: rgba(255, 255, 255, 0.7);
   --am-text-on-navy-muted: rgba(255, 255, 255, 0.68);
-  --am-text-on-navy-subtle: rgba(255, 255, 255, 0.52);
+  --am-text-on-navy-subtle: rgba(255, 255, 255, 0.64);
 
   --am-border-default: #36557a;
   --am-border-strong: #4a6d94;
@@ -347,8 +347,19 @@ body {
   font-family: var(--font-cairo), "Cairo", ui-sans-serif, sans-serif !important;
   font-size: var(--am-text-sm);
   line-height: var(--am-leading-normal);
-  -webkit-font-smoothing: antialiased;
+  /* "auto" (not antialiased): macOS renders Cairo heavier and clearer. */
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
   text-rendering: optimizeLegibility;
+}
+
+/*
+ * Data clarity: table body text defaults to medium weight so IDs, dates and
+ * amounts read clearly in EN/AR. Element-level rule: any explicit Tailwind
+ * weight class on the cell or its children still wins.
+ */
+tbody td {
+  font-weight: var(--am-weight-medium);
 }
 
 html[dir="rtl"] body {

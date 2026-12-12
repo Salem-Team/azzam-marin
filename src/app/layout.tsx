@@ -57,7 +57,7 @@ export default async function RootLayout({
       dir={doc.dir}
       data-theme={doc.resolvedTheme}
       data-sidebar-collapsed={doc.preferences.sidebarCollapsed ? "1" : "0"}
-      className={`${cairo.variable} ${cairo.className} h-full antialiased`}
+      className={`${cairo.variable} ${cairo.className} h-full`}
       suppressHydrationWarning
     >
       <head>
