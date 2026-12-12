@@ -1,0 +1,7 @@
+created costs: ITM-BOTH usd=10 egp=480 | ITM-OIL1 usd=0 egp=500 | ITM-ENG1 usd=18500 egp=null
+
+FX=50: expected EGP value=1856920 | dashboard KPI=1856920 | hub EGP value=1856920 (fxMissing=0) | legacy report EGP=6920 USD=37040
+
+FX=null: expected EGP value=NaN | dashboard KPI=null | hub EGP value=6920 (fxMissing=1) | legacy report EGP=6920 USD=37040
+
+USD-only stock 3x1000 USD, no FX rate: dashboard inventory KPI (labelled EGP) = null (expected null/unavailable, not 3000)

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { scheduleStoreEmit } from "@/lib/browser-entity-store";
+import { getBrowserLocalStorage, scheduleStoreEmit } from "@/lib/browser-entity-store";
 
 import { SPARE_PARTS } from "@/config/mock-catalog";
 import { getCountryLabel } from "@/lib/world-countries";
@@ -723,6 +723,14 @@ export function setSpareTypedReferences(
   return next;
 }
 
+const REF_TYPE_LABEL_EN: Record<SparePartTypedReference["type"], string> = {
+  oem: "OEM",
+  part_number: "part",
+  mpn: "MPN",
+  alternative: "alternative",
+  compatible: "compatible",
+};
+
 /** Add or update one typed reference; rejects duplicates of type+value+manufacturer. */
 export function upsertSpareTypedReference(
   partId: string,
@@ -746,7 +754,18 @@ export function upsertSpareTypedReference(
     idx >= 0
       ? current.map((r, i) => (i === idx ? normalized : r))
       : [...current, normalized];
-  return setSpareTypedReferences(partId, nextRefs);
+  const saved = setSpareTypedReferences(partId, nextRefs);
+  logClientActivity({
+    entityType: "spare_part",
+    entityId: partId,
+    action: idx >= 0 ? "update-reference" : "add-reference",
+    summaryEn: `${idx >= 0 ? "Updated" : "Added"} ${REF_TYPE_LABEL_EN[normalized.type]} number ${normalized.value} on ${existing.partNumber}`,
+    summaryAr:
+      idx >= 0
+        ? `تحديث الرقم المرجعي ${normalized.value} لـ ${existing.partNumber}`
+        : `إضافة الرقم المرجعي ${normalized.value} لـ ${existing.partNumber}`,
+  });
+  return saved;
 }
 
 export function removeSpareTypedReference(
@@ -759,10 +778,19 @@ export function removeSpareTypedReference(
   if (!(existing.typedReferences ?? []).some((r) => r.id === referenceId)) {
     throw new Error("missing-reference");
   }
-  return setSpareTypedReferences(
+  const removed = (existing.typedReferences ?? []).find((r) => r.id === referenceId);
+  const saved = setSpareTypedReferences(
     partId,
     (existing.typedReferences ?? []).filter((r) => r.id !== referenceId),
   );
+  logClientActivity({
+    entityType: "spare_part",
+    entityId: partId,
+    action: "remove-reference",
+    summaryEn: `Removed number ${removed?.value ?? referenceId} from ${existing.partNumber}`,
+    summaryAr: `حذف الرقم المرجعي ${removed?.value ?? referenceId} من ${existing.partNumber}`,
+  });
+  return saved;
 }
 
 export { defaultDegreeForRelationshipType, relationshipTypeFromDegree };
@@ -860,7 +888,7 @@ export function __resetSparePartsStoreForTests(
   lastPersistError = null;
   if (canUseBrowserStorage()) {
     try {
-      globalThis.localStorage?.removeItem(
+      getBrowserLocalStorage()?.removeItem(
         "azzam-marine:spare-parts:v1",
       );
     } catch {

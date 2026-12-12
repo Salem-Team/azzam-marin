@@ -1,0 +1,193 @@
+{
+  "name": "J4",
+  "passed": 23,
+  "total": 23,
+  "blocked": 0,
+  "results": [
+    {
+      "id": "S1",
+      "step": "transfer model",
+      "expected": "(info)",
+      "actual": "one-step: transferStockBatch writes transfer_out + transfer_in together (no dispatched/in-transit state, no receiving confirmation). Annex 01 §5 lists 'transfer between warehouses' without a two-step requirement",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S2",
+      "step": "source WA: J 30 / K 6",
+      "expected": "30/6",
+      "actual": "30/6",
+      "pass": true
+    },
+    {
+      "id": "S3",
+      "step": "destination WB: J 20 / K 4",
+      "expected": "20/4",
+      "actual": "20/4",
+      "pass": true
+    },
+    {
+      "id": "S4",
+      "step": "duplicate submission (same operationId) ignored",
+      "expected": "30/20",
+      "actual": "30/20",
+      "pass": true
+    },
+    {
+      "id": "S5",
+      "step": "totals conserved: J 50 / K 10",
+      "expected": "50/10",
+      "actual": "50/10",
+      "pass": true
+    },
+    {
+      "id": "S6",
+      "step": "4 movements (out+in per line), directions stamped",
+      "expected": "4:out,out,in,in",
+      "actual": "4:out,out,in,in",
+      "pass": true
+    },
+    {
+      "id": "S7",
+      "step": "batch with one over-quantity line refused",
+      "expected": "throw insufficient-stock",
+      "actual": "throw insufficient-stock",
+      "pass": true
+    },
+    {
+      "id": "S8",
+      "step": "refused batch is atomic: WB J 20 / K 4, WC 0",
+      "expected": "20/4/0/0",
+      "actual": "20/4/0/0",
+      "pass": true
+    },
+    {
+      "id": "S9",
+      "step": "same source/destination refused",
+      "expected": "throw same-warehouse",
+      "actual": "throw same-warehouse",
+      "pass": true
+    },
+    {
+      "id": "S10",
+      "step": "duplicate item lines refused",
+      "expected": "throw duplicate-item",
+      "actual": "throw duplicate-item",
+      "pass": true
+    },
+    {
+      "id": "S11",
+      "step": "zero qty refused",
+      "expected": "throw any",
+      "actual": "throw invalid-qty",
+      "pass": true
+    },
+    {
+      "id": "S12",
+      "step": "transfer into inactive warehouse refused",
+      "expected": "throw any",
+      "actual": "throw inactive-warehouse",
+      "pass": true
+    },
+    {
+      "id": "S13",
+      "step": "failed transfers leave WA 30/6",
+      "expected": "30/6",
+      "actual": "30/6",
+      "pass": true
+    },
+    {
+      "id": "S14",
+      "step": "sale from destination: WB K 1",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "id": "S15",
+      "step": "destination cannot sell more than transferred (2 > 1)",
+      "expected": "throw insufficient-stock",
+      "actual": "throw insufficient-stock",
+      "pass": true
+    },
+    {
+      "id": "S16",
+      "step": "return leg: WA J 35 / WB J 15",
+      "expected": "35/15",
+      "actual": "35/15",
+      "pass": true
+    },
+    {
+      "id": "S17",
+      "step": "transfer cancellation",
+      "expected": "(info)",
+      "actual": "no cancel/reverse action on a posted transfer; correction = a new opposite transfer (as above)",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S18",
+      "step": "transfer document: 2 lines, 24 units, all paired, WA->WB",
+      "expected": "2/24/0/WA>WB",
+      "actual": "2/24/0/WA>WB",
+      "pass": true
+    },
+    {
+      "id": "S19",
+      "step": "transfer documents total 2",
+      "expected": 2,
+      "actual": 2,
+      "pass": true
+    },
+    {
+      "id": "S20",
+      "step": "transfers hub keys",
+      "expected": "(info)",
+      "actual": "documents,totals,routes,trend,trendBucket,byWarehouse",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S21",
+      "step": "hub: WA sent 24 received 5; WB received 24 sent 5",
+      "expected": "24/5/24/5",
+      "actual": "24/5/24/5",
+      "pass": true
+    },
+    {
+      "id": "S22",
+      "step": "transfer report rows: 3 complete",
+      "expected": "3/3",
+      "actual": "3/3",
+      "pass": true
+    },
+    {
+      "id": "S23",
+      "step": "inventory hub WA J: in 55 (50 receipt + 5 return) out 20 closing 35",
+      "expected": "55/20/35",
+      "actual": "55/20/35",
+      "pass": true
+    },
+    {
+      "id": "S24",
+      "step": "inventory hub WB J: in 20 out 5 closing 15",
+      "expected": "20/5/15",
+      "actual": "20/5/15",
+      "pass": true
+    },
+    {
+      "id": "S25",
+      "step": "inventory hub all warehouses J: closing 50 = live",
+      "expected": 50,
+      "actual": 50,
+      "pass": true
+    },
+    {
+      "id": "S26",
+      "step": "valuation: transfers do not change value (only the sale of 3 K: -120)",
+      "expected": 780,
+      "actual": 780,
+      "pass": true
+    }
+  ]
+}

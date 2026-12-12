@@ -1,0 +1,314 @@
+{
+  "name": "B5",
+  "passed": 28,
+  "total": 35,
+  "results": [
+    {
+      "id": "S1",
+      "step": "opening: cashbox USD 1000 with 1 opening movement",
+      "expected": "1000/1",
+      "actual": "1000/1",
+      "pass": true
+    },
+    {
+      "id": "S2",
+      "step": "opening: bank EGP 100000",
+      "expected": 100000,
+      "actual": 100000,
+      "pass": true
+    },
+    {
+      "id": "S3",
+      "step": "unlinked receipt: cashbox USD 1300",
+      "expected": 1300,
+      "actual": 1300,
+      "pass": true
+    },
+    {
+      "id": "S4",
+      "step": "linked receipt: bank USD1 5200",
+      "expected": 5200,
+      "actual": 5200,
+      "pass": true
+    },
+    {
+      "id": "S5",
+      "step": "AR summary after 300 unlinked + 200 linked: 0 outstanding",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S6",
+      "step": "AR aging after FIFO: no open row",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S7",
+      "step": "invoice-level outstanding (linked only) — UI invoice view shows 300 unpaid while AR says 0",
+      "expected": 0,
+      "actual": 300,
+      "pass": false,
+      "note": "receipts-payments-store salesInvoiceReceiptOutstanding ignores unallocated receipts (FIFO used only in aging/summary)"
+    },
+    {
+      "id": "S8",
+      "step": "sales-reports-hub customerReceivable consistent with AR (0)",
+      "expected": 0,
+      "actual": 300,
+      "pass": false,
+      "note": "sales-reports-hub customerReceivable counts only invoice-linked receipts"
+    },
+    {
+      "id": "S9",
+      "step": "supplier payment: cashbox EGP 15000",
+      "expected": 15000,
+      "actual": 15000,
+      "pass": true
+    },
+    {
+      "id": "S10",
+      "step": "payment exceeding cashbox balance refused",
+      "expected": "throw insufficient-funds",
+      "actual": "throw insufficient-funds",
+      "pass": true
+    },
+    {
+      "id": "S11",
+      "step": "USD voucher on EGP cashbox refused",
+      "expected": "throw currency-mismatch",
+      "actual": "throw currency-mismatch",
+      "pass": true
+    },
+    {
+      "id": "S12",
+      "step": "bank transfer: USD1 4200 / USD2 1000",
+      "expected": "4200/1000",
+      "actual": "4200/1000",
+      "pass": true
+    },
+    {
+      "id": "S13",
+      "step": "cross-currency bank transfer refused",
+      "expected": "throw currency-mismatch",
+      "actual": "throw currency-mismatch",
+      "pass": true
+    },
+    {
+      "id": "S14",
+      "step": "transfer > balance refused",
+      "expected": "throw insufficient-funds",
+      "actual": "throw insufficient-funds",
+      "pass": true
+    },
+    {
+      "id": "S15",
+      "step": "transfer to same account refused",
+      "expected": "throw same-account",
+      "actual": "throw same-account",
+      "pass": true
+    },
+    {
+      "id": "S16",
+      "step": "void linked receipt (twice): bank USD1 4000",
+      "expected": 4000,
+      "actual": 4000,
+      "pass": true
+    },
+    {
+      "id": "S17",
+      "step": "re-post voided voucher refused",
+      "expected": "throw voided",
+      "actual": "throw voided",
+      "pass": true
+    },
+    {
+      "id": "S18",
+      "step": "after void: invoice outstanding 500 linked view / AR 200",
+      "expected": "AR 200",
+      "actual": "AR 200",
+      "pass": true
+    },
+    {
+      "id": "S19",
+      "step": "cashbox statement 11-01..11-03 closing by document date = 1000+300+50 = 1350",
+      "expected": 1350,
+      "actual": 1300,
+      "pass": false,
+      "note": "cash movement `at` = posting wall-clock (cashboxes-store __applyCashboxMovement nowIso), not voucher documentDate"
+    },
+    {
+      "id": "S20",
+      "step": "customer statement 11-01..11-03 credits (document-date basis)",
+      "expected": "(info)",
+      "actual": 350,
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S21",
+      "step": "cashbox USD statement month: opening 0 (created in period) → closing 1350",
+      "expected": "0→1350",
+      "actual": "0→1350",
+      "pass": true
+    },
+    {
+      "id": "S22",
+      "step": "cashbox USD statement month: in 1350 (1000 opening adj + 300 + 50)",
+      "expected": 1350,
+      "actual": 1350,
+      "pass": true
+    },
+    {
+      "id": "S23",
+      "step": "bank USD1 statement from 11-04: opening 5200",
+      "expected": 5200,
+      "actual": 5200,
+      "pass": true
+    },
+    {
+      "id": "S24",
+      "step": "bank USD1 statement: transfersOut 1000",
+      "expected": 1000,
+      "actual": 1000,
+      "pass": true
+    },
+    {
+      "id": "S25",
+      "step": "bank USD1 statement: closing 4000",
+      "expected": 4000,
+      "actual": 4000,
+      "pass": true
+    },
+    {
+      "id": "S26",
+      "step": "bank USD1 statement: opening + in − out − xferOut + xferIn = closing",
+      "expected": 4000,
+      "actual": 4000,
+      "pass": true
+    },
+    {
+      "id": "S27",
+      "step": "bank USD1 statement in/out (void of receipt nets on inflow side)",
+      "expected": "(info)",
+      "actual": "-200/0",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S28",
+      "step": "cash-flow USD closing = live USD balances of my accounts (seed USD accounts are 0)",
+      "expected": 6350,
+      "actual": 6350,
+      "pass": true
+    },
+    {
+      "id": "S29",
+      "step": "cash-flow formula ok",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "S30",
+      "step": "cash-flow USD opening (accounts created in period) 0",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S31",
+      "step": "cash-flow USD 'inflows' exclude opening balances (receipts only 300+200+50 = 550)",
+      "expected": 550,
+      "actual": 6550,
+      "pass": false,
+      "note": "cash-flow-statement classify(): opening-balance 'adjustment' movements (amount>0) counted as external_in"
+    },
+    {
+      "id": "S32",
+      "step": "financial-reports-hub inflowByClass",
+      "expected": "(info)",
+      "actual": "{\"customer_collection\":550,\"opening_adjustment\":6000}",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S33",
+      "step": "financial-reports-hub outflowByClass",
+      "expected": "(info)",
+      "actual": "{\"other_payment\":200}",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S34",
+      "step": "void of customer receipt classified as reversal of collection, not 'other_payment' outflow",
+      "expected": 0,
+      "actual": 200,
+      "pass": false,
+      "note": "financial-reports-hub classifyMovement: negative receipt-payment movement → other_payment (finance-hub nets it on inflow side)"
+    },
+    {
+      "id": "S35",
+      "step": "treasury ledger bank USD1: newest balanceAfter = live 4000",
+      "expected": 4000,
+      "actual": 4000,
+      "pass": true
+    },
+    {
+      "id": "S36",
+      "step": "treasury ledger bank USD1 rows: opening, receipt, transfer, void = 4",
+      "expected": 4,
+      "actual": 4,
+      "pass": true
+    },
+    {
+      "id": "S37",
+      "step": "treasury snapshot",
+      "expected": "(info)",
+      "actual": "{\"cash\":{\"USD\":1350,\"EGP\":15000},\"bank\":{\"USD\":5000,\"EGP\":100000},\"total\":{\"USD\":6350,\"EGP\":115000},\"totalEgpEquivalent\":432500,\"activeCashboxes\":4,\"activeBanks\":5,\"missingFx\":false}",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S38",
+      "step": "reconciliation",
+      "expected": "(info)",
+      "actual": "No bank-reconciliation feature exists (no statement import / matching); Annex §10.2 lists accounts, movements, balances, transfers, statements only",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S39",
+      "step": "cap: balance 515",
+      "expected": 515,
+      "actual": 515,
+      "pass": true
+    },
+    {
+      "id": "S40",
+      "step": "cap: all 506 movements retained",
+      "expected": 506,
+      "actual": 500,
+      "pass": false,
+      "note": "cashboxes-store __applyCashboxMovement slices movements to 500"
+    },
+    {
+      "id": "S41",
+      "step": "cap: statement for 11-08 shows opening movement +10 (closing 10)",
+      "expected": 10,
+      "actual": 15,
+      "pass": false
+    },
+    {
+      "id": "S42",
+      "step": "cash flow 11-09 USD inflows (505 expected incl. truncated)",
+      "expected": "(info)",
+      "actual": 500,
+      "pass": true,
+      "note": "info"
+    }
+  ]
+}

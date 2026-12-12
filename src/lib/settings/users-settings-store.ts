@@ -171,7 +171,7 @@ export function markUsersPendingServerSync(): void {
 }
 
 export class SettingsUserError extends Error {
-  constructor(readonly code: "duplicate-email" | "not-found" | "immutable-demo") {
+  constructor(readonly code: "duplicate-email" | "not-found" | "immutable-demo" | "last-admin") {
     super(code);
     this.name = "SettingsUserError";
   }
@@ -224,6 +224,13 @@ export function updateSettingsUser(
   if (users.some((u) => u.id !== id && u.email === email)) {
     throw new SettingsUserError("duplicate-email");
   }
+  if (id === DEMO_SESSION_USER_ID && (values.role !== "admin" || values.status !== "active")) {
+    throw new SettingsUserError("immutable-demo");
+  }
+  const remainingAdmins = users.filter((u) => u.id !== id && u.role === "admin" && u.status === "active").length;
+  if (existing.role === "admin" && existing.status === "active" && (values.role !== "admin" || values.status !== "active") && remainingAdmins === 0) {
+    throw new SettingsUserError("last-admin");
+  }
   const next = normalizeUser({
     ...existing,
     ...values,
@@ -234,12 +241,15 @@ export function updateSettingsUser(
   users = users.map((u) => (u.id === id ? next : u));
   persist();
   emit();
+  const fields = (["email", "nameEn", "nameAr", "role", "status", "phone"] as const).filter((k) => existing[k] !== next[k]);
   logClientActivity({
     entityType: "user",
     entityId: id,
     action: "update",
-    summaryEn: `Updated user ${next.nameEn}`,
-    summaryAr: `تحديث المستخدم ${next.nameAr}`,
+    summaryEn: `Updated user ${next.nameEn}${existing.role !== next.role ? ` — role ${existing.role} → ${next.role}` : ""}`,
+    summaryAr: `تحديث المستخدم ${next.nameAr}${existing.role !== next.role ? ` — الدور ${existing.role} ← ${next.role}` : ""}`,
+    detailBefore: fields.length ? JSON.stringify(Object.fromEntries(fields.map((f) => [f, existing[f]]))) : null,
+    detailAfter: fields.length ? JSON.stringify(Object.fromEntries(fields.map((f) => [f, next[f]]))) : null,
   });
   return next;
 }
@@ -254,6 +264,13 @@ export function setSettingsUserStatus(
   hydrateUsersSettings();
   const existing = users.find((u) => u.id === id);
   if (!existing) throw new SettingsUserError("not-found");
+  if (
+    status === "disabled" &&
+    existing.role === "admin" &&
+    !users.some((u) => u.id !== id && u.role === "admin" && u.status === "active")
+  ) {
+    throw new SettingsUserError("last-admin");
+  }
   const next = normalizeUser({
     ...existing,
     status,
@@ -269,6 +286,8 @@ export function setSettingsUserStatus(
     action: status === "active" ? "activate" : "disable",
     summaryEn: `${status === "active" ? "Activated" : "Disabled"} user ${next.nameEn}`,
     summaryAr: `${status === "active" ? "تفعيل" : "تعطيل"} المستخدم ${next.nameAr}`,
+    detailBefore: JSON.stringify({ status: existing.status }),
+    detailAfter: JSON.stringify({ status }),
   });
 }
 

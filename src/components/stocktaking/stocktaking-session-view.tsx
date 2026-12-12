@@ -6,8 +6,13 @@ import type { LucideIcon } from "lucide-react";
 import {
   Activity,
   ArrowLeft,
+  CalendarClock,
+  Play,
+  Send,
+  Shuffle,
+  Warehouse,
+  XCircle,
   CheckCircle2,
-  CircleDashed,
   ClipboardCheck,
   ClipboardList,
   Download,
@@ -21,14 +26,16 @@ import {
   TrendingUp,
 } from "lucide-react";
 
+import { KpiTile } from "@/components/dashboard/kpi-tile";
+import { BANNER_BUTTON_CLASS, BANNER_GHOST_BUTTON_CLASS, ModuleBanner } from "@/components/dashboard/module-banner";
 import { StatusBadge } from "@/components/dashboard/status-badge";
-import { OpsKpiStrip } from "@/components/inventory/ops-kpi-strip";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { to } from "@/i18n/ops";
 import { tst } from "@/i18n/stocktaking";
+import { tsh } from "@/i18n/stocktaking-hub";
 import { cn } from "@/lib/cn";
 import { useClientActivity } from "@/lib/client-activity-store";
 import { formatCount, formatDateTime } from "@/lib/format";
@@ -69,7 +76,6 @@ import {
   stocktakingLineCountTone,
   stocktakingMovementTypeLabel,
   stocktakingStatusLabel,
-  stocktakingStatusTone,
 } from "@/lib/stocktaking-ui";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
@@ -81,14 +87,6 @@ const inputClass =
 const selectClass =
   "am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2 text-[12.5px]";
 
-const btnSecondary =
-  "am-btn am-btn--secondary am-focus-ring inline-flex h-9 items-center gap-1.5 px-3 text-[12.5px] font-semibold";
-
-const btnPrimary =
-  "am-btn am-btn--primary am-focus-ring inline-flex h-9 items-center gap-1.5 px-3 text-[12.5px] font-semibold";
-
-const btnDanger =
-  "am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-danger-600)] bg-[var(--am-surface-raised)] px-3 text-[12.5px] font-semibold text-[var(--am-danger-600)]";
 
 const DETAIL_TABS = [
   { id: "count", label: "stk.detail.count", Icon: ListChecks },
@@ -387,225 +385,199 @@ function SessionInner({ id }: { id: string }) {
       : wh.nameEn
     : session.warehouseId;
 
+  const startSession = () => {
+    try {
+      startStocktakingSession(session.id);
+      toast.push(tst(locale, "stk.toast.started"));
+    } catch (err) {
+      const code = err instanceof StocktakingError ? err.code : undefined;
+      toast.push(stocktakingErrorMessage(locale, code), "error");
+    }
+  };
+
+  const kpiTiles = [
+    {
+      id: "lines",
+      icon: Package,
+      tone: "blue" as const,
+      label: tsh(locale, "sth.d.kpi.lines"),
+      value: formatCount(summary.total, locale),
+      footer: `${tsh(locale, "sth.d.kpi.linesFoot")}: ${formatCount(summary.unavailable, locale)}`,
+    },
+    {
+      id: "counted",
+      icon: ClipboardCheck,
+      tone: summary.uncounted > 0 ? ("orange" as const) : ("green" as const),
+      label: tsh(locale, "sth.d.kpi.counted"),
+      value: formatCount(summary.counted, locale),
+      footer: `${tsh(locale, "sth.d.kpi.countedFoot")}: ${formatCount(summary.uncounted, locale)}`,
+    },
+    {
+      id: "matching",
+      icon: CheckCircle2,
+      tone: "green" as const,
+      label: tsh(locale, "sth.d.kpi.matching"),
+      value: formatCount(summary.matching, locale),
+      footer: `${tsh(locale, "sth.d.kpi.matchingFoot")}: ${formatCount(summary.recountRequired, locale)}`,
+    },
+    {
+      id: "shortage",
+      icon: TrendingDown,
+      tone: summary.shortageQty > 0 ? ("red" as const) : ("green" as const),
+      label: tsh(locale, "sth.d.kpi.shortage"),
+      value: formatCount(summary.shortageQty, locale),
+      footer: `${tsh(locale, "sth.d.kpi.shortageFoot")}: ${formatCount(summary.shortageLines, locale)}`,
+    },
+    {
+      id: "surplus",
+      icon: TrendingUp,
+      tone: "blue" as const,
+      label: tsh(locale, "sth.d.kpi.surplus"),
+      value: formatCount(summary.surplusQty, locale),
+      footer: `${tsh(locale, "sth.d.kpi.surplusFoot")}: ${formatCount(summary.surplusLines, locale)}`,
+    },
+    {
+      id: "posted",
+      icon: FileCheck2,
+      tone: "purple" as const,
+      label: tsh(locale, "sth.d.kpi.posted"),
+      value: formatCount(summary.postedAdjustments, locale),
+      footer: (
+        <span className="flex items-center gap-2">
+          <span>{tsh(locale, "sth.d.kpi.postedFoot")}</span>
+          <span className="h-1.5 w-14 overflow-hidden rounded-full bg-[var(--am-surface-page)]" aria-hidden>
+            <span
+              className="block h-full rounded-full bg-[var(--am-blue-700)]"
+              style={{ width: `${Math.min(100, Math.max(0, summary.completionPct))}%` }}
+            />
+          </span>
+          <span className="tabular-nums" dir="ltr">
+            {summary.completionPct}%
+          </span>
+        </span>
+      ),
+    },
+  ];
+
+  const KindIcon = session.kind === "periodic" ? CalendarClock : Shuffle;
+
   return (
     <PageFrame className="am-page--flow gap-3">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0">
-          <nav
-            className="mb-2 flex flex-wrap items-center gap-1.5 text-[12px] text-[var(--am-text-secondary)]"
-            aria-label="Breadcrumb"
-          >
-            <Link
-              href="/stocktaking"
-              className="am-focus-ring inline-flex items-center gap-1 font-semibold text-[var(--am-blue-700)]"
-            >
-              <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
-              {tst(locale, "stk.detail.back")}
-            </Link>
-            <span aria-hidden>/</span>
-            <span className="font-mono font-medium text-[var(--am-text-primary)]" dir="ltr">
-              {session.number}
-            </span>
-          </nav>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--am-radius-lg)] bg-[var(--am-blue-100)] text-[var(--am-blue-700)] ring-1 ring-[color-mix(in_srgb,var(--am-blue-700)_14%,transparent)]">
-              <ClipboardList className="size-4 stroke-[1.75]" aria-hidden />
-            </span>
-            <h1 className="am-text-page-title font-mono tracking-tight" dir="ltr">
-              {session.number}
-            </h1>
-            <StatusBadge
-              label={stocktakingStatusLabel(locale, session.status)}
-              tone={stocktakingStatusTone(session.status)}
-              className="px-2.5"
-            />
+      <div className="am-ptr-home relative flex w-full min-w-0 flex-col overflow-x-clip">
+        <div className="am-dash-waves" aria-hidden />
+        <div className="relative z-[1] shrink-0">
+          <ModuleBanner
+            eyebrow={
+              <Link
+                href="/stocktaking"
+                className="am-focus-ring inline-flex items-center gap-1 rounded text-[11.5px] font-semibold text-white/80 hover:text-white"
+              >
+                <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
+                {tst(locale, "stk.detail.back")}
+              </Link>
+            }
+            title={
+              <span className="font-mono tracking-tight" dir="ltr">
+                {session.number}
+              </span>
+            }
+            subtitle={
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-bold text-white">
+                  {stocktakingStatusLabel(locale, session.status)}
+                </span>
+                <span className="inline-flex items-center gap-1 text-white/85">
+                  <KindIcon className="size-3.5" aria-hidden />
+                  {tst(locale, session.kind === "periodic" ? "stk.kind.periodic" : "stk.kind.surprise")}
+                </span>
+                <Link
+                  href={stocktakingSessionWarehouseHref(session)}
+                  className="am-focus-ring inline-flex items-center gap-1 rounded font-semibold text-white hover:underline"
+                >
+                  <Warehouse className="size-3.5" aria-hidden />
+                  {warehouseLabel}
+                </Link>
+                <span className="text-white/75">
+                  {tsh(locale, "sth.d.created")} {formatDateTime(session.createdAt, locale)}
+                </span>
+              </span>
+            }
+            leading={
+              <span className="inline-flex size-12 items-center justify-center rounded-full bg-white/15 text-white ring-2 ring-white/30 lg:size-14">
+                <ClipboardList className="size-6 lg:size-7" aria-hidden />
+              </span>
+            }
+            actions={
+              <>
+                <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportVariance} aria-label={tst(locale, "stk.action.exportVariance")}>
+                  <Download className="size-3.5" aria-hidden />
+                  <span className="hidden md:inline">{tst(locale, "stk.action.exportVariance")}</span>
+                </button>
+                {session.status !== "applied" && session.status !== "applying" && session.status !== "cancelled" ? (
+                  <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setConfirm("cancel")}>
+                    <XCircle className="size-3.5" aria-hidden />
+                    <span className="hidden sm:inline">{tst(locale, "stk.action.cancel")}</span>
+                  </button>
+                ) : null}
+                {session.status === "draft" ? (
+                  <button type="button" className={BANNER_BUTTON_CLASS} onClick={startSession}>
+                    <Play className="size-3.5" aria-hidden />
+                    {tst(locale, "stk.action.start")}
+                  </button>
+                ) : null}
+                {editable ? (
+                  <>
+                    <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setConfirm("complete")}>
+                      <ClipboardCheck className="size-3.5" aria-hidden />
+                      {tst(locale, "stk.action.completeCount")}
+                    </button>
+                    <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setConfirm("submit")}>
+                      <Send className="size-3.5" aria-hidden />
+                      {tst(locale, "stk.action.submit")}
+                    </button>
+                  </>
+                ) : null}
+                {session.status === "counting_completed" ? (
+                  <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setConfirm("submit")}>
+                    <Send className="size-3.5" aria-hidden />
+                    {tst(locale, "stk.action.submit")}
+                  </button>
+                ) : null}
+                {session.status === "submitted" ? (
+                  <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setConfirm("approve")}>
+                    <CheckCircle2 className="size-3.5" aria-hidden />
+                    {tst(locale, "stk.action.approve")}
+                  </button>
+                ) : null}
+                {session.status === "approved" || session.status === "failed" ? (
+                  <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setConfirm("apply")}>
+                    <Scale className="size-3.5" aria-hidden />
+                    {session.status === "failed" ? tst(locale, "stk.action.retryApply") : tst(locale, "stk.action.apply")}
+                  </button>
+                ) : null}
+              </>
+            }
+          />
+          <div className="am-dash-kpi-overlap relative z-10">
+            <div className="am-kpi-grid" data-count="6" data-compact="true" role="list" aria-label="KPIs">
+              {kpiTiles.map(({ id, ...tile }) => (
+                <div key={id} role="listitem" className="h-full min-h-0 min-w-0">
+                  <KpiTile {...tile} valueTone={tile.tone === "purple" ? "neutral" : tile.tone} />
+                </div>
+              ))}
+            </div>
           </div>
-
-          <p className="mt-1.5 text-[13px] text-[var(--am-text-secondary)]">
-            {tst(
-              locale,
-              session.kind === "periodic"
-                ? "stk.kind.periodic"
-                : "stk.kind.surprise",
-            )}
-            <span className="mx-1.5 text-[var(--am-border-strong)]" aria-hidden>
-              ·
-            </span>
-            <Link
-              href={stocktakingSessionWarehouseHref(session)}
-              className="am-focus-ring font-semibold text-[var(--am-blue-700)] hover:underline"
-            >
-              {warehouseLabel}
-            </Link>
-            <span className="mx-1.5 text-[var(--am-border-strong)]" aria-hidden>
-              ·
-            </span>
-            <span dir="ltr">{formatDateTime(session.createdAt, locale)}</span>
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className={btnSecondary} onClick={exportVariance}>
-            <Download className="size-3.5" aria-hidden />
-            {tst(locale, "stk.action.exportVariance")}
-          </button>
-          {session.status === "draft" ? (
-            <button
-              type="button"
-              className={btnPrimary}
-              onClick={() => {
-                try {
-                  startStocktakingSession(session.id);
-                  toast.push(tst(locale, "stk.toast.started"));
-                } catch (err) {
-                  const code =
-                    err instanceof StocktakingError ? err.code : undefined;
-                  toast.push(stocktakingErrorMessage(locale, code), "error");
-                }
-              }}
-            >
-              {tst(locale, "stk.action.start")}
-            </button>
-          ) : null}
-          {editable ? (
-            <>
-              <button
-                type="button"
-                className={btnSecondary}
-                onClick={() => setConfirm("complete")}
-              >
-                <ClipboardCheck className="size-3.5" aria-hidden />
-                {tst(locale, "stk.action.completeCount")}
-              </button>
-              <button
-                type="button"
-                className={btnPrimary}
-                onClick={() => setConfirm("submit")}
-              >
-                {tst(locale, "stk.action.submit")}
-              </button>
-            </>
-          ) : null}
-          {session.status === "counting_completed" ? (
-            <button
-              type="button"
-              className={btnPrimary}
-              onClick={() => setConfirm("submit")}
-            >
-              {tst(locale, "stk.action.submit")}
-            </button>
-          ) : null}
-          {session.status === "submitted" ? (
-            <button
-              type="button"
-              className={btnPrimary}
-              onClick={() => setConfirm("approve")}
-            >
-              {tst(locale, "stk.action.approve")}
-            </button>
-          ) : null}
-          {session.status === "approved" || session.status === "failed" ? (
-            <button
-              type="button"
-              className="am-focus-ring inline-flex h-9 items-center gap-1.5 rounded-[var(--am-radius-md)] bg-[var(--am-navy-900)] px-3 text-[12.5px] font-semibold text-white"
-              onClick={() => setConfirm("apply")}
-            >
-              <Scale className="size-3.5" aria-hidden />
-              {session.status === "failed"
-                ? tst(locale, "stk.action.retryApply")
-                : tst(locale, "stk.action.apply")}
-            </button>
-          ) : null}
-          {session.status !== "applied" &&
-          session.status !== "applying" &&
-          session.status !== "cancelled" ? (
-            <button
-              type="button"
-              className={btnDanger}
-              onClick={() => setConfirm("cancel")}
-            >
-              {tst(locale, "stk.action.cancel")}
-            </button>
-          ) : null}
         </div>
       </div>
 
-      <OpsKpiStrip
-        columns={8}
-        items={[
-          {
-            id: "total",
-            label: tst(locale, "stk.summary.total"),
-            value: formatCount(summary.total, locale),
-            tone: "navy",
-            Icon: Package,
-          },
-          {
-            id: "counted",
-            label: tst(locale, "stk.summary.counted"),
-            value: formatCount(summary.counted, locale),
-            tone: "blue",
-            Icon: ClipboardCheck,
-          },
-          {
-            id: "uncounted",
-            label: tst(locale, "stk.summary.uncounted"),
-            value: formatCount(summary.uncounted, locale),
-            tone: "amber",
-            Icon: CircleDashed,
-          },
-          {
-            id: "matching",
-            label: tst(locale, "stk.summary.matching"),
-            value: formatCount(summary.matching, locale),
-            tone: "green",
-            Icon: CheckCircle2,
-          },
-          {
-            id: "shortage",
-            label: tst(locale, "stk.summary.shortage"),
-            value: formatCount(summary.shortageQty, locale),
-            tone: "red",
-            Icon: TrendingDown,
-          },
-          {
-            id: "surplus",
-            label: tst(locale, "stk.summary.surplus"),
-            value: formatCount(summary.surplusQty, locale),
-            tone: "blue",
-            Icon: TrendingUp,
-          },
-          {
-            id: "completion",
-            label: tst(locale, "stk.summary.completion"),
-            value: `${summary.completionPct}%`,
-            tone: "navy",
-            Icon: ClipboardList,
-          },
-          {
-            id: "posted",
-            label: tst(locale, "stk.summary.posted"),
-            value: formatCount(summary.postedAdjustments, locale),
-            tone: "green",
-            Icon: FileCheck2,
-          },
-        ]}
-      />
-
       <div
-        className="h-2 overflow-hidden rounded-full bg-[var(--am-surface-page)] ring-1 ring-[var(--am-border-default)]"
+        className="sr-only"
         role="progressbar"
         aria-valuenow={summary.completionPct}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={tst(locale, "stk.summary.completion")}
-      >
-        <div
-          className="h-full rounded-full bg-[var(--am-blue-700)] transition-[width] duration-300"
-          style={{ width: `${Math.min(100, Math.max(0, summary.completionPct))}%` }}
-        />
-      </div>
+      />
 
       {(session.status === "approved" || session.status === "failed") &&
       session.applyProgress?.lastError ? (
@@ -614,7 +586,7 @@ function SessionInner({ id }: { id: string }) {
         </p>
       ) : null}
 
-      <PageSurface fill className="flex min-h-0 flex-col overflow-hidden !shadow-none">
+      <PageSurface fill={false} className="flex min-w-0 flex-col overflow-hidden">
         <div
           role="tablist"
           aria-label={tst(locale, "stk.aria.tabs")}

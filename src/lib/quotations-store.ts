@@ -1,5 +1,6 @@
 "use client";
 
+import { nextYearSequenceNumber } from "@/lib/document-sequence";
 import { useSyncExternalStore } from "react";
 
 import {
@@ -246,10 +247,7 @@ export class QuotationError extends Error {
 }
 
 function nextNumber(): string {
-  const year = new Date().getFullYear();
-  const seq =
-    quotations.filter((q) => q.number.includes(String(year))).length + 1;
-  return `QT-${year}-${String(seq).padStart(4, "0")}`;
+  return nextYearSequenceNumber("QT", quotations.map((q) => q.number));
 }
 
 function parseLines(values: QuotationFormValues): QuotationLine[] {
@@ -266,7 +264,9 @@ function parseLines(values: QuotationFormValues): QuotationLine[] {
     if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
       throw new QuotationError("invalid-price");
     }
-    if (!Number.isFinite(discount) || discount < 0) {
+    // A discount can't exceed its line amount (NEW-04): it was stored as
+    // entered while totals capped it, so the record and reports disagreed.
+    if (!Number.isFinite(discount) || discount < 0 || discount > quantity * unitPrice + 1e-9) {
       throw new QuotationError("invalid-discount");
     }
     lines.push({

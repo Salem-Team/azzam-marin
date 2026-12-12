@@ -1,0 +1,10 @@
+{
+ "items": {
+  "invalidRecordStillInKey": false,
+  "quarantined": 1
+ },
+ "customers": {
+  "invalidRecordStillInKey": false,
+  "quarantined": 1
+ }
+}

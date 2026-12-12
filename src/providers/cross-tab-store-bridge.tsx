@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, TriangleAlert } from "lucide-react";
 
 import {
   GOODS_RECEIPTS_STORAGE_KEY,
@@ -31,6 +31,11 @@ import {
   subscribeEntityWrites,
   type CrossTabWriteEvent,
 } from "@/lib/cross-tab-sync";
+import {
+  RELOAD_SIGNAL_KEY,
+  WORKSPACE_FLAG_KEY,
+} from "@/lib/storage-workspace";
+import { workspaceSwitchAction } from "@/lib/workspace-switch-guard";
 import { useLocale } from "@/providers/locale-provider";
 
 const RELOADERS: Record<string, () => void> = {
@@ -53,6 +58,25 @@ export function CrossTabStoreBridge() {
     at: number;
   } | null>(null);
 
+  const [switchHeld, setSwitchHeld] = useState(false);
+
+  // Workspace switch (real ↔ demo) or backup restore in another tab: this
+  // page's in-memory stores are stale and its storage access is refused
+  // (saves fail instead of writing to the wrong workspace). Reload at once
+  // unless the user is editing — then keep their input on screen and ask.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== WORKSPACE_FLAG_KEY && event.key !== RELOAD_SIGNAL_KEY) return;
+      if (workspaceSwitchAction(document) === "reload") {
+        window.location.reload();
+      } else {
+        setSwitchHeld(true);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   useEffect(() => {
     return subscribeEntityWrites((event: CrossTabWriteEvent) => {
       const reload = RELOADERS[event.storageKey];
@@ -69,6 +93,33 @@ export function CrossTabStoreBridge() {
       });
     });
   }, []);
+
+  if (switchHeld) {
+    return (
+      <div
+        role="alert"
+        data-workspace-switch-held
+        className="fixed inset-x-0 top-0 z-[200] flex justify-center px-3 pt-3"
+      >
+        <div className="flex max-w-xl items-start gap-3 rounded-[var(--am-radius-lg)] border border-[var(--am-state-warning)] bg-[var(--am-surface-raised)] px-4 py-3 text-[13px] shadow-[var(--am-shadow-md)]">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-[var(--am-state-warning)]" aria-hidden />
+          <span className="min-w-0 flex-1 text-[var(--am-text-primary)]">
+            {locale === "ar"
+              ? "تم تغيير البيانات في نافذة أخرى (تبديل مساحة البيانات أو استعادة نسخة احتياطية). لا يمكن الحفظ من هذه النافذة. انسخ أي نص غير محفوظ ثم أعد التحميل."
+              : "Data was changed in another tab (workspace switch or backup restore). This tab can no longer save. Copy any unsaved text, then reload."}
+          </span>
+          <button
+            type="button"
+            data-workspace-reload
+            className="am-focus-ring shrink-0 rounded-md bg-[var(--am-blue-700)] px-3 py-1.5 text-[12px] font-semibold text-white"
+            onClick={() => window.location.reload()}
+          >
+            {locale === "ar" ? "إعادة التحميل" : "Reload now"}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (!banner) return null;
 

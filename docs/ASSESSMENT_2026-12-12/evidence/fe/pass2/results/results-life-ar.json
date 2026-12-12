@@ -1,0 +1,306 @@
+{
+ "supplier-crud": {
+  "create": [
+   "تم إنشاء المورد"
+  ],
+  "listed": true,
+  "rowActions": [
+   "تعديل P2AR6928 Supplier",
+   "إيقاف P2AR6928 Supplier",
+   "حذف P2AR6928 Supplier",
+   "تعديل P2AR6928 Supplier",
+   "إيقاف P2AR6928 Supplier",
+   "حذف P2AR6928 Supplier"
+  ],
+  "edit": [
+   "تم تحديث المورد"
+  ],
+  "editVisible": false,
+  "deactLabel": "إيقاف P2AR6928 Supplier",
+  "deactDialog": "تعطيل المورد P2AR6928 Supplier SUP-4409 سيُعلَّم المورد كغير نشط. يبقى السجل المرتبط متاحًا. إلغاء تعطيل",
+  "deact": [
+   "تم تحديث المورد",
+   "تم إيقاف المورد"
+  ],
+  "rowAfterDeact": "P P2AR6928 Supplier SUP-4409 · مصر غير نشط USD 0 USD 0 USD 0 — — — ",
+  "delLabel": "حذف P2AR6928 Supplier",
+  "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('main button[aria-label*=\\'P2AR6928\\']').last()\n    - locator resolved to <button title=\"حذف\" type=\"button\" aria-label=\"حذف P2AR692",
+  "errors": [],
+  "shot": "shots/life-ar-supplier-crud.png"
+ },
+ "customer-crud": {
+  "create": [
+   "تم إنشاء العميل"
+  ],
+  "listed": true,
+  "rowActions": [
+   "تعديل عميل P2AR6928",
+   "حذف عميل P2AR6928",
+   "تعديل عميل P2AR6928",
+   "حذف عميل P2AR6928"
+  ],
+  "edit": [
+   "تم تحديث بيانات العميل"
+  ],
+  "editVisible": false,
+  "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('main button[aria-label*=\\'P2AR6928\\']').last()\n    - locator resolved to <button title=\"حذف\" type=\"button\" aria-label=\"حذف عميل P2",
+  "errors": [],
+  "shot": "shots/life-ar-customer-crud.png"
+ },
+ "item-edit-deactivate": {
+  "btns": [
+   "الملفات والصور",
+   "إلغاء تنشيط",
+   "حذف الصنف",
+   "تعديل الصنف",
+   "نظرة عامة",
+   "البيانات الأساسية",
+   "التعريف والقياس",
+   "التسعير",
+   "المخزون",
+   "الموردون",
+   "سجل المشتريات",
+   "الملفات والصور",
+   "سجل النشاط",
+   "ربط مورد",
+   "ربط مورد موجود"
+  ],
+  "edit": {
+   "dialog": "تعديل الصنف ITM-0004 · سائل تبريد مركز الخطوة 1 من 5 البيانات الأساسية 1 / 5 1 البيانات الأساسية 2 التعريف والقياس 3 المخزون 4 التسعير 5 المراجعة إضافة صورة الصنف اختياري PNG أو JP",
+   "toasts": [],
+   "status": "الأصناف سائل تبريد مركز Coolant Fluid Concentrate ITM-0004 مستلزمات تشغيل 🇫🇷 Total نشط إلغاء تنشيط تعديل الصنف الرصيد الحالي بدون رصيد الحد الأدنى: 15 سعر الب"
+  },
+  "editFields": 3,
+  "editSteps": [
+   "متابعة",
+   "متابعة",
+   "متابعة",
+   "متابعة",
+   "حفظ الصنف",
+   "تفاصيل الصنف"
+  ],
+  "editToasts": [
+   "تم حفظ الصنف"
+  ],
+  "deactivate": {
+   "dialog": "إلغاء تنشيط الصنف؟ سائل تبريد مركز ITM-0004 سيُعلَّم الصنف كغير نشط. تُحفظ البيانات الرئيسية والسجل. إلغاء إلغاء التنشيط",
+   "toasts": [
+    "تم حفظ الصنف"
+   ],
+   "status": "الأصناف سائل تبريد مركز Coolant Fluid Concentrate ITM-0004 مستلزمات تشغيل 🇫🇷 Total غير نشط تنشيط تعديل الصنف الرصيد الحالي بدون رصيد الحد الأدنى: 15 سعر البيع"
+  },
+  "statusAfter": "الأصناف سائل تبريد مركز Coolant Fluid Concentrate ITM-0004 مستلزمات تشغيل 🇫🇷 Total غير نشط تنشيط تعديل الصنف الرصيد الحالي بدون رصيد الحد الأدنى: 15 سعر البيع",
+  "reactivate": {
+   "dialog": "تنشيط الصنف؟ سائل تبريد مركز ITM-0004 سيصبح الصنف متاحًا للاستخدام التشغيلي. يُحتفظ بالسجل. إلغاء تنشيط",
+   "toasts": [
+    "تم حفظ الصنف"
+   ],
+   "status": "الأصناف سائل تبريد مركز Coolant Fluid Concentrate ITM-0004 مستلزمات تشغيل 🇫🇷 Total نشط إلغاء تنشيط تعديل الصنف الرصيد الحالي بدون رصيد الحد الأدنى: 15 سعر الب"
+  },
+  "errors": [],
+  "shot": "shots/life-ar-item-edit-deactivate.png"
+ },
+ "warehouse-create": {
+  "form": "BUTTON||button| ;; INPUT|الاسم (إنجليزي)|text|Main warehouse ;; INPUT|الاسم (عربي)|text|المخزن الرئيسي ;; INPUT|كود المخزن|text|WH-001 ;; BUTTON||button|رئيسي/موقع التخزين الرئي ;; BUTTON||button|قطع غيار جديدة/قطع غيار  ;; BUTTON||button|قطع مستعملة/قطع مستعملة  ;; BUTTON||button|محركات كاملة/محركات بحري ;; BUTTON||button|أخرى/أي موقع آخر ;; INPUT|العنوان (إنجليزي)|text|Alexandria — bay 2 ;; INPUT|العنوان (عربي)|text|الإسكندرية — عنبر 2 ;; BUTTON||button|نشط/يقبل الاستلام والصرف ;; BUTTON||button|غير نشط/محفوظ للسجل؛ عمل ;; TEXTAREA|ملاحظات|textarea|العنابر، ساعات العمل، ال ;; BUTTON||button|إلغاء ;; BUTTON||button|حفظ وإضافة آخر ;; BUTTON||button|حفظ المخزن",
+  "still": false,
+  "msgs": null,
+  "toasts": [],
+  "listed": true,
+  "errors": [],
+  "shot": "shots/life-ar-warehouse-create.png"
+ },
+ "si-lifecycle": {
+  "item": "زيت محرك بحري 15W-40 / ITM-0001",
+  "url": "/sales-invoices/si-0038",
+  "saveToasts": [],
+  "post": {
+   "dialog": "ترحيل الفاتورة · SI-2026-0001 صرف 1 وحدة من مخزن P2AR6928. تسجيل قبض USD 17.50 في الخزينة. لا يمكن تعديل الفاتورة بعد ترحيلها. رجوع ترحيل",
+   "toasts": [
+    "مخزون غير كافٍ للترحيل.",
+    "مخزون غير كافٍ للترحيل."
+   ],
+   "status": "فواتير البيع SI-2026-0001 عميل P2AR6928 ⁧12 ديسمبر 2026⁩ مسودة تصدير تعديل إلغاء الفاتورة ترحيل إجمالي الفاتورة USD 17.50 1 أصناف · نقدي الخصومات USD 0 0% قيمة "
+  },
+  "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('main').getByRole('button', { name: /^(Cancel invoice|إلغاء الفاتورة|إلغاء فاتورة)/ }).first()\n    - locator resolved to <button ty",
+  "errors": [],
+  "shot": "shots/life-ar-si-lifecycle.png"
+ },
+ "pi-void-and-pay": {
+  "sup": "NO-COMBO",
+  "wh": "NO-COMBO",
+  "treas": "NO-COMBO",
+  "item": "NO-COMBO",
+  "error": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[role=dialog]:visible, [role=alertdialog]:visible').last().locator('input:not([type=file]):not([type=checkbox]):not([type=tel]):not",
+  "errors": [],
+  "shot": "shots/life-ar-pi-void-and-pay.png"
+ },
+ "approval-decide": {
+  "btns": [
+   "إلغاء الطلب",
+   "إعادة",
+   "رفض",
+   "اعتماد"
+  ],
+  "approve": {
+   "dialog": "اعتماد الطلب ARQ-0001 · تعديل سعر البيع القيمة الأصلية 25 القيمة المقترحة 500 مرحلة الموافقة 1 / 1 · مدير تعليق إغلاق اعتماد الطلب",
+   "toasts": [
+    "تم اعتماد الطلب"
+   ],
+   "status": "الموافقات تعديل سعر البيع ARQ-0001 معتمد SI-REF-030 القيمة الأصلية 25 SI-REF-030 القيمة المقترحة 500 تعديل سعر البيع الحد المطابق — يوقف الترحيل مرحلة الموافقة "
+  },
+  "final": "الموافقات تعديل سعر البيع ARQ-0001 معتمد SI-REF-030 القيمة الأصلية 25 SI-REF-030 القيمة المقترحة 500 تعديل سعر البيع الحد المطابق — يوقف الترحيل مرحلة الموافقة ",
+  "errors": [],
+  "shot": "shots/life-ar-approval-decide.png"
+ },
+ "import-flow": {
+  "btns": [
+   "إلغاء الشحنة",
+   "تعديل",
+   "تحديث المرحلة"
+  ],
+  "status": "NO BUTTON",
+  "final": "الشحنات SHP-0012 في المصنع يانمار المحدودة ABCU1234569 تكاليف الاستيراد تعديل تحديث المرحلة قيمة البضاعة USD 205 التكلفة النهائية: USD 355 الوحدات 10 1 بنود الو",
+  "postStock": {
+   "dialog": null,
+   "toasts": [
+    "تم ترحيل بنود الشحنة للمخزون."
+   ],
+   "status": "تكاليف الاستيراد ورقة تكاليف SHP-0012 معتمدة يانمار المحدودة ABCU1234569 فتح الشحنة قيمة البضاعة USD 205 قيمة الشراء مصروفات الاستيراد USD 150 1 بنود مصروفات إج"
+  },
+  "icFinal": "تكاليف الاستيراد ورقة تكاليف SHP-0012 معتمدة يانمار المحدودة ABCU1234569 فتح الشحنة قيمة البضاعة USD 205 قيمة الشراء مصروفات الاستيراد USD 150 1 بنود مصروفات إج",
+  "errors": [],
+  "shot": "shots/life-ar-import-flow.png"
+ },
+ "voucher-void": {
+  "create": [
+   "تم الحفظ."
+  ],
+  "links": [
+   "/receipts-payments/rp-0001"
+  ],
+  "btns": [
+   "ترحيل السند",
+   "تصدير"
+  ],
+  "money": [
+   "USD 15.75"
+  ],
+  "void": "NO BUTTON",
+  "final": "المقبوضات والمدفوعات RCT-0001 سند قبض من عميل · ⁧12 ديسمبر 2026⁩ مسودة ترحيل السند النظرة العامة الصناديق الحسابات البنكية المقبوضات والمدفوعات حسابات العملاء ح",
+  "errors": [],
+  "shot": "shots/life-ar-voucher-void.png"
+ },
+ "stocktake-flow": {
+  "url": "/stocktaking/stk-0001",
+  "btns": [
+   "تصدير فروقات CSV",
+   "إلغاء الجلسة",
+   "إكمال العد",
+   "إرسال للمراجعة",
+   "العد الفعلي",
+   "مراجعة الفروقات",
+   "النشاط",
+   "تصفية بنود العد"
+  ],
+  "step_Submit for review": {
+   "dialog": "إرسال للمراجعة إرسال هذا العد للمراجعة؟ إلغاء تأكيد",
+   "toasts": [
+    "أكمل عد كل بنود الدفتر أولاً."
+   ],
+   "status": "العودة للقائمة STK-0001 قيد التنفيذ دوري مخزن P2AR6928 أُنشئت ⁧12 ديسمبر 2026 • 1:33 م⁩ تصدير فروقات CSV إلغاء الجلسة إكمال العد إرسال للمراجعة السطور 1 بدون رص"
+  },
+  "step_Post variances": "NO BUTTON",
+  "step_Post": "NO BUTTON",
+  "step_Approve": "NO BUTTON",
+  "final": "العودة للقائمة STK-0001 قيد التنفيذ دوري مخزن P2AR6928 أُنشئت ⁧12 ديسمبر 2026 • 1:33 م⁩ تصدير فروقات CSV إلغاء الجلسة إكمال العد إرسال للمراجعة السطور 1 بدون رص",
+  "errors": [],
+  "shot": "shots/life-ar-stocktake-flow.png"
+ },
+ "quotation-flow": {
+  "c": "خدمات الإسكندرية البحرية / CUS-ALEX",
+  "i": "بطارية بحرية 12 فولت / ITM-0002",
+  "url": "/quotations/qt-0001",
+  "btns": [
+   "تصدير",
+   "نسخ",
+   "حذف",
+   "تعديل",
+   "رفض",
+   "إرسال"
+  ],
+  "step_Mark as sent": "NO BUTTON",
+  "step_Send": {
+   "dialog": "إرسال عرض السعر QT-2026-0001 خدمات الإسكندرية البحرية فتح واتساب +201002003000 فتح البريد ops@alexmarine.example تصدير نسخ النص الرسالة عرض سعر QT-2026-0001 العميل: خدمات الإسكندري",
+   "toasts": [
+    "تم تعليم عرض السعر كمُرسَل."
+   ],
+   "status": "عروض الأسعار QT-2026-0001 خدمات الإسكندرية البحرية مُرسَل ⁧12 ديسمبر 2026⁩ تصدير نسخ رفض إرسال قبول إجمالي العرض USD 35.10 خصم 0% الأصناف 1 2 وحدة الصلاحية ⁧27 "
+  },
+  "step_Mark accepted": "NO BUTTON",
+  "step_Accept": {
+   "dialog": "قبول عرض السعر؟ وافق العميل على العرض. تُقفل الأسعار ويمكن تحويل العرض إلى فاتورة. رجوع قبول",
+   "toasts": [
+    "تم قبول عرض السعر."
+   ],
+   "status": "عروض الأسعار QT-2026-0001 خدمات الإسكندرية البحرية مقبول ⁧12 ديسمبر 2026⁩ تصدير نسخ تحويل إلى فاتورة إجمالي العرض USD 35.10 خصم 0% الأصناف 1 2 وحدة الصلاحية ⁧27"
+  },
+  "step_Convert to invoice": {
+   "dialog": "تحويل QT-2026-0001 إلى فاتورة USD 35.10 تُنشأ مسودة فاتورة بيع بنفس العميل والأصناف والأسعار. لا يتحرك المخزون إلا عند ترحيل الفاتورة. مخزن الصرف المخزن الرئيسي WH-MAIN طريقة الدفع",
+   "toasts": [],
+   "status": "فواتير البيع SI-2026-0002 خدمات الإسكندرية البحرية ⁧12 ديسمبر 2026⁩ مسودة تصدير تعديل إلغاء الفاتورة ترحيل إجمالي الفاتورة USD 35.10 1 أصناف · نقدي الخصومات USD"
+  },
+  "final": "فواتير البيع SI-2026-0002 خدمات الإسكندرية البحرية ⁧12 ديسمبر 2026⁩ مسودة تصدير تعديل إلغاء الفاتورة ترحيل إجمالي الفاتورة USD 35.10 1 أصناف · نقدي الخصومات USD",
+  "errors": [],
+  "shot": "shots/life-ar-quotation-flow.png"
+ },
+ "fiscal-partner": {
+  "fy": [
+   "تم إنشاء السنة المالية"
+  ],
+  "fyLinks": [
+   "/fiscal-years/fy-0001"
+  ],
+  "partnerBtns": [
+   "تعديل",
+   "حذف",
+   "إيقاف",
+   "سحب",
+   "مساهمة",
+   "نظرة عامة",
+   "كشف الحساب",
+   "المساهمات",
+   "تخصيصات الأرباح",
+   "السحوبات",
+   "سجل النشاط"
+  ],
+  "errors": [],
+  "shot": "shots/life-ar-fiscal-partner.png"
+ },
+ "alerts-ack": {
+  "btns": [
+   "تجاهل",
+   "تأكيد الاطلاع"
+  ],
+  "ack": {
+   "dialog": "تأكيد الاطلاع على التنبيه يُعلَّم التنبيه كقيد المتابعة، ويبقى ظاهرًا حتى تزول الحالة. ملاحظة المتابعة إلغاء تأكيد الاطلاع",
+   "toasts": [
+    "تم تأكيد الاطلاع"
+   ],
+   "status": "التنبيهات الذكية نفاد المخزون ITM-0004 سائل تبريد مركز حرج تم الاطلاع إعادة فتح فتح السجل الخطورة حرج المخزون الوضع تم الاطلاع ⁧12 ديسمبر 2026 • 1:34 م⁩ الحالة "
+  },
+  "final": "التنبيهات الذكية نفاد المخزون ITM-0004 سائل تبريد مركز حرج تم الاطلاع إعادة فتح فتح السجل الخطورة حرج المخزون الوضع تم الاطلاع ⁧12 ديسمبر 2026 • 1:34 م⁩ الحالة ",
+  "errors": [],
+  "shot": "shots/life-ar-alerts-ack.png"
+ },
+ "settings-save": {
+  "/settings/company": "no save button: EN,ع",
+  "/settings/document-numbering": "no save button: تعديل,تعديل,تعديل,تعديل,تعديل,تعديل",
+  "/settings/cost-visibility": "no save button: استعادة الافتراضي,مدير المخازن · تكلفة الصنف /,مدير المخازن · الربحية,مدير المخازن · الشروط التجار,مدير المخازن · أرقام الشركاء,مدير المخازن · تفاصيل المركز",
+  "/settings/hardware": "no save button: ضبط,اختبار,ضبط,اختبار,ضبط,اختبار",
+  "errors": [
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e",
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e"
+  ],
+  "shot": "shots/life-ar-settings-save.png"
+ }
+}

@@ -3,6 +3,13 @@
  * Not multi-user ACID — other tabs in the same browser profile only.
  */
 
+import {
+  fromDemoKey,
+  getBootWorkspace,
+  isWorkspaceScopedKey,
+} from "@/lib/storage-workspace";
+import { getBrowserLocalStorage } from "@/lib/browser-entity-store";
+
 export type CrossTabSource = "storage" | "broadcast";
 
 export type CrossTabWriteEvent = {
@@ -41,6 +48,8 @@ function ensureChannel(): BroadcastChannel | null {
       };
       if (data?.type !== "entity-write" || !data.storageKey) return;
       if (data.tabId === TAB_ID) return;
+      // Only tabs in the same workspace (real / demo) share entity writes.
+      if ((data as { workspace?: string }).workspace !== getBootWorkspace()) return;
       emit({
         storageKey: data.storageKey,
         source: "broadcast",
@@ -59,8 +68,19 @@ function ensureStorageListener() {
   storageBound = true;
   window.addEventListener("storage", (event) => {
     if (!event.key) return;
+    // Translate raw keys to logical keys of this page's workspace; ignore the other workspace.
+    const demoLogical = fromDemoKey(event.key);
+    let logicalKey: string;
+    if (getBootWorkspace() === "demo") {
+      if (demoLogical) logicalKey = demoLogical;
+      else if (isWorkspaceScopedKey(event.key)) return;
+      else logicalKey = event.key;
+    } else {
+      if (demoLogical) return;
+      logicalKey = event.key;
+    }
     emit({
-      storageKey: event.key,
+      storageKey: logicalKey,
       source: "storage",
       at: Date.now(),
       tabId: "remote",
@@ -84,6 +104,7 @@ export function announceEntityWrite(storageKey: string): void {
     channel?.postMessage({
       type: "entity-write",
       storageKey,
+      workspace: getBootWorkspace(),
       tabId: TAB_ID,
       at: Date.now(),
     });
@@ -128,10 +149,7 @@ export function getCrossTabId(): string {
 /** Opaque snapshot of a localStorage payload for stale-write detection. */
 export function captureStorageSnapshot(storageKey: string): string | null {
   try {
-    const storage =
-      typeof globalThis !== "undefined"
-        ? (globalThis as { localStorage?: Storage }).localStorage
-        : undefined;
+    const storage = getBrowserLocalStorage();
     if (!storage) return null;
     return storage.getItem(storageKey);
   } catch {
@@ -146,4 +164,31 @@ export function storageSnapshotChanged(
   const current = captureStorageSnapshot(storageKey);
   if (snapshot == null && current == null) return false;
   return snapshot !== current;
+}
+
+/**
+ * Serialized snapshot of ONE record (by id) inside a `{version, records}` or
+ * array payload; null when the key or record is absent. Used so that edits of
+ * different records in other tabs are not reported as conflicts.
+ */
+export function captureRecordSnapshot(
+  storageKey: string,
+  recordId: string,
+): string | null {
+  const raw = captureStorageSnapshot(storageKey);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as { records?: unknown } | unknown[];
+    const list = Array.isArray(parsed)
+      ? parsed
+      : Array.isArray((parsed as { records?: unknown }).records)
+        ? ((parsed as { records: unknown[] }).records)
+        : [];
+    const found = list.find(
+      (r) => !!r && typeof r === "object" && (r as { id?: unknown }).id === recordId,
+    );
+    return found ? JSON.stringify(found) : null;
+  } catch {
+    return null;
+  }
 }

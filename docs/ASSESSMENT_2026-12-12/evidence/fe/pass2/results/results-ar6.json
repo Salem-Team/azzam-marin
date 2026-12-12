@@ -1,0 +1,93 @@
+{
+ "fx-save": {
+  "toasts": [
+   "تم حفظ سعر الصرف — أصبح السعر المعتمد"
+  ],
+  "head": "أسعار الصرف سعر الدولار المعتمد · سجل الأسعار · أساس إعادة التسعير استيراد تصدير تحديث السعر سعر الدولار المعتمد 48.75 ساري من ⁧12 ديسمبر 2026⁩ التغير عن السابق",
+  "errors": [],
+  "shot": "shots/ar6-fx-save.png"
+ },
+ "bulk": {
+  "seq": [
+   "التالي",
+   "التالي",
+   "التالي",
+   "التالي",
+   "حفظ المعاينة"
+  ],
+  "links": [
+   "/bulk-price-updates/bpu-0001",
+   "/bulk-price-updates/bpu-0002"
+  ],
+  "apply": [
+   "تم تحديث 2 سعر في PL-RETAIL."
+  ],
+  "status": "التحديث الجماعي للأسعار bpu-0002 +5% مطبق PL-RETAIL قائمة الأسعار كاملة ⁧12 ديسمبر 2026 • 1:51 م⁩ · أحمد عزام فتح قائمة الأسعار سجل الأسعار الأسطر 2 ضمن النطاق:",
+  "errors": [],
+  "shot": "shots/ar6-bulk.png"
+ },
+ "transfer": {
+  "from": "المخزن الرئيسي\nWH-MAIN",
+  "to": "مخزن قطع الغيار الجديدة\nWH-NEW",
+  "item": "بطارية بحرية 12 فولت / ITM-0002 · 39 PCS",
+  "toasts": [
+   "تم ترحيل التحويل."
+  ],
+  "links": [
+   "/stock-transfers/ui-batch-7bcd9e87-a05f-4a9b-8ad5-c628899c5962"
+  ],
+  "errors": [],
+  "shot": "shots/ar6-transfer.png"
+ },
+ "adjustment": {
+  "wh": "المخزن الرئيسي\nWH-MAIN",
+  "item": "بطارية بحرية 12 فولت / ITM-0002",
+  "toasts": [
+   "تم ترحيل العملية إلى سجل المخزون."
+  ],
+  "still": true,
+  "msgs": null,
+  "rows": 1,
+  "links": [
+   "/stock-movements/stm-14-mxkcu0dd"
+  ],
+  "errors": [],
+  "shot": "shots/ar6-adjustment.png"
+ },
+ "return": {
+  "inv": "SI-REF-035 / نادي البحر الأحمر لليخوت · ",
+  "form": "BUTTON||button| ;; BUTTON|فاتورة مرحّلة|listbox|SI-REF-035/نادي البحر ال ;; BUTTON|مخزن الاستلام|listbox|المخزن الرئيسي/WH-MAIN ;; INPUT||date|2026-12-12 ;; BUTTON||button|الكل ;; BUTTON||button|مسح ;; INPUT|كمية الإرجاع — ITM-0005|text|0 ;; BUTTON||button|الكل ;; BUTTON||button|قابل للبيع ;; BUTTON||button|تالف ;; BUTTON||button|حجر / فحص ;; INPUT|كمية الإرجاع — ITM-0006|text|0 ;; BUTTON||button|الكل ;; BUTTON||button|قابل للبيع ;; BUTTON||button|تالف ;; BUTTON||button|حجر / فحص ;; INPUT||text|مثال: قطعة خاطئة، عيب صن ;; TEXTAREA||textarea|اختياري ;; BUTTON||button|إلغاء ;; BUTTON||button|حفظ كمسودة",
+  "toasts": [
+   "أدخل كمية إرجاع لصنف واحد على الأقل.",
+   "أدخل سبب الإرجاع."
+  ],
+  "url": "/sales-returns",
+  "still": true,
+  "msgs": [
+   "أدخل كمية إرجاع لصنف واحد على الأقل.",
+   "أدخل سبب الإرجاع."
+  ],
+  "links": [],
+  "errors": [
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e",
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e"
+  ],
+  "shot": "shots/ar6-return.png"
+ },
+ "item-create": {
+  "seq": [
+   "متابعة",
+   "متابعة",
+   "متابعة",
+   "متابعة",
+   "حفظ الصنف",
+   "تفاصيل الصنف"
+  ],
+  "toasts": [],
+  "url": "/items/ITM-0011",
+  "still": false,
+  "msgs": null,
+  "errors": [],
+  "shot": "shots/ar6-item-create.png"
+ }
+}

@@ -12,7 +12,7 @@ import type {
 import type { DateRangeValue } from "@/lib/date-range";
 import { isoDateInRange } from "@/lib/date-range";
 import { listLowStockRows } from "@/lib/inventory-low-stock";
-import type { StockMovement, StockMovementType } from "@/lib/inventory-stock-store";
+import { movementDirection, type StockMovement, type StockMovementType } from "@/lib/inventory-stock-store";
 import {
   buildInventoryBalanceRows,
   buildWarehouseLowStockRows,
@@ -701,8 +701,10 @@ function isOutbound(type: StockMovementType): boolean {
 
 /** Signed delta for ledger replay. Adjustments return null (sign unknown on record). */
 export function movementSignedDelta(m: StockMovement): number | null {
-  if (m.type === "receipt" || m.type === "transfer_in") return m.qty;
-  if (m.type === "issue" || m.type === "transfer_out") return -m.qty;
+  const dir = movementDirection(m);
+  if (dir === "in") return m.qty;
+  if (dir === "out") return -m.qty;
+  // Legacy unsigned adjustment with no reliable signal — never invent a sign.
   return null;
 }
 

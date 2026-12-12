@@ -1,0 +1,14 @@
+PASS [TA2-FY close snapshot] inventory qty as of 2025-12-31 = 0 (stock received 2026-12) :: expected=0 actual=0
+FAIL [TA2-FY close snapshot] cash USD as of 2025-12-31 = 0 (receipt dated 2026-03-01) :: expected=0 actual=700
+PASS [TA2-FY close snapshot] back-dated close is flagged partial :: expected="partial" actual="partial"
+PASS [TA2-FY opening] opening for FY2026 created :: expected=true actual=true
+INFO [TA2-FY opening] FY2026 opening cash usd (expected 0 as of 2025-12-31) :: {"usd":700,"egp":0}
+PASS [AM-27] duplicate FY code refused :: expected="throw:code-taken" actual="throw:code-taken"
+FAIL [AM-57] FY with impossible date 2031-13-45 refused :: expected="throw:*" actual="ok"
+INFO [BP-03] rules :: [["selling_price_change",null,null,"active"],["purchase_invoice_above_threshold",100000,null,"active"],["discount_above_threshold",10,null,"active"]]
+FAIL [BP-03] 150,000 EGP PI without approval is refused by the store :: expected="throw:*" actual="ok"
+INFO [BP-03] PI status after post attempt :: "posted"
+FAIL [AM-22] requester cannot approve own request :: expected=true actual=false
+INFO [AM-22] status/approver :: ["approved","user-ahmed-azzam",null]
+
+SUMMARY: 4/8 pass, 4 fail

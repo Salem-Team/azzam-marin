@@ -2,8 +2,19 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 
 import {
+  createAlertRule,
+  EMPTY_ALERT_RULE_FORM,
+  getAlertRuleById,
+  listAlertRules,
+  ruleFormValues,
+  setAlertRuleStatus,
+  updateAlertRule,
+} from "@/lib/alert-rules-store";
+import {
   __resetSmartAlertsStateForTests,
   acknowledgeSmartAlert,
+  refreshSmartAlerts,
+  reopenSmartAlert,
   computeSmartAlerts,
   dismissSmartAlert,
   getAlertDisposition,
@@ -109,5 +120,71 @@ describe("smart-alerts", () => {
       listSmartAlertFeed().filter((a) => a.key === key).length,
       0,
     );
+  });
+
+  it("seeds one interim default rule per type/scope", () => {
+    const rules = listAlertRules();
+    assert.equal(rules.length, 5);
+    assert.ok(rules.every((r) => r.status === "active"));
+    const apDue = rules.find((r) => r.type === "due_invoice" && r.scope === "purchase")!;
+    assert.equal(apDue.leadDays, SMART_ALERT_INTERIM_THRESHOLDS.daysBeforeDue);
+  });
+
+  it("rejects a second active rule for the same type/scope", () => {
+    assert.throws(
+      () => createAlertRule({ ...EMPTY_ALERT_RULE_FORM, nameEn: "Dup", type: "low_stock", scope: "all" }),
+      /duplicate-active/,
+    );
+    const inactive = createAlertRule({ ...EMPTY_ALERT_RULE_FORM, nameEn: "Spare", type: "low_stock", scope: "all", status: "inactive" });
+    assert.equal(inactive.status, "inactive");
+  });
+
+  it("validates critical days against grace days", () => {
+    const ar = listAlertRules().find((r) => r.type === "overdue_ar")!;
+    assert.throws(
+      () => updateAlertRule(ar.id, { ...ruleFormValues(ar), graceDays: 10, criticalDays: 5 }),
+      /critical-before-grace/,
+    );
+  });
+
+  it("deactivating a rule stops its alerts; out_only mode filters low stock", () => {
+    createItem(itemForm({ minStock: "10" }));
+    assert.ok(computeSmartAlerts("2099-01-01").some((a) => a.type === "low_stock"));
+    const stock = listAlertRules().find((r) => r.type === "low_stock")!;
+    updateAlertRule(stock.id, { ...ruleFormValues(stock), stockMode: "out_only" });
+    const out = computeSmartAlerts("2099-01-01").filter((a) => a.type === "low_stock");
+    assert.ok(out.every((a) => a.severity === "critical"));
+    setAlertRuleStatus(stock.id, "inactive");
+    assert.equal(getAlertRuleById(stock.id)!.status, "inactive");
+    assert.equal(computeSmartAlerts("2099-01-01").filter((a) => a.type === "low_stock").length, 0);
+  });
+
+  it("keeps first-detected time and records a stamped history", () => {
+    createItem(itemForm());
+    const first = refreshSmartAlerts("2099-01-01");
+    const row = first.rows.find((r) => r.type === "low_stock")!;
+    assert.equal(row.history[0]!.action, "detected");
+    assert.equal(row.history[0]!.actor, null);
+    acknowledgeSmartAlert(row.key, "Ordered from supplier");
+    reopenSmartAlert(row.key);
+    const again = refreshSmartAlerts("2099-01-01").rows.find((r) => r.key === row.key)!;
+    assert.equal(again.firstSeenAt, row.firstSeenAt);
+    assert.equal(again.status, "open");
+    const ack = again.history.find((e) => e.action === "acknowledged")!;
+    assert.ok(ack.actor?.userId);
+    assert.equal(ack.note, "Ordered from supplier");
+    assert.ok(/T\d{2}:\d{2}:\d{2}/.test(ack.at));
+  });
+
+  it("marks cleared conditions as resolved without deleting history", () => {
+    createItem(itemForm());
+    const key = refreshSmartAlerts("2099-01-01").rows.find((r) => r.type === "low_stock")!.key;
+    const stock = listAlertRules().find((r) => r.type === "low_stock")!;
+    setAlertRuleStatus(stock.id, "inactive");
+    const resolved = refreshSmartAlerts("2099-01-01").rows.find((r) => r.key === key)!;
+    assert.equal(resolved.status, "resolved");
+    assert.ok(resolved.resolvedAt);
+    assert.equal(resolved.history.at(-1)!.action, "resolved");
+    assert.equal(listItems().length, 1);
   });
 });

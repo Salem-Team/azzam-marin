@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { scheduleStoreEmit } from "@/lib/browser-entity-store";
+import { getBrowserLocalStorage, scheduleStoreEmit } from "@/lib/browser-entity-store";
 
 import { getItemById } from "@/lib/items-store";
 import {
@@ -419,7 +419,7 @@ export function __resetItemSupplierStoreForTests(
   lastPersistError = null;
   if (canUseBrowserStorage()) {
     try {
-      globalThis.localStorage?.removeItem(
+      getBrowserLocalStorage()?.removeItem(
         "azzam-marine:item-suppliers:v1",
       );
     } catch {

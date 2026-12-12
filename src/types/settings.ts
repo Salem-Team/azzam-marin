@@ -71,6 +71,9 @@ export interface SettingsUserFormValues {
 
 export interface HardwareIntegrationSettings {
   barcodeScannerModel: string;
+  /** Annex §التكامل مع الأجهزة: Invoice Printer (OS printer name — printed via the browser dialog). */
+  invoicePrinterName: string;
+  /** Barcode / label printer host or name. */
   labelPrinterHost: string;
   scaleComPort: string;
   cashDrawerEnabled: boolean;

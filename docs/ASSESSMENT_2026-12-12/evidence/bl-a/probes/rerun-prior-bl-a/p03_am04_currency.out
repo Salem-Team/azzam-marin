@@ -1,0 +1,40 @@
+FAIL [AM-04/profit-by-item(lib)] itemB revenue in USD-eq 100 (not 4850) :: expected=100 actual=4850
+FAIL [AM-04/profit-by-customer(lib)] customer revenue 200 USD-eq :: expected=200 actual=4950
+FAIL [AM-04/profit-by-customer(lib)] margin 85% :: expected=85 actual=99.39393939393939
+INFO profit-by-supplier(lib) rows: []
+PASS [AM-04/profit-report(lib, used by partners+fiscal-year)] revenue 200 :: expected=200 actual=200
+PASS [AM-04/sales-report-hub] totals net sales USD 200 :: expected="ok(200)" actual="ok(200)"
+PASS [AM-04/sales-by-customer(hub)] customer net 200 :: expected=200 actual=200
+PASS [AM-04/sales-report-hub EGP] totals in EGP 9700 :: expected=9700 actual=9700
+PASS [AM-04/profit-hub totals] net sales 200 :: expected=200 actual=200
+PASS [AM-04/profit-hub totals] gross profit 170 :: expected=170 actual=170
+PASS [AM-04/profit-hub by item] itemB net 100 :: expected=100 actual=100
+PASS [AM-04/profit-hub by customer] customer net 200 :: expected=200 actual=200
+PASS [AM-04/sales-invoice summary(hub)] netSalesUsd 200 :: expected=200 actual=200
+PASS [AM-04/sales-invoice summary(hub)] outstandingUsd 200 :: expected=200 actual=200
+PASS [AM-04/customer list balance(hub)] outstanding split USD 100 / EGP 4850 :: expected={"USD":100,"EGP":4850} actual={"USD":100,"EGP":4850}
+PASS [AM-04/customer list(hub)] periodNetSales USD-eq 200 :: expected=200 actual=200
+FAIL [AM-04/finance-balances customer] invoicedTotal (mixed legacy field) :: expected="ok(200)" actual="RAW-SUM 4950"
+INFO sales-reports-analytics kpis {"postedEgp":9700,"postedCount":2,"draftCount":0,"cancelledCount":0,"invoiceCount":2,"customerCount":1,"avgPostedEgp":4850,"netQtySold":{"from":"2026-02-01","to":"2026-02-28"}}
+PASS [AM-04/supplier totals(hub)] periodPurchases USD-eq 200 :: expected=200 actual=200
+PASS [AM-04/supplier totals(hub)] outstanding split :: expected={"USD":100,"EGP":4850} actual={"USD":100,"EGP":4850}
+INFO supplier hub row keys: supplierId,code,nameEn,nameAr,status,countryCode,category,phone,email,taxId,periodPurchases,periodInvoiceCount,periodPayments,outstanding,advance,overdue,worstBucket,openOrders,lastTransaction
+INFO exportSuppliersCsv (lib):
+id,code,name,country,category,taxId,phone,email,status,totalPurchasesUSD,balanceUSD,lastTransactionDate
+sup-a,SUP-A,"Sup SUP-A",EG,spareParts,,,,active,4950,100,2026-12-12
+FAIL [AM-04/supplier CSV(lib exportSuppliersCsv)] totalPurchasesUSD column not 4950 :: expected=true actual=false
+PASS [AM-04/price-history summarize] mixed currency flagged (UI suppresses min/max/avg) :: expected="mixed" actual="mixed"
+INFO price-history raw stats (lib): {"min":12,"max":485,"avg":248.5}
+INFO supplier-prices hub currencies: ["EGP","USD"] series: item-001|EGP|1;item-001|USD|1;item-003|USD|1;item-003|EGP|1
+PASS [AM-04/supplier-prices-overview] series split per currency (2 series for itemC/sup2) :: expected=2 actual=2
+PASS [AM-04/sales-returns-hub] creditUsd 200 :: expected=200 actual=200
+PASS [AM-04/sales-returns-hub] creditByCurrency :: expected={"USD":100,"EGP":4850} actual={"USD":100,"EGP":4850}
+PASS [AM-04/sales-returns-hub] returnRatePct 100 :: expected=100 actual=100
+INFO returns hub topCustomers[0]: {"customerId":"cus-alexandria-marine","nameEn":"Alexandria Marine Services","nameAr":"خدمات الإسكندرية البحرية","documents":2,"creditUsd":200}
+INFO returns hub topItems: [{"itemId":"item-002","itemCode":"ITM-B","nameEn":"ITM-B","nameAr":"ITM-B","units":1,"creditUsd":100},{"itemId":"item-001","itemCode":"ITM-A","nameEn":"ITM-A","nameAr":"ITM-A","units":1,"creditUsd":100}]
+PASS [AM-04/partner capital] total capital EGP base 9700 :: expected=9700 actual=9700
+PASS [AM-04/partner ownership] 50/50 :: expected=[50,50] actual=[50,50]
+FAIL [NEW-PARTNER-DIST-CCY] USD 1000 distribution -> P1 unpaid entitlement in EGP base 24250 (=500 USD x 48.5) :: expected=24250 actual=500
+INFO profitability-dashboard(lib) keys period,granularity,buckets,totals,netProfitAvailable,dimensions
+
+SUMMARY: 21/27 pass, 6 fail

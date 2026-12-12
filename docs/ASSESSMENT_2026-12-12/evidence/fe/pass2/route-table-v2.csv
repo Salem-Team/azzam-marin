@@ -1,0 +1,118 @@
+route,pass1_result,pass2_class,pass2_ui,defects,evidence
+/alerts,FAIL,FUNCTIONAL,FAIL,FE-01,list filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json); ack from record
+/alerts/[key],PASS,FUNCTIONAL,PASS,,acknowledge EN+AR
+/alerts/rules/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; rule edit not exercised
+/approvals,PASS,FUNCTIONAL,FAIL,FE-14,raise request EN+AR; filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/approvals/[id],NOT TESTED,FUNCTIONAL,PASS,,"NEW: reached via list; approve (EN), reject (AR)"
+/approvals/rules/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; rule edit not exercised
+/audit-log,PASS,FUNCTIONAL,PASS,,read-only: filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/audit-log/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; entry values not checked
+/automatic-repricing,FAIL,IMPLEMENTED_ONLY,FAIL,FE-01,filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json); rule create not exercised
+/automatic-repricing/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders
+/bank-accounts,PASS,IMPLEMENTED_ONLY,PASS,,filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json); no create/edit exercised
+/bank-accounts/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders
+/bulk-price-updates,PASS,FUNCTIONAL,PASS,,create wizard EN+AR; filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/bulk-price-updates/[id],PASS,FUNCTIONAL,PASS,,confirm & apply EN+AR; prices 17.50->18.38 verified
+/cashboxes,PASS,IMPLEMENTED_ONLY,PASS,,filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/cashboxes/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders
+/containers,PASS,BROKEN,FAIL,"FE-19,FE-20",New shipment saves (toast SHP-0013) but board/KPIs never show new shipments; filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/containers/[id],NOT TESTED,NOT_REACHABLE,n/a,FE-20,NO in-app link (board links to /import-shipments/*). Direct URL renders; stage move EN+AR works
+/cross-reference,FAIL,IMPLEMENTED_ONLY,FAIL,FE-01,filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/cross-reference/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders
+/customer-balances,PASS,FUNCTIONAL,PASS,,read-only: filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/customers,FAIL,FUNCTIONAL,FAIL,FE-01,create/edit/delete EN+AR; filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/customers/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; record actions not exercised
+/dashboard,FAIL,IMPLEMENTED_ONLY,FAIL,"AM-17,AM-54,FE-09,UI-N07",date range + links work; KPI values not value-checked
+/exchange-rates,FAIL,FUNCTIONAL,FAIL,"FE-01,FE-16","update rate EN+AR, validation EN+AR; filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)"
+/exchange-rates/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders
+/finance,PASS,IMPLEMENTED_ONLY,PASS,,hub links work
+/fiscal-years,PASS,FUNCTIONAL,PASS,,create EN+AR
+/fiscal-years/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; close not exercised
+/goods-receipts,PASS,FUNCTIONAL,PASS,,receive goods (post) EN+AR; filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/goods-receipts/[id],NOT TESTED,IMPLEMENTED_ONLY,FAIL,FE-18,NEW: reached via list; Edit/Reverse not exercised
+/import-costs,PASS,FUNCTIONAL,PASS,,worksheet create+submit EN+AR; filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/import-costs/[id],NOT TESTED,FUNCTIONAL,FAIL,FE-18,NEW: approve & apply + post to stock EN+AR; 355 / 35.50 verified
+/import-shipments,FAIL,FUNCTIONAL,FAIL,FE-01,create EN+AR; filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/import-shipments/[id],PASS,FUNCTIONAL,FAIL,FE-13,update stage EN+AR
+/items,FAIL,FUNCTIONAL,FAIL,UI-N05,"create (EN p1, AR p2); search/filter/sort/export/import"
+/items/[itemCode],PASS,FUNCTIONAL,PASS,,"edit wizard, deactivate/activate EN+AR"
+/low-stock,PASS,FUNCTIONAL,PASS,,read-only: filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/marine-engines,FAIL,IMPLEMENTED_ONLY,FAIL,FE-01,filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json); create not exercised
+/marine-engines/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders
+/,PASS,IMPLEMENTED_ONLY,FAIL,"AM-17,AM-54,FE-09,UI-N07",same as /dashboard
+/partners,PASS,FUNCTIONAL,FAIL,FE-01,add partner EN+AR; filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/partners/[id],NOT TESTED,FUNCTIONAL,PASS,,NEW: contribution + deactivate EN+AR
+/price-history,PASS,FUNCTIONAL,FAIL,FE-01,read-only log; entries appear after bulk apply EN+AR; filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/price-history/[id],NOT TESTED,FUNCTIONAL,FAIL,FE-17,NEW: reached via list; old/new/%/FX/user/time/source verified EN+AR
+/price-lists,FAIL,IMPLEMENTED_ONLY,FAIL,FE-01,filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/price-lists/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders
+/products,FAIL,IMPLEMENTED_ONLY,FAIL,UI-N05,alias of items list; search/export/import EN+AR
+/products/[partNumber],NOT TESTED,NOT_REACHABLE,n/a,FE-12,"no in-app link; direct URL redirects (CAT-1R0750->/spare-parts/sp-006, ITM-0004->/items/ITM-0004, unknown->/items silently)"
+/purchase-invoices,FAIL,FUNCTIONAL,FAIL,"FE-01,UI-N06",4-step wizard create EN+AR; filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/purchase-invoices/[id],NOT TESTED,FUNCTIONAL,PASS,,"NEW: post EN+AR, void (EN), pay supplier (EN)"
+/purchase-orders,FAIL,IMPLEMENTED_ONLY,FAIL,UI-N02,legacy read-only list; export EN+AR
+/purchase-orders/[id],NOT TESTED,IMPLEMENTED_ONLY,FAIL,FE-18,"NEW: reached via PI ""Commitment PO"" link; legacy read-only"
+/purchases/[id],NOT TESTED,NOT_REACHABLE,n/a,FE-12,"no in-app link; direct URL /purchases/pi-0001->/purchase-invoices/pi-0001; PO id -> ""not found"""
+/quotations,PASS,FUNCTIONAL,PASS,,create EN+AR
+/quotations/[id],PASS,FUNCTIONAL,PASS,,"send, accept, convert to invoice EN+AR"
+/receipts-payments,FAIL,FUNCTIONAL,FAIL,"FE-11,UI-N01",receipt create EN+AR; filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/receipts-payments/[id],PASS,FUNCTIONAL,PASS,,post + void EN+AR
+/reports/financial,FAIL,IMPLEMENTED_ONLY,FAIL,"UI-N02,UI-N08",filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json); figures not value-checked
+/reports/financial/ap-aging,PASS,IMPLEMENTED_ONLY,PASS,,renders; filters/export/drill EN+AR; figures not value-checked
+/reports/financial/ar-aging,FAIL,IMPLEMENTED_ONLY,FAIL,FE-07,filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/reports/financial/bank-movement,PASS,IMPLEMENTED_ONLY,PASS,,renders; filters/export/drill EN+AR; figures not value-checked
+/reports/financial/cash-flow,PASS,IMPLEMENTED_ONLY,PASS,,renders; filters/export/drill EN+AR; figures not value-checked
+/reports/financial/cash-movement,PASS,IMPLEMENTED_ONLY,PASS,,renders; filters/export/drill EN+AR; figures not value-checked
+/reports/financial/customer-statements,PASS,IMPLEMENTED_ONLY,PASS,,renders; filters/export/drill EN+AR; figures not value-checked
+/reports/financial/customer-statements/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; figures not value-checked
+/reports/financial/supplier-statements,PASS,IMPLEMENTED_ONLY,PASS,,renders; filters/export/drill EN+AR; figures not value-checked
+/reports/financial/supplier-statements/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; figures not value-checked
+/reports/inventory,PASS,IMPLEMENTED_ONLY,PASS,,renders; filters/export/drill EN+AR; figures not value-checked
+/reports/inventory/items/[id],FAIL,IMPLEMENTED_ONLY,FAIL,AM-63,renders
+/reports/inventory/periods/[key],NOT TESTED,IMPLEMENTED_ONLY,PASS,,NEW: reached by clicking a trend bar (EN+AR); figures not checked
+/reports/inventory/warehouses/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; figures not value-checked
+/reports/profit,PASS,IMPLEMENTED_ONLY,PASS,,renders; filters/export/drill EN+AR; figures not value-checked
+/reports/profit/brands/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; figures not value-checked
+/reports/profit/categories/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; figures not value-checked
+/reports/profit/customers/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; figures not value-checked
+/reports/profit/items/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; figures not value-checked
+/reports/profit/periods/[key],PASS,IMPLEMENTED_ONLY,PASS,,renders; figures not value-checked
+/reports/profitability-dashboard,PASS,IMPLEMENTED_ONLY,PASS,,renders; filters/export/drill EN+AR; figures not value-checked
+/reports/purchasing-import,PASS,IMPLEMENTED_ONLY,PASS,,renders; filters/export/drill EN+AR; figures not value-checked
+/reports/purchasing-import/items/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; figures not value-checked
+/reports/purchasing-import/periods/[key],NOT TESTED,IMPLEMENTED_ONLY,PASS,,NEW: reached by clicking a trend bar / link (EN+AR); figures not checked
+/reports/purchasing-import/shipments/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; figures not value-checked
+/reports/purchasing-import/suppliers/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; figures not value-checked
+/reports/sales,PASS,IMPLEMENTED_ONLY,PASS,,renders; filters/export/drill EN+AR; figures not value-checked
+/reports/sales/customers/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; figures not value-checked
+/reports/sales/items/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; figures not value-checked
+/reports/sales/periods/[key],PASS,IMPLEMENTED_ONLY,PASS,,renders; figures not value-checked
+/sales-invoices,FAIL,FUNCTIONAL,FAIL,FE-01,create EN+AR; filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/sales-invoices/[id],PASS,FUNCTIONAL,PASS,,post + cancel EN+AR
+/sales-returns,FAIL,FUNCTIONAL,FAIL,UI-N03,create EN+AR
+/sales-returns/[id],PASS,FUNCTIONAL,PASS,,post EN+AR
+/settings/backup,FAIL,IMPLEMENTED_ONLY,FAIL,"AM-63,FE-07",open demo workspace (EN); backup/restore = CR
+/settings/company,FAIL,IMPLEMENTED_ONLY,FAIL,UI-N03,no save path exercised
+/settings/cost-visibility,FAIL,IMPLEMENTED_ONLY,FAIL,"FE-04,FE-07","admin switches disabled, no reason shown; other roles not exercised"
+/settings/document-numbering,PASS,FUNCTIONAL,PASS,,edit + save EN+AR
+/settings/hardware,FAIL,IMPLEMENTED_ONLY,FAIL,UI-N03,CR-dependent; Test button only
+/settings/languages,PASS,IMPLEMENTED_ONLY,PASS,,renders; language switched via shell
+/settings/users,PASS,IMPLEMENTED_ONLY,PASS,,search/drill only
+/settings/users/[id],FAIL,IMPLEMENTED_ONLY,FAIL,"FE-07,UI-N03",renders
+/spare-parts,FAIL,IMPLEMENTED_ONLY,FAIL,FE-01,filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/spare-parts/[id],FAIL,IMPLEMENTED_ONLY,FAIL,AM-63,renders
+/stock-adjustments,PASS,FUNCTIONAL,PASS,,"receipt op (EN p1, AR p2); over-stock issue rejected EN+AR"
+/stock-movements,PASS,FUNCTIONAL,PASS,,read-only: filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/stock-movements/[id],FAIL,IMPLEMENTED_ONLY,FAIL,AM-63,renders
+/stock-transfers,PASS,FUNCTIONAL,PASS,,"post transfer (EN p1, AR p2)"
+/stock-transfers/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders
+/stocktaking,PASS,FUNCTIONAL,PASS,,create EN+AR
+/stocktaking/[id],PASS,FUNCTIONAL,PASS,,count->complete->submit->approve->post EN+AR
+/supplier-balances,PASS,FUNCTIONAL,PASS,,read-only: filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/supplier-payments/[id],NOT TESTED,NOT_REACHABLE,n/a,FE-12,"no in-app link; direct URL -> /receipts-payments?rp=<id> (list, not the record)"
+/supplier-purchase-prices,FAIL,IMPLEMENTED_ONLY,FAIL,FE-01,filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/supplier-purchase-prices/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders
+/suppliers,FAIL,FUNCTIONAL,FAIL,FE-01,create/edit/deactivate/delete EN+AR; filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)
+/suppliers/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders; record actions not exercised
+/warehouses,PASS,FUNCTIONAL,PASS,,create EN+AR
+/warehouses/[id],PASS,IMPLEMENTED_ONLY,PASS,,renders

@@ -1,274 +1,349 @@
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   Activity,
   ArrowLeft,
-  CalendarDays,
+  BarChart3,
+  CalendarClock,
+  Check,
   Copy,
+  Cog,
   FileText,
+  FolderOpen,
   Gauge,
   GitCompareArrows,
+  HandCoins,
   LayoutDashboard,
+  Layers,
   Link2,
+  Link2Off,
+  ListChecks,
   MoreHorizontal,
   Package,
+  PieChart as PieIcon,
   Pencil,
-  ShoppingCart,
+  Power,
+  ReceiptText,
   Ship,
+  StickyNote,
+  Trash2,
+  TrendingUp,
+  Undo2,
   type LucideIcon,
 } from "lucide-react";
 
+import { ChartFrame } from "@/components/dashboard/chart-frame";
+import { DashboardCard } from "@/components/dashboard/dashboard-card";
+import { DonutChartPanel } from "@/components/dashboard/donut-chart-panel";
+import { KpiTile } from "@/components/dashboard/kpi-tile";
+import { BANNER_BUTTON_CLASS, BANNER_GHOST_BUTTON_CLASS, ModuleBanner } from "@/components/dashboard/module-banner";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { ItemCountryFlag } from "@/components/items/item-country-flag";
+import { ItemDocumentsPanel } from "@/components/items/item-documents-panel";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { EngineCompatibilityReviewPanel } from "@/components/marine-engines/engine-compatibility-panel";
 import { EngineDeleteDialog } from "@/components/marine-engines/engine-delete-dialog";
-import {
-  EngineFormDialog,
-  type EngineFormSubmitPayload,
-} from "@/components/marine-engines/engine-form-dialog";
+import { EngineAvatar } from "@/components/marine-engines/engines-directory";
+import { EngineFormDialog, type EngineFormSubmitPayload } from "@/components/marine-engines/engine-form-dialog";
 import { EngineStatusDialog } from "@/components/marine-engines/engine-status-dialog";
+import { PartThumb, SPARE_HEALTH_COLORS, StockMeter } from "@/components/spare-parts/spare-part-visuals";
 import { DropdownPanel } from "@/components/ui/dropdown-panel";
+import { RecordCardLink, RecordTableRow, StretchedRecordLink } from "@/components/ui/record-row";
 import { ToastProvider, useToast } from "@/components/ui/toast";
-import { useItemImageSrc } from "@/hooks/use-item-image-src";
+import { AM_CHART_PALETTE } from "@/config/chart-palette";
 import { tc, type CatalogKey } from "@/i18n/catalog";
-import {
-  activityActorDisplayName,
-  activityActorDisplayRole,
-  currentActivityActor,
-} from "@/lib/activity-actor";
+import { teh, type EngineHubKey } from "@/i18n/engine-hub";
+import { tsp } from "@/i18n/spare-hub";
+import { activityActorDisplayName, activityActorDisplayRole, currentActivityActor } from "@/lib/activity-actor";
 import { cn } from "@/lib/cn";
-import { formatDateTime, formatIsoDate, formatMoney } from "@/lib/format";
-import { getItemById } from "@/lib/items-store";
+import { canViewCostClass } from "@/lib/cost-visibility";
+import type { DateRangeValue } from "@/lib/date-range";
+import { useEngineCompatibilityLinks } from "@/lib/engine-compatibility-store";
+import { useExchangeRates } from "@/lib/exchange-rates-store";
+import { formatCount, formatDateTime, formatEgp, formatEgpCompact, formatIsoDate, formatShare } from "@/lib/format";
+import { useWarehouseStock } from "@/lib/inventory-stock-store";
+import { resolveItemOnHand } from "@/lib/item-on-hand";
+import { useItems, useItemsHydrated } from "@/lib/items-store";
 import {
-  alternativePartsForEngine,
-  countCompatibleSparesForEngine,
-  type EngineAlternativeRow,
-} from "@/lib/marine-engines/engine-relationships";
-import {
-  countRelatedSalesForEngine,
-  relatedSalesForEngine,
-  type EngineRelatedSaleRow,
-} from "@/lib/marine-engines/engine-related-sales";
+  ENGINE_AVAILABILITY_ORDER,
+  buildEngineSummaries,
+  engineAgeYears,
+  engineLabel,
+  engineSalesTrend,
+  hpToKw,
+  modelPartsForEngine,
+  salesDocumentsOf,
+  type EngineAlternative,
+  type EngineSalesDocumentRow,
+  type EngineSummary,
+  type ModelParts,
+} from "@/lib/marine-engines/engines-overview";
 import {
   appendMarineEngineLinkActivity,
   deactivateMarineEngine,
   getLastEnginePersistError,
-  getMarineEngineById,
   setMarineEngineStatus,
   updateMarineEngine,
   useMarineEngines,
+  useMarineEnginesHydrated,
 } from "@/lib/marine-engines-store";
 import {
   itemDetailsHref,
+  marineEngineDetailsHref,
+  salesInvoiceDetailsHref,
+  salesReturnsHref,
   sparePartDetailsHref,
 } from "@/lib/record-routes";
 import { useSalesInvoices } from "@/lib/sales-invoices-store";
-import { effectiveSpareOnHandQty } from "@/lib/spare-parts-display";
+import { useSalesReturns } from "@/lib/sales-returns-store";
 import {
-  deleteMarineEngineAndUnlink,
-  sparePartsCompatibleWithEngine,
-  syncEngineCompatibleSpares,
-  useSpareParts,
-} from "@/lib/spare-parts-store";
+  buildSpareSalesPerformance,
+  classifySpareStock,
+  monthsInRange,
+  spareSalesTotals,
+  type SpareSalesRow,
+} from "@/lib/spare-parts-overview";
+import { deleteMarineEngineAndUnlink, syncEngineCompatibleSpares, useSpareParts, useSparePartsHydrated } from "@/lib/spare-parts-store";
+import { useClientMounted } from "@/lib/use-client-mounted";
 import { getCountryLabel } from "@/lib/world-countries";
 import { useLocale } from "@/providers/locale-provider";
-import type {
-  CatalogItem,
-  MarineEngineRecord,
-  MarineEngineStatusId,
-  SparePartRecord,
-} from "@/types/catalog";
+import type { CatalogItem, MarineEngineRecord, MarineEngineStatusId, SparePartRecord } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
 
-type DetailTab =
-  | "overview"
-  | "documents"
-  | "sales"
-  | "alternatives"
-  | "parts"
-  | "activity";
+/* ─────────────────────────── tabs ─────────────────────────── */
 
-const TABS: {
-  id: DetailTab;
-  labelKey: CatalogKey;
-  shortKey: CatalogKey;
-  icon: LucideIcon;
-}[] = [
-  {
-    id: "overview",
-    labelKey: "engines.tab.overview",
-    shortKey: "engines.tabShort.overview",
-    icon: LayoutDashboard,
-  },
-  {
-    id: "documents",
-    labelKey: "engines.tab.documents",
-    shortKey: "engines.tabShort.documents",
-    icon: FileText,
-  },
-  {
-    id: "sales",
-    labelKey: "engines.tab.sales",
-    shortKey: "engines.tabShort.sales",
-    icon: ShoppingCart,
-  },
-  {
-    id: "alternatives",
-    labelKey: "engines.tab.alternatives",
-    shortKey: "engines.tabShort.alternatives",
-    icon: GitCompareArrows,
-  },
-  {
-    id: "parts",
-    labelKey: "engines.tab.parts",
-    shortKey: "engines.tabShort.parts",
-    icon: Link2,
-  },
-  {
-    id: "activity",
-    labelKey: "engines.tab.activity",
-    shortKey: "engines.tabShort.activity",
-    icon: Activity,
-  },
+type DetailTab = "overview" | "parts" | "alternatives" | "model" | "sales" | "documents" | "activity";
+
+const TABS: { id: DetailTab; label: EngineHubKey; icon: LucideIcon }[] = [
+  { id: "overview", label: "eh.tab.overview", icon: LayoutDashboard },
+  { id: "parts", label: "eh.tab.parts", icon: Link2 },
+  { id: "alternatives", label: "eh.tab.alternatives", icon: GitCompareArrows },
+  { id: "model", label: "eh.tab.model", icon: Layers },
+  { id: "sales", label: "eh.tab.sales", icon: TrendingUp },
+  { id: "documents", label: "eh.tab.documents", icon: FolderOpen },
+  { id: "activity", label: "eh.tab.activity", icon: Activity },
 ];
 
-function partDisplayName(part: SparePartRecord, locale: Locale): string {
-  const item = getItemById(part.itemId);
-  if (locale === "ar") return item?.nameAr || part.partNumber;
-  return item?.nameEn || part.partNumber;
+const TAB_IDS = TABS.map((t) => t.id) as string[];
+
+function parseTab(raw: string | null): DetailTab {
+  return raw && TAB_IDS.includes(raw) ? (raw as DetailTab) : "overview";
 }
+
+const TOOLTIP_STYLE = {
+  borderRadius: 8,
+  border: "1px solid var(--am-border-default)",
+  background: "var(--am-surface-raised)",
+  color: "var(--am-text-primary)",
+  fontSize: 12,
+  boxShadow: "var(--am-shadow-sm)",
+} as const;
+
+const TH =
+  "px-2.5 py-2.5 text-start text-[11px] font-bold uppercase tracking-[0.02em] text-[var(--am-text-secondary)] whitespace-nowrap";
+const THEAD = "bg-[color-mix(in_srgb,var(--am-blue-700)_5%,var(--am-surface-raised))]";
+
+function partName(part: SparePartRecord, item: CatalogItem | undefined, locale: Locale) {
+  if (locale === "ar") return item?.nameAr?.trim() || item?.nameEn?.trim() || part.partNumber;
+  return item?.nameEn?.trim() || item?.nameAr?.trim() || part.partNumber;
+}
+
+function monthLabel(month: string, locale: Locale) {
+  const [y, m] = month.split("-").map(Number);
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-US", { month: "short", numberingSystem: "latn" }).format(
+    new Date(y!, (m ?? 1) - 1, 1),
+  );
+}
+
+/** Trailing 12 calendar months ending today (fixed window — no date filter on record pages). */
+function trailingYear(): DateRangeValue {
+  const end = new Date();
+  return { start: new Date(end.getFullYear(), end.getMonth() - 11, 1), end, preset: "custom" } as DateRangeValue;
+}
+
+type OnHand = (item: CatalogItem | undefined) => { qty: number; source: "ledger" | "catalog-demo" };
+
+/* ─────────────────────────── page ─────────────────────────── */
 
 export function EngineDetailsView({ engineId }: { engineId: string }) {
   return (
     <ToastProvider>
-      <EngineDetailsInner engineId={engineId} />
+      <EngineRecord engineId={engineId} />
     </ToastProvider>
   );
 }
 
-function EngineDetailsInner({ engineId }: { engineId: string }) {
+function EngineRecord({ engineId }: { engineId: string }) {
   const { locale } = useLocale();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const toast = useToast();
+  const mounted = useClientMounted();
+
+  const engines = useMarineEngines();
+  const enginesHydrated = useMarineEnginesHydrated();
   const spareParts = useSpareParts();
+  const spareHydrated = useSparePartsHydrated();
+  const items = useItems();
+  const itemsHydrated = useItemsHydrated();
+  const balances = useWarehouseStock();
   const invoices = useSalesInvoices();
-  useMarineEngines();
-  const engine = getMarineEngineById(engineId);
-  const [tab, setTab] = useState<DetailTab>("overview");
+  const returns = useSalesReturns();
+  const compatLinks = useEngineCompatibilityLinks();
+  const rates = useExchangeRates();
+
+  const canSeeProfit = mounted ? canViewCostClass("profitability") : true;
+  const ready = mounted && enginesHydrated && spareHydrated && itemsHydrated;
+  const tab = parseTab(searchParams.get("tab"));
+
   const [formOpen, setFormOpen] = useState(false);
+  const [formStep, setFormStep] = useState<1 | 3>(1);
   const [formKey, setFormKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
-  const [statusTarget, setStatusTarget] = useState<MarineEngineStatusId | null>(
-    null,
-  );
+  const [statusOpen, setStatusOpen] = useState(false);
   const [statusSubmitting, setStatusSubmitting] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteSubmitting, setDeleteSubmitting] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const actionsRef = useRef<HTMLDivElement>(null);
-  const tablistRef = useRef<HTMLElement>(null);
   const actionsId = useId();
 
   useEffect(() => {
-    const active = tablistRef.current?.querySelector<HTMLElement>(
-      `[data-engine-tab="${tab}"]`,
+    if (!actionsOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setActionsOpen(false);
+    const onPointer = (e: MouseEvent) => {
+      if (!actionsRef.current?.contains(e.target as Node)) setActionsOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onPointer);
+    };
+  }, [actionsOpen]);
+
+  const rateAsOf = useMemo(() => {
+    const sorted = [...rates].sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate));
+    return (iso: string) => sorted.find((r) => r.effectiveDate <= iso)?.egpPerUsd ?? null;
+  }, [rates]);
+  const itemsById = useMemo(() => new Map(items.map((i) => [i.id, i] as const)), [items]);
+  const engine = ready ? engines.find((e) => e.id === engineId) : undefined;
+
+  const onHand = useMemo(() => {
+    const map = new Map<string, { qty: number; source: "ledger" | "catalog-demo" }>();
+    if (!ready) return map;
+    for (const part of spareParts) {
+      const r = resolveItemOnHand(itemsById.get(part.itemId));
+      map.set(part.itemId, { qty: r.qty, source: r.source });
+    }
+    return map;
+    // balances: recompute on any stock write.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, spareParts, itemsById, balances]);
+  const onHandOf: OnHand = (item) => (item && onHand.get(item.id)) || { qty: 0, source: "catalog-demo" };
+
+  const compatible = useMemo(
+    () => (engine ? spareParts.filter((p) => p.compatibleEngineIds.includes(engine.id)) : []),
+    [engine, spareParts],
+  );
+  // Trailing-year rows drive KPIs + trend; all-time rows drive the document list.
+  const salesYear = useMemo(
+    () =>
+      engine
+        ? buildSpareSalesPerformance({ parts: compatible, itemsById, invoices, returns, range: trailingYear(), rateAsOf })
+        : [],
+    [engine, compatible, itemsById, invoices, returns, rateAsOf],
+  );
+  const salesAll = useMemo(
+    () =>
+      engine ? buildSpareSalesPerformance({ parts: compatible, itemsById, invoices, returns, range: null, rateAsOf }) : [],
+    [engine, compatible, itemsById, invoices, returns, rateAsOf],
+  );
+  const summary = useMemo<EngineSummary | null>(() => {
+    if (!engine) return null;
+    return (
+      buildEngineSummaries({
+        engines: [engine],
+        spareParts,
+        itemsById,
+        onHandOf: (item) => (item && onHand.get(item.id)) || { qty: 0, source: "catalog-demo" },
+        salesRows: salesYear,
+        compatibilityLinks: compatLinks,
+      })[0] ?? null
     );
-    active?.scrollIntoView({
-      behavior: "smooth",
-      inline: "nearest",
-      block: "nearest",
-    });
-  }, [tab]);
-
-  const parts = useMemo(
-    () =>
-      engine
-        ? sparePartsCompatibleWithEngine(engine.id, spareParts)
-        : [],
-    [engine, spareParts],
+  }, [engine, spareParts, itemsById, onHand, salesYear, compatLinks]);
+  const modelParts = useMemo(
+    () => (engine ? modelPartsForEngine(engine, engines, spareParts) : null),
+    [engine, engines, spareParts],
   );
 
-  const alternatives = useMemo(
-    () => (engine ? alternativePartsForEngine(engine.id, spareParts) : []),
-    [engine, spareParts],
-  );
+  if (!ready) {
+    return (
+      <PageFrame>
+        <PageSurface className="items-center justify-center gap-3 p-8 text-center">
+          <p className="text-[13px] text-[var(--am-text-secondary)]">{teh(locale, "eh.rec.loading")}</p>
+        </PageSurface>
+      </PageFrame>
+    );
+  }
 
-  const partsCount = engine
-    ? countCompatibleSparesForEngine(engine.id, spareParts)
-    : 0;
-
-  const relatedSales = useMemo(
-    () =>
-      engine
-        ? relatedSalesForEngine(engine.id, invoices, spareParts)
-        : [],
-    [engine, invoices, spareParts],
-  );
-  const relatedSalesCount = engine
-    ? countRelatedSalesForEngine(engine.id, invoices, spareParts)
-    : 0;
-
-  if (!engine) {
+  if (!engine || !summary || !modelParts) {
     return (
       <PageFrame>
         <PageSurface className="items-center justify-center gap-3 p-8 text-center">
           <Ship className="size-8 text-[var(--am-text-secondary)]" aria-hidden />
-          <p className="text-[14px] font-semibold">
-            {tc(locale, "engines.notFound")}
-          </p>
-          <Link
-            href="/marine-engines"
-            className="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--am-blue-700)] hover:underline"
-          >
+          <p className="text-[14px] font-semibold">{teh(locale, "eh.rec.notFound")}</p>
+          <Link href="/marine-engines" className="am-btn am-btn--secondary am-focus-ring">
             <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
-            {tc(locale, "engines.backToList")}
+            {teh(locale, "eh.rec.back")}
           </Link>
         </PageSurface>
       </PageFrame>
     );
   }
 
-  const item = (engine.itemId ? getItemById(engine.itemId) : null) ?? null;
-  const originLabel =
-    getCountryLabel(engine.countryCode, locale) || engine.countryOfOrigin;
-  const serialNumber = engine.serialNumber;
+  const current: MarineEngineRecord = engine;
+  const item = current.itemId ? itemsById.get(current.itemId) : undefined;
+  const originLabel = getCountryLabel(current.countryCode, locale) || current.countryOfOrigin;
+  const verified = compatLinks.filter((l) => l.engineId === current.id && l.status === "verified").length;
+  const yearTotals = spareSalesTotals(salesYear);
+  const age = engineAgeYears(current.year);
+  const nextStatus: MarineEngineStatusId = current.status === "active" ? "inactive" : "active";
+
+  function setTab(next: DetailTab) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "overview") params.delete("tab");
+    else params.set("tab", next);
+    const qs = params.toString();
+    router.replace(qs ? `?${qs}` : "?", { scroll: false });
+  }
+
+  function openForm(step: 1 | 3) {
+    setFormStep(step);
+    setFormKey((k) => k + 1);
+    setFormOpen(true);
+  }
 
   async function handleSubmit(payload: EngineFormSubmitPayload) {
     setSubmitting(true);
     try {
-      const updated = updateMarineEngine(engine!.id, payload.values);
+      const updated = updateMarineEngine(current.id, payload.values);
       if (!updated || getLastEnginePersistError()) {
-        throw new Error(
-          `persist-failed:${getLastEnginePersistError() ?? "unknown"}`,
-        );
+        throw new Error(`persist-failed:${getLastEnginePersistError() ?? "unknown"}`);
       }
-      const sync = syncEngineCompatibleSpares(
-        engine!.id,
-        payload.linkedSpareIds,
-      );
-      if (sync.changed > 0) {
-        return (
-          appendMarineEngineLinkActivity(engine!.id, sync.linked) ?? updated
-        );
-      }
+      const sync = syncEngineCompatibleSpares(current.id, payload.linkedSpareIds);
+      if (sync.changed > 0) return appendMarineEngineLinkActivity(current.id, sync.linked) ?? updated;
       return updated;
     } catch (err) {
       const code = err instanceof Error ? err.message : "";
-      if (code === "duplicate-serial" || code.startsWith("persist-failed")) {
-        throw err;
+      if (code !== "duplicate-serial" && !code.startsWith("persist-failed")) {
+        toast.push(tc(locale, "engines.form.saveFailed"), "error");
       }
-      toast.push(tc(locale, "engines.form.saveFailed"), "error");
       throw err;
     } finally {
       setSubmitting(false);
@@ -276,17 +351,16 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
   }
 
   function confirmStatus() {
-    if (!statusTarget) return;
     setStatusSubmitting(true);
     try {
-      if (statusTarget === "inactive") {
-        deactivateMarineEngine(engine!.id);
+      if (nextStatus === "inactive") {
+        deactivateMarineEngine(current.id);
         toast.push(tc(locale, "engines.deactivateSuccess"));
       } else {
-        setMarineEngineStatus(engine!.id, "active");
+        setMarineEngineStatus(current.id, "active");
         toast.push(tc(locale, "engines.activateSuccess"));
       }
-      setStatusTarget(null);
+      setStatusOpen(false);
     } catch {
       toast.push(tc(locale, "engines.form.saveFailed"), "error");
     } finally {
@@ -295,10 +369,9 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
   }
 
   function confirmDelete() {
-    if (!engine) return;
     setDeleteSubmitting(true);
     try {
-      deleteMarineEngineAndUnlink(engine.id);
+      deleteMarineEngineAndUnlink(current.id);
       if (getLastEnginePersistError()) {
         toast.push(tc(locale, "engines.form.saveFailed"), "error");
         return;
@@ -313,160 +386,274 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
     }
   }
 
-  function openEdit() {
-    setFormKey((k) => k + 1);
-    setFormOpen(true);
-  }
-
   async function copySerial() {
     try {
-      await navigator.clipboard.writeText(serialNumber);
+      await navigator.clipboard.writeText(current.serialNumber);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
       toast.push(tc(locale, "spare.copied"));
     } catch {
       /* clipboard may be denied */
     }
   }
 
+  const pct = summary.availabilityPct;
+  const kpis = [
+    {
+      id: "power",
+      icon: Gauge,
+      tone: "blue" as const,
+      label: teh(locale, "eh.rec.kpi.power"),
+      value: `${formatCount(current.horsepower, locale)} HP`,
+      footer: <bdi dir="ltr">{hpToKw(current.horsepower)} kW</bdi>,
+    },
+    {
+      id: "year",
+      icon: CalendarClock,
+      tone: "purple" as const,
+      label: teh(locale, "eh.rec.kpi.year"),
+      value: String(current.year),
+      footer: age == null ? undefined : `${formatCount(age, locale)} ${teh(locale, "eh.rec.kpi.yearFoot")}`,
+    },
+    {
+      id: "parts",
+      icon: Link2,
+      tone: summary.compatible.length > 0 ? ("blue" as const) : ("orange" as const),
+      label: teh(locale, "eh.rec.kpi.parts"),
+      value: formatCount(summary.compatible.length, locale),
+      footer: `${formatCount(verified, locale)} ${teh(locale, "eh.rec.kpi.partsFoot")}`,
+    },
+    {
+      id: "alts",
+      icon: GitCompareArrows,
+      tone: "purple" as const,
+      label: teh(locale, "eh.rec.kpi.alts"),
+      value: formatCount(summary.alternatives.length, locale),
+      footer: teh(locale, "eh.rec.kpi.altsFoot"),
+    },
+    {
+      id: "availability",
+      icon: Package,
+      tone: pct == null ? ("orange" as const) : pct >= 80 ? ("green" as const) : pct >= 40 ? ("orange" as const) : ("red" as const),
+      label: teh(locale, "eh.rec.kpi.availability"),
+      value: pct == null ? "—" : formatShare(pct, locale),
+      footer: (
+        <span>
+          <bdi dir="ltr">
+            {summary.inStock}/{summary.compatible.length}
+          </bdi>{" "}
+          {teh(locale, "eh.rec.kpi.availabilityFoot")}
+        </span>
+      ),
+    },
+    {
+      id: "sales",
+      icon: TrendingUp,
+      tone: "green" as const,
+      label: teh(locale, "eh.rec.kpi.sales"),
+      value: formatEgp(yearTotals.revenueEgp, locale),
+      footer: `${formatCount(yearTotals.qtySold, locale)} ${teh(locale, "eh.rec.kpi.salesFoot")}`,
+    },
+  ];
+
+  const menuItem =
+    "flex w-full items-center gap-2 px-3 py-2 text-start text-[12.5px] font-medium hover:bg-[var(--am-surface-page)]";
+
   return (
-    <PageFrame className="am-page--flow gap-3 lg:gap-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link
-          href="/marine-engines"
-          className="am-btn am-btn--secondary am-focus-ring"
-        >
-          <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
-          {tc(locale, "engines.backToList")}
-        </Link>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            className="am-btn am-btn--primary am-focus-ring"
-            onClick={openEdit}
-          >
-            <Pencil className="size-3.5" aria-hidden />
-            {tc(locale, "engines.detail.edit")}
-          </button>
-          <div ref={actionsRef} className="relative">
-            <button
-              type="button"
-              className="am-btn am-btn--secondary am-focus-ring"
-              aria-haspopup="menu"
-              aria-expanded={actionsOpen}
-              aria-controls={actionsId}
-              onClick={() => setActionsOpen((v) => !v)}
-            >
-              {tc(locale, "engines.detail.otherActions")}
-              <MoreHorizontal className="size-3.5" aria-hidden />
-            </button>
-            {actionsOpen ? (
+    <PageFrame className="am-page--flow gap-3">
+      <div className="am-eng-record flex w-full min-w-0 flex-col">
+        <div className="am-dash-waves" aria-hidden />
+
+        <div className="relative z-[1] shrink-0">
+          <ModuleBanner
+            eyebrow={
+              <Link
+                href="/marine-engines"
+                className="am-focus-ring inline-flex items-center gap-1 rounded text-[11.5px] font-semibold text-white/80 hover:text-white"
+              >
+                <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
+                {teh(locale, "eh.rec.back")}
+              </Link>
+            }
+            title={<span dir="ltr">{engineLabel(current)}</span>}
+            subtitle={
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <button
+                  type="button"
+                  onClick={() => void copySerial()}
+                  title={teh(locale, "eh.rec.copy")}
+                  className="am-focus-ring inline-flex items-center gap-1.5 rounded-[6px] bg-white/12 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-white/20"
+                >
+                  <span className="text-white/70">S/N</span>
+                  <span className="font-mono" dir="ltr">
+                    {current.serialNumber}
+                  </span>
+                  {copied ? <Check className="size-3" aria-hidden /> : <Copy className="size-3 opacity-80" aria-hidden />}
+                </button>
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold",
+                    current.status === "active" ? "bg-emerald-400/20 text-emerald-100" : "bg-white/15 text-white/80",
+                  )}
+                >
+                  <span
+                    className={cn("size-1.5 rounded-full", current.status === "active" ? "bg-emerald-300" : "bg-white/60")}
+                    aria-hidden
+                  />
+                  {tc(locale, `items.status.${current.status}` as CatalogKey)}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-white/85">
+                  <ItemCountryFlag code={current.countryCode} className="h-3 w-[18px] rounded-[2px]" />
+                  {originLabel}
+                </span>
+                <span className="text-white/80" dir="ltr">
+                  {current.year} · {formatCount(current.horsepower, locale)} HP
+                </span>
+              </span>
+            }
+            leading={<span className="block rounded-full ring-2 ring-white/30"><EngineAvatar engine={current} size="lg" /></span>}
+            actions={
               <>
                 <button
                   type="button"
-                  className="fixed inset-0 z-[50] cursor-default"
-                  aria-hidden
-                  tabIndex={-1}
-                  onClick={() => setActionsOpen(false)}
-                />
-                <DropdownPanel
-                  id={actionsId}
-                  role="menu"
-                  className="z-[60] min-w-[11rem]"
+                  className={BANNER_GHOST_BUTTON_CLASS}
+                  onClick={() => openForm(3)}
+                  aria-label={teh(locale, "eh.rec.linkParts")}
+                  title={teh(locale, "eh.rec.linkParts")}
                 >
+                  <Link2 className="size-3.5" aria-hidden />
+                  <span className="hidden md:inline">{teh(locale, "eh.rec.linkParts")}</span>
+                </button>
+                <button
+                  type="button"
+                  className={BANNER_BUTTON_CLASS}
+                  onClick={() => openForm(1)}
+                  aria-label={teh(locale, "eh.rec.edit")}
+                  title={teh(locale, "eh.rec.edit")}
+                >
+                  <Pencil className="size-3.5" aria-hidden />
+                  <span className="hidden sm:inline">{teh(locale, "eh.rec.edit")}</span>
+                </button>
+                <div ref={actionsRef} className="relative">
                   <button
                     type="button"
-                    role="menuitem"
-                    className="flex w-full items-center gap-2 px-3 py-2 text-start text-[12.5px] font-medium hover:bg-[var(--am-surface-page)]"
-                    onClick={() => {
-                      setActionsOpen(false);
-                      setStatusTarget(
-                        engine.status === "active" ? "inactive" : "active",
-                      );
-                    }}
+                    className={cn(BANNER_GHOST_BUTTON_CLASS, "px-2")}
+                    aria-label={teh(locale, "eh.rec.more")}
+                    aria-haspopup="menu"
+                    aria-expanded={actionsOpen}
+                    aria-controls={actionsId}
+                    onClick={() => setActionsOpen((v) => !v)}
                   >
-                    {engine.status === "active"
-                      ? tc(locale, "engines.deactivate")
-                      : tc(locale, "engines.activate")}
+                    <MoreHorizontal className="size-4" aria-hidden />
                   </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="flex w-full items-center gap-2 px-3 py-2 text-start text-[12.5px] font-medium text-[var(--am-danger-600)] hover:bg-[var(--am-surface-page)]"
-                    onClick={() => {
-                      setActionsOpen(false);
-                      setDeleteOpen(true);
-                    }}
-                  >
-                    {tc(locale, "engines.delete")}
-                  </button>
-                </DropdownPanel>
+                  {actionsOpen ? (
+                    <DropdownPanel id={actionsId} role="menu" className="min-w-[13rem]">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className={menuItem}
+                        onClick={() => {
+                          setActionsOpen(false);
+                          setStatusOpen(true);
+                        }}
+                      >
+                        <Power className="size-3.5" aria-hidden />
+                        {tc(locale, nextStatus === "active" ? "engines.activate" : "engines.deactivate")}
+                      </button>
+                      {item ? (
+                        <Link
+                          href={itemDetailsHref(item.itemCode)}
+                          role="menuitem"
+                          className={menuItem}
+                          onClick={() => setActionsOpen(false)}
+                        >
+                          <Package className="size-3.5" aria-hidden />
+                          {teh(locale, "eh.rec.openItem")}
+                        </Link>
+                      ) : null}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className={menuItem}
+                        onClick={() => {
+                          setActionsOpen(false);
+                          setTab("documents");
+                        }}
+                      >
+                        <FileText className="size-3.5" aria-hidden />
+                        {teh(locale, "eh.tab.documents")}
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className={cn(menuItem, "border-t border-[var(--am-border-default)] text-[var(--am-danger-600)]")}
+                        onClick={() => {
+                          setActionsOpen(false);
+                          setDeleteOpen(true);
+                        }}
+                      >
+                        <Trash2 className="size-3.5" aria-hidden />
+                        {tc(locale, "engines.delete")}
+                      </button>
+                    </DropdownPanel>
+                  ) : null}
+                </div>
               </>
-            ) : null}
+            }
+          />
+          <div className="am-dash-kpi-overlap relative z-10">
+            <div className="am-kpi-grid" data-count="6" data-compact="true" role="list" aria-label="KPIs">
+              {kpis.map(({ id, ...k }) => (
+                <div key={id} role="listitem" className="h-full min-h-0 min-w-0">
+                  <KpiTile {...k} valueTone={k.tone === "purple" ? "neutral" : k.tone} />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
-
-      <PageSurface
-        fill={false}
-        className="min-w-0 overflow-visible p-0 shadow-[var(--am-shadow-card)]"
-      >
-        <EngineHeroBand
-          engine={engine}
-          item={item}
-          originLabel={originLabel}
-          locale={locale}
-          partsCount={partsCount}
-          relatedSalesCount={relatedSalesCount}
-          onCopySerial={() => void copySerial()}
-        />
 
         <nav
-          ref={tablistRef}
           role="tablist"
-          aria-label={tc(locale, "engines.details")}
-          className="flex gap-1 overflow-x-auto overscroll-x-contain border-t border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2 py-1.5 sm:gap-0.5 sm:px-3 [scrollbar-width:thin] [-webkit-overflow-scrolling:touch]"
+          aria-label={engineLabel(current)}
+          className="relative z-[1] flex gap-1 overflow-x-auto rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] p-1 shadow-[var(--am-shadow-card)] [scrollbar-width:thin]"
         >
           {TABS.map((t) => {
             const Icon = t.icon;
             const active = tab === t.id;
             const count =
               t.id === "parts"
-                ? parts.length
+                ? summary.compatible.length
                 : t.id === "alternatives"
-                  ? alternatives.length
-                  : t.id === "sales"
-                    ? relatedSales.length
+                  ? summary.alternatives.length
+                  : t.id === "model"
+                    ? modelParts.gapCount
                     : null;
             return (
               <button
                 key={t.id}
                 type="button"
                 role="tab"
-                data-engine-tab={t.id}
                 aria-selected={active}
-                aria-label={tc(locale, t.labelKey)}
                 className={cn(
-                  "am-focus-ring inline-flex shrink-0 snap-start items-center gap-1.5 rounded-[var(--am-radius-md)] px-2.5 py-2 text-[12px] font-semibold am-transition-colors sm:gap-1.5 sm:px-3 sm:text-[12.5px]",
+                  "am-focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-[9px] px-3 py-2 text-[12.5px] font-bold am-transition-colors",
                   active
-                    ? "bg-[var(--am-navy-900)] text-white shadow-[var(--am-shadow-card)]"
+                    ? "bg-[linear-gradient(90deg,var(--am-navy-900),var(--am-navy-800))] text-white shadow-[0_2px_6px_rgba(6,26,58,0.25)]"
                     : "text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]",
                 )}
                 onClick={() => setTab(t.id)}
               >
-                <Icon
-                  className="size-3.5 shrink-0 opacity-90 max-sm:hidden"
-                  aria-hidden
-                />
-                <span className="sm:hidden">{tc(locale, t.shortKey)}</span>
-                <span className="hidden sm:inline">
-                  {tc(locale, t.labelKey)}
-                </span>
+                <Icon className="size-3.5" aria-hidden />
+                {teh(locale, t.label)}
                 {count != null && count > 0 ? (
                   <span
-                    className={
+                    className={cn(
+                      "rounded-full px-1.5 py-px text-[10px] font-bold",
                       active
-                        ? "rounded-full bg-white/20 px-1.5 py-px text-[10px] font-bold tabular-nums text-white"
-                        : "rounded-full bg-[var(--am-surface-page)] px-1.5 py-px text-[10px] font-bold tabular-nums text-[var(--am-text-secondary)] ring-1 ring-[var(--am-border-default)]"
-                    }
+                        ? "bg-white/20 text-white"
+                        : t.id === "model"
+                          ? "bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] text-[var(--am-warning-600)]"
+                          : "bg-[var(--am-surface-page)] text-[var(--am-text-secondary)] ring-1 ring-[var(--am-border-default)]",
+                    )}
                   >
                     {count}
                   </span>
@@ -476,52 +663,39 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
           })}
         </nav>
 
-        <div role="tabpanel" className="min-w-0 border-t border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-surface-page)_28%,var(--am-surface-raised))] p-3 sm:p-4">
+        <div role="tabpanel" className="relative z-[1] flex min-w-0 flex-col gap-3">
           {tab === "overview" ? (
-            <div className="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,19.5rem)] lg:items-start xl:grid-cols-[minmax(0,1.45fr)_minmax(0,20.5rem)]">
-              <div className="grid min-w-0 gap-3">
-                <SpecsCard
-                  engine={engine}
-                  originLabel={originLabel}
-                  locale={locale}
-                />
-                <CompatiblePartsTable parts={parts} locale={locale} />
-              </div>
-              <div className="grid min-w-0 gap-3 content-start">
-                <DescriptionCard engine={engine} locale={locale} />
-                <AdditionalCard engine={engine} item={item} locale={locale} />
-                <AlternativesTable rows={alternatives} locale={locale} />
-              </div>
-            </div>
+            <OverviewTab
+              engine={current}
+              item={item}
+              originLabel={originLabel}
+              summary={summary}
+              itemsById={itemsById}
+              salesAll={salesAll}
+              onOpenSales={() => setTab("sales")}
+              onOpenParts={() => setTab("parts")}
+              onLink={() => openForm(3)}
+            />
           ) : null}
-
-          {tab === "documents" ? (
-            <EmptyPanel message={tc(locale, "engines.docsEmpty")} />
-          ) : null}
-
-          {tab === "sales" ? (
-            <EngineRelatedSalesPanel rows={relatedSales} locale={locale} />
-          ) : null}
-
-          {tab === "alternatives" ? (
-            <AlternativesTable rows={alternatives} locale={locale} fill />
-          ) : null}
-
           {tab === "parts" ? (
-            <div className="grid gap-3">
-              <EngineCompatibilityReviewPanel
-                engineId={engine.id}
-                locale={locale}
-              />
-              <CompatiblePartsTable parts={parts} locale={locale} fill />
-            </div>
+            <>
+              <PartsCard parts={summary.compatible} itemsById={itemsById} onHandOf={onHandOf} salesRows={salesYear} onLink={() => openForm(3)} />
+              <EngineCompatibilityReviewPanel engineId={current.id} locale={locale} />
+            </>
           ) : null}
-
-          {tab === "activity" ? (
-            <ActivityPanel engine={engine} locale={locale} />
+          {tab === "alternatives" ? (
+            <AlternativesCard rows={summary.alternatives} itemsById={itemsById} onHandOf={onHandOf} spareParts={spareParts} />
           ) : null}
+          {tab === "model" ? (
+            <ModelCard engine={current} model={modelParts} itemsById={itemsById} onHandOf={onHandOf} onLink={() => openForm(3)} />
+          ) : null}
+          {tab === "sales" ? (
+            <SalesTab compatible={summary.compatible} salesYear={salesYear} salesAll={salesAll} itemsById={itemsById} canSeeProfit={canSeeProfit} />
+          ) : null}
+          {tab === "documents" ? <DocumentsCard item={item} onEdit={() => openForm(1)} /> : null}
+          {tab === "activity" ? <ActivityCard engine={current} /> : null}
         </div>
-      </PageSurface>
+      </div>
 
       {formOpen ? (
         <EngineFormDialog
@@ -529,7 +703,8 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
           open={formOpen}
           locale={locale}
           mode="edit"
-          engine={engine}
+          engine={current}
+          initialStep={formStep}
           submitting={submitting}
           onClose={() => setFormOpen(false)}
           onSubmit={handleSubmit}
@@ -537,19 +712,19 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
       ) : null}
 
       <EngineStatusDialog
-        open={statusTarget != null}
+        open={statusOpen}
         locale={locale}
-        engine={engine}
-        nextStatus={statusTarget}
+        engine={current}
+        nextStatus={nextStatus}
         submitting={statusSubmitting}
-        onClose={() => setStatusTarget(null)}
+        onClose={() => setStatusOpen(false)}
         onConfirm={confirmStatus}
       />
 
       <EngineDeleteDialog
         open={deleteOpen}
         locale={locale}
-        engine={engine}
+        engine={current}
         submitting={deleteSubmitting}
         onClose={() => setDeleteOpen(false)}
         onConfirm={confirmDelete}
@@ -558,1065 +733,924 @@ function EngineDetailsInner({ engineId }: { engineId: string }) {
   );
 }
 
-function EngineHeroBand({
-  engine,
-  item,
-  originLabel,
-  locale,
-  partsCount,
-  relatedSalesCount,
-  onCopySerial,
-}: {
-  engine: MarineEngineRecord;
-  item: CatalogItem | null;
-  originLabel: string;
-  locale: Locale;
-  partsCount: number;
-  relatedSalesCount: number;
-  onCopySerial: () => void;
-}) {
-  const src = useItemImageSrc(item?.id ?? "", item?.imageSrc ?? null);
-  const toast = useToast();
+/* ─────────────────────────── shared bits ─────────────────────────── */
 
-  async function copyText(value: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      toast.push(tc(locale, "spare.copied"));
-    } catch {
-      /* clipboard may be denied */
-    }
-  }
-
+function EmptyState({ icon: Icon, children, action }: { icon: LucideIcon; children: ReactNode; action?: ReactNode }) {
   return (
-    <header className="bg-[color-mix(in_srgb,var(--am-surface-page)_35%,var(--am-surface-raised))]">
-      <div className="grid gap-4 p-3 sm:p-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,16rem)] lg:gap-5 lg:p-5 xl:grid-cols-[minmax(0,16.5rem)_minmax(0,1fr)_minmax(0,17rem)]">
-        {/* Gallery */}
-        <div className="mx-auto flex w-full max-w-[16rem] flex-col lg:mx-0">
-          <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[linear-gradient(160deg,var(--am-blue-100)_0%,white_55%)] shadow-[var(--am-shadow-card)]">
-            {src ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={src}
-                alt=""
-                className="size-full object-contain p-4"
-              />
-            ) : (
-              <span className="flex flex-col items-center gap-2 text-[var(--am-text-muted)]">
-                <Ship className="size-14 opacity-45" aria-hidden />
-                <span className="text-[11px] font-semibold">
-                  {engine.manufacturer}
-                </span>
-              </span>
-            )}
-          </div>
-          {src ? (
-            <div className="mt-2 flex gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={src}
-                alt=""
-                className="size-11 rounded-[var(--am-radius-md)] object-cover ring-2 ring-[var(--am-blue-700)]"
-              />
-            </div>
-          ) : null}
-        </div>
-
-        {/* Identity + KPIs */}
-        <div className="flex min-w-0 flex-col justify-between gap-4">
-          <div className="min-w-0 space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge
-                label={
-                  engine.status === "active"
-                    ? tc(locale, "items.status.active")
-                    : tc(locale, "items.status.inactive")
-                }
-                tone={engine.status === "active" ? "approved" : "out"}
-                className="px-2"
-              />
-              <span className="inline-flex items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2 py-1 text-[12px] font-semibold text-[var(--am-text-primary)]">
-                <ItemCountryFlag code={engine.countryCode} />
-                {originLabel}
-              </span>
-              {partsCount > 0 ? (
-                <StatusBadge
-                  label={`${partsCount} ${tc(locale, "engines.detail.kpi.parts")}`}
-                  tone="inventory"
-                  className="px-2"
-                />
-              ) : null}
-            </div>
-
-            <div>
-              <h1 className="am-text-page-title max-w-full break-words !text-[20px] sm:!text-[24px] lg:!text-[26px]">
-                {engine.manufacturer}{" "}
-                <span className="font-mono">{engine.model}</span>
-              </h1>
-              <p className="mt-1 text-[12.5px] font-semibold text-[var(--am-text-secondary)]">
-                {engine.manufacturer}
-                <span
-                  className="mx-1.5 text-[var(--am-border-strong)]"
-                  aria-hidden
-                >
-                  ·
-                </span>
-                <span className="font-mono tabular-nums" dir="ltr">
-                  {engine.year}
-                </span>
-                <span
-                  className="mx-1.5 text-[var(--am-border-strong)]"
-                  aria-hidden
-                >
-                  ·
-                </span>
-                <span className="tabular-nums">
-                  {engine.horsepower} {tc(locale, "engines.hpUnit")}
-                </span>
-              </p>
-            </div>
-
-            <ul className="flex flex-wrap gap-1.5">
-              <EngineIdChip
-                label={tc(locale, "engines.col.serial")}
-                value={engine.serialNumber}
-                onCopy={onCopySerial}
-              />
-              <EngineIdChip
-                label={tc(locale, "engines.col.model")}
-                value={engine.model}
-                onCopy={() => void copyText(engine.model)}
-              />
-              {item?.itemCode ? (
-                <EngineIdChip
-                  label="SKU"
-                  value={item.itemCode}
-                  onCopy={() => void copyText(item.itemCode)}
-                />
-              ) : null}
-            </ul>
-
-            <div className="grid grid-cols-2 gap-2">
-              <EngineMetaTile
-                label={tc(locale, "engines.col.manufacturer")}
-                value={engine.manufacturer}
-              />
-              <EngineMetaTile
-                label={tc(locale, "engines.col.origin")}
-                value={
-                  <span className="inline-flex items-center gap-1.5">
-                    <ItemCountryFlag code={engine.countryCode} />
-                    <span className="truncate">{originLabel}</span>
-                  </span>
-                }
-              />
-            </div>
-
-            {engine.notes.trim() ? (
-              <p className="line-clamp-2 text-[13px] leading-relaxed text-[var(--am-text-secondary)]">
-                {engine.notes}
-              </p>
-            ) : null}
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <KpiMini
-              icon={Gauge}
-              label={tc(locale, "engines.detail.kpi.hp")}
-              value={`${engine.horsepower}`}
-              suffix={tc(locale, "engines.hpUnit")}
-              tone="blue"
-            />
-            <KpiMini
-              icon={CalendarDays}
-              label={tc(locale, "engines.detail.kpi.year")}
-              value={String(engine.year)}
-              tone="navy"
-            />
-            <KpiMini
-              icon={ShoppingCart}
-              label={tc(locale, "engines.detail.kpi.sales")}
-              value={
-                relatedSalesCount > 0
-                  ? String(relatedSalesCount)
-                  : tc(locale, "engines.detail.salesUnavailable")
-              }
-              tone="red"
-              muted={relatedSalesCount === 0}
-            />
-            <KpiMini
-              icon={Link2}
-              label={tc(locale, "engines.detail.kpi.parts")}
-              value={String(partsCount)}
-              tone="blue"
-            />
-          </div>
-        </div>
-
-        {/* Summary — desktop/tablet only; mobile uses chips + KPIs above */}
-        <aside className="hidden min-w-0 flex-col overflow-hidden rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-card)] lg:flex">
-          <header className="flex items-center border-b border-[var(--am-border-default)] px-4 py-2.5">
-            <h2 className="text-[12.5px] font-bold text-[var(--am-text-primary)]">
-              {tc(locale, "engines.section.summary")}
-            </h2>
-          </header>
-          <dl className="flex flex-1 flex-col divide-y divide-[var(--am-border-default)]">
-            <SummaryRow label={tc(locale, "engines.col.serial")}>
-              <span className="inline-flex max-w-full items-center gap-1">
-                <span
-                  className="min-w-0 truncate font-mono text-[12.5px] font-semibold"
-                  dir="ltr"
-                >
-                  {engine.serialNumber}
-                </span>
-                <button
-                  type="button"
-                  className="am-focus-ring inline-flex size-6 shrink-0 items-center justify-center rounded text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-blue-700)]"
-                  onClick={onCopySerial}
-                  aria-label={tc(locale, "engines.detail.copySerial")}
-                >
-                  <Copy className="size-3.5" aria-hidden />
-                </button>
-              </span>
-            </SummaryRow>
-            <SummaryRow label={tc(locale, "engines.col.model")}>
-              <span className="font-mono font-semibold" dir="ltr">
-                {engine.model}
-              </span>
-            </SummaryRow>
-            <SummaryRow label={tc(locale, "engines.col.manufacturer")}>
-              {engine.manufacturer}
-            </SummaryRow>
-            <SummaryRow label={tc(locale, "engines.col.origin")}>
-              <span className="inline-flex items-center gap-1.5">
-                <ItemCountryFlag code={engine.countryCode} />
-                <span className="truncate">{originLabel}</span>
-              </span>
-            </SummaryRow>
-            <SummaryRow label={tc(locale, "engines.col.year")}>
-              <span className="tabular-nums">{engine.year}</span>
-            </SummaryRow>
-            <SummaryRow label={tc(locale, "engines.col.hp")}>
-              <span className="tabular-nums font-bold">
-                {engine.horsepower} {tc(locale, "engines.hpUnit")}
-              </span>
-            </SummaryRow>
-            <SummaryRow label={tc(locale, "engines.col.status")}>
-              <StatusBadge
-                label={
-                  engine.status === "active"
-                    ? tc(locale, "items.status.active")
-                    : tc(locale, "items.status.inactive")
-                }
-                tone={engine.status === "active" ? "approved" : "out"}
-              />
-            </SummaryRow>
-            <SummaryRow label={tc(locale, "engines.meta.added")}>
-              <span dir="ltr">{formatIsoDate(engine.createdAt, locale)}</span>
-            </SummaryRow>
-          </dl>
-        </aside>
-      </div>
-    </header>
-  );
-}
-
-function EngineIdChip({
-  label,
-  value,
-  onCopy,
-}: {
-  label: string;
-  value: string;
-  onCopy: () => void;
-}) {
-  return (
-    <li className="inline-flex items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] pe-1 ps-2 py-1 text-[11px]">
-      <span className="font-semibold text-[var(--am-text-secondary)]">
-        {label}
+    <div className="flex flex-1 flex-col items-center justify-center gap-2.5 px-4 py-10 text-center">
+      <span className="inline-flex size-11 items-center justify-center rounded-full bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
+        <Icon className="size-5" aria-hidden />
       </span>
-      <span
-        className="font-mono font-bold tabular-nums text-[var(--am-text-primary)]"
-        dir="ltr"
-      >
-        {value}
-      </span>
-      <button
-        type="button"
-        className="am-focus-ring inline-flex size-6 items-center justify-center rounded text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] hover:text-[var(--am-text-primary)]"
-        aria-label={label}
-        onClick={onCopy}
-      >
-        <Copy className="size-3" aria-hidden />
-      </button>
-    </li>
-  );
-}
-
-function EngineMetaTile({
-  label,
-  value,
-}: {
-  label: string;
-  value: ReactNode;
-}) {
-  return (
-    <div className="min-w-0 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 py-2">
-      <p className="truncate text-[10.5px] font-semibold text-[var(--am-text-secondary)]">
-        {label}
-      </p>
-      <div className="mt-1 truncate text-[12.5px] font-bold text-[var(--am-text-primary)]">
-        {value}
-      </div>
+      <p className="max-w-[24rem] text-[12.5px] font-medium text-[var(--am-text-secondary)]">{children}</p>
+      {action}
     </div>
   );
 }
 
-function KpiMini({
-  icon: Icon,
-  label,
-  value,
-  suffix,
-  tone,
-  muted,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  suffix?: string;
-  tone: "blue" | "navy" | "red";
-  muted?: boolean;
-}) {
-  const iconTone =
-    tone === "red"
-      ? "bg-[color-mix(in_srgb,var(--am-danger-600)_12%,var(--am-surface-raised))] text-[var(--am-danger-600)]"
-      : tone === "navy"
-        ? "bg-[color-mix(in_srgb,var(--am-navy-900)_8%,var(--am-surface-raised))] text-[var(--am-text-primary)]"
-        : "bg-[var(--am-blue-100)] text-[var(--am-blue-700)]";
-
+function CountPill({ value }: { value: number }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 py-2.5">
-      <div className="flex items-start justify-between gap-2">
-        <p
-          className={cn(
-            "min-w-0 text-[14px] font-bold leading-none tabular-nums tracking-tight text-[var(--am-text-primary)] sm:text-[15px]",
-            muted && "text-[var(--am-text-secondary)]",
-          )}
-        >
-          {value}
-          {suffix ? (
-            <span className="ms-1 text-[10.5px] font-semibold text-[var(--am-text-secondary)]">
-              {suffix}
-            </span>
-          ) : null}
-        </p>
-        <span
-          className={cn(
-            "inline-flex size-7 shrink-0 items-center justify-center rounded-[var(--am-radius-sm)] sm:size-8 sm:rounded-[var(--am-radius-md)]",
-            iconTone,
-          )}
-        >
-          <Icon className="size-3.5" aria-hidden />
-        </span>
-      </div>
-      <p className="text-[10.5px] font-semibold leading-snug text-[var(--am-text-secondary)] sm:text-[11px]">
-        {label}
-      </p>
-    </div>
-  );
-}
-
-function SummaryRow({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="grid grid-cols-[minmax(0,6.75rem)_minmax(0,1fr)] items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5">
-      <dt className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
-        {label}
-      </dt>
-      <dd className="min-w-0 text-end text-[12.5px] font-medium text-[var(--am-text-primary)]">
-        {children}
-      </dd>
-    </div>
-  );
-}
-
-function SpecsCard({
-  engine,
-  originLabel,
-  locale,
-}: {
-  engine: MarineEngineRecord;
-  originLabel: string;
-  locale: Locale;
-}) {
-  const core: { label: string; value: ReactNode }[] = [
-    {
-      label: tc(locale, "engines.col.model"),
-      value: (
-        <span className="font-mono font-semibold" dir="ltr">
-          {engine.model}
-        </span>
-      ),
-    },
-    {
-      label: tc(locale, "engines.col.year"),
-      value: <span className="tabular-nums">{engine.year}</span>,
-    },
-    {
-      label: tc(locale, "engines.col.hp"),
-      value: (
-        <span className="tabular-nums font-bold">
-          {engine.horsepower} {tc(locale, "engines.hpUnit")}
-        </span>
-      ),
-    },
-    {
-      label: tc(locale, "engines.col.serial"),
-      value: (
-        <span className="font-mono font-semibold" dir="ltr">
-          {engine.serialNumber}
-        </span>
-      ),
-    },
-    {
-      label: tc(locale, "engines.col.manufacturer"),
-      value: engine.manufacturer,
-    },
-    {
-      label: tc(locale, "engines.col.origin"),
-      value: (
-        <span className="inline-flex items-center gap-1.5">
-          <ItemCountryFlag code={engine.countryCode} />
-          {originLabel}
-        </span>
-      ),
-    },
-  ];
-
-  const extra = engine.specs.map((spec) => ({
-    label: locale === "ar" ? spec.keyAr : spec.keyEn,
-    value: (locale === "ar" ? spec.valueAr : spec.valueEn) as ReactNode,
-  }));
-
-  const rows = [...core, ...extra];
-
-  return (
-    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-card)]">
-      <header className="flex items-center gap-2 border-b border-[var(--am-border-default)] px-4 py-2.5">
-        <Gauge className="size-3.5 text-[var(--am-blue-700)]" aria-hidden />
-        <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
-          {tc(locale, "engines.section.specs")}
-        </h2>
-      </header>
-      {rows.length === 0 ? (
-        <p className="px-4 py-6 text-[12.5px] text-[var(--am-text-secondary)]">
-          {tc(locale, "engines.specsEmpty")}
-        </p>
-      ) : (
-        <dl className="grid grid-cols-1 divide-y divide-[var(--am-border-default)] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-          {rows.map((row) => (
-            <div
-              key={row.label}
-              className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] items-center gap-2 bg-[var(--am-surface-raised)] px-4 py-2.5"
-            >
-              <dt className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
-                {row.label}
-              </dt>
-              <dd className="min-w-0 text-end text-[12.5px] font-medium text-[var(--am-text-primary)] sm:text-start">
-                {row.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-    </PageSurface>
-  );
-}
-
-function DescriptionCard({
-  engine,
-  locale,
-}: {
-  engine: MarineEngineRecord;
-  locale: Locale;
-}) {
-  const text = engine.notes.trim();
-  return (
-    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-card)]">
-      <header className="flex items-center border-b border-[var(--am-border-default)] px-4 py-2.5">
-        <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
-          {tc(locale, "engines.section.description")}
-        </h2>
-      </header>
-      {text ? (
-        <div className="px-4 py-3">
-          <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-[var(--am-text-primary)]">
-            {text}
-          </p>
-          <p className="mt-2 text-end text-[11px] tabular-nums text-[var(--am-text-muted)]">
-            {text.length}/500
-          </p>
-        </div>
-      ) : (
-        <p className="px-4 py-6 text-[12.5px] text-[var(--am-text-secondary)]">
-          {tc(locale, "engines.descEmpty")}
-        </p>
-      )}
-    </PageSurface>
-  );
-}
-
-function AdditionalCard({
-  engine,
-  item,
-  locale,
-}: {
-  engine: MarineEngineRecord;
-  item: CatalogItem | null;
-  locale: Locale;
-}) {
-  return (
-    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-card)]">
-      <header className="border-b border-[var(--am-border-default)] px-4 py-2.5">
-        <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
-          {tc(locale, "engines.section.additional")}
-        </h2>
-      </header>
-      <dl className="divide-y divide-[var(--am-border-default)]">
-        <div className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] items-center gap-2 px-4 py-2.5">
-          <dt className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
-            {tc(locale, "engines.section.item")}
-          </dt>
-          <dd className="min-w-0 text-end text-[12.5px] font-medium text-[var(--am-text-primary)]">
-            {item ? (
-              <Link
-                href={itemDetailsHref(item.itemCode)}
-                className="am-focus-ring inline-flex max-w-full flex-col items-end rounded font-semibold text-[var(--am-blue-700)] hover:underline"
-              >
-                <span className="font-mono" dir="ltr">
-                  {item.itemCode}
-                </span>
-                <span className="truncate text-[11.5px] font-medium text-[var(--am-text-primary)]">
-                  {locale === "ar" ? item.nameAr : item.nameEn}
-                </span>
-              </Link>
-            ) : (
-              <span className="text-[var(--am-text-secondary)]">
-                {tc(locale, "catalog.noLink")}
-              </span>
-            )}
-          </dd>
-        </div>
-        <div className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] items-center gap-2 px-4 py-2.5">
-          <dt className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
-            {tc(locale, "engines.meta.updated")}
-          </dt>
-          <dd
-            className="text-end text-[12.5px] font-medium tabular-nums text-[var(--am-text-primary)]"
-            dir="ltr"
-          >
-            {formatDateTime(engine.updatedAt, locale)}
-          </dd>
-        </div>
-      </dl>
-    </PageSurface>
-  );
-}
-
-function CompatiblePartsTable({
-  parts,
-  locale,
-  fill,
-}: {
-  parts: readonly SparePartRecord[];
-  locale: Locale;
-  fill?: boolean;
-}) {
-  return (
-    <PageSurface
-      fill={Boolean(fill)}
-      className="overflow-hidden p-0 shadow-[var(--am-shadow-card)]"
-    >
-      <header className="flex items-center gap-2 border-b border-[var(--am-border-default)] px-4 py-2.5">
-        <Link2 className="size-3.5 shrink-0 text-[var(--am-blue-700)]" aria-hidden />
-        <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
-          {tc(locale, "engines.compatibleParts")}
-        </h2>
-        <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--am-blue-100)] px-1.5 text-[10px] font-bold tabular-nums text-[var(--am-blue-700)]">
-          {parts.length}
-        </span>
-      </header>
-      {parts.length === 0 ? (
-        <p className="px-4 py-8 text-center text-[12.5px] text-[var(--am-text-secondary)]">
-          {tc(locale, "engines.noParts")}
-        </p>
-      ) : (
-        <>
-          <ul className="divide-y divide-[var(--am-border-default)] lg:hidden">
-            {parts.map((part) => {
-              const linked = getItemById(part.itemId);
-              return (
-                <li key={part.id}>
-                  <Link
-                    href={sparePartDetailsHref(part.id)}
-                    className="am-focus-ring flex items-center gap-3 px-4 py-3 hover:bg-[var(--am-surface-page)]"
-                  >
-                    <PartThumb item={linked} />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-semibold text-[var(--am-text-primary)]">
-                        {partDisplayName(part, locale)}
-                      </p>
-                      <p
-                        className="mt-0.5 truncate font-mono text-[11.5px] text-[var(--am-text-secondary)]"
-                        dir="ltr"
-                      >
-                        {part.partNumber}
-                        {part.oemNumber ? ` · ${part.oemNumber}` : ""}
-                      </p>
-                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--am-text-secondary)]">
-                        <span className="font-semibold tabular-nums text-[var(--am-text-primary)]">
-                          {tc(locale, "engines.detail.stock")}:{" "}
-                          {linked != null
-                            ? effectiveSpareOnHandQty(linked)
-                            : "—"}
-                        </span>
-                        {linked ? (
-                          <span className="tabular-nums" dir="ltr">
-                            {formatMoney(linked.sellEgp, "EGP", locale)}
-                          </span>
-                        ) : null}
-                      </p>
-                    </div>
-                    {linked ? (
-                      <StatusBadge
-                        label={
-                          linked.status === "active"
-                            ? tc(locale, "items.status.active")
-                            : tc(locale, "items.status.inactive")
-                        }
-                        tone={linked.status === "active" ? "approved" : "out"}
-                        className="shrink-0"
-                      />
-                    ) : null}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="hidden overflow-x-auto lg:block">
-            <table className="w-full min-w-[720px] border-collapse text-start text-[12.5px]">
-              <thead>
-                <tr className="border-b border-[var(--am-border-default)] am-table-head">
-                  <th className="px-3 py-2.5 text-start">
-                    {tc(locale, "spare.col.part")}
-                  </th>
-                  <th className="px-3 py-2.5 text-start">
-                    {tc(locale, "spare.col.item")}
-                  </th>
-                  <th className="px-3 py-2.5 text-start">
-                    {tc(locale, "spare.col.oem")}
-                  </th>
-                  <th className="px-3 py-2.5 text-start">
-                    {tc(locale, "spare.col.manufacturer")}
-                  </th>
-                  <th className="px-3 py-2.5 text-start">
-                    {tc(locale, "engines.col.status")}
-                  </th>
-                  <th className="px-3 py-2.5 text-start">
-                    {tc(locale, "engines.detail.stock")}
-                  </th>
-                  <th className="px-3 py-2.5 text-start">
-                    {tc(locale, "spare.col.price")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {parts.map((part) => {
-                  const linked = getItemById(part.itemId);
-                  return (
-                    <tr
-                      key={part.id}
-                      className="border-b border-[var(--am-border-default)] last:border-b-0 hover:bg-[var(--am-surface-page)]"
-                    >
-                      <td className="px-3 py-2.5">
-                        <Link
-                          href={sparePartDetailsHref(part.id)}
-                          className="am-focus-ring inline-flex max-w-full items-center gap-2 rounded"
-                        >
-                          <PartThumb item={linked} />
-                          <span className="min-w-0 truncate font-semibold text-[var(--am-text-primary)]">
-                            {partDisplayName(part, locale)}
-                          </span>
-                        </Link>
-                      </td>
-                      <td className="px-3 py-2.5 font-mono text-[12px]" dir="ltr">
-                        {linked?.itemCode ?? "—"}
-                      </td>
-                      <td
-                        className="px-3 py-2.5 font-mono tabular-nums text-[var(--am-text-secondary)]"
-                        dir="ltr"
-                      >
-                        {part.oemNumber || "—"}
-                      </td>
-                      <td className="px-3 py-2.5">{part.manufacturer}</td>
-                      <td className="px-3 py-2.5">
-                        {linked ? (
-                          <StatusBadge
-                            label={
-                              linked.status === "active"
-                                ? tc(locale, "items.status.active")
-                                : tc(locale, "items.status.inactive")
-                            }
-                            tone={
-                              linked.status === "active" ? "approved" : "out"
-                            }
-                          />
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                      <td className="px-3 py-2.5 font-semibold tabular-nums">
-                        {linked != null
-                          ? effectiveSpareOnHandQty(linked)
-                          : "—"}
-                      </td>
-                      <td
-                        className="px-3 py-2.5 font-semibold tabular-nums"
-                        dir="ltr"
-                      >
-                        {linked
-                          ? formatMoney(linked.sellEgp, "EGP", locale)
-                          : "—"}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
-    </PageSurface>
-  );
-}
-
-function AlternativesTable({
-  rows,
-  locale,
-  fill,
-}: {
-  rows: readonly EngineAlternativeRow[];
-  locale: Locale;
-  fill?: boolean;
-}) {
-  return (
-    <PageSurface
-      fill={Boolean(fill)}
-      className="overflow-hidden p-0 shadow-[var(--am-shadow-card)]"
-    >
-      <header className="flex flex-wrap items-center gap-2 border-b border-[var(--am-border-default)] px-4 py-2.5">
-        <GitCompareArrows
-          className="size-3.5 shrink-0 text-[var(--am-blue-700)]"
-          aria-hidden
-        />
-        <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
-          {tc(locale, "engines.section.alternatives")}
-        </h2>
-        <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--am-surface-page)] px-1.5 text-[10px] font-bold tabular-nums text-[var(--am-text-primary)]">
-          {rows.length}
-        </span>
-      </header>
-      {rows.length === 0 ? (
-        <p className="px-4 py-8 text-center text-[12.5px] text-[var(--am-text-secondary)]">
-          {tc(locale, "engines.noAlternatives")}
-        </p>
-      ) : (
-        <>
-          <ul className="divide-y divide-[var(--am-border-default)] lg:hidden">
-            {rows.map(({ part, link }) => {
-              const linked = getItemById(part.itemId);
-              return (
-                <li key={`${part.id}-${link.partId}`}>
-                  <Link
-                    href={sparePartDetailsHref(part.id)}
-                    className="am-focus-ring flex flex-col gap-1 px-4 py-3 hover:bg-[var(--am-surface-page)]"
-                  >
-                    <span className="font-semibold text-[var(--am-text-primary)]">
-                      {partDisplayName(part, locale)}
-                    </span>
-                    <span
-                      className="font-mono text-[11.5px] text-[var(--am-text-secondary)]"
-                      dir="ltr"
-                    >
-                      {part.partNumber}
-                      {linked ? ` · ${linked.itemCode}` : ""}
-                    </span>
-                    <span className="text-[11.5px] text-[var(--am-text-secondary)]">
-                      {tc(locale, `spare.compat.degree.${link.degree}`)}
-                      {link.notes ? ` · ${link.notes}` : ""}
-                    </span>
-                    <span className="text-[11px] font-semibold tabular-nums text-[var(--am-text-primary)]">
-                      {tc(locale, "engines.detail.stock")}:{" "}
-                      {linked != null
-                        ? effectiveSpareOnHandQty(linked)
-                        : "—"}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="hidden overflow-x-auto lg:block">
-            <table className="w-full min-w-[560px] border-collapse text-start text-[12.5px]">
-              <thead>
-                <tr className="border-b border-[var(--am-border-default)] am-table-head">
-                  <th className="px-3 py-2.5 text-start">
-                    {tc(locale, "spare.col.part")}
-                  </th>
-                  <th className="px-3 py-2.5 text-start">
-                    {tc(locale, "spare.col.item")}
-                  </th>
-                  <th className="px-3 py-2.5 text-start">
-                    {tc(locale, "spare.col.manufacturer")}
-                  </th>
-                  <th className="px-3 py-2.5 text-start">
-                    {tc(locale, "spare.compat.degree")}
-                  </th>
-                  <th className="px-3 py-2.5 text-start">
-                    {tc(locale, "engines.detail.stock")}
-                  </th>
-                  <th className="px-3 py-2.5 text-start">
-                    {tc(locale, "spare.compat.notes")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(({ part, link }) => {
-                  const linked = getItemById(part.itemId);
-                  return (
-                    <tr
-                      key={`${part.id}-${link.degree}-${link.notes}`}
-                      className="border-b border-[var(--am-border-default)] last:border-b-0 hover:bg-[var(--am-surface-page)]"
-                    >
-                      <td className="px-3 py-2.5">
-                        <Link
-                          href={sparePartDetailsHref(part.id)}
-                          className="font-semibold text-[var(--am-blue-700)] hover:underline"
-                        >
-                          {partDisplayName(part, locale)}
-                        </Link>
-                        <p
-                          className="mt-0.5 font-mono text-[11px] text-[var(--am-text-secondary)]"
-                          dir="ltr"
-                        >
-                          {part.partNumber}
-                        </p>
-                      </td>
-                      <td className="px-3 py-2.5 font-mono text-[12px]" dir="ltr">
-                        {linked?.itemCode ?? "—"}
-                      </td>
-                      <td className="px-3 py-2.5">{part.manufacturer}</td>
-                      <td className="px-3 py-2.5 text-[12px]">
-                        {tc(locale, `spare.compat.degree.${link.degree}`)}
-                      </td>
-                      <td className="px-3 py-2.5 font-semibold tabular-nums">
-                        {linked != null
-                          ? effectiveSpareOnHandQty(linked)
-                          : "—"}
-                      </td>
-                      <td className="max-w-[10rem] truncate px-3 py-2.5 text-[12px] text-[var(--am-text-secondary)]">
-                        {link.notes || "—"}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
-    </PageSurface>
-  );
-}
-
-function PartThumb({ item }: { item: CatalogItem | undefined }) {
-  const src = useItemImageSrc(item?.id ?? "", item?.imageSrc ?? null);
-  if (src) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={src}
-        alt=""
-        className="size-8 shrink-0 rounded-[var(--am-radius-sm)] object-cover ring-1 ring-[var(--am-border-default)]"
-      />
-    );
-  }
-  return (
-    <span
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--am-radius-sm)] bg-[var(--am-blue-100)] text-[var(--am-text-primary)]"
-      aria-hidden
-    >
-      <Package className="size-3.5 opacity-80" />
+    <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-[var(--am-blue-100)] px-2 py-0.5 text-[11px] font-bold tabular-nums text-[var(--am-blue-700)]">
+      {value}
     </span>
   );
 }
 
-function EngineRelatedSalesPanel({
-  rows,
-  locale,
-}: {
-  rows: readonly EngineRelatedSaleRow[];
-  locale: Locale;
-}) {
-  if (rows.length === 0) {
-    return <EmptyPanel message={tc(locale, "engines.salesEmpty")} />;
-  }
-
+function LinkButton({ onClick }: { onClick: () => void }) {
+  const { locale } = useLocale();
   return (
-    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-card)]">
-      <header className="border-b border-[var(--am-border-default)] px-4 py-3">
-        <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
-          {tc(locale, "engines.tab.sales")}
-        </h2>
-        <p className="mt-1 text-[11.5px] text-[var(--am-text-secondary)]">
-          {tc(locale, "engines.sales.derivedHint")}
-        </p>
-      </header>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[36rem] text-start text-[12.5px]">
-          <thead className="am-table-head">
-            <tr>
-              <th className="px-3 py-2.5">{tc(locale, "engines.sales.col.invoice")}</th>
-              <th className="px-3 py-2.5">{tc(locale, "engines.sales.col.date")}</th>
-              <th className="px-3 py-2.5">{tc(locale, "engines.sales.col.item")}</th>
-              <th className="px-3 py-2.5 text-end">
-                {tc(locale, "engines.sales.col.qty")}
-              </th>
-              <th className="px-3 py-2.5 text-end">
-                {tc(locale, "engines.sales.col.total")}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr
-                key={`${row.invoiceId}-${row.itemId}-${row.sparePartId}`}
-                className="border-t border-[var(--am-border-default)]"
-              >
-                <td className="px-3 py-2.5 font-mono text-[12px]" dir="ltr">
-                  <Link
-                    href="/sales-invoices"
-                    className="text-[var(--am-blue-700)] hover:underline"
-                  >
-                    {row.invoiceNumber}
-                  </Link>
-                </td>
-                <td className="px-3 py-2.5 whitespace-nowrap" dir="ltr">
-                  {formatIsoDate(row.invoiceDate, locale)}
-                </td>
-                <td className="px-3 py-2.5">
-                  <Link
-                    href={sparePartDetailsHref(row.sparePartId)}
-                    className="font-mono text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
-                    dir="ltr"
-                  >
-                    {row.itemCode}
-                  </Link>
-                </td>
-                <td className="px-3 py-2.5 text-end tabular-nums" dir="ltr">
-                  {row.quantity}
-                </td>
-                <td className="px-3 py-2.5 text-end tabular-nums" dir="ltr">
-                  {formatMoney(
-                    row.lineTotal,
-                    row.currency === "EGP" ? "EGP" : "USD",
-                    locale,
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </PageSurface>
+    <button type="button" className="am-btn am-btn--secondary am-btn--sm am-focus-ring" onClick={onClick}>
+      <Link2 className="size-3.5" aria-hidden />
+      {teh(locale, "eh.rec.linkParts")}
+    </button>
   );
 }
 
-function EmptyPanel({ message }: { message: string }) {
+function ProfileRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <PageSurface fill={false} className="px-4 py-12 text-center shadow-[var(--am-shadow-card)]">
-      <p className="text-[13px] text-[var(--am-text-secondary)]">{message}</p>
-    </PageSurface>
+    <div className="flex items-center justify-between gap-3 py-2">
+      <dt className="shrink-0 text-[12px] text-[var(--am-text-secondary)]">{label}</dt>
+      <dd className="min-w-0 truncate text-end text-[12.5px] font-semibold text-[var(--am-text-primary)]">{children}</dd>
+    </div>
   );
 }
 
-function ActivityPanel({
+/* ─────────────────────────── overview ─────────────────────────── */
+
+function OverviewTab({
   engine,
-  locale,
+  item,
+  originLabel,
+  summary,
+  itemsById,
+  salesAll,
+  onOpenSales,
+  onOpenParts,
+  onLink,
 }: {
   engine: MarineEngineRecord;
-  locale: Locale;
+  item: CatalogItem | undefined;
+  originLabel: string;
+  summary: EngineSummary;
+  itemsById: ReadonlyMap<string, CatalogItem>;
+  salesAll: readonly SpareSalesRow[];
+  onOpenSales: () => void;
+  onOpenParts: () => void;
+  onLink: () => void;
 }) {
-  const activity = engine.activity ?? [];
+  const { locale, dir } = useLocale();
+  const specs = engine.specs ?? [];
+  const recent = salesDocumentsOf(summary.compatible, salesAll).slice(0, 5);
+  const partById = new Map(summary.compatible.map((p) => [p.id, p] as const));
+  const availability = summary.availability;
+  const slices = ENGINE_AVAILABILITY_ORDER.filter((h) => availability[h] > 0).map((h) => ({
+    id: h,
+    name: tsp(locale, `sp.health.${h}`),
+    value: availability[h],
+    color: SPARE_HEALTH_COLORS[h],
+  }));
+  const healthLabel = (h: (typeof ENGINE_AVAILABILITY_ORDER)[number]) => tsp(locale, `sp.health.${h}`);
 
   return (
-    <PageSurface fill={false} className="overflow-hidden p-0 shadow-[var(--am-shadow-card)]">
-      <header className="border-b border-[var(--am-border-default)] px-4 py-3">
-        <h2 className="text-[13px] font-bold text-[var(--am-text-primary)]">
-          {tc(locale, "engines.tab.activity")}
-        </h2>
-      </header>
-      {activity.length === 0 ? (
-        <p className="px-4 py-8 text-center text-[12.5px] text-[var(--am-text-secondary)]">
-          {tc(locale, "engines.activity.empty")}
-        </p>
+    <>
+      <div className="am-eng-mid-grid">
+        <div className="min-h-0 min-w-0 [&_>_*]:h-full" dir={dir}>
+          <DashboardCard
+            title={teh(locale, "eh.profile.title")}
+            icon={<Ship className="size-3.5" aria-hidden />}
+            headerTone="tab"
+            className="min-h-0"
+            bodyClassName="flex min-h-0 flex-1 flex-col px-3.5 py-1.5"
+          >
+            <dl className="divide-y divide-[var(--am-border-default)]">
+              <ProfileRow label={teh(locale, "eh.profile.manufacturer")}>{engine.manufacturer}</ProfileRow>
+              <ProfileRow label={teh(locale, "eh.profile.model")}>
+                <span dir="ltr">{engine.model}</span>
+              </ProfileRow>
+              <ProfileRow label={teh(locale, "eh.profile.serial")}>
+                <span className="font-mono" dir="ltr">
+                  {engine.serialNumber}
+                </span>
+              </ProfileRow>
+              <ProfileRow label={teh(locale, "eh.profile.power")}>
+                <span dir="ltr">
+                  {formatCount(engine.horsepower, locale)} HP · {hpToKw(engine.horsepower)} kW
+                </span>
+              </ProfileRow>
+              <ProfileRow label={teh(locale, "eh.profile.origin")}>
+                <span className="inline-flex items-center gap-1.5">
+                  <ItemCountryFlag code={engine.countryCode} className="h-3 w-[18px] rounded-[2px]" />
+                  {originLabel}
+                </span>
+              </ProfileRow>
+              <ProfileRow label={teh(locale, "eh.profile.item")}>
+                {item ? (
+                  <Link href={itemDetailsHref(item.itemCode)} className="font-mono text-[var(--am-blue-700)] hover:underline" dir="ltr">
+                    {item.itemCode}
+                  </Link>
+                ) : (
+                  <span className="text-[var(--am-text-muted)]">{teh(locale, "eh.profile.noItem")}</span>
+                )}
+              </ProfileRow>
+              <ProfileRow label={teh(locale, "eh.profile.updated")}>
+                <span dir="ltr">{formatIsoDate(engine.updatedAt, locale)}</span>
+              </ProfileRow>
+            </dl>
+          </DashboardCard>
+        </div>
+
+        <div className="min-h-0 min-w-0 [&_>_*]:h-full" dir={dir}>
+          <DashboardCard
+            title={teh(locale, "eh.avail.title")}
+            icon={<PieIcon className="size-3.5" aria-hidden />}
+            headerTone="tab"
+            className="min-h-0"
+            bodyClassName="flex min-h-0 flex-1 flex-col justify-center overflow-hidden p-3"
+          >
+            {summary.compatible.length === 0 ? (
+              <EmptyState icon={Link2Off} action={<LinkButton onClick={onLink} />}>
+                {teh(locale, "eh.avail.empty")}
+              </EmptyState>
+            ) : (
+              <DonutChartPanel
+                data={slices}
+                legendItems={ENGINE_AVAILABILITY_ORDER.map((h) => ({
+                  id: h,
+                  label: healthLabel(h),
+                  color: SPARE_HEALTH_COLORS[h],
+                  value: <span className="tabular-nums">{formatCount(availability[h], locale)}</span>,
+                }))}
+                centerPrimary={formatCount(summary.compatible.length, locale)}
+                centerSecondary={teh(locale, "eh.avail.center")}
+                tooltipFormatter={(value) => formatCount(value, locale)}
+                size="md"
+                legendStart
+                fillHeight
+                className="min-h-0 w-full flex-1"
+              />
+            )}
+          </DashboardCard>
+        </div>
+
+        <div className="min-h-0 min-w-0 [&_>_*]:h-full" dir={dir}>
+          <DashboardCard
+            title={teh(locale, "eh.specs.title")}
+            icon={<ListChecks className="size-3.5" aria-hidden />}
+            headerTone="tab"
+            className="min-h-0"
+            bodyClassName="flex min-h-0 flex-1 flex-col px-3.5 py-1.5"
+          >
+            {specs.length === 0 ? (
+              <EmptyState icon={ListChecks}>{teh(locale, "eh.specs.empty")}</EmptyState>
+            ) : (
+              <dl className="divide-y divide-[var(--am-border-default)]">
+                {specs.map((row, i) => (
+                  <ProfileRow key={`${row.keyEn}-${i}`} label={locale === "ar" ? row.keyAr || row.keyEn : row.keyEn || row.keyAr}>
+                    {locale === "ar" ? row.valueAr || row.valueEn : row.valueEn || row.valueAr}
+                  </ProfileRow>
+                ))}
+              </dl>
+            )}
+            {engine.notes.trim() ? (
+              <div className="mt-auto border-t border-[var(--am-border-default)] py-2.5">
+                <p className="mb-1 inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[var(--am-text-secondary)]">
+                  <StickyNote className="size-3.5" aria-hidden />
+                  {teh(locale, "eh.notes.title")}
+                </p>
+                <p className="whitespace-pre-wrap text-[12.5px] text-[var(--am-text-primary)]">{engine.notes}</p>
+              </div>
+            ) : null}
+          </DashboardCard>
+        </div>
+      </div>
+
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
+        <DashboardCard
+          title={teh(locale, "eh.parts.title")}
+          icon={<Link2 className="size-[18px]" aria-hidden />}
+          headerTone="plain"
+          className="h-auto min-h-0"
+          bodyClassName="flex min-h-0 flex-1 flex-col p-0"
+          action={<CountPill value={summary.compatible.length} />}
+        >
+          {summary.compatible.length === 0 ? (
+            <EmptyState icon={Link2Off} action={<LinkButton onClick={onLink} />}>
+              {teh(locale, "eh.parts.empty")}
+            </EmptyState>
+          ) : (
+            <>
+              <ul className="divide-y divide-[var(--am-border-default)]">
+                {summary.compatible.slice(0, 5).map((part) => {
+                  const it = itemsById.get(part.itemId);
+                  return (
+                    <li key={part.id}>
+                      <RecordCardLink href={sparePartDetailsHref(part.id)} label={part.partNumber} className="flex items-center gap-2.5 px-3.5 py-2.5">
+                        <PartThumb item={it} category={part.partCategory} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[12.5px] font-bold text-[var(--am-text-primary)]">
+                            {partName(part, it, locale)}
+                          </span>
+                          <span className="block truncate font-mono text-[11px] text-[var(--am-text-muted)]" dir="ltr">
+                            {part.partNumber}
+                            {part.oemNumber ? ` · OEM ${part.oemNumber}` : ""}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-[12.5px] font-bold tabular-nums text-[var(--am-text-primary)]" dir="ltr">
+                          {it ? formatEgp(it.sellEgp, locale) : "—"}
+                        </span>
+                      </RecordCardLink>
+                    </li>
+                  );
+                })}
+              </ul>
+              {summary.compatible.length > 5 ? (
+                <button
+                  type="button"
+                  onClick={onOpenParts}
+                  className="am-focus-ring border-t border-[var(--am-border-default)] px-3.5 py-2.5 text-center text-[12px] font-bold text-[var(--am-blue-700)] hover:bg-[var(--am-surface-page)]"
+                >
+                  {teh(locale, "eh.tab.parts")} ({summary.compatible.length})
+                </button>
+              ) : null}
+            </>
+          )}
+        </DashboardCard>
+
+        <DashboardCard
+          title={teh(locale, "eh.recent.title")}
+          icon={<ReceiptText className="size-[18px]" aria-hidden />}
+          headerTone="plain"
+          className="h-auto min-h-0"
+          bodyClassName="flex min-h-0 flex-1 flex-col p-0"
+        >
+          {recent.length === 0 ? (
+            <EmptyState icon={TrendingUp}>{teh(locale, "eh.sales.empty")}</EmptyState>
+          ) : (
+            <>
+              <ul className="divide-y divide-[var(--am-border-default)]">
+                {recent.map((doc) => (
+                  <SalesDocItem key={`${doc.kind}-${doc.id}-${doc.partId}`} doc={doc} part={partById.get(doc.partId)} />
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={onOpenSales}
+                className="am-focus-ring mt-auto border-t border-[var(--am-border-default)] px-3.5 py-2.5 text-center text-[12px] font-bold text-[var(--am-blue-700)] hover:bg-[var(--am-surface-page)]"
+              >
+                {teh(locale, "eh.recent.viewAll")}
+              </button>
+            </>
+          )}
+        </DashboardCard>
+      </div>
+    </>
+  );
+}
+
+function SalesDocItem({ doc, part }: { doc: EngineSalesDocumentRow; part: SparePartRecord | undefined }) {
+  const { locale } = useLocale();
+  const isReturn = doc.kind === "return";
+  const href = isReturn ? salesReturnsHref({ highlight: doc.id }) : salesInvoiceDetailsHref(doc.id);
+  return (
+    <li>
+      <RecordCardLink href={href} label={doc.number} className="flex items-center gap-2.5 px-3.5 py-2.5">
+        <span
+          className={cn(
+            "inline-flex size-9 shrink-0 items-center justify-center rounded-[10px]",
+            isReturn
+              ? "bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] text-[var(--am-warning-600)]"
+              : "bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)]",
+          )}
+          aria-hidden
+        >
+          {isReturn ? <Undo2 className="size-[18px]" /> : <ReceiptText className="size-[18px]" />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-mono text-[12.5px] font-bold text-[var(--am-text-primary)]" dir="ltr">
+            {doc.number}
+          </span>
+          <span className="block truncate text-[11px] text-[var(--am-text-muted)]">
+            <bdi dir="ltr">{formatIsoDate(doc.date, locale)}</bdi>
+            {part ? (
+              <>
+                {" · "}
+                <bdi dir="ltr">{part.partNumber}</bdi>
+              </>
+            ) : null}
+            {" · "}
+            <bdi dir="ltr">{formatCount(doc.qty, locale)}</bdi>
+          </span>
+        </span>
+        <span
+          className={cn(
+            "shrink-0 text-[12.5px] font-extrabold tabular-nums",
+            isReturn ? "text-[var(--am-warning-600)]" : "text-[var(--am-text-primary)]",
+          )}
+          dir="ltr"
+        >
+          {doc.revenueEgp == null ? teh(locale, "eh.sales.noFx") : formatEgp(doc.revenueEgp, locale)}
+        </span>
+      </RecordCardLink>
+    </li>
+  );
+}
+
+/* ─────────────────────────── compatible parts ─────────────────────────── */
+
+function PartsCard({
+  parts,
+  itemsById,
+  onHandOf,
+  salesRows,
+  onLink,
+}: {
+  parts: readonly SparePartRecord[];
+  itemsById: ReadonlyMap<string, CatalogItem>;
+  onHandOf: OnHand;
+  salesRows: readonly SpareSalesRow[];
+  onLink: () => void;
+}) {
+  const { locale } = useLocale();
+  const soldByPart = new Map(salesRows.map((r) => [r.partId, r.netQty] as const));
+  return (
+    <DashboardCard
+      title={teh(locale, "eh.parts.title")}
+      icon={<Link2 className="size-[18px]" aria-hidden />}
+      headerTone="plain"
+      className="h-auto min-h-0"
+      bodyClassName="flex min-h-0 flex-1 flex-col p-0"
+      action={
+        <span className="flex items-center gap-2">
+          <CountPill value={parts.length} />
+          <LinkButton onClick={onLink} />
+        </span>
+      }
+    >
+      {parts.length === 0 ? (
+        <EmptyState icon={Link2Off}>{teh(locale, "eh.parts.empty")}</EmptyState>
+      ) : (
+        <>
+          <div className="hidden overflow-x-auto md:block">
+            <table className="am-table w-full min-w-[760px] text-[12.5px]">
+              <thead className={THEAD}>
+                <tr>
+                  <th className={TH}>{teh(locale, "eh.parts.part")}</th>
+                  <th className={TH}>{teh(locale, "eh.parts.manufacturer")}</th>
+                  <th className={cn(TH, "min-w-[130px]")}>{teh(locale, "eh.parts.stock")}</th>
+                  <th className={cn(TH, "text-end")}>{teh(locale, "eh.parts.sell")}</th>
+                  <th className={cn(TH, "text-end")}>{teh(locale, "eh.parts.sold")}</th>
+                  <th className={TH}>{teh(locale, "eh.parts.status")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {parts.map((part) => {
+                  const it = itemsById.get(part.itemId);
+                  const stock = onHandOf(it);
+                  const name = partName(part, it, locale);
+                  return (
+                    <RecordTableRow key={part.id}>
+                      <td className="relative px-3 py-2">
+                        <StretchedRecordLink href={sparePartDetailsHref(part.id)} label={`${part.partNumber} — ${name}`}>
+                          <span className="flex min-w-0 items-center gap-2.5">
+                            <PartThumb item={it} category={part.partCategory} />
+                            <span className="min-w-0">
+                              <span className="block max-w-[15rem] truncate font-bold text-[var(--am-text-primary)]">{name}</span>
+                              <span className="block font-mono text-[11px] text-[var(--am-text-muted)]" dir="ltr">
+                                {part.partNumber}
+                                {part.oemNumber ? ` · OEM ${part.oemNumber}` : ""}
+                              </span>
+                            </span>
+                          </span>
+                        </StretchedRecordLink>
+                      </td>
+                      <td className="px-2.5 py-2">{part.manufacturer || "—"}</td>
+                      <td className="px-2.5 py-2">
+                        <StockMeter qty={stock.qty} min={it?.minStock ?? 0} unit={it?.unitOfMeasure ?? ""} health={classifySpareStock(it, stock)} />
+                      </td>
+                      <td className="px-2.5 py-2 text-end font-semibold tabular-nums whitespace-nowrap" dir="ltr">
+                        {it ? formatEgp(it.sellEgp, locale) : "—"}
+                      </td>
+                      <td className="px-2.5 py-2 text-end tabular-nums" dir="ltr">
+                        {formatCount(soldByPart.get(part.id) ?? 0, locale)}
+                      </td>
+                      <td className="px-2.5 py-2">
+                        {it ? (
+                          <StatusBadge
+                            label={tc(locale, `items.status.${it.status}` as CatalogKey)}
+                            tone={it.status === "active" ? "approved" : it.status === "inactive" ? "pending" : "out"}
+                          />
+                        ) : null}
+                      </td>
+                    </RecordTableRow>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <ul className="divide-y divide-[var(--am-border-default)] md:hidden">
+            {parts.map((part) => {
+              const it = itemsById.get(part.itemId);
+              const stock = onHandOf(it);
+              return (
+                <li key={part.id}>
+                  <RecordCardLink href={sparePartDetailsHref(part.id)} label={part.partNumber} className="block px-3.5 py-3">
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <PartThumb item={it} category={part.partCategory} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[13px] font-bold text-[var(--am-text-primary)]">{partName(part, it, locale)}</span>
+                        <span className="block font-mono text-[11px] text-[var(--am-text-muted)]" dir="ltr">
+                          {part.partNumber}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-[13px] font-extrabold tabular-nums" dir="ltr">
+                        {it ? formatEgp(it.sellEgp, locale) : "—"}
+                      </span>
+                    </span>
+                    <span className="mt-2 block">
+                      <StockMeter qty={stock.qty} min={it?.minStock ?? 0} unit={it?.unitOfMeasure ?? ""} health={classifySpareStock(it, stock)} />
+                    </span>
+                  </RecordCardLink>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+    </DashboardCard>
+  );
+}
+
+/* ─────────────────────────── alternatives ─────────────────────────── */
+
+function AlternativesCard({
+  rows,
+  itemsById,
+  onHandOf,
+  spareParts,
+}: {
+  rows: readonly EngineAlternative[];
+  itemsById: ReadonlyMap<string, CatalogItem>;
+  onHandOf: OnHand;
+  spareParts: readonly SparePartRecord[];
+}) {
+  const { locale } = useLocale();
+  const byId = new Map(spareParts.map((p) => [p.id, p] as const));
+  return (
+    <DashboardCard
+      title={teh(locale, "eh.alts.title")}
+      icon={<GitCompareArrows className="size-[18px]" aria-hidden />}
+      headerTone="plain"
+      className="h-auto min-h-0"
+      bodyClassName="flex min-h-0 flex-1 flex-col p-0"
+      action={<CountPill value={rows.length} />}
+    >
+      {rows.length === 0 ? (
+        <EmptyState icon={GitCompareArrows}>{teh(locale, "eh.alts.empty")}</EmptyState>
       ) : (
         <ul className="divide-y divide-[var(--am-border-default)]">
-          {activity.map((entry) => (
-            <li key={entry.id} className="px-4 py-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-[var(--am-text-primary)]">
-                    {locale === "ar" ? entry.summaryAr : entry.summaryEn}
-                  </p>
-                  <p className="mt-1 text-[11.5px] text-[var(--am-text-secondary)]">
-                    {activityActorDisplayName(
-                      locale,
-                      entry.actorNameEn || entry.actorNameAr
-                        ? {
-                            nameEn: entry.actorNameEn ?? "",
-                            nameAr: entry.actorNameAr ?? "",
-                          }
-                        : currentActivityActor(),
-                    )}
-                    {" · "}
-                    {activityActorDisplayRole(
-                      locale,
-                      entry.actorRoleEn || entry.actorRoleAr
-                        ? {
-                            roleEn: entry.actorRoleEn ?? "",
-                            roleAr: entry.actorRoleAr ?? "",
-                          }
-                        : currentActivityActor(),
-                    )}
-                  </p>
-                </div>
-                <time
-                  className="shrink-0 text-[11.5px] tabular-nums text-[var(--am-text-secondary)]"
-                  dateTime={entry.at}
-                  dir="ltr"
-                >
-                  {formatDateTime(entry.at, locale)}
-                </time>
-              </div>
-            </li>
-          ))}
+          {rows.map(({ part, link, viaPartId }) => {
+            const it = itemsById.get(part.itemId);
+            const via = byId.get(viaPartId);
+            const stock = onHandOf(it);
+            return (
+              <li key={part.id} className="grid gap-2 px-3.5 py-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(9rem,0.8fr)_auto] md:items-center">
+                <Link href={sparePartDetailsHref(part.id)} className="am-focus-ring flex min-w-0 items-center gap-2.5 rounded-[6px]">
+                  <PartThumb item={it} category={part.partCategory} />
+                  <span className="min-w-0">
+                    <span className="block truncate text-[12.5px] font-bold text-[var(--am-text-primary)] hover:underline">
+                      {partName(part, it, locale)}
+                    </span>
+                    <span className="block font-mono text-[11px] text-[var(--am-text-muted)]" dir="ltr">
+                      {part.partNumber}
+                    </span>
+                  </span>
+                </Link>
+                <span className="min-w-0 text-[11.5px] text-[var(--am-text-secondary)]">
+                  {teh(locale, "eh.alts.via")}{" "}
+                  {via ? (
+                    <Link href={sparePartDetailsHref(via.id)} className="font-mono font-semibold text-[var(--am-blue-700)] hover:underline" dir="ltr">
+                      {via.partNumber}
+                    </Link>
+                  ) : (
+                    "—"
+                  )}
+                  {link.notes ? <span className="block truncate text-[var(--am-text-muted)]">{link.notes}</span> : null}
+                </span>
+                <StockMeter qty={stock.qty} min={it?.minStock ?? 0} unit={it?.unitOfMeasure ?? ""} health={classifySpareStock(it, stock)} />
+                <span className="inline-flex items-center gap-1 justify-self-start rounded-full bg-[var(--am-blue-100)] px-2 py-0.5 text-[11px] font-bold text-[var(--am-blue-700)] md:justify-self-end">
+                  {tc(locale, `spare.compat.degree.${link.degree}`)}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       )}
-    </PageSurface>
+    </DashboardCard>
+  );
+}
+
+/* ─────────────────────────── model parts ─────────────────────────── */
+
+function ModelCard({
+  engine,
+  model,
+  itemsById,
+  onHandOf,
+  onLink,
+}: {
+  engine: MarineEngineRecord;
+  model: ModelParts;
+  itemsById: ReadonlyMap<string, CatalogItem>;
+  onHandOf: OnHand;
+  onLink: () => void;
+}) {
+  const { locale } = useLocale();
+  const siblingById = new Map(model.siblings.map((e) => [e.id, e] as const));
+  return (
+    <DashboardCard
+      title={`${teh(locale, "eh.model.title")} · ${engineLabel(engine)}`}
+      icon={<Layers className="size-[18px]" aria-hidden />}
+      headerTone="plain"
+      className="h-auto min-h-0"
+      bodyClassName="flex min-h-0 flex-1 flex-col p-0"
+      action={
+        model.gapCount > 0 ? (
+          <span className="flex items-center gap-2">
+            <span className="inline-flex items-center rounded-full bg-[color-mix(in_srgb,var(--am-warning-600)_16%,var(--am-surface-raised))] px-2 py-0.5 text-[11px] font-bold text-[var(--am-warning-600)]">
+              {formatCount(model.gapCount, locale)} {teh(locale, "eh.model.gaps")}
+            </span>
+            <LinkButton onClick={onLink} />
+          </span>
+        ) : null
+      }
+    >
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--am-border-default)] bg-[color-mix(in_srgb,var(--am-blue-700)_3%,var(--am-surface-raised))] px-3.5 py-2.5">
+        <span className="text-[11.5px] font-bold text-[var(--am-text-secondary)]">{teh(locale, "eh.model.siblings")}:</span>
+        {model.siblings.length === 0 ? (
+          <span className="text-[11.5px] text-[var(--am-text-muted)]">{teh(locale, "eh.model.noSiblings")}</span>
+        ) : (
+          model.siblings.map((s) => (
+            <Link
+              key={s.id}
+              href={marineEngineDetailsHref(s.id)}
+              className="am-focus-ring inline-flex items-center gap-1 rounded-full border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--am-blue-700)] hover:border-[var(--am-blue-700)]"
+              dir="ltr"
+            >
+              <Ship className="size-3" aria-hidden />
+              {s.serialNumber}
+            </Link>
+          ))
+        )}
+      </div>
+      <p className="px-3.5 pt-2.5 text-[11.5px] text-[var(--am-text-secondary)]">{teh(locale, "eh.model.hint")}</p>
+      {model.rows.length === 0 ? (
+        <EmptyState icon={Layers}>{teh(locale, "eh.model.empty")}</EmptyState>
+      ) : (
+        <ul className="mt-1.5 divide-y divide-[var(--am-border-default)]">
+          {model.rows.map((row) => {
+            const it = itemsById.get(row.part.itemId);
+            const stock = onHandOf(it);
+            return (
+              <li key={row.part.id} className="grid gap-2 px-3.5 py-2.5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(9rem,0.8fr)_auto] md:items-center">
+                <Link href={sparePartDetailsHref(row.part.id)} className="am-focus-ring flex min-w-0 items-center gap-2.5 rounded-[6px]">
+                  <PartThumb item={it} category={row.part.partCategory} />
+                  <span className="min-w-0">
+                    <span className="block truncate text-[12.5px] font-bold text-[var(--am-text-primary)] hover:underline">
+                      {partName(row.part, it, locale)}
+                    </span>
+                    <span className="block font-mono text-[11px] text-[var(--am-text-muted)]" dir="ltr">
+                      {row.part.partNumber}
+                    </span>
+                  </span>
+                </Link>
+                <span className="min-w-0 truncate text-[11.5px] text-[var(--am-text-secondary)]">
+                  {row.siblingEngineIds.length > 0 ? (
+                    <>
+                      {teh(locale, "eh.model.usedBy")}{" "}
+                      <bdi dir="ltr" className="font-mono font-semibold text-[var(--am-text-primary)]">
+                        {row.siblingEngineIds.map((id) => siblingById.get(id)?.serialNumber ?? id).join(", ")}
+                      </bdi>
+                    </>
+                  ) : (
+                    "—"
+                  )}
+                </span>
+                <StockMeter qty={stock.qty} min={it?.minStock ?? 0} unit={it?.unitOfMeasure ?? ""} health={classifySpareStock(it, stock)} />
+                <StatusBadge
+                  label={teh(locale, row.linkedHere ? "eh.model.linked" : "eh.model.gap")}
+                  tone={row.linkedHere ? "approved" : "low"}
+                  className="justify-self-start md:justify-self-end"
+                />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </DashboardCard>
+  );
+}
+
+/* ─────────────────────────── sales history ─────────────────────────── */
+
+function SalesTab({
+  compatible,
+  salesYear,
+  salesAll,
+  itemsById,
+  canSeeProfit,
+}: {
+  compatible: readonly SparePartRecord[];
+  salesYear: readonly SpareSalesRow[];
+  salesAll: readonly SpareSalesRow[];
+  itemsById: ReadonlyMap<string, CatalogItem>;
+  canSeeProfit: boolean;
+}) {
+  const { locale } = useLocale();
+  const totals = spareSalesTotals(salesYear);
+  const months = monthsInRange(trailingYear(), 12);
+  const trend = engineSalesTrend(salesDocumentsOf(compatible, salesYear), months).map((p) => ({
+    ...p,
+    label: monthLabel(p.month, locale),
+  }));
+  const docs = salesDocumentsOf(compatible, salesAll);
+  const partById = new Map(compatible.map((p) => [p.id, p] as const));
+  const empty = trend.every((p) => p.revenueEgp === 0 && p.qty === 0);
+  const masked = teh(locale, "eh.masked");
+
+  const stats: { id: string; icon: LucideIcon; label: string; value: string; tone: string }[] = [
+    { id: "rev", icon: TrendingUp, label: teh(locale, "eh.sales.revenueLabel"), value: formatEgp(totals.revenueEgp, locale), tone: "text-[var(--am-text-primary)]" },
+    { id: "qty", icon: Cog, label: teh(locale, "eh.sales.units"), value: formatCount(totals.qtySold, locale), tone: "text-[var(--am-text-primary)]" },
+    {
+      id: "gp",
+      icon: HandCoins,
+      label: teh(locale, "eh.sales.profit"),
+      value: canSeeProfit ? (totals.costIncomplete ? "—" : formatEgp(totals.grossProfitEgp, locale)) : masked,
+      tone: "text-[var(--am-success-600)]",
+    },
+    {
+      id: "gm",
+      icon: BarChart3,
+      label: teh(locale, "eh.sales.margin"),
+      value: canSeeProfit
+        ? totals.grossMarginPct == null
+          ? "—"
+          : formatShare(Math.round(totals.grossMarginPct * 10) / 10, locale)
+        : masked,
+      tone: "text-[var(--am-success-600)]",
+    },
+  ];
+
+  return (
+    <>
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
+        <DashboardCard
+          title={teh(locale, "eh.sales.trend")}
+          icon={<BarChart3 className="size-3.5" aria-hidden />}
+          headerTone="tab"
+          className="min-h-[300px]"
+          bodyClassName="flex min-h-0 flex-1 flex-col p-3"
+          action={<span className="text-[11px] font-semibold text-[var(--am-text-secondary)]">{teh(locale, "eh.egp")}</span>}
+        >
+          {empty ? (
+            <EmptyState icon={BarChart3}>{teh(locale, "eh.sales.empty")}</EmptyState>
+          ) : (
+            <ChartFrame useTokenHeight={false} className="min-h-[var(--am-chart-h-mobile)] w-full flex-1 lg:min-h-[220px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={trend} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+                  <CartesianGrid stroke={AM_CHART_PALETTE.grid} strokeDasharray="3 3" vertical={false} />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fill: AM_CHART_PALETTE.axis, fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                    interval="preserveStartEnd"
+                    reversed={locale === "ar"}
+                  />
+                  <YAxis
+                    tickFormatter={(v: number) => formatEgpCompact(v, locale)}
+                    tick={{ fill: AM_CHART_PALETTE.axis, fontSize: 10.5 }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={locale === "ar" ? 84 : 64}
+                    orientation={locale === "ar" ? "right" : "left"}
+                  />
+                  <Tooltip
+                    cursor={{ fill: "color-mix(in srgb, var(--am-blue-700) 6%, transparent)" }}
+                    contentStyle={TOOLTIP_STYLE}
+                    formatter={(value) => [formatEgp(Number(value), locale), teh(locale, "eh.sales.revenueLabel")]}
+                  />
+                  <Bar dataKey="revenueEgp" fill={AM_CHART_PALETTE.primary} radius={[4, 4, 0, 0]} maxBarSize={26} />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartFrame>
+          )}
+        </DashboardCard>
+
+        <div className="grid grid-cols-2 gap-3">
+          {stats.map((s) => {
+            const Icon = s.icon;
+            return (
+              <div
+                key={s.id}
+                className="flex min-w-0 flex-col justify-between gap-2 rounded-[12px] border border-[color-mix(in_srgb,var(--am-blue-700)_18%,var(--am-border-default))] bg-[var(--am-surface-raised)] p-3 shadow-[0_2px_10px_rgba(8,60,130,0.08)]"
+              >
+                <span className="inline-flex size-9 items-center justify-center rounded-[10px] bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
+                  <Icon className="size-[18px]" aria-hidden />
+                </span>
+                <span className="text-[11.5px] font-bold text-[var(--am-text-secondary)]">{s.label}</span>
+                <span className={cn("truncate text-[17px] font-extrabold tabular-nums", s.tone)} dir="ltr">
+                  {s.value}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <DashboardCard
+        title={teh(locale, "eh.sales.docs")}
+        icon={<ReceiptText className="size-[18px]" aria-hidden />}
+        headerTone="plain"
+        className="h-auto min-h-0"
+        bodyClassName="flex min-h-0 flex-1 flex-col p-0"
+        action={<CountPill value={docs.length} />}
+      >
+        <p className="px-3.5 pt-2.5 text-[11.5px] text-[var(--am-text-secondary)]">{teh(locale, "eh.sales.hint")}</p>
+        {docs.length === 0 ? (
+          <EmptyState icon={ReceiptText}>{teh(locale, "eh.sales.empty")}</EmptyState>
+        ) : (
+          <>
+            <div className="mt-2 hidden overflow-x-auto md:block">
+              <table className="am-table w-full min-w-[640px] text-[12.5px]">
+                <thead className={THEAD}>
+                  <tr>
+                    <th className={TH}>{teh(locale, "eh.sales.doc")}</th>
+                    <th className={TH}>{teh(locale, "eh.sales.date")}</th>
+                    <th className={TH}>{teh(locale, "eh.sales.part")}</th>
+                    <th className={cn(TH, "text-end")}>{teh(locale, "eh.sales.qty")}</th>
+                    <th className={cn(TH, "text-end")}>{teh(locale, "eh.sales.revenue")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {docs.map((doc) => {
+                    const part = partById.get(doc.partId);
+                    const it = part ? itemsById.get(part.itemId) : undefined;
+                    const isReturn = doc.kind === "return";
+                    const href = isReturn ? salesReturnsHref({ highlight: doc.id }) : salesInvoiceDetailsHref(doc.id);
+                    return (
+                      <RecordTableRow key={`${doc.kind}-${doc.id}-${doc.partId}`}>
+                        <td className="relative px-3 py-2">
+                          <StretchedRecordLink href={href} label={doc.number}>
+                            <span className="flex items-center gap-2">
+                              <StatusBadge
+                                label={teh(locale, isReturn ? "eh.sales.return" : "eh.sales.invoice")}
+                                tone={isReturn ? "low" : "approved"}
+                              />
+                              <span className="font-mono font-bold text-[var(--am-text-primary)]" dir="ltr">
+                                {doc.number}
+                              </span>
+                            </span>
+                          </StretchedRecordLink>
+                        </td>
+                        <td className="px-2.5 py-2 whitespace-nowrap" dir="ltr">
+                          {formatIsoDate(doc.date, locale)}
+                        </td>
+                        <td className="px-2.5 py-2">
+                          {part ? (
+                            <span className="block min-w-0">
+                              <span className="block max-w-[16rem] truncate font-semibold">{partName(part, it, locale)}</span>
+                              <span className="block font-mono text-[11px] text-[var(--am-text-muted)]" dir="ltr">
+                                {part.partNumber}
+                              </span>
+                            </span>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td className={cn("px-2.5 py-2 text-end tabular-nums", isReturn && "text-[var(--am-warning-600)]")} dir="ltr">
+                          {formatCount(doc.qty, locale)}
+                        </td>
+                        <td
+                          className={cn(
+                            "px-2.5 py-2 text-end font-semibold tabular-nums whitespace-nowrap",
+                            isReturn && "text-[var(--am-warning-600)]",
+                          )}
+                          dir="ltr"
+                        >
+                          {doc.revenueEgp == null ? teh(locale, "eh.sales.noFx") : formatEgp(doc.revenueEgp, locale)}
+                        </td>
+                      </RecordTableRow>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <ul className="mt-1 divide-y divide-[var(--am-border-default)] md:hidden">
+              {docs.map((doc) => (
+                <SalesDocItem key={`${doc.kind}-${doc.id}-${doc.partId}`} doc={doc} part={partById.get(doc.partId)} />
+              ))}
+            </ul>
+          </>
+        )}
+      </DashboardCard>
+    </>
+  );
+}
+
+/* ─────────────────────────── documents ─────────────────────────── */
+
+function DocumentsCard({ item, onEdit }: { item: CatalogItem | undefined; onEdit: () => void }) {
+  const { locale } = useLocale();
+  const toast = useToast();
+  return (
+    <DashboardCard
+      title={teh(locale, "eh.docs.title")}
+      icon={<FolderOpen className="size-[18px]" aria-hidden />}
+      headerTone="plain"
+      className="h-auto min-h-0"
+      bodyClassName="flex min-h-0 flex-1 flex-col p-0"
+    >
+      {item ? (
+        <div className="px-3.5 py-3">
+          <ItemDocumentsPanel
+            itemId={item.id}
+            locale={locale}
+            showTitle={false}
+            onToast={(message, tone) => toast.push(message, tone === "error" ? "error" : "success")}
+          />
+        </div>
+      ) : (
+        <EmptyState
+          icon={FolderOpen}
+          action={
+            <button type="button" className="am-btn am-btn--secondary am-btn--sm am-focus-ring" onClick={onEdit}>
+              <Pencil className="size-3.5" aria-hidden />
+              {teh(locale, "eh.rec.edit")}
+            </button>
+          }
+        >
+          {teh(locale, "eh.docs.needItem")}
+        </EmptyState>
+      )}
+    </DashboardCard>
+  );
+}
+
+/* ─────────────────────────── activity ─────────────────────────── */
+
+function ActivityCard({ engine }: { engine: MarineEngineRecord }) {
+  const { locale } = useLocale();
+  const activity = [...(engine.activity ?? [])].sort((a, b) => b.at.localeCompare(a.at));
+  const icon = (action: string) =>
+    action === "create" ? Ship : action === "status" ? Power : action === "link" ? Link2 : Pencil;
+  return (
+    <DashboardCard
+      title={teh(locale, "eh.activity.title")}
+      icon={<Activity className="size-[18px]" aria-hidden />}
+      headerTone="plain"
+      className="h-auto min-h-0"
+      bodyClassName="flex min-h-0 flex-1 flex-col p-0"
+      action={<CountPill value={activity.length} />}
+    >
+      {activity.length === 0 ? (
+        <EmptyState icon={Activity}>{teh(locale, "eh.activity.empty")}</EmptyState>
+      ) : (
+        <ol className="relative px-3.5 py-3">
+          {activity.map((entry, i) => {
+            const Icon = icon(entry.action);
+            const actor =
+              entry.actorNameEn || entry.actorNameAr
+                ? { nameEn: entry.actorNameEn ?? "", nameAr: entry.actorNameAr ?? "" }
+                : currentActivityActor();
+            const role =
+              entry.actorRoleEn || entry.actorRoleAr
+                ? { roleEn: entry.actorRoleEn ?? "", roleAr: entry.actorRoleAr ?? "" }
+                : currentActivityActor();
+            return (
+              <li key={entry.id} className="relative flex gap-3 pb-4 last:pb-0">
+                {i < activity.length - 1 ? (
+                  <span className="absolute start-[17px] top-9 bottom-0 w-px bg-[var(--am-border-default)]" aria-hidden />
+                ) : null}
+                <span className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--am-blue-100)] text-[var(--am-blue-700)]">
+                  <Icon className="size-4" aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1 pt-0.5">
+                  <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-0.5">
+                    <p className="text-[12.5px] font-bold text-[var(--am-text-primary)]">
+                      {locale === "ar" ? entry.summaryAr : entry.summaryEn}
+                    </p>
+                    <time className="shrink-0 text-[11px] tabular-nums text-[var(--am-text-muted)]" dateTime={entry.at} dir="ltr">
+                      {formatDateTime(entry.at, locale)}
+                    </time>
+                  </div>
+                  <p className="mt-0.5 text-[11.5px] text-[var(--am-text-secondary)]">
+                    {activityActorDisplayName(locale, actor)} · {activityActorDisplayRole(locale, role)}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </DashboardCard>
   );
 }

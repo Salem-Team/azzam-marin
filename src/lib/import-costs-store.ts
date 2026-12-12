@@ -14,19 +14,54 @@ import {
   __patchImportShipmentLines,
   getImportShipmentById,
 } from "@/lib/import-shipments-store";
+import { currentActivityActor } from "@/lib/activity-actor";
 import { logClientActivity } from "@/lib/log-client-activity";
 import { applyItemLandedCostFromImport } from "@/lib/items-store";
 import type {
   ImportCostAllocationMethod,
   ImportCostAllocationPreview,
+  ImportCostAllocationPreviewLine,
+  ImportCostChargeKind,
   ImportCostChargeLine,
+  ImportCostEvent,
+  ImportCostEventKind,
   ImportCostFormValues,
   ImportCostManualShare,
   ImportCostRecord,
+  ImportCostStatus,
 } from "@/types/import-cost";
-import type { ImportShipmentLine } from "@/types/import-shipment";
+import type {
+  ImportShipmentLine,
+  ImportShipmentRecord,
+} from "@/types/import-shipment";
 
-const STORAGE_KEY = "azzam-marine:import-costs:v1";
+/** Charge kinds in annex order (§6.3 + TA2-CSM-04). */
+export const IMPORT_COST_CHARGE_KINDS: readonly ImportCostChargeKind[] = [
+  "freight",
+  "insurance",
+  "customs",
+  "clearance",
+  "port",
+  "local_transport",
+  "admin",
+  "other",
+] as const;
+
+export const IMPORT_COST_METHODS: readonly ImportCostAllocationMethod[] = [
+  "value",
+  "quantity",
+  "weight",
+  "manual",
+] as const;
+
+function normalizeKind(value: unknown): ImportCostChargeKind {
+  return IMPORT_COST_CHARGE_KINDS.includes(value as ImportCostChargeKind)
+    ? (value as ImportCostChargeKind)
+    : "other";
+}
+
+export const IMPORT_COSTS_STORAGE_KEY = "azzam-marine:import-costs:v1";
+const STORAGE_KEY = IMPORT_COSTS_STORAGE_KEY;
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -58,13 +93,30 @@ function normalizeCharge(line: ImportCostChargeLine): ImportCostChargeLine {
     methodRaw === "manual"
       ? methodRaw
       : null;
+  const amount = Math.max(0, Number(line.amount) || 0);
+  const currency = line.currency === "EGP" ? "EGP" : "USD";
+  const fx = Number(line.fxRate);
   return {
     ...line,
+    kind: normalizeKind(line.kind),
     descriptionEn: line.descriptionEn?.trim() ?? "",
     descriptionAr: line.descriptionAr?.trim() ?? "",
-    amount: Math.max(0, Number(line.amount) || 0),
+    amount,
     allocationMethod,
+    reference: line.reference?.trim() ?? "",
+    currency,
+    originalAmount:
+      currency === "EGP"
+        ? Math.max(0, Number(line.originalAmount) || 0)
+        : amount,
+    fxRate: currency === "EGP" && fx > 0 ? fx : null,
   };
+}
+
+function isEvent(value: unknown): value is ImportCostEvent {
+  if (!value || typeof value !== "object") return false;
+  const e = value as Partial<ImportCostEvent>;
+  return typeof e.id === "string" && typeof e.kind === "string" && typeof e.at === "string";
 }
 
 function normalizeMethod(
@@ -99,6 +151,13 @@ function normalize(raw: ImportCostRecord): ImportCostRecord {
     charges: (raw.charges ?? []).map(normalizeCharge),
     allocationMethod: normalizeMethod(raw.allocationMethod),
     manualShares: normalizeManualShares(raw.manualShares),
+    notes: raw.notes?.trim() ?? "",
+    submittedAt: raw.submittedAt ?? null,
+    returnNote: raw.returnNote ?? null,
+    allocationSnapshot: Array.isArray(raw.allocationSnapshot)
+      ? raw.allocationSnapshot
+      : null,
+    history: Array.isArray(raw.history) ? raw.history.filter(isEvent) : [],
     allocatedAt: raw.allocatedAt ?? null,
     allocationTotalCharges: Number(raw.allocationTotalCharges) || 0,
     allocationTotalAllocated: Number(raw.allocationTotalAllocated) || 0,
@@ -152,6 +211,64 @@ export function useImportCosts(): readonly ImportCostRecord[] {
   return useSyncExternalStore(subscribe, () => records, () => EMPTY);
 }
 
+export function useImportCostsHydrated(): boolean {
+  return useSyncExternalStore(subscribe, () => hydrated, () => false);
+}
+
+/** Workflow status derived from stamps (annex §33 review → approve). */
+export function importCostStatus(record: ImportCostRecord): ImportCostStatus {
+  if (record.allocatedAt) return "approved";
+  if (record.submittedAt) return "pending_review";
+  return "draft";
+}
+
+function makeEvent(
+  record: Pick<ImportCostRecord, "history">,
+  kind: ImportCostEventKind,
+  extra: Partial<Pick<ImportCostEvent, "note" | "totalCharges" | "method">> = {},
+): ImportCostEvent {
+  const actor = currentActivityActor();
+  return {
+    id: generatePrefixedId(
+      "ice",
+      (record.history ?? []).map((e) => e.id),
+    ),
+    kind,
+    at: nowIso(),
+    actorUserId: actor.userId,
+    actorNameEn: actor.nameEn,
+    actorNameAr: actor.nameAr,
+    actorRoleEn: actor.roleEn,
+    actorRoleAr: actor.roleAr,
+    ...extra,
+  };
+}
+
+function withEvent(
+  record: ImportCostRecord,
+  kind: ImportCostEventKind,
+  extra: Partial<Pick<ImportCostEvent, "note" | "totalCharges" | "method">> = {},
+): ImportCostRecord {
+  return {
+    ...record,
+    history: [...(record.history ?? []), makeEvent(record, kind, extra)],
+  };
+}
+
+function replaceRecord(next: ImportCostRecord) {
+  records = records.map((r) => (r.id === next.id ? next : r));
+  persist();
+  emit();
+}
+
+function safeLog(input: Parameters<typeof logClientActivity>[0]) {
+  try {
+    logClientActivity(input);
+  } catch {
+    /* ignore */
+  }
+}
+
 export function listImportCosts(): readonly ImportCostRecord[] {
   ensureHydrated();
   return records;
@@ -182,11 +299,22 @@ export class ImportCostError extends Error {
 
 function parseCharges(
   forms: ImportCostFormValues["charges"],
+  allowEmpty = false,
 ): ImportCostChargeLine[] {
   const charges: ImportCostChargeLine[] = [];
   for (const form of forms) {
-    const amount = Number(form.amount);
-    if (!Number.isFinite(amount) || amount <= 0) continue;
+    const entered = Number(form.amount);
+    if (!Number.isFinite(entered) || entered <= 0) continue;
+    const currency = form.currency === "EGP" ? "EGP" : "USD";
+    let amount = entered;
+    let fxRate: number | null = null;
+    if (currency === "EGP") {
+      fxRate = Number(form.fxRate);
+      if (!Number.isFinite(fxRate) || fxRate <= 0) {
+        throw new ImportCostError("missing-fx");
+      }
+      amount = Math.round((entered / fxRate) * 100) / 100;
+    }
     charges.push(
       normalizeCharge({
         id: generatePrefixedId("icc", charges.map((c) => c.id)),
@@ -197,20 +325,88 @@ function parseCharges(
         allocationMethod: form.allocationMethod
           ? normalizeMethod(form.allocationMethod)
           : null,
+        reference: form.reference ?? "",
+        currency,
+        originalAmount: entered,
+        fxRate,
       }),
     );
   }
-  if (!charges.length) throw new ImportCostError("charges-required");
+  if (!charges.length && !allowEmpty) {
+    throw new ImportCostError("charges-required");
+  }
   return charges;
+}
+
+/** Start an empty draft worksheet for a shipment (one worksheet per shipment). */
+export function createImportCostDraft(
+  shipmentId: string,
+  method: ImportCostAllocationMethod = "value",
+): ImportCostRecord {
+  ensureHydrated();
+  const shipment = getImportShipmentById(shipmentId);
+  if (!shipment) throw new ImportCostError("unknown-shipment");
+  if (shipment.status === "cancelled") {
+    throw new ImportCostError("shipment-cancelled");
+  }
+  const existing = getImportCostByShipmentId(shipmentId);
+  if (existing) return existing;
+  const now = nowIso();
+  const base: ImportCostRecord = normalize({
+    id: generatePrefixedId("ic", records.map((r) => r.id)),
+    shipmentId: shipment.id,
+    charges: [],
+    allocationMethod: normalizeMethod(method),
+    manualShares: [],
+    allocatedAt: null,
+    allocationTotalCharges: 0,
+    allocationTotalAllocated: 0,
+    catalogCostAppliedAt: null,
+    history: [],
+    createdAt: now,
+    updatedAt: now,
+  });
+  const next = withEvent(base, "created", { method: base.allocationMethod });
+  records = [next, ...records];
+  persist();
+  emit();
+  safeLog({
+    entityType: "import-cost",
+    entityId: next.id,
+    action: "create",
+    summaryEn: `Created import cost worksheet for shipment ${shipment.number}`,
+    summaryAr: `إنشاء ورقة تكاليف استيراد للشحنة ${shipment.number}`,
+  });
+  return next;
+}
+
+/** Delete a draft worksheet that was never approved. */
+export function deleteImportCostDraft(id: string): void {
+  ensureHydrated();
+  const record = getImportCostById(id);
+  if (!record) throw new ImportCostError("cost-not-found");
+  if (record.allocatedAt) throw new ImportCostError("already-allocated");
+  records = records.filter((r) => r.id !== id);
+  persist();
+  emit();
+  const shipment = getImportShipmentById(record.shipmentId);
+  safeLog({
+    entityType: "import-cost",
+    entityId: id,
+    action: "delete",
+    summaryEn: `Deleted import cost worksheet for shipment ${shipment?.number ?? record.shipmentId}`,
+    summaryAr: `حذف ورقة تكاليف استيراد للشحنة ${shipment?.number ?? record.shipmentId}`,
+  });
 }
 
 export function upsertImportCost(
   values: ImportCostFormValues,
+  options: { allowEmpty?: boolean } = {},
 ): ImportCostRecord {
   ensureHydrated();
   const shipment = getImportShipmentById(values.shipmentId);
   if (!shipment) throw new ImportCostError("unknown-shipment");
-  const charges = parseCharges(values.charges);
+  const charges = parseCharges(values.charges, options.allowEmpty);
   const existing = getImportCostByShipmentId(values.shipmentId);
   if (existing?.allocatedAt) {
     throw new ImportCostError("already-allocated");
@@ -223,13 +419,16 @@ export function upsertImportCost(
     })),
   );
   const now = nowIso();
-  const next: ImportCostRecord = normalize(
+  const base: ImportCostRecord = normalize(
     existing
       ? {
           ...existing,
           charges,
           allocationMethod: method,
           manualShares,
+          notes: values.notes ?? existing.notes ?? "",
+          // Editing after submission sends the worksheet back to draft.
+          submittedAt: null,
           updatedAt: now,
         }
       : {
@@ -238,14 +437,20 @@ export function upsertImportCost(
           charges,
           allocationMethod: method,
           manualShares,
+          notes: values.notes ?? "",
           allocatedAt: null,
           allocationTotalCharges: 0,
           allocationTotalAllocated: 0,
           catalogCostAppliedAt: null,
+          history: [],
           createdAt: now,
           updatedAt: now,
         },
   );
+  const next = withEvent(base, existing ? "updated" : "created", {
+    totalCharges: charges.reduce((sum, c) => sum + c.amount, 0),
+    method,
+  });
   records = existing
     ? records.map((r) => (r.id === existing.id ? next : r))
     : [next, ...records];
@@ -277,6 +482,108 @@ function allocationBasis(
   return line.quantity * line.unitCost;
 }
 
+/** Effective method for one charge (manual charges fall back to value). */
+export function effectiveChargeMethod(
+  charge: Pick<ImportCostChargeLine, "allocationMethod">,
+  documentMethod: ImportCostAllocationMethod,
+): ImportCostAllocationMethod {
+  if (charge.allocationMethod && charge.allocationMethod !== "manual") {
+    return charge.allocationMethod;
+  }
+  return documentMethod === "manual" ? "value" : documentMethod;
+}
+
+/**
+ * Pure allocation engine (annex §33) — used by the saved preview and the
+ * live worksheet editor. Throws ImportCostError for invalid inputs.
+ */
+export function computeImportCostAllocation(
+  shipment: Pick<ImportShipmentRecord, "id" | "lines">,
+  input: {
+    charges: readonly Pick<
+      ImportCostChargeLine,
+      "id" | "amount" | "allocationMethod"
+    >[];
+    allocationMethod: ImportCostAllocationMethod;
+    manualShares: readonly ImportCostManualShare[];
+  },
+): ImportCostAllocationPreview {
+  if (!shipment.lines.length) throw new ImportCostError("no-lines");
+  const charges = input.charges.filter((c) => c.amount > 0);
+  const totalCharges = charges.reduce((s, c) => s + c.amount, 0);
+  if (totalCharges <= 0) throw new ImportCostError("no-charges");
+
+  const usesDocumentManual =
+    input.allocationMethod === "manual" &&
+    charges.every((c) => !c.allocationMethod || c.allocationMethod === "manual");
+
+  const finish = (
+    shares: number[],
+    chargeShares: Record<string, number>[],
+    method: ImportCostAllocationMethod,
+  ): ImportCostAllocationPreview => {
+    let allocated = 0;
+    const lines: ImportCostAllocationPreviewLine[] = shipment.lines.map(
+      (line, index) => {
+        const shareTotal = shares[index] ?? 0;
+        allocated += shareTotal;
+        const perUnit = line.quantity > 0 ? shareTotal / line.quantity : 0;
+        return {
+          itemId: line.itemId,
+          quantity: line.quantity,
+          unitCost: line.unitCost,
+          weightKg: line.weightKg,
+          shareTotal,
+          allocatedUnitCost: line.unitCost + perUnit,
+          chargeShares: chargeShares[index] ?? {},
+        };
+      },
+    );
+    return {
+      shipmentId: shipment.id,
+      method,
+      totalCharges,
+      totalAllocated: allocated,
+      lines,
+    };
+  };
+
+  if (usesDocumentManual) {
+    const shareByItem = new Map(
+      input.manualShares.map((s) => [s.itemId, s.amount] as const),
+    );
+    const shares = shipment.lines.map((l) => shareByItem.get(l.itemId) ?? 0);
+    const shareSum = shares.reduce((a, b) => a + b, 0);
+    if (Math.abs(shareSum - totalCharges) > 0.01) {
+      throw new ImportCostError("unbalanced-manual");
+    }
+    // Spread each charge pro-rata to the manual shares for the breakdown.
+    const chargeShares = shares.map((share) => {
+      const out: Record<string, number> = {};
+      for (const c of charges) {
+        out[c.id] = shareSum > 0 ? (share / shareSum) * c.amount : 0;
+      }
+      return out;
+    });
+    return finish(shares, chargeShares, "manual");
+  }
+
+  const shares = shipment.lines.map(() => 0);
+  const chargeShares = shipment.lines.map(() => ({}) as Record<string, number>);
+  for (const charge of charges) {
+    const method = effectiveChargeMethod(charge, input.allocationMethod);
+    const bases = shipment.lines.map((l) => allocationBasis(l, method));
+    const basisSum = bases.reduce((a, b) => a + b, 0);
+    if (basisSum <= 0) throw new ImportCostError("zero-basis");
+    shipment.lines.forEach((_, index) => {
+      const share = (bases[index]! / basisSum) * charge.amount;
+      shares[index] = (shares[index] ?? 0) + share;
+      chargeShares[index]![charge.id] = share;
+    });
+  }
+  return finish(shares, chargeShares, input.allocationMethod);
+}
+
 /**
  * Preview allocation without writing shipment or catalog.
  * Draft/unapproved preview must not mutate costing.
@@ -289,97 +596,61 @@ export function previewImportCostAllocation(
   if (!cost) throw new ImportCostError("cost-not-found");
   const shipment = getImportShipmentById(shipmentId);
   if (!shipment) throw new ImportCostError("unknown-shipment");
-  if (!shipment.lines.length) throw new ImportCostError("no-lines");
+  return computeImportCostAllocation(shipment, cost);
+}
 
-  const totalCharges = importCostChargeTotal(cost);
-  if (totalCharges <= 0) throw new ImportCostError("no-charges");
-
-  const usesDocumentManual =
-    cost.allocationMethod === "manual" &&
-    cost.charges.every(
-      (c) => !c.allocationMethod || c.allocationMethod === "manual",
-    );
-
-  if (usesDocumentManual) {
-    const shareByItem = new Map(
-      cost.manualShares.map((s) => [s.itemId, s.amount] as const),
-    );
-    const shares = shipment.lines.map((line) => shareByItem.get(line.itemId) ?? 0);
-    const shareSum = shares.reduce((a, b) => a + b, 0);
-    if (Math.abs(shareSum - totalCharges) > 0.01) {
-      throw new ImportCostError("unbalanced-manual");
-    }
-    const lines = shipment.lines.map((line, index) => {
-      const shareTotal = shares[index]!;
-      const perUnit = line.quantity > 0 ? shareTotal / line.quantity : 0;
-      return {
-        itemId: line.itemId,
-        quantity: line.quantity,
-        unitCost: line.unitCost,
-        shareTotal,
-        allocatedUnitCost: line.unitCost + perUnit,
-      };
-    });
-    return {
-      shipmentId,
-      method: "manual",
-      totalCharges,
-      totalAllocated: shareSum,
-      lines,
-    };
-  }
-
-  /** Per-charge allocation (annex §33) with document method as default. */
-  const shareByItemId = new Map<string, number>();
-  for (const line of shipment.lines) shareByItemId.set(line.itemId, 0);
-
-  for (const charge of cost.charges) {
-    if (!(charge.amount > 0)) continue;
-    const method =
-      charge.allocationMethod && charge.allocationMethod !== "manual"
-        ? charge.allocationMethod
-        : cost.allocationMethod === "manual"
-          ? "value"
-          : cost.allocationMethod;
-
-    const bases = shipment.lines.map((l) => allocationBasis(l, method));
-    const basisSum = bases.reduce((a, b) => a + b, 0);
-    if (basisSum <= 0) throw new ImportCostError("zero-basis");
-
-    shipment.lines.forEach((line, index) => {
-      const share = (bases[index]! / basisSum) * charge.amount;
-      shareByItemId.set(
-        line.itemId,
-        (shareByItemId.get(line.itemId) ?? 0) + share,
-      );
-    });
-  }
-
-  let allocatedSum = 0;
-  const lines = shipment.lines.map((line) => {
-    const shareTotal = shareByItemId.get(line.itemId) ?? 0;
-    allocatedSum += shareTotal;
-    const perUnit = line.quantity > 0 ? shareTotal / line.quantity : 0;
-    return {
-      itemId: line.itemId,
-      quantity: line.quantity,
-      unitCost: line.unitCost,
-      shareTotal,
-      allocatedUnitCost: line.unitCost + perUnit,
-    };
-  });
-
-  const mixed = cost.charges.some(
-    (c) => c.allocationMethod && c.allocationMethod !== cost.allocationMethod,
+/** Submit a draft worksheet for review — validates the allocation first. */
+export function submitImportCostForReview(id: string): ImportCostRecord {
+  ensureHydrated();
+  const cost = getImportCostById(id);
+  if (!cost) throw new ImportCostError("cost-not-found");
+  if (cost.allocatedAt) throw new ImportCostError("already-allocated");
+  const preview = previewImportCostAllocation(cost.shipmentId);
+  if (cost.submittedAt) return cost;
+  const next = withEvent(
+    { ...cost, submittedAt: nowIso(), returnNote: null, updatedAt: nowIso() },
+    "submitted",
+    { totalCharges: preview.totalCharges, method: cost.allocationMethod },
   );
+  replaceRecord(next);
+  const shipment = getImportShipmentById(cost.shipmentId);
+  safeLog({
+    entityType: "import-cost",
+    entityId: id,
+    action: "submit",
+    summaryEn: `Submitted import costs for shipment ${shipment?.number ?? cost.shipmentId} for review`,
+    summaryAr: `إرسال تكاليف الشحنة ${shipment?.number ?? cost.shipmentId} للمراجعة`,
+  });
+  return next;
+}
 
-  return {
-    shipmentId,
-    method: mixed ? cost.allocationMethod : cost.allocationMethod,
-    totalCharges,
-    totalAllocated: allocatedSum,
-    lines,
-  };
+/** Reviewer returns a submitted worksheet to draft with a note. */
+export function returnImportCostForRevision(
+  id: string,
+  note: string,
+): ImportCostRecord {
+  ensureHydrated();
+  const cost = getImportCostById(id);
+  if (!cost) throw new ImportCostError("cost-not-found");
+  if (cost.allocatedAt) throw new ImportCostError("already-allocated");
+  if (!cost.submittedAt) throw new ImportCostError("not-submitted");
+  const trimmed = note.trim();
+  if (!trimmed) throw new ImportCostError("note-required");
+  const next = withEvent(
+    { ...cost, submittedAt: null, returnNote: trimmed, updatedAt: nowIso() },
+    "returned",
+    { note: trimmed },
+  );
+  replaceRecord(next);
+  const shipment = getImportShipmentById(cost.shipmentId);
+  safeLog({
+    entityType: "import-cost",
+    entityId: id,
+    action: "return",
+    summaryEn: `Returned import costs for shipment ${shipment?.number ?? cost.shipmentId}: ${trimmed}`,
+    summaryAr: `إعادة تكاليف الشحنة ${shipment?.number ?? cost.shipmentId} للتعديل: ${trimmed}`,
+  });
+  return next;
 }
 
 /**
@@ -410,13 +681,18 @@ export function allocateImportCosts(shipmentId: string): ImportCostRecord {
   __patchImportShipmentLines(shipment.id, nextLines);
 
   const now = nowIso();
-  const updated = normalize({
-    ...cost,
-    allocatedAt: now,
-    allocationTotalCharges: Math.round(preview.totalCharges * 100) / 100,
-    allocationTotalAllocated: Math.round(preview.totalAllocated * 100) / 100,
-    updatedAt: now,
-  });
+  const updated = withEvent(
+    normalize({
+      ...cost,
+      allocatedAt: now,
+      allocationTotalCharges: Math.round(preview.totalCharges * 100) / 100,
+      allocationTotalAllocated: Math.round(preview.totalAllocated * 100) / 100,
+      allocationSnapshot: preview.lines,
+      updatedAt: now,
+    }),
+    "approved",
+    { totalCharges: preview.totalCharges, method: cost.allocationMethod },
+  );
   records = records.map((r) => (r.id === cost.id ? updated : r));
   persist();
   emit();
@@ -470,11 +746,14 @@ export function applyImportCostsToCatalog(
   }
 
   const now = nowIso();
-  const updated = normalize({
-    ...cost,
-    catalogCostAppliedAt: now,
-    updatedAt: now,
-  });
+  const updated = withEvent(
+    normalize({
+      ...cost,
+      catalogCostAppliedAt: now,
+      updatedAt: now,
+    }),
+    "catalog_applied",
+  );
   records = records.map((r) => (r.id === cost.id ? updated : r));
   persist();
   emit();

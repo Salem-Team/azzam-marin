@@ -313,6 +313,7 @@ export type CatalogKey =
   | "items.attachments.error.docTooLarge"
   | "items.attachments.error.docInvalidType"
   | "items.attachments.error.storage"
+  | "items.attachments.error.workspaceStale"
   | "items.attachments.success"
   | "items.attachments.removed"
   | "items.col.relatedEngineType"
@@ -904,7 +905,7 @@ const en: Record<CatalogKey, string> = {
   "items.col.sell": "Sell price",
   "items.col.sellUsd": "Sell price (USD)",
   "items.col.sellEgp": "Sell price (EGP)",
-  "items.col.margin": "Target margin %",
+  "items.col.margin": "Target profit %",
   "items.col.fxRate": "Exchange rate used",
   "items.col.fxSource": "FX source / type",
   "items.col.excludeFromFxReprice": "Exclude from FX repricing",
@@ -986,7 +987,7 @@ const en: Record<CatalogKey, string> = {
     "Optional PNG, JPG, or WebP (max 2 MB, browser-local).",
   "items.form.originSearch": "Search country name or code…",
   "items.form.barcodeHint":
-    "Filled automatically. USB scan works here; icon regenerates.",
+    "Filled automatically. Scan with the camera or a USB scanner.",
   "items.form.barcodeGenerate": "Generate barcode",
   "items.form.barcodePlaceholder": "Scan or auto-generate",
   "items.form.save": "Save item",
@@ -1150,6 +1151,7 @@ const en: Record<CatalogKey, string> = {
   "items.attachments.error.docTooLarge": "Each document must be 2 MB or smaller.",
   "items.attachments.error.docInvalidType": "Use PDF, PNG, JPG, or WebP only.",
   "items.attachments.error.storage": "Could not save in this browser.",
+  "items.attachments.error.workspaceStale": "This tab has stale data. Reload before changing item images.",
   "items.attachments.success": "Item image saved.",
   "items.attachments.removed": "Item image removed.",
   "items.overview.features": "Key features",
@@ -1872,7 +1874,7 @@ const ar: Record<CatalogKey, string> = {
     "اختياري PNG أو JPG أو WebP (حد أقصى 2 ميجابايت، محلي في المتصفح).",
   "items.form.originSearch": "بحث باسم الدولة أو الكود…",
   "items.form.barcodeHint":
-    "يُملأ تلقائياً. الماسح USB يعمل هنا؛ الأيقونة تعيد التوليد.",
+    "يُملأ تلقائياً. امسح بالكاميرا أو بماسح USB.",
   "items.form.barcodeGenerate": "توليد باركود تلقائي",
   "items.form.barcodePlaceholder": "امسح أو يُولَّد تلقائياً",
   "items.form.save": "حفظ الصنف",
@@ -2035,6 +2037,7 @@ const ar: Record<CatalogKey, string> = {
   "items.attachments.error.docTooLarge": "يجب ألا يزيد كل مستند عن 2 ميجابايت.",
   "items.attachments.error.docInvalidType": "استخدم PDF أو PNG أو JPG أو WebP فقط.",
   "items.attachments.error.storage": "تعذر الحفظ في هذا المتصفح.",
+  "items.attachments.error.workspaceStale": "بيانات هذه النافذة قديمة. أعد تحميل الصفحة قبل تغيير صور الأصناف.",
   "items.attachments.success": "تم حفظ صورة الصنف.",
   "items.attachments.removed": "تم إزالة صورة الصنف.",
   "items.overview.features": "أهم المميزات",

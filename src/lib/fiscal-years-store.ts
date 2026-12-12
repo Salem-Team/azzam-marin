@@ -11,6 +11,8 @@ import {
   saveJsonRecords,
   todayIsoDate,
 } from "@/lib/browser-entity-store";
+// Runtime-only use (inside createFiscalYear) — safe despite the reverse import.
+import { carryForwardFiscalOpenings } from "@/lib/fiscal-close-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import type {
   FiscalYearFormValues,
@@ -107,8 +109,11 @@ function subscribe(listener: Listener) {
   return () => listeners.delete(listener);
 }
 
+/** Stable SSR snapshot — a fresh `[]` per call makes React loop. */
+const EMPTY_FISCAL_YEARS: readonly FiscalYearRecord[] = [];
+
 export function useFiscalYears(): readonly FiscalYearRecord[] {
-  return useSyncExternalStore(subscribe, () => fiscalYears, () => []);
+  return useSyncExternalStore(subscribe, () => fiscalYears, () => EMPTY_FISCAL_YEARS);
 }
 
 export function listFiscalYears(): readonly FiscalYearRecord[] {
@@ -189,6 +194,11 @@ function fromForm(
     existing?.id,
   );
   if (overlap) throw new Error("overlap");
+  // Codes identify years in closes, openings and reports — keep them unique (AM-27).
+  const code = values.code.trim().toUpperCase();
+  if (code && fiscalYears.some((y) => y.id !== existing?.id && y.code.trim().toUpperCase() === code)) {
+    throw new Error("code-taken");
+  }
 
   return normalize({
     id:
@@ -232,6 +242,8 @@ export function createFiscalYear(
     throw new Error(lastPersistError);
   }
   emit();
+  // A year created after the previous year was closed still gets its openings.
+  carryForwardFiscalOpenings();
   try {
     logClientActivity({
       entityType: "fiscal_year",

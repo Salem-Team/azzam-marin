@@ -1,5 +1,5 @@
-import { SuppliersDirectory } from "@/components/suppliers/suppliers-directory";
+import { SuppliersWorkspace } from "@/components/suppliers/suppliers-workspace";
 
 export default function Page() {
-  return <SuppliersDirectory />;
+  return <SuppliersWorkspace />;
 }

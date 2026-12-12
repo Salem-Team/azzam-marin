@@ -1,0 +1,419 @@
+{
+  "name": "J5",
+  "passed": 54,
+  "total": 56,
+  "blocked": 0,
+  "results": [
+    {
+      "id": "S1",
+      "step": "receive 50 into WA (duplicate op id ignored)",
+      "expected": 50,
+      "actual": 50,
+      "pass": true
+    },
+    {
+      "id": "S2",
+      "step": "stock inquiry: item on hand (ledger) 50",
+      "expected": 50,
+      "actual": 50,
+      "pass": true
+    },
+    {
+      "id": "S3",
+      "step": "stock inquiry: on-hand source = ledger",
+      "expected": "ledger",
+      "actual": "ledger",
+      "pass": true
+    },
+    {
+      "id": "S4",
+      "step": "opening balance after receipts: allowed? (one-per wh/item)",
+      "expected": "throw invalid-qty",
+      "actual": "throw invalid-qty",
+      "pass": true,
+      "note": "zero qty"
+    },
+    {
+      "id": "S5",
+      "step": "transfer 20: WA 30",
+      "expected": 30,
+      "actual": 30,
+      "pass": true
+    },
+    {
+      "id": "S6",
+      "step": "transfer 20: WB 20 (duplicate submission ignored)",
+      "expected": 20,
+      "actual": 20,
+      "pass": true
+    },
+    {
+      "id": "S7",
+      "step": "transfer conserves total 50",
+      "expected": 50,
+      "actual": 50,
+      "pass": true
+    },
+    {
+      "id": "S8",
+      "step": "transfer more than available (WB 25 > 20) refused",
+      "expected": "throw insufficient-stock",
+      "actual": "throw insufficient-stock",
+      "pass": true
+    },
+    {
+      "id": "S9",
+      "step": "transfer to same warehouse refused",
+      "expected": "throw any",
+      "actual": "throw same-warehouse",
+      "pass": true
+    },
+    {
+      "id": "S10",
+      "step": "failed transfers leave WA 30 / WB 20",
+      "expected": "30/20",
+      "actual": "30/20",
+      "pass": true
+    },
+    {
+      "id": "S11",
+      "step": "issue 5: WA 25 (duplicate ignored)",
+      "expected": 25,
+      "actual": 25,
+      "pass": true
+    },
+    {
+      "id": "S12",
+      "step": "over-issue 26 > 25 refused",
+      "expected": "throw insufficient-stock",
+      "actual": "throw insufficient-stock",
+      "pass": true
+    },
+    {
+      "id": "S13",
+      "step": "negative qty issue refused",
+      "expected": "throw any",
+      "actual": "throw invalid-qty",
+      "pass": true
+    },
+    {
+      "id": "S14",
+      "step": "stocktaking snapshot systemQty 20",
+      "expected": 20,
+      "actual": 20,
+      "pass": true
+    },
+    {
+      "id": "S15",
+      "step": "approve already-approved session refused",
+      "expected": "throw invalid-transition",
+      "actual": "throw invalid-transition",
+      "pass": true
+    },
+    {
+      "id": "S16",
+      "step": "approval does not move stock (WB 20)",
+      "expected": 20,
+      "actual": 20,
+      "pass": true
+    },
+    {
+      "id": "S17",
+      "step": "sale between count and post: WB 17",
+      "expected": 17,
+      "actual": 17,
+      "pass": true
+    },
+    {
+      "id": "S18",
+      "step": "stocktaking applied",
+      "expected": "applied",
+      "actual": "applied",
+      "pass": true
+    },
+    {
+      "id": "S19",
+      "step": "variance at count: WB after post = live 17 + (18 − 20) = 15 (post-count sale kept)",
+      "expected": 15,
+      "actual": 15,
+      "pass": true
+    },
+    {
+      "id": "S20",
+      "step": "re-apply idempotent",
+      "expected": 15,
+      "actual": 15,
+      "pass": true
+    },
+    {
+      "id": "S21",
+      "step": "cancel applied session refused",
+      "expected": "throw invalid-transition",
+      "actual": "throw invalid-transition",
+      "pass": true
+    },
+    {
+      "id": "S22",
+      "step": "variance report: snapshot 20 / physical 18",
+      "expected": "20/18",
+      "actual": "20/18",
+      "pass": true
+    },
+    {
+      "id": "S23",
+      "step": "variance report: posted adjustment of applied session = −2 (as posted)",
+      "expected": -2,
+      "actual": null,
+      "pass": false,
+      "note": "stocktaking-integration buildLineReconciliationBreakdown"
+    },
+    {
+      "id": "S24",
+      "step": "variance report: posting status applied",
+      "expected": "applied",
+      "actual": "applied",
+      "pass": true
+    },
+    {
+      "id": "S25",
+      "step": "variance report line",
+      "expected": "(info)",
+      "actual": "{\"key\":\"stk-0001:stl-0001\",\"sessionId\":\"stk-0001\",\"sessionNumber\":\"STK-0001\",\"warehouseId\":\"wh-0006\",\"itemId\":\"item-020\",\"itemCode\":\"ITM-B2-J\",\"nameEn\":\"Item ITM-B2-J\",\"nameAr\":\"صنف ITM-B2-J\",\"snapshotQty\":20,\"postSnapshotMovementCount\":1,\"postSnapshotNetQty\":-3,\"expectedCurrentQty\":17,\"physicalQty\":18,\"finalAdjustmentQty\":null,\"reviewStatus\":\"approved\",\"postingStatus\":\"applied\",\"sessionHref\":\"/st",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S26",
+      "step": "surprise session snapshot WA 25",
+      "expected": 25,
+      "actual": 25,
+      "pass": true
+    },
+    {
+      "id": "S27",
+      "step": "surprise count +1 posted: WA 26",
+      "expected": 26,
+      "actual": 26,
+      "pass": true
+    },
+    {
+      "id": "S28",
+      "step": "apply cancelled session refused",
+      "expected": "throw any",
+      "actual": "throw invalid-transition",
+      "pass": true
+    },
+    {
+      "id": "S29",
+      "step": "cancelled session moves nothing: WA 26",
+      "expected": 26,
+      "actual": 26,
+      "pass": true
+    },
+    {
+      "id": "S30",
+      "step": "adjust WA to counted 22",
+      "expected": 22,
+      "actual": 22,
+      "pass": true
+    },
+    {
+      "id": "S31",
+      "step": "adjust-down below zero refused",
+      "expected": "throw insufficient-stock",
+      "actual": "throw insufficient-stock",
+      "pass": true
+    },
+    {
+      "id": "S32",
+      "step": "timezone: receipt at local 2026-11-10 01:00 appears in report day 2026-11-10",
+      "expected": 1,
+      "actual": 0,
+      "pass": false,
+      "note": "inventory-reports-hub buildLedger: date = createdAt.slice(0,10) (UTC day), not local day"
+    },
+    {
+      "id": "S33",
+      "step": "item-level ledger: live WA equals Σ independent ops",
+      "expected": 23,
+      "actual": 23,
+      "pass": true
+    },
+    {
+      "id": "S34",
+      "step": "item-level ledger: live WB equals Σ independent ops",
+      "expected": 17,
+      "actual": 17,
+      "pass": true
+    },
+    {
+      "id": "S35",
+      "step": "ledger level: Σ signed movements = Σ balances",
+      "expected": 40,
+      "actual": 40,
+      "pass": true
+    },
+    {
+      "id": "S36",
+      "step": "hub report WA: opening 30",
+      "expected": 30,
+      "actual": 30,
+      "pass": true
+    },
+    {
+      "id": "S37",
+      "step": "hub report WA: in 1",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "id": "S38",
+      "step": "hub report WA: out 9",
+      "expected": 9,
+      "actual": 9,
+      "pass": true
+    },
+    {
+      "id": "S39",
+      "step": "hub report WA: opening+in−out = expected closing 22",
+      "expected": 22,
+      "actual": 22,
+      "pass": true
+    },
+    {
+      "id": "S40",
+      "step": "hub report WA: warehouse in/out",
+      "expected": "1/9",
+      "actual": "1/9",
+      "pass": true
+    },
+    {
+      "id": "S41",
+      "step": "hub report WB: opening 20",
+      "expected": 20,
+      "actual": 20,
+      "pass": true
+    },
+    {
+      "id": "S42",
+      "step": "hub report WB: in 0",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S43",
+      "step": "hub report WB: out 5",
+      "expected": 5,
+      "actual": 5,
+      "pass": true
+    },
+    {
+      "id": "S44",
+      "step": "hub report WB: opening+in−out = expected closing 15",
+      "expected": 15,
+      "actual": 15,
+      "pass": true
+    },
+    {
+      "id": "S45",
+      "step": "hub report WB: warehouse in/out",
+      "expected": "0/5",
+      "actual": "0/5",
+      "pass": true
+    },
+    {
+      "id": "S46",
+      "step": "item report (all WH) opening",
+      "expected": 50,
+      "actual": 50,
+      "pass": true
+    },
+    {
+      "id": "S47",
+      "step": "item report (all WH) closing",
+      "expected": 37,
+      "actual": 37,
+      "pass": true
+    },
+    {
+      "id": "S48",
+      "step": "item report opening + in − out = closing",
+      "expected": 37,
+      "actual": 37,
+      "pass": true
+    },
+    {
+      "id": "S49",
+      "step": "item report issues in period (5 manual + 3 sale)",
+      "expected": 8,
+      "actual": 8,
+      "pass": true
+    },
+    {
+      "id": "S50",
+      "step": "hub (all WH, month) opening 0",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S51",
+      "step": "hub (all WH, month) qty = live total",
+      "expected": 40,
+      "actual": 40,
+      "pass": true
+    },
+    {
+      "id": "S52",
+      "step": "hub (all WH, month) opening+in−out = live total",
+      "expected": 40,
+      "actual": 40,
+      "pass": true
+    },
+    {
+      "id": "S53",
+      "step": "value report: qty × cost 10 USD",
+      "expected": 400,
+      "actual": 400,
+      "pass": true
+    },
+    {
+      "id": "S54",
+      "step": "movement report WB rows",
+      "expected": "(info)",
+      "actual": 4,
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S55",
+      "step": "movement report newest WB balanceAfter = live WB",
+      "expected": 17,
+      "actual": 17,
+      "pass": true
+    },
+    {
+      "id": "S56",
+      "step": "adjustment report: 4 adjustments (stk −2, stk +1, adj −4, adj +2)",
+      "expected": 4,
+      "actual": 4,
+      "pass": true
+    },
+    {
+      "id": "S57",
+      "step": "adjustment report: decreases 6 / increases 3",
+      "expected": "6/3",
+      "actual": "6/3",
+      "pass": true
+    },
+    {
+      "id": "S58",
+      "step": "adjustment report newest WB row balanceAfter = 17",
+      "expected": 17,
+      "actual": 17,
+      "pass": true
+    }
+  ]
+}

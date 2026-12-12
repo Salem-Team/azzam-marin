@@ -15,6 +15,7 @@ import type {
   StockMovement,
   StockMovementType,
 } from "@/lib/inventory-stock-store";
+import { movementDirection } from "@/lib/inventory-stock-store";
 import type { Locale } from "@/types/i18n";
 import type { CatalogItem } from "@/types/catalog";
 import type { WarehouseRecord } from "@/types/warehouse";
@@ -128,10 +129,11 @@ export function buildTransferOpsKpis(
 
 export function adjustmentDirectionFromMovement(
   m: Pick<StockMovement, "referenceType" | "reason"> &
-    Partial<Pick<StockMovement, "type">>,
+    Partial<Pick<StockMovement, "type" | "direction">>,
 ): "increase" | "decrease" {
-  if (m.type === "receipt" || m.type === "transfer_in") return "increase";
-  if (m.type === "issue" || m.type === "transfer_out") return "decrease";
+  const definite = movementDirection({ type: m.type ?? "adjustment", ...m });
+  if (definite) return definite === "out" ? "decrease" : "increase";
+  // Legacy unsigned adjustments only (rows written before `direction` existed).
   const ref = (m.referenceType ?? "").toLowerCase();
   if (
     ref === "adjust-down" ||

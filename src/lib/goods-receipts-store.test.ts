@@ -3,7 +3,11 @@ import { beforeEach, describe, it } from "node:test";
 
 import {
   createGoodsReceipt,
+  getGoodsReceiptById,
+  goodsReceiptReversalBlocker,
   GoodsReceiptError,
+  reverseGoodsReceipt,
+  updateGoodsReceiptHeader,
   __resetGoodsReceiptsStoreForTests,
 } from "@/lib/goods-receipts-store";
 import {
@@ -15,6 +19,7 @@ import {
   captureInventoryStockState,
   getStockQty,
   listStockMovements,
+  issueStock,
   receiveStock,
   restoreInventoryStockState,
 } from "@/lib/inventory-stock-store";
@@ -314,5 +319,105 @@ describe("goods-receipts-store", () => {
     const po = getPurchaseOrderById(draft.id)!;
     assert.equal(po.lines[0]!.receivedQty, beforePo.lines[0]!.receivedQty);
     assert.equal(po.status, beforePo.status);
+  });
+
+  function approved() {
+    const draft = createPurchaseOrder(approvedPo());
+    setPurchaseOrderStatus(draft.id, "submitted");
+    setPurchaseOrderStatus(draft.id, "approved");
+    return draft;
+  }
+
+  it("records damaged qty without posting it to stock or the PO", () => {
+    const po = approved();
+    const whId = INITIAL_WAREHOUSES[0]!.id;
+    const gr = createGoodsReceipt({
+      purchaseOrderId: po.id,
+      warehouseId: whId,
+      receiptDate: "2026-03-02",
+      notes: "",
+      deliveryNoteRef: "DN-77",
+      lines: [{ itemId: "item-001", quantity: "6", damagedQty: "2", note: "crushed box" }],
+    });
+    assert.equal(gr.status, "posted");
+    assert.equal(gr.deliveryNoteRef, "DN-77");
+    assert.equal(gr.lines[0]!.damagedQty, 2);
+    assert.equal(getStockQty(whId, "item-001"), 6);
+    assert.equal(getPurchaseOrderById(po.id)!.lines[0]!.receivedQty, 6);
+    assert.ok(gr.receivedByNameEn.length > 0);
+  });
+
+  it("rejects accepted + damaged above the outstanding qty", () => {
+    const po = approved();
+    assert.throws(
+      () =>
+        createGoodsReceipt({
+          purchaseOrderId: po.id,
+          warehouseId: INITIAL_WAREHOUSES[0]!.id,
+          receiptDate: "2026-03-02",
+          notes: "",
+          lines: [{ itemId: "item-001", quantity: "9", damagedQty: "2" }],
+        }),
+      (e: unknown) => e instanceof GoodsReceiptError && e.code === "over-delivery",
+    );
+  });
+
+  it("header edit changes date / delivery note only", () => {
+    const po = approved();
+    const whId = INITIAL_WAREHOUSES[0]!.id;
+    const gr = createGoodsReceipt({
+      purchaseOrderId: po.id,
+      warehouseId: whId,
+      receiptDate: "2026-03-02",
+      notes: "",
+      lines: [{ itemId: "item-001", quantity: "3" }],
+    });
+    const next = updateGoodsReceiptHeader(gr.id, { receiptDate: "2026-03-05", deliveryNoteRef: "DN-1", notes: "late truck" });
+    assert.equal(next.receiptDate, "2026-03-05");
+    assert.equal(next.deliveryNoteRef, "DN-1");
+    assert.equal(next.lines[0]!.quantity, 3);
+    assert.equal(getStockQty(whId, "item-001"), 3);
+    assert.throws(() => updateGoodsReceiptHeader(gr.id, { receiptDate: "bad", deliveryNoteRef: "", notes: "" }));
+  });
+
+  it("reversal issues stock back and reopens the PO line", () => {
+    const po = approved();
+    const whId = INITIAL_WAREHOUSES[0]!.id;
+    const gr = createGoodsReceipt({
+      purchaseOrderId: po.id,
+      warehouseId: whId,
+      receiptDate: "2026-03-02",
+      notes: "",
+      lines: [{ itemId: "item-001", quantity: "10" }],
+    });
+    assert.equal(getPurchaseOrderById(po.id)!.status, "received");
+    assert.throws(() => reverseGoodsReceipt(gr.id, "  "), (e: unknown) => e instanceof GoodsReceiptError && e.code === "reason-required");
+    const rev = reverseGoodsReceipt(gr.id, "Wrong warehouse");
+    assert.equal(rev.status, "reversed");
+    assert.equal(rev.reversalReason, "Wrong warehouse");
+    assert.equal(getStockQty(whId, "item-001"), 0);
+    const after = getPurchaseOrderById(po.id)!;
+    assert.equal(after.lines[0]!.receivedQty, 0);
+    assert.equal(after.status, "approved");
+    assert.equal(getGoodsReceiptById(gr.number)?.status, "reversed");
+    assert.throws(() => reverseGoodsReceipt(gr.id, "again"), (e: unknown) => e instanceof GoodsReceiptError && e.code === "reversed");
+    assert.throws(() => updateGoodsReceiptHeader(gr.id, { receiptDate: "2026-03-09", deliveryNoteRef: "", notes: "" }));
+  });
+
+  it("reversal is blocked when received stock was already consumed", () => {
+    const po = approved();
+    const whId = INITIAL_WAREHOUSES[0]!.id;
+    const gr = createGoodsReceipt({
+      purchaseOrderId: po.id,
+      warehouseId: whId,
+      receiptDate: "2026-03-02",
+      notes: "",
+      lines: [{ itemId: "item-001", quantity: "4" }],
+    });
+    issueStock({ warehouseId: whId, itemId: "item-001", qty: 3, skipActivity: true });
+    assert.equal(goodsReceiptReversalBlocker(getGoodsReceiptById(gr.id)!), "insufficient-stock");
+    assert.throws(() => reverseGoodsReceipt(gr.id, "x"), (e: unknown) => e instanceof GoodsReceiptError && e.code === "insufficient-stock");
+    assert.equal(getStockQty(whId, "item-001"), 1);
+    assert.equal(getPurchaseOrderById(po.id)!.lines[0]!.receivedQty, 4);
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { nextYearSequenceNumber } from "@/lib/document-sequence";
 import { useSyncExternalStore } from "react";
 
 import {
@@ -227,10 +228,7 @@ export function eligibleReturnQty(
 }
 
 function nextNumber(): string {
-  const year = new Date().getFullYear();
-  const seq =
-    returns.filter((r) => r.number.includes(String(year))).length + 1;
-  return `SR-${year}-${String(seq).padStart(4, "0")}`;
+  return nextYearSequenceNumber("SR", returns.map((r) => r.number));
 }
 
 function parseLines(
@@ -346,6 +344,17 @@ export function updateSalesReturn(
   returns = returns.map((r) => (r.id === existing.id ? updated : r));
   persist();
   emit();
+  try {
+    logClientActivity({
+      entityType: "sales-return",
+      entityId: updated.id,
+      action: "update",
+      summaryEn: `Edited sales return ${updated.number} (draft)`,
+      summaryAr: `تعديل مرتجع بيع ${updated.number} (مسودة)`,
+    });
+  } catch {
+    /* ignore */
+  }
   return updated;
 }
 

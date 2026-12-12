@@ -13,6 +13,8 @@ import {
 } from "@/lib/browser-entity-store";
 import { getLatestExchangeRate } from "@/lib/exchange-rates-store";
 import { getItemById, listItems } from "@/lib/items-store";
+// Runtime-only use (inside functions) — safe despite the reverse import.
+import { listPurchaseInvoices } from "@/lib/purchase-invoices-store";
 import { currentActivityActor } from "@/lib/activity-actor";
 import { logClientActivity } from "@/lib/log-client-activity";
 import { allocateDocumentNumber } from "@/lib/settings/document-numbering-store";
@@ -482,6 +484,105 @@ export function updatePurchaseOrder(
   return next;
 }
 
+export interface CommitmentOrderSyncValues {
+  supplierId: string;
+  orderDate: string;
+  currency: "USD" | "EGP";
+  warehouseId: string;
+  referenceNumber: string;
+  notes: string;
+  lines: Array<{ itemId: string; quantity: string; unitPrice: string }>;
+}
+
+/**
+ * Keep a direct-invoice commitment PO in step with its draft invoice.
+ * Received quantities are preserved: a line cannot drop below what was
+ * already received, a received item cannot be removed, and supplier /
+ * currency are locked once any goods were received (stock cost snapshot).
+ */
+export function syncDirectInvoiceCommitmentOrder(
+  orderId: string,
+  values: CommitmentOrderSyncValues,
+): PurchaseOrderRecord {
+  ensureHydrated();
+  const existing = orders.find((o) => o.id === orderId);
+  if (!existing) throw new PurchaseOrderError("not-found");
+  if (existing.origin !== "direct_invoice") {
+    throw new PurchaseOrderError("not-commitment");
+  }
+  if (existing.status === "cancelled") throw new PurchaseOrderError("not-editable");
+  const supplier = listSuppliers().find((s) => s.id === values.supplierId);
+  if (!supplier) throw new PurchaseOrderError("unknown-supplier");
+  listItems();
+  const anyReceivedBefore = existing.lines.some((l) => l.receivedQty > 0);
+  if (anyReceivedBefore && supplier.id !== existing.supplierId) {
+    throw new PurchaseOrderError("supplier-locked");
+  }
+  if (anyReceivedBefore && values.currency !== existing.currency) {
+    throw new PurchaseOrderError("currency-locked");
+  }
+  const lines = buildLines(values.lines).map((line) => {
+    const prev = existing.lines.find((l) => l.itemId === line.itemId);
+    const receivedQty = prev?.receivedQty ?? 0;
+    if (line.quantity + 1e-9 < receivedQty) {
+      throw new PurchaseOrderError("qty-below-received");
+    }
+    return normalizeLine({ ...line, receivedQty });
+  });
+  for (const prev of existing.lines) {
+    if (prev.receivedQty > 0 && !lines.some((l) => l.itemId === prev.itemId)) {
+      throw new PurchaseOrderError("received-line-removed");
+    }
+  }
+  const allReceived = lines.every((l) => l.receivedQty >= l.quantity - 1e-9);
+  const anyReceived = lines.some((l) => l.receivedQty > 0);
+  const status: PurchaseOrderStatus = allReceived
+    ? "received"
+    : anyReceived
+      ? "partially_received"
+      : "approved";
+  const orderDate = values.orderDate || existing.orderDate;
+  const next = normalize({
+    ...existing,
+    supplierId: supplier.id,
+    orderDate,
+    currency: values.currency,
+    notes: values.notes,
+    warehouseId: values.warehouseId.trim() || existing.warehouseId,
+    referenceNumber: values.referenceNumber.trim() || existing.referenceNumber,
+    exchangeRateEgpPerUsd: anyReceivedBefore
+      ? existing.exchangeRateEgpPerUsd
+      : snapshotFx(orderDate),
+    lines,
+    status,
+    updatedAt: nowIso(),
+  });
+  const previous = orders;
+  orders = orders.map((o) => (o.id === orderId ? next : normalize(o)));
+  persist();
+  if (lastPersistError) {
+    orders = previous;
+    emit();
+    throw new PurchaseOrderError("persist-failed");
+  }
+  if (supplier.id !== existing.supplierId) {
+    try {
+      linkSupplierPurchaseOrder(supplier.id, next.id);
+    } catch {
+      /* best-effort */
+    }
+  }
+  emit();
+  logClientActivity({
+    entityType: "purchase_order",
+    entityId: next.id,
+    action: "update",
+    summaryEn: `Synced commitment PO ${next.number} with its draft purchase invoice`,
+    summaryAr: `تحديث أمر الشراء المرتبط ${next.number} مع مسودة فاتورة الشراء`,
+  });
+  return next;
+}
+
 const TRANSITIONS: Record<PurchaseOrderStatus, PurchaseOrderStatus[]> = {
   draft: ["submitted", "cancelled"],
   submitted: ["approved", "cancelled", "draft"],
@@ -490,6 +591,21 @@ const TRANSITIONS: Record<PurchaseOrderStatus, PurchaseOrderStatus[]> = {
   received: [],
   cancelled: [],
 };
+
+/**
+ * Why a PO cannot be cancelled: goods already received on it, or a purchase
+ * invoice (draft or posted) still references it. Cancelling would orphan those
+ * documents — reverse the receipts / void the invoices first.
+ */
+export function purchaseOrderCancelBlocker(
+  order: Pick<PurchaseOrderRecord, "id" | "lines">,
+): "has-receipts" | "has-invoices" | null {
+  if (order.lines.some((l) => l.receivedQty > 0)) return "has-receipts";
+  if (listPurchaseInvoices().some((pi) => pi.purchaseOrderId === order.id && pi.status !== "void")) {
+    return "has-invoices";
+  }
+  return null;
+}
 
 export function setPurchaseOrderStatus(
   id: string,
@@ -501,6 +617,10 @@ export function setPurchaseOrderStatus(
   if (existing.status === status) return normalize(existing);
   if (!TRANSITIONS[existing.status].includes(status)) {
     throw new PurchaseOrderError("invalid-transition");
+  }
+  if (status === "cancelled") {
+    const blocker = purchaseOrderCancelBlocker(existing);
+    if (blocker) throw new PurchaseOrderError(blocker);
   }
   const next = normalize({
     ...existing,
@@ -553,6 +673,50 @@ export function applyReceiptToPurchaseOrder(
     : anyReceived
       ? "partially_received"
       : existing.status;
+  const next = normalize({
+    ...existing,
+    lines,
+    status,
+    updatedAt: nowIso(),
+  });
+  orders = orders.map((o) => (o.id === orderId ? next : normalize(o)));
+  persist();
+  emit();
+  return next;
+}
+
+/**
+ * Undo receipt quantities on PO lines (goods-receipt reversal).
+ * Status steps back: received → partially_received → approved.
+ */
+export function reverseReceiptOnPurchaseOrder(
+  orderId: string,
+  receipts: ReadonlyArray<{ itemId: string; qty: number }>,
+): PurchaseOrderRecord {
+  ensureHydrated();
+  const existing = orders.find((o) => o.id === orderId);
+  if (!existing) throw new PurchaseOrderError("not-found");
+  const lines = existing.lines.map((line) => {
+    const remove = receipts
+      .filter((r) => r.itemId === line.itemId)
+      .reduce((s, r) => s + r.qty, 0);
+    if (!remove) return line;
+    const nextReceived = line.receivedQty - remove;
+    if (nextReceived < -1e-9) {
+      throw new PurchaseOrderError("over-reversal");
+    }
+    return normalizeLine({ ...line, receivedQty: Math.max(0, nextReceived) });
+  });
+  const allReceived = lines.every((l) => l.receivedQty >= l.quantity);
+  const anyReceived = lines.some((l) => l.receivedQty > 0);
+  const status: PurchaseOrderStatus =
+    existing.status === "cancelled"
+      ? existing.status
+      : allReceived
+        ? "received"
+        : anyReceived
+          ? "partially_received"
+          : "approved";
   const next = normalize({
     ...existing,
     lines,

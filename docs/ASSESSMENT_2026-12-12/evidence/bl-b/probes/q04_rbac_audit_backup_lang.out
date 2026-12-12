@@ -1,0 +1,56 @@
+FAIL [TA-02-01-01] create user with invalid email refused :: expected="throw:*" actual="ok"
+FAIL [TA-02-01-01] create user with blank names refused :: expected="throw:*" actual="ok"
+PASS [TA-02-01-01] duplicate email refused :: expected="throw:duplicate-email" actual="throw:duplicate-email"
+PASS [TA-02-01-02] edit user role sales->accounts :: expected="accounts" actual="accounts"
+INFO [TA-02-01-02] active admins :: ["user-ahmed-azzam"]
+PASS [TA-02-01-03] disable user :: expected="disabled" actual="disabled"
+FAIL [TA-02-01-03] delete user API exists :: expected=true actual=false
+FAIL [TA-02-01-04] role create/manage API exists :: expected=true actual=false
+FAIL [TA-02-01-05] permission definition API exists :: expected=true actual=false
+INFO [TA-02-01] users-store exports :: ["ANNEX_USER_ROLES","SettingsUserError","__resetUsersSettingsForTests","createSettingsUser","getUserSyncMetadata","hydrateUsersSettings","listSettingsUsers","markUsersPendingServerSync","setSettingsUserStatus","updateSettingsUser","useSettingsUsers","useUsersSettingsHydrated"]
+FAIL [TA-SEC-05] readonly persona: receiveStock refused at store :: expected="throw:*" actual="ok"
+FAIL [TA-SEC-05] readonly persona: post sales invoice refused :: expected="throw:*" actual="ok"
+FAIL [TA-02-03-03] warehouse_employee persona: sales invoice create refused :: expected="throw:*" actual="ok"
+FAIL [TA-02-04-02] sales persona: supplier payment refused :: expected="throw:*" actual="ok"
+PASS [AM-23] sales persona cannot see item_cost by default :: expected=false actual=false
+FAIL [AM-23] sales persona cannot self-grant item_cost (store refuses) :: expected=false actual=true
+FAIL [TA-34-02.19] persona switch / visibility change logged :: expected=true actual=false
+FAIL [TA-34-03.1] activity actor reflects selected persona (not fixed demo admin) :: expected=true actual=false
+PASS [TA-34-02.01] add item -> logged :: expected=true actual=true
+FAIL [TA-34-02.04] edit item name -> logged with before/after :: expected=true actual=false
+INFO [TA-34-02.04] edit item name detail :: {"r":"ok","added":0,"ev":null}
+FAIL [TA-34-02.05] edit item cost/sell price -> logged with before/after :: expected=true actual=false
+INFO [TA-34-02.05] edit item cost/sell price detail :: {"r":"ok","added":0,"ev":null}
+PASS [TA-34-02.06] change FX rate -> logged with before/after :: expected=true actual=true
+PASS [TA-34-02.10] add stock -> logged :: expected=true actual=true
+PASS [TA-34-02.09] issue stock -> logged :: expected=true actual=true
+PASS [TA-34-02.11] transfer stock -> logged :: expected=true actual=true
+PASS [TA-34-02.13] create invoice -> logged :: expected=true actual=true
+FAIL [TA-34-02.14] edit invoice -> logged with before/after :: expected=true actual=false
+INFO [TA-34-02.14] edit invoice detail :: {"r":"ok","added":1,"ev":{"entityType":"sales-invoice","action":"update","before":null,"after":null}}
+PASS [TA-34-02.15] cancel sales invoice -> logged :: expected=true actual=true
+FAIL [TA-34-02.15] void purchase invoice -> logged :: expected=true actual=false
+INFO [TA-34-02.15] void purchase invoice detail :: {"r":"ok","added":0,"ev":null}
+PASS [TA-34-02.16] record payment (receipt create) -> logged :: expected=true actual=true
+FAIL [TA-34-02.17] edit customer -> logged with before/after :: expected=true actual=false
+INFO [TA-34-02.17] edit customer detail :: {"r":"ok","added":1,"ev":{"entityType":"customer","action":"update","before":null,"after":null}}
+FAIL [TA-34-02.18] edit supplier -> logged with before/after :: expected=true actual=false
+INFO [TA-34-02.18] edit supplier detail :: {"r":"ok","added":0,"ev":null}
+PASS [TA-34-02.20] change company settings -> logged with before/after :: expected=true actual=true
+PASS [TA-34-02.03] delete item -> logged :: expected=true actual=true
+PASS [TA-34-03.7] all events have ISO datetime with ms :: expected=true actual=true
+INFO [TA-34-03] sample event keys :: ["id","entityType","entityId","action","summaryEn","summaryAr","createdAt","actorUserId","actorNameEn","actorNameAr","actorRoleEn","actorRoleAr","actorEmail","detailBefore","detailAfter","ipAddress"]
+FAIL [AM-21] activity log is not silently capped at 500 :: expected=true actual=false
+FAIL [TA-BK-03] backup with an unparsable store payload is rejected at validation :: expected=false actual=true
+INFO [TA-BK-03] export payload key count / formatVersion :: [35,1]
+INFO [TA-BK-03] restore is merge: key created after backup and absent from it survives restore :: {"inBackup":true}
+INFO [TA-BK-03] applyBrowserBackup in non-real workspace :: true
+INFO [TA-LANG] formatDateTime en / ar :: ["5 Feb 2026, 5:07 pm","⁧5 فبراير 2026 • 5:07 م⁩"]
+PASS [TA-LANG-02] EN datetime is 12-hour (AM/PM) :: expected=true actual=true
+PASS [TA-LANG-01] AR datetime is 12-hour (ص/م) :: expected=true actual=true
+INFO [TA-LANG] formatMoney en/ar 1234.5 USD :: ["USD 1,235","USD 1,235"]
+INFO [TA-PERF-03] filterItems over 100k in-memory items (ms, hits) :: [159,1]
+PASS [TA-PERF-03] in-memory search over 100k < 2000 ms :: expected=true actual=true
+INFO [TA-PERF-01] 100k items serialized bytes (localStorage quota ~5-10 MB) :: 111844451
+
+SUMMARY: 18/38 pass, 20 fail

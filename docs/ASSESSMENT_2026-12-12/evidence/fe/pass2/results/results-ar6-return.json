@@ -1,0 +1,24 @@
+{
+ "return": {
+  "inv": "SI-REF-035 / نادي البحر الأحمر لليخوت · ",
+  "form": "BUTTON||button| ;; BUTTON|فاتورة مرحّلة|listbox|SI-REF-035/نادي البحر ال ;; BUTTON|مخزن الاستلام|listbox|المخزن الرئيسي/WH-MAIN ;; INPUT||date|2026-12-12 ;; BUTTON||button|الكل ;; BUTTON||button|مسح ;; INPUT|كمية الإرجاع — ITM-0005|text|0 ;; BUTTON||button|الكل ;; BUTTON||button|قابل للبيع ;; BUTTON||button|تالف ;; BUTTON||button|حجر / فحص ;; INPUT|كمية الإرجاع — ITM-0006|text|0 ;; BUTTON||button|الكل ;; BUTTON||button|قابل للبيع ;; BUTTON||button|تالف ;; BUTTON||button|حجر / فحص ;; INPUT||text|مثال: قطعة خاطئة، عيب صن ;; TEXTAREA||textarea|اختياري ;; BUTTON||button|إلغاء ;; BUTTON||button|حفظ كمسودة",
+  "toasts": [
+   "تم حفظ المرتجع كمسودة."
+  ],
+  "url": "/sales-returns/sr-0001",
+  "still": false,
+  "msgs": null,
+  "links": [
+   "/sales-returns/sr-0001"
+  ],
+  "post": [
+   "تم ترحيل المرتجع — تحديث المخزون وحساب العميل."
+  ],
+  "status": "مرتجعات المبيعات SR-2026-0001 نادي البحر الأحمر لليخوت مرحّل ⁧12 ديسمبر 2026⁩ تصدير نسخ الرقم رصيد دائن للعميل USD 42 مرحّل على الحساب الوحدات 1 1 بنود عادت للم",
+  "errors": [
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e",
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e"
+  ],
+  "shot": "shots/ar6-return.png"
+ }
+}

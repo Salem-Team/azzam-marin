@@ -1,0 +1,47 @@
+PASS [CALC-10] PI total 325 :: expected=325 actual=325
+PASS [CALC-10] AP outstanding 325 after post :: expected=325 actual=325
+PASS [CALC-10] linked outstanding 149.75 :: expected=149.75 actual=149.75
+PASS [CALC-10] AP aging 149.75 :: expected=149.75 actual=149.75
+PASS [CALC-10] statement net 149.75 :: expected=149.75 actual=149.75
+PASS [CALC-10] supplier master balance 149.75 :: expected=149.75 actual=149.75
+PASS [CALC-10] cash 5000-175.25 :: expected=4824.75 actual=4824.75
+PASS [CALC-10] linked overpayment refused :: expected="throw:overpayment" actual="throw:overpayment"
+PASS [CALC-10] after void p1: AP 249.75 / cash 4924.75 :: expected=[249.75,4924.75] actual=[249.75,4924.75]
+PASS [CALC-11] void PI with linked payment refused :: expected="throw:has-payments" actual="throw:has-payments"
+PASS [CALC-11] after void PI: AP 0, master balance 0, cash 5000 :: expected=[0,0,5000] actual=[0,0,5000]
+PASS [CALC-12] cash 1000-40 :: expected=960 actual=960
+PASS [CALC-12] linked outstanding 60 :: expected=60 actual=60
+PASS [CALC-12] AP aging 60 :: expected=60 actual=60
+PASS [CALC-12] master balance 60 :: expected=60 actual=60
+PASS [CALC-12] statement net 60 :: expected=60 actual=60
+PASS [CALC-12] settlement exceeding total refused :: expected="throw:settlement-exceeds-total" actual="throw:settlement-exceeds-total"
+PASS [CALC-12] after paying rest: AP 0, cash 900 :: expected=[0,900] actual=[0,900]
+PASS [NEW-PI-VOID] void refused (has-payments) :: expected="throw:has-payments" actual="throw:has-payments"
+FAIL [NEW-PI-VOID] refused void leaves settlement payment posted (no partial side effect) :: expected="posted" actual="void"
+FAIL [NEW-PI-VOID] cash unchanged after refused void :: expected=830 actual=870
+FAIL [NEW-PI-VOID] invoice outstanding unchanged (30) :: expected=30 actual=70
+PASS [CALC-12b] bank 10000-2500 :: expected=7500 actual=7500
+PASS [CALC-12b] AP EGP 2350 :: expected=2350 actual=2350
+FAIL [AM-15] unlinked 1000 vs 100 payable: refused or recorded as advance :: expected="throw:*" actual="ok"
+PASS [AM-15] AP aging :: expected=0 actual=0
+PASS [AM-15] statement net (expected -900 only if an advance is shown explicitly) :: expected=-900 actual=-900
+PASS [AM-15] invoice linked outstanding still 100 (payable again) :: expected=100 actual=100
+PASS [AM-15] linked payment still accepted on 'paid' invoice :: expected="ok" actual="ok"
+PASS [AM-15] supplier master balance :: expected=-1000 actual=-1000
+PASS [AM-15] cash 5000-1100 :: expected=3900 actual=3900
+PASS [AM-35] first post fails :: expected="throw:*" actual="throw:*"
+FAIL [AM-35] after rollback: purchases 0 and invoice not in purchaseIds :: expected=[0,false] actual=[0,true]
+PASS [AM-35] cash unchanged after failed post :: expected=1000 actual=1000
+PASS [AM-35] retry posts :: expected="ok" actual="ok"
+FAIL [AM-35] after retry: master totalPurchases 100, balance 0 (cash PI) :: expected=[100,0] actual=[0,-100]
+PASS [AM-35] derived AP after retry 0; cash 900 :: expected=[0,900] actual=[0,900]
+FAIL [AM-04/sup-master] supplier.totalPurchases is not a raw USD+EGP sum (4950) :: expected="not-4950" actual="4950"
+FAIL [AM-04/sup-master] supplier.balance :: expected="not-4950" actual="4950"
+FAIL [AM-04/sup-master] finance-balances postedInvoicesTotal (mixed field) :: expected="not-4950" actual="4950"
+PASS [AM-04/sup-master] finance-balances split USD/EGP correct :: expected=[100,4850] actual=[100,4850]
+FAIL [AM-42] PI in EGP at 999 against USD PO at 20 refused :: expected="throw:*" actual="ok"
+FAIL [AM-42] cancel PO behind a posted PI refused :: expected="throw:*" actual="ok"
+FAIL [AM-42] duplicate supplier invoice no. INV-1 for same supplier refused :: expected="throw:*" actual="ok"
+FAIL [AM-42] shipment for PO with item not on PO / qty 500 vs 10 refused :: expected="throw:*" actual="ok"
+
+SUMMARY: 32/45 pass, 13 fail

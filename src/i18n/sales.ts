@@ -70,6 +70,8 @@ export type SalesKey =
   | "si.err.cancelled"
   | "si.err.insufficient-stock"
   | "si.err.generic"
+  | "si.err.cancel-has-returns"
+  | "si.err.cancel-has-receipts"
   | "sr.title"
   | "sr.create"
   | "sr.import"
@@ -191,7 +193,7 @@ const en: Record<SalesKey, string> = {
   "si.err.item-not-found": "Item not found.",
   "si.err.invalid-qty": "Invalid quantity on a line.",
   "si.err.invalid-price": "Invalid unit price.",
-  "si.err.invalid-discount": "Invalid discount.",
+  "si.err.invalid-discount": "Discount must be between 0 and the line amount.",
   "si.err.no-lines": "Add at least one line.",
   "si.err.not-found": "Invoice not found.",
   "si.err.not-draft": "Only draft invoices can be edited.",
@@ -200,6 +202,10 @@ const en: Record<SalesKey, string> = {
   "si.err.settlement-funding-missing":
     "No active cashbox/bank account available to settle this payment method.",
   "si.err.generic": "Could not complete the action.",
+  "si.err.cancel-has-returns":
+    "Cannot cancel: this invoice has posted returns. Cancelling would restock and credit the returned goods twice.",
+  "si.err.cancel-has-receipts":
+    "Cannot cancel: customer receipts are applied to this invoice. Void those receipts first.",
   "sr.title": "Sales returns",
   "sr.create": "Create return",
   "sr.import": "Import",
@@ -325,7 +331,7 @@ const ar: Record<SalesKey, string> = {
   "si.err.item-not-found": "الصنف غير موجود.",
   "si.err.invalid-qty": "كمية غير صالحة في أحد البنود.",
   "si.err.invalid-price": "سعر وحدة غير صالح.",
-  "si.err.invalid-discount": "خصم غير صالح.",
+  "si.err.invalid-discount": "يجب أن يكون الخصم بين صفر وقيمة السطر.",
   "si.err.no-lines": "أضف بندًا واحدًا على الأقل.",
   "si.err.not-found": "الفاتورة غير موجودة.",
   "si.err.not-draft": "يمكن تعديل المسودات فقط.",
@@ -334,6 +340,10 @@ const ar: Record<SalesKey, string> = {
   "si.err.settlement-funding-missing":
     "لا يوجد صندوق/حساب بنكي نشط لتسوية طريقة الدفع هذه.",
   "si.err.generic": "تعذّر إتمام الإجراء.",
+  "si.err.cancel-has-returns":
+    "لا يمكن الإلغاء: على هذه الفاتورة مرتجعات مُرحّلة، والإلغاء سيعيد المخزون ويضيف رصيد المرتجع مرتين.",
+  "si.err.cancel-has-receipts":
+    "لا يمكن الإلغاء: توجد مقبوضات من العميل مرتبطة بهذه الفاتورة. ألغِ هذه المقبوضات أولًا.",
   "sr.title": "مرتجعات البيع",
   "sr.create": "إنشاء مرتجع",
   "sr.import": "استيراد",

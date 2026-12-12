@@ -1,5 +1,5 @@
-import { QuotationsDirectory } from "@/components/sales/quotations-directory";
+import { QuotationsHub } from "@/components/quotations/quotations-hub";
 
-export default function Page() {
-  return <QuotationsDirectory />;
+export default function QuotationsPage() {
+  return <QuotationsHub />;
 }

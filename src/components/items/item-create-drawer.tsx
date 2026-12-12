@@ -9,20 +9,34 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ArrowLeftRight,
   BadgeCheck,
   BadgePercent,
   Boxes,
+  Calculator,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Hash,
   ImagePlus,
   Package,
+  PackagePlus,
+  Pencil,
   ScanBarcode,
+  WandSparkles,
   type LucideIcon,
 } from "lucide-react";
 
+import { BarcodeScanButton } from "@/components/ui/barcode-scanner";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { WizardStepper } from "@/components/ui/wizard-stepper";
 import { WorldCountrySelect } from "@/components/ui/world-country-select";
+import { ItemCountryFlag } from "@/components/items/item-country-flag";
+import { ti } from "@/i18n/items-hub";
+import { useExchangeRates } from "@/lib/exchange-rates-store";
+import { formatMoney, formatShare } from "@/lib/format";
+import { itemListPricing } from "@/lib/items-overview";
 import { useItemImageSrc } from "@/hooks/use-item-image-src";
 import { tc, tcCount, type CatalogKey } from "@/i18n/catalog";
 import { cn } from "@/lib/cn";
@@ -162,6 +176,15 @@ function ItemWizardBody({
   onOpenProfile?: (item: CatalogItem) => void;
 }) {
   const isEdit = mode === "edit";
+  const rates = useExchangeRates();
+  /** Latest approved EGP/USD on or before today (annex §28 — basis for pricing). */
+  const approvedRate = useMemo(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    const row = [...rates]
+      .filter((r) => r.effectiveDate <= today && r.egpPerUsd > 0)
+      .sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate))[0];
+    return row?.egpPerUsd ?? null;
+  }, [rates]);
   const initialValues = useMemo(() => {
     if (item) return itemToFormValues(item);
     return {
@@ -172,9 +195,12 @@ function ItemWizardBody({
       countryCode: "US",
       countryOfOrigin: "United States",
       unitOfMeasure: "L",
-      exchangeRate: "48.50",
+      exchangeRate: approvedRate != null ? String(approvedRate) : "48.50",
+      exchangeRateSource: approvedRate != null ? "system" : EMPTY_ITEM_FORM.exchangeRateSource,
       minStock: "20",
     };
+    // Initial snapshot only — later FX changes must not reset the form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item]);
 
   const [step, setStep] = useState<Step>(1);
@@ -368,7 +394,14 @@ function ItemWizardBody({
     });
     setErrors(allErrors);
     if (hasItemFieldErrors(allErrors)) {
-      setStep(1);
+      const firstBad = ([1, 2, 3, 4] as const).find((st) =>
+        hasItemFieldErrors(
+          validateItemForm(values, locale, STEP_SCOPES[st] as ItemFormScope, {
+            duplicateCode: codeTaken(),
+          }),
+        ),
+      );
+      setStep(firstBad ?? 1);
       return;
     }
     setSubmitting(true);
@@ -407,6 +440,39 @@ function ItemWizardBody({
     [locale],
   );
 
+  const num = (v: string) => {
+    const n = Number.parseFloat(v.replace(/,/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  };
+  const livePricing = itemListPricing(
+    {
+      costUsd: num(values.costUsd),
+      lastLandedCostUsd: item?.lastLandedCostUsd ?? null,
+      sellUsd: num(values.sellUsd),
+      sellEgp: num(values.sellEgp),
+      excludeFromFxReprice: values.excludeFromFxReprice,
+    },
+    num(values.exchangeRate) > 0 ? num(values.exchangeRate) : null,
+  );
+  const round2 = (n: number) => String(Math.round(n * 100) / 100);
+  function calcEgpFromUsd() {
+    const rate = num(values.exchangeRate);
+    if (rate > 0 && num(values.sellUsd) > 0) setField("sellEgp", round2(num(values.sellUsd) * rate));
+  }
+  function calcSellFromTarget() {
+    const cost = num(values.costUsd);
+    if (cost <= 0) return;
+    const sell = cost * (1 + num(values.targetMarginPct) / 100);
+    setField("sellUsd", round2(sell));
+    const rate = num(values.exchangeRate);
+    if (rate > 0) setField("sellEgp", round2(sell * rate));
+  }
+  function applyApprovedRate() {
+    if (approvedRate == null) return;
+    setField("exchangeRate", String(approvedRate));
+    setField("exchangeRateSource", "system");
+  }
+
   const originLabel = values.countryCode
     ? getCountryLabel(values.countryCode, locale)
     : values.countryOfOrigin || "—";
@@ -417,20 +483,18 @@ function ItemWizardBody({
       <ModalDialog
         open
         onClose={onClose}
-        title={tc(locale, "items.form.saveSuccess")}
+        title={ti(locale, "ih.wiz.savedTitle")}
+        variant="brand"
+        icon={<CheckCircle2 className="size-5" aria-hidden />}
         size="md"
         footer={
           <>
-            <button
-              type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold"
-              onClick={onClose}
-            >
+            <button type="button" className="am-btn am-btn--secondary am-focus-ring" onClick={onClose}>
               {tc(locale, "items.form.cancel")}
             </button>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3.5 text-[12.5px] font-semibold text-white"
+              className="am-btn am-btn--primary am-focus-ring"
               onClick={() => {
                 onOpenProfile?.(saved);
                 onClose();
@@ -441,49 +505,60 @@ function ItemWizardBody({
           </>
         }
       >
-        <div className="space-y-2">
-          <p className="text-[14px] font-semibold text-[var(--am-text-primary)]">
-            {name}
-          </p>
-          <p className="font-mono text-[12.5px] tabular-nums" dir="ltr">
-            {saved.itemCode}
-          </p>
-          {savedImageWarning ? (
-            <p className="text-[12.5px] text-[var(--am-warning-600)]">
-              {tc(locale, "items.form.imageSavePartial")}
+        <div className="flex items-center gap-3">
+          <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)]">
+            <CheckCircle2 className="size-6" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-[15px] font-bold text-[var(--am-text-primary)]">{name}</p>
+            <p className="font-mono text-[12.5px] tabular-nums text-[var(--am-blue-700)]" dir="ltr">
+              {saved.itemCode}
             </p>
-          ) : null}
+          </div>
         </div>
+        {savedImageWarning ? (
+          <p className="mt-3 text-[12.5px] text-[var(--am-warning-600)]">
+            {tc(locale, "items.form.imageSavePartial")}
+          </p>
+        ) : null}
       </ModalDialog>
     );
   }
+
+  const previewName = (locale === "ar" ? values.nameAr : values.nameEn).trim();
+  const previewAlt = (locale === "ar" ? values.nameEn : values.nameAr).trim();
 
   return (
     <ModalDialog
       open
       onClose={onClose}
       onRequestClose={requestClose}
-      title={tc(
-        locale,
-        isEdit ? "items.form.editTitle" : "items.form.addTitle",
-      )}
-      size="lg"
+      title={tc(locale, isEdit ? "items.form.editTitle" : "items.form.addTitle")}
+      variant="brand"
+      icon={isEdit ? <Pencil className="size-5" aria-hidden /> : <PackagePlus className="size-5" aria-hidden />}
+      subtitle={
+        isEdit && item ? (
+          <span dir="ltr">
+            {item.itemCode} · {locale === "ar" ? item.nameAr : item.nameEn}
+          </span>
+        ) : (
+          ti(locale, "ih.wiz.addSubtitle")
+        )
+      }
+      size="2xl"
+      bodyClassName="bg-[color-mix(in_srgb,var(--am-blue-700)_3%,var(--am-surface-page))]"
       footer={
         confirmDiscard ? (
           <>
-            <p className="me-auto text-[12.5px] text-[var(--am-text-secondary)]">
+            <p className="me-auto text-[12.5px] font-medium text-[var(--am-text-secondary)]">
               {tc(locale, "items.wizard.unsaved")}
             </p>
-            <button
-              type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold"
-              onClick={() => setConfirmDiscard(false)}
-            >
+            <button type="button" className="am-btn am-btn--secondary am-focus-ring" onClick={() => setConfirmDiscard(false)}>
               {tc(locale, "items.wizard.keepEditing")}
             </button>
             <button
               type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-danger-600)] px-3.5 text-[12.5px] font-semibold text-white"
+              className="am-focus-ring inline-flex h-9 items-center rounded-[8px] bg-[var(--am-danger-600)] px-3.5 text-[12.5px] font-semibold text-white hover:opacity-90"
               onClick={() => {
                 setConfirmDiscard(false);
                 onClose();
@@ -494,40 +569,45 @@ function ItemWizardBody({
           </>
         ) : (
           <>
-            <button
-              type="button"
-              className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold"
-              onClick={() => requestClose()}
-              disabled={submitting}
-            >
+            <span className="me-auto hidden items-center gap-2 text-[12px] font-semibold text-[var(--am-text-secondary)] sm:inline-flex">
+              {ti(locale, "ih.wiz.stepOf")}
+              <span className="tabular-nums text-[var(--am-text-primary)]" dir="ltr">
+                {step} / 5
+              </span>
+              <span className="flex gap-1" aria-hidden>
+                {STEPS.map((st) => (
+                  <span
+                    key={st}
+                    className={cn(
+                      "h-1.5 rounded-full am-transition-colors",
+                      st === step ? "w-5 bg-[var(--am-blue-700)]" : st < step ? "w-1.5 bg-[var(--am-blue-700)]/60" : "w-1.5 bg-[var(--am-border-default)]",
+                    )}
+                  />
+                ))}
+              </span>
+            </span>
+            <button type="button" className="am-btn am-btn--secondary am-focus-ring" onClick={() => requestClose()} disabled={submitting}>
               {tc(locale, "items.form.cancel")}
             </button>
             {step > 1 ? (
-              <button
-                type="button"
-                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold"
-                onClick={goBack}
-                disabled={submitting}
-              >
+              <button type="button" className="am-btn am-btn--secondary am-focus-ring" onClick={goBack} disabled={submitting}>
+                <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
                 {tc(locale, "items.wizard.back")}
               </button>
             ) : null}
             {step < 5 ? (
-              <button
-                type="button"
-                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3.5 text-[12.5px] font-semibold text-white hover:bg-[var(--am-blue-600)]"
-                onClick={goNext}
-                disabled={submitting}
-              >
+              <button type="button" className="am-btn am-btn--primary am-focus-ring" onClick={goNext} disabled={submitting}>
                 {tc(locale, "items.wizard.next")}
+                <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
               </button>
             ) : (
               <button
                 type="button"
-                className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3.5 text-[12.5px] font-semibold text-white hover:bg-[var(--am-blue-600)] disabled:opacity-60"
+                className="am-btn am-btn--primary am-focus-ring disabled:opacity-60"
                 onClick={() => void handleSave()}
                 disabled={submitting}
               >
+                <CheckCircle2 className="size-4" aria-hidden />
                 {tc(locale, "items.form.save")}
               </button>
             )}
@@ -535,28 +615,35 @@ function ItemWizardBody({
         )
       }
     >
-      <div className="space-y-4">
-        <WizardStepper
-          progressLabel={tcCount(locale, "items.wizard.stepLabel", {
-            current: step,
-            total: 5,
-          })}
-          current={step}
-          onStepSelect={(id) => goToStep(id as Step)}
-          steps={STEPS.map((s) => ({
-            id: s,
-            label: stepLabels[s],
-            icon: STEP_ICONS[s],
-          }))}
-        />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_16.5rem]">
+      <div className="min-w-0 space-y-4">
+        <div className="rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2.5 shadow-[0_1px_6px_rgba(8,60,130,0.06)]">
+          <WizardStepper
+            progressLabel={tcCount(locale, "items.wizard.stepLabel", {
+              current: step,
+              total: 5,
+            })}
+            current={step}
+            onStepSelect={(id) => goToStep(id as Step)}
+            steps={STEPS.map((s) => ({
+              id: s,
+              label: stepLabels[s],
+              icon: STEP_ICONS[s],
+            }))}
+          />
+        </div>
 
         {submitError ? (
-          <p className="rounded-[var(--am-radius-md)] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,var(--am-surface-raised))] px-3 py-2 text-[12.5px] text-[var(--am-danger-600)]">
+          <p className="rounded-[8px] border border-[color-mix(in_srgb,var(--am-danger-600)_35%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,var(--am-surface-raised))] px-3 py-2 text-[12.5px] text-[var(--am-danger-600)]">
             {submitError}
           </p>
         ) : null}
 
-        <div key={step} className="am-wizard-panel space-y-4">
+        <div
+          key={step}
+          className="am-wizard-panel overflow-hidden rounded-[12px] border border-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-border-default))] bg-[var(--am-surface-raised)] shadow-[0_2px_10px_rgba(8,60,130,0.08)]"
+        >
+          <div className="space-y-4 p-4">
           {step === 1 ? (
             <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="flex max-w-[11rem] flex-col gap-1.5 sm:row-span-2">
@@ -806,11 +893,18 @@ function ItemWizardBody({
                     aria-label={tc(locale, "items.form.barcodeGenerate")}
                     onClick={autoFillBarcode}
                   >
-                    <ScanBarcode className="size-4" aria-hidden />
+                    <WandSparkles className="size-4" aria-hidden />
                   </button>
+                  <BarcodeScanButton
+                    className="absolute end-2 top-1/2 z-[1] -translate-y-1/2"
+                    onDetected={(code) => {
+                      setField("barcode", code);
+                      window.setTimeout(() => barcodeInputRef.current?.focus({ preventScroll: true }), 0);
+                    }}
+                  />
                   <input
                     ref={barcodeInputRef}
-                    className={cn(fieldClass, "mt-0 ps-11 pe-3 font-mono")}
+                    className={cn(fieldClass, "mt-0 ps-11 pe-11 font-mono")}
                     value={values.barcode}
                     onChange={(e) => setField("barcode", e.target.value)}
                     onBlur={() => {
@@ -1001,14 +1095,78 @@ function ItemWizardBody({
                   </span>
                 </span>
               </label>
-              <div className="rounded-[var(--am-radius-md)] border border-dashed border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-3 py-2.5 sm:col-span-2">
-                <p className="text-[12.5px] font-semibold text-[var(--am-text-primary)]">
-                  {tc(locale, "items.form.priceHistory")}
-                </p>
-                <p className="mt-1 text-[11.5px] text-[var(--am-text-secondary)]">
-                  {tc(locale, "items.pricing.noAutoFx")}
-                </p>
+              <div className="flex flex-wrap items-center gap-2 rounded-[10px] border border-[color-mix(in_srgb,var(--am-blue-700)_20%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-blue-700)_5%,var(--am-surface-raised))] p-2.5 sm:col-span-2">
+                <Calculator className="size-4 shrink-0 text-[var(--am-blue-700)]" aria-hidden />
+                <button
+                  type="button"
+                  className="am-btn am-btn--secondary am-btn--sm am-focus-ring"
+                  onClick={calcEgpFromUsd}
+                  disabled={num(values.sellUsd) <= 0 || num(values.exchangeRate) <= 0}
+                >
+                  {ti(locale, "ih.wiz.calcEgp")}
+                </button>
+                <button
+                  type="button"
+                  className="am-btn am-btn--secondary am-btn--sm am-focus-ring"
+                  onClick={calcSellFromTarget}
+                  disabled={num(values.costUsd) <= 0}
+                  title={ti(locale, "ih.wiz.targetIsMarkup")}
+                >
+                  {ti(locale, "ih.wiz.calcSell")}
+                </button>
+                {approvedRate != null ? (
+                  <button
+                    type="button"
+                    className="am-btn am-btn--secondary am-btn--sm am-focus-ring ms-auto"
+                    onClick={applyApprovedRate}
+                    disabled={num(values.exchangeRate) === approvedRate && values.exchangeRateSource === "system"}
+                  >
+                    <ArrowLeftRight className="size-3.5" aria-hidden />
+                    {ti(locale, "ih.wiz.useApproved")}
+                    <span className="tabular-nums" dir="ltr">({approvedRate})</span>
+                  </button>
+                ) : null}
               </div>
+              <dl className="grid grid-cols-3 gap-2 sm:col-span-2">
+                {[
+                  { label: ti(locale, "ih.pricing.margin"), value: livePricing.listMarginPct },
+                  { label: ti(locale, "ih.pricing.markup"), value: livePricing.listMarkupPct },
+                ].map((m) => (
+                  <div key={m.label} className="min-w-0 rounded-[8px] border border-[var(--am-border-default)] px-2.5 py-2">
+                    <dt className="truncate text-[11px] font-semibold text-[var(--am-text-secondary)]">{m.label}</dt>
+                    <dd
+                      className={cn(
+                        "text-[15px] font-extrabold tabular-nums",
+                        m.value == null
+                          ? "text-[var(--am-text-muted)]"
+                          : m.value < 0
+                            ? "text-[var(--am-danger-600)]"
+                            : "text-[var(--am-success-600)]",
+                      )}
+                      dir="ltr"
+                    >
+                      {m.value == null ? "—" : formatShare(Math.round(m.value * 10) / 10, locale)}
+                    </dd>
+                  </div>
+                ))}
+                <div className="min-w-0 rounded-[8px] border border-[var(--am-border-default)] px-2.5 py-2">
+                  <dt className="truncate text-[11px] font-semibold text-[var(--am-text-secondary)]">
+                    {ti(locale, "ih.pricing.expected")}
+                  </dt>
+                  <dd
+                    className={cn(
+                      "truncate text-[15px] font-extrabold tabular-nums",
+                      livePricing.egpDrift ? "text-[var(--am-warning-600)]" : "text-[var(--am-text-primary)]",
+                    )}
+                    dir="ltr"
+                  >
+                    {livePricing.expectedSellEgp == null ? "—" : formatMoney(livePricing.expectedSellEgp, "EGP", locale)}
+                  </dd>
+                </div>
+              </dl>
+              <p className="text-[11.5px] text-[var(--am-text-secondary)] sm:col-span-2">
+                {ti(locale, "ih.wiz.liveMetrics")} · {ti(locale, "ih.wiz.targetIsMarkup")}
+              </p>
             </section>
           ) : null}
 
@@ -1113,6 +1271,26 @@ function ItemWizardBody({
                   mono
                 />
                 <ReviewItem
+                  label={tc(locale, "items.col.sellUsd")}
+                  value={values.sellUsd || "—"}
+                  icon={BadgePercent}
+                  tone="blue"
+                  ltr
+                  mono
+                />
+                <ReviewItem
+                  label={`${ti(locale, "ih.pricing.margin")} / ${ti(locale, "ih.pricing.markup")}`}
+                  value={
+                    livePricing.listMarginPct == null || livePricing.listMarkupPct == null
+                      ? "—"
+                      : `${formatShare(Math.round(livePricing.listMarginPct * 10) / 10, locale)} / ${formatShare(Math.round(livePricing.listMarkupPct * 10) / 10, locale)}`
+                  }
+                  icon={Calculator}
+                  tone="teal"
+                  ltr
+                  mono
+                />
+                <ReviewItem
                   label={tc(locale, "items.col.minStock")}
                   value={values.minStock || "—"}
                   icon={Boxes}
@@ -1132,7 +1310,19 @@ function ItemWizardBody({
               </ReviewSection>
             </div>
           ) : null}
+          </div>
         </div>
+      </div>
+
+      <WizardPreview
+        locale={locale}
+        imageSrc={displayImageSrc}
+        name={previewName}
+        altName={previewAlt}
+        values={values}
+        originLabel={originLabel}
+        pricing={livePricing}
+      />
       </div>
     </ModalDialog>
   );
@@ -1151,9 +1341,10 @@ function Field({
   error?: string;
   hint?: string;
 }) {
+  const labelId = useId();
   return (
-    <div className={cn("block min-w-0", className)}>
-      <span className={labelClass}>{label}</span>
+    <div role="group" aria-labelledby={labelId} className={cn("block min-w-0", className)}>
+      <span id={labelId} className={labelClass}>{label}</span>
       {children}
       {error ? (
         <span className="mt-1 block text-[11px] font-medium text-[var(--am-danger-600)]">
@@ -1289,5 +1480,103 @@ function ReviewItem({
         </dd>
       </div>
     </div>
+  );
+}
+
+function WizardPreview({
+  locale,
+  imageSrc,
+  name,
+  altName,
+  values,
+  originLabel,
+  pricing,
+}: {
+  locale: Locale;
+  imageSrc: string | null;
+  name: string;
+  altName: string;
+  values: ItemFormValues;
+  originLabel: string;
+  pricing: ReturnType<typeof itemListPricing>;
+}) {
+  const sellEgp = Number.parseFloat(values.sellEgp);
+  const sellUsd = Number.parseFloat(values.sellUsd);
+  const rows: { label: string; value: string; ltr?: boolean }[] = [
+    { label: tc(locale, "items.col.manufacturer"), value: values.manufacturer || "—" },
+    { label: tc(locale, "items.col.origin"), value: originLabel },
+    { label: tc(locale, "items.col.uom"), value: values.unitOfMeasure || "—", ltr: true },
+    { label: tc(locale, "items.col.part"), value: values.partNumber || "—", ltr: true },
+    { label: tc(locale, "items.col.oem"), value: values.oemNumber || "—", ltr: true },
+    { label: tc(locale, "items.col.minStock"), value: values.minStock || "—", ltr: true },
+  ];
+  return (
+    <aside className="hidden min-w-0 lg:block">
+      <div className="sticky top-0 overflow-hidden rounded-[12px] border border-[color-mix(in_srgb,var(--am-blue-700)_14%,var(--am-border-default))] bg-[var(--am-surface-raised)] shadow-[0_2px_10px_rgba(8,60,130,0.08)]">
+        <div className="self-start rounded-ee-[14px] bg-[linear-gradient(90deg,var(--am-navy-900)_0%,var(--am-navy-800)_100%)] px-3.5 py-1.5 text-[12px] font-bold text-white inline-block">
+          {ti(locale, "ih.wiz.preview")}
+        </div>
+        <div className="flex flex-col items-center gap-2 px-4 pb-3 pt-3 text-center">
+          <span className="relative flex size-20 items-center justify-center overflow-hidden rounded-[14px] bg-[color-mix(in_srgb,var(--am-blue-700)_8%,var(--am-surface-raised))] ring-1 ring-[var(--am-border-default)]">
+            {imageSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={imageSrc} alt="" className="size-full object-contain p-1" />
+            ) : (
+              <Package className="size-8 text-[var(--am-blue-700)] opacity-60" aria-hidden />
+            )}
+          </span>
+          <div className="min-w-0 max-w-full">
+            <p className={cn("line-clamp-2 text-[14px] font-bold leading-snug", name ? "text-[var(--am-text-primary)]" : "text-[var(--am-text-muted)]")}>
+              {name || ti(locale, "ih.wiz.noName")}
+            </p>
+            {altName ? (
+              <p className="truncate text-[11.5px] text-[var(--am-text-secondary)]" dir={locale === "ar" ? "ltr" : "rtl"}>
+                {altName}
+              </p>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            <span className="rounded-[6px] bg-[var(--am-blue-100)] px-1.5 py-px font-mono text-[11px] font-bold text-[var(--am-blue-700)]" dir="ltr">
+              {values.itemCode}
+            </span>
+            <span
+              className={cn(
+                "rounded-full px-2 py-px text-[11px] font-bold",
+                values.status === "active"
+                  ? "bg-[color-mix(in_srgb,var(--am-success-600)_14%,var(--am-surface-raised))] text-[var(--am-success-600)]"
+                  : "bg-[var(--am-surface-page)] text-[var(--am-text-secondary)]",
+              )}
+            >
+              {tc(locale, `items.status.${values.status}` as CatalogKey)}
+            </span>
+          </div>
+        </div>
+
+        <div className="mx-3 rounded-[10px] bg-[color-mix(in_srgb,var(--am-blue-700)_6%,var(--am-surface-raised))] px-3 py-2.5 text-center">
+          <p className="text-[11px] font-semibold text-[var(--am-text-secondary)]">{tc(locale, "items.col.sellEgp")}</p>
+          <p className="text-[18px] font-extrabold tabular-nums text-[var(--am-blue-700)]" dir="ltr">
+            {Number.isFinite(sellEgp) ? formatMoney(sellEgp, "EGP", locale) : "—"}
+          </p>
+          <p className="text-[11px] tabular-nums text-[var(--am-text-muted)]" dir="ltr">
+            {Number.isFinite(sellUsd) ? formatMoney(sellUsd, "USD", locale) : "—"}
+            {pricing.listMarkupPct != null ? ` · ${formatShare(Math.round(pricing.listMarkupPct * 10) / 10, locale)}` : ""}
+          </p>
+        </div>
+
+        <dl className="divide-y divide-[var(--am-border-default)] px-3 py-1.5">
+          {rows.map((r) => (
+            <div key={r.label} className="flex items-center justify-between gap-2 py-1.5 text-[11.5px]">
+              <dt className="shrink-0 font-semibold text-[var(--am-text-secondary)]">{r.label}</dt>
+              <dd className="flex min-w-0 items-center gap-1 truncate font-semibold text-[var(--am-text-primary)]" dir={r.ltr ? "ltr" : undefined}>
+                {r.label === tc(locale, "items.col.origin") && values.countryCode ? (
+                  <ItemCountryFlag code={values.countryCode} />
+                ) : null}
+                <span className="truncate">{r.value}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </aside>
   );
 }

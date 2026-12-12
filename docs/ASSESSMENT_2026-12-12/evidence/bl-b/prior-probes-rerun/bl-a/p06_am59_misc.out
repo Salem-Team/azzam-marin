@@ -1,0 +1,5 @@
+FAIL [AM-59] operationId reused for a different item/qty -> mismatch error :: expected="throw:*" actual="ok(returned movement item=A(unrelated) qty=5)"
+PASS [AM-59] item B stock not received (silently skipped) :: expected=100 actual=100
+FAIL [AM-59] fast-moving excludes the cancelled invoice issue (net 0) :: expected=0 actual=40
+
+SUMMARY: 1/3 pass, 2 fail

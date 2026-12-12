@@ -1,5 +1,6 @@
 "use client";
 
+import { nextYearSequenceNumber } from "@/lib/document-sequence";
 import { useSyncExternalStore } from "react";
 
 import {
@@ -29,6 +30,7 @@ import {
   linkPurchaseOrderToInvoice,
   outstandingQty,
   PurchaseOrderError,
+  syncDirectInvoiceCommitmentOrder,
 } from "@/lib/purchase-orders-store";
 import { announceEntityWrite } from "@/lib/cross-tab-sync";
 import {
@@ -113,6 +115,8 @@ function normalize(raw: PurchaseInvoiceRecord): PurchaseInvoiceRecord {
     cashboxId: raw.cashboxId?.trim() || null,
     bankAccountId: raw.bankAccountId?.trim() || null,
     settlementPaymentId: raw.settlementPaymentId?.trim() || null,
+    settlementAmount:
+      Number(raw.settlementAmount) > 0 ? Number(raw.settlementAmount) : null,
     outstandingAmount: Math.max(0, Number(raw.outstandingAmount) || 0),
     postedAt: raw.postedAt ?? null,
     voidedAt: raw.voidedAt ?? null,
@@ -195,6 +199,36 @@ export function purchaseInvoiceLineTotal(line: PurchaseInvoiceLine): number {
 
 export function purchaseInvoiceTotal(invoice: PurchaseInvoiceRecord): number {
   return invoice.lines.reduce((sum, line) => sum + purchaseInvoiceLineTotal(line), 0);
+}
+
+/** Amount drawn from the treasury on post: the chosen partial amount, capped at the total. */
+export function purchaseInvoiceSettlementAmount(
+  invoice: PurchaseInvoiceRecord,
+): number {
+  const total = purchaseInvoiceTotal(invoice);
+  const chosen = Number(invoice.settlementAmount);
+  if (!Number.isFinite(chosen) || chosen <= 0) return total;
+  return Math.min(chosen, total);
+}
+
+/** Parse the form's payment amount. Empty → null (full total). Credit → null. */
+function parseSettlementAmount(
+  method: PurchasePaymentMethod,
+  raw: string | undefined,
+  lines: PurchaseInvoiceLine[],
+): number | null {
+  if (method === "credit") return null;
+  const text = raw?.trim() ?? "";
+  if (!text) return null;
+  const amount = Number(text);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new PurchaseInvoiceError("invalid-settlement-amount");
+  }
+  const total = lines.reduce((sum, line) => sum + purchaseInvoiceLineTotal(line), 0);
+  if (amount > total + 0.009) {
+    throw new PurchaseInvoiceError("settlement-exceeds-total");
+  }
+  return Math.abs(amount - total) < 0.009 ? null : amount;
 }
 
 function normalizePaymentMethod(value: unknown): PurchasePaymentMethod {
@@ -302,10 +336,7 @@ export class PurchaseInvoiceError extends Error {
 }
 
 function nextNumber(): string {
-  const year = new Date().getFullYear();
-  const seq =
-    invoices.filter((i) => i.number.includes(String(year))).length + 1;
-  return `PI-${year}-${String(seq).padStart(4, "0")}`;
+  return nextYearSequenceNumber("PI", invoices.map((i) => i.number));
 }
 
 function reservedQtyByItem(
@@ -483,6 +514,11 @@ export function createPurchaseInvoice(
     cashboxId: treasury.cashboxId,
     bankAccountId: treasury.bankAccountId,
     settlementPaymentId: null,
+    settlementAmount: parseSettlementAmount(
+      treasury.paymentMethod,
+      values.settlementAmount,
+      lines,
+    ),
     outstandingAmount: 0,
     postedAt: null,
     voidedAt: null,
@@ -699,6 +735,11 @@ export function createDirectPurchaseInvoice(
     cashboxId: treasury.cashboxId,
     bankAccountId: treasury.bankAccountId,
     settlementPaymentId: null,
+    settlementAmount: parseSettlementAmount(
+      treasury.paymentMethod,
+      values.settlementAmount,
+      lines,
+    ),
     outstandingAmount: 0,
     postedAt: null,
     voidedAt: null,
@@ -795,11 +836,115 @@ export function updatePurchaseInvoiceDraft(
     paymentMethod: treasury.paymentMethod,
     cashboxId: treasury.cashboxId,
     bankAccountId: treasury.bankAccountId,
+    settlementAmount:
+      values.settlementAmount !== undefined
+        ? parseSettlementAmount(
+            treasury.paymentMethod,
+            values.settlementAmount,
+            lines,
+          )
+        : treasury.paymentMethod === "credit"
+          ? null
+          : existing.settlementAmount ?? null,
     updatedAt: nowIso(),
   });
   invoices = invoices.map((i) => (i.id === existing.id ? next : i));
   persist();
   emit();
+  logDraftUpdate(next);
+  return next;
+}
+
+function logDraftUpdate(invoice: PurchaseInvoiceRecord) {
+  try {
+    logClientActivity({
+      entityType: "purchase-invoice",
+      entityId: invoice.id,
+      action: "update",
+      summaryEn: `Updated draft purchase invoice ${invoice.number}${treasurySummaryEn(invoice)}`,
+      summaryAr: `تعديل مسودة فاتورة شراء ${invoice.number}${treasurySummaryAr(invoice)}`,
+    });
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Edit a direct draft invoice: header, payment / treasury and free lines.
+ * The backing commitment PO is synced first (receipt-safe); stock and AP are
+ * untouched because drafts do not post.
+ */
+export function updateDirectPurchaseInvoiceDraft(
+  id: string,
+  values: DirectPurchaseInvoiceFormValues,
+): PurchaseInvoiceRecord {
+  ensureHydrated();
+  const existing = getPurchaseInvoiceById(id);
+  if (!existing) throw new PurchaseInvoiceError("not-found");
+  if (existing.status !== "draft") throw new PurchaseInvoiceError("not-draft");
+  if (existing.origin !== "direct") throw new PurchaseInvoiceError("not-direct");
+  const supplier = getSupplierById(values.supplierId);
+  if (!supplier) throw new PurchaseInvoiceError("unknown-supplier");
+  if (supplier.status !== "active" && supplier.id !== existing.supplierId) {
+    throw new PurchaseInvoiceError("inactive-supplier");
+  }
+  if (!values.warehouseId?.trim()) {
+    throw new PurchaseInvoiceError("warehouse-required");
+  }
+  const lines = parseDirectLines(values);
+  const currency = values.currency === "EGP" ? "EGP" : "USD";
+  const treasury = bindTreasury({
+    paymentMethod: values.paymentMethod,
+    cashboxId: values.cashboxId,
+    bankAccountId: values.bankAccountId,
+    currency,
+  });
+  const settlementAmount = parseSettlementAmount(
+    treasury.paymentMethod,
+    values.settlementAmount,
+    lines,
+  );
+  const invoiceDate = values.invoiceDate || existing.invoiceDate;
+
+  try {
+    syncDirectInvoiceCommitmentOrder(existing.purchaseOrderId, {
+      supplierId: values.supplierId.trim(),
+      orderDate: invoiceDate,
+      currency,
+      warehouseId: values.warehouseId.trim(),
+      referenceNumber: values.supplierInvoiceNumber?.trim() || existing.number,
+      notes: values.notes?.trim() ? values.notes : `Direct PI ${existing.number}`,
+      lines: lines.map((l) => ({
+        itemId: l.itemId,
+        quantity: String(l.quantity),
+        unitPrice: String(l.unitPrice),
+      })),
+    });
+  } catch (e) {
+    if (e instanceof PurchaseOrderError) throw new PurchaseInvoiceError(e.code);
+    throw e;
+  }
+
+  const next = normalize({
+    ...existing,
+    supplierId: values.supplierId.trim(),
+    supplierInvoiceNumber: values.supplierInvoiceNumber,
+    invoiceDate,
+    dueDate: values.dueDate || existing.dueDate,
+    currency,
+    warehouseId: values.warehouseId.trim(),
+    notes: values.notes,
+    lines,
+    paymentMethod: treasury.paymentMethod,
+    cashboxId: treasury.cashboxId,
+    bankAccountId: treasury.bankAccountId,
+    settlementAmount,
+    updatedAt: nowIso(),
+  });
+  invoices = invoices.map((i) => (i.id === existing.id ? next : i));
+  persist();
+  emit();
+  logDraftUpdate(next);
   return next;
 }
 
@@ -847,7 +992,7 @@ function settlePostedPurchaseInvoice(invoice: PurchaseInvoiceRecord): string | n
           cashboxId: invoice.cashboxId ?? "",
           bankAccountId: "",
         };
-  const total = purchaseInvoiceTotal(invoice);
+  const amount = purchaseInvoiceSettlementAmount(invoice);
   let draftId: string | null = null;
   try {
     const draft = createReceiptPayment({
@@ -857,7 +1002,7 @@ function settlePostedPurchaseInvoice(invoice: PurchaseInvoiceRecord): string | n
       funding: funding.funding,
       cashboxId: funding.cashboxId,
       bankAccountId: funding.bankAccountId,
-      amount: String(total),
+      amount: String(amount),
       currency: invoice.currency,
       documentDate: invoice.invoiceDate,
       notes: `Settlement for purchase invoice ${invoice.number}`,
@@ -911,8 +1056,7 @@ export function postPurchaseInvoice(id: string): PurchaseInvoiceRecord {
     needsSettlement &&
     !existing.settlementPaymentId
   ) {
-    const total = purchaseInvoiceTotal(existing);
-    assertImmediateFunds(existing, total);
+    assertImmediateFunds(existing, purchaseInvoiceSettlementAmount(existing));
     const settlementPaymentId = settlePostedPurchaseInvoice(existing);
     const resumed = normalize({
       ...getPurchaseInvoiceById(existing.id)!,
@@ -928,7 +1072,9 @@ export function postPurchaseInvoice(id: string): PurchaseInvoiceRecord {
   if (existing.status === "posted") return existing;
 
   const total = purchaseInvoiceTotal(existing);
-  if (needsSettlement) assertImmediateFunds(existing, total);
+  if (needsSettlement) {
+    assertImmediateFunds(existing, purchaseInvoiceSettlementAmount(existing));
+  }
 
   applySupplierPurchasePosting(existing.supplierId, total, existing.id);
 
@@ -980,11 +1126,44 @@ export function postPurchaseInvoice(id: string): PurchaseInvoiceRecord {
   return settled;
 }
 
+/**
+ * Posted goods receipts that exist only because of this invoice: for a direct
+ * invoice, every non-reversed receipt on its commitment PO. Voiding the invoice
+ * while they stand leaves stock with no liability (D1).
+ */
+export function purchaseInvoiceActiveGoodsReceiptIds(
+  invoice: Pick<PurchaseInvoiceRecord, "origin" | "purchaseOrderId">,
+): string[] {
+  if (invoice.origin !== "direct" || !invoice.purchaseOrderId) return [];
+  return listGoodsReceipts()
+    .filter((gr) => gr.purchaseOrderId === invoice.purchaseOrderId && gr.status !== "reversed")
+    .map((gr) => gr.id);
+}
+
 export function voidPurchaseInvoice(id: string): PurchaseInvoiceRecord {
   ensureHydrated();
   const existing = getPurchaseInvoiceById(id);
   if (!existing) throw new PurchaseInvoiceError("not-found");
   if (existing.status === "void") return existing;
+  // Refuse before any side effect (settlement reversal) — D1.
+  if (purchaseInvoiceActiveGoodsReceiptIds(existing).length > 0) {
+    throw new PurchaseInvoiceError("goods-received");
+  }
+  if (existing.status === "posted") {
+    // Refuse before any side effect: other payments besides this invoice's own
+    // settlement mean the void would orphan them (NEW-01 — the settlement was
+    // reversed first, then the void was refused, leaving cash restored).
+    const voucher = existing.settlementPaymentId
+      ? getReceiptPaymentById(existing.settlementPaymentId)
+      : undefined;
+    const settled =
+      voucher && voucher.status === "posted" && voucher.purchaseInvoiceId === existing.id
+        ? voucher.amount
+        : 0;
+    if (existing.outstandingAmount + settled + 1e-9 < purchaseInvoiceTotal(existing)) {
+      throw new PurchaseInvoiceError("has-payments");
+    }
+  }
   if (existing.status === "posted" && existing.settlementPaymentId) {
     try {
       voidReceiptPayment(existing.settlementPaymentId);

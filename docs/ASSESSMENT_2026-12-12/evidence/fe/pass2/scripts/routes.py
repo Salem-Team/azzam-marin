@@ -1,0 +1,113 @@
+import json,csv,collections
+EV='/Users/salem/Desktop/projects/azzam-marin/docs/ASSESSMENT_2026-12-12/evidence/fe'
+v1={x['route']:x for x in json.load(open(EV+'/results/route-results.json'))}
+F,I,B,N='FUNCTIONAL','IMPLEMENTED_ONLY','BROKEN','NOT_REACHABLE'
+L='filter/search/export/import-dialog/date-range/drill EN+AR (results-listfn-*.json)'
+C={
+'/alerts':(F,'list '+L+'; ack from record',['FE-01']),
+'/alerts/[key]':(F,'acknowledge EN+AR',[]),
+'/alerts/rules/[id]':(I,'renders; rule edit not exercised',[]),
+'/approvals':(F,'raise request EN+AR; '+L,['FE-14']),
+'/approvals/[id]':(F,'NEW: reached via list; approve (EN), reject (AR)',[]),
+'/approvals/rules/[id]':(I,'renders; rule edit not exercised',[]),
+'/audit-log':(F,'read-only: '+L,[]),
+'/audit-log/[id]':(I,'renders; entry values not checked',[]),
+'/automatic-repricing':(I,L+'; rule create not exercised',['FE-01']),
+'/automatic-repricing/[id]':(I,'renders',[]),
+'/bank-accounts':(I,L+'; no create/edit exercised',[]),
+'/bank-accounts/[id]':(I,'renders',[]),
+'/bulk-price-updates':(F,'create wizard EN+AR; '+L,[]),
+'/bulk-price-updates/[id]':(F,'confirm & apply EN+AR; prices 17.50->18.38 verified',[]),
+'/cashboxes':(I,L,[]),
+'/cashboxes/[id]':(I,'renders',[]),
+'/containers':(B,'New shipment saves (toast SHP-0013) but board/KPIs never show new shipments; '+L,['FE-19','FE-20']),
+'/containers/[id]':(N,'NO in-app link (board links to /import-shipments/*). Direct URL renders; stage move EN+AR works',['FE-20']),
+'/cross-reference':(I,L,['FE-01']),
+'/cross-reference/[id]':(I,'renders',[]),
+'/customer-balances':(F,'read-only: '+L,[]),
+'/customers':(F,'create/edit/delete EN+AR; '+L,['FE-01']),
+'/customers/[id]':(I,'renders; record actions not exercised',[]),
+'/dashboard':(I,'date range + links work; KPI values not value-checked',['AM-17','AM-54','UI-N07','FE-09']),
+'/exchange-rates':(F,'update rate EN+AR, validation EN+AR; '+L,['FE-01','FE-16']),
+'/exchange-rates/[id]':(I,'renders',[]),
+'/finance':(I,'hub links work',[]),
+'/fiscal-years':(F,'create EN+AR',[]),
+'/fiscal-years/[id]':(I,'renders; close not exercised',[]),
+'/goods-receipts':(F,'receive goods (post) EN+AR; '+L,[]),
+'/goods-receipts/[id]':(I,'NEW: reached via list; Edit/Reverse not exercised',['FE-18']),
+'/import-costs':(F,'worksheet create+submit EN+AR; '+L,[]),
+'/import-costs/[id]':(F,'NEW: approve & apply + post to stock EN+AR; 355 / 35.50 verified',['FE-18']),
+'/import-shipments':(F,'create EN+AR; '+L,['FE-01']),
+'/import-shipments/[id]':(F,'update stage EN+AR',['FE-13']),
+'/items':(F,'create (EN p1, AR p2); search/filter/sort/export/import',['UI-N05']),
+'/items/[itemCode]':(F,'edit wizard, deactivate/activate EN+AR',[]),
+'/low-stock':(F,'read-only: '+L,[]),
+'/marine-engines':(I,L+'; create not exercised',['FE-01']),
+'/marine-engines/[id]':(I,'renders',[]),
+'/':(I,'same as /dashboard',['AM-17','AM-54','UI-N07','FE-09']),
+'/partners':(F,'add partner EN+AR; '+L,['FE-01']),
+'/partners/[id]':(F,'NEW: contribution + deactivate EN+AR',[]),
+'/price-history':(F,'read-only log; entries appear after bulk apply EN+AR; '+L,['FE-01']),
+'/price-history/[id]':(F,'NEW: reached via list; old/new/%/FX/user/time/source verified EN+AR',['FE-17']),
+'/price-lists':(I,L,['FE-01']),
+'/price-lists/[id]':(I,'renders',[]),
+'/products':(I,'alias of items list; search/export/import EN+AR',['UI-N05']),
+'/products/[partNumber]':(N,'no in-app link; direct URL redirects (CAT-1R0750->/spare-parts/sp-006, ITM-0004->/items/ITM-0004, unknown->/items silently)',['FE-12']),
+'/purchase-invoices':(F,'4-step wizard create EN+AR; '+L,['UI-N06','FE-01']),
+'/purchase-invoices/[id]':(F,'NEW: post EN+AR, void (EN), pay supplier (EN)',[]),
+'/purchase-orders':(I,'legacy read-only list; export EN+AR',['UI-N02']),
+'/purchase-orders/[id]':(I,'NEW: reached via PI "Commitment PO" link; legacy read-only',['FE-18']),
+'/purchases/[id]':(N,'no in-app link; direct URL /purchases/pi-0001->/purchase-invoices/pi-0001; PO id -> "not found"',['FE-12']),
+'/quotations':(F,'create EN+AR',[]),
+'/quotations/[id]':(F,'send, accept, convert to invoice EN+AR',[]),
+'/receipts-payments':(F,'receipt create EN+AR; '+L,['UI-N01','FE-11']),
+'/receipts-payments/[id]':(F,'post + void EN+AR',[]),
+'/reports/financial':(I,L+'; figures not value-checked',['UI-N02','UI-N08']),
+'/reports/financial/ar-aging':(I,L,['FE-07']),
+'/reports/inventory/items/[id]':(I,'renders',['AM-63']),
+'/reports/inventory/periods/[key]':(I,'NEW: reached by clicking a trend bar (EN+AR); figures not checked',[]),
+'/reports/purchasing-import/periods/[key]':(I,'NEW: reached by clicking a trend bar / link (EN+AR); figures not checked',[]),
+'/sales-invoices':(F,'create EN+AR; '+L,['FE-01']),
+'/sales-invoices/[id]':(F,'post + cancel EN+AR',[]),
+'/sales-returns':(F,'create EN+AR',['UI-N03']),
+'/sales-returns/[id]':(F,'post EN+AR',[]),
+'/settings/backup':(I,'open demo workspace (EN); backup/restore = CR',['FE-07','AM-63']),
+'/settings/company':(I,'no save path exercised',['UI-N03']),
+'/settings/cost-visibility':(I,'admin switches disabled, no reason shown; other roles not exercised',['FE-07','FE-04']),
+'/settings/document-numbering':(F,'edit + save EN+AR',[]),
+'/settings/hardware':(I,'CR-dependent; Test button only',['UI-N03']),
+'/settings/languages':(I,'renders; language switched via shell',[]),
+'/settings/users':(I,'search/drill only',[]),
+'/settings/users/[id]':(I,'renders',['UI-N03','FE-07']),
+'/spare-parts':(I,L,['FE-01']),
+'/spare-parts/[id]':(I,'renders',['AM-63']),
+'/stock-adjustments':(F,'receipt op (EN p1, AR p2); over-stock issue rejected EN+AR',[]),
+'/stock-movements':(F,'read-only: '+L,[]),
+'/stock-movements/[id]':(I,'renders',['AM-63']),
+'/stock-transfers':(F,'post transfer (EN p1, AR p2)',[]),
+'/stock-transfers/[id]':(I,'renders',[]),
+'/stocktaking':(F,'create EN+AR',[]),
+'/stocktaking/[id]':(F,'count->complete->submit->approve->post EN+AR',[]),
+'/supplier-balances':(F,'read-only: '+L,[]),
+'/supplier-payments/[id]':(N,'no in-app link; direct URL -> /receipts-payments?rp=<id> (list, not the record)',['FE-12']),
+'/supplier-purchase-prices':(I,L,['FE-01']),
+'/supplier-purchase-prices/[id]':(I,'renders',[]),
+'/suppliers':(F,'create/edit/deactivate/delete EN+AR; '+L,['FE-01']),
+'/suppliers/[id]':(I,'renders; record actions not exercised',[]),
+'/warehouses':(F,'create EN+AR',[]),
+'/warehouses/[id]':(I,'renders',[]),
+}
+rows=[]; cnt=collections.Counter(); ui=collections.Counter()
+for r in v1:
+    if r in C: cls,ev,d=C[r]
+    elif r.startswith('/reports/'): cls,ev,d=I,'renders; '+('filters/export/drill EN+AR; ' if r.count('/')<=3 else '')+'figures not value-checked',[x[0] for x in v1[r]['defects']]
+    else: raise SystemExit('missing '+r)
+    d=sorted(set(d)); uires='FAIL' if d else 'PASS'
+    if cls==N: uires='n/a'
+    rows.append((r,v1[r]['result'],cls,uires,','.join(d),ev)); cnt[cls]+=1; ui[uires]+=1
+with open(EV+'/pass2/route-table-v2.csv','w',newline='') as f:
+    w=csv.writer(f); w.writerow(['route','pass1_result','pass2_class','pass2_ui','defects','evidence']); w.writerows(rows)
+print(cnt, ui, len(rows))
+md=['| # | Route | P1 | P2 class | UI | Defects | Evidence |','|---|---|---|---|---|---|---|']
+for i,(r,p1,c,u,d,e) in enumerate(rows,1): md.append(f'| {i} | `{r}` | {p1} | {c} | {u} | {d or "-"} | {e} |')
+open('/private/tmp/claude-501/s/427329593722/scratchpad/assess/fe/p2/grade/route-table.md','w').write('\n'.join(md))

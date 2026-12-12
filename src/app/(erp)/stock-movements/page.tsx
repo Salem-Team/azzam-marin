@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 
-import { StockMovementsDirectory } from "@/components/inventory/stock-movements-directory";
+import { StockMovementsHub } from "@/components/stock-movements/stock-movements-hub";
 
 export default function StockMovementsPage() {
   return (
     <Suspense fallback={null}>
-      <StockMovementsDirectory />
+      <StockMovementsHub />
     </Suspense>
   );
 }

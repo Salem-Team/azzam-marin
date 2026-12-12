@@ -1,7 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { scheduleStoreEmit } from "@/lib/browser-entity-store";
+import {
+  getBrowserLocalStorage,
+  scheduleStoreEmit,
+} from "@/lib/browser-entity-store";
 
 import { CATALOG_ITEMS } from "@/config/mock-catalog";
 import {
@@ -53,7 +56,7 @@ function emit() {
 
 function canUseBrowserStorage(): boolean {
   try {
-    return typeof globalThis !== "undefined" && "localStorage" in globalThis;
+    return getBrowserLocalStorage() != null;
   } catch {
     return false;
   }
@@ -768,6 +771,8 @@ export function syncCatalogSellEgpFromApprovedFx(input: {
     if (item.excludeFromFxReprice) return cloneItem(item);
     if (idFilter && !idFilter.has(item.id)) return cloneItem(item);
     if (item.status !== "active") return cloneItem(item);
+    // EGP-only items (no USD sell) keep their own EGP price — USD 0 × FX wiped it (NEW-BLA-02).
+    if (!(item.sellUsd > 0)) return cloneItem(item);
     const sellEgp = Math.round(item.sellUsd * fx * 100) / 100;
     if (
       item.sellEgp === sellEgp &&
@@ -833,7 +838,7 @@ export function __resetItemsStoreForTests(
   lastPersistError = null;
   if (canUseBrowserStorage()) {
     try {
-      globalThis.localStorage?.removeItem("azzam-marine:items:v1");
+      getBrowserLocalStorage()?.removeItem("azzam-marine:items:v1");
     } catch {
       /* ignore */
     }

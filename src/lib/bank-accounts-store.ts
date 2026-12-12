@@ -11,6 +11,10 @@ import {
   saveJsonRecords,
 } from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
+import {
+  withDemoOpening,
+  withoutDemoOpening,
+} from "@/lib/demo-opening-movements";
 import type {
   BankAccountFormValues,
   BankAccountRecord,
@@ -20,25 +24,12 @@ import type {
 
 const STORAGE_KEY = "azzam-marine:bank-accounts:v1";
 
-const SEED_OPENING_USD = 50_000;
-const SEED_OPENING_EGP = 500_000;
+/** Demo-mode opening balances (installed only by "Load demo data"). */
+const DEMO_OPENINGS: ReadonlyArray<readonly [string, string, number]> = [
+  ["bank-usd", "bam-usd-open", 50_000],
+  ["bank-egp", "bam-egp-open", 500_000],
+];
 
-function seedOpeningMovement(
-  accountId: string,
-  amount: number,
-  movementId: string,
-): CashMovement {
-  return {
-    id: movementId,
-    at: "2026-01-01T00:00:00.000Z",
-    amount,
-    balanceAfter: amount,
-    referenceType: "adjustment",
-    referenceId: accountId,
-    noteEn: "Opening balance",
-    noteAr: "رصيد افتتاحي",
-  };
-}
 
 const SEED: readonly BankAccountRecord[] = [
   {
@@ -49,11 +40,9 @@ const SEED: readonly BankAccountRecord[] = [
     bankName: "Demo Bank",
     accountNumber: "****4521",
     currency: "USD",
-    balance: SEED_OPENING_USD,
+    balance: 0,
     status: "active",
-    movements: [
-      seedOpeningMovement("bank-usd", SEED_OPENING_USD, "bam-usd-open"),
-    ],
+    movements: [],
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
   },
@@ -65,11 +54,9 @@ const SEED: readonly BankAccountRecord[] = [
     bankName: "Demo Bank",
     accountNumber: "****8890",
     currency: "EGP",
-    balance: SEED_OPENING_EGP,
+    balance: 0,
     status: "active",
-    movements: [
-      seedOpeningMovement("bank-egp", SEED_OPENING_EGP, "bam-egp-open"),
-    ],
+    movements: [],
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
   },
@@ -279,6 +266,46 @@ export function createBankAccount(
   return record;
 }
 
+/**
+ * Edit a bank account profile. Code and currency stay fixed — movements and
+ * vouchers reference them. Balance changes only through movements.
+ */
+export function updateBankAccount(
+  id: string,
+  values: Pick<BankAccountFormValues, "nameEn" | "nameAr" | "bankName" | "accountNumber" | "status">,
+): BankAccountRecord {
+  ensureHydrated();
+  const acct = getBankAccountById(id);
+  if (!acct) throw new BankAccountError("not-found");
+  if (!values.nameEn.trim() || !values.nameAr.trim()) {
+    throw new BankAccountError("required");
+  }
+  const updated = normalize({
+    ...acct,
+    nameEn: values.nameEn,
+    nameAr: values.nameAr,
+    bankName: values.bankName,
+    accountNumber: values.accountNumber,
+    status: values.status,
+    updatedAt: nowIso(),
+  });
+  accounts = accounts.map((a) => (a.id === acct.id ? updated : a));
+  persist();
+  emit();
+  try {
+    logClientActivity({
+      entityType: "bank-account",
+      entityId: updated.id,
+      action: "update",
+      summaryEn: `Updated bank account ${updated.code}`,
+      summaryAr: `تعديل حساب بنكي ${updated.code}`,
+    });
+  } catch {
+    /* ignore */
+  }
+  return updated;
+}
+
 export function __applyBankMovement(
   bankId: string,
   amount: number,
@@ -407,6 +434,55 @@ export function exportBankAccountsCsv(
     ].join(","),
   );
   return [header, ...body].join("\n");
+}
+
+/** Demo mode only: adds the demo opening balances. Returns accounts changed. */
+export function installDemoBankAccountOpenings(): number {
+  ensureHydrated();
+  const stamp = nowIso();
+  let changed = 0;
+  accounts = accounts.map((acc) => {
+    const spec = DEMO_OPENINGS.find(([id]) => id === acc.id);
+    if (!spec) return acc;
+    const next = withDemoOpening(acc, spec[1], spec[0], spec[2], stamp);
+    if (!next) return acc;
+    changed += 1;
+    return next;
+  });
+  if (changed > 0) {
+    persist();
+    emit();
+  }
+  return changed;
+}
+
+/** Demo mode only: removes demo opening balances (incl. ones seeded by old builds). */
+export function removeDemoBankAccountOpenings(): number {
+  ensureHydrated();
+  const stamp = nowIso();
+  let changed = 0;
+  accounts = accounts.map((acc) => {
+    const spec = DEMO_OPENINGS.find(([id]) => id === acc.id);
+    if (!spec) return acc;
+    const next = withoutDemoOpening(acc, spec[1], stamp);
+    if (!next) return acc;
+    changed += 1;
+    return next;
+  });
+  if (changed > 0) {
+    persist();
+    emit();
+  }
+  return changed;
+}
+
+export function hasDemoBankAccountOpenings(
+  rows: ReadonlyArray<{ id: string; movements: ReadonlyArray<{ id: string }> }>,
+): boolean {
+  return rows.some((acc) => {
+    const spec = DEMO_OPENINGS.find(([id]) => id === acc.id);
+    return Boolean(spec && acc.movements.some((m) => m.id === spec[1]));
+  });
 }
 
 export function __resetBankAccountsStoreForTests(

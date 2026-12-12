@@ -3,6 +3,8 @@
  * Frontend development adapter — not a multi-user DMS.
  */
 
+import { workspaceDbName } from "@/lib/storage-workspace";
+import { getBrowserLocalStorage } from "@/lib/browser-entity-store";
 import type { SupplierDocumentCategory, SupplierDocumentMeta } from "@/types/supplier";
 
 export const SUPPLIER_DOCS_META_KEY = "azzam-marine:supplier-docs-meta:v1";
@@ -36,12 +38,8 @@ type MetaPayload = {
 };
 
 function getLocalStorage(): Storage | null {
-  try {
-    if (typeof globalThis === "undefined") return null;
-    return (globalThis as { localStorage?: Storage }).localStorage ?? null;
-  } catch {
-    return null;
-  }
+  // Workspace-aware accessor (real vs demo) — see storage-workspace.ts.
+  return getBrowserLocalStorage();
 }
 
 function isMeta(value: unknown): value is SupplierDocumentMeta {
@@ -91,7 +89,7 @@ function openDb(): Promise<IDBDatabase> {
       reject(new Error("indexeddb-unavailable"));
       return;
     }
-    const req = indexedDB.open(SUPPLIER_DOCS_DB, 1);
+    const req = indexedDB.open(workspaceDbName(SUPPLIER_DOCS_DB), 1);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(SUPPLIER_DOCS_STORE)) {

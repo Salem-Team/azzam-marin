@@ -1,5 +1,11 @@
-import { AuditLogDirectory } from "@/components/audit/audit-log-directory";
+import { Suspense } from "react";
+
+import { AuditLogHub } from "@/components/audit/audit-log-hub";
 
 export default function AuditLogPage() {
-  return <AuditLogDirectory />;
+  return (
+    <Suspense fallback={null}>
+      <AuditLogHub />
+    </Suspense>
+  );
 }

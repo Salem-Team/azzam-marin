@@ -1,0 +1,249 @@
+{
+  "name": "J7",
+  "passed": 23,
+  "total": 29,
+  "blocked": 2,
+  "results": [
+    {
+      "id": "S1",
+      "step": "payment voucher to a customer refused (AM-61)",
+      "expected": "throw unsupported-party",
+      "actual": "throw unsupported-party",
+      "pass": true
+    },
+    {
+      "id": "S2",
+      "step": "receipt voucher from a supplier refused (AM-61)",
+      "expected": "throw unsupported-party",
+      "actual": "throw unsupported-party",
+      "pass": true
+    },
+    {
+      "id": "S3",
+      "step": "cash / bank effects: cashbox 1400, bank 5200",
+      "expected": "1400/5200",
+      "actual": "1400/5200",
+      "pass": true
+    },
+    {
+      "id": "S4",
+      "step": "AR summary: 800 − 600 = 200",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "id": "S5",
+      "step": "AR aging after FIFO: SI1 cleared, SI2 200 open",
+      "expected": "SI-2026-0002:200",
+      "actual": "SI-2026-0002:200",
+      "pass": true
+    },
+    {
+      "id": "S6",
+      "step": "invoice-level outstanding agrees with AR (SI1 0 + SI2 200)",
+      "expected": "0/200",
+      "actual": "300/300",
+      "pass": false,
+      "note": "receipts-payments-store salesInvoiceReceiptOutstanding counts linked receipts only (shows SI1 300 + SI2 300 = 600 open while AR = 200)"
+    },
+    {
+      "id": "S7",
+      "step": "sales-reports-hub customerReceivable = 200",
+      "expected": 200,
+      "actual": 600,
+      "pass": false,
+      "note": "counts invoice-linked receipts only"
+    },
+    {
+      "id": "S8",
+      "step": "customer balance rows USD 200",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "id": "S9",
+      "step": "customer statement debits 800 / credits 600 / closing 200",
+      "expected": "800/600/200",
+      "actual": "800/600/200",
+      "pass": true
+    },
+    {
+      "id": "S10",
+      "step": "customers-hub statement closing 200",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "id": "S11",
+      "step": "AR aging report: customer total 200",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "id": "S12",
+      "step": "AR aging summary (finance hub)",
+      "expected": "(info)",
+      "actual": "{\"buckets\":[{\"bucket\":\"not_due\",\"amount\":{\"USD\":0,\"EGP\":0},\"count\":0},{\"bucket\":\"d1_30\",\"amount\":{\"USD\":200,\"EGP\":0},\"count\":1},{\"bucket\":\"d31_60\",\"amount\":{\"USD\":0,\"EGP\":0},\"count\":0},{\"bucket\":\"d61_90\",\"amount\":{\"USD\":0,\"EGP\":0},\"count\":0},{\"bucket\":\"d90_plus\",\"amount\":{\"USD\":0,\"EGP\":0},\"count\":0}",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S13",
+      "step": "AR aging buckets by due date / credit terms",
+      "expected": "age from agreed due date",
+      "actual": "aged from invoice date (sales invoices have no due date)",
+      "pass": false,
+      "note": "BLOCKED CD-04"
+    },
+    {
+      "id": "S14",
+      "step": "void unlinked receipt: cashbox 1000, AR 600",
+      "expected": "1000/600",
+      "actual": "1000/600",
+      "pass": true
+    },
+    {
+      "id": "S15",
+      "step": "statement after void: closing 600",
+      "expected": 600,
+      "actual": 600,
+      "pass": true
+    },
+    {
+      "id": "S16",
+      "step": "re-post voided receipt refused",
+      "expected": "throw voided",
+      "actual": "throw voided",
+      "pass": true
+    },
+    {
+      "id": "S17",
+      "step": "treasury: bank 4800, cashbox 900",
+      "expected": "4800/900",
+      "actual": "4800/900",
+      "pass": true
+    },
+    {
+      "id": "S18",
+      "step": "payment above cashbox balance refused",
+      "expected": "throw insufficient-funds",
+      "actual": "throw insufficient-funds",
+      "pass": true
+    },
+    {
+      "id": "S19",
+      "step": "AP aging: EGP 20000 not_due; USD 500 d1_30 (due 11-10)",
+      "expected": "EGP:20000:not_due,USD:500:d1_30",
+      "actual": "EGP:20000:not_due,USD:500:d1_30",
+      "pass": true
+    },
+    {
+      "id": "S20",
+      "step": "PI1 linked outstanding 600 vs AP aging 500 (FIFO unlinked 100)",
+      "expected": "consistent",
+      "actual": "invoice shows 600, aging 500",
+      "pass": false,
+      "note": "same linked-only vs FIFO split as customers (purchase-invoices-store outstandingAmount)"
+    },
+    {
+      "id": "S21",
+      "step": "supplier balance rows USD 500 / EGP 20000",
+      "expected": "500/20000",
+      "actual": "500/20000",
+      "pass": true
+    },
+    {
+      "id": "S22",
+      "step": "supplier statement USD debits 1000 / credits 500 / closing 500",
+      "expected": "1000/500/500",
+      "actual": "1000/500/500",
+      "pass": true
+    },
+    {
+      "id": "S23",
+      "step": "suppliers-hub statement USD 500 / EGP 20000",
+      "expected": "500/20000",
+      "actual": "500/20000",
+      "pass": true
+    },
+    {
+      "id": "S24",
+      "step": "payables report (USD view) 500 + 20000/50 = 900",
+      "expected": 900,
+      "actual": 900,
+      "pass": true
+    },
+    {
+      "id": "S25",
+      "step": "AP aging report USD supplier total 500",
+      "expected": 500,
+      "actual": 500,
+      "pass": true
+    },
+    {
+      "id": "S26",
+      "step": "AP aging summary (finance hub)",
+      "expected": "(info)",
+      "actual": "{\"buckets\":[{\"bucket\":\"not_due\",\"amount\":{\"USD\":0,\"EGP\":20000},\"count\":1},{\"bucket\":\"d1_30\",\"amount\":{\"USD\":500,\"EGP\":0},\"count\":1},{\"bucket\":\"d31_60\",\"amount\":{\"USD\":0,\"EGP\":0},\"count\":0},{\"bucket\":\"d61_90\",\"amount\":{\"USD\":0,\"EGP\":0},\"count\":0},{\"bucket\":\"d90_plus\",\"amount\":{\"USD\":0,\"EGP\":0},\"count",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S27",
+      "step": "unlinked supplier payment above outstanding (900 > 500)",
+      "expected": "forbid or record as advance",
+      "actual": "accepted",
+      "pass": false,
+      "note": "BLOCKED CD-03"
+    },
+    {
+      "id": "S28",
+      "step": "cashbox statement to 11-03 includes back-dated 11-03 receipt (1000 + 50)",
+      "expected": 1050,
+      "actual": 1000,
+      "pass": false,
+      "note": "cash movement `at` = posting wall-clock, not voucher documentDate (AM-41)"
+    },
+    {
+      "id": "S29",
+      "step": "cashbox statement month closing = live",
+      "expected": 950,
+      "actual": 950,
+      "pass": true
+    },
+    {
+      "id": "S30",
+      "step": "[A02] cash-flow USD closing = live USD balances (all accounts)",
+      "expected": 4850,
+      "actual": 4850,
+      "pass": true
+    },
+    {
+      "id": "S31",
+      "step": "[A02] cash-flow USD inflows exclude the 6000 opening balances (receipts 650, or 250 net of the void)",
+      "expected": "excludes opening",
+      "actual": "inflows 6650",
+      "pass": false,
+      "note": "cash-flow-statement classify(): opening-balance movements counted as inflow (AM-26)"
+    },
+    {
+      "id": "S32",
+      "step": "cap: balance 515",
+      "expected": 515,
+      "actual": 515,
+      "pass": true
+    },
+    {
+      "id": "S33",
+      "step": "cap: statement for 11-20 shows opening 10",
+      "expected": 10,
+      "actual": 15,
+      "pass": false,
+      "note": "cashboxes-store keeps the newest 500 movements only"
+    }
+  ]
+}

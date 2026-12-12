@@ -3,6 +3,8 @@
  * Frontend demo adapter — not multi-user / centrally backed-up media.
  */
 
+import { isPageStorageStale, workspaceDbName } from "@/lib/storage-workspace";
+
 export const ITEM_IMAGE_MARKER = "idb:item-image";
 export const ITEM_IMAGES_DB = "azzam-marine-item-images";
 export const ITEM_IMAGES_STORE = "blobs";
@@ -21,6 +23,7 @@ export type ItemImageValidationError =
   | "invalid-type"
   | "empty"
   | "storage-unavailable"
+  | "workspace-stale"
   | "write-failed";
 
 function openDb(): Promise<IDBDatabase> {
@@ -29,7 +32,7 @@ function openDb(): Promise<IDBDatabase> {
       reject(new Error("indexeddb-unavailable"));
       return;
     }
-    const req = indexedDB.open(ITEM_IMAGES_DB, 1);
+    const req = indexedDB.open(workspaceDbName(ITEM_IMAGES_DB), 1);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(ITEM_IMAGES_STORE)) {
@@ -115,6 +118,9 @@ export async function putItemImageBlob(
 ): Promise<{ ok: true } | { ok: false; error: ItemImageValidationError }> {
   const check = validateItemImageFile(file);
   if (!check.ok) return check;
+  if (isPageStorageStale()) {
+    return { ok: false, error: "workspace-stale" };
+  }
   if (typeof indexedDB === "undefined") {
     return { ok: false, error: "storage-unavailable" };
   }
@@ -136,7 +142,7 @@ export async function getItemImageBlob(itemId: string): Promise<Blob | null> {
 }
 
 export async function removeItemImageBlob(itemId: string): Promise<void> {
-  if (typeof indexedDB === "undefined") return;
+  if (isPageStorageStale() || typeof indexedDB === "undefined") return;
   try {
     await idbDelete(itemId);
   } catch {

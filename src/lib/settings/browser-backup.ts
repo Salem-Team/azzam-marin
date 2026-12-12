@@ -1,4 +1,10 @@
 import { getBrowserLocalStorage } from "@/lib/browser-entity-store";
+import {
+  DEMO_KEY_PREFIX,
+  RELOAD_SIGNAL_KEY,
+  WORKSPACE_FLAG_KEY,
+  getBootWorkspace,
+} from "@/lib/storage-workspace";
 import { parseCsvText } from "@/lib/cross-reference-csv";
 import { KNOWN_ERP_STORAGE_KEYS } from "@/lib/settings/known-storage-keys";
 
@@ -30,16 +36,48 @@ function csvEscape(value: string | number | null | undefined): string {
   return s;
 }
 
+/** Backups carry real-workspace ERP data only (never demo or control keys). */
+function isBackupKey(key: string): boolean {
+  return (
+    key.startsWith("azzam-marine:") &&
+    !key.startsWith(DEMO_KEY_PREFIX) &&
+    key !== WORKSPACE_FLAG_KEY &&
+    key !== RELOAD_SIGNAL_KEY
+  );
+}
+
 function collectAllKeys(storage: Storage): string[] {
   const keys = new Set<string>(KNOWN_ERP_STORAGE_KEYS);
   for (let i = 0; i < storage.length; i += 1) {
     const k = storage.key(i);
-    if (k?.startsWith("azzam-marine:")) keys.add(k);
+    if (k && isBackupKey(k)) keys.add(k);
   }
   return [...keys].sort();
 }
 
+export interface BrowserStorageStat {
+  key: string;
+  bytes: number;
+  known: boolean;
+}
+
+/** What a backup would contain right now (keys present + approximate UTF-16 size). */
+export function browserStorageStats(): { stats: BrowserStorageStat[]; knownTotal: number } {
+  const storage = getBrowserLocalStorage();
+  const known = new Set<string>(KNOWN_ERP_STORAGE_KEYS);
+  if (!storage) return { stats: [], knownTotal: known.size };
+  const stats: BrowserStorageStat[] = [];
+  for (const key of collectAllKeys(storage)) {
+    const value = storage.getItem(key);
+    if (value == null) continue;
+    stats.push({ key, bytes: (key.length + value.length) * 2, known: known.has(key) });
+  }
+  stats.sort((a, b) => b.bytes - a.bytes);
+  return { stats, knownTotal: known.size };
+}
+
 export function exportBrowserBackup(): BrowserBackupPayload | null {
+  if (getBootWorkspace() !== "real") return null;
   const storage = getBrowserLocalStorage();
   if (!storage) return null;
   const allKeys = collectAllKeys(storage);
@@ -188,17 +226,58 @@ export function validateBrowserBackup(raw: string): BackupValidationResult {
   return validateBrowserBackupCsv(raw);
 }
 
+/**
+ * Writes a validated backup into the REAL workspace. All-or-nothing: if any
+ * write fails (e.g. quota), every key already written is put back to its
+ * previous value, so "Import failed — no changes applied" stays true.
+ * Refused in the demo workspace.
+ */
 export function applyBrowserBackup(payload: BrowserBackupPayload): boolean {
+  if (getBootWorkspace() !== "real") return false;
   const storage = getBrowserLocalStorage();
   if (!storage) return false;
+  const entries = Object.entries(payload.keys).filter(([key]) =>
+    isBackupKey(key),
+  );
+  // Insertion order of `previous` is write order.
+  const previous = new Map<string, string | null>();
   try {
-    for (const [key, value] of Object.entries(payload.keys)) {
-      if (!key.startsWith("azzam-marine:")) continue;
+    for (const [key, value] of entries) {
+      if (!previous.has(key)) previous.set(key, storage.getItem(key));
       if (value === null) storage.removeItem(key);
       else storage.setItem(key, value);
     }
     return true;
   } catch {
+    rollbackBackupWrites(storage, previous);
     return false;
   }
+}
+
+/**
+ * Puts every touched key back to its pre-import value. Keys are restored in
+ * reverse write order (later writes consumed the quota earlier keys need), and
+ * keys that still fail are retried while each pass makes progress.
+ * Returns the keys that could not be restored (empty on full rollback).
+ */
+export function rollbackBackupWrites(
+  storage: Storage,
+  previous: Map<string, string | null>,
+): string[] {
+  let pending = [...previous.keys()].reverse();
+  while (pending.length > 0) {
+    const failed: string[] = [];
+    for (const key of pending) {
+      const value = previous.get(key) ?? null;
+      try {
+        if (value === null) storage.removeItem(key);
+        else storage.setItem(key, value);
+      } catch {
+        failed.push(key);
+      }
+    }
+    if (failed.length === pending.length) return failed;
+    pending = failed;
+  }
+  return [];
 }

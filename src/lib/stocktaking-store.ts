@@ -1215,8 +1215,11 @@ export function applyStocktakingSession(
       continue;
     }
 
-    // Bring live balance to the approved physical count
-    const adjustmentQty = physical - liveQty;
+    // Post the variance found at the count (physical − snapshot). The count is
+    // taken as of the snapshot; movements since then were reconciled above and
+    // stay in effect — bringing live stock to the count would undo later sales
+    // (AM-32; client decision 2026-12-12: "variance at count").
+    const adjustmentQty = Math.round((physical - line.systemQty) * 10000) / 10000;
     const displayVariance = physical - line.systemQty;
 
     if (adjustmentQty === 0) {

@@ -91,6 +91,7 @@ export type CompanySettingsPatch = Omit<
 
 export function updateCompanySettings(patch: CompanySettingsPatch): CompanySettingsRecord {
   hydrateCompanySettings();
+  const before = settings;
   const next = normalize({
     ...settings,
     ...patch,
@@ -100,12 +101,15 @@ export function updateCompanySettings(patch: CompanySettingsPatch): CompanySetti
   settings = next;
   persist();
   emit();
+  const fields = (Object.keys(patch) as (keyof CompanySettingsPatch)[]).filter((k) => before[k] !== next[k]);
   logClientActivity({
     entityType: "company_settings",
     entityId: "default",
     action: "update",
-    summaryEn: "Updated company profile settings",
-    summaryAr: "تحديث إعدادات ملف الشركة",
+    summaryEn: `Updated company profile${fields.length ? ` (${fields.join(", ")})` : ""}`,
+    summaryAr: `تحديث بيانات الشركة${fields.length ? ` (${fields.join("، ")})` : ""}`,
+    detailBefore: fields.length ? JSON.stringify(Object.fromEntries(fields.map((f) => [f, before[f]]))) : null,
+    detailAfter: fields.length ? JSON.stringify(Object.fromEntries(fields.map((f) => [f, next[f]]))) : null,
   });
   return next;
 }

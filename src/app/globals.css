@@ -1120,6 +1120,13 @@ html {
     box-shadow var(--am-duration-fast) var(--am-ease-standard);
 }
 
+.am-btn:disabled,
+.am-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
+}
+
 .am-btn--primary {
   background: var(--am-blue-700);
   color: var(--am-text-inverse);
@@ -1154,6 +1161,17 @@ html {
 .am-btn--ghost:hover {
   background: color-mix(in srgb, var(--am-blue-100) 40%, transparent);
   color: var(--am-text-primary);
+}
+
+/* Destructive confirm (cancel / void) — selective red. */
+.am-btn--danger {
+  border: 1px solid var(--am-danger-600);
+  background: var(--am-danger-600);
+  color: #fff;
+}
+
+.am-btn--danger:hover {
+  background: color-mix(in srgb, var(--am-danger-600) 88%, black);
 }
 
 .am-btn--sm {
@@ -2268,6 +2286,257 @@ a.am-activity-item {
   }
 }
 
+/* Partners & capital overview — dashboard composition in a flowing page. */
+.am-ptr-home,
+.am-items-home,
+.am-fin-home {
+  isolation: isolate;
+  gap: 0.75rem;
+}
+
+/* Finance hub — chart-led mid row, table-led bottom row (desktop only). */
+@media (min-width: 1100px) {
+  .am-fin-mid-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .am-fin-bottom-grid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  /* Finance hub split (chart + side card). Distinct from the reports hub's .am-fin-split-grid. */
+  .am-fh-split-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+/* Items hub: contain the decorative wave layer (its rings extend past 100%). */
+.am-items-home {
+  position: relative;
+  overflow-x: clip;
+}
+
+.am-ptr-mid-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--am-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.am-ptr-mid-grid > * {
+  min-width: 0;
+  min-height: 248px;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+  .am-ptr-mid-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .am-ptr-mid-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1100px) {
+  .am-ptr-mid-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .am-ptr-mid-grid > * {
+    min-height: 268px;
+  }
+}
+
+.am-ptr-bottom-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--am-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.am-ptr-bottom-grid > * {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.am-ptr-bottom-grid > * > * {
+  flex: 1 1 auto;
+}
+
+/* Approvals (TA2-APW-05) — two equal report panels. */
+.am-apw-report-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--am-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.am-apw-report-grid > * {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.am-apw-report-grid > * > * {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 1100px) {
+  .am-apw-report-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  .am-ptr-bottom-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+}
+
+/* Spare parts hub — same composition as the partners overview. */
+.am-spr-home,
+.am-eng-home,
+.am-xref-home {
+  position: relative;
+  isolation: isolate;
+  gap: 0.75rem;
+  overflow-x: clip;
+}
+
+.am-spr-mid-grid,
+.am-eng-mid-grid,
+.am-xref-mid-grid,
+.am-spr-bottom-grid,
+.am-eng-bottom-grid,
+.am-xref-bottom-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--am-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.am-spr-mid-grid > *,
+.am-eng-mid-grid > *,
+.am-xref-mid-grid > * {
+  min-width: 0;
+  min-height: 248px;
+  display: flex;
+  flex-direction: column;
+}
+
+.am-spr-bottom-grid > *,
+.am-eng-bottom-grid > *,
+.am-xref-bottom-grid > * {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.am-spr-bottom-grid > :first-child > *,
+.am-eng-bottom-grid > :first-child > *,
+.am-xref-bottom-grid > :first-child > * {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+  .am-spr-mid-grid,
+  .am-eng-mid-grid,
+  .am-xref-mid-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .am-spr-mid-grid > :last-child:nth-child(odd),
+  .am-eng-mid-grid > :last-child:nth-child(odd),
+  .am-xref-mid-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .am-spr-bottom-grid > :last-child,
+  .am-eng-bottom-grid > :last-child,
+  .am-xref-bottom-grid > :last-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+
+@media (min-width: 1100px) {
+  .am-spr-mid-grid,
+  .am-eng-mid-grid,
+  .am-xref-mid-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .am-spr-mid-grid > *,
+  .am-eng-mid-grid > *,
+  .am-xref-mid-grid > * {
+    min-height: 268px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .am-spr-bottom-grid,
+  .am-eng-bottom-grid,
+  .am-xref-bottom-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(18rem, 1fr);
+    gap: 0.75rem;
+  }
+}
+
+/* Spare part record page: tab panels share the hub card language. */
+.am-spr-record,
+.am-eng-record,
+.am-xref-record {
+  position: relative;
+  isolation: isolate;
+  gap: 0.75rem;
+  overflow-x: clip;
+}
+
+/* Cross reference record: overview 2-up / 3-up with equal row heights. */
+.am-xref-rec-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--am-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.am-xref-rec-grid > * {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.am-xref-rec-grid > * > * {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 1100px) {
+  .am-xref-rec-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  }
+}
+
 /* Soft marine wave atmosphere behind dashboard composition */
 .am-dash-home {
   isolation: isolate;
@@ -3171,5 +3440,128 @@ a.am-activity-item {
   .am-wizard-steps__item.is-current .am-wizard-steps__node {
     transition-duration: 1ms !important;
     transform: none !important;
+  }
+}
+
+/* Financial reports hub + inner reports — dashboard composition. */
+.am-fin-split-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--am-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.am-fin-split-grid > * {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.am-fin-split-grid > * > * {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 1100px) {
+  .am-fin-split-grid {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .am-fin-split-grid[data-balance="even"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .am-fin-split-grid[data-balance="wide-end"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  }
+}
+
+/* Report catalog: featured first tile spans the row, the rest pair up evenly. */
+.am-fin-catalog {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: stretch;
+}
+
+@media (min-width: 560px) {
+  .am-fin-catalog {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .am-fin-catalog__featured {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1280px) {
+  .am-fin-catalog {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.am-fin-nav {
+  scrollbar-width: none;
+}
+
+.am-fin-nav::-webkit-scrollbar {
+  display: none;
+}
+
+/* Camera barcode scanner (BarcodeScannerDialog) */
+.am-scan-reticle {
+  box-shadow: 0 0 0 9999px color-mix(in srgb, var(--am-navy-950) 45%, transparent);
+  outline: 2px solid rgb(255 255 255 / 0.9);
+  outline-offset: 0;
+}
+.am-scan-line {
+  top: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .am-scan-line {
+    animation: am-scan-sweep 1.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes am-scan-sweep {
+  from {
+    top: 12%;
+  }
+  to {
+    top: 88%;
+  }
+}
+
+/* System Settings — form-led split (main + side panel) and 2-up equal rows. */
+.am-set-split-grid,
+.am-set-pair-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--am-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.am-set-split-grid > *,
+.am-set-pair-grid > * {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.am-set-split-grid > * > *,
+.am-set-pair-grid > * > * {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 1100px) {
+  .am-set-split-grid {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .am-set-pair-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
   }
 }

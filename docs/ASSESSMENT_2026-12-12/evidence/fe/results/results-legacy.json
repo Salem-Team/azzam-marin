@@ -1,0 +1,72 @@
+{
+ "/products/CAT-1R0750": {
+  "status": 200,
+  "landed": "/spare-parts/sp-006",
+  "h1": "Caterpillar Fuel Filter",
+  "text": "Spare parts | Caterpillar Fuel Filter | PN | CAT-1R0750 | OEM | 1R-0750 | SKU | ITM-CAT-FF | Active | Caterpillar · Fuel system | Stock movements | Edit |  | On hand | ",
+  "errs": []
+ },
+ "/products/ITM-0004": {
+  "status": 200,
+  "landed": "/items/ITM-0004",
+  "h1": "Coolant Fluid Concentrate",
+  "text": "Items | Coolant Fluid Concentrate | سائل تبريد مركز | ITM-0004 | Operating supplies | 🇫🇷 | Total | Active | Deactivate | Edit item |  | On hand |  | No balance |  | Min",
+  "errs": []
+ },
+ "/purchases/pi-0001": {
+  "status": 200,
+  "landed": "/purchase-invoices/pi-0001",
+  "h1": "",
+  "text": "Purchase invoice not found |  | Purchase invoices",
+  "errs": []
+ },
+ "/supplier-payments/rp-0001": {
+  "status": 200,
+  "landed": "/receipts-payments?rp=rp-0001",
+  "h1": "Receipts & payments",
+  "text": "Receipts & payments | Customer collections · Supplier payments · Posting | EGP | USD | Import | Export | New payment | New receipt |  | Receipts posted |  | EGP 0",
+  "errs": []
+ },
+ "/reports/inventory/periods/2026-06": {
+  "status": 200,
+  "landed": "/reports/inventory/periods/2026-06",
+  "h1": "June 2026",
+  "text": "Inventory reports | June 2026 | Stock movement · Monthly · 1 Jun 2026 — 30 Jun 2026 | Warehouse | All warehouses | Main warehouse | New spare parts | Used",
+  "errs": []
+ },
+ "/reports/purchasing-import/periods/2026-06": {
+  "status": 200,
+  "landed": "/reports/purchasing-import/periods/2026-06",
+  "h1": "June 2026",
+  "text": "Purchasing reports | June 2026 | Period purchasing report · Monthly · 1 Jun 2026 — 30 Jun 2026 | Warehouse | All warehouses | Main warehouse | New spare",
+  "errs": []
+ },
+ "/containers/MSCU1234567": {
+  "status": 200,
+  "landed": "/containers/MSCU1234567",
+  "h1": "",
+  "text": "Container not found. |  | Back to containers",
+  "errs": []
+ },
+ "/price-history/ph-0001": {
+  "status": 200,
+  "landed": "/price-history/ph-0001",
+  "h1": "",
+  "text": "This price change entry was not found in this browser's log. |  | Price & FX change log",
+  "errs": []
+ },
+ "/purchase-invoices/pi-0001": {
+  "status": 200,
+  "landed": "/purchase-invoices/pi-0001",
+  "h1": "",
+  "text": "Purchase invoice not found |  | Purchase invoices",
+  "errs": []
+ },
+ "/approvals/apq-0001": {
+  "status": 200,
+  "landed": "/approvals/apq-0001",
+  "h1": "",
+  "text": "Approval request not found. |  | Approvals",
+  "errs": []
+ }
+}

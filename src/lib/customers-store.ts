@@ -153,6 +153,16 @@ export function isCustomerCodeTaken(code: string, exceptId?: string): boolean {
   return customers.some((x) => x.code === c && x.id !== exceptId);
 }
 
+/** Code the next blank-code customer will receive (preview only). */
+export function peekNextCustomerCode(): string {
+  ensureHydrated();
+  return generatePrefixedId(
+    "CUS",
+    customers.map((c) => c.code),
+    3,
+  );
+}
+
 export const EMPTY_CUSTOMER_FORM: CustomerFormValues = {
   code: "",
   nameEn: "",
@@ -313,6 +323,38 @@ export function setCustomerStatus(
     /* ignore */
   }
   return next;
+}
+
+/**
+ * Hard-delete a customer master. Callers must first confirm the customer has
+ * no sales documents (see `deleteCustomerIfUnused` in `customers-hub`) —
+ * document history is append-only, so used customers are deactivated instead.
+ */
+export function deleteCustomer(id: string): boolean {
+  ensureHydrated();
+  const existing = customers.find((c) => c.id === id);
+  if (!existing) return false;
+  const previous = customers;
+  customers = customers.filter((c) => c.id !== id);
+  persist();
+  if (lastPersistError) {
+    customers = previous;
+    emit();
+    throw new Error(lastPersistError);
+  }
+  emit();
+  try {
+    logClientActivity({
+      entityType: "customer",
+      entityId: existing.id,
+      action: "delete",
+      summaryEn: `Deleted customer ${existing.code}`,
+      summaryAr: `حذف عميل ${existing.code}`,
+    });
+  } catch {
+    /* ignore */
+  }
+  return true;
 }
 
 /**

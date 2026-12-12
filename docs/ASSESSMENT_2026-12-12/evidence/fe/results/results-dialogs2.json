@@ -1,0 +1,90 @@
+{
+ "en/suppliers": {
+  "idx": 3,
+  "submit": "Save supplier",
+  "disabled": false,
+  "open": true,
+  "invalid": 3,
+  "messages": [
+   "Identity",
+   "Contact & address",
+   "Identity1/5Supplier name (English)*RequiredSupplier name (Arabic)Supplier codeGenerated automaticallyCountry*EgyptEGCategoryEnginesSpare PartsElectricalOils & FiltersOtherStatusActiveInactiveTax registration numberOptional",
+   "*",
+   "Required",
+   "Contact & address2/5Phone*RequiredWhatsAppSame as phoneEmail*RequiredContact personWebsiteAddress (English)Address (Arabic)"
+  ],
+  "hint": [
+   "required fieldsCancelSave & add anotherSave supp"
+  ]
+ },
+ "en/customers": {
+  "idx": 3,
+  "submit": "Save customer",
+  "disabled": false,
+  "open": true,
+  "invalid": 2,
+  "messages": [
+   "*",
+   "Enter the English name.",
+   "Enter the Arabic name."
+  ],
+  "hint": [
+   "Enter the English name",
+   "Enter the Arabic name",
+   "Enterto saveCancelSave & add anotherSave cust"
+  ]
+ },
+ "en/receipts-payments": {
+  "idx": 6,
+  "submit": "Save",
+  "disabled": true,
+  "open": true,
+  "invalid": 0,
+  "messages": []
+ },
+ "ar/suppliers": {
+  "idx": 3,
+  "submit": "حفظ المورد",
+  "disabled": false,
+  "open": true,
+  "invalid": 3,
+  "messages": [
+   "الهوية",
+   "التواصل والعنوان",
+   "الهوية1/5اسم المورد (إنجليزي)*مطلوباسم المورد (عربي)كود المورديتم توليده تلقائيًاالدولة*مصرEGالتصنيفمحركاتقطع غياركهربائيةزيوت وفلاترأخرىالحالةنشطغير نشطالرقم الضريبياختياري",
+   "*",
+   "مطلوب",
+   "التواصل والعنوان2/5الهاتف*مطلوبواتسابنفس رقم الهاتفالبريد الإلكتروني*مطلوبشخص التواصلالموقعالعنوان (إنجليزي)العنوان (عربي)"
+  ],
+  "hint": [
+   "مطلوباسم المورد (عربي)كود المورديتم توليده تل",
+   "مطلوبواتسابنفس رقم الهاتفالبريد الإلكتروني*مط",
+   "اخترPDF · PNG · JPG · WEBP · DOC · DOCX · ma"
+  ]
+ },
+ "ar/customers": {
+  "idx": 3,
+  "submit": "حفظ العميل",
+  "disabled": false,
+  "open": true,
+  "invalid": 2,
+  "messages": [
+   "*",
+   "أدخل الاسم بالإنجليزية.",
+   "أدخل الاسم بالعربية."
+  ],
+  "hint": [
+   "أدخل الاسم بالإنجليزية",
+   "أدخل الاسم بالعربية",
+   "Enterللحفظإلغاءحفظ وإضافة آخرحفظ العميل"
+  ]
+ },
+ "ar/receipts-payments": {
+  "idx": 6,
+  "submit": "حفظ",
+  "disabled": true,
+  "open": true,
+  "invalid": 0,
+  "messages": []
+ }
+}

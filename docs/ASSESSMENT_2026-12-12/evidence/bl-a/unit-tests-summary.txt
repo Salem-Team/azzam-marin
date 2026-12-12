@@ -1,0 +1,4 @@
+# tests 962
+# pass 962
+# fail 0
+cmd: npx tsx --test $(find src -name '*.test.ts') in bl-a clone of live snapshot (11:58 EET)

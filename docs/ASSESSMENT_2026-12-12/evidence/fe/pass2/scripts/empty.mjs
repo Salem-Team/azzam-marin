@@ -1,0 +1,8 @@
+import {chromium,BASE,OUT,fs} from "./lib.mjs";
+const b=await chromium.launch(); const res={};
+for (const lang of ["en","ar"]) { const ctx=await b.newContext({viewport:{width:1440,height:900}}); if(lang==="ar"){ const pref=JSON.stringify({version:1,locale:"ar",theme:"light",sidebarCollapsed:false,expandedGroups:[]}); await ctx.addCookies([{name:"azzam-marine-preferences",value:encodeURIComponent(pref),domain:"localhost",path:"/"}]); await ctx.addInitScript((p)=>{ if(!localStorage.getItem("azzam-marine:preferences:v1")) localStorage.setItem("azzam-marine:preferences:v1",p); },pref); }
+  const p=await ctx.newPage();
+  for (const r of ["/sales-invoices","/suppliers","/customers","/items","/import-shipments","/purchase-invoices","/goods-receipts","/quotations","/partners","/approvals","/import-costs","/containers","/stock-transfers","/sales-returns","/receipts-payments","/price-history","/stocktaking","/warehouses","/alerts","/dashboard"]) { await p.goto(BASE+r,{waitUntil:"load"}); await p.waitForTimeout(1300);
+    const t=(await p.locator("main").innerText()).replace(/\s+/g," "); res[lang+r]={dir:await p.evaluate(()=>document.documentElement.dir), rows:await p.locator("main tbody tr:visible, main a.am-record-row:visible").count(), empty:(t.match(/(No [a-z][^.]{3,70}|Nothing [^.]{3,50}|لا ت[^.]{3,60}|لا يوجد[^.]{3,60}|لا [^.]{3,50})/i)||[])[0]||null, kpi:t.slice(0,140)}; if(["/sales-invoices","/items","/partners","/dashboard"].includes(r)) await p.screenshot({path:OUT+`/shots/empty-${lang}${r.replace(/\//g,"_")}.png`}); console.log(lang,r,JSON.stringify(res[lang+r]).slice(0,260)); }
+  await ctx.close(); }
+fs.writeFileSync(OUT+"/results-empty.json",JSON.stringify(res,null,1)); await b.close();

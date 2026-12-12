@@ -1,0 +1,379 @@
+id,ui_result,exercised,evidence,note
+TA-RBAC-01,UI_PARTIAL,no,/settings/users:PASS,route(s) render clean; this specific capability (print/barcode/messaging/upload/permission) was not exercised element-level
+TA-02-01-01,UI_FAIL,no,/settings/users:PASS /settings/users/[id]:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-07@/settings/users/[id], UI-N03@/settings/users/[id]"
+TA-02-01-02,UI_FAIL,no,/settings/users:PASS /settings/users/[id]:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-07@/settings/users/[id], UI-N03@/settings/users/[id]"
+TA-02-01-03,UI_FAIL,no,/settings/users:PASS /settings/users/[id]:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-07@/settings/users/[id], UI-N03@/settings/users/[id]"
+TA-02-01-04,NOT TESTED,no,route-results.json,"matrix FE status ""N (fixed 7 roles in code)"" (element absent/not implemented); not re-observed here; cannot pass"
+TA-02-01-05,NOT TESTED,no,route-results.json,"matrix FE status ""N (hard-coded matrix)"" (element absent/not implemented); not re-observed here; cannot pass"
+TA-02-01-06,UI_FAIL,no,/settings/company:FAIL,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N03@/settings/company
+TA-02-01-07,UI_FAIL,no,/reports/inventory:PASS /reports/financial:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/reports/financial, UI-N08@/reports/financial"
+TA-02-01-08,UI_PARTIAL,no,/audit-log:PASS /audit-log/[id]:PASS,"route(s) render clean but matrix FE status is partial (""P (/audit-log, client activity)"")"
+TA-02-02-01,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-02-02-02,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-02-02-03,UI_PASS,yes,"route-results.json | pass2: GR posted EN+AR, record reached (/goods-receipts/gr-0001)","exercised EN+AR: GR posted EN+AR, record reached (/goods-receipts/gr-0001)"
+TA-02-02-04,UI_PASS,yes,route-results.json | pass2: stock receipt adjustment EN (pass1) + AR (results-ar6.json adjustment); movement appears,exercised EN+AR: stock receipt adjustment EN (pass1) + AR (results-ar6.json adjustment); movement appears
+TA-02-02-05,UI_PASS,yes,route-results.json | pass2: stock issue via SI post EN+AR (results-life2-*.json si-post); over-stock issue rejected EN+AR,exercised EN+AR: stock issue via SI post EN+AR (results-life2-*.json si-post); over-stock issue rejected EN+AR
+TA-02-02-06,UI_PASS,yes,route-results.json | pass2: transfer EN (pass1) + AR (results-ar6.json transfer),exercised EN+AR: transfer EN (pass1) + AR (results-ar6.json transfer)
+TA-02-02-07,UI_PASS,yes,route-results.json | pass2: stocktake create→count→complete→submit→approve→post EN+AR (results-life3-*.json),exercised EN+AR: stocktake create→count→complete→submit→approve→post EN+AR (results-life3-*.json)
+TA-02-02-08,NOT TESTED,no,route-results.json,matrix marks the FE aspect as owned by another workstream; no element-level UI check made
+TA-02-02-09,NOT TESTED,no,route-results.json,matrix marks the FE aspect as owned by another workstream; no element-level UI check made
+TA-02-02-10,UI_PASS,yes,route-results.json | pass2: stock-movements search/export/drill EN+AR; new movement from AR adjustment visible,exercised EN+AR: stock-movements search/export/drill EN+AR; new movement from AR adjustment visible
+TA-02-03-01,UI_FAIL,yes,route-results.json | pass2: customer create/edit/delete EN+AR (results-life*-*.json),exercised EN+AR: customer create/edit/delete EN+AR (results-life*-*.json); open UI defect: FE-01
+TA-02-03-02,UI_PASS,yes,route-results.json | pass2: quotation create→send→accept→convert EN+AR; total 2x17.55=35.10 checked,exercised EN+AR: quotation create→send→accept→convert EN+AR; total 2x17.55=35.10 checked
+TA-02-03-03,UI_FAIL,yes,route-results.json | pass2: SI create→post (cash) / cancel EN+AR (results-life*-*.json),exercised EN+AR: SI create→post (cash) / cancel EN+AR (results-life*-*.json); open UI defect: FE-01
+TA-02-03-04,UI_FAIL,yes,"route-results.json | pass2: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json)","exercised EN+AR: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json); open UI defect: UI-N03"
+TA-02-03-05,NOT TESTED,no,route-results.json,matrix marks the FE aspect as owned by another workstream; no element-level UI check made
+TA-02-03-06,NOT TESTED,no,route-results.json,matrix marks the FE aspect as owned by another workstream; no element-level UI check made
+TA-02-03-07,UI_FAIL,no,/items:FAIL /sales-invoices:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-01@/sales-invoices, UI-N05@/items"
+TA-02-04-01..09,NOT TESTED,no,route-results.json,matrix marks the FE aspect as owned by another workstream; no element-level UI check made
+"TA-02-05-01..04, 06..08",NOT TESTED,no,route-results.json,matrix marks the FE aspect as owned by another workstream; no element-level UI check made
+TA-02-05-05,UI_PASS,yes,"route-results.json | pass2: shipment create (container no., carrier, ports) + stage update EN+AR; container stage move EN+AR","exercised EN+AR: shipment create (container no., carrier, ports) + stage update EN+AR; container stage move EN+AR"
+TA-03-00,UI_FAIL,no,/items:FAIL /spare-parts:FAIL /spare-parts/[id]:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-63@/spare-parts/[id], UI-N05@/items"
+TA-03-01-01,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-03-01-02,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-03-01-03,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-03-01-04,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-03-01-05,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-03-01-06,UI_FAIL,no,/items:FAIL /spare-parts:FAIL /spare-parts/[id]:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-63@/spare-parts/[id], UI-N05@/items"
+TA-03-01-07,UI_FAIL,no,/items:FAIL /spare-parts:FAIL /spare-parts/[id]:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-63@/spare-parts/[id], UI-N05@/items"
+TA-03-01-08,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-03-01-09,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-03-01-10,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-03-01-11,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-03-01-12,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-03-01-13,UI_FAIL,no,/items:FAIL /spare-parts:FAIL /spare-parts/[id]:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-63@/spare-parts/[id], UI-N05@/items"
+TA-03-01-14,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-03-02-01,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-03-02-02,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-03-02-03,UI_FAIL,no,/items:FAIL /spare-parts:FAIL /spare-parts/[id]:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-63@/spare-parts/[id], FE-01@/spare-parts, UI-N05@/items"
+TA-03-02-04,UI_FAIL,no,/items:FAIL /spare-parts:FAIL /spare-parts/[id]:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-63@/spare-parts/[id], FE-01@/spare-parts, UI-N05@/items"
+TA-03-02-05,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-03-02-06,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-03-02-07,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-04-01,UI_PARTIAL,no,/marine-engines:FAIL /marine-engines/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-04-02a,UI_PARTIAL,no,/marine-engines:FAIL /marine-engines/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-04-02b,UI_PARTIAL,no,/marine-engines:FAIL /marine-engines/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-04-02c,UI_PARTIAL,no,/marine-engines:FAIL /marine-engines/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-04-02d,UI_PARTIAL,no,/marine-engines:FAIL /marine-engines/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-04-02e,UI_PARTIAL,no,/marine-engines:FAIL /marine-engines/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-04-02f,UI_PARTIAL,no,/marine-engines:FAIL /marine-engines/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-04-02g,UI_PARTIAL,no,/marine-engines:FAIL /marine-engines/[id]:PASS,"route(s) render clean but matrix FE status is partial (""P (notes; `specs` array not editable in "")"
+TA-04-03,UI_PARTIAL,no,/marine-engines:FAIL /spare-parts:FAIL,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-04-04,UI_PARTIAL,no,/marine-engines/[id]:PASS /cross-reference:FAIL,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-04-05,UI_PARTIAL,no,/marine-engines:FAIL /spare-parts:FAIL,"route(s) render clean but matrix FE status is partial (""P (links are per engine *instance* (seri"")"
+TA-04-06,UI_PARTIAL,no,/marine-engines/[id]:PASS /sales-invoices:FAIL,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-32-01,UI_PARTIAL,no,/cross-reference:FAIL /cross-reference/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-32-02a..e,UI_PARTIAL,no,/cross-reference:FAIL /cross-reference/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-32-03a,UI_PARTIAL,no,/cross-reference:FAIL /cross-reference/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-32-03b,UI_PARTIAL,no,/cross-reference:FAIL /cross-reference/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-32-03c,UI_PARTIAL,no,/cross-reference:FAIL /cross-reference/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-32-03d,UI_PARTIAL,no,/cross-reference:FAIL /cross-reference/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-32-03e,UI_PARTIAL,no,/cross-reference:FAIL /cross-reference/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-32-03f,UI_PARTIAL,no,/cross-reference:FAIL /cross-reference/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-32-04,UI_FAIL,no,/cross-reference:FAIL /cross-reference/[id]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-01@/cross-reference
+TA-SEC-01,NOT TESTED,no,route-results.json,"matrix FE status ""N"" (element absent/not implemented); not re-observed here; cannot pass"
+TA-SEC-02,UI_PARTIAL,no,/settings/users:PASS,route(s) render clean; this specific capability (print/barcode/messaging/upload/permission) was not exercised element-level
+TA-SEC-03,NOT TESTED,no,route-results.json,"matrix FE status ""N (no per-user permissions; user role no"" (element absent/not implemented); not re-observed here; cannot pass"
+TA-SEC-04,UI_PARTIAL,no,/settings/users:PASS,route(s) render clean; this specific capability (print/barcode/messaging/upload/permission) was not exercised element-level
+TA-SEC-05,UI_PARTIAL,no,/settings/users:PASS,"route(s) render clean but matrix FE status is partial (""P (confirm dialogs on delete/status; app"")"
+TA-SEC-06,UI_FAIL,no,/settings/company:FAIL,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N03@/settings/company
+TA-SEC-07,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""N/A in repo (no deploy config,""); excluded from FE denominator as in prior audit"
+TA-PERF-01,NOT TESTED,no,route-results.json,"matrix FE status ""N"" (element absent/not implemented); not re-observed here; cannot pass"
+TA-PERF-02,NOT TESTED,no,route-results.json,"matrix FE status ""N (per-browser storage, no shared state)"" (element absent/not implemented); not re-observed here; cannot pass"
+TA-PERF-03,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-PERF-04,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-05-01,UI_PASS,yes,/warehouses:PASS /warehouses/[id]:PASS | pass2: warehouse create EN+AR (results-life-*.json warehouse-create),exercised EN+AR: warehouse create EN+AR (results-life-*.json warehouse-create)
+TA-05-02,UI_PARTIAL,no,/warehouses:PASS /warehouses/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-05-03,UI_PASS,yes,/stock-adjustments:PASS | pass2: stock receipt adjustment EN (pass1) + AR (results-ar6.json adjustment); movement appears,exercised EN+AR: stock receipt adjustment EN (pass1) + AR (results-ar6.json adjustment); movement appears
+TA-05-04,UI_PASS,yes,"/goods-receipts:PASS /goods-receipts/[id]:NOT TESTED | pass2: GR posted EN+AR, record reached (/goods-receipts/gr-0001)","exercised EN+AR: GR posted EN+AR, record reached (/goods-receipts/gr-0001)"
+TA-05-05,UI_PASS,yes,/stock-adjustments:PASS /sales-invoices:FAIL | pass2: stock issue via SI post EN+AR (results-life2-*.json si-post); over-stock issue rejected EN+AR,exercised EN+AR: stock issue via SI post EN+AR (results-life2-*.json si-post); over-stock issue rejected EN+AR
+TA-05-06,UI_PASS,yes,/stock-transfers:PASS /stock-transfers/[id]:PASS | pass2: transfer EN (pass1) + AR (results-ar6.json transfer),exercised EN+AR: transfer EN (pass1) + AR (results-ar6.json transfer)
+TA-05-07,UI_PARTIAL,no,/stock-adjustments:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-05-08,UI_PASS,yes,/stocktaking:PASS /stocktaking/[id]:PASS | pass2: stocktake create→count→complete→submit→approve→post EN+AR (results-life3-*.json),exercised EN+AR: stocktake create→count→complete→submit→approve→post EN+AR (results-life3-*.json)
+TA-05-09,UI_PARTIAL,no,/stocktaking:PASS /stocktaking/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-05-10,UI_PASS,yes,/stock-movements:PASS /items/[itemCode]:PASS | pass2: stock-movements search/export/drill EN+AR; new movement from AR adjustment visible,exercised EN+AR: stock-movements search/export/drill EN+AR; new movement from AR adjustment visible
+TA-05-11,UI_PARTIAL,no,/warehouses/[id]:PASS /items/[itemCode]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-05-12,UI_PARTIAL,no,/reports/inventory:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-05-13,BLOCKED,no,route-results.json,client decision pending (**DEC-TA2-COST-01 OPEN**)
+TA-05-14,UI_FAIL,no,/low-stock:PASS /reports/inventory:PASS /dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-05-15,UI_PARTIAL,no,/reports/inventory:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-05-16,UI_PARTIAL,no,/reports/sales:PASS,route(s) clean but the requirement element was not located in rendered text/forms automatically
+TA-05-17,UI_PARTIAL,no,/reports/inventory:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-05-18,UI_PARTIAL,no,/reports/inventory:PASS /stock-movements:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-05-19,UI_PARTIAL,no,/reports/inventory:PASS /stock-transfers:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-02-02-01#2,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-02-02-02#2,OUT_OF_SCOPE,no,route-results.json,CR-dependent (**CR-AUTH-01**)
+TA-02-02-03#2,UI_PASS,yes,"/goods-receipts:PASS /goods-receipts/[id]:NOT TESTED | pass2: GR posted EN+AR, record reached (/goods-receipts/gr-0001)","exercised EN+AR: GR posted EN+AR, record reached (/goods-receipts/gr-0001)"
+TA-02-02-04#2,UI_PASS,yes,/stock-movements:PASS /stock-adjustments:PASS | pass2: stock receipt adjustment EN (pass1) + AR (results-ar6.json adjustment); movement appears,exercised EN+AR: stock receipt adjustment EN (pass1) + AR (results-ar6.json adjustment); movement appears
+TA-02-02-05#2,UI_PASS,yes,/stock-movements:PASS /stock-adjustments:PASS | pass2: stock issue via SI post EN+AR (results-life2-*.json si-post); over-stock issue rejected EN+AR,exercised EN+AR: stock issue via SI post EN+AR (results-life2-*.json si-post); over-stock issue rejected EN+AR
+TA-02-02-06#2,UI_PASS,yes,/stock-transfers:PASS /stock-transfers/[id]:PASS | pass2: transfer EN (pass1) + AR (results-ar6.json transfer),exercised EN+AR: transfer EN (pass1) + AR (results-ar6.json transfer)
+TA-02-02-07#2,UI_PASS,yes,/stocktaking:PASS /stocktaking/[id]:PASS | pass2: stocktake create→count→complete→submit→approve→post EN+AR (results-life3-*.json),exercised EN+AR: stocktake create→count→complete→submit→approve→post EN+AR (results-life3-*.json)
+TA-02-02-08#2,UI_PARTIAL,no,/warehouses:PASS /items/[itemCode]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-02-02-09#2,UI_PARTIAL,no,/low-stock:PASS /reports/inventory:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-02-02-10#2,UI_PASS,yes,/stock-movements:PASS | pass2: stock-movements search/export/drill EN+AR; new movement from AR adjustment visible,exercised EN+AR: stock-movements search/export/drill EN+AR; new movement from AR adjustment visible
+TA-03-01-11#2,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+AUD-INV-11-01,BLOCKED,no,route-results.json,client decision pending (DEC-TA2-COST-01)
+AUD-INV-11-02,UI_FAIL,no,/reports/inventory:PASS /reports/financial:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/reports/financial, UI-N08@/reports/financial"
+AUD-INV-11-03,UI_FAIL,no,/reports/inventory:PASS /reports/financial:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/reports/financial, UI-N08@/reports/financial"
+AUD-INV-11-04,UI_FAIL,no,/reports/inventory:PASS /reports/financial:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/reports/financial, UI-N08@/reports/financial"
+AUD-INV-11-05,UI_FAIL,no,/reports/inventory:PASS /reports/financial:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/reports/financial, UI-N08@/reports/financial"
+AUD-INV-11-06,UI_PARTIAL,no,/reports/inventory:PASS /warehouses:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-12-03,UI_FAIL,no,/dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-12-09,UI_FAIL,no,/dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-09-03-02,UI_FAIL,yes,"/sales-returns:FAIL /sales-returns/[id]:PASS | pass2: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json)","open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N03@/sales-returns | exercised: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json)"
+TA-09-03-03,UI_FAIL,yes,"/sales-returns:FAIL /sales-returns/[id]:PASS | pass2: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json)","open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N03@/sales-returns | exercised: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json)"
+TA-02-05-01,UI_FAIL,no,/purchase-orders:FAIL /purchase-invoices:FAIL /purchase-invoices/[id]:NOT TESTED,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/purchase-orders, UI-N06@/purchase-invoices"
+TA-02-05-02,UI_FAIL,yes,"/suppliers:FAIL /suppliers/[id]:PASS | pass2: supplier create/edit/deactivate/delete EN+AR (results-life-*.json, results-life3-*.json)","exercised EN+AR: supplier create/edit/deactivate/delete EN+AR (results-life-*.json, results-life3-*.json); open UI defect: FE-01"
+TA-02-05-03,UI_FAIL,no,/import-shipments:FAIL /import-shipments/[id]:PASS /containers:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-01@/import-shipments
+TA-02-05-04,UI_FAIL,no,/import-shipments:FAIL /import-shipments/[id]:PASS /containers:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-01@/import-shipments
+TA-02-05-05#2,UI_FAIL,yes,"/import-shipments:FAIL /import-shipments/[id]:PASS /containers:PASS | pass2: shipment create (container no., carrier, ports) + stage update EN+AR; container stage move EN+AR","open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-01@/import-shipments | exercised: shipment create (container no., carrier, ports) + stage update EN+AR; container stage move EN+AR"
+TA-02-05-06,UI_PASS,yes,"/import-costs:PASS /import-costs/[id]:NOT TESTED | pass2: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked","exercised EN+AR: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked"
+TA-02-05-07,UI_PASS,yes,"/import-costs:PASS /import-costs/[id]:NOT TESTED | pass2: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked","exercised EN+AR: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked"
+TA-02-05-08,UI_FAIL,no,/import-shipments:FAIL /import-shipments/[id]:PASS /containers:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-01@/import-shipments
+TA-06-01-01,UI_FAIL,no,/purchase-orders:FAIL /purchase-invoices:FAIL /purchase-invoices/[id]:NOT TESTED,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/purchase-orders, UI-N06@/purchase-invoices"
+TA-06-01-02,UI_FAIL,no,/purchase-orders:FAIL /purchase-invoices:FAIL /purchase-invoices/[id]:NOT TESTED,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/purchase-orders, UI-N06@/purchase-invoices"
+TA-06-01-03,UI_FAIL,no,/purchase-orders:FAIL /purchase-invoices:FAIL /purchase-invoices/[id]:NOT TESTED,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/purchase-orders, UI-N06@/purchase-invoices"
+TA-06-01-04,UI_FAIL,no,/purchase-orders:FAIL /purchase-invoices:FAIL /purchase-invoices/[id]:NOT TESTED,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/purchase-orders, UI-N06@/purchase-invoices"
+TA-06-01-05,UI_FAIL,no,/purchase-orders:FAIL /purchase-invoices:FAIL /purchase-invoices/[id]:NOT TESTED,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/purchase-orders, UI-N06@/purchase-invoices"
+TA-06-01-06,UI_FAIL,no,/purchase-orders:FAIL /purchase-invoices:FAIL /purchase-invoices/[id]:NOT TESTED,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/purchase-orders, UI-N06@/purchase-invoices"
+TA-06-01-07,UI_FAIL,no,/purchase-orders:FAIL /purchase-invoices:FAIL /purchase-invoices/[id]:NOT TESTED,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/purchase-orders, UI-N06@/purchase-invoices"
+TA-06-01-08,UI_FAIL,no,/purchase-orders:FAIL /purchase-invoices:FAIL /purchase-invoices/[id]:NOT TESTED,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/purchase-orders, UI-N06@/purchase-invoices"
+TA-06-01-09,UI_FAIL,no,/purchase-orders:FAIL /purchase-invoices:FAIL /purchase-invoices/[id]:NOT TESTED,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/purchase-orders, UI-N06@/purchase-invoices"
+TA-06-02-01,UI_PASS,yes,"/import-shipments:FAIL /import-shipments/[id]:PASS /containers:PASS | pass2: shipment create (container no., carrier, ports) + stage update EN+AR; container stage move EN+AR","exercised EN+AR: shipment create (container no., carrier, ports) + stage update EN+AR; container stage move EN+AR"
+TA-06-02-02,UI_PASS,yes,"/import-shipments:FAIL /import-shipments/[id]:PASS /containers:PASS | pass2: shipment create (container no., carrier, ports) + stage update EN+AR; container stage move EN+AR","exercised EN+AR: shipment create (container no., carrier, ports) + stage update EN+AR; container stage move EN+AR"
+TA-06-02-03,UI_PASS,yes,"/import-shipments:FAIL /import-shipments/[id]:PASS /containers:PASS | pass2: shipment create (container no., carrier, ports) + stage update EN+AR; container stage move EN+AR","exercised EN+AR: shipment create (container no., carrier, ports) + stage update EN+AR; container stage move EN+AR"
+TA-06-02-04,UI_PASS,yes,"/import-shipments:FAIL /import-shipments/[id]:PASS /containers:PASS | pass2: shipment create (container no., carrier, ports) + stage update EN+AR; container stage move EN+AR","exercised EN+AR: shipment create (container no., carrier, ports) + stage update EN+AR; container stage move EN+AR"
+TA-06-02-05,UI_PARTIAL,no,/import-shipments:FAIL /import-shipments/[id]:PASS /containers:PASS,route(s) render clean; this specific capability (print/barcode/messaging/upload/permission) was not exercised element-level
+TA-06-02-06,UI_PARTIAL,no,/import-shipments:FAIL /import-shipments/[id]:PASS /containers:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-06-02-07,UI_PASS,yes,"/import-shipments:FAIL /import-shipments/[id]:PASS /containers:PASS | pass2: shipment create (container no., carrier, ports) + stage update EN+AR; container stage move EN+AR","exercised EN+AR: shipment create (container no., carrier, ports) + stage update EN+AR; container stage move EN+AR"
+AUD-IMP-01 (TA-06-03-01),UI_PARTIAL,no,/import-shipments:FAIL /import-shipments/[id]:PASS /containers:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+AUD-IMP-02 (TA-06-03-01),UI_PASS,yes,"/import-costs:PASS /import-costs/[id]:NOT TESTED | pass2: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked","exercised EN+AR: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked"
+AUD-IMP-03 (TA-06-03-01),UI_PARTIAL,no,/import-costs:PASS /import-costs/[id]:NOT TESTED,part of the screens not reachable: /import-costs/[id]
+AUD-IMP-04 (TA-06-03-01),UI_PARTIAL,no,/import-costs:PASS /import-costs/[id]:NOT TESTED,part of the screens not reachable: /import-costs/[id]
+AUD-IMP-05 (TA-06-03-01),NOT TESTED,no,route-results.json,"matrix FE status ""Absent"" (element absent/not implemented); not re-observed here; cannot pass"
+AUD-IMP-06 (TA-06-03-01),UI_PARTIAL,no,/import-costs:PASS /import-costs/[id]:NOT TESTED,part of the screens not reachable: /import-costs/[id]
+TA-06-03-02,UI_PASS,yes,"/import-costs:PASS /items/[itemCode]:PASS | pass2: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked","exercised EN+AR: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked"
+TA-33-01,UI_PASS,yes,"/import-costs:PASS /import-costs/[id]:NOT TESTED | pass2: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked","exercised EN+AR: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked"
+TA-33-02,UI_PASS,yes,"/import-costs:PASS /import-costs/[id]:NOT TESTED | pass2: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked","exercised EN+AR: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked"
+TA-33-03,UI_PARTIAL,no,/import-costs:PASS /import-costs/[id]:NOT TESTED,part of the screens not reachable: /import-costs/[id]
+TA-33-04,UI_PARTIAL,no,/import-costs:PASS /import-costs/[id]:NOT TESTED,part of the screens not reachable: /import-costs/[id]
+TA-33-05,UI_PARTIAL,no,/import-costs:PASS /import-costs/[id]:NOT TESTED,part of the screens not reachable: /import-costs/[id]
+TA-33-06,UI_PARTIAL,no,/import-costs:PASS /import-costs/[id]:NOT TESTED,"route(s) render clean but matrix FE status is partial (""Per-charge method select offers value/qt"")"
+TA-33-07,UI_PASS,yes,"/import-costs:PASS /import-costs/[id]:NOT TESTED | pass2: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked","exercised EN+AR: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked"
+AUD-IMP-07 (TA-33-07),UI_PASS,yes,"/import-costs:PASS /import-costs/[id]:NOT TESTED | pass2: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked","exercised EN+AR: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked"
+AUD-IMP-08 (TA-33-08),UI_PASS,yes,"/import-costs:PASS /import-costs/[id]:NOT TESTED | pass2: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked","exercised EN+AR: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked"
+AUD-IMP-09 (TA-33-08),UI_PASS,yes,"/import-costs:PASS /import-costs/[id]:NOT TESTED | pass2: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked","exercised EN+AR: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked"
+AUD-IMP-10 (TA-33-08),UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+AUD-IMP-11 (TA-33-08),UI_PASS,yes,"/import-costs:PASS /import-costs/[id]:NOT TESTED | pass2: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked","exercised EN+AR: import-cost worksheet create→submit→approve&apply→post to stock EN+AR; landed 205+150=355, 35.50/unit checked"
+AUD-SUP-01 (TA-07-02),UI_PASS,yes,"/suppliers:FAIL /suppliers/[id]:PASS | pass2: supplier create/edit/deactivate/delete EN+AR (results-life-*.json, results-life3-*.json)","exercised EN+AR: supplier create/edit/deactivate/delete EN+AR (results-life-*.json, results-life3-*.json)"
+AUD-SUP-02 (TA-07-02),UI_PARTIAL,no,/suppliers:FAIL /suppliers/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+AUD-SUP-03 (TA-07-02),UI_PASS,yes,"/suppliers:FAIL /suppliers/[id]:PASS | pass2: supplier create/edit/deactivate/delete EN+AR (results-life-*.json, results-life3-*.json)","exercised EN+AR: supplier create/edit/deactivate/delete EN+AR (results-life-*.json, results-life3-*.json)"
+AUD-SUP-04 (TA-07-02),UI_PASS,yes,"/suppliers:FAIL /suppliers/[id]:PASS | pass2: supplier create/edit/deactivate/delete EN+AR (results-life-*.json, results-life3-*.json)","exercised EN+AR: supplier create/edit/deactivate/delete EN+AR (results-life-*.json, results-life3-*.json)"
+AUD-SUP-05 (TA-07-02),UI_PARTIAL,no,/suppliers:FAIL /suppliers/[id]:PASS,route(s) render clean; this specific capability (print/barcode/messaging/upload/permission) was not exercised element-level
+AUD-SUP-06 (TA-07-02),UI_PARTIAL,no,/suppliers:FAIL /suppliers/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+AUD-SUP-07 (TA-07-02),UI_PARTIAL,no,/suppliers:FAIL /suppliers/[id]:PASS,route(s) clean but the requirement element was not located in rendered text/forms automatically; form: /suppliers=create ok
+TA-07-03,UI_PARTIAL,no,/suppliers:FAIL /suppliers/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-07-04,UI_PARTIAL,no,/suppliers:FAIL /suppliers/[id]:PASS,"route(s) render clean but matrix FE status is partial (""Purchases tab + overview charts"")"
+TA-07-05,UI_PARTIAL,no,/suppliers:FAIL /suppliers/[id]:PASS,"route(s) render clean but matrix FE status is partial (""Payments tab"")"
+TA-07-06,UI_PARTIAL,no,/suppliers:FAIL /suppliers/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-07-07,UI_PARTIAL,no,/suppliers:FAIL /suppliers/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-07-08,UI_PARTIAL,no,/suppliers:FAIL /suppliers/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-10-04-01 (balances),UI_PARTIAL,no,/supplier-balances:PASS /reports/financial/ap-aging:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+AUD-SUP-08 (TA-10-04-01),UI_FAIL,no,/supplier-balances:PASS /receipts-payments:FAIL,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N01@/receipts-payments
+AUD-SUP-09 (TA-10-04-01),UI_PARTIAL,no,/supplier-balances:PASS /reports/financial/ap-aging:PASS,route(s) clean but the requirement element was not located in rendered text/forms automatically
+TA-10-04-02,UI_PARTIAL,no,/supplier-balances:PASS /reports/financial/ap-aging:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-10-04-03,UI_PARTIAL,no,/supplier-balances:PASS /reports/financial/ap-aging:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-02-03-01#2,UI_FAIL,yes,/customers:FAIL /customers/[id]:PASS | pass2: customer create/edit/delete EN+AR (results-life*-*.json),exercised EN+AR: customer create/edit/delete EN+AR (results-life*-*.json); open UI defect: FE-01
+TA-02-03-02#2,UI_PASS,yes,/quotations:PASS /quotations/[id]:PASS | pass2: quotation create→send→accept→convert EN+AR; total 2x17.55=35.10 checked,exercised EN+AR: quotation create→send→accept→convert EN+AR; total 2x17.55=35.10 checked
+TA-02-03-03#2,UI_FAIL,yes,/sales-invoices:FAIL /sales-invoices/[id]:PASS | pass2: SI create→post (cash) / cancel EN+AR (results-life*-*.json),exercised EN+AR: SI create→post (cash) / cancel EN+AR (results-life*-*.json); open UI defect: FE-01
+TA-02-03-04#2,UI_FAIL,yes,"/sales-returns:FAIL /sales-returns/[id]:PASS | pass2: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json)","open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N03@/sales-returns | exercised: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json)"
+TA-02-03-05#2,UI_FAIL,no,/sales-invoices:FAIL /sales-invoices/[id]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-01@/sales-invoices
+TA-02-03-06#2,UI_FAIL,no,/customer-balances:PASS /reports/financial/ar-aging:FAIL /receipts-payments:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-07@/reports/financial/ar-aging, UI-N01@/receipts-payments"
+TA-02-03-07#2,UI_FAIL,no,/dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-02-04-01,UI_FAIL,no,/receipts-payments:FAIL /receipts-payments/[id]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N01@/receipts-payments
+TA-02-04-02,UI_FAIL,no,/receipts-payments:FAIL /receipts-payments/[id]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N01@/receipts-payments
+TA-02-04-03,UI_PARTIAL,no,/cashboxes:PASS /cashboxes/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-02-04-04,UI_PARTIAL,no,/bank-accounts:PASS /bank-accounts/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-02-04-05,UI_FAIL,no,/customer-balances:PASS /reports/financial/ar-aging:FAIL /receipts-payments:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-07@/reports/financial/ar-aging, UI-N01@/receipts-payments"
+TA-02-04-06,UI_PARTIAL,no,/supplier-balances:PASS /reports/financial/ap-aging:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-02-04-07,UI_PARTIAL,no,/reports/financial/customer-statements:PASS /reports/financial/supplier-statements:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-02-04-08,UI_FAIL,no,/reports/financial/ar-aging:FAIL /reports/financial/ap-aging:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-07@/reports/financial/ar-aging
+TA-02-04-09,UI_FAIL,no,/reports/inventory:PASS /reports/financial:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/reports/financial, UI-N08@/reports/financial"
+TA-08-01,UI_FAIL,yes,/customers:FAIL /customers/[id]:PASS | pass2: customer create/edit/delete EN+AR (results-life*-*.json),exercised EN+AR: customer create/edit/delete EN+AR (results-life*-*.json); open UI defect: FE-01
+TA-08-02.a,UI_PASS,yes,/customers:FAIL /customers/[id]:PASS | pass2: customer create/edit/delete EN+AR (results-life*-*.json),exercised EN+AR: customer create/edit/delete EN+AR (results-life*-*.json)
+TA-08-02.b,UI_PARTIAL,no,/customers:FAIL /customers/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-08-02.c,UI_PARTIAL,no,/customers:FAIL /customers/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-08-02.d,UI_PARTIAL,no,/customers:FAIL /customers/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-08-02.e,UI_PARTIAL,no,/customers:FAIL /customers/[id]:PASS,route(s) clean but the requirement element was not located in rendered text/forms automatically; form: /customers=create ok
+TA-08-03.a,NOT TESTED,no,route-results.json,"matrix FE status ""Only an invoices tab (number/date/total)"" (element absent/not implemented); not re-observed here; cannot pass"
+TA-08-03.b,UI_PARTIAL,no,/customers:FAIL /customers/[id]:PASS,"route(s) render clean but matrix FE status is partial (""Posted invoices tab"")"
+TA-08-03.c,UI_PARTIAL,no,/customers:FAIL /customers/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-08-03.d,UI_PARTIAL,no,/customers:FAIL /customers/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-08-04.a,UI_PARTIAL,no,/customers/[id]:PASS /customer-balances:PASS,route(s) clean but the requirement element was not located in rendered text/forms automatically
+TA-08-04.b,NOT TESTED,no,route-results.json,"matrix FE status ""**Absent**"" (element absent/not implemented); not re-observed here; cannot pass"
+TA-08-05.a,UI_PARTIAL,no,/customers/[id]:PASS /customer-balances:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-08-05.b,UI_PARTIAL,no,/customers:FAIL /customers/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-09-00,UI_FAIL,yes,/sales-invoices:FAIL /sales-invoices/[id]:PASS | pass2: SI create→post (cash) / cancel EN+AR (results-life*-*.json),exercised EN+AR: SI create→post (cash) / cancel EN+AR (results-life*-*.json); open UI defect: FE-01
+TA-09-01-01,UI_PASS,yes,/quotations:PASS /quotations/[id]:PASS | pass2: quotation create→send→accept→convert EN+AR; total 2x17.55=35.10 checked,exercised EN+AR: quotation create→send→accept→convert EN+AR; total 2x17.55=35.10 checked
+TA-09-01-02.a,UI_PASS,yes,/quotations:PASS /quotations/[id]:PASS | pass2: quotation create→send→accept→convert EN+AR; total 2x17.55=35.10 checked,exercised EN+AR: quotation create→send→accept→convert EN+AR; total 2x17.55=35.10 checked
+TA-09-01-02.b,UI_PASS,yes,/quotations:PASS /quotations/[id]:PASS | pass2: quotation create→send→accept→convert EN+AR; total 2x17.55=35.10 checked,exercised EN+AR: quotation create→send→accept→convert EN+AR; total 2x17.55=35.10 checked
+TA-09-01-03,UI_PARTIAL,no,/quotations:PASS /quotations/[id]:PASS,route(s) render clean; this specific capability (print/barcode/messaging/upload/permission) was not exercised element-level
+TA-09-01-04,OUT_OF_SCOPE,no,route-results.json,CR-dependent (CR-MSG-01)
+TA-09-01-05,OUT_OF_SCOPE,no,route-results.json,CR-dependent (CR-MSG-01)
+TA-09-02-01,UI_PASS,yes,/sales-invoices:FAIL /sales-invoices/[id]:PASS | pass2: SI create→post (cash) / cancel EN+AR (results-life*-*.json),exercised EN+AR: SI create→post (cash) / cancel EN+AR (results-life*-*.json)
+TA-09-02-02,UI_PARTIAL,no,/sales-invoices:FAIL /sales-invoices/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-09-02-03,UI_PARTIAL,no,/sales-invoices:FAIL /sales-invoices/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-09-02-04,UI_PASS,yes,/sales-invoices:FAIL /sales-invoices/[id]:PASS | pass2: SI create→post (cash) / cancel EN+AR (results-life*-*.json),exercised EN+AR: SI create→post (cash) / cancel EN+AR (results-life*-*.json)
+TA-09-03-01,UI_FAIL,yes,"/sales-returns:FAIL /sales-returns/[id]:PASS | pass2: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json)","open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N03@/sales-returns | exercised: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json)"
+TA-09-03-02#2,UI_FAIL,yes,"/sales-returns:FAIL /sales-returns/[id]:PASS | pass2: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json)","open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N03@/sales-returns | exercised: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json)"
+TA-09-03-03#2,UI_FAIL,yes,"/sales-returns:FAIL /sales-returns/[id]:PASS | pass2: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json)","open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N03@/sales-returns | exercised: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json)"
+TA-09-03-04,UI_FAIL,yes,"/sales-returns/[id]:PASS /customer-balances:PASS | pass2: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json)","exercised EN+AR: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json); open UI defect: UI-N03"
+TA-09-03-05,UI_FAIL,yes,"/sales-returns/[id]:PASS | pass2: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json)","exercised EN+AR: sales return create→post EN+AR (results-en6-return.json, results-ar6-return.json); open UI defect: UI-N03"
+TA-10-01-01,UI_PARTIAL,no,/cashboxes:PASS /cashboxes/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-10-01-02.a,UI_PARTIAL,no,/cashboxes:PASS /cashboxes/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-10-01-02.b,UI_PARTIAL,no,/cashboxes:PASS /cashboxes/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-10-01-03.a,UI_PARTIAL,no,/cashboxes:PASS /cashboxes/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-10-01-03.b,UI_PARTIAL,no,/cashboxes:PASS /cashboxes/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-10-02-01,UI_PARTIAL,no,/bank-accounts:PASS /bank-accounts/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-10-02-02.a,UI_PARTIAL,no,/bank-accounts:PASS /bank-accounts/[id]:PASS,route(s) render clean; the related form/action was not exercised in this run
+TA-10-02-02.b,UI_PARTIAL,no,/bank-accounts:PASS /bank-accounts/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-10-02-03.a,UI_PARTIAL,no,/bank-accounts:PASS /bank-accounts/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-10-02-03.b,UI_PARTIAL,no,/bank-accounts:PASS /bank-accounts/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-10-03-01.a,UI_FAIL,no,/customer-balances:PASS /reports/financial/ar-aging:FAIL /receipts-payments:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-07@/reports/financial/ar-aging, UI-N01@/receipts-payments"
+TA-10-03-01.b,UI_FAIL,no,/customer-balances:PASS /reports/financial/ar-aging:FAIL /receipts-payments:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-07@/reports/financial/ar-aging, UI-N01@/receipts-payments"
+TA-10-03-01.c,UI_FAIL,no,/customer-balances:PASS /reports/financial/ar-aging:FAIL /receipts-payments:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-07@/reports/financial/ar-aging, UI-N01@/receipts-payments"
+TA-10-03-02,UI_FAIL,no,/customer-balances:PASS /reports/financial/ar-aging:FAIL /receipts-payments:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-07@/reports/financial/ar-aging, UI-N01@/receipts-payments"
+TA-10-03-03,UI_FAIL,no,/customer-balances:PASS /reports/financial/ar-aging:FAIL /receipts-payments:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-07@/reports/financial/ar-aging, UI-N01@/receipts-payments"
+TA-27-01,UI_PARTIAL,no,/price-lists:FAIL /price-lists/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-27-02,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-27-03,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-27-04,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-27-05,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-27-06,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-27-07,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-27-08,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-27-09,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-27-10,UI_PARTIAL,no,/automatic-repricing:FAIL,"route(s) render clean but matrix FE status is partial (""Partial"")"
+TA-27-11,UI_PARTIAL,no,/automatic-repricing:FAIL /automatic-repricing/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-27-12,UI_PARTIAL,no,/price-history:PASS,"route(s) render clean but matrix FE status is partial (""Partial"")"
+TA-28-01,UI_PARTIAL,no,/exchange-rates:FAIL /exchange-rates/[id]:PASS,route(s) clean but the requirement element was not located in rendered text/forms automatically; form: /exchange-rates=create ok
+TA-28-02,UI_PASS,yes,/exchange-rates:FAIL /exchange-rates/[id]:PASS | pass2: FX update EN (pass1) + AR save (results-ar6.json fx-save); validation EN+AR,exercised EN+AR: FX update EN (pass1) + AR save (results-ar6.json fx-save); validation EN+AR
+TA-28-03,UI_PASS,yes,/exchange-rates:FAIL /exchange-rates/[id]:PASS | pass2: FX update EN (pass1) + AR save (results-ar6.json fx-save); validation EN+AR,exercised EN+AR: FX update EN (pass1) + AR save (results-ar6.json fx-save); validation EN+AR
+TA-28-04,UI_FAIL,no,/exchange-rates:FAIL /exchange-rates/[id]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-01@/exchange-rates
+TA-28-05,UI_PARTIAL,no,/exchange-rates:FAIL /exchange-rates/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-28-06,UI_PARTIAL,no,/price-history:PASS /price-history/[id]:NOT TESTED,part of the screens not reachable: /price-history/[id]
+TA-28-07,UI_PARTIAL,no,/automatic-repricing:FAIL /automatic-repricing/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-29-01,UI_PARTIAL,no,/exchange-rates:FAIL /automatic-repricing:FAIL,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-29-02,UI_PARTIAL,no,/automatic-repricing:FAIL /automatic-repricing/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-29-03,UI_PARTIAL,no,/automatic-repricing:FAIL /automatic-repricing/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-29-04,NOT TESTED,no,route-results.json,"matrix FE status ""No item-level"" (element absent/not implemented); not re-observed here; cannot pass"
+TA-29-05,UI_PARTIAL,no,/automatic-repricing:FAIL /automatic-repricing/[id]:PASS,route(s) render clean; the related form/action was not exercised in this run
+TA-29-06,UI_FAIL,no,/automatic-repricing:FAIL /automatic-repricing/[id]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): FE-01@/automatic-repricing
+TA-29-07,OUT_OF_SCOPE,no,route-results.json,CR-dependent (CR-AUTH-01)
+AUD-PRC-01,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+AUD-PRC-02,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-30-01,UI_PASS,yes,/bulk-price-updates:PASS /bulk-price-updates/[id]:PASS | pass2: bulk +5% create→preview→confirm&apply EN+AR; 17.50→18.38 checked in price history,exercised EN+AR: bulk +5% create→preview→confirm&apply EN+AR; 17.50→18.38 checked in price history
+TA-30-02,UI_PASS,yes,/bulk-price-updates:PASS /bulk-price-updates/[id]:PASS | pass2: bulk +5% create→preview→confirm&apply EN+AR; 17.50→18.38 checked in price history,exercised EN+AR: bulk +5% create→preview→confirm&apply EN+AR; 17.50→18.38 checked in price history
+AUD-PRC-03,UI_PARTIAL,no,/bulk-price-updates:PASS /bulk-price-updates/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+AUD-PRC-04,UI_PASS,yes,/bulk-price-updates:PASS /bulk-price-updates/[id]:PASS | pass2: bulk +5% create→preview→confirm&apply EN+AR; 17.50→18.38 checked in price history,exercised EN+AR: bulk +5% create→preview→confirm&apply EN+AR; 17.50→18.38 checked in price history
+AUD-PRC-05,UI_PASS,yes,/bulk-price-updates:PASS /bulk-price-updates/[id]:PASS | pass2: bulk +5% create→preview→confirm&apply EN+AR; 17.50→18.38 checked in price history,exercised EN+AR: bulk +5% create→preview→confirm&apply EN+AR; 17.50→18.38 checked in price history
+AUD-PRC-06,UI_PASS,yes,/bulk-price-updates:PASS /bulk-price-updates/[id]:PASS | pass2: bulk +5% create→preview→confirm&apply EN+AR; 17.50→18.38 checked in price history,exercised EN+AR: bulk +5% create→preview→confirm&apply EN+AR; 17.50→18.38 checked in price history
+TA-30-03,UI_PARTIAL,no,/bulk-price-updates:PASS /bulk-price-updates/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+AUD-PRC-07,NOT TESTED,no,route-results.json,"matrix FE status ""No item picker"" (element absent/not implemented); not re-observed here; cannot pass"
+AUD-PRC-08,NOT TESTED,no,route-results.json,"matrix FE status ""No"" (element absent/not implemented); not re-observed here; cannot pass"
+TA-30-04,UI_PARTIAL,no,/bulk-price-updates:PASS /bulk-price-updates/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-30-05,UI_PARTIAL,no,/bulk-price-updates:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-30-06,UI_PARTIAL,no,/automatic-repricing:FAIL,route(s) render clean; the related form/action was not exercised in this run
+TA-30-07,UI_FAIL,no,/items:FAIL /items/[itemCode]:PASS,open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N05@/items
+TA-31-01,UI_FAIL,yes,/price-history:PASS /price-history/[id]:NOT TESTED | pass2: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR,"exercised EN+AR: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR; open UI defect: FE-01,FE-17"
+TA-31-02a,UI_PASS,yes,/price-history:PASS /price-history/[id]:NOT TESTED | pass2: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR,exercised EN+AR: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR
+TA-31-02b,UI_PASS,yes,/price-history:PASS /price-history/[id]:NOT TESTED | pass2: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR,exercised EN+AR: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR
+TA-31-02c,UI_PASS,yes,/price-history:PASS /price-history/[id]:NOT TESTED | pass2: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR,exercised EN+AR: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR
+TA-31-02d,UI_PARTIAL,no,/price-history:PASS /price-history/[id]:NOT TESTED,part of the screens not reachable: /price-history/[id]
+TA-31-02e,UI_PARTIAL,no,/price-history:PASS /price-history/[id]:NOT TESTED,part of the screens not reachable: /price-history/[id]
+TA-31-03a,UI_PASS,yes,/price-history:PASS /price-history/[id]:NOT TESTED | pass2: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR,exercised EN+AR: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR
+TA-31-03b,UI_PASS,yes,/price-history:PASS /price-history/[id]:NOT TESTED | pass2: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR,exercised EN+AR: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR
+TA-31-03c,UI_PARTIAL,no,/price-history:PASS /price-history/[id]:NOT TESTED,part of the screens not reachable: /price-history/[id]
+TA-31-03d,UI_PASS,yes,/price-history:PASS /price-history/[id]:NOT TESTED | pass2: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR,exercised EN+AR: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR
+TA-31-04a,UI_PASS,yes,/price-history:PASS /price-history/[id]:NOT TESTED | pass2: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR,exercised EN+AR: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR
+TA-31-04b,UI_PASS,yes,/price-history:PASS /price-history/[id]:NOT TESTED | pass2: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR,exercised EN+AR: price-history detail reached; old 17.50/new 18.38/+5.0%/user/time/source bulk checked EN+AR
+AUD-PRC-09,UI_PARTIAL,no,/exchange-rates:FAIL,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-11-01a,UI_PARTIAL,no,/reports/sales:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-11-01b,UI_PARTIAL,no,/reports/sales:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-11-01c,UI_PARTIAL,no,/reports/sales:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-11-01d,NOT TESTED,no,route-results.json,"matrix FE status ""No yearly bucket (only a 1-year range to"" (element absent/not implemented); not re-observed here; cannot pass"
+TA-11-02a,UI_PARTIAL,no,/reports/sales:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-11-02b,UI_PARTIAL,no,/reports/sales:PASS /reports/profit:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+AUD-RPT-01,UI_PARTIAL,no,/reports/sales:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-11-03a,UI_PARTIAL,no,/reports/profit:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-11-03b,BLOCKED,no,route-results.json,client decision pending (DEC-TA2-COST-01)
+TA-11-03c,UI_PARTIAL,no,/reports/profit:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-11-03d,UI_PARTIAL,no,/reports/profit:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-11-04a,UI_PARTIAL,no,/reports/inventory:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-11-04b,UI_PARTIAL,no,/reports/inventory:PASS,route(s) clean but the requirement element was not located in rendered text/forms automatically
+TA-11-04c,UI_PARTIAL,no,/reports/inventory:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-11-04d,UI_PARTIAL,no,/reports/inventory:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-11-04e,UI_PARTIAL,no,/reports/inventory:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-11-04f,UI_PARTIAL,no,/reports/inventory:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-11-05a,UI_FAIL,no,/reports/financial:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/reports/financial, UI-N08@/reports/financial"
+TA-11-05b,UI_FAIL,no,/reports/financial:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/reports/financial, UI-N08@/reports/financial"
+TA-11-05c,UI_FAIL,no,/reports/financial:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/reports/financial, UI-N08@/reports/financial"
+TA-11-05d,UI_FAIL,no,/reports/financial:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/reports/financial, UI-N08@/reports/financial"
+TA-11-05e,UI_FAIL,no,/reports/financial:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): UI-N02@/reports/financial, UI-N08@/reports/financial"
+TA-12-00,UI_FAIL,no,/dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-12-01,UI_FAIL,no,/dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-12-02,UI_FAIL,no,/dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-12-03#2,UI_FAIL,no,/dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-12-04,NOT TESTED,no,route-results.json,"matrix FE status ""**No widget**"" (element absent/not implemented); not re-observed here; cannot pass"
+TA-12-05,NOT TESTED,no,route-results.json,"matrix FE status ""**No widget**"" (element absent/not implemented); not re-observed here; cannot pass"
+TA-12-06,UI_FAIL,no,/dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-12-07,UI_FAIL,no,/dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-12-08,UI_FAIL,no,/dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-12-09#2,UI_FAIL,no,/dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-12-10,UI_FAIL,no,/dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-12-11,UI_FAIL,no,/dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-12-12,NOT TESTED,no,route-results.json,"matrix FE status ""No filtering at all (not even FE persona"" (element absent/not implemented); not re-observed here; cannot pass"
+TA-12-13,UI_FAIL,no,/dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-34-01,UI_PARTIAL,no,/audit-log:PASS /audit-log/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-34-02.01,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.02,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.03,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.04,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.05,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.06,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.07,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.08,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.09,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.10,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.11,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.12,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.13,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.14,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.15,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.16,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.17,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.18,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.19,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-02.20,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""—""); excluded from FE denominator as in prior audit"
+TA-34-03.1,UI_PARTIAL,no,/audit-log:PASS /audit-log/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-34-03.2,UI_PARTIAL,no,/audit-log:PASS /audit-log/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-34-03.3,UI_PARTIAL,no,/audit-log:PASS /audit-log/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-34-03.4,UI_PARTIAL,no,/audit-log:PASS /audit-log/[id]:PASS,route(s) render clean; the related form/action was not exercised in this run
+TA-34-03.5,UI_PARTIAL,no,/audit-log:PASS /audit-log/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-34-03.6,UI_PARTIAL,no,/audit-log:PASS /audit-log/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-34-03.7,UI_PARTIAL,no,/audit-log:PASS /audit-log/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-34-03.8,OUT_OF_SCOPE,no,route-results.json,CR-dependent (CR)
+TA-34-03.9,UI_PARTIAL,no,/audit-log:PASS /audit-log/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-34-04,UI_PARTIAL,no,/audit-log:PASS /audit-log/[id]:PASS,"NOT_EXERCISED: renders and keyword located, but this specific function/value was not exercised or value-checked in EN+AR"
+TA-HW-01,OUT_OF_SCOPE,no,route-results.json,CR-dependent (CR-HW-01)
+TA-HW-02,OUT_OF_SCOPE,no,route-results.json,CR-dependent (CR-HW-01)
+TA-HW-03,OUT_OF_SCOPE,no,route-results.json,CR-dependent (CR-HW-01)
+TA-BK-01,OUT_OF_SCOPE,no,route-results.json,CR-dependent (CR-BK-01)
+TA-BK-02,OUT_OF_SCOPE,no,route-results.json,CR-dependent (CR-BK-01)
+TA-BK-03,UI_FAIL,no,/settings/backup:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-63@/settings/backup, FE-07@/settings/backup"
+TA-BK-04,OUT_OF_SCOPE,no,route-results.json,CR-dependent (CR-BK-01)
+TA-BK-05,OUT_OF_SCOPE,no,route-results.json,"no frontend aspect (matrix FE=""n/a""); excluded from FE denominator as in prior audit"
+TA-LANG-01,UI_FAIL,no,/settings/languages:PASS /dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-LANG-02,UI_FAIL,no,/settings/languages:PASS /dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-LANG-03,UI_FAIL,no,/settings/languages:PASS /dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"
+TA-LANG-04,UI_FAIL,no,/settings/languages:PASS /dashboard:FAIL,"open UI defect(s) from pass 1 remain on this frozen snapshot: open UI defect(s): AM-17@/dashboard, AM-54@/dashboard, UI-N07@/dashboard"

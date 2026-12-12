@@ -149,7 +149,7 @@ export function DashboardCard({
           {action ? (
             <div
               className={cn(
-                "relative z-30 ms-auto shrink-0",
+                "relative z-30 ms-auto max-w-full shrink-0",
                 tab && "py-1",
                 navy &&
                   "[&_button]:border-white/20 [&_button]:bg-white/10 [&_button]:text-white [&_button[data-active=true]]:bg-white [&_button[data-active=true]]:text-[var(--am-navy-900)]",

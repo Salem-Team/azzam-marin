@@ -1,5 +1,5 @@
-import { BulkPriceUpdatesDirectory } from "@/components/pricing/bulk-price-updates-directory";
+import { BulkUpdatesHub } from "@/components/pricing/bulk-updates/bulk-updates-hub";
 
 export default function BulkPriceUpdatesPage() {
-  return <BulkPriceUpdatesDirectory />;
+  return <BulkUpdatesHub />;
 }

@@ -203,6 +203,16 @@ function nextNumber(type: ReceiptPaymentType): string {
 }
 
 function validateParty(values: ReceiptPaymentFormValues) {
+  // Only customer receipts and supplier payments update a party balance. A
+  // payment to a customer or a receipt from a supplier would move cash with no
+  // AR/AP effect, so the money would vanish from every statement (AM-61).
+  // Refunds need an agreed flow before they can be recorded.
+  if (
+    (values.type === "payment" && values.partyType === "customer") ||
+    (values.type === "receipt" && values.partyType === "supplier")
+  ) {
+    throw new ReceiptPaymentError("unsupported-party");
+  }
   if (values.partyType === "customer") {
     if (!getCustomerById(values.partyId)) {
       throw new ReceiptPaymentError("unknown-customer");
@@ -388,6 +398,57 @@ export function createReceiptPayment(
     /* ignore */
   }
   return record;
+}
+
+/**
+ * Edit a draft voucher. Posted vouchers are append-only — correct them by
+ * voiding and re-issuing. Number and type stay fixed.
+ */
+export function updateReceiptPaymentDraft(
+  id: string,
+  values: ReceiptPaymentFormValues,
+): ReceiptPaymentRecord {
+  ensureHydrated();
+  const found = getReceiptPaymentById(id);
+  if (!found) throw new ReceiptPaymentError("not-found");
+  if (found.status !== "draft") throw new ReceiptPaymentError("not-draft");
+  if (values.type !== found.type) throw new ReceiptPaymentError("type-locked");
+  validateParty(values);
+  const amount = Number(values.amount);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new ReceiptPaymentError("invalid-amount");
+  }
+  const funding = parseFunding(values);
+  const purchaseInvoiceId = resolvePurchaseInvoiceId(values);
+  const salesInvoiceId = resolveSalesInvoiceId(values);
+  const updated = normalize({
+    ...found,
+    partyType: values.partyType,
+    partyId: values.partyId.trim(),
+    ...funding,
+    amount,
+    currency: values.currency,
+    documentDate: values.documentDate || found.documentDate,
+    notes: values.notes,
+    purchaseInvoiceId,
+    salesInvoiceId,
+    updatedAt: nowIso(),
+  });
+  vouchers = vouchers.map((v) => (v.id === found.id ? updated : v));
+  persist();
+  emit();
+  try {
+    logClientActivity({
+      entityType: "receipt-payment",
+      entityId: updated.id,
+      action: "update",
+      summaryEn: `Updated ${updated.type} ${updated.number} (draft)`,
+      summaryAr: `تعديل ${updated.type === "receipt" ? "مقبوض" : "مدفوع"} ${updated.number} (مسودة)`,
+    });
+  } catch {
+    /* ignore */
+  }
+  return updated;
 }
 
 function cashDeltaForPost(record: ReceiptPaymentRecord): number {

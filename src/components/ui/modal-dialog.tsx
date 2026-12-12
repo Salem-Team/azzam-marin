@@ -25,7 +25,19 @@ interface ModalDialogProps {
   title: string;
   children: ReactNode;
   footer?: ReactNode;
-  size?: "md" | "lg" | "xl";
+  size?: "md" | "lg" | "xl" | "2xl";
+  /**
+   * `brand` renders the navy ribbon header used by dashboard-style modules
+   * (start-aligned title, optional icon + subtitle). Default keeps the
+   * centered neutral header.
+   */
+  variant?: "default" | "brand";
+  /** Brand header only: line under the title. */
+  subtitle?: ReactNode;
+  /** Brand header only: icon well at the start edge. */
+  icon?: ReactNode;
+  /** Optional class for the scrolling body (padding / background overrides). */
+  bodyClassName?: string;
   /**
    * Stacking layer for nested dialogs (default 80).
    * Use 90+ when opening from inside another modal.
@@ -33,6 +45,8 @@ interface ModalDialogProps {
   layer?: number;
   /** Called before close when user hits Escape / backdrop; return false to block. */
   onRequestClose?: () => boolean | void;
+  /** Rendered as `data-am-modal` on the portal root (outside-click guards). */
+  scope?: string;
 }
 
 export function ModalDialog({
@@ -42,8 +56,13 @@ export function ModalDialog({
   children,
   footer,
   size = "lg",
+  variant = "default",
+  subtitle,
+  icon,
+  bodyClassName,
   layer = 80,
   onRequestClose,
+  scope,
 }: ModalDialogProps) {
   const titleId = useId();
   const instanceId = useId();
@@ -102,7 +121,9 @@ export function ModalDialog({
   }
 
   const maxWidth =
-    size === "xl"
+    size === "2xl"
+      ? "sm:max-w-5xl"
+      : size === "xl"
       ? "sm:max-w-3xl"
       : size === "lg"
         ? "sm:max-w-2xl"
@@ -112,6 +133,7 @@ export function ModalDialog({
     <div
       className="fixed inset-0 flex items-end justify-center sm:items-center sm:p-4"
       style={{ zIndex: layer }}
+      data-am-modal={scope}
     >
       <button
         type="button"
@@ -129,22 +151,55 @@ export function ModalDialog({
           maxWidth,
         )}
       >
-        <div className="relative flex shrink-0 items-center justify-center border-b border-[var(--am-border-default)] px-4 py-3.5 sm:px-6">
-          <h2
-            id={titleId}
-            className="max-w-[calc(100%-3rem)] truncate text-center text-[15px] font-bold text-[var(--am-text-primary)]"
-          >
-            {title}
-          </h2>
-          <button
-            type="button"
-            onClick={requestClose}
-            className="am-touch-target am-focus-ring absolute end-3 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-[var(--am-radius-md)] text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] sm:end-4"
-          >
-            <X className="size-4" aria-hidden />
-          </button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6">
+        {variant === "brand" ? (
+          <div className="relative flex shrink-0 items-center gap-3 overflow-hidden bg-[linear-gradient(100deg,var(--am-navy-950,#031f43)_0%,var(--am-navy-900)_55%,var(--am-navy-800)_100%)] px-4 py-3.5 pe-14 text-white sm:px-6 sm:pe-16">
+            <span
+              className="pointer-events-none absolute -end-10 -top-16 size-44 rounded-full border border-white/10"
+              aria-hidden
+            />
+            <span
+              className="pointer-events-none absolute -end-2 -bottom-24 size-48 rounded-full border border-white/10"
+              aria-hidden
+            />
+            {icon ? (
+              <span className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-white/12 ring-2 ring-white/25">
+                {icon}
+              </span>
+            ) : null}
+            <div className="relative min-w-0">
+              <h2 id={titleId} className="truncate text-[16px] font-bold leading-tight sm:text-[17px]">
+                {title}
+              </h2>
+              {subtitle ? (
+                <div className="mt-0.5 truncate text-[11.5px] font-medium text-white/80 sm:text-[12px]">{subtitle}</div>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              onClick={requestClose}
+              className="am-touch-target am-focus-ring absolute end-3 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-[var(--am-radius-md)] text-white/85 hover:bg-white/12 hover:text-white sm:end-4"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          </div>
+        ) : (
+          <div className="relative flex shrink-0 items-center justify-center border-b border-[var(--am-border-default)] px-4 py-3.5 sm:px-6">
+            <h2
+              id={titleId}
+              className="max-w-[calc(100%-3rem)] truncate text-center text-[15px] font-bold text-[var(--am-text-primary)]"
+            >
+              {title}
+            </h2>
+            <button
+              type="button"
+              onClick={requestClose}
+              className="am-touch-target am-focus-ring absolute end-3 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-[var(--am-radius-md)] text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] sm:end-4"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          </div>
+        )}
+        <div className={cn("min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6", bodyClassName)}>
           {children}
         </div>
         {footer ? (
