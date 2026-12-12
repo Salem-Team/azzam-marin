@@ -5,7 +5,6 @@ import { CircleAlert, HandCoins, Pencil } from "lucide-react";
 
 import { HUB_INPUT, Segmented, accountName } from "@/components/finance/finance-hub-ui";
 import { ModalDialog } from "@/components/ui/modal-dialog";
-import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { EntitySelect } from "@/components/forms/entity-select";
 import { useToast } from "@/components/ui/toast";
 import { expenseErrorMessage, tex } from "@/i18n/expenses-hub";
@@ -195,7 +194,8 @@ function ExpenseFormBody({
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label={tex(locale, "ex.form.type")} required className="sm:col-span-2">
-          <SearchableEntitySelect
+          <EntitySelect
+            quickCreate="expenseType"
             value={values.expenseTypeId}
             onChange={(id) => set("expenseTypeId", id)}
             options={typeOptions}
