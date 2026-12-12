@@ -7,6 +7,7 @@ import { ModalDialog } from "@/components/ui/modal-dialog";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
 import { WorldCountrySelect } from "@/components/ui/world-country-select";
 import { tc } from "@/i18n/catalog";
+import { expenseErrorMessage, tex } from "@/i18n/expenses-hub";
 import { tif } from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
 import { ts } from "@/i18n/suppliers";
@@ -14,6 +15,7 @@ import { BrandError, createBrand } from "@/lib/brands-store";
 import { BankAccountError, createBankAccount } from "@/lib/bank-accounts-store";
 import { CashboxError, createCashbox } from "@/lib/cashboxes-store";
 import { createCustomer, EMPTY_CUSTOMER_FORM } from "@/lib/customers-store";
+import { createExpenseType } from "@/lib/expenses-store";
 import { cn } from "@/lib/cn";
 import {
   createItem,
@@ -43,6 +45,7 @@ import { useLocale } from "@/providers/locale-provider";
 import type { BrandRecord } from "@/types/brand";
 import type { CatalogItem } from "@/types/catalog";
 import type { CustomerRecord } from "@/types/customer";
+import type { ExpenseTypeRecord } from "@/types/expense";
 import type { BankAccountRecord, CashboxRecord } from "@/types/finance";
 import type { SupplierCountryCode, SupplierRecord } from "@/types/supplier";
 import type { WarehouseRecord } from "@/types/warehouse";
@@ -614,6 +617,107 @@ export function QuickBrandCreateDialog({
             {to(locale, "po.quickAdd.nameAr")} *
           </span>
           <input
+            className={inputClass}
+            value={nameAr}
+            onChange={(e) => setNameAr(e.target.value)}
+          />
+        </label>
+        {error ? (
+          <p className="text-[12px] text-[var(--am-danger-600)]">{error}</p>
+        ) : null}
+      </div>
+    </ModalDialog>
+  );
+}
+
+interface QuickExpenseTypeCreateDialogProps {
+  open: boolean;
+  /** Prefills the name from the select search text. */
+  initialName?: string;
+  onClose: () => void;
+  onCreated: (type: ExpenseTypeRecord) => void;
+}
+
+export function QuickExpenseTypeCreateDialog({
+  open,
+  onClose,
+  onCreated,
+  initialName = "",
+}: QuickExpenseTypeCreateDialogProps) {
+  const { locale } = useLocale();
+  const [nameEn, setNameEn] = useState(() => splitInitialName(initialName).en);
+  const [nameAr, setNameAr] = useState(() => splitInitialName(initialName).ar);
+  const [error, setError] = useState<string | null>(null);
+
+  function handleClose() {
+    setNameEn("");
+    setNameAr("");
+    setError(null);
+    onClose();
+  }
+
+  function save() {
+    if (!nameEn.trim() || !nameAr.trim()) {
+      setError(to(locale, "po.quickAdd.required"));
+      return;
+    }
+    try {
+      const created = createExpenseType({
+        nameEn: nameEn.trim(),
+        nameAr: nameAr.trim(),
+        active: true,
+      });
+      setError(null);
+      onCreated(created);
+    } catch (e) {
+      setError(expenseErrorMessage(locale, e));
+    }
+  }
+
+  return (
+    <ModalDialog
+      open={open}
+      onClose={handleClose}
+      title={tex(locale, "ex.types.add")}
+      size="md"
+      layer={NESTED_LAYER}
+      footer={
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] border px-3 text-[12.5px] font-semibold"
+            onClick={handleClose}
+          >
+            {to(locale, "ops.cancel")}
+          </button>
+          <button
+            type="button"
+            className="am-focus-ring h-9 rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3 text-[12.5px] font-semibold text-white"
+            onClick={save}
+          >
+            {to(locale, "ops.save")}
+          </button>
+        </div>
+      }
+    >
+      <div className="grid gap-3">
+        <label className="block">
+          <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+            {tex(locale, "ex.types.nameEn")} *
+          </span>
+          <input
+            dir="ltr"
+            className={inputClass}
+            value={nameEn}
+            onChange={(e) => setNameEn(e.target.value)}
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
+            {tex(locale, "ex.types.nameAr")} *
+          </span>
+          <input
+            dir="rtl"
             className={inputClass}
             value={nameAr}
             onChange={(e) => setNameAr(e.target.value)}

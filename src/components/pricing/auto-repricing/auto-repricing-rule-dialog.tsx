@@ -34,7 +34,7 @@ import {
   useRepricingAccess,
 } from "@/components/pricing/auto-repricing/auto-repricing-shared";
 import { ModalDialog } from "@/components/ui/modal-dialog";
-import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
+import { EntitySelect } from "@/components/forms/entity-select";
 import { tarh, type AutomaticRepricingKey } from "@/i18n/automatic-repricing-hub";
 import {
   AUTO_REPRICE_NOTES_MAX,
@@ -54,7 +54,7 @@ import { cn } from "@/lib/cn";
 import { useExchangeRates, getLatestExchangeRate } from "@/lib/exchange-rates-store";
 import { formatCount } from "@/lib/format";
 import { getItemById, useItems } from "@/lib/items-store";
-import { usePriceLists } from "@/lib/price-lists-store";
+import { listPriceLists, usePriceLists } from "@/lib/price-lists-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { AutoRepriceRuleType, PricingCurrency } from "@/types/pricing";
 
@@ -593,7 +593,9 @@ function RuleFormSession({ editing, defaultListId, onClose, onSaved }: RuleDialo
               />
             </Field>
             <Field label={tarh(locale, "arh.f.list")} required error={errText("priceListId")} className="sm:col-span-2">
-              <SearchableEntitySelect
+              <EntitySelect
+                quickCreate="priceList"
+                quickCreateCurrency={values.currency}
                 label={tarh(locale, "arh.f.list")}
                 placeholder={tarh(locale, "arh.f.listPh")}
                 value={values.priceListId}
@@ -605,7 +607,7 @@ function RuleFormSession({ editing, defaultListId, onClose, onSaved }: RuleDialo
                   keywords: `${l.nameEn} ${l.nameAr}`,
                 }))}
                 onChange={(id) => {
-                  const next = lists.find((l) => l.id === id);
+                  const next = listPriceLists().find((l) => l.id === id);
                   setValues((v) => ({ ...v, priceListId: id, currency: next?.currency ?? v.currency }));
                   touch("priceListId");
                 }}

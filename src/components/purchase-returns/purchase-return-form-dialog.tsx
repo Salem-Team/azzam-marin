@@ -6,6 +6,7 @@ import { CircleAlert, Pencil, Undo2 } from "lucide-react";
 import { HUB_INPUT, HUB_NUM, HUB_TD, HUB_TH, HUB_THEAD } from "@/components/finance/finance-hub-ui";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
+import { EntitySelect } from "@/components/forms/entity-select";
 import { useToast } from "@/components/ui/toast";
 import { purchaseReturnErrorMessage, tprt } from "@/i18n/purchase-returns";
 import { todayIsoDate } from "@/lib/browser-entity-store";
@@ -197,7 +198,8 @@ function Body({
             />
           </Field>
           <Field label={tprt(locale, "prt.form.warehouse")} required>
-            <SearchableEntitySelect
+            <EntitySelect
+              quickCreate="warehouse"
               value={warehouseId}
               onChange={(id) => {
                 setError(null);

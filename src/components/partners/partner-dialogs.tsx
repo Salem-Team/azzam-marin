@@ -473,7 +473,8 @@ function ContributionDialog({
     >
       <div className="grid gap-3.5 sm:grid-cols-2">
         <Field label={tp(locale, "ptr.f.partner")} required className="sm:col-span-2">
-          <SearchableEntitySelect
+          <EntitySelect
+            quickCreate="partner"
             className={fieldClass}
             label={tp(locale, "ptr.f.partner")}
             value={partnerId}
@@ -657,7 +658,8 @@ function WithdrawalDialog({
     >
       <div className="grid gap-3.5 sm:grid-cols-2">
         <Field label={tp(locale, "ptr.f.partner")} required className="sm:col-span-2">
-          <SearchableEntitySelect
+          <EntitySelect
+            quickCreate="partner"
             className={fieldClass}
             label={tp(locale, "ptr.f.partner")}
             value={partnerId}

@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
+import { EntitySelect } from "@/components/forms/entity-select";
 import { PageSurface } from "@/components/layout/page-frame";
 import { useToast } from "@/components/ui/toast";
 import { tc } from "@/i18n/catalog";
@@ -116,7 +117,8 @@ export function EngineCompatibilityReviewPanel({
       <div className="grid gap-2 border-b border-[var(--am-border-default)] px-4 py-3 sm:grid-cols-2">
         <div className="grid gap-1 text-[12px]">
           Spare part
-          <SearchableEntitySelect
+          <EntitySelect
+            quickCreate="sparePart"
             className="am-input"
             label="Spare part"
             value={sparePartId}
