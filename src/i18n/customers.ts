@@ -236,6 +236,7 @@ const EN = {
   "cu.d.kind.invoice": "Sales invoice",
   "cu.d.kind.return": "Sales return",
   "cu.d.kind.receipt": "Receipt",
+  "cu.d.kind.discount": "Discount allowed",
 
   "cu.d.col.number": "Number",
   "cu.d.col.date": "Date",
@@ -524,6 +525,7 @@ const AR: Record<CustomersKey, string> = {
   "cu.d.kind.invoice": "فاتورة مبيعات",
   "cu.d.kind.return": "مرتجع مبيعات",
   "cu.d.kind.receipt": "سند قبض",
+  "cu.d.kind.discount": "خصم مسموح به",
 
   "cu.d.col.number": "الرقم",
   "cu.d.col.date": "التاريخ",

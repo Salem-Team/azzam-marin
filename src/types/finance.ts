@@ -7,7 +7,9 @@ export type CashMovementReferenceType =
   /** Partner capital contribution / withdrawal (financing, not operating). */
   | "partner-capital"
   /** Operating expense voucher (Annex 03 TA3-EXP-05) — operating outflow. */
-  | "expense";
+  | "expense"
+  /** General treasury deposit / withdrawal (Annex 03 TA3-GTM) — class from its classification. */
+  | "treasury-voucher";
 
 export interface CashMovement {
   id: string;

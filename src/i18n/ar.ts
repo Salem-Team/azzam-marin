@@ -101,6 +101,8 @@ export const ar: Record<TranslationKey, string> = {
   "nav.item.bank-accounts": "الحسابات البنكية",
   "nav.item.receipts-payments": "المقبوضات والمدفوعات",
   "nav.item.expenses": "المصروفات",
+  "nav.item.settlement-discounts": "خصم السداد",
+  "nav.item.treasury-vouchers": "التوريد والصرف",
   "nav.item.customer-balances": "أرصدة العملاء",
   "nav.item.supplier-balances": "أرصدة الموردين",
   "nav.item.fiscal-years": "السنوات المالية",

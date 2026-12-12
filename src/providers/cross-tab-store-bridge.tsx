@@ -13,6 +13,14 @@ import {
   reloadPurchaseReturnsFromStorage,
 } from "@/lib/purchase-returns-store";
 import {
+  SETTLEMENT_DISCOUNTS_STORAGE_KEY,
+  reloadSettlementDiscountsFromStorage,
+} from "@/lib/settlement-discounts-store";
+import {
+  TREASURY_VOUCHERS_STORAGE_KEY,
+  reloadTreasuryVouchersFromStorage,
+} from "@/lib/treasury-vouchers-store";
+import {
   GOODS_RECEIPTS_STORAGE_KEY,
   reloadGoodsReceiptsFromStorage,
 } from "@/lib/goods-receipts-store";
@@ -57,6 +65,8 @@ const RELOADERS: Record<string, () => void> = {
   [EXPENSES_STORAGE_KEY]: reloadExpensesFromStorage,
   [EXPENSE_TYPES_STORAGE_KEY]: reloadExpensesFromStorage,
   [PURCHASE_RETURNS_STORAGE_KEY]: reloadPurchaseReturnsFromStorage,
+  [SETTLEMENT_DISCOUNTS_STORAGE_KEY]: reloadSettlementDiscountsFromStorage,
+  [TREASURY_VOUCHERS_STORAGE_KEY]: reloadTreasuryVouchersFromStorage,
 };
 
 /**

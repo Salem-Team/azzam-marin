@@ -33,6 +33,7 @@ import {
   salesInvoiceTotal,
 } from "@/lib/sales-invoices-store";
 import { listSalesReturns } from "@/lib/sales-returns-store";
+import { postedDiscountsForSalesInvoice } from "@/lib/settlement-discounts-store";
 import type { ReceiptPaymentRecord } from "@/types/finance";
 import type {
   SalesInvoiceRecord,
@@ -94,7 +95,9 @@ export interface InvoiceFinancials {
   returnsCredit: number;
   /** Posted customer receipts linked to the invoice (incl. cash settlement). */
   collected: number;
-  /** total − returns − collected, floored at 0 (posted only). */
+  /** Posted discounts allowed linked to the invoice (TA3-SDS-01) — no cash. */
+  settlementDiscount: number;
+  /** total − returns − collected − settlement discounts, floored at 0 (posted only). */
   outstanding: number;
   settlement: InvoiceSettlementState;
   /** Days since invoice date (no due-date field on sales invoices). */
@@ -154,6 +157,7 @@ function financialsWith(
       ...base,
       returnsCredit: 0,
       collected: 0,
+      settlementDiscount: 0,
       outstanding: 0,
       settlement: inv.status === "draft" ? "draft" : "cancelled",
     };
@@ -168,10 +172,11 @@ function financialsWith(
       .filter((v) => v.status === "posted")
       .reduce((s, v) => s + v.amount, 0),
   );
-  const outstanding = round2(Math.max(0, total - returnsCredit - collected));
+  const settlementDiscount = round2(postedDiscountsForSalesInvoice(inv.id).reduce((s, d) => s + d.amount, 0));
+  const outstanding = round2(Math.max(0, total - returnsCredit - collected - settlementDiscount));
   const settlement: InvoiceSettlementState =
-    outstanding <= EPS ? "settled" : collected > EPS ? "partial" : "unpaid";
-  return { ...base, returnsCredit, collected, outstanding, settlement };
+    outstanding <= EPS ? "settled" : collected + settlementDiscount > EPS ? "partial" : "unpaid";
+  return { ...base, returnsCredit, collected, settlementDiscount, outstanding, settlement };
 }
 
 export function salesInvoiceFinancials(

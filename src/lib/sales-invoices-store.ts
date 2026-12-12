@@ -46,6 +46,7 @@ import type {
 } from "@/types/approval-workflow";
 // Function-level use only (sales-returns-store imports this module).
 import { listSalesReturns } from "@/lib/sales-returns-store";
+import { postedDiscountsForSalesInvoice } from "@/lib/settlement-discounts-store";
 import { getWarehouseById } from "@/lib/warehouses-store";
 import type {
   SalesInvoiceFormValues,
@@ -763,6 +764,9 @@ export function cancelSalesInvoice(id: string): SalesInvoiceRecord {
     }
     if (blocked.receipts.length > 0) {
       throw new SalesInvoiceError("cancel-has-receipts");
+    }
+    if (postedDiscountsForSalesInvoice(existing.id).length > 0) {
+      throw new SalesInvoiceError("cancel-has-discounts");
     }
   
     // posted → reverse settlement first (fail closed), then stock.

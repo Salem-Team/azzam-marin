@@ -120,6 +120,8 @@ const ENTITY_LABELS: Record<string, { en: string; ar: string }> = {
   expense: { en: "Expense", ar: "مصروف" },
   "expense-type": { en: "Expense type", ar: "نوع مصروف" },
   "purchase-return": { en: "Purchase return", ar: "مرتجع مشتريات" },
+  "settlement-discount": { en: "Settlement discount", ar: "خصم سداد" },
+  "treasury-voucher": { en: "Deposit / withdrawal", ar: "توريد / صرف" },
   "bank-account": { en: "Bank account", ar: "حساب بنكي" },
   fiscal_year: { en: "Fiscal year", ar: "سنة مالية" },
   fiscal_close: { en: "Fiscal close", ar: "إقفال السنة" },

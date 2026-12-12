@@ -57,6 +57,7 @@ import type {
 } from "@/types/finance";
 
 import { announceEntityWrite } from "@/lib/cross-tab-sync";
+import { postedDiscountsForSalesInvoice, postedSettlementDiscounts } from "@/lib/settlement-discounts-store";
 import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 
 export const RECEIPTS_PAYMENTS_STORAGE_KEY =
@@ -268,7 +269,9 @@ export function salesInvoiceReceiptOutstanding(invoiceId: string): number {
   const total = salesInvoiceTotal(inv);
   const returned = returnCreditForSalesInvoice(inv.id, inv.customerId);
   const allocated = allocatedReceiptsForSalesInvoice(inv.id);
-  return Math.max(0, total - returned - allocated);
+  // TA3-SDS-01: a posted discount allowed linked to the invoice settles that part.
+  const discounted = postedDiscountsForSalesInvoice(inv.id).reduce((s, d) => s + d.amount, 0);
+  return Math.max(0, total - returned - allocated - discounted);
 }
 
 /** Posted vouchers of one kind for a party + currency that are not linked to an invoice. */
@@ -283,6 +286,11 @@ function unlinkedPostedTotal(
     if (v.currency !== currency) continue;
     if (kind === "receipt" ? v.salesInvoiceId : v.purchaseInvoiceId) continue;
     sum += v.amount;
+  }
+  // TA3-SDS: unlinked settlement discounts join the same FIFO pool.
+  for (const d of postedSettlementDiscounts({ kind: kind === "receipt" ? "allowed" : "earned", partyId })) {
+    if (d.currency !== currency || d.salesInvoiceId || d.purchaseInvoiceId) continue;
+    sum += d.amount;
   }
   return sum;
 }

@@ -13,6 +13,8 @@ import {
   cashboxDetailsHref,
   expenseDetailsHref,
   purchaseReturnDetailsHref,
+  settlementDiscountDetailsHref,
+  treasuryVoucherDetailsHref,
   customerDetailsHref,
   fiscalYearDetailsHref,
   goodsReceiptsHref,
@@ -93,6 +95,8 @@ const MODULE_BY_ENTITY: Record<string, AuditModule> = {
   cashbox: "finance",
   expense: "finance",
   "expense-type": "finance",
+  "settlement-discount": "finance",
+  "treasury-voucher": "finance",
   "bank-account": "finance",
   fiscal_year: "finance",
   fiscal_close: "finance",
@@ -352,6 +356,10 @@ export function auditRecordHref(entityType: string, entityId: string, ctx: Audit
       return expenseDetailsHref(id);
     case "purchase-return":
       return purchaseReturnDetailsHref(id);
+    case "settlement-discount":
+      return settlementDiscountDetailsHref(id);
+    case "treasury-voucher":
+      return treasuryVoucherDetailsHref(id);
     case "bank-account":
       return bankAccountDetailsHref(id);
     case "fiscal_year":

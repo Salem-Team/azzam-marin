@@ -6,6 +6,7 @@ import {
   Building2,
   Calculator,
   HandCoins,
+  BadgePercent,
   ChartBar,
   ChartColumnIncreasing,
   ChartNoAxesCombined,
@@ -341,6 +342,20 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
         icon: HandCoins,
         labelKey: "nav.item.expenses",
         permissionKey: "finance.expenses.view",
+      },
+      {
+        id: "settlement-discounts",
+        href: "/settlement-discounts",
+        icon: BadgePercent,
+        labelKey: "nav.item.settlement-discounts",
+        permissionKey: "finance.discounts.view",
+      },
+      {
+        id: "treasury-vouchers",
+        href: "/treasury-vouchers",
+        icon: ArrowLeftRight,
+        labelKey: "nav.item.treasury-vouchers",
+        permissionKey: "finance.treasury_vouchers.view",
       },
       {
         id: "customer-balances",

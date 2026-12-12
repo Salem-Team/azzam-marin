@@ -71,6 +71,7 @@ const CATEGORY_KEY: Record<CashFlowCategory, FinanceHubKey> = {
   payment: "fh.cat.payment",
   financing: "fh.cat.financing",
   adjustment: "fh.cat.adjustment",
+  general: "fh.cat.general",
   transfer: "fh.cat.transfer",
 };
 
@@ -79,6 +80,7 @@ const CATEGORY_TONE: Record<CashFlowCategory, "approved" | "purchase" | "inTrans
   payment: "purchase",
   financing: "inTransit",
   adjustment: "inventory",
+  general: "inventory",
   transfer: "finance",
 };
 
@@ -87,6 +89,7 @@ const CATEGORY_COLOR: Record<CashFlowCategory, string> = {
   payment: AM_CHART_PALETTE.negative,
   financing: AM_CHART_PALETTE.primary,
   adjustment: AM_CHART_PALETTE.muted,
+  general: AM_CHART_PALETTE.warning,
   transfer: AM_CHART_PALETTE.secondary,
 };
 

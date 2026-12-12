@@ -72,6 +72,8 @@ const ROLE_PERMISSIONS: Record<Exclude<DemoPersonaId, "all">, readonly string[]>
       "finance.banks.view",
       "finance.payments.view",
       "finance.expenses.view",
+      "finance.discounts.view",
+      "finance.treasury_vouchers.view",
       "finance.customer_balances.view",
       "finance.supplier_balances.view",
       "reports.financial.view",

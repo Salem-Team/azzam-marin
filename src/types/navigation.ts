@@ -36,6 +36,8 @@ export type NavItemId =
   | "bank-accounts"
   | "receipts-payments"
   | "expenses"
+  | "settlement-discounts"
+  | "treasury-vouchers"
   | "customer-balances"
   | "supplier-balances"
   | "fiscal-years"

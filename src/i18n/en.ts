@@ -101,6 +101,8 @@ export const en: Record<TranslationKey, string> = {
   "nav.item.bank-accounts": "Bank Accounts",
   "nav.item.receipts-payments": "Receipts & Payments",
   "nav.item.expenses": "Expenses",
+  "nav.item.settlement-discounts": "Settlement discounts",
+  "nav.item.treasury-vouchers": "Deposits & withdrawals",
   "nav.item.customer-balances": "Customer Balances",
   "nav.item.supplier-balances": "Supplier Balances",
   "nav.item.fiscal-years": "Fiscal Years",

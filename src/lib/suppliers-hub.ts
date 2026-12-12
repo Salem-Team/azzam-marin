@@ -26,6 +26,7 @@ import {
 } from "@/lib/purchase-invoices-store";
 import { listPurchaseOrders, purchaseOrderTotal } from "@/lib/purchase-orders-store";
 import { postedPurchaseReturnCredits } from "@/lib/purchase-returns-store";
+import { postedSettlementDiscounts } from "@/lib/settlement-discounts-store";
 import { listReceiptsPayments } from "@/lib/receipts-payments-store";
 import type { ReceiptPaymentRecord } from "@/types/finance";
 import type { PurchaseInvoiceRecord, PurchaseInvoiceStatus } from "@/types/purchase-invoice";
@@ -843,7 +844,7 @@ export function buildSupplierProfile(
 export interface StatementEntry {
   id: string;
   date: string;
-  kind: "invoice" | "payment" | "return";
+  kind: "invoice" | "payment" | "return" | "discount";
   number: string;
   currency: Currency;
   /** Purchase invoice amount — increases what we owe. */
@@ -910,7 +911,20 @@ export function buildSupplierStatement(supplierId: string, period: HubPeriod): C
       refNumber: getPurchaseInvoiceById(r.invoiceId)?.number ?? null,
     });
   }
-  const kindOrder = { invoice: 0, payment: 1, return: 2 } as const;
+  // TA3-SDS-02 — discounts earned reduce what is owed, like a payment (no cash).
+  for (const d of postedSettlementDiscounts({ kind: "earned", partyId: supplierId })) {
+    raw.push({
+      id: d.id,
+      date: d.documentDate,
+      kind: "discount",
+      number: d.number,
+      currency: d.currency,
+      purchases: 0,
+      payments: round2(d.amount),
+      refNumber: d.purchaseInvoiceId ? (getPurchaseInvoiceById(d.purchaseInvoiceId)?.number ?? null) : null,
+    });
+  }
+  const kindOrder = { invoice: 0, payment: 1, return: 2, discount: 3 } as const;
   raw.sort(
     (a, b) =>
       a.date.localeCompare(b.date) || kindOrder[a.kind] - kindOrder[b.kind] || a.number.localeCompare(b.number),

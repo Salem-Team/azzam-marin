@@ -35,6 +35,7 @@
 
 import { listBrands } from "@/lib/brands-store";
 import { getCustomerById } from "@/lib/customers-store";
+import { listSettlementDiscounts } from "@/lib/settlement-discounts-store";
 import { listExpenses } from "@/lib/expenses-store";
 import { listImportShipments } from "@/lib/import-shipments-store";
 import { listLinksForItem } from "@/lib/item-suppliers-store";
@@ -581,13 +582,22 @@ function costGapsOf(facts: readonly ProfitFact[]): CostGapRow[] {
 /* ─────────────────────────── Net profit ─────────────────────────── */
 
 /**
- * Net profit = gross profit − posted operating expenses (TA-11-03 "per the data
- * recorded in the system", Annex 03 TA3-EXP-08). Company level only: a scoped
+ * Net profit = gross profit − posted operating expenses − discounts allowed +
+ * discounts earned (TA-11-03 "per the data recorded in the system", Annex 03
+ * TA3-EXP-08, TA3-SDS-04 / DEC-TA3-SDS-PL). Company level only: a scoped
  * view never subtracts company expenses (TA2-PFI-02-05). Never invented when
  * cost is incomplete or an expense cannot be converted (TA2-PFI-AC-05).
  */
 export type NetProfitStatus =
-  | { available: true; expenses: number; expenseCount: number; netProfit: number }
+  | {
+      available: true;
+      expenses: number;
+      expenseCount: number;
+      /** Settlement discounts in the period (TA3-SDS-04), report currency. */
+      discountsAllowed: number;
+      discountsEarned: number;
+      netProfit: number;
+    }
   | { available: false; reason: "scoped" | "cost_incomplete" | "expense_fx"; expenses: number | null };
 
 export interface ExpenseTotal {
@@ -616,6 +626,22 @@ export function postedExpensesIn(from: string, to: string, currency: ReportCurre
   return { amount: fxMissing > 0 ? null : round2(amount), count, fxMissing };
 }
 
+/** Posted settlement discounts in [from, to], report currency; null when a rate is missing. */
+export function postedDiscountsIn(
+  from: string,
+  to: string,
+  currency: ReportCurrency,
+): { allowed: number; earned: number } | null {
+  const out = { allowed: 0, earned: 0 };
+  for (const d of listSettlementDiscounts()) {
+    if (d.status !== "posted" || d.documentDate < from || d.documentDate > to) continue;
+    const v = toReportCurrency(d.amount, d.currency, d.documentDate, currency);
+    if (v == null) return null;
+    out[d.kind] += v;
+  }
+  return { allowed: round2(out.allowed), earned: round2(out.earned) };
+}
+
 export function netProfitStatus(
   totals: Pick<ProfitTotals, "costIncomplete" | "grossProfit">,
   scope: { from: string; to: string; currency: ReportCurrency; scoped: boolean },
@@ -626,11 +652,15 @@ export function netProfitStatus(
     return { available: false, reason: "cost_incomplete", expenses: exp.amount };
   }
   if (exp.amount == null) return { available: false, reason: "expense_fx", expenses: null };
+  const disc = postedDiscountsIn(scope.from, scope.to, scope.currency);
+  if (disc == null) return { available: false, reason: "expense_fx", expenses: exp.amount };
   return {
     available: true,
     expenses: exp.amount,
     expenseCount: exp.count,
-    netProfit: round2(totals.grossProfit - exp.amount),
+    discountsAllowed: disc.allowed,
+    discountsEarned: disc.earned,
+    netProfit: round2(totals.grossProfit - exp.amount - disc.allowed + disc.earned),
   };
 }
 

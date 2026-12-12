@@ -51,6 +51,7 @@ import type {
 import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 // Cycle is safe: only called inside functions, never at module evaluation.
 import { postedPurchaseReturnsForInvoice } from "@/lib/purchase-returns-store";
+import { postedDiscountsForPurchaseInvoice } from "@/lib/settlement-discounts-store";
 
 export const PURCHASE_INVOICES_STORAGE_KEY =
   "azzam-marine:purchase-invoices:v1";
@@ -1167,6 +1168,9 @@ export function voidPurchaseInvoice(id: string): PurchaseInvoiceRecord {
     // Refuse before any side effect (settlement reversal) — D1.
     if (postedPurchaseReturnsForInvoice(existing.id).length > 0) {
       throw new PurchaseInvoiceError("has-returns");
+    }
+    if (postedDiscountsForPurchaseInvoice(existing.id).length > 0) {
+      throw new PurchaseInvoiceError("has-discounts");
     }
     if (purchaseInvoiceActiveGoodsReceiptIds(existing).length > 0) {
       throw new PurchaseInvoiceError("goods-received");

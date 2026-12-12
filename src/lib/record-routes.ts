@@ -244,6 +244,15 @@ export function receiptPaymentDetailsHref(id: string): string {
 }
 
 /** Purchase return to supplier (Annex 03 TA3-PRT-06). */
+/** Settlement discount record (TA3-SDS). */
+export function treasuryVoucherDetailsHref(id: string): string {
+  return `/treasury-vouchers/${encodeURIComponent(id)}`;
+}
+
+export function settlementDiscountDetailsHref(id: string): string {
+  return `/settlement-discounts/${encodeURIComponent(id)}`;
+}
+
 export function purchaseReturnDetailsHref(id: string): string {
   return `/purchase-returns/${encodeURIComponent(id)}`;
 }

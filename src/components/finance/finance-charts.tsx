@@ -218,6 +218,8 @@ export function CashPositionCard({ summary, action }: { summary: CashFlowSummary
   ];
   if (Math.abs(financingNet) > 0.004) rows.push({ id: "financing", label: tfh(locale, "fh.pos.financing"), value: financingNet, sign: "±" });
   if (Math.abs(adjustmentsNet) > 0.004) rows.push({ id: "adjustments", label: tfh(locale, "fh.pos.adjustments"), value: adjustmentsNet, sign: "±" });
+  const generalNet = summary.generalIn - summary.generalOut;
+  if (Math.abs(generalNet) > 0.004) rows.push({ id: "general", label: tfh(locale, "fh.pos.general"), value: generalNet, sign: "±" });
 
   return (
     <DashboardCard

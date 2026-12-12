@@ -260,6 +260,7 @@ export type ImportFinanceKey =
   | "pi.err.not-direct"
   | "pi.err.goods-received"
   | "pi.err.has-returns"
+  | "pi.err.has-discounts"
   | "pi.err.po-currency-mismatch"
   | "pi.err.not-commitment"
   | "ar.agingTitle"
@@ -718,6 +719,7 @@ const en: Record<ImportFinanceKey, string> = {
   "pi.err.not-direct": "Only direct invoices can be edited this way.",
   "pi.err.goods-received": "Goods were already received against this invoice. Reverse its goods receipts first, then void the invoice.",
   "pi.err.has-returns": "This invoice has posted purchase returns. Void them first.",
+  "pi.err.has-discounts": "A settlement discount is applied to this invoice. Void it first.",
   "pi.err.po-currency-mismatch": "The invoice currency must match the purchase order currency.",
   "pi.err.not-commitment": "The linked order is not a direct-invoice order.",
   "ar.agingTitle": "AR aging",
@@ -1185,6 +1187,7 @@ const ar: Record<ImportFinanceKey, string> = {
   "pi.err.not-direct": "هذا التعديل متاح للفواتير المباشرة فقط.",
   "pi.err.goods-received": "تم استلام بضاعة على هذه الفاتورة. اعكس أذونات الاستلام أولاً ثم ألغِ الفاتورة.",
   "pi.err.has-returns": "على هذه الفاتورة مرتجعات مشتريات مرحّلة. ألغِها أولاً.",
+  "pi.err.has-discounts": "على هذه الفاتورة خصم سداد مرحّل. ألغِه أولاً.",
   "pi.err.po-currency-mismatch": "يجب أن تطابق عملة الفاتورة عملة أمر الشراء.",
   "pi.err.not-commitment": "الأمر المرتبط ليس أمر فاتورة مباشرة.",
   "ar.agingTitle": "أعمار ذمم العملاء",

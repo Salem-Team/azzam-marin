@@ -392,6 +392,8 @@ function Overview() {
     financingOut: 0,
     adjustmentsIn: 0,
     adjustmentsOut: 0,
+    generalIn: 0,
+    generalOut: 0,
     transferIn: 0,
     transferOut: 0,
     inflows: 0,
