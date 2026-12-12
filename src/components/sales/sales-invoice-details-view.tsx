@@ -55,7 +55,7 @@ import { cn } from "@/lib/cn";
 import { canViewCostClass } from "@/lib/cost-visibility";
 import { getCustomerById, useCustomers } from "@/lib/customers-store";
 import { useExchangeRates } from "@/lib/exchange-rates-store";
-import { formatCount, formatDateTime, formatIsoDate, formatMoney, formatShare } from "@/lib/format";
+import { formatCount, formatDateTime, formatIsoDate, formatMoneyExact, formatShare } from "@/lib/format";
 import { useStockMovements } from "@/lib/inventory-stock-store";
 import { getItemById, useItems } from "@/lib/items-store";
 import { useReceiptsPayments } from "@/lib/receipts-payments-store";
@@ -274,8 +274,8 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
   }
 
   const { invoice: inv, fin, profit, receipts, returns, returnLines, movements } = view;
-  const money = (v: number) => formatMoney(v, inv.currency, locale);
-  const usd = (v: number) => formatMoney(v, "USD", locale);
+  const money = (v: number) => formatMoneyExact(v, inv.currency, locale);
+  const usd = (v: number) => formatMoneyExact(v, "USD", locale);
   const customer = getCustomerById(inv.customerId);
   const customerName = customer ? (locale === "ar" ? customer.nameAr || customer.nameEn : customer.nameEn || customer.nameAr) : inv.customerId;
   const wh = warehouses.find((w) => w.id === inv.warehouseId);
@@ -569,7 +569,7 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
                   <td className={TD}>
                     <StatusBadge label={r.status === "posted" ? tsih(locale, "sih.status.posted") : r.status === "void" ? (locale === "ar" ? "ملغى" : "Void") : tsih(locale, "sih.status.draft")} tone={r.status === "posted" ? "approved" : r.status === "void" ? "out" : "pending"} />
                   </td>
-                  <td className={cn(NUM, "font-bold text-[var(--am-success-600)]")} dir="ltr">{formatMoney(r.amount, r.currency, locale)}</td>
+                  <td className={cn(NUM, "font-bold text-[var(--am-success-600)]")} dir="ltr">{formatMoneyExact(r.amount, r.currency, locale)}</td>
                 </RecordTableRow>
               ))}
             </tbody>
@@ -619,7 +619,7 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
         bodyClassName="p-0"
         action={
           isPosted && anyEligible ? (
-            <Link href="/sales-returns" className="am-btn am-btn--secondary am-btn--sm am-focus-ring">
+            <Link href={salesReturnsHref({ invoiceId: inv.id })} className="am-btn am-btn--secondary am-btn--sm am-focus-ring">
               <Undo2 className="size-3.5" aria-hidden />
               {tsih(locale, "sih.act.return")}
             </Link>
@@ -890,7 +890,7 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
                   </button>
                 ) : null}
                 {isPosted && anyEligible ? (
-                  <Link href="/sales-returns" className={BANNER_GHOST_BUTTON_CLASS} aria-label={tsih(locale, "sih.act.return")}>
+                  <Link href={salesReturnsHref({ invoiceId: inv.id })} className={BANNER_GHOST_BUTTON_CLASS} aria-label={tsih(locale, "sih.act.return")}>
                     <Undo2 className="size-3.5" aria-hidden />
                     <span className="hidden md:inline">{tsih(locale, "sih.act.return")}</span>
                   </Link>

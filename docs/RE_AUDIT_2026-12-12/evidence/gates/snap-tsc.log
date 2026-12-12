@@ -1,0 +1,4 @@
+src/components/settings/hardware-settings-workspace.tsx(21,59): error TS2345: Argument of type '() => { barcodeScannerModel: string; labelPrinterHost: string; scaleComPort: string; cashDrawerEnabled: boolean; notes: string; }' is not assignable to parameter of type 'HardwareSettingsPatch | (() => HardwareSettingsPatch)'.
+  Type '() => { barcodeScannerModel: string; labelPrinterHost: string; scaleComPort: string; cashDrawerEnabled: boolean; notes: string; }' is not assignable to type '() => HardwareSettingsPatch'.
+    Property 'invoicePrinterName' is missing in type '{ barcodeScannerModel: string; labelPrinterHost: string; scaleComPort: string; cashDrawerEnabled: boolean; notes: string; }' but required in type 'HardwareSettingsPatch'.
+EXIT 2

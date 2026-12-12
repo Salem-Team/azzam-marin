@@ -140,18 +140,34 @@ export function updateDocumentNumbering(
   sequences: DocumentSequenceConfig[],
 ): DocumentNumberingSettings {
   hydrateDocumentNumbering();
+  const before = numbering;
   numbering = normalize({
     sequences,
     updatedAt: nowIso(),
   });
   persist();
   emit();
+  const changed = numbering.sequences.filter((s) => {
+    const b = before.sequences.find((x) => x.kind === s.kind);
+    return !b || b.prefix !== s.prefix || b.nextSequence !== s.nextSequence || b.padLength !== s.padLength;
+  });
+  const snap = (list: readonly DocumentSequenceConfig[]) =>
+    JSON.stringify(
+      Object.fromEntries(
+        changed.map((c) => {
+          const s = list.find((x) => x.kind === c.kind);
+          return [c.kind, s ? `${s.prefix} · next ${s.nextSequence} · pad ${s.padLength}` : null];
+        }),
+      ),
+    );
   logClientActivity({
     entityType: "document_numbering",
-    entityId: "default",
+    entityId: changed.length === 1 ? changed[0]!.kind : "default",
     action: "update",
-    summaryEn: "Updated document numbering prefixes and sequences",
-    summaryAr: "تحديث بادئات وسلاسل ترقيم المستندات",
+    summaryEn: `Updated document numbering${changed.length ? ` (${changed.map((c) => c.kind).join(", ")})` : ""}`,
+    summaryAr: `تحديث ترقيم المستندات${changed.length ? ` (${changed.map((c) => c.kind).join("، ")})` : ""}`,
+    detailBefore: changed.length ? snap(before.sequences) : null,
+    detailAfter: changed.length ? snap(numbering.sequences) : null,
   });
   return numbering;
 }

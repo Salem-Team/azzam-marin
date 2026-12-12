@@ -1,0 +1,46 @@
+{
+ "stocktake": {
+  "form": "BUTTON||button| ;; BUTTON||button|Periodic/Planned count o ;; BUTTON||button|Surprise/Unannounced spo ;; BUTTON|Warehouse|listbox|Main warehouse/WH-MAIN ;; BUTTON|Add warehouse|button| ;; BUTTON||button|All ledger-backed items  ;; BUTTON||button|Selected items/Items wit ;; BUTTON|Category|listbox|All categories ;; BUTTON|Manufacturer|listbox|All manufacturers ;; TEXTAREA|Notes|textarea|Team, section, reason fo ;; BUTTON||button|Cancel ;; BUTTON||button|Create session",
+  "url": "/stocktaking/stk-0001",
+  "btns": [
+   "Export variance CSV",
+   "Cancel session",
+   "Complete counting",
+   "Submit for review",
+   "Physical count",
+   "Variance review",
+   "Activity",
+   "Filter count lines"
+  ],
+  "inputs": [
+   "text|Search lines",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity"
+  ],
+  "n": 10,
+  "more": 0,
+  "step_Complete counting": [
+   "Counting marked complete."
+  ],
+  "step_Submit for review": [
+   "Session submitted for review."
+  ],
+  "step_Approve": [
+   "Session approved (frontend-local)."
+  ],
+  "step_Post adjustments": [
+   "Adjustments posted."
+  ],
+  "final": "Back to list STK-0001 Posted Periodic Main warehouse Created 12 Dec 2026, 1:36 pm Export variance CSV Lines 10 Unavailable baseline: 0 Counted 10 Remaining: 0 Matching 0 ",
+  "errors": [],
+  "shot": "shots/life3-en-stocktake.png"
+ }
+}

@@ -771,6 +771,8 @@ export function syncCatalogSellEgpFromApprovedFx(input: {
     if (item.excludeFromFxReprice) return cloneItem(item);
     if (idFilter && !idFilter.has(item.id)) return cloneItem(item);
     if (item.status !== "active") return cloneItem(item);
+    // EGP-only items (no USD sell) keep their own EGP price — USD 0 × FX wiped it (NEW-BLA-02).
+    if (!(item.sellUsd > 0)) return cloneItem(item);
     const sellEgp = Math.round(item.sellUsd * fx * 100) / 100;
     if (
       item.sellEgp === sellEgp &&

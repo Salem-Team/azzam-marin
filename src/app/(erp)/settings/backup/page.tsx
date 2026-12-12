@@ -1,5 +1,5 @@
-import { BackupRestoreWorkspace } from "@/components/settings/backup-restore-workspace";
+import { BackupHub } from "@/components/settings/backup-hub";
 
 export default function BackupSettingsPage() {
-  return <BackupRestoreWorkspace />;
+  return <BackupHub />;
 }

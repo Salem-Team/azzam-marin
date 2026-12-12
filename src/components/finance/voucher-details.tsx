@@ -42,7 +42,7 @@ import { useCashboxes } from "@/lib/cashboxes-store";
 import { cn } from "@/lib/cn";
 import type { DocumentExportModel } from "@/lib/document-export-model";
 import { listTreasuryAccounts, treasuryAccountHref, voucherAccount, voucherParty } from "@/lib/finance-hub";
-import { formatDateTime, formatIsoDate, formatMoney } from "@/lib/format";
+import { formatDateTime, formatIsoDate, formatMoneyExact } from "@/lib/format";
 import { getPurchaseInvoiceById } from "@/lib/purchase-invoices-store";
 import {
   getReceiptPaymentById,
@@ -125,7 +125,7 @@ function Details({ id }: { id: string }) {
   const isReceipt = v.type === "receipt";
   const party = voucherParty(v);
   const account = voucherAccount(v);
-  const m = (x: number) => formatMoney(x, v.currency, locale);
+  const m = (x: number) => formatMoneyExact(x, v.currency, locale);
   const shortfall = v.status === "draft" ? paymentFundingShortfall(v) : 0;
   const linkedSi = v.salesInvoiceId ? getSalesInvoiceById(v.salesInvoiceId) : undefined;
   const linkedPi = v.purchaseInvoiceId ? getPurchaseInvoiceById(v.purchaseInvoiceId) : undefined;
@@ -391,10 +391,10 @@ function Details({ id }: { id: string }) {
                         dir="ltr"
                       >
                         {mv.amount > 0 ? "+" : ""}
-                        {formatMoney(mv.amount, a.currency, locale)}
+                        {formatMoneyExact(mv.amount, a.currency, locale)}
                       </td>
                       <td className={HUB_NUM} dir="ltr">
-                        {formatMoney(mv.balanceAfter, a.currency, locale)}
+                        {formatMoneyExact(mv.balanceAfter, a.currency, locale)}
                       </td>
                     </tr>
                   ))}

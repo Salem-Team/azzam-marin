@@ -1,15 +1,17 @@
 "use client";
 
-import { FlaskConical, TriangleAlert } from "lucide-react";
+import { FlaskConical } from "lucide-react";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { ts } from "@/i18n/settings";
 import {
+  cleanLegacyDemoRecords,
   ensureDemoPackInstalled,
   useActiveWorkspace,
   useLegacyDemoRecordsPresent,
 } from "@/lib/demo-data";
+import { logClientActivity } from "@/lib/log-client-activity";
 import { useLocale } from "@/providers/locale-provider";
 
 const BAR =
@@ -21,16 +23,37 @@ const LINK =
 /**
  * Shell banner on every page:
  * - demo workspace: persistent demo label (and one-time demo pack install);
- * - real workspace with demo records left by older builds: cleanup prompt.
+ * - real workspace with demo records left by older builds: silent automatic
+ *   cleanup (no banner). Cleanup changes nothing when real documents depend on
+ *   demo records; Settings → Backup keeps the manual path for that case.
  */
 export function DemoDataBanner() {
   const { locale } = useLocale();
   const workspace = useActiveWorkspace();
   const legacy = useLegacyDemoRecordsPresent();
 
+  const cleanupTried = useRef(false);
+
   useEffect(() => {
     if (workspace === "demo") ensureDemoPackInstalled();
   }, [workspace]);
+
+  useEffect(() => {
+    if (!legacy || cleanupTried.current) return;
+    cleanupTried.current = true;
+    try {
+      const r = cleanLegacyDemoRecords();
+      logClientActivity({
+        entityType: "demo_data",
+        entityId: "legacy-cleanup",
+        action: "delete",
+        summaryEn: `Auto-removed legacy demo records: ${r.removed.invoices} invoices, ${r.removed.shipments} shipments, ${r.removed.stockRows} stock rows, ${r.removed.treasuryAccounts} opening balances`,
+        summaryAr: `حذف تلقائي لسجلات العرض القديمة: ${r.removed.invoices} فاتورة، ${r.removed.shipments} شحنة، ${r.removed.stockRows} صف مخزون، ${r.removed.treasuryAccounts} رصيد افتتاحي`,
+      });
+    } catch {
+      /* blocked by dependent real documents — left unchanged, manual path in Settings → Backup */
+    }
+  }, [legacy]);
 
   if (workspace === "demo") {
     return (
@@ -43,14 +66,5 @@ export function DemoDataBanner() {
       </div>
     );
   }
-  if (!legacy) return null;
-  return (
-    <div role="status" data-demo-banner="legacy" className={BAR}>
-      <TriangleAlert className="size-3.5 shrink-0 text-[var(--am-warning-600)]" aria-hidden />
-      <span className="min-w-0 flex-1">{ts(locale, "set.demo.legacyBanner")}</span>
-      <Link href="/settings/backup" className={LINK}>
-        {ts(locale, "set.demo.legacyAction")}
-      </Link>
-    </div>
-  );
+  return null;
 }

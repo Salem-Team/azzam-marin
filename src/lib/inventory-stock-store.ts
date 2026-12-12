@@ -39,7 +39,33 @@ export interface StockMovement {
   referenceLineId?: string;
   /** Client-side idempotency key; duplicate ops return without re-posting. */
   operationId?: string;
+  /**
+   * Sign of the movement, stamped at write time by receiveStock ("in") and
+   * issueStock ("out"). Older rows may lack it — use `movementDirection`.
+   */
+  direction?: StockMovementDirection;
   createdAt: string;
+}
+
+export type StockMovementDirection = "in" | "out";
+
+/**
+ * Definite sign of a movement, or null when an old unsigned adjustment carries
+ * no reliable signal. Never guesses from free-text wording.
+ */
+export function movementDirection(
+  m: Pick<StockMovement, "type"> &
+    Partial<Pick<StockMovement, "direction" | "referenceType" | "reason">>,
+): StockMovementDirection | null {
+  if (m.direction === "in" || m.direction === "out") return m.direction;
+  if (m.type === "receipt" || m.type === "transfer_in") return "in";
+  if (m.type === "issue" || m.type === "transfer_out") return "out";
+  const ref = (m.referenceType ?? "").toLowerCase();
+  if (ref === "goods-receipt-reversal" || ref.endsWith("-down")) return "out";
+  if (ref.endsWith("-up")) return "in";
+  const diff = /diff=([+-]?)\s*(\d+(?:\.\d+)?)/.exec(m.reason ?? "");
+  if (diff && Number(diff[2]) !== 0) return diff[1] === "-" ? "out" : "in";
+  return null;
 }
 
 type Listener = () => void;
@@ -107,6 +133,8 @@ function normalizeMovement(m: StockMovement): StockMovement {
     qty: roundStockQty(m.qty),
     createdAt: m.createdAt || nowIso(),
     referenceLineId: m.referenceLineId?.trim() || undefined,
+    direction:
+      m.direction === "in" || m.direction === "out" ? m.direction : undefined,
   };
 }
 
@@ -411,6 +439,7 @@ export function receiveStock(input: ReceiveStockInput): StockMovement {
   setBalance(input.warehouseId, input.itemId, next);
   const movement = pushMovement({
     type,
+    direction: "in",
     warehouseId: input.warehouseId,
     toWarehouseId: input.toWarehouseId,
     itemId: input.itemId,
@@ -475,6 +504,7 @@ export function issueStock(input: IssueStockInput): StockMovement {
   setBalance(input.warehouseId, input.itemId, current - qty);
   const movement = pushMovement({
     type,
+    direction: "out",
     warehouseId: input.warehouseId,
     toWarehouseId: input.toWarehouseId,
     itemId: input.itemId,
@@ -614,6 +644,7 @@ export function transferStock(input: TransferStockInput): {
 
   const out = pushMovement({
     type: "transfer_out",
+    direction: "out",
     warehouseId: input.fromWarehouseId,
     toWarehouseId: input.toWarehouseId,
     itemId: input.itemId,
@@ -625,6 +656,7 @@ export function transferStock(input: TransferStockInput): {
   });
   const inbound = pushMovement({
     type: "transfer_in",
+    direction: "in",
     warehouseId: input.toWarehouseId,
     itemId: input.itemId,
     qty,

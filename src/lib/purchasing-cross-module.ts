@@ -8,6 +8,7 @@ import { isoDateInRange } from "@/lib/date-range";
 import { listGoodsReceipts } from "@/lib/goods-receipts-store";
 import { listImportShipments } from "@/lib/import-shipments-store";
 import { getItemById } from "@/lib/items-store";
+import { purchaseDocumentRef } from "@/lib/purchase-document-ref";
 import { listPurchaseInvoices } from "@/lib/purchase-invoices-store";
 import {
   getPurchaseOrderById,
@@ -263,7 +264,9 @@ export function buildPurchaseReceiptReport(opts: {
     const supplier = po ? getSupplierById(po.supplierId) : undefined;
     const wh = getWarehouseById(gr.warehouseId);
     const totalQty = gr.lines.reduce((s, l) => s + l.quantity, 0);
-    const hay = `${gr.number} ${po?.number ?? ""} ${supplier?.nameEn ?? ""} ${supplier?.nameAr ?? ""} ${wh?.code ?? ""}`.toLowerCase();
+    // CR-PI-03: show the purchase invoice that carries the order.
+    const ref = purchaseDocumentRef(gr.purchaseOrderId, po?.number);
+    const hay = `${gr.number} ${ref?.number ?? ""} ${po?.number ?? ""} ${supplier?.nameEn ?? ""} ${supplier?.nameAr ?? ""} ${wh?.code ?? ""}`.toLowerCase();
     if (q && !hay.includes(q)) continue;
     rows.push({
       key: gr.id,
@@ -271,7 +274,7 @@ export function buildPurchaseReceiptReport(opts: {
       receiptNumber: gr.number,
       receiptDate: gr.receiptDate,
       purchaseOrderId: gr.purchaseOrderId,
-      purchaseOrderNumber: po?.number ?? gr.purchaseOrderId,
+      purchaseOrderNumber: ref?.number ?? po?.number ?? gr.purchaseOrderId,
       supplierId: po?.supplierId ?? "",
       supplierNameEn: supplier?.nameEn ?? "",
       supplierNameAr: supplier?.nameAr ?? "",
@@ -280,7 +283,7 @@ export function buildPurchaseReceiptReport(opts: {
       lineCount: gr.lines.length,
       totalQty,
       href: goodsReceiptsHref({ highlight: gr.id, po: gr.purchaseOrderId }),
-      poHref: purchaseOrderDetailsHref(gr.purchaseOrderId),
+      poHref: ref?.href ?? purchaseOrderDetailsHref(gr.purchaseOrderId),
     });
   }
   return rows.sort((a, b) => b.receiptDate.localeCompare(a.receiptDate));

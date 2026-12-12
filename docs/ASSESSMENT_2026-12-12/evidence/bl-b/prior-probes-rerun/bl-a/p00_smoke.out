@@ -1,0 +1,4 @@
+PASS [SMOKE] stock A :: expected=100 actual=100
+PASS [SMOKE] cash USD :: expected=1000 actual=1000
+
+SUMMARY: 2/2 pass, 0 fail

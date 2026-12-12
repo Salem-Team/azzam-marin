@@ -1,0 +1,244 @@
+{
+ "mobile-drawer-en": {
+  "bottomNav": 1,
+  "bottomLabels": [
+   "",
+   "Inventory",
+   "Sales",
+   "Purchasing[TRUNC]",
+   "Suppliers",
+   "More"
+  ],
+  "drawerOpen": true,
+  "drawerModal": "true",
+  "drawerLinks": 52,
+  "drawerSide": "left",
+  "drawerLinksExpanded": 52,
+  "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[role=dialog]:visible').last().locator('a[href=\\'/customers\\']').first()\n    - locator resolved to <a href=\"/customers\" class=\"group relative flex min-h-[36px] "
+ },
+ "mobile-drawer-ar": {
+  "bottomNav": 1,
+  "bottomLabels": [
+   "",
+   "المخزون",
+   "المبيعات",
+   "المشتريات",
+   "الموردين",
+   "المزيد"
+  ],
+  "drawerOpen": true,
+  "drawerModal": "true",
+  "drawerLinks": 52,
+  "drawerSide": "right",
+  "drawerLinksExpanded": 52,
+  "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[role=dialog]:visible').last().locator('a[href=\\'/customers\\']').first()\n    - locator resolved to <a href=\"/customers\" class=\"group relative flex min-h-[36px] "
+ },
+ "global-search-en": {
+  "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('header').getByText('Search item / part number / supplier…').first()\n"
+ },
+ "global-search-ar": {
+  "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('header button').first()\n    - locator resolved to <button type=\"button\" title=\"فتح قائمة التنقل\" aria-label=\"فتح قائمة التنقل\" class=\"am-topbar-control inline-f"
+ },
+ "items-list-en": {
+  "rows0": 10,
+  "pager": "19 results",
+  "rowsSearch": 1,
+  "searchRowText": " Mercury Air Filter 8M فلتر هواء ميركوري 8M ITM-8M-AF · 8M-45678 · OEM 8M0084472",
+  "emptySearchText": "No warehouse balance",
+  "nextEnabled": true,
+  "page2FirstRow": "\t\nYanmar Oil Filter 6LY2\nفلتر ",
+  "paginationChanges": true,
+  "sortableHeaders": 0,
+  "sortMenu": [
+   "Recently updated",
+   "SKU A–Z",
+   "SKU Z–A",
+   "Name A–Z",
+   "Name Z–A"
+  ],
+  "rowsBelowMin": 6
+ },
+ "items-list-ar": {
+  "rows0": 10,
+  "pager": "19 نتيجة",
+  "rowsSearch": 1,
+  "searchRowText": " فلتر هواء ميركوري 8M Mercury Air Filter 8M ITM-8M-AF · 8M-45678 · OEM 8M0084472",
+  "emptySearchText": "لا توجد سجلات مطابقة للتصفية الحالية.",
+  "nextEnabled": true,
+  "page2FirstRow": "\t\nفلتر زيت يانمار 6LY2\nYanmar ",
+  "paginationChanges": true,
+  "sortableHeaders": 0,
+  "sortMenu": [
+   "الأحدث تحديثًا",
+   "الكود أ–ي",
+   "الكود ي–أ",
+   "الاسم أ–ي",
+   "الاسم ي–أ"
+  ]
+ },
+ "export-items-filtered": {
+  "visibleRows": 3,
+  "visibleCount": "3 results",
+  "menu": []
+ },
+ "export-sales-invoices-filtered": {
+  "shown": "6 of 37",
+  "menu": []
+ },
+ "import-honesty": {
+  "pages": {
+   "/items": "Import items (CSV) Bulk import (~5,000 items) runs in the browser; durable multi-user import needs backend (CR-SCALE-01). Download template Choose CSV Duplicate item code",
+   "/spare-parts": "Import spare parts Download template Choose CSV file When a part number already exists Skip Update Reject Saved in this browser only — not shared with other users or devi",
+   "/suppliers": "Import suppliers Supplier import is not available yet — the field map has not been approved (DEC-TA2-XIE-ENT). Add suppliers from the form; export works from the current ",
+   "/customers": "Import customers Choose CSV file Download template Cancel Import customers",
+   "/sales-invoices": "Import Sales invoices cannot be imported. Each invoice issues stock and settles cash or receivables when posted, so it must be created and posted here. Close",
+   "/purchase-invoices": "Import Purchase invoice import is not available yet. Create invoices from New invoice.",
+   "/quotations": "Import Quotation import is not available. Each quotation is built from the catalog so items, prices and totals are checked. Close",
+   "/stock-transfers": "Import Transfer import is not available yet. Each transfer must be posted from the transfer form so both warehouse balances are checked and updated together. Close",
+   "/exchange-rates": "Import Importing exchange rates is not available. Each approved rate is entered here so it carries its effective date, recording time and user. No bank or market feed is ",
+   "/import-shipments": "Import Importing shipments from a file is not available yet. Create shipments with “New shipment” or from a purchase order. Close"
+  }
+ },
+ "date-range-sales-invoices": {
+  "before": "37 of 37",
+  "labelBefore": "",
+  "after": "2 of 2",
+  "labelAfter": "",
+  "rowDates": [
+   "12 Dec 2026",
+   "9 Dec 2026"
+  ]
+ },
+ "date-range-ar": {
+  "trig": "اختيار الفترة الزمنية",
+  "presets": [
+   "فترات سريعة",
+   "تقويم",
+   "ربع سنوي",
+   "سنة مالية",
+   "اليوم",
+   "أمس",
+   "آخر 7 أيام",
+   "آخر 30 يومًا",
+   "الشهر الحالي",
+   "الشهر الماضي",
+   "الربع الحالي",
+   "الربع السابق",
+   "السنة الحالية",
+   "السنة المالية",
+   "اليوم",
+   "أمس"
+  ]
+ },
+ "row-navigation": {
+  "checks": [
+   {
+    "route": "/sales-invoices",
+    "rowText": "SI-REF-035 2 items · USD Red Sea Yacht Club 4 Dec 2026 Credi",
+    "href": "/sales-invoices/si-ref-035",
+    "landed": "/sales-invoices",
+    "matchesHref": false,
+    "recordShowsRowKey": true
+   },
+   {
+    "route": "/customers",
+    "rowText": "R Red Sea Yacht Club CUS-REDSEA · EG Active +20-65-350-4400 ",
+    "href": "/customers/cus-red-sea",
+    "landed": "/customers",
+    "matchesHref": false,
+    "recordShowsRowKey": true
+   },
+   {
+    "route": "/suppliers",
+    "rowText": "B Bosch Marine Electrical SUP-BOSCH · Germany Active USD 0 U",
+    "href": "/suppliers/sup-bosch",
+    "landed": "/suppliers",
+    "matchesHref": false,
+    "recordShowsRowKey": true
+   },
+   {
+    "route": "/items",
+    "rowText": " Caterpillar Fuel Filter فلتر وقود كاتربيلر ITM-CAT-FF · CAT",
+    "href": "/items/ITM-CAT-FF",
+    "landed": "/items",
+    "matchesHref": false,
+    "recordShowsRowKey": true
+   },
+   {
+    "route": "/import-shipments",
+    "rowText": "ISH-REF-003 MSCU-003 · 1 lines Yanmar Co., Ltd. Maersk Yokoh",
+    "href": "/import-shipments/ish-ref-003",
+    "landed": "/import-shipments",
+    "matchesHref": false,
+    "recordShowsRowKey": true
+   },
+   {
+    "route": "/warehouses",
+    "rowText": "Used parts WH-USED · Used parts 0 0 0% — — — 0/0 — Active ",
+    "href": "/warehouses/wh-used",
+    "landed": "/warehouses",
+    "matchesHref": false,
+    "recordShowsRowKey": true
+   }
+  ]
+ },
+ "am55-toast-si-post-cancel": {
+  "postBtn": 1,
+  "postConfirm": "Post invoice · SI-REF-037 Issues 157 units from Main warehouse. Adds USD 1,325 to the customer's receivable. A posted invoice cannot be edit",
+  "afterPost": [
+   "Insufficient stock to post."
+  ],
+  "after4s": [
+   "Insufficient stock to post."
+  ],
+  "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('main').getByRole('button', { name: /^Cancel invoice|^Cancel$/ }).first()\n    - locator resolved to <button type=\"button\" aria-label=\"Cancel invoice\" class=\"am-f"
+ },
+ "am10-second-save": {
+  "edit": 1,
+  "first": [
+   "Draft updated"
+  ],
+  "second": [
+   "Draft updated"
+  ],
+  "dialogOpen": 0,
+  "qtyShown": "no conflict text"
+ },
+ "am40-bulk-apply-confirm": {
+  "apply": 0
+ },
+ "dashboard-am17-am54-am30": {
+  "netProfitLabel": true,
+  "grossLabel": false,
+  "fx": "Last update:",
+  "stale": false,
+  "fxBlock": "Exchange Rates | View All |  | US Dollar |  | 48.50 EGP |  | 0.15 |  | 15 Dec 2025 |  | 48.35 EGP |  | 0.15 |  | 1 Dec 2025 |  | 48.20 EGP |  | 0.00 |  | Last update: | 1 Jan 2026, 2:00 am"
+ },
+ "backup-am36": {
+  "browserOnly": [
+   "Protect and recover the data saved on this device",
+   "in this browser",
+   "Downloaded from this device",
+   "Download every ERP data set stored in this browser as one CSV file.",
+   "Restore from a backup file made here. Current data on this device is replaced."
+  ]
+ },
+ "not-found": {
+  "recordStatus": 200,
+  "recordText": "Invoice not found |  | Sales invoices",
+  "routeStatus": 404,
+  "routeText": "AZZAM MARINE ERP |  | 404 | Page not found |  | This route is not available in the system. |  | Dashboard | Back"
+ },
+ "page-focus-ring": {
+  "ringVisible": "20/20",
+  "noRing": []
+ },
+ "am51-focus-shot": {
+  "active": {
+   "inside": true,
+   "label": "Save & add another",
+   "inert": true,
+   "ariaHiddenSiblings": 1
+  }
+ }
+}

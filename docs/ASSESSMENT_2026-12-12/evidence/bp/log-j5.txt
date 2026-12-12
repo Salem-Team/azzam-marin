@@ -1,0 +1,59 @@
+PASS S1 receive 50 into WA (duplicate op id ignored) | exp=50 act=50
+PASS S2 stock inquiry: item on hand (ledger) 50 | exp=50 act=50
+PASS S3 stock inquiry: on-hand source = ledger | exp="ledger" act="ledger"
+PASS S4 opening balance after receipts: allowed? (one-per wh/item) | exp="throw invalid-qty" act="throw invalid-qty" | zero qty
+PASS S5 transfer 20: WA 30 | exp=30 act=30
+PASS S6 transfer 20: WB 20 (duplicate submission ignored) | exp=20 act=20
+PASS S7 transfer conserves total 50 | exp=50 act=50
+PASS S8 transfer more than available (WB 25 > 20) refused | exp="throw insufficient-stock" act="throw insufficient-stock"
+PASS S9 transfer to same warehouse refused | exp="throw any" act="throw same-warehouse"
+PASS S10 failed transfers leave WA 30 / WB 20 | exp="30/20" act="30/20"
+PASS S11 issue 5: WA 25 (duplicate ignored) | exp=25 act=25
+PASS S12 over-issue 26 > 25 refused | exp="throw insufficient-stock" act="throw insufficient-stock"
+PASS S13 negative qty issue refused | exp="throw any" act="throw invalid-qty"
+PASS S14 stocktaking snapshot systemQty 20 | exp=20 act=20
+PASS S15 approve already-approved session refused | exp="throw invalid-transition" act="throw invalid-transition"
+PASS S16 approval does not move stock (WB 20) | exp=20 act=20
+PASS S17 sale between count and post: WB 17 | exp=17 act=17
+PASS S18 stocktaking applied | exp="applied" act="applied"
+PASS S19 variance at count: WB after post = live 17 + (18 − 20) = 15 (post-count sale kept) | exp=15 act=15
+PASS S20 re-apply idempotent | exp=15 act=15
+PASS S21 cancel applied session refused | exp="throw invalid-transition" act="throw invalid-transition"
+PASS S22 variance report: snapshot 20 / physical 18 | exp="20/18" act="20/18"
+FAIL S23 variance report: posted adjustment of applied session = −2 (as posted) | exp=-2 act=null | stocktaking-integration buildLineReconciliationBreakdown
+PASS S24 variance report: posting status applied | exp="applied" act="applied"
+PASS S25 variance report line | exp="(info)" act="{\"key\":\"stk-0001:stl-0001\",\"sessionId\":\"stk-0001\",\"sessionNumber\":\"STK-0001\",\"warehouseId\":\"wh-0006\",\"itemId\":\"item-020\",\"itemCode\":\"ITM-B2-J\",\"nameEn\":\"Item ITM-B2-J\",\"nameAr\":\"صنف ITM-B2-J\",\"snapshotQty\":20,\"postSnapshotMovementCount\":1,\"postSnapshotNetQty\":-3,\"expectedCurrentQty\":17,\"physicalQty\":18,\"finalAdjustmentQty\":null,\"reviewStatus\":\"approved\",\"postingStatus\":\"applied\",\"sessionHref\":\"/st"
+PASS S26 surprise session snapshot WA 25 | exp=25 act=25
+PASS S27 surprise count +1 posted: WA 26 | exp=26 act=26
+PASS S28 apply cancelled session refused | exp="throw any" act="throw invalid-transition"
+PASS S29 cancelled session moves nothing: WA 26 | exp=26 act=26
+PASS S30 adjust WA to counted 22 | exp=22 act=22
+PASS S31 adjust-down below zero refused | exp="throw insufficient-stock" act="throw insufficient-stock"
+FAIL S32 timezone: receipt at local 2026-11-10 01:00 appears in report day 2026-11-10 | exp=1 act=0 | inventory-reports-hub buildLedger: date = createdAt.slice(0,10) (UTC day), not local day
+PASS S33 item-level ledger: live WA equals Σ independent ops | exp=23 act=23
+PASS S34 item-level ledger: live WB equals Σ independent ops | exp=17 act=17
+PASS S35 ledger level: Σ signed movements = Σ balances | exp=40 act=40
+PASS S36 hub report WA: opening 30 | exp=30 act=30
+PASS S37 hub report WA: in 1 | exp=1 act=1
+PASS S38 hub report WA: out 9 | exp=9 act=9
+PASS S39 hub report WA: opening+in−out = expected closing 22 | exp=22 act=22
+PASS S40 hub report WA: warehouse in/out | exp="1/9" act="1/9"
+PASS S41 hub report WB: opening 20 | exp=20 act=20
+PASS S42 hub report WB: in 0 | exp=0 act=0
+PASS S43 hub report WB: out 5 | exp=5 act=5
+PASS S44 hub report WB: opening+in−out = expected closing 15 | exp=15 act=15
+PASS S45 hub report WB: warehouse in/out | exp="0/5" act="0/5"
+PASS S46 item report (all WH) opening | exp=50 act=50
+PASS S47 item report (all WH) closing | exp=37 act=37
+PASS S48 item report opening + in − out = closing | exp=37 act=37
+PASS S49 item report issues in period (5 manual + 3 sale) | exp=8 act=8
+PASS S50 hub (all WH, month) opening 0 | exp=0 act=0
+PASS S51 hub (all WH, month) qty = live total | exp=40 act=40
+PASS S52 hub (all WH, month) opening+in−out = live total | exp=40 act=40
+PASS S53 value report: qty × cost 10 USD | exp=400 act=400
+PASS S54 movement report WB rows | exp="(info)" act=4
+PASS S55 movement report newest WB balanceAfter = live WB | exp=17 act=17
+PASS S56 adjustment report: 4 adjustments (stk −2, stk +1, adj −4, adj +2) | exp=4 act=4
+PASS S57 adjustment report: decreases 6 / increases 3 | exp="6/3" act="6/3"
+PASS S58 adjustment report newest WB row balanceAfter = 17 | exp=17 act=17
+== J5: 54/56 passed; 0 blocked

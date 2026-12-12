@@ -1,0 +1,15 @@
+{
+ "customers_noReload": {
+  "tabBRecordSurvives": false,
+  "tabARecord": "cus-0003"
+ },
+ "salesInvoices_withBridgeReload": {
+  "tabBVisibleAfterReload": true
+ },
+ "quotations_noReload": {
+  "tabBRecordSurvives": false,
+  "tabANumber": "QT-2026-0001",
+  "tabBNumber": "QT-2026-0001",
+  "duplicateNumberAcrossTabs": true
+ }
+}

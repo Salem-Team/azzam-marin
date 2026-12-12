@@ -475,9 +475,10 @@ describe("stocktaking-store", () => {
     session = approveStocktakingSession(session.id);
     session = applyStocktakingSession(session.id);
     assert.equal(session.status, "applied");
-    // Adj = physical(10) − live(12) = −2 → balance returns to counted physical
-    assert.equal(getStockQty(wh.id, item.id), 10);
-    assert.equal(session.lines[0]?.applyAdjustmentQty, -2);
+    // Variance at count (AM-32): physical(10) − snapshot(10) = 0 → the later
+    // receipt is kept, not undone
+    assert.equal(getStockQty(wh.id, item.id), 12);
+    assert.equal(session.lines[0]?.applyAdjustmentQty, 0);
   });
 
   it("supports cancel + immutability", () => {

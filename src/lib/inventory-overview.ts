@@ -331,7 +331,8 @@ export function exportInventoryBalancesCsv(
 
 /** Signed qty for display — adjustments use reason/reference heuristics. */
 export function signedQtyFromMovement(
-  m: Pick<StockMovement, "type" | "qty" | "referenceType" | "reason">,
+  m: Pick<StockMovement, "type" | "qty" | "referenceType" | "reason"> &
+    Partial<Pick<StockMovement, "direction">>,
 ): number {
   const abs = Math.abs(m.qty);
   if (m.type === "issue" || m.type === "transfer_out") return -abs;

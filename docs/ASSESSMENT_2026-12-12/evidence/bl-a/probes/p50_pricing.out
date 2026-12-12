@@ -1,0 +1,45 @@
+PASS [TA-28-02] current approved rate = 52 :: expected=52 actual=52
+PASS [TA-28-04] rate stamped with user + ISO datetime :: expected=[true,true] actual=[true,true]
+PASS [TA-28-05] previous rate kept in history :: expected=[52,50] actual=[52,50]
+PASS [TA-28-03] invalid rate 0 refused :: expected="throw:invalid-rate" actual="throw:invalid-rate"
+FAIL [TA-28-03] impossible date 2026-13-45 refused :: expected="throw:*" actual="ok"
+PASS [TA-28-05] used rate value cannot be rewritten (valueLocked) :: expected="throw:rate-locked" actual="throw:rate-locked"
+PASS [TA-28-02] future-dated rate does not become current :: expected=52 actual=52
+INFO [TA-28] future add :: "ok"
+PASS [TA-29-02/TA-27-10] preview EGP A=7280, B=4160 :: expected=[7280,4160] actual=[7280,4160]
+PASS [TA-30-07/AUD-PRC-02] FX-protected item C skipped by fx_linked :: expected="excluded" actual="excluded"
+INFO [TA-29-02] Z (no USD sell) handling :: {"itemId":"item-004","itemCode":"ITM-PZ","itemNameEn":"ITM-PZ","itemNameAr":"ITM-PZ","previousPrice":3000,"proposedPrice":0,"currency":"EGP","reasonEn":"FX 52 EGP/USD on sell USD 0","reasonAr":"سعر صرف 52 جنيه/دولار على سعر البيع 0$","status":"change","basis":"fx","changePct":-100,"marginPct":null,"fxEgpPerUsd":52,"lineFxEgpPerUsd":50,"sellUsd":0}
+FAIL [TA-29-02] item with no USD sell is not repriced to 0 :: expected=true actual=false
+PASS [TA-29-06] preview does not mutate list :: expected=7000 actual=7000
+PASS [TA-29-05] apply only selected item A :: expected=[7280,4000] actual=[7280,4000]
+PASS [TA-29-03] USD sell untouched :: expected=140 actual=140
+PASS [TA-28-06/TA-31-02d,e] history old FX 50 -> new FX 52 on auto reprice :: expected=[50,52] actual=[50,52]
+PASS [TA-31-02a-c] history old 7000 new 7280 :: expected=[7000,7280] actual=[7000,7280]
+PASS [TA-31-03b/TA-31-04b] history user + source auto_reprice + reason :: expected=[true,"auto_reprice",true] actual=[true,"auto_reprice",true]
+PASS [TA-27-10] catalog sellEgp synced A = 140*52 = 7280; exchangeRate 52 :: expected=[7280,52] actual=[7280,52]
+FAIL [TA-27-09] FX source on synced catalog row is not 'manual' :: expected="not-manual" actual="manual"
+FAIL [AUD-PRC-01] re-applying same reprice adds no history and no price change :: expected=[9,7280] actual=[10,7280]
+FAIL [NEW-BLA-01] FX-confirmation path (apply all 'change' lines) does not write EGP price 0 for EGP-only item Z :: expected=3000 actual=0
+FAIL [NEW-BLA-01b] catalog FX sync keeps EGP-only item Z sellEgp 3000 (no USD sell) :: expected=3000 actual=0
+PASS [TA-27-11/TA-29-04] item margin used: A 7280, B 4160, Z 2900 :: expected=[7280,4160,2900] actual=[7280,4160,2900]
+FAIL [TA-30-06/AUD-PRC-02] item protected from automatic update (C) skipped by margin rule :: expected=true actual=false
+PASS [NEW-B01] USD margin rule skips EGP-cost-only item Z (no 0 price) :: expected="missing_cost" actual="missing_cost"
+PASS [TA-30-03] category=filters raises A,B,Z: 154, 88, 66 :: expected=[["item-001",154],["item-002",88],["item-004",66]] actual=[["item-001",154],["item-002",88],["item-004",66]]
+PASS [TA-30-04/AUD-PRC-03] brand=Yanmar lower 5%: A 133, C 1235 :: expected=[["item-001",133],["item-003",1235]] actual=[["item-001",133],["item-003",1235]]
+PASS [AUD-PRC-08] product type marine_engine: only C 1430 :: expected=[["item-003",1430]] actual=[["item-003",1430]]
+PASS [AUD-PRC-07] selected items scope with empty selection refused :: expected="throw:incomplete-scope" actual="throw:incomplete-scope"
+PASS [AUD-PRC-07/TA-30-05] selected A,B with B manually excluded: only A 154; B reason manual :: expected=[[["item-001",154]],"manual"] actual=[[["item-001",154]],"manual"]
+PASS [AUD-PRC-04] invalid % (0 / lower 100) refused :: expected=["throw:invalid-value","throw:invalid-value"] actual=["throw:invalid-value","throw:invalid-value"]
+PASS [TA-30-07] bulk honours item flag: C excluded 'flagged' :: expected="flagged" actual="flagged"
+PASS [AUD-PRC-05] apply of a stale preview refused :: expected="throw:stale-preview" actual="throw:stale-preview"
+PASS [AUD-PRC-06/TA-30-02] after refresh+apply: A 154, B 110 (from 100), Z 66, C unchanged 1300 :: expected=[154,110,66,1300] actual=[154,110,66,1300]
+PASS [AUD-PRC-06] second apply refused :: expected="throw:already-applied" actual="throw:already-applied"
+PASS [TA-31-04b/TA-31-03c] bulk history rows 3, source bulk_update, reason in summary :: expected=[3,true] actual=[3,true]
+INFO [TA-31-02c] history % change field present? :: ["id","at","priceListId","priceListCode","itemId","itemCode","previousPrice","newPrice","currency","previousFxEgpPerUsd","newFxEgpPerUsd","effectiveFrom","effectiveTo","source","sourceRef","reason","summaryEn","summaryAr","userId","userNameEn","userNameAr"]
+FAIL [TA-31-01] manual catalog price edit appears in the central price history :: expected=true actual=false
+FAIL [TA-31-03a/b] catalog item history has time + user :: expected=[true,true] actual=[false,false]
+FAIL [TA-31-02a] catalog item history keeps old price :: expected=true actual=false
+FAIL [TA-31-01/AM-47] catalog item history not truncated (61 changes kept) :: expected=true actual=false
+INFO [final] history rows added :: 9
+
+SUMMARY: 28/39 pass, 11 fail

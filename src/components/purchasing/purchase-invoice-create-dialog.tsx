@@ -46,7 +46,7 @@ import { useBankAccounts } from "@/lib/bank-accounts-store";
 import { todayIsoDate } from "@/lib/browser-entity-store";
 import { useCashboxes } from "@/lib/cashboxes-store";
 import { cn } from "@/lib/cn";
-import { formatIsoDate, formatMoney } from "@/lib/format";
+import { formatIsoDate, formatMoneyExact } from "@/lib/format";
 import { listGoodsReceipts } from "@/lib/goods-receipts-store";
 import { useItems } from "@/lib/items-store";
 import { buildPurchaseMatchLines } from "@/lib/purchase-invoice-matching";
@@ -620,7 +620,7 @@ export function PurchaseInvoiceCreateDialog({
   }
 
   const stepLabels = STEP_LABELS[locale];
-  const totalLabel = formatMoney(draftTotal, currency, locale);
+  const totalLabel = formatMoneyExact(draftTotal, currency, locale);
   const paymentLabel = tif(
     locale,
     paymentMethod === "cash"
@@ -993,7 +993,7 @@ export function PurchaseInvoiceCreateDialog({
                 options={treasuryBanks.map((account) => ({
                   id: account.id,
                   label: ar ? account.nameAr : account.nameEn,
-                  secondary: `${account.code} · ${formatMoney(account.balance, account.currency, locale)}`,
+                  secondary: `${account.code} · ${formatMoneyExact(account.balance, account.currency, locale)}`,
                   keywords: `${account.nameEn} ${account.nameAr} ${account.code}`,
                 }))}
                 placeholder="—"
@@ -1008,7 +1008,7 @@ export function PurchaseInvoiceCreateDialog({
                 options={treasuryCashboxes.map((box) => ({
                   id: box.id,
                   label: ar ? box.nameAr : box.nameEn,
-                  secondary: `${box.code} · ${formatMoney(box.balance, box.currency, locale)}`,
+                  secondary: `${box.code} · ${formatMoneyExact(box.balance, box.currency, locale)}`,
                   keywords: `${box.nameEn} ${box.nameAr} ${box.code}`,
                 }))}
                 placeholder="—"
@@ -1167,7 +1167,7 @@ export function PurchaseInvoiceCreateDialog({
                   {tpi(locale, "pih.f.lineTotal")}
                 </span>
                 <span className="block text-end text-[13px] font-semibold tabular-nums text-[var(--am-text-primary)]" dir="ltr">
-                  {formatMoney(lineTotal, currency, locale)}
+                  {formatMoneyExact(lineTotal, currency, locale)}
                 </span>
               </div>
               <div className="flex justify-end">
@@ -1224,10 +1224,10 @@ export function PurchaseInvoiceCreateDialog({
                     {l.remainingInvoiceableQty}
                   </td>
                   <td className="px-3 py-2.5 text-end tabular-nums" dir="ltr">
-                    {formatMoney(l.poUnitPrice, currency, locale)}
+                    {formatMoneyExact(l.poUnitPrice, currency, locale)}
                   </td>
                   <td className="px-3 py-2.5 text-end font-semibold tabular-nums" dir="ltr">
-                    {formatMoney(l.remainingInvoiceableQty * l.poUnitPrice, currency, locale)}
+                    {formatMoneyExact(l.remainingInvoiceableQty * l.poUnitPrice, currency, locale)}
                   </td>
                 </tr>
               ))}
@@ -1289,7 +1289,7 @@ export function PurchaseInvoiceCreateDialog({
                 />
               </label>
               <p className="col-span-2 pb-2 text-end text-[13px] font-semibold tabular-nums sm:col-span-1" dir="ltr">
-                {formatMoney(lineTotal, currency, locale)}
+                {formatMoneyExact(lineTotal, currency, locale)}
               </p>
             </div>
           );
@@ -1366,10 +1366,10 @@ export function PurchaseInvoiceCreateDialog({
                     </td>
                     <td className="px-3 py-2 text-end tabular-nums" dir="ltr">{qty}</td>
                     <td className="px-3 py-2 text-end tabular-nums" dir="ltr">
-                      {formatMoney(price, currency, locale)}
+                      {formatMoneyExact(price, currency, locale)}
                     </td>
                     <td className="px-3 py-2 text-end font-semibold tabular-nums" dir="ltr">
-                      {formatMoney(qty * price, currency, locale)}
+                      {formatMoneyExact(qty * price, currency, locale)}
                     </td>
                   </tr>
                 );

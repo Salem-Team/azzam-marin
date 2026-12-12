@@ -109,6 +109,7 @@ import {
   type SupplierProfile,
 } from "@/lib/suppliers-hub";
 import { useSuppliers, useSuppliersHydrated } from "@/lib/suppliers-store";
+import { purchaseDocumentRef, purchaseInvoiceForOrder } from "@/lib/purchase-document-ref";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 import type { SupplierRecord } from "@/types/supplier";
@@ -116,7 +117,6 @@ import type { SupplierRecord } from "@/types/supplier";
 const TABS = [
   { id: "overview", icon: LayoutDashboard },
   { id: "profile", icon: Contact },
-  { id: "orders", icon: ClipboardList },
   { id: "invoices", icon: ShoppingCart },
   { id: "payments", icon: Wallet },
   { id: "statement", icon: ScrollText },
@@ -151,15 +151,6 @@ const DATE_INPUT =
   "am-focus-ring h-9 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12.5px]";
 
 const SETTLE_TONE: Record<string, StatusTone> = { paid: "approved", partial: "pending", open: "out" };
-const PO_TONE: Record<string, StatusTone> = {
-  draft: "inventory",
-  submitted: "inTransit",
-  approved: "approved",
-  partially_received: "pending",
-  received: "approved",
-  cancelled: "out",
-};
-
 /* ─────────────────────────── Building blocks ─────────────────────────── */
 
 function TableCard({
@@ -411,7 +402,8 @@ function RecentCard({ profile }: { profile: SupplierProfile }) {
       .map((i) => ({ id: i.id, kind: "invoice" as const, number: i.number, date: i.date, amount: i.total, currency: i.currency, href: purchaseInvoiceDetailsHref(i.id) })),
     ...profile.payments.map((v) => ({ id: v.id, kind: "payment" as const, number: v.number, date: v.date, amount: v.amount, currency: v.currency, href: receiptPaymentDetailsHref(v.id) })),
     ...profile.orders
-      .filter((o) => o.status !== "draft" && o.status !== "cancelled")
+      // CR-PI-03: orders carried by an invoice already appear as that invoice.
+      .filter((o) => o.status !== "draft" && o.status !== "cancelled" && purchaseInvoiceForOrder(o.id) == null)
       .map((o) => ({ id: o.id, kind: "order" as const, number: o.number, date: o.date, amount: o.total, currency: o.currency, href: purchaseOrderDetailsHref(o.id) })),
   ]
     .sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number))
@@ -472,13 +464,15 @@ function OpenOrdersCard({ profile }: { profile: SupplierProfile }) {
         <HubEmptyState icon={ClipboardList} label={tsh(locale, "sh.d.noOpenOrders")} />
       ) : (
         <ul className="divide-y divide-[var(--am-border-default)]">
-          {open.map((o) => (
+          {open.map((o) => {
+            const ref = purchaseDocumentRef(o.id, o.number);
+            return (
             <li key={o.id}>
-              <Link href={purchaseOrderDetailsHref(o.id)} className="am-focus-ring block px-3.5 py-2.5 am-transition-colors hover:bg-[var(--am-surface-page)]">
+              <Link href={ref?.href ?? purchaseOrderDetailsHref(o.id)} className="am-focus-ring block px-3.5 py-2.5 am-transition-colors hover:bg-[var(--am-surface-page)]">
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="min-w-0">
                     <span className="block font-mono text-[12.5px] font-bold text-[var(--am-text-primary)]" dir="ltr">
-                      {o.number}
+                      {ref?.number ?? o.number}
                     </span>
                     <span className="block text-[11px] text-[var(--am-text-muted)]">
                       {tsh(locale, `sh.d.po.${o.status}` as SuppliersHubKey)} · <span dir="ltr">{formatIsoDate(o.expectedDate, locale)}</span>
@@ -498,7 +492,8 @@ function OpenOrdersCard({ profile }: { profile: SupplierProfile }) {
                 </span>
               </Link>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </DashboardCard>
@@ -693,71 +688,6 @@ function ProfileTab({ supplier, onEdit }: { supplier: SupplierRecord; onEdit: ()
 
 /* ─────────────────────────── Purchase orders tab ─────────────────────────── */
 
-function OrdersTab({ profile, active }: { profile: SupplierProfile; active: boolean }) {
-  const { locale } = useLocale();
-  return (
-    <TableCard
-      title={tsh(locale, "sh.d.tab.orders")}
-      icon={ClipboardList}
-      action={active ? <SecondaryAction href="/purchase-orders" icon={ClipboardList} label={tsh(locale, "sh.d.newOrder")} /> : null}
-    >
-      {profile.orders.length === 0 ? (
-        <HubEmptyState icon={ClipboardList} label={tsh(locale, "sh.d.empty.orders")} />
-      ) : (
-        <ScrollTable minWidth="900px">
-          <THead>
-            <th className={TH}>{tsh(locale, "sh.d.col.number")}</th>
-            <th className={TH}>{tsh(locale, "sh.d.col.date")}</th>
-            <th className={TH}>{tsh(locale, "sh.d.col.expected")}</th>
-            <th className={TH}>{tsh(locale, "sh.d.col.status")}</th>
-            <th className={cn(TH, "text-end")}>{tsh(locale, "sh.d.col.total")}</th>
-            <th className={TH}>{tsh(locale, "sh.d.col.received")}</th>
-            <th className={cn(TH, "text-end")}>{tsh(locale, "sh.d.col.openValue")}</th>
-            <th className={cn(TH, "text-center")}>{tsh(locale, "sh.d.col.invoices")}</th>
-          </THead>
-          <tbody>
-            {profile.orders.map((o) => (
-              <tr key={o.id} className="border-t border-[var(--am-border-default)]">
-                <td className={TD}>
-                  <DocLink href={purchaseOrderDetailsHref(o.id)}>{o.number}</DocLink>
-                </td>
-                <td className={cn(TD, "whitespace-nowrap")} dir="ltr">
-                  {formatIsoDate(o.date, locale)}
-                </td>
-                <td className={cn(TD, "whitespace-nowrap")} dir="ltr">
-                  {formatIsoDate(o.expectedDate, locale)}
-                </td>
-                <td className={TD}>
-                  <StatusBadge label={tsh(locale, `sh.d.po.${o.status}` as SuppliersHubKey)} tone={PO_TONE[o.status]!} />
-                </td>
-                <td className={cn(NUM, "font-semibold")} dir="ltr">
-                  {formatMoney(o.total, o.currency, locale)}
-                </td>
-                <td className={cn(TD, "min-w-[140px]")}>
-                  <span className="flex items-center gap-2">
-                    <span className="block h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--am-surface-page)]">
-                      <span className="block h-full rounded-full bg-[var(--am-success-600)]" style={{ width: `${o.receivedPct}%` }} />
-                    </span>
-                    <span className="w-9 shrink-0 text-end text-[11px] font-bold tabular-nums text-[var(--am-text-secondary)]">
-                      {formatCount(Math.round(o.receivedPct), locale)}%
-                    </span>
-                  </span>
-                </td>
-                <td className={cn(NUM, o.openValue > 0 ? "font-bold text-[var(--am-blue-700)]" : "text-[var(--am-text-muted)]")} dir="ltr">
-                  {o.openValue > 0 ? formatMoney(o.openValue, o.currency, locale) : "—"}
-                </td>
-                <td className={cn(TD, "text-center tabular-nums")}>{o.invoiceCount > 0 ? formatCount(o.invoiceCount, locale) : "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </ScrollTable>
-      )}
-    </TableCard>
-  );
-}
-
-/* ─────────────────────────── Purchases (invoices) tab ─────────────────────────── */
-
 function InvoiceStatusCell({ i }: { i: ProfileInvoiceRow }) {
   const { locale } = useLocale();
   if (i.status === "draft") return <StatusBadge label={tsh(locale, "sh.d.inv.draft")} tone="inventory" />;
@@ -788,7 +718,6 @@ function InvoicesTab({ profile, active }: { profile: SupplierProfile; active: bo
               <th className={TH}>{tsh(locale, "sh.d.col.supplierRef")}</th>
               <th className={TH}>{tsh(locale, "sh.d.col.date")}</th>
               <th className={TH}>{tsh(locale, "sh.d.col.due")}</th>
-              <th className={TH}>{tsh(locale, "sh.d.col.po")}</th>
               <th className={cn(TH, "text-end")}>{tsh(locale, "sh.d.col.total")}</th>
               <th className={cn(TH, "text-end")}>{tsh(locale, "sh.d.col.paid")}</th>
               <th className={cn(TH, "text-end")}>{tsh(locale, "sh.d.col.outstanding")}</th>
@@ -814,9 +743,6 @@ function InvoicesTab({ profile, active }: { profile: SupplierProfile; active: bo
                     </td>
                     <td className={cn(TD, "whitespace-nowrap", i.daysOverdue > 0 && "font-bold text-[var(--am-danger-600)]")} dir="ltr">
                       {formatIsoDate(i.dueDate, locale)}
-                    </td>
-                    <td className={TD}>
-                      {i.purchaseOrderId && i.purchaseOrderNumber ? <DocLink href={purchaseOrderDetailsHref(i.purchaseOrderId)}>{i.purchaseOrderNumber}</DocLink> : "—"}
                     </td>
                     <td className={cn(NUM, "font-semibold", posted && "text-[var(--am-text-primary)]")} dir="ltr">
                       {formatMoney(i.total, i.currency, locale)}
@@ -1526,7 +1452,6 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
   ];
 
   const counts: Partial<Record<SupplierTab, number>> = {
-    orders: profile.orderCount,
     invoices: profile.invoices.length,
     payments: profile.paymentCount,
     aging: profile.invoices.filter((i) => i.status === "posted" && i.outstanding > 0.009).length,
@@ -1673,7 +1598,6 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
         <div className="relative z-[1]" dir={dir} role="tabpanel">
           {tab === "overview" ? <OverviewTab supplier={supplier} profile={profile} /> : null}
           {tab === "profile" ? <ProfileTab supplier={supplier} onEdit={() => setDialog("edit")} /> : null}
-          {tab === "orders" ? <OrdersTab profile={profile} active={active} /> : null}
           {tab === "invoices" ? <InvoicesTab profile={profile} active={active} /> : null}
           {tab === "payments" ? <PaymentsTab profile={profile} supplierId={supplier.id} /> : null}
           {tab === "statement" ? (

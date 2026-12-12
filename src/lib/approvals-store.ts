@@ -68,13 +68,14 @@ export interface ApprovalOperationMeta {
 
 /**
  * Operation catalog (interim for `DEC-TA2-APW-OPS`). `gateWired` is honest:
- * only sales-invoice discounts and purchase-invoice totals block posting today;
- * other operations record rules + manual requests without a posting gate.
+ * sales-invoice discounts and purchase-invoice totals block posting, and manual
+ * price-list line changes above a `selling_price_change` threshold are held
+ * until approved; other operations record rules + manual requests only.
  */
 export const APPROVAL_OPERATION_META: Record<ApprovalOperationType, ApprovalOperationMeta> = {
   discount_above_threshold: { unit: "percent", gateWired: true, moduleHref: "/sales-invoices" },
   purchase_invoice_above_threshold: { unit: "egp", gateWired: true, moduleHref: "/purchase-invoices" },
-  selling_price_change: { unit: "percent", gateWired: false, moduleHref: "/price-lists" },
+  selling_price_change: { unit: "percent", gateWired: true, moduleHref: "/price-lists" },
   stock_adjustment: { unit: "qty", gateWired: false, moduleHref: "/stock-adjustments" },
   profit_distribution: { unit: "egp", gateWired: false, moduleHref: "/partners" },
   fiscal_year_close: { unit: "none", gateWired: false, moduleHref: "/fiscal-years" },

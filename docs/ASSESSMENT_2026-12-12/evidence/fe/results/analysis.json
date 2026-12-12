@@ -1,0 +1,926 @@
+{
+ "files": [
+  "results-demo-en.json",
+  "results-demo-ar.json",
+  "results-real.json",
+  "results-dyn.json",
+  "results-dyn2.json"
+ ],
+ "loads": 1356,
+ "counts": {
+  "truncNum": 42,
+  "orphanGrid": 14,
+  "hydration": 51,
+  "arInEn": 9,
+  "arLeak": 36
+ },
+ "dirCorrect": 1356,
+ "perRoute": {
+  "/": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/alerts": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/alerts/[key]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/alerts/rules/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/approvals": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/approvals/rules/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/audit-log": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/audit-log/[id]": {
+   "loads": 6,
+   "issues": {
+    "truncNum": {
+     "n": 6,
+     "widths": [
+      "demo-ar-1440",
+      "demo-ar-375",
+      "demo-ar-768",
+      "demo-en-1440",
+      "demo-en-375",
+      "demo-en-768"
+     ],
+     "sample": [
+      "Bulk price update bpu-0001 prepared on PL-RETAIL: ",
+      "تجهيز تحديث جماعي bpu-0001 على PL-RETAIL: +5% (2 س"
+     ],
+     "shot": "shots/demo-en-375-_audit-log_act-0013.png"
+    }
+   }
+  },
+  "/automatic-repricing": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/automatic-repricing/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/bank-accounts": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/bank-accounts/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/bulk-price-updates": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/bulk-price-updates/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/cashboxes": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/cashboxes/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/containers": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/cross-reference": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/cross-reference/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/customer-balances": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/customers": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/customers/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/dashboard": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/exchange-rates": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/exchange-rates/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/finance": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/fiscal-years": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/fiscal-years/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/goods-receipts": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/import-costs": {
+   "loads": 18,
+   "issues": {
+    "truncNum": {
+     "n": 4,
+     "widths": [
+      "demo-ar-1440",
+      "demo-ar-1600",
+      "demo-ar-375",
+      "demo-en-1440"
+     ],
+     "sample": [
+      "Yanmar Co., Ltd. · ETA 22 Dec 2026",
+      "يانمار المحدودة · الوصول المتوقع ⁧30 نوفمبر 2026⁩",
+      "Yanmar Co., Ltd. · ETA 5 Dec 2026",
+      "يانمار المحدودة · الوصول المتوقع ⁧5 ديسمبر 2026⁩",
+      "يانمار المحدودة · الوصول المتوقع ⁧22 ديسمبر 2026⁩",
+      "يانمار المحدودة · الوصول المتوقع ⁧6 ديسمبر 2026⁩"
+     ],
+     "shot": "shots/demo-en-1440-_import-costs.png"
+    }
+   }
+  },
+  "/import-shipments": {
+   "loads": 18,
+   "issues": {
+    "truncNum": {
+     "n": 1,
+     "widths": [
+      "demo-ar-1440"
+     ],
+     "sample": [
+      "يانمار المحدودة · ⁧3 ديسمبر 2026⁩"
+     ],
+     "shot": "shots/demo-ar-1440-_import-shipments.png"
+    }
+   }
+  },
+  "/import-shipments/[id]": {
+   "loads": 6,
+   "issues": {
+    "truncNum": {
+     "n": 2,
+     "widths": [
+      "demo-ar-375",
+      "demo-ar-768"
+     ],
+     "sample": [
+      "⁧30 ديسمبر 2026⁩"
+     ],
+     "shot": "shots/demo-ar-375-_import-shipments_ish-ref-008.png"
+    }
+   }
+  },
+  "/items": {
+   "loads": 18,
+   "issues": {
+    "truncNum": {
+     "n": 6,
+     "widths": [
+      "demo-ar-375",
+      "demo-ar-430",
+      "demo-en-375",
+      "demo-en-430",
+      "real-ar-375",
+      "real-en-375"
+     ],
+     "sample": [
+      "ITM-CAT-FF · CAT-1R0750 · OEM 1R-0750",
+      "ITM-ENG-6LY3 · ENG-6LY3-ETP · OEM 6LY3-ETP",
+      "Yanmar 6LY3-ETP Complete Engine",
+      "ITM-8M-AF · 8M-45678 · OEM 8M0084472",
+      "ITM-REC-ALT · REC-358907 · OEM REC-358907",
+      "محرك يانمار 6LY3-ETP كامل"
+     ],
+     "shot": "shots/demo-en-375-_items.png"
+    }
+   }
+  },
+  "/items/[itemCode]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/low-stock": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/marine-engines": {
+   "loads": 18,
+   "issues": {
+    "arLeak": {
+     "n": 9,
+     "widths": [
+      "demo-ar-1024",
+      "demo-ar-1280",
+      "demo-ar-1440",
+      "demo-ar-1600",
+      "demo-ar-375",
+      "demo-ar-430",
+      "demo-ar-768",
+      "real-ar-1440",
+      "real-ar-375"
+     ],
+     "sample": [
+      [
+       "Yanmar",
+       9
+      ]
+     ],
+     "shot": "shots/demo-ar-375-_marine-engines.png"
+    }
+   }
+  },
+  "/marine-engines/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/partners": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/price-history": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/price-lists": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/price-lists/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/products": {
+   "loads": 18,
+   "issues": {
+    "truncNum": {
+     "n": 6,
+     "widths": [
+      "demo-ar-375",
+      "demo-ar-430",
+      "demo-en-375",
+      "demo-en-430",
+      "real-ar-375",
+      "real-en-375"
+     ],
+     "sample": [
+      "ITM-CAT-FF · CAT-1R0750 · OEM 1R-0750",
+      "ITM-ENG-6LY3 · ENG-6LY3-ETP · OEM 6LY3-ETP",
+      "Yanmar 6LY3-ETP Complete Engine",
+      "ITM-8M-AF · 8M-45678 · OEM 8M0084472",
+      "ITM-REC-ALT · REC-358907 · OEM REC-358907",
+      "محرك يانمار 6LY3-ETP كامل"
+     ],
+     "shot": "shots/demo-en-375-_products.png"
+    }
+   }
+  },
+  "/purchase-invoices": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/purchase-orders": {
+   "loads": 18,
+   "issues": {
+    "truncNum": {
+     "n": 4,
+     "widths": [
+      "demo-ar-1024",
+      "demo-ar-1280",
+      "demo-en-1024",
+      "demo-en-1280"
+     ],
+     "sample": [
+      "0",
+      "USD 0"
+     ],
+     "shot": "shots/demo-en-1024-_purchase-orders.png"
+    }
+   }
+  },
+  "/quotations": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/quotations/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/receipts-payments": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/receipts-payments/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/reports/financial": {
+   "loads": 18,
+   "issues": {
+    "truncNum": {
+     "n": 3,
+     "widths": [
+      "demo-ar-1280",
+      "demo-en-1280",
+      "demo-en-1440"
+     ],
+     "sample": [
+      "1 حسابات",
+      "USD 50,000",
+      "USD 46,777",
+      "1 accounts"
+     ],
+     "shot": "shots/demo-en-1280-_reports_financial.png"
+    }
+   }
+  },
+  "/reports/financial/ap-aging": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/reports/financial/ar-aging": {
+   "loads": 18,
+   "issues": {
+    "orphanGrid": {
+     "n": 4,
+     "widths": [
+      "demo-ar-1024",
+      "demo-ar-768",
+      "demo-en-1024",
+      "demo-en-768"
+     ],
+     "sample": [
+      {
+       "cls": "grid gap-2 grid-cols-1 sm:grid-cols-2 xl:grid-cols-1",
+       "cols": 2,
+       "n": 5,
+       "lastRow": 1,
+       "fill": 0.49
+      }
+     ],
+     "shot": "shots/demo-en-768-_reports_financial_ar-aging.png"
+    }
+   }
+  },
+  "/reports/financial/bank-movement": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/reports/financial/cash-flow": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/reports/financial/cash-movement": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/reports/financial/customer-statements": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/reports/financial/customer-statements/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/reports/financial/supplier-statements": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/reports/financial/supplier-statements/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/reports/inventory": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/reports/inventory/items/[id]": {
+   "loads": 6,
+   "issues": {
+    "truncNum": {
+     "n": 2,
+     "widths": [
+      "demo-ar-375",
+      "demo-en-375"
+     ],
+     "sample": [
+      "demo-opening:wh-main:item-eng-001"
+     ],
+     "shot": "shots/demo-en-375-_reports_inventory_items_item-eng-001.png"
+    }
+   }
+  },
+  "/reports/inventory/warehouses/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/reports/profit": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/reports/profit/brands/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/reports/profit/categories/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/reports/profit/customers/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/reports/profit/items/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/reports/profit/periods/[key]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/reports/profitability-dashboard": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/reports/purchasing-import": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/reports/purchasing-import/items/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/reports/purchasing-import/shipments/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/reports/purchasing-import/suppliers/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/reports/sales": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/reports/sales/customers/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/reports/sales/items/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/reports/sales/periods/[key]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/sales-invoices": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/sales-invoices/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/sales-returns": {
+   "loads": 18,
+   "issues": {
+    "hydration": {
+     "n": 14,
+     "widths": [
+      "demo-ar-1024",
+      "demo-ar-1280",
+      "demo-ar-1440",
+      "demo-ar-1600",
+      "demo-ar-375",
+      "demo-ar-430",
+      "demo-ar-768",
+      "demo-en-1024",
+      "demo-en-1280",
+      "demo-en-1440",
+      "demo-en-1600",
+      "demo-en-375",
+      "demo-en-430",
+      "demo-en-768"
+     ],
+     "sample": [
+      "pageerror: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment"
+     ],
+     "shot": "shots/demo-en-375-_sales-returns.png"
+    },
+    "truncNum": {
+     "n": 6,
+     "widths": [
+      "demo-ar-1024",
+      "demo-ar-1600",
+      "demo-ar-768",
+      "demo-en-1024",
+      "demo-en-1600",
+      "demo-en-768"
+     ],
+     "sample": [
+      "Alexandria Marine Services · 29 Nov 2026",
+      "نادي البحر الأحمر لليخوت · ⁧24 نوفمبر 2026⁩",
+      "Alexandria Marine Services · 9 Dec 2026",
+      "خدمات الإسكندرية البحرية · ⁧19 نوفمبر 2026⁩",
+      "Alexandria Marine Services · 19 Nov 2026",
+      "خدمات الإسكندرية البحرية · ⁧9 ديسمبر 2026⁩"
+     ],
+     "shot": "shots/demo-en-768-_sales-returns.png"
+    }
+   }
+  },
+  "/sales-returns/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/settings/backup": {
+   "loads": 18,
+   "issues": {
+    "orphanGrid": {
+     "n": 4,
+     "widths": [
+      "demo-ar-375",
+      "demo-en-375",
+      "real-ar-375",
+      "real-en-375"
+     ],
+     "sample": [
+      {
+       "cls": "am-kpi-grid",
+       "cols": 2,
+       "n": 5,
+       "lastRow": 1,
+       "fill": 0.49
+      }
+     ],
+     "shot": "shots/demo-en-375-_settings_backup.png"
+    },
+    "arLeak": {
+     "n": 9,
+     "widths": [
+      "demo-ar-1024",
+      "demo-ar-1280",
+      "demo-ar-1440",
+      "demo-ar-1600",
+      "demo-ar-375",
+      "demo-ar-430",
+      "demo-ar-768",
+      "real-ar-1440",
+      "real-ar-375"
+     ],
+     "sample": [
+      [
+       "suppliers",
+       9
+      ],
+      [
+       "brands",
+       9
+      ],
+      [
+       "warehouses",
+       9
+      ],
+      [
+       "customers",
+       2
+      ],
+      [
+       "cashboxes",
+       2
+      ]
+     ],
+     "shot": "shots/demo-ar-375-_settings_backup.png"
+    }
+   }
+  },
+  "/settings/company": {
+   "loads": 18,
+   "issues": {
+    "hydration": {
+     "n": 18,
+     "widths": [
+      "demo-ar-1024",
+      "demo-ar-1280",
+      "demo-ar-1440",
+      "demo-ar-1600",
+      "demo-ar-375",
+      "demo-ar-430",
+      "demo-ar-768",
+      "demo-en-1024",
+      "demo-en-1280",
+      "demo-en-1440",
+      "demo-en-1600",
+      "demo-en-375",
+      "demo-en-430",
+      "demo-en-768",
+      "real-ar-1440",
+      "real-ar-375",
+      "real-en-1440",
+      "real-en-375"
+     ],
+     "sample": [
+      "pageerror: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment"
+     ],
+     "shot": "shots/demo-en-375-_settings_company.png"
+    },
+    "arInEn": {
+     "n": 9,
+     "widths": [
+      "demo-en-1024",
+      "demo-en-1280",
+      "demo-en-1440",
+      "demo-en-1600",
+      "demo-en-375",
+      "demo-en-430",
+      "demo-en-768",
+      "real-en-1440",
+      "real-en-375"
+     ],
+     "sample": [
+      "ع",
+      "ميناء الإسكندرية — منطقة المستودعات"
+     ],
+     "shot": "shots/demo-en-375-_settings_company.png"
+    },
+    "arLeak": {
+     "n": 9,
+     "widths": [
+      "demo-ar-1024",
+      "demo-ar-1280",
+      "demo-ar-1440",
+      "demo-ar-1600",
+      "demo-ar-375",
+      "demo-ar-430",
+      "demo-ar-768",
+      "real-ar-1440",
+      "real-ar-375"
+     ],
+     "sample": [
+      [
+       "Alexandria",
+       9
+      ],
+      [
+       "Port",
+       9
+      ],
+      [
+       "Warehouse",
+       9
+      ],
+      [
+       "District",
+       9
+      ]
+     ],
+     "shot": "shots/demo-ar-375-_settings_company.png"
+    }
+   }
+  },
+  "/settings/cost-visibility": {
+   "loads": 18,
+   "issues": {
+    "orphanGrid": {
+     "n": 4,
+     "widths": [
+      "demo-ar-375",
+      "demo-en-375",
+      "real-ar-375",
+      "real-en-375"
+     ],
+     "sample": [
+      {
+       "cls": "am-kpi-grid",
+       "cols": 2,
+       "n": 5,
+       "lastRow": 1,
+       "fill": 0.49
+      }
+     ],
+     "shot": "shots/demo-en-375-_settings_cost-visibility.png"
+    }
+   }
+  },
+  "/settings/document-numbering": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/settings/hardware": {
+   "loads": 18,
+   "issues": {
+    "hydration": {
+     "n": 18,
+     "widths": [
+      "demo-ar-1024",
+      "demo-ar-1280",
+      "demo-ar-1440",
+      "demo-ar-1600",
+      "demo-ar-375",
+      "demo-ar-430",
+      "demo-ar-768",
+      "demo-en-1024",
+      "demo-en-1280",
+      "demo-en-1440",
+      "demo-en-1600",
+      "demo-en-375",
+      "demo-en-430",
+      "demo-en-768",
+      "real-ar-1440",
+      "real-ar-375",
+      "real-en-1440",
+      "real-en-375"
+     ],
+     "sample": [
+      "pageerror: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment"
+     ],
+     "shot": "shots/demo-en-375-_settings_hardware.png"
+    }
+   }
+  },
+  "/settings/languages": {
+   "loads": 18,
+   "issues": {
+    "arLeak": {
+     "n": 9,
+     "widths": [
+      "demo-ar-1024",
+      "demo-ar-1280",
+      "demo-ar-1440",
+      "demo-ar-1600",
+      "demo-ar-375",
+      "demo-ar-430",
+      "demo-ar-768",
+      "real-ar-1440",
+      "real-ar-375"
+     ],
+     "sample": [
+      [
+       "Dec",
+       9
+      ],
+      [
+       "English",
+       9
+      ],
+      [
+       "Sample",
+       9
+      ],
+      [
+       "Invoice",
+       9
+      ]
+     ],
+     "shot": "shots/demo-ar-375-_settings_languages.png"
+    }
+   }
+  },
+  "/settings/users": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/settings/users/[id]": {
+   "loads": 6,
+   "issues": {
+    "orphanGrid": {
+     "n": 2,
+     "widths": [
+      "demo-ar-375",
+      "demo-en-375"
+     ],
+     "sample": [
+      {
+       "cls": "am-kpi-grid",
+       "cols": 2,
+       "n": 5,
+       "lastRow": 1,
+       "fill": 0.49
+      }
+     ],
+     "shot": "shots/demo-en-375-_settings_users_user-ahmed-azzam.png"
+    },
+    "hydration": {
+     "n": 1,
+     "widths": [
+      "demo-en-768"
+     ],
+     "sample": [
+      "pageerror: Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment"
+     ],
+     "shot": "shots/demo-en-768-_settings_users_user-ahmed-azzam.png"
+    }
+   }
+  },
+  "/spare-parts": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/spare-parts/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/stock-adjustments": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/stock-movements": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/stock-movements/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/stock-transfers": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/stock-transfers/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/stocktaking": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/stocktaking/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/supplier-balances": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/supplier-purchase-prices": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/supplier-purchase-prices/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/suppliers": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/suppliers/[id]": {
+   "loads": 6,
+   "issues": {}
+  },
+  "/warehouses": {
+   "loads": 18,
+   "issues": {}
+  },
+  "/warehouses/[id]": {
+   "loads": 6,
+   "issues": {
+    "truncNum": {
+     "n": 2,
+     "widths": [
+      "demo-en-375",
+      "demo-en-768"
+     ],
+     "sample": [
+      "Yanmar 6LY3-ETP Complete Engine",
+      "Volvo Penta D4-300 Complete Engine"
+     ],
+     "shot": "shots/demo-en-375-_warehouses_wh-main.png"
+    }
+   }
+  }
+ }
+}

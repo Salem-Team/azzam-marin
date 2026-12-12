@@ -1,0 +1,997 @@
+[
+ {
+  "key": "item",
+  "route": "/items",
+  "lang": "en",
+  "trigger": "New item",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 21,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nDashboard\nSmart A",
+   "Collapse sidebar",
+   "AZZAM MARINE ERP"
+  ],
+  "focusRingVisible": "9/10",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Continue",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "Required"
+   ]
+  },
+  "shot": "shots/dlg-en-item.png",
+  "pageErrors": []
+ },
+ {
+  "key": "spare-part",
+  "route": "/spare-parts",
+  "lang": "en",
+  "trigger": "New spare part",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 23,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nDashboard\nSmart A",
+   "Collapse sidebar",
+   "AZZAM MARINE ERP"
+  ],
+  "focusRingVisible": "8/8",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Continue",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 3,
+   "messages": [
+    "Select item from catalog…",
+    "Required"
+   ]
+  },
+  "shot": "shots/dlg-en-spare-part.png",
+  "pageErrors": []
+ },
+ {
+  "key": "supplier",
+  "route": "/suppliers",
+  "lang": "en",
+  "trigger": "New supplier",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 0,
+  "tabOutsideSample": [],
+  "focusRingVisible": "24/25",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Save supplier",
+  "submitDisabled": false,
+  "error": "Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'trim')\n    at eval (eval at evaluate (:290:30), <anonymous>:2:157)\n    at Array.map (<anonymous>)\n    at eval (eval at ev",
+  "pageErrors": []
+ },
+ {
+  "key": "customer",
+  "route": "/customers",
+  "lang": "en",
+  "trigger": "New customer",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 14,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nDashboard\nSmart A",
+   "Collapse sidebar",
+   "AZZAM MARINE ERP"
+  ],
+  "focusRingVisible": "16/17",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Save customer",
+  "submitDisabled": false,
+  "error": "Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'trim')\n    at eval (eval at evaluate (:290:30), <anonymous>:2:157)\n    at Array.map (<anonymous>)\n    at eval (eval at ev",
+  "pageErrors": []
+ },
+ {
+  "key": "quotation",
+  "route": "/quotations",
+  "lang": "en",
+  "trigger": "New quotation",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 3,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nDashboard\nSmart A",
+   "Collapse sidebar"
+  ],
+  "focusRingVisible": "21/23",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Save draft",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "*",
+    "—",
+    "Choose an active customer.",
+    "Item",
+    "Choose an item.",
+    "Price must be above zero."
+   ]
+  },
+  "shot": "shots/dlg-en-quotation.png",
+  "pageErrors": []
+ },
+ {
+  "key": "sales-invoice",
+  "route": "/sales-invoices",
+  "lang": "en",
+  "trigger": "New invoice",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 5,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nDashboard\nSmart A",
+   "Collapse sidebar",
+   "AZZAM MARINE ERP"
+  ],
+  "focusRingVisible": "21/22",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Save draft",
+  "submitDisabled": true,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "*"
+   ]
+  },
+  "shot": "shots/dlg-en-sales-invoice.png",
+  "pageErrors": []
+ },
+ {
+  "key": "sales-return",
+  "route": "/sales-returns",
+  "lang": "en",
+  "trigger": "New return",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 21,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nDashboard\nSmart A",
+   "Collapse sidebar",
+   "AZZAM MARINE ERP"
+  ],
+  "focusRingVisible": "9/10",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Save draft",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 1,
+   "messages": [
+    "Damaged",
+    "*",
+    "Choose a posted invoice",
+    "Choose a posted invoice.",
+    "—",
+    "Choose an active receiving warehouse."
+   ]
+  },
+  "shot": "shots/dlg-en-sales-return.png",
+  "pageErrors": [
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment "
+  ]
+ },
+ {
+  "key": "purchase-invoice",
+  "route": "/purchase-invoices",
+  "lang": "en",
+  "trigger": "New invoice",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 23,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nDashboard\nSmart A",
+   "Collapse sidebar",
+   "AZZAM MARINE ERP"
+  ],
+  "focusRingVisible": "8/8",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Continue",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "Select a supplier."
+   ]
+  },
+  "shot": "shots/dlg-en-purchase-invoice.png",
+  "pageErrors": []
+ },
+ {
+  "key": "goods-receipt",
+  "route": "/goods-receipts",
+  "lang": "en",
+  "trigger": "Receive goods",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 21,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nDashboard\nSmart A",
+   "Collapse sidebar",
+   "AZZAM MARINE ERP"
+  ],
+  "focusRingVisible": "9/10",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Post receipt",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "*",
+    "—",
+    "Choose a purchase document.",
+    "Choose an active warehouse."
+   ]
+  },
+  "shot": "shots/dlg-en-goods-receipt.png",
+  "pageErrors": []
+ },
+ {
+  "key": "stock-transfer",
+  "route": "/stock-transfers",
+  "lang": "en",
+  "trigger": "New transfer",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 22,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nDashboard\nSmart A",
+   "Collapse sidebar",
+   "AZZAM MARINE ERP"
+  ],
+  "focusRingVisible": "9/9",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Post transfer",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 1,
+   "messages": [
+    "*",
+    "—",
+    "Choose the source warehouse.",
+    "Choose the destination warehouse.",
+    "Item",
+    "Choose an item."
+   ]
+  },
+  "shot": "shots/dlg-en-stock-transfer.png",
+  "pageErrors": []
+ },
+ {
+  "key": "stock-adjustment",
+  "route": "/stock-adjustments",
+  "lang": "en",
+  "trigger": "New operation",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 17,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nDashboard\nSmart A",
+   "Collapse sidebar",
+   "AZZAM MARINE ERP"
+  ],
+  "focusRingVisible": "14/14",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Post operation",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "Choose a warehouse",
+    "Choose a warehouse.",
+    "Choose an item",
+    "Choose an item."
+   ]
+  },
+  "shot": "shots/dlg-en-stock-adjustment.png",
+  "pageErrors": []
+ },
+ {
+  "key": "receipt-voucher",
+  "route": "/receipts-payments",
+  "lang": "en",
+  "trigger": "New receipt",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 22,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nDashboard\nSmart A",
+   "Collapse sidebar",
+   "AZZAM MARINE ERP"
+  ],
+  "focusRingVisible": "9/9",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Save",
+  "submitDisabled": true,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": []
+  },
+  "shot": "shots/dlg-en-receipt-voucher.png",
+  "pageErrors": []
+ },
+ {
+  "key": "payment-voucher",
+  "route": "/receipts-payments",
+  "lang": "en",
+  "trigger": "New payment",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 22,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nDashboard\nSmart A",
+   "Collapse sidebar",
+   "AZZAM MARINE ERP"
+  ],
+  "focusRingVisible": "9/9",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Save",
+  "submitDisabled": true,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": []
+  },
+  "shot": "shots/dlg-en-payment-voucher.png",
+  "pageErrors": []
+ },
+ {
+  "key": "exchange-rate",
+  "route": "/exchange-rates",
+  "lang": "en",
+  "trigger": "Update rate",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 22,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nDashboard\nSmart A",
+   "Collapse sidebar",
+   "AZZAM MARINE ERP"
+  ],
+  "focusRingVisible": "8/9",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Save rate",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 1,
+   "messages": [
+    "*",
+    "Enter the rate."
+   ]
+  },
+  "shot": "shots/dlg-en-exchange-rate.png",
+  "pageErrors": []
+ },
+ {
+  "key": "import-shipment",
+  "route": "/import-shipments",
+  "lang": "en",
+  "trigger": "New shipment",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 0,
+  "tabOutsideSample": [],
+  "focusRingVisible": "23/25",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Save shipment",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "*",
+    "Select a supplier."
+   ]
+  },
+  "shot": "shots/dlg-en-import-shipment.png",
+  "pageErrors": []
+ },
+ {
+  "key": "import-cost",
+  "route": "/import-costs",
+  "lang": "en",
+  "trigger": "New worksheet",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 5,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nDashboard\nSmart A",
+   "Collapse sidebar",
+   "AZZAM MARINE ERP"
+  ],
+  "focusRingVisible": "22/22",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "Save & submit",
+  "submitDisabled": true,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "*"
+   ]
+  },
+  "shot": "shots/dlg-en-import-cost.png",
+  "pageErrors": []
+ },
+ {
+  "key": "item",
+  "route": "/items",
+  "lang": "ar",
+  "trigger": "صنف جديد",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 21,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nلوحة التحكم\nالتنب",
+   "طي الشريط الجانبي",
+   "نظام عزام مارين"
+  ],
+  "focusRingVisible": "9/10",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "متابعة",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "مطلوب"
+   ]
+  },
+  "dialogLatin": [
+   "Mobil"
+  ],
+  "shot": "shots/dlg-ar-item.png",
+  "pageErrors": []
+ },
+ {
+  "key": "spare-part",
+  "route": "/spare-parts",
+  "lang": "ar",
+  "trigger": "قطعة غيار جديدة",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 23,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nلوحة التحكم\nالتنب",
+   "طي الشريط الجانبي",
+   "نظام عزام مارين"
+  ],
+  "focusRingVisible": "8/8",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "متابعة",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 3,
+   "messages": [
+    "اختر صنفًا من الكتالوج…",
+    "مطلوب"
+   ]
+  },
+  "dialogLatin": [
+   "Yanmar"
+  ],
+  "shot": "shots/dlg-ar-spare-part.png",
+  "pageErrors": []
+ },
+ {
+  "key": "supplier",
+  "route": "/suppliers",
+  "lang": "ar",
+  "trigger": "مورد جديد",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 0,
+  "tabOutsideSample": [],
+  "focusRingVisible": "24/25",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "حفظ المورد",
+  "submitDisabled": false,
+  "error": "Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'trim')\n    at eval (eval at evaluate (:290:30), <anonymous>:2:157)\n    at Array.map (<anonymous>)\n    at eval (eval at ev",
+  "pageErrors": []
+ },
+ {
+  "key": "customer",
+  "route": "/customers",
+  "lang": "ar",
+  "trigger": "عميل جديد",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 14,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nلوحة التحكم\nالتنب",
+   "طي الشريط الجانبي",
+   "نظام عزام مارين"
+  ],
+  "focusRingVisible": "16/17",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "حفظ العميل",
+  "submitDisabled": false,
+  "error": "Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'trim')\n    at eval (eval at evaluate (:290:30), <anonymous>:2:157)\n    at Array.map (<anonymous>)\n    at eval (eval at ev",
+  "pageErrors": []
+ },
+ {
+  "key": "quotation",
+  "route": "/quotations",
+  "lang": "ar",
+  "trigger": "عرض سعر جديد",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 3,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nلوحة التحكم\nالتنب",
+   "طي الشريط الجانبي"
+  ],
+  "focusRingVisible": "21/23",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "حفظ كمسودة",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "*",
+    "—",
+    "اختر عميلًا نشطًا.",
+    "الصنف",
+    "اختر صنفًا.",
+    "يجب أن يكون السعر أكبر من صفر."
+   ]
+  },
+  "dialogLatin": [],
+  "shot": "shots/dlg-ar-quotation.png",
+  "pageErrors": []
+ },
+ {
+  "key": "sales-invoice",
+  "route": "/sales-invoices",
+  "lang": "ar",
+  "trigger": "فاتورة جديدة",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 5,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nلوحة التحكم\nالتنب",
+   "طي الشريط الجانبي",
+   "نظام عزام مارين"
+  ],
+  "focusRingVisible": "21/22",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "حفظ كمسودة",
+  "submitDisabled": true,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "*"
+   ]
+  },
+  "dialogLatin": [
+   "Ctrl",
+   "Enter"
+  ],
+  "shot": "shots/dlg-ar-sales-invoice.png",
+  "pageErrors": []
+ },
+ {
+  "key": "sales-return",
+  "route": "/sales-returns",
+  "lang": "ar",
+  "trigger": "مرتجع جديد",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 21,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nلوحة التحكم\nالتنب",
+   "طي الشريط الجانبي",
+   "نظام عزام مارين"
+  ],
+  "focusRingVisible": "9/10",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "حفظ كمسودة",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 1,
+   "messages": [
+    "تالف",
+    "*",
+    "اختر فاتورة مرحّلة",
+    "اختر فاتورة مرحّلة.",
+    "—",
+    "اختر مخزن استلام نشطًا."
+   ]
+  },
+  "dialogLatin": [],
+  "shot": "shots/dlg-ar-sales-return.png",
+  "pageErrors": []
+ },
+ {
+  "key": "purchase-invoice",
+  "route": "/purchase-invoices",
+  "lang": "ar",
+  "trigger": "فاتورة جديدة",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 23,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nلوحة التحكم\nالتنب",
+   "طي الشريط الجانبي",
+   "نظام عزام مارين"
+  ],
+  "focusRingVisible": "8/8",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "متابعة",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "اختر المورد."
+   ]
+  },
+  "dialogLatin": [],
+  "shot": "shots/dlg-ar-purchase-invoice.png",
+  "pageErrors": []
+ },
+ {
+  "key": "goods-receipt",
+  "route": "/goods-receipts",
+  "lang": "ar",
+  "trigger": "استلام بضاعة",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 21,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nلوحة التحكم\nالتنب",
+   "طي الشريط الجانبي",
+   "نظام عزام مارين"
+  ],
+  "focusRingVisible": "9/10",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "ترحيل الاستلام",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "*",
+    "—",
+    "اختر مستند شراء.",
+    "اختر مخزنًا نشطًا."
+   ]
+  },
+  "dialogLatin": [
+   "Ctrl",
+   "Enter"
+  ],
+  "shot": "shots/dlg-ar-goods-receipt.png",
+  "pageErrors": []
+ },
+ {
+  "key": "stock-transfer",
+  "route": "/stock-transfers",
+  "lang": "ar",
+  "trigger": "تحويل جديد",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 22,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nلوحة التحكم\nالتنب",
+   "طي الشريط الجانبي",
+   "نظام عزام مارين"
+  ],
+  "focusRingVisible": "9/9",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "ترحيل التحويل",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 1,
+   "messages": [
+    "*",
+    "—",
+    "اختر مخزن المصدر.",
+    "اختر مخزن الوجهة.",
+    "الصنف",
+    "اختر صنفًا."
+   ]
+  },
+  "dialogLatin": [
+   "Ctrl",
+   "Enter"
+  ],
+  "shot": "shots/dlg-ar-stock-transfer.png",
+  "pageErrors": []
+ },
+ {
+  "key": "stock-adjustment",
+  "route": "/stock-adjustments",
+  "lang": "ar",
+  "trigger": "عملية جديدة",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 17,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nلوحة التحكم\nالتنب",
+   "طي الشريط الجانبي",
+   "نظام عزام مارين"
+  ],
+  "focusRingVisible": "14/14",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "ترحيل العملية",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "اختر مخزنًا",
+    "اختر مخزنًا.",
+    "اختر صنفًا",
+    "اختر صنفًا."
+   ]
+  },
+  "dialogLatin": [
+   "Ctrl",
+   "Enter"
+  ],
+  "shot": "shots/dlg-ar-stock-adjustment.png",
+  "pageErrors": []
+ },
+ {
+  "key": "receipt-voucher",
+  "route": "/receipts-payments",
+  "lang": "ar",
+  "trigger": "سند قبض",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 22,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nلوحة التحكم\nالتنب",
+   "طي الشريط الجانبي",
+   "نظام عزام مارين"
+  ],
+  "focusRingVisible": "9/9",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "حفظ",
+  "submitDisabled": true,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": []
+  },
+  "dialogLatin": [],
+  "shot": "shots/dlg-ar-receipt-voucher.png",
+  "pageErrors": []
+ },
+ {
+  "key": "payment-voucher",
+  "route": "/receipts-payments",
+  "lang": "ar",
+  "trigger": "سند صرف",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 22,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nلوحة التحكم\nالتنب",
+   "طي الشريط الجانبي",
+   "نظام عزام مارين"
+  ],
+  "focusRingVisible": "9/9",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "حفظ",
+  "submitDisabled": true,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": []
+  },
+  "dialogLatin": [],
+  "shot": "shots/dlg-ar-payment-voucher.png",
+  "pageErrors": []
+ },
+ {
+  "key": "exchange-rate",
+  "route": "/exchange-rates",
+  "lang": "ar",
+  "trigger": "تحديث السعر",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 22,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nلوحة التحكم\nالتنب",
+   "طي الشريط الجانبي",
+   "نظام عزام مارين"
+  ],
+  "focusRingVisible": "8/9",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "حفظ السعر",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 1,
+   "messages": [
+    "*",
+    "أدخل السعر."
+   ]
+  },
+  "dialogLatin": [
+   "Ctrl",
+   "Enter"
+  ],
+  "shot": "shots/dlg-ar-exchange-rate.png",
+  "pageErrors": []
+ },
+ {
+  "key": "import-shipment",
+  "route": "/import-shipments",
+  "lang": "ar",
+  "trigger": "شحنة جديدة",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 0,
+  "tabOutsideSample": [],
+  "focusRingVisible": "23/25",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "حفظ الشحنة",
+  "submitDisabled": false,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "*",
+    "اختر المورد."
+   ]
+  },
+  "dialogLatin": [
+   "Ctrl",
+   "Enter"
+  ],
+  "shot": "shots/dlg-ar-import-shipment.png",
+  "pageErrors": []
+ },
+ {
+  "key": "import-cost",
+  "route": "/import-costs",
+  "lang": "ar",
+  "trigger": "ورقة تكاليف جديدة",
+  "dialog": true,
+  "ariaModal": "true",
+  "hasName": true,
+  "focusInsideOnOpen": true,
+  "tabEscapes": 5,
+  "tabOutsideSample": [
+   "AZZAM\nMARINE\nلوحة التحكم\nالتنب",
+   "طي الشريط الجانبي",
+   "نظام عزام مارين"
+  ],
+  "focusRingVisible": "22/22",
+  "escapeCloses": true,
+  "focusReturned": false,
+  "submitLabel": "حفظ وإرسال للمراجعة",
+  "submitDisabled": true,
+  "afterEmptySubmit": {
+   "open": true,
+   "invalid": 0,
+   "messages": [
+    "*"
+   ]
+  },
+  "dialogLatin": [
+   "Ctrl",
+   "Enter"
+  ],
+  "shot": "shots/dlg-ar-import-cost.png",
+  "pageErrors": []
+ }
+]

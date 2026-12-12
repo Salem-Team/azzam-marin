@@ -1,0 +1,143 @@
+{
+ "mobile-drawer-en": {
+  "visibleLinks": 3,
+  "groups": 7,
+  "groupLabel": "Products & Inventory",
+  "visibleAfterExpand": 13,
+  "clicked": "/dashboard",
+  "landed": "/dashboard",
+  "drawerClosedAfterNav": false,
+  "drawerTabInside": "14/15",
+  "escapeCloses": false
+ },
+ "mobile-drawer-ar": {
+  "visibleLinks": 3,
+  "groups": 7,
+  "groupLabel": "الأصناف والمخزون",
+  "visibleAfterExpand": 13,
+  "clicked": "/dashboard",
+  "landed": "/dashboard",
+  "drawerClosedAfterNav": false,
+  "drawerTabInside": "14/15",
+  "escapeCloses": false
+ },
+ "global-search-en": {
+  "boxFound": 1,
+  "results": [
+   "Yanmar 6LY3-ETP Complete Engine ITM-ENG-6LY3 · USD 24,900 · qty 3",
+   "Yanmar Oil Filter 6LY2 ITM-6LY2-OF · USD 32 · qty 15"
+  ],
+  "firstText": "Yanmar 6LY3-ETP Complete Engine ITM-ENG-6LY3 · USD 24,900 · ",
+  "navigatedTo": "/items/ITM-ENG-6LY3"
+ },
+ "global-search-ar": {
+  "boxFound": 1,
+  "results": [
+   "محرك يانمار 6LY3-ETP كامل ITM-ENG-6LY3 · USD 24,900 · qty 3",
+   "فلتر زيت يانمار 6LY2 ITM-6LY2-OF · USD 32 · qty 15"
+  ],
+  "firstText": "محرك يانمار 6LY3-ETP كامل ITM-ENG-6LY3 · USD 24,900 · qty 3",
+  "navigatedTo": "/items/ITM-ENG-6LY3"
+ },
+ "export-filtered": {
+  "pages": {
+   "/items": {
+    "shown": "3 results",
+    "rows": 3,
+    "file": "azzam-marine-items-2026-12-12.csv",
+    "bom": false,
+    "dataLines": 3,
+    "matchesQuery": true,
+    "toast": [
+     "Items CSV downloaded (browser-local)."
+    ]
+   }
+  },
+  "error": "Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'trim')\n    at eval (eval at evaluate (:290:30), <anonymous>:1:133)\n    at Array.map (<anonymous>)\n    at eval (eval at evaluate (:290:30), <anonymous>:1:114)\n    at Utilit"
+ },
+ "am55-toast": {
+  "url": "/sales-invoices/si-0038",
+  "afterSave": [],
+  "afterPost": [
+   "Invoice posted",
+   "Sales invoice postedSI-2026-0001 Customer: Alexandria Marine Services Total: USD 17.50 Out"
+  ],
+  "afterPost4s": [
+   "Sales invoice postedSI-2026-0001 Customer: Alexandria Marine Services Total: USD 17.50 Out"
+  ],
+  "cancelConfirm": "Cancel invoice · SI-2026-0001 Stock is returned to the warehouse and the settlement receipt is voided. Back Cancel invoice",
+  "afterCancel": [
+   "Invoice cancelled",
+   "Sales invoice postedSI-2026-0001 Customer: Alexandria Marine Services Total: USD 17.50 Out"
+  ],
+  "afterCancel6s": [
+   "Sales invoice postedSI-2026-0001 Customer: Alexandria Marine Services Total: USD 17.50 Out"
+  ],
+  "times": [
+   "12:42 pm",
+   "12:42 pm",
+   "12:42 pm",
+   "12:42 pm"
+  ],
+  "money": [
+   "USD 17.50",
+   "USD 0",
+   "USD 5.50",
+   "USD 24,579"
+  ]
+ },
+ "am40-bulk": {
+  "buttons": [
+   "Edit",
+   "Refresh prices",
+   "Cancel job",
+   "Confirm & apply",
+   "Price lines 2",
+   "Excluded items 0",
+   "Activity"
+  ],
+  "applyLabel": "Confirm & apply",
+  "confirm": "Confirm bulk price update bpu-0001 · +5% These prices will be written to PL-RETAIL. Each line is logged in price history as a bulk update. Lines to update 2 Raised 2 Lowered 0 Excluded items 0 USD · 2 lines USD 59.50 USD",
+  "applied": []
+ },
+ "am46-label": {
+  "before": "1 Jan 2026 – 31 Dec 2026",
+  "chip": [
+   "12 Dec 2026",
+   "9 Dec 2026",
+   "4 Dec 2026",
+   "12 Dec 2026"
+  ],
+  "shown": "3 of 3",
+  "dates": [
+   "12 Dec 2026",
+   "9 Dec 2026",
+   "4 Dec 2026"
+  ]
+ },
+ "am29-supplier-donut": {
+  "sourcing": "Sourcing by country |  | No posted purchases in this period. |  | Latest supplier documents |  | No supplier documents yet."
+ },
+ "voucher-record-money": {
+  "money": [
+   "USD 12.35"
+  ],
+  "has1235": true,
+  "listMoney": [
+   "EGP 0",
+   "USD 12"
+  ],
+  "listHas1235": false,
+  "qtMoney": [
+   "USD 35.10",
+   "USD 0",
+   "USD 17.55"
+  ],
+  "qtHas3510": true,
+  "srMoney": [
+   "USD 42",
+   "USD 894",
+   "USD 0"
+  ]
+ }
+}

@@ -11,8 +11,7 @@ import { convertUsdToEgp, getLatestExchangeRate } from "@/lib/exchange-rates-sto
 import { buildFinanceOverviewKpis } from "@/lib/finance-balances";
 import { listImportShipments } from "@/lib/import-shipments-store";
 import { listLowStockRows } from "@/lib/inventory-low-stock";
-import { buildInventoryValueReport } from "@/lib/inventory-reports";
-import { listStockBalances } from "@/lib/inventory-stock-store";
+import { readInventoryData, unitValueFor, type InventoryData } from "@/lib/inventory-reports-hub";
 import { listItems } from "@/lib/items-store";
 import { resolveUnitCostEstimate } from "@/lib/profitability-math";
 import {
@@ -22,7 +21,6 @@ import {
   salesInvoiceTotal,
 } from "@/lib/sales-invoices-store";
 import { listSalesReturns } from "@/lib/sales-returns-store";
-import { listWarehouses } from "@/lib/warehouses-store";
 
 export type DashboardKpiId =
   | "liquidity"
@@ -238,19 +236,36 @@ function grossProfitEstimateEgp(
   return revenue - cogs;
 }
 
-function inventoryValueEgp(): number | null {
-  const { summary } = buildInventoryValueReport(
-    listStockBalances(),
-    listWarehouses(),
-    listItems(),
-  );
-  if (summary.totalValueEgp != null && summary.totalValueEgp > 0) {
-    return summary.totalValueEgp;
+/**
+ * Inventory value in EGP — same basis as /reports/inventory (hub): qty × catalog
+ * cost, USD cost converted at today's stored rate. Returns null (shown as "—")
+ * when a costed line cannot be converted for lack of a rate, rather than a
+ * partial total or USD presented as EGP (AM-05).
+ */
+export function dashboardInventoryValue(
+  data: Pick<InventoryData, "balances" | "items" | "warehouses" | "egpPerUsd"> = readInventoryData(),
+): { value: number | null; pricedLines: number; unpricedLines: number; fxMissingLines: number } {
+  const itemById = new Map(data.items.map((i) => [i.id, i]));
+  const whIds = new Set(data.warehouses.map((w) => w.id));
+  let sum = 0;
+  let pricedLines = 0;
+  let unpricedLines = 0;
+  let fxMissingLines = 0;
+  for (const b of data.balances) {
+    const item = itemById.get(b.itemId);
+    if (!item || !whIds.has(b.warehouseId)) continue;
+    const uv = unitValueFor(item, "EGP", data.egpPerUsd);
+    if (uv) {
+      sum += b.qty * uv.unit;
+      pricedLines += 1;
+    } else {
+      unpricedLines += 1;
+      if ((item.costUsd ?? 0) > 0 || (item.costEgp ?? 0) > 0) fxMissingLines += 1;
+    }
   }
-  if (summary.totalValueUsd != null) {
-    return convertUsdToEgp(summary.totalValueUsd) ?? summary.totalValueUsd;
-  }
-  return summary.totalValueEgp ?? summary.totalValueUsd ?? 0;
+  const value =
+    fxMissingLines > 0 ? null : pricedLines > 0 ? Math.round(sum * 100) / 100 : 0;
+  return { value, pricedLines, unpricedLines, fxMissingLines };
 }
 
 function liquidityEgp(): number | null {
@@ -293,6 +308,19 @@ export function buildDashboardKpis(
   const fx = getLatestExchangeRate();
   const inTransit = countInTransitImportShipments();
   const shortages = listLowStockRows().length;
+  const inventory = dashboardInventoryValue();
+  const invNoteEn =
+    inventory.fxMissingLines > 0
+      ? ` ${inventory.fxMissingLines} costed line(s) need an FX rate — value unavailable.`
+      : inventory.unpricedLines > 0
+        ? ` ${inventory.unpricedLines} line(s) without cost excluded.`
+        : "";
+  const invNoteAr =
+    inventory.fxMissingLines > 0
+      ? ` ${inventory.fxMissingLines} سطر بتكلفة يحتاج سعر صرف — القيمة غير متاحة.`
+      : inventory.unpricedLines > 0
+        ? ` استُبعد ${inventory.unpricedLines} سطر بدون تكلفة.`
+        : "";
 
   const basisFxEn = fx
     ? `EGP via stored FX (${fx.egpPerUsd} EGP/USD).`
@@ -333,17 +361,15 @@ export function buildDashboardKpis(
     {
       id: "inventory-value",
       labelKey: "kpi.inventoryValue",
-      value: inventoryValueEgp(),
+      value: inventory.value,
       valueKind: "money",
       changePct: null,
       sparkline: [],
       icon: "inventory",
       tone: "purple",
       href: "/reports/inventory",
-      basisEn:
-        "Ledger qty × catalog cost (estimate). Point-in-time, not period P&L.",
-      basisAr:
-        "كمية الدفتر × تكلفة الكتالوج (تقديري). لحظة زمنية وليس ربح الفترة.",
+      basisEn: `Ledger qty × catalog cost (estimate); USD cost at today's FX. Point-in-time, not period P&L.${invNoteEn}`,
+      basisAr: `كمية الدفتر × تكلفة الكتالوج (تقديري)؛ تكلفة الدولار بسعر صرف اليوم. لحظة زمنية وليس ربح الفترة.${invNoteAr}`,
       hintEn: "ledger × catalog cost",
       hintAr: "كمية الدفتر × التكلفة",
     },

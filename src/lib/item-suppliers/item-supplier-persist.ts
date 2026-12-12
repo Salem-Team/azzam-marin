@@ -3,7 +3,7 @@
  * Not a multi-user production database.
  */
 
-import { getBrowserLocalStorage } from "@/lib/browser-entity-store";
+import { getBrowserLocalStorage, isStorageKeyWriteBlocked, quarantineStoredPayload } from "@/lib/browser-entity-store";
 import type { ItemSupplierLink } from "@/types/item-supplier";
 
 export const ITEM_SUPPLIER_STORAGE_KEY = "azzam-marine:item-suppliers:v1";
@@ -63,15 +63,23 @@ export function normalizeItemSupplierLink(
 export function loadItemSupplierLinksFromStorage(): ItemSupplierLink[] | null {
   const storage = getLocalStorage();
   if (!storage) return null;
+  let raw: string | null = null;
   try {
-    const raw = storage.getItem(ITEM_SUPPLIER_STORAGE_KEY);
+    raw = storage.getItem(ITEM_SUPPLIER_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as PersistedLinks;
-    if (parsed?.version !== 1 || !Array.isArray(parsed.records)) return null;
-    return parsed.records
-      .filter(isLink)
-      .map(normalizeItemSupplierLink);
+    if (parsed?.version !== 1 || !Array.isArray(parsed.records)) {
+      // Keep the original before anything can overwrite it (AM-09).
+      quarantineStoredPayload(storage, ITEM_SUPPLIER_STORAGE_KEY, raw, "unsupported-version");
+      return null;
+    }
+    const valid = parsed.records.filter(isLink);
+    if (valid.length !== parsed.records.length) {
+      quarantineStoredPayload(storage, ITEM_SUPPLIER_STORAGE_KEY, raw, "invalid-records");
+    }
+    return valid.map(normalizeItemSupplierLink);
   } catch {
+    if (raw) quarantineStoredPayload(storage, ITEM_SUPPLIER_STORAGE_KEY, raw, "unparseable");
     return null;
   }
 }
@@ -81,6 +89,9 @@ export function saveItemSupplierLinksToStorage(
 ): { ok: true } | { ok: false; error: string } {
   const storage = getLocalStorage();
   if (!storage) return { ok: false, error: "storage-unavailable" };
+  if (isStorageKeyWriteBlocked(ITEM_SUPPLIER_STORAGE_KEY)) {
+    return { ok: false, error: "stored-data-unreadable" };
+  }
   try {
     const payload: PersistedLinks = {
       version: 1,

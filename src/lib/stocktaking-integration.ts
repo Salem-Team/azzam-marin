@@ -527,8 +527,10 @@ export function buildLineReconciliationBreakdown(
     physicalQty: physical,
     liveQty,
     expectedLiveQty: recon.expectedLiveQty,
+    // Variance at the count (AM-32): physical − snapshot, posted on top of the
+    // reconciled later movements.
     finalAdjustmentQty:
-      physical == null || !recon.ok ? null : physical - liveQty,
+      physical == null || !recon.ok ? null : physical - line.systemQty,
     recon,
     movementRows,
   };

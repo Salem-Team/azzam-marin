@@ -1,0 +1,36 @@
+PASS S1 shipment created in_transit, goods value 2000 | exp="in_transit" act="in_transit"
+PASS S2 PO-linked shipment cannot post stock directly | exp="throw use-goods-receipt" act="throw use-goods-receipt"
+PASS S3 GR posts stock X 100 / Y 20 | exp="100/20" act="100/20"
+PASS S4 shipment arrived after full GR | exp="arrived" act="arrived"
+PASS S5 cancel shipment after receipt refused | exp="throw any" act="throw cancel-after-receipt"
+PASS S6 EGP charge without FX refused | exp="throw missing-fx" act="throw missing-fx"
+PASS S7 worksheet total charges 300 + 10000/50 + 100 = 600 USD | exp=600 act=600
+PASS S8 preview X share 407.5758 | exp=407.5758 act=407.5758
+PASS S9 preview Y share 192.4242 | exp=192.4242 act=192.4242
+PASS S10 preview total allocated = charges 600 | exp=600 act=600
+PASS S11 preview landed unit X 10 + 4.07576 = 14.0758 | exp=14.0758 act=14.0758
+PASS S12 preview landed unit Y 50 + 9.62121 = 59.6212 | exp=59.6212 act=59.6212
+PASS S13 preview does not touch catalog (lastLanded null) | exp=null act=null
+PASS S14 manual method unbalanced refused | exp="throw unbalanced-manual" act="throw unbalanced-manual"
+PASS S15 submitted -> pending_review | exp="pending_review" act="pending_review"
+PASS S16 return without note refused | exp="throw note-required" act="throw note-required"
+PASS S17 returned -> draft again (not allocated) | exp=true act=true
+PASS S18 approved: allocatedAt + catalogCostAppliedAt set | exp=true act=true
+PASS S19 allocation record keeps totals 600/600 | exp="600/600" act="600/600"
+PASS S20 history keeps events (created/submitted/returned/approved/catalog_applied) | exp=true act=true
+PASS S21 shipment lines carry allocatedUnitCost X 14.0758 / Y 59.6212 | exp="14.0758/59.6212" act="14.0758/59.6212"
+PASS S22 item final cost updated: lastLandedCostUsd X 14.0758 / Y 59.6212 | exp="14.0758/59.6212" act="14.0758/59.6212"
+PASS S23 catalog costUsd after landed cost (unchanged by design) | exp="(info)" act="X 10 / Y 50"
+PASS S24 re-approve idempotent (single price-history landed entry per item) | exp=1 act=1
+PASS S25 edit after allocation refused | exp="throw already-allocated" act="throw already-allocated"
+PASS S26 delete allocated worksheet refused | exp="throw already-allocated" act="throw already-allocated"
+PASS S27 allocation creates no stock movement (X 100) | exp=100 act=100
+PASS S28 sales report COGS uses landed 10 x 14.0758 = 140.76 | exp=140.76 act=140.76
+PASS S29 profit hub gross profit 200 - 140.76 = 59.24 | exp=59.24 act=59.24
+PASS S30 inventory value report (catalog cost): X 90x10 + Y 20x50 | exp="(info)" act=1900
+BLKD S31 inventory valuation reflects final landed cost (90x14.0758 + 20x59.6212 = 2459.24) | exp=2459.24 act=1900 | BLOCKED CD-02 / DEC-TA2-COST-01 | valuation basis (last landed / WAC / FIFO) undecided
+FAIL S32 valuation and COGS use the same unit cost for X (basis-independent consistency) | exp="same" act="COGS 14.0758 vs valuation 10" | profit modules use resolveUnitCostEstimate (landed first); inventory-reports buildInventoryValueReport, inventory-reports-hub unitValueFor, dashboard inventory-value and fiscal-close snapshot use catalog costUsd
+PASS S33 dashboard gross profit (EGP) = 59.24 x 50 = 2962 | exp=2962 act=2962
+PASS S34 import-costs hub: charges 600, landed total 2600, uplift 30% | exp="600/2600/30" act="600/2600/30"
+FAIL S35 [store] approving a never-submitted (draft) worksheet refused (UI shows Approve only in pending_review) | exp="refused" act="approved; Y lastLanded now 60" | import-costs-store approveImportCostAllocation/allocateImportCosts do not check submittedAt
+== J6: 30/32 passed; 1 blocked

@@ -1,0 +1,53 @@
+import { chromium } from "/private/tmp/claude-501/s/427329593722/scratchpad/live/node_modules/playwright/index.mjs";
+import fs from "node:fs";
+const BASE="http://localhost:3499", OUT="/private/tmp/claude-501/s/427329593722/scratchpad/assess/fe";
+const only = process.argv[2];
+const b = await chromium.launch(); const res={};
+async function mk(lang="en", w=1440, state){ const ctx=await b.newContext({viewport:{width:w,height:w<768?812:900}, storageState: state||OUT+`/state-demo-${lang}.json`, acceptDownloads:true}); const p=await ctx.newPage(); return {ctx,p}; }
+const go = async (p,route)=>{ await p.goto(BASE+route,{waitUntil:"load"}); await p.waitForTimeout(1300); };
+async function T(k, fn){ if(only && !k.startsWith(only)) return; const r={}; try{ await fn(r); }catch(e){ r.error=String(e).slice(0,250); } res[k]=r; console.log(k, JSON.stringify(r).slice(0,1000)); }
+const vdlg = (p)=>p.locator("[role=dialog]:visible").last();
+const toasts=async(p)=>p.evaluate(()=>[...document.querySelectorAll("[role=status]")].filter(x=>x.getBoundingClientRect().width>0).map(x=>x.innerText.trim().replace(/\s+/g," ").slice(0,90)).filter(t=>t&&!t.startsWith("Demo workspace")&&!t.startsWith("مساحة عرض")));
+
+for (const lang of ["en","ar"]) await T(`mobile-drawer-${lang}`, async r=>{ const {ctx,p}=await mk(lang,375); await go(p,"/dashboard");
+  const nav=p.locator("nav").filter({has:p.locator("ul.grid-cols-6")}); await nav.locator("button[aria-expanded]").click(); await p.waitForTimeout(700); const d=vdlg(p);
+  const vis=d.locator("a[href^='/']:visible"); r.visibleLinks=await vis.count(); const groups=d.locator("button[aria-expanded]"); r.groups=await groups.count();
+  const g=d.locator("button[aria-expanded=false]").first(); if(await g.count()){ r.groupLabel=(await g.innerText()).trim(); await g.click(); await p.waitForTimeout(500); r.visibleAfterExpand=await vis.count(); }
+  const target=d.locator("a[href^='/']:visible").filter({hasNot:p.locator("[aria-current=page]")}).nth(1); const href=await target.getAttribute("href"); await target.click(); await p.waitForTimeout(1300); r.clicked=href; r.landed=new URL(p.url()).pathname; r.drawerClosedAfterNav=(await p.locator("[role=dialog]:visible").count())===0;
+  await nav.locator("button[aria-expanded]").click(); await p.waitForTimeout(500); let inside=0; for(let i=0;i<15;i++){ await p.keyboard.press("Tab"); if(await vdlg(p).evaluate(x=>x.contains(document.activeElement)).catch(()=>false)) inside++; } r.drawerTabInside=`${inside}/15`;
+  await p.keyboard.press("Escape"); await p.waitForTimeout(500); r.escapeCloses=(await p.locator("[role=dialog]:visible").count())===0; await ctx.close(); });
+
+for (const lang of ["en","ar"]) await T(`global-search-${lang}`, async r=>{ const {ctx,p}=await mk(lang); await go(p,"/dashboard"); await p.locator("header button[aria-label='Search'], header button[aria-label='بحث']").first().click(); await p.waitForTimeout(600);
+  const box=p.locator("[role=dialog]:visible input, [role=combobox]:visible, input[type=search]:visible").first(); r.boxFound=await box.count(); await box.fill(lang==="en"?"Yanmar":"يانمار"); await p.waitForTimeout(1200);
+  r.results=await p.evaluate(()=>[...document.querySelectorAll("[role=option], [role=dialog] a, [role=listbox] a")].filter(x=>x.getBoundingClientRect().width>0).map(x=>(x.innerText||"").trim().replace(/\s+/g," ").slice(0,70)).slice(0,8));
+  await p.screenshot({path:OUT+`/shots/int-${lang}-global-search.png`});
+  const first=p.locator("[role=option]:visible, [role=dialog]:visible a[href^='/']").first(); if(await first.count()){ r.firstText=(await first.innerText()).replace(/\s+/g," ").slice(0,60); await first.click(); await p.waitForTimeout(1500); r.navigatedTo=new URL(p.url()).pathname; }
+  await ctx.close(); });
+
+await T("export-filtered", async r=>{ const {ctx,p}=await mk("en"); r.pages={};
+  for (const [route,q] of [["/items","Filter"],["/suppliers","Marine"],["/customers","Red"],["/sales-invoices","Yanmar"],["/import-shipments","ISH-REF-00"],["/spare-parts","Filter"]]) { await go(p,route); const s=p.locator("main input[type=search]").first(); await s.fill(q); await p.waitForTimeout(900);
+    const shown=await p.locator("main").innerText().then(t=>(t.match(/(\d+) of (\d+)|(\d+) results?/)||[])[0]); const rows=await p.locator("main tbody tr:visible").count();
+    const btn=p.locator("main").getByRole("button",{name:"Export",exact:true}).first(); const [dl]=await Promise.all([p.waitForEvent("download",{timeout:6000}).catch(()=>null), btn.click()]); let info={shown,rows};
+    if(!dl){ await p.waitForTimeout(400); const mi=p.locator("[role=menuitem]:visible, [role=menu] button:visible").filter({hasText:/CSV/i}).first(); if(await mi.count()){ const [dl2]=await Promise.all([p.waitForEvent("download",{timeout:6000}).catch(()=>null), mi.click()]); if(dl2) info.viaMenu=true; if(dl2) { const path=OUT+"/dl-"+dl2.suggestedFilename(); await dl2.saveAs(path); info.file=dl2.suggestedFilename(); const t=fs.readFileSync(path,"utf8"); info.bom=t.charCodeAt(0)===0xFEFF; info.dataLines=t.trim().split(/\r?\n/).length-1; } } else info.menu=await p.evaluate(()=>[...document.querySelectorAll("[role=menu] *,[role=menuitem]")].filter(x=>x.getBoundingClientRect().width>0).map(x=>x.innerText.trim()).filter(Boolean).slice(0,6)); }
+    else { const path=OUT+"/dl-"+dl.suggestedFilename(); await dl.saveAs(path); info.file=dl.suggestedFilename(); const t=fs.readFileSync(path,"utf8"); info.bom=t.charCodeAt(0)===0xFEFF; info.dataLines=t.trim().split(/\r?\n/).length-1; info.matchesQuery = t.split(/\r?\n/).slice(1).every(l=>!l.trim()|| l.toLowerCase().includes(q.toLowerCase())); }
+    info.toast=await toasts(p); r.pages[route]=info; }
+  await ctx.close(); });
+
+await T("am55-toast", async r=>{ const {ctx,p}=await mk("en"); await go(p,"/sales-invoices"); await p.locator("main").getByRole("button",{name:"New invoice",exact:true}).first().click(); await p.waitForTimeout(900);
+  await vdlg(p).locator(`button[aria-haspopup=listbox][aria-label="Item"]`).last().click(); await p.waitForTimeout(400); await p.locator("[role=option]:visible").nth(1).click(); await vdlg(p).locator("input[aria-label=Qty]").fill("1"); await vdlg(p).getByRole("button",{name:"Save draft"}).click(); await p.waitForTimeout(2000); r.url=new URL(p.url()).pathname; r.afterSave=await toasts(p);
+  const post=p.locator("main").getByRole("button",{name:/^Post/}).first(); await post.click(); await p.waitForTimeout(600); await vdlg(p).locator("button:visible").last().click(); await p.waitForTimeout(1200); r.afterPost=await toasts(p); await p.waitForTimeout(4000); r.afterPost4s=await toasts(p);
+  const cancel=p.locator("main button[aria-label='Cancel invoice'], main").getByRole("button",{name:/Cancel invoice/}).first(); await cancel.click(); await p.waitForTimeout(700); const c2=vdlg(p); r.cancelConfirm=(await c2.innerText()).replace(/\s+/g," ").slice(0,160); const reason=c2.locator("textarea, input").first(); if(await reason.count()) await reason.fill("probe cancel"); await c2.locator("button:visible").last().click(); await p.waitForTimeout(1200); r.afterCancel=await toasts(p); await p.screenshot({path:OUT+"/shots/int-en-am55-after-cancel.png"}); await p.waitForTimeout(5000); r.afterCancel6s=await toasts(p);
+  r.times=(await p.locator("main").innerText()).match(/\d{1,2}:\d{2}\s?(AM|PM|am|pm)/g)?.slice(0,4); r.money=[...new Set((await p.locator("main").innerText()).match(/USD\s?[\d,]+(\.\d+)?/g)||[])].slice(0,6); await ctx.close(); });
+
+await T("am40-bulk", async r=>{ const {ctx,p}=await mk("en",1440,OUT+"/state-demo-seeded3-en.json"); await go(p,"/bulk-price-updates/bpu-0001"); r.buttons=await p.evaluate(()=>[...document.querySelectorAll("main button")].filter(x=>x.offsetParent).map(x=>(x.innerText||x.getAttribute("aria-label")||"").trim().replace(/\s+/g," ").slice(0,30)).filter(Boolean).slice(0,15));
+  const ap=p.locator("main button").filter({hasText:/Apply|Commit|Confirm/}).first(); if(await ap.count()){ r.applyLabel=(await ap.innerText()).trim(); await ap.click(); await p.waitForTimeout(700); const d=p.locator("[role=dialog]:visible,[role=alertdialog]:visible").last(); r.confirm=(await d.count())? (await d.innerText()).replace(/\s+/g," ").slice(0,220):"NO CONFIRM DIALOG"; r.applied=(await toasts(p)); }
+  await p.screenshot({path:OUT+"/shots/int-en-am40-bulk.png"}); await ctx.close(); });
+
+await T("am46-label", async r=>{ const {ctx,p}=await mk("en"); await go(p,"/sales-invoices"); const trig=p.getByRole("button",{name:"Select Date Range"}).first(); r.before=(await trig.innerText()).trim()||await trig.getAttribute("title"); await trig.click(); await p.waitForTimeout(500); await vdlg(p).getByRole("button",{name:"This month",exact:true}).first().click(); await p.waitForTimeout(400); const ap=vdlg(p).getByRole("button",{name:/Apply/}).first(); if(await ap.count()) await ap.click(); await p.waitForTimeout(900);
+  r.chip=await p.evaluate(()=>[...document.querySelectorAll("main *")].filter(x=>x.children.length===0 && /Dec 2026|This month|December/.test(x.innerText||"")).map(x=>x.innerText.trim()).slice(0,4)); r.shown=await p.locator("main").innerText().then(t=>(t.match(/\d+ of \d+/)||[])[0]); r.dates=await p.locator("main tbody tr td:nth-child(3)").allInnerTexts(); await ctx.close(); });
+
+await T("am29-supplier-donut", async r=>{ const {ctx,p}=await mk("en"); await go(p,"/suppliers"); const t=await p.locator("main").innerText(); r.sourcing=t.match(/(Sourcing|Purchases by country|By country)[\s\S]{0,300}/i)?.[0]?.replace(/\n/g," | "); await p.screenshot({path:OUT+"/shots/int-en-am29-suppliers.png", fullPage:false}); await ctx.close(); });
+
+await T("voucher-record-money", async r=>{ const {ctx,p}=await mk("en",1440,OUT+"/state-demo-seeded3-en.json"); await go(p,"/receipts-payments/rp-0001"); const t=await p.locator("main").innerText(); r.money=[...new Set(t.match(/(USD|EGP)\s?[\d,]+(\.\d+)?/g)||[])].slice(0,8); r.has1235=t.includes("12.35"); await go(p,"/receipts-payments"); const t2=await p.locator("main").innerText(); r.listMoney=[...new Set(t2.match(/(USD|EGP)\s?[\d,]+(\.\d+)?/g)||[])].slice(0,10); r.listHas1235=t2.includes("12.35"); await go(p,"/quotations/qt-0001"); const t3=await p.locator("main").innerText(); r.qtMoney=[...new Set(t3.match(/(USD|EGP)\s?[\d,]+(\.\d+)?/g)||[])].slice(0,8); r.qtHas3510=t3.includes("35.10"); await go(p,"/sales-returns/sr-0001"); const t4=await p.locator("main").innerText(); r.srMoney=[...new Set(t4.match(/(USD|EGP)\s?[\d,]+(\.\d+)?/g)||[])].slice(0,8); await ctx.close(); });
+
+fs.writeFileSync(OUT+`/results-interactions2${only?"-"+only:""}.json`, JSON.stringify(res,null,1)); await b.close();

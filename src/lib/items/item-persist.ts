@@ -3,7 +3,7 @@
  * Not a multi-user production database.
  */
 
-import { getBrowserLocalStorage } from "@/lib/browser-entity-store";
+import { getBrowserLocalStorage, isStorageKeyWriteBlocked, quarantineStoredPayload } from "@/lib/browser-entity-store";
 import type { CatalogItem } from "@/types/catalog";
 
 export const ITEMS_STORAGE_KEY = "azzam-marine:items:v1";
@@ -57,15 +57,25 @@ export function normalizeCatalogItem(raw: CatalogItem): CatalogItem {
 export function loadItemsFromStorage(): CatalogItem[] | null {
   const storage = getLocalStorage();
   if (!storage) return null;
+  let raw: string | null = null;
   try {
-    const raw = storage.getItem(ITEMS_STORAGE_KEY);
+    raw = storage.getItem(ITEMS_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as PersistedItems;
-    if (parsed?.version !== 1 || !Array.isArray(parsed.records)) return null;
+    if (parsed?.version !== 1 || !Array.isArray(parsed.records)) {
+      // Keep the original before anything can overwrite it (AM-09).
+      quarantineStoredPayload(storage, ITEMS_STORAGE_KEY, raw, "unsupported-version");
+      return null;
+    }
     // Valid empty array must round-trip (user cleared catalog) — do not
     // return null or hydrate will re-seed CATALOG_ITEMS.
-    return parsed.records.filter(isItem).map(normalizeCatalogItem);
+    const valid = parsed.records.filter(isItem);
+    if (valid.length !== parsed.records.length) {
+      quarantineStoredPayload(storage, ITEMS_STORAGE_KEY, raw, "invalid-records");
+    }
+    return valid.map(normalizeCatalogItem);
   } catch {
+    if (raw) quarantineStoredPayload(storage, ITEMS_STORAGE_KEY, raw, "unparseable");
     return null;
   }
 }
@@ -75,6 +85,9 @@ export function saveItemsToStorage(
 ): { ok: true } | { ok: false; error: string } {
   const storage = getLocalStorage();
   if (!storage) return { ok: false, error: "storage-unavailable" };
+  if (isStorageKeyWriteBlocked(ITEMS_STORAGE_KEY)) {
+    return { ok: false, error: "stored-data-unreadable" };
+  }
   try {
     const payload: PersistedItems = {
       version: 1,

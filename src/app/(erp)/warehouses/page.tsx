@@ -1,5 +1,5 @@
-import { WarehousesDirectory } from "@/components/warehouses/warehouses-directory";
+import { WarehousesHub } from "@/components/warehouses/warehouses-hub";
 
 export default function WarehousesPage() {
-  return <WarehousesDirectory />;
+  return <WarehousesHub />;
 }

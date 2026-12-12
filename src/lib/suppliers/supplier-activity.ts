@@ -7,6 +7,7 @@
 import { MOCK_USER } from "@/config/mock-shell";
 import { type LedgerPaymentMethod, type LedgerPoStatus } from "@/config/mock-supplier-ledger";
 import { ts, type SupplierKey } from "@/i18n/suppliers";
+import { purchaseInvoiceForOrder } from "@/lib/purchase-document-ref";
 import { formatIsoDate, formatMoney, formatTime } from "@/lib/format";
 import {
   listPurchaseOrders,
@@ -149,7 +150,8 @@ export function buildSupplierActivityFeed(
   const auditItems = listSupplierAudit(supplier.id).map(auditToItem);
 
   const orderItems: SupplierActivityItem[] = listPurchaseOrders()
-    .filter((o) => o.supplierId === supplier.id && o.status !== "cancelled")
+    // CR-PI-03: orders carried by a purchase invoice show as that invoice.
+    .filter((o) => o.supplierId === supplier.id && o.status !== "cancelled" && purchaseInvoiceForOrder(o.id) == null)
     .map((po) => {
       const status =
         po.status === "draft" || po.status === "submitted"

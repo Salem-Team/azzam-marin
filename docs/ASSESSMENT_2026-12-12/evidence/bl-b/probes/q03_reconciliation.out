@@ -1,0 +1,56 @@
+PASS [STOCK] A=98 B=97 C=96 F=3 :: expected=[98,97,96,3] actual=[98,97,96,3]
+PASS [TREAS] cb-main 930 / cb-egp 1940 / bank-usd 50 :: expected=[930,1940,50] actual=[930,1940,50]
+PASS [TA-12-01] dashboard total sales Feb (EGP, doc-date FX) :: expected=10508.33 actual=10508.33
+PASS [TA-12-08] dashboard gross profit Feb (EGP) :: expected=5658.33 actual=5658.33
+PASS [TA-12-03] dashboard inventory value (EGP @ today 50) :: expected=170300 actual=170300
+PASS [TA-12-06/07] dashboard liquidity (EGP) :: expected=50940 actual=50940
+PASS [TA-12-09] dashboard shortages :: expected=1 actual=1
+FAIL [AM-62] GP sparkline is not the sales sparkline :: expected=false actual=true
+INFO [TA-12] dashboard KPI ids :: ["liquidity","total-sales","inventory-value","gross-profit","shipments","shortages"]
+PASS [TA-11-01] sales USD gross/disc/invoiceNet/returns/net :: expected=[245,5,240,23.33,216.67] actual=[245,5,240,23.33,216.67]
+PASS [TA-11-01] invoiceCount 3, cancelled 1 :: expected=[3,1] actual=[3,1]
+PASS [TA-11-01a] daily net series :: expected={"2026-02-02":150,"2026-02-05":40,"2026-02-12":50,"2026-02-15":-23.33} actual={"2026-02-02":150,"2026-02-05":40,"2026-02-12":50,"2026-02-15":-23.33}
+PASS [TA-11-01b] weekly series sums to 216.67 :: expected=216.67 actual=216.67000000000002
+INFO [TA-11-01b] weekly buckets :: [["2026-W06","2026-02-02","2026-02-08",190],["2026-W07","2026-02-09","2026-02-15",26.67]]
+PASS [TA-11-01c] monthly Feb = 216.67 :: expected=216.67 actual=216.67
+PASS [TA-11-01d] yearly 2026 = 216.67 :: expected=216.67 actual=216.67
+PASS [TA-11-01] sales EGP net = dashboard figure 10508.33 :: expected=10508.33 actual=10508.33
+PASS [TA-11-02a] by customer USD :: expected={"cus-alexandria-marine":126.67,"cus-red-sea":90} actual={"cus-alexandria-marine":126.67,"cus-red-sea":90}
+PASS [TA-11-02b] by item USD (A,B,C) :: expected=[46.67,130,40] actual=[46.67,130,40]
+PASS [TA-11-02b] item A units sold/returned/net 3/1/2 :: expected=[3,1,2] actual=[3,1,2]
+PASS [TA-11-03a] profit report net sales USD :: expected=216.67 actual=216.67
+PASS [TA-11-03b] COGS USD 100 (catalog estimate) :: expected=100 actual=100
+PASS [TA-11-03c] gross profit USD 116.67 :: expected=116.67 actual=116.67
+PASS [TA-11-03c] gross margin % 53.85 :: expected=53.85 actual=53.84615384615385
+PASS [TA-11-03c] profit report GP EGP = dashboard GP 5658.33 :: expected=5658.33 actual=5658.33
+INFO [TA-11-03d] net profit status :: {"available":false,"reason":"no_expense_ledger"}
+PASS [TA-11-03c] GP by item USD A=46.67-20=26.67, B=130-60=70, C=40-20=20 :: expected=[26.67,70,20] actual=[26.67,70,20]
+PASS [TA-11-04a] inventory hub value EGP = dashboard 170300 :: expected=170300 actual=170300
+PASS [TA-11-04a] hub value = dashboard KPI :: expected=true actual=true
+PASS [TA-11-04b] hub low count 1 (F 3<5) :: expected=1 actual=1
+PASS [TA-11-04b] /low-stock rows 1 :: expected=1 actual=1
+PASS [TA-11-04a] inventory hub value USD 3406 :: expected=3406 actual=3406
+PASS [TA-11-04f] warehouse balance qty 98+97+96+3=294 :: expected=294 actual=294
+PASS [TA-11-04e] item A ledger signed sum = 98 :: expected=98 actual=98
+PASS [TA-11-04e] item A ledger opening before first movement = 0 :: expected=0 actual=0
+INFO [TA-11-04e] item A ledger rows (date, type, signed) :: [["2026-12-12","receipt","sales-return",1,97,98],["2026-12-12","receipt","sales-invoice-cancel",2,95,97],["2026-12-12","issue","sales-invoice",-2,97,95],["2026-12-12","issue","sales-invoice",-3,100,97],["2026-12-12","receipt","",100,0,100]]
+FAIL [TA-11-04e/back-dated] Feb inventory movements show the Feb sales/return/cancel (doc-dated): 7 lines :: expected=7 actual=0
+FAIL [TA-11-04d/AM-59] fast-moving A issueQty excludes cancelled invoice (3) :: expected=3 actual=5
+INFO [TA-11-04d] fast-moving rows :: [["ITM-A",5,5],["ITM-C",4,4],["ITM-B",3,3]]
+INFO [TA-11-04c] slow-moving rows :: 4
+PASS [TA-08-04.a] customer-ar outstanding cust1 76.67 :: expected=76.67 actual=76.66666666666667
+PASS [TA-10-03-01.a] finance-balances cust1 76.67 :: expected=76.67 actual=76.66666666666667
+PASS [B5] sales hub customerReceivable cust1 76.67 :: expected=76.67 actual=76.67
+PASS [TA-11-05a] customer statement debit 150 credit 73.33 closing 76.67 :: expected=[150,73.33,76.67] actual=[150,73.33,76.67]
+PASS [TA-11-05a] statement index balance cust1 76.67 :: expected=76.67 actual=76.66666666666667
+PASS [TA-11-05e] AR aging USD total 76.67 = AR balance :: expected=76.67 actual=76.66666666666667
+PASS [TA-11-05e] AP aging USD total 80, bucket d1_30 :: expected=[80,80] actual=[80,80]
+PASS [TA-11-05b] supplier statement 200/120/80 :: expected=[200,120,80] actual=[200,120,80]
+PASS [TA-10-04-01] supplier balance rows sup-a 80 :: expected=80 actual=80
+PASS [TA-12-04] finance overview AR USD 76.67 / AP USD 80 :: expected=[76.67,80] actual=[76.67,80]
+PASS [TA-11-05c] cash ledger cb-main sums to balance 930 :: expected=930 actual=930
+PASS [TA-11-05d] bank ledger bank-usd sums to 50 :: expected=50 actual=50
+FAIL [AM-41] receipt RC1 movement dated at document date 2026-02-16 :: expected="2026-02-16" actual="2026-12-12"
+INFO [TA-12-06] finance period totals Feb :: {"salesUsd":200,"salesEgp":1940,"purchasesUsd":200,"purchasesEgp":0,"spreadUsd":0,"spreadEgp":1940,"salesEgpProjected":11640,"purchasesEgpProjected":9700,"spreadEgpProjected":1940}
+
+SUMMARY: 43/47 pass, 4 fail

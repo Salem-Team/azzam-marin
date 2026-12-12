@@ -1,0 +1,73 @@
+PASS S1 convert non-accepted (draft) quotation refused | exp="throw not-accepted" act="throw not-accepted"
+PASS S2 quotation line discount 200 > line 100 refused (NEW-04) | exp="throw invalid-discount" act="throw invalid-discount"
+PASS S3 invoice line discount > line refused (NEW-04) | exp="throw invalid-discount" act="throw invalid-discount"
+PASS S4 convert rejected quotation refused | exp="throw not-accepted" act="throw not-accepted"
+PASS S5 quotation past validity expires | exp="expired" act="expired"
+PASS S6 quotation has no stock effect (K1 30) | exp=30 act=30
+PASS S7 double convert returns same invoice | exp="si-0001" act="si-0001"
+PASS S8 converted invoice is draft | exp="draft" act="draft"
+PASS S9 converted invoice currency USD | exp="USD" act="USD"
+PASS S10 converted invoice date = conversion day | exp="2026-11-03" act="2026-11-03"
+PASS S11 draft invoice no stock effect | exp=30 act=30
+PASS S12 post SI1: K1 30−4 = 26 | exp=26 act=26
+PASS S13 post SI1: K2 10−2 = 8 | exp=8 act=8
+PASS S14 double post SI1 idempotent (K1 26) | exp=26 act=26
+PASS S15 SI1 receivable outstanding 290 | exp=290 act=290
+PASS S16 EGP receipt on USD invoice refused | exp="throw invoice-currency-mismatch" act="throw invoice-currency-mismatch"
+PASS S17 receipt over outstanding (300 > 290) refused | exp="throw overpayment" act="throw overpayment"
+PASS S18 partial receipt: outstanding 190 | exp=190 act=190
+PASS S19 partial receipt: cashbox USD +100 | exp=100 act=100
+PASS S20 post SI2 (EGP): K1 24 | exp=24 act=24
+PASS S21 SI2 settled outstanding 0 | exp=0 act=0
+PASS S22 bank EGP +3000 | exp=3000 act=3000
+PASS S23 receipt on settled invoice refused | exp="throw invoice-already-settled" act="throw invoice-already-settled"
+PASS S24 cash sale: settlement receipt created | exp=true act=true
+PASS S25 cash sale: cashbox USD 200 | exp=200 act=200
+PASS S26 cash sale: K2 7 | exp=7 act=7
+PASS S27 oversell 100 > 7 refused | exp="throw insufficient-stock" act="throw insufficient-stock"
+PASS S28 oversell leaves K2 7 and SI4 draft | exp="7/draft" act="7/draft"
+PASS S29 EGP cash sale settles into an EGP cashbox | exp="EGP" act="EGP"
+PASS S30 EGP cash sale auto-picked cashbox (no user choice) | exp="(info)" act="MAIN-EGP"
+PASS S31 cancel EGP cash sale restores K1 24 | exp=24 act=24
+PASS S32 EGP cash sale with only USD cashbox active: refused; stock & USD cash unchanged | exp="refused/24/200" act="refused/24/200"
+PASS S33 refusal code | exp="(info)" act="refused currency-mismatch"
+FAIL S34 failed cash-sale post leaves no orphan draft settlement voucher | exp=0 act=1 | sales-invoices-store settlePostedInvoice: createReceiptPayment draft is left when postReceiptPayment throws
+PASS S35 cancel SI1 with partial receipt refused | exp="throw cancel-has-receipts" act="throw cancel-has-receipts"
+PASS S36 cancel cash sale: K2 restored to 8 | exp=8 act=8
+PASS S37 cancel cash sale: settlement voided, cashbox back to 100 | exp=100 act=100
+PASS S38 cancel cash sale: voucher void | exp="void" act="void"
+PASS S39 post cancelled invoice refused | exp="throw cancelled" act="throw cancelled"
+PASS S40 bank-transfer sale: settles into a USD bank, invoice outstanding 0 | exp="USD/0" act="USD/0"
+PASS S41 bank-transfer sale bank picked (no user choice in store; first active bank of currency) | exp="(info)" act="BK-J2-USD"
+PASS S42 cancel bank-transfer sale: stock K1 back 24, bank -25, voucher void | exp="24/0/void" act="24/0/void"
+PASS S43 sales invoice numbers unique | exp=7 act=7
+PASS S44 AR summary outstandingUsd 190 | exp=190 act=190
+PASS S45 AR summary outstandingEgp 0 | exp=0 act=0
+PASS S46 customer balance rows USD/EGP outstanding 190/0 | exp="190/0" act="190/0"
+PASS S47 statement USD debits 290 | exp=290 act=290
+PASS S48 statement USD credits 100 | exp=100 act=100
+PASS S49 statement USD closing 190 | exp=190 act=190
+PASS S50 statement EGP closing 0 (3000−3000) | exp=0 act=0
+PASS S51 customers-hub statement USD closing 190 | exp=190 act=190
+PASS S52 statement period opening 290 (before 11-04) | exp=290 act=290
+PASS S53 AR aging: one USD row 190 | exp="USD:190" act="USD:190"
+PASS S54 AR aging report USD total includes 190 | exp=true act=true
+PASS S55 sales report invoiceNet (USD view) 290 + 3000/50 = 350 | exp=350 act=350
+PASS S56 sales report gross 300 + 60 = 360 | exp=360 act=360
+PASS S57 sales report discounts 10 | exp=10 act=10
+PASS S58 sales report netSales 350 | exp=350 act=350
+PASS S59 sales report unitsSold 8 | exp=8 act=8
+PASS S60 sales report invoiceCount 2 | exp=2 act=2
+PASS S61 sales report cogs (catalog cost) 4×10+2×40+2×10 = 140 | exp=140 act=140
+PASS S62 sales report grossProfit 210 | exp=210 act=210
+PASS S63 sales report cancelledCount 4 (SI3, SI5, SI6, SI7) | exp=4 act=4
+PASS S64 sales report draftCount 1 (SI4) | exp=1 act=1
+PASS S65 sales report (EGP view) netSales 290×50 + 3000 = 17500 | exp=17500 act=17500
+PASS S66 sales-reports-hub customerReceivable USD outstanding 190 | exp=190 act=190
+PASS S67 sales-reports-hub collectedInPeriod USD view 100 + 3000/50 = 160 | exp=160 act=160
+PASS S68 dashboard total-sales (EGP) 17500 | exp=17500 act=17500
+PASS S69 dashboard gross-profit (EGP) 17500 − 140×50 = 10500 | exp=10500 act=10500
+PASS S70 dashboard liquidity (EGP) = 100×50 + 3000 = 8000 | exp=8000 act=8000
+FAIL S71 dashboard shortages counts only items the user created (0 short) | exp=0 act=17 | seed catalog items counted: 17
+PASS S72 dashboard inventory-value (EGP) = (K1×10 + K2×40)×50 | exp=28000 act=28000
+== J2: 67/69 passed; 0 blocked

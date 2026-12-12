@@ -1,0 +1,24 @@
+// bl-a P15: engine <-> spare derived views (TA-04-03..06).
+import "@/lib/test-support/install-local-storage";
+import { check, summary } from "./hh";
+import { __resetItemsStoreForTests } from "@/lib/items-store";
+import { __resetSparePartsStoreForTests, listSpareParts, syncEngineCompatibleSpares, createSpareAlternativeLink } from "@/lib/spare-parts-store";
+import { __resetMarineEnginesStoreForTests, createMarineEngine, listMarineEngines } from "@/lib/marine-engines-store";
+import { EMPTY_ENGINE_FORM } from "@/lib/marine-engines/marine-engine-validation";
+import { alternativePartsForEngine } from "@/lib/marine-engines/engine-relationships";
+import { modelPartsForEngine } from "@/lib/marine-engines/engines-overview";
+import { relatedSalesForEngine } from "@/lib/marine-engines/engine-related-sales";
+__resetItemsStoreForTests(); __resetSparePartsStoreForTests(); __resetMarineEnginesStoreForTests([]);
+const E = (o: any) => ({ ...EMPTY_ENGINE_FORM, manufacturer: "Yanmar", model: "6LY3", year: "2020", horsepower: "380", serialNumber: "S1", countryCode: "JP", ...o });
+const e1 = createMarineEngine(E({})); const e2 = createMarineEngine(E({ serialNumber: "S2" })); const e3 = createMarineEngine(E({ serialNumber: "S3", model: "4JH" }));
+const [p1, p2, p3, p4] = listSpareParts();
+syncEngineCompatibleSpares(e1.id, [p1!.id]); syncEngineCompatibleSpares(e2.id, [p2!.id]); syncEngineCompatibleSpares(e3.id, [p3!.id]);
+check("TA-04-03", "compatible spares of e1 = [p1]", [p1!.id], listSpareParts().filter((p) => p.compatibleEngineIds.includes(e1.id)).map((p) => p.id));
+createSpareAlternativeLink(p1!.id, { partId: p4!.id, relationshipType: "alternative", degree: "high", notes: "" });
+check("TA-04-04", "alternatives via e1's compatible spare include p4", true, alternativePartsForEngine(e1.id, listSpareParts()).some((r) => r.part.id === p4!.id));
+const mp = modelPartsForEngine(e1, listMarineEngines(), listSpareParts());
+check("TA-04-05", "parts of model 6LY3 = p1 (here) + p2 (sibling S2), not p3 (4JH)", [p1!.id, p2!.id].sort(), mp.rows.map((r) => r.part.id).sort());
+const inv: any = { id: "si1", number: "SI-1", invoiceDate: "2026-02-01", status: "posted", currency: "USD", lines: [{ itemId: p1!.itemId, itemCode: "x", quantity: 2, unitPrice: 10, discount: 0 }, { itemId: p3!.itemId, quantity: 1, unitPrice: 5, discount: 0 }] };
+const rs = relatedSalesForEngine(e1.id, [inv, { ...inv, id: "si2", status: "cancelled" }], listSpareParts());
+check("TA-04-06", "engine sales history: 1 line of p1 qty 2 total 20 (cancelled excluded)", [1, 2, 20], [rs.length, rs[0]?.quantity, rs[0]?.lineTotal]);
+summary();

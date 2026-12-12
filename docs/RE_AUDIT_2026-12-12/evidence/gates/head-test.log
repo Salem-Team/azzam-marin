@@ -1,0 +1,5640 @@
+
+> azzam-marin@0.7.37 test
+> tsx --test $(find src -name '*.test.ts')
+
+TAP version 13
+# Subtest: supplier related records
+    # Subtest: keeps PO / purchase / payment ids aligned for Alexandria
+    ok 1 - keeps PO / purchase / payment ids aligned for Alexandria
+      ---
+      duration_ms: 2.995417
+      type: 'test'
+      ...
+    # Subtest: keeps summary currency in USD without mixing EGP
+    ok 2 - keeps summary currency in USD without mixing EGP
+      ---
+      duration_ms: 0.117125
+      type: 'test'
+      ...
+    # Subtest: does not leak Alexandria rows into another supplier
+    ok 3 - does not leak Alexandria rows into another supplier
+      ---
+      duration_ms: 0.160542
+      type: 'test'
+      ...
+    1..3
+ok 1 - supplier related records
+  ---
+  duration_ms: 15.78825
+  type: 'suite'
+  ...
+# Subtest: accounting-e2e-scenarios §10
+    # Subtest: A — sales credit SI → partial/full receipt → AR, cash, statement, KPIs
+    ok 1 - A — sales credit SI → partial/full receipt → AR, cash, statement, KPIs
+      ---
+      duration_ms: 49.937542
+      type: 'test'
+      ...
+    # Subtest: B — unallocated receipt FIFO-applies to oldest AR
+    ok 2 - B — unallocated receipt FIFO-applies to oldest AR
+      ---
+      duration_ms: 1.114125
+      type: 'test'
+      ...
+    # Subtest: C — sales return reduces AR; cannot double-post return credit path
+    ok 3 - C — sales return reduces AR; cannot double-post return credit path
+      ---
+      duration_ms: 0.654125
+      type: 'test'
+      ...
+    # Subtest: D/E — posted PI opens AP; linked partial+full payment; overpayment rejected
+    ok 4 - D/E — posted PI opens AP; linked partial+full payment; overpayment rejected
+      ---
+      duration_ms: 5.65725
+      type: 'test'
+      ...
+    # Subtest: F — cashbox receipt/payment balance trail + duplicate post no-op
+    ok 5 - F — cashbox receipt/payment balance trail + duplicate post no-op
+      ---
+      duration_ms: 1.615417
+      type: 'test'
+      ...
+    # Subtest: G — bank ops + same-currency transfer conserves money
+    ok 6 - G — bank ops + same-currency transfer conserves money
+      ---
+      duration_ms: 2.005125
+      type: 'test'
+      ...
+    # Subtest: H — AR/AP aging as-of ignores future-dated linked settlements
+    ok 7 - H — AR/AP aging as-of ignores future-dated linked settlements
+      ---
+      duration_ms: 4.859084
+      type: 'test'
+      ...
+    # Subtest: I — finance overview + reports reconcile; CSV exports non-empty
+    ok 8 - I — finance overview + reports reconcile; CSV exports non-empty
+      ---
+      duration_ms: 2.329917
+      type: 'test'
+      ...
+    # Subtest: negative — bank-funded payment maps insufficient-funds; void reverses once
+    ok 9 - negative — bank-funded payment maps insufficient-funds; void reverses once
+      ---
+      duration_ms: 3.840958
+      type: 'test'
+      ...
+    # Subtest: negative — zero/invalid create paths and currency mismatch
+    ok 10 - negative — zero/invalid create paths and currency mismatch
+      ---
+      duration_ms: 1.068208
+      type: 'test'
+      ...
+    1..10
+ok 2 - accounting-e2e-scenarios §10
+  ---
+  duration_ms: 80.7595
+  type: 'suite'
+  ...
+# Subtest: accounting-final-gap-closure
+    # Subtest: void receipt maps insufficient-funds and leaves voucher posted
+    ok 1 - void receipt maps insufficient-funds and leaves voucher posted
+      ---
+      duration_ms: 27.692208
+      type: 'test'
+      ...
+    # Subtest: cancel SI fails closed when settlement void cannot reverse treasury
+    ok 2 - cancel SI fails closed when settlement void cannot reverse treasury
+      ---
+      duration_ms: 6.634667
+      type: 'test'
+      ...
+    # Subtest: AR aging as-of ignores returns dated after asOf
+    ok 3 - AR aging as-of ignores returns dated after asOf
+      ---
+      duration_ms: 0.959833
+      type: 'test'
+      ...
+    1..3
+ok 3 - accounting-final-gap-closure
+  ---
+  duration_ms: 36.232084
+  type: 'suite'
+  ...
+# Subtest: accounting-production-readiness
+    # Subtest: derived AR SoT diverges from legacy customer.balance when SI posts without totalSales bump
+    ok 1 - derived AR SoT diverges from legacy customer.balance when SI posts without totalSales bump
+      ---
+      duration_ms: 40.786708
+      type: 'test'
+      ...
+    # Subtest: supplierHasHistory ignores legacy balance scalar; derived AP is finance SoT
+    ok 2 - supplierHasHistory ignores legacy balance scalar; derived AP is finance SoT
+      ---
+      duration_ms: 16.59375
+      type: 'test'
+      ...
+    # Subtest: posting rolls back party+treasury when voucher persist fails
+    ok 3 - posting rolls back party+treasury when voucher persist fails
+      ---
+      duration_ms: 7.568708
+      type: 'test'
+      ...
+    # Subtest: PO UI helper must not treat master supplier.balance as AP SoT
+    ok 4 - PO UI helper must not treat master supplier.balance as AP SoT
+      ---
+      duration_ms: 0.749291
+      type: 'test'
+      ...
+    # Subtest: overview KPIs and aging CSV reconcile with derived rows
+    ok 5 - overview KPIs and aging CSV reconcile with derived rows
+      ---
+      duration_ms: 9.514
+      type: 'test'
+      ...
+    1..5
+ok 4 - accounting-production-readiness
+  ---
+  duration_ms: 76.500709
+  type: 'suite'
+  ...
+# Subtest: accounts-payable linked vs FIFO breakdown
+    # Subtest: separates linked outstanding (165) from FIFO aging remaining (100)
+    ok 1 - separates linked outstanding (165) from FIFO aging remaining (100)
+      ---
+      duration_ms: 70.59975
+      type: 'test'
+      ...
+    # Subtest: counts in-transit shipments from live import store only
+    ok 2 - counts in-transit shipments from live import store only
+      ---
+      duration_ms: 0.579542
+      type: 'test'
+      ...
+    1..2
+ok 5 - accounts-payable linked vs FIFO breakdown
+  ---
+  duration_ms: 76.267125
+  type: 'suite'
+  ...
+# Subtest: record-routes deep-link helpers
+    # Subtest: receiptsPaymentsHref uses rp= for highlight
+    ok 1 - receiptsPaymentsHref uses rp= for highlight
+      ---
+      duration_ms: 0.933458
+      type: 'test'
+      ...
+    # Subtest: receiptsPaymentsHref supports create + pi deep-link
+    ok 2 - receiptsPaymentsHref supports create + pi deep-link
+      ---
+      duration_ms: 0.207208
+      type: 'test'
+      ...
+    # Subtest: goodsReceiptsHref uses gr= for highlight
+    ok 3 - goodsReceiptsHref uses gr= for highlight
+      ---
+      duration_ms: 0.091417
+      type: 'test'
+      ...
+    # Subtest: stockTransfersListHref uses xfer=
+    ok 4 - stockTransfersListHref uses xfer=
+      ---
+      duration_ms: 0.072667
+      type: 'test'
+      ...
+    1..4
+ok 6 - record-routes deep-link helpers
+  ---
+  duration_ms: 2.078542
+  type: 'suite'
+  ...
+# Subtest: annex six full cycles acceptance
+    # Subtest: A — PO → partial+full GR → PI → supplier payment
+    ok 1 - A — PO → partial+full GR → PI → supplier payment
+      ---
+      duration_ms: 105.135167
+      type: 'test'
+      ...
+    # Subtest: B — SI → stock↓ → receipt → AR↓
+    ok 2 - B — SI → stock↓ → receipt → AR↓
+      ---
+      duration_ms: 3.36425
+      type: 'test'
+      ...
+    # Subtest: C — SR → restock → financial credit
+    ok 3 - C — SR → restock → financial credit
+      ---
+      duration_ms: 3.5345
+      type: 'test'
+      ...
+    # Subtest: D — Quotation → PDF download path → convert once
+    ok 4 - D — Quotation → PDF download path → convert once
+      ---
+      duration_ms: 4.924334
+      type: 'test'
+      ...
+    # Subtest: E — warehouse transfer conserves stock
+    ok 5 - E — warehouse transfer conserves stock
+      ---
+      duration_ms: 3.531583
+      type: 'test'
+      ...
+    # Subtest: F — stocktaking count → approve → apply updates ledger
+    ok 6 - F — stocktaking count → approve → apply updates ledger
+      ---
+      duration_ms: 4.899958
+      type: 'test'
+      ...
+    1..6
+ok 7 - annex six full cycles acceptance
+  ---
+  duration_ms: 126.5075
+  type: 'suite'
+  ...
+# Subtest: approvals-store
+    # Subtest: creates rules and evaluates thresholds
+    ok 1 - creates rules and evaluates thresholds
+      ---
+      duration_ms: 3.428958
+      type: 'test'
+      ...
+    # Subtest: tracks approval request lifecycle
+    ok 2 - tracks approval request lifecycle
+      ---
+      duration_ms: 1.686167
+      type: 'test'
+      ...
+    # Subtest: runs a multi-step chain in sequence order (TA2-APW-01-05)
+    ok 3 - runs a multi-step chain in sequence order (TA2-APW-01-05)
+      ---
+      duration_ms: 1.144875
+      type: 'test'
+      ...
+    # Subtest: supports draft, return, resubmit and cancel with full history
+    ok 4 - supports draft, return, resubmit and cancel with full history
+      ---
+      duration_ms: 2.848458
+      type: 'test'
+      ...
+    # Subtest: blocks duplicate pending requests and supersedes returned ones
+    ok 5 - blocks duplicate pending requests and supersedes returned ones
+      ---
+      duration_ms: 0.792375
+      type: 'test'
+      ...
+    # Subtest: keeps used rules (deactivate only) and seeds annex examples on demand
+    ok 6 - keeps used rules (deactivate only) and seeds annex examples on demand
+      ---
+      duration_ms: 1.332833
+      type: 'test'
+      ...
+    # Subtest: reports durations, groups and threshold exceedances (TA2-APW-05)
+    ok 7 - reports durations, groups and threshold exceedances (TA2-APW-05)
+      ---
+      duration_ms: 1.236083
+      type: 'test'
+      ...
+    1..7
+ok 8 - approvals-store
+  ---
+  duration_ms: 13.4385
+  type: 'suite'
+  ...
+# Subtest: bank-accounts-store transfers
+    # Subtest: transfers same-currency balances with paired movements
+    ok 1 - transfers same-currency balances with paired movements
+      ---
+      duration_ms: 4.383042
+      type: 'test'
+      ...
+    # Subtest: rejects currency mismatch, same account, and insufficient funds
+    ok 2 - rejects currency mismatch, same account, and insufficient funds
+      ---
+      duration_ms: 0.796333
+      type: 'test'
+      ...
+    1..2
+ok 9 - bank-accounts-store transfers
+  ---
+  duration_ms: 5.856917
+  type: 'suite'
+  ...
+# Subtest: barcode-code128
+    # Subtest: keeps invoice-style payloads
+    ok 1 - keeps invoice-style payloads
+      ---
+      duration_ms: 1.074834
+      type: 'test'
+      ...
+    # Subtest: renders SVG with bars and readable text
+    ok 2 - renders SVG with bars and readable text
+      ---
+      duration_ms: 0.586416
+      type: 'test'
+      ...
+    # Subtest: falls back when empty
+    ok 3 - falls back when empty
+      ---
+      duration_ms: 0.128083
+      type: 'test'
+      ...
+    1..3
+ok 10 - barcode-code128
+  ---
+  duration_ms: 40.070959
+  type: 'suite'
+  ...
+# Subtest: BP/BL/UI closure
+    # Subtest: stores ship date and status transitions on import shipments
+    ok 1 - stores ship date and status transitions on import shipments
+      ---
+      duration_ms: 4.173667
+      type: 'test'
+      ...
+    # Subtest: stamps FX actor and offers fx-linked rules after rate add
+    ok 2 - stamps FX actor and offers fx-linked rules after rate add
+      ---
+      duration_ms: 73.200792
+      type: 'test'
+      ...
+    # Subtest: syncs catalog sellEgp from approved FX and skips exclusions
+    ok 3 - syncs catalog sellEgp from approved FX and skips exclusions
+      ---
+      duration_ms: 1.359541
+      type: 'test'
+      ...
+    # Subtest: auto reprice dry-run respects itemIds filter and FX history stamps
+    ok 4 - auto reprice dry-run respects itemIds filter and FX history stamps
+      ---
+      duration_ms: 4.232792
+      type: 'test'
+      ...
+    # Subtest: reserved qty is honestly zero
+    ok 5 - reserved qty is honestly zero
+      ---
+      duration_ms: 3.903125
+      type: 'test'
+      ...
+    # Subtest: demo persona filters permissions for sales role
+    ok 6 - demo persona filters permissions for sales role
+      ---
+      duration_ms: 0.502875
+      type: 'test'
+      ...
+    # Subtest: rejects sales invoice lines with zero unit price
+    ok 7 - rejects sales invoice lines with zero unit price
+      ---
+      duration_ms: 6.668709
+      type: 'test'
+      ...
+    # Subtest: sales return financial credit derives from invoice line nets
+    ok 8 - sales return financial credit derives from invoice line nets
+      ---
+      duration_ms: 25.935375
+      type: 'test'
+      ...
+    1..8
+ok 11 - BP/BL/UI closure
+  ---
+  duration_ms: 121.244666
+  type: 'suite'
+  ...
+# Subtest: cash-flow-statement
+    # Subtest: Closing = Opening + Inflows − Outflows; transfers excluded from external
+    ok 1 - Closing = Opening + Inflows − Outflows; transfers excluded from external
+      ---
+      duration_ms: 169.665291
+      type: 'test'
+      ...
+    1..1
+ok 12 - cash-flow-statement
+  ---
+  duration_ms: 170.492625
+  type: 'suite'
+  ...
+# Subtest: catalog-excel-import
+    # Subtest: exports template with required headers
+    ok 1 - exports template with required headers
+      ---
+      duration_ms: 7.215125
+      type: 'test'
+      ...
+    # Subtest: preview distinguishes skip update reject policies
+    ok 2 - preview distinguishes skip update reject policies
+      ---
+      duration_ms: 14.641459
+      type: 'test'
+      ...
+    1..2
+ok 13 - catalog-excel-import
+  ---
+  duration_ms: 23.445583
+  type: 'suite'
+  ...
+# Subtest: filterEngines search
+    # Subtest: matches manufacturer, model, and serial number
+    ok 1 - matches manufacturer, model, and serial number
+      ---
+      duration_ms: 2.318
+      type: 'test'
+      ...
+    # Subtest: matches optional linked catalog tokens
+    ok 2 - matches optional linked catalog tokens
+      ---
+      duration_ms: 0.6145
+      type: 'test'
+      ...
+    # Subtest: filters by status and link status
+    ok 3 - filters by status and link status
+      ---
+      duration_ms: 1.480458
+      type: 'test'
+      ...
+    # Subtest: fails closed when linkStatus is set without linkedEngineIds
+    ok 4 - fails closed when linkStatus is set without linkedEngineIds
+      ---
+      duration_ms: 0.111125
+      type: 'test'
+      ...
+    1..4
+ok 14 - filterEngines search
+  ---
+  duration_ms: 5.631042
+  type: 'suite'
+  ...
+# Subtest: filterItems
+    # Subtest: searches by barcode, part, oem, related engine type, and linked serial
+    ok 1 - searches by barcode, part, oem, related engine type, and linked serial
+      ---
+      duration_ms: 3.069375
+      type: 'test'
+      ...
+    # Subtest: filters by type, status, stock level, and sorts by code
+    ok 2 - filters by type, status, stock level, and sorts by code
+      ---
+      duration_ms: 154.992334
+      type: 'test'
+      ...
+    # Subtest: supports client-side pagination slice
+    ok 3 - supports client-side pagination slice
+      ---
+      duration_ms: 0.127167
+      type: 'test'
+      ...
+    # Subtest: exports CSV with stable headers and escaped names
+    ok 4 - exports CSV with stable headers and escaped names
+      ---
+      duration_ms: 0.292
+      type: 'test'
+      ...
+    # Subtest: rejects non-numeric price bounds instead of silently ignoring them
+    ok 5 - rejects non-numeric price bounds instead of silently ignoring them
+      ---
+      duration_ms: 0.099083
+      type: 'test'
+      ...
+    # Subtest: separates uncategorized from other_materials in filters, KPI, and CSV
+    ok 6 - separates uncategorized from other_materials in filters, KPI, and CSV
+      ---
+      duration_ms: 0.371291
+      type: 'test'
+      ...
+    1..6
+ok 15 - filterItems
+  ---
+  duration_ms: 160.302209
+  type: 'suite'
+  ...
+# Subtest: filterSpareParts
+    # Subtest: searches name, OEM, part number, barcode
+    ok 1 - searches name, OEM, part number, barcode
+      ---
+      duration_ms: 1.681042
+      type: 'test'
+      ...
+    # Subtest: filters by category chip, status, stock, engine, price
+    ok 2 - filters by category chip, status, stock, engine, price
+      ---
+      duration_ms: 2.996084
+      type: 'test'
+      ...
+    # Subtest: sorts by newest linked item update
+    ok 3 - sorts by newest linked item update
+      ---
+      duration_ms: 126.109958
+      type: 'test'
+      ...
+    1..3
+ok 16 - filterSpareParts
+  ---
+  duration_ms: 132.70675
+  type: 'suite'
+  ...
+# Subtest: summarizeSparePartsKpis / countActiveSpareFilters
+    # Subtest: derives KPIs from linked items and other category
+    ok 1 - derives KPIs from linked items and other category
+      ---
+      duration_ms: 5.1935
+      type: 'test'
+      ...
+    # Subtest: counts active spare filters
+    ok 2 - counts active spare filters
+      ---
+      duration_ms: 0.511875
+      type: 'test'
+      ...
+    1..2
+ok 17 - summarizeSparePartsKpis / countActiveSpareFilters
+  ---
+  duration_ms: 8.024458
+  type: 'suite'
+  ...
+# Subtest: catalog-sell-price
+    # Subtest: prefers currency-matched list price
+    ok 1 - prefers currency-matched list price
+      ---
+      duration_ms: 0.79025
+      type: 'test'
+      ...
+    # Subtest: returns null when matched currency price is missing or zero
+    ok 2 - returns null when matched currency price is missing or zero
+      ---
+      duration_ms: 0.093625
+      type: 'test'
+      ...
+    1..2
+ok 18 - catalog-sell-price
+  ---
+  duration_ms: 1.676833
+  type: 'suite'
+  ...
+# Subtest: CI workflow
+    # Subtest: runs on pushes to main and on pull requests
+    ok 1 - runs on pushes to main and on pull requests
+      ---
+      duration_ms: 0.8335
+      type: 'test'
+      ...
+    # Subtest: installs from the lockfile and runs test, typecheck, lint and build
+    ok 2 - installs from the lockfile and runs test, typecheck, lint and build
+      ---
+      duration_ms: 0.229167
+      type: 'test'
+      ...
+    # Subtest: has no step that can swallow a failure and uses no secrets
+    ok 3 - has no step that can swallow a failure and uses no secrets
+      ---
+      duration_ms: 0.145584
+      type: 'test'
+      ...
+    # Subtest: uses the Node major the project is developed on
+    ok 4 - uses the Node major the project is developed on
+      ---
+      duration_ms: 0.078792
+      type: 'test'
+      ...
+    1..4
+ok 19 - CI workflow
+  ---
+  duration_ms: 2.232208
+  type: 'suite'
+  ...
+# Subtest: client activity precision
+    # Subtest: stamps session user and ISO createdAt on every event
+    ok 1 - stamps session user and ISO createdAt on every event
+      ---
+      duration_ms: 7.621958
+      type: 'test'
+      ...
+    # Subtest: rejects nothing but still requires meaningful fields at logClientActivity layer
+    ok 2 - rejects nothing but still requires meaningful fields at logClientActivity layer
+      ---
+      duration_ms: 0.267042
+      type: 'test'
+      ...
+    1..2
+ok 20 - client activity precision
+  ---
+  duration_ms: 8.823667
+  type: 'suite'
+  ...
+# Subtest: container-ops
+    # Subtest: blocks invalid status transitions
+    ok 1 - blocks invalid status transitions
+      ---
+      duration_ms: 10.096375
+      type: 'test'
+      ...
+    # Subtest: aggregates containers by status
+    ok 2 - aggregates containers by status
+      ---
+      duration_ms: 4.560708
+      type: 'test'
+      ...
+    # Subtest: lists delayed in-transit shipments past expected arrival
+    ok 3 - lists delayed in-transit shipments past expected arrival
+      ---
+      duration_ms: 135.714583
+      type: 'test'
+      ...
+    # Subtest: does not fabricate container profitability (DEC-TA2-CSM-TRACE)
+    ok 4 - does not fabricate container profitability (DEC-TA2-CSM-TRACE)
+      ---
+      duration_ms: 0.424667
+      type: 'test'
+      ...
+    1..4
+ok 21 - container-ops
+  ---
+  duration_ms: 197.4785
+  type: 'suite'
+  ...
+# Subtest: cost-visibility
+    # Subtest: states FE masking honesty
+    ok 1 - states FE masking honesty
+      ---
+      duration_ms: 7.948916
+      type: 'test'
+      ...
+    # Subtest: denies item cost for sales persona by default
+    ok 2 - denies item cost for sales persona by default
+      ---
+      duration_ms: 4.0015
+      type: 'test'
+      ...
+    # Subtest: allows overrides per role
+    ok 3 - allows overrides per role
+      ---
+      duration_ms: 1.953833
+      type: 'test'
+      ...
+    1..3
+ok 22 - cost-visibility
+  ---
+  duration_ms: 15.537458
+  type: 'suite'
+  ...
+# Subtest: cross-reference CSV
+    # Subtest: validates file meta
+    ok 1 - validates file meta
+      ---
+      duration_ms: 11.408792
+      type: 'test'
+      ...
+    # Subtest: parses Unicode / Arabic without corruption
+    ok 2 - parses Unicode / Arabic without corruption
+      ---
+      duration_ms: 1.154083
+      type: 'test'
+      ...
+    # Subtest: imports a valid relationship CSV
+    ok 3 - imports a valid relationship CSV
+      ---
+      duration_ms: 53.87125
+      type: 'test'
+      ...
+    # Subtest: flags invalid headers and malformed rows
+    ok 4 - flags invalid headers and malformed rows
+      ---
+      duration_ms: 0.790625
+      type: 'test'
+      ...
+    # Subtest: detects nonexistent parts and duplicates
+    ok 5 - detects nonexistent parts and duplicates
+      ---
+      duration_ms: 1.237708
+      type: 'test'
+      ...
+    # Subtest: imports typed references and round-trips export
+    ok 6 - imports typed references and round-trips export
+      ---
+      duration_ms: 1.732875
+      type: 'test'
+      ...
+    1..6
+ok 23 - cross-reference CSV
+  ---
+  duration_ms: 85.389375
+  type: 'suite'
+  ...
+# Subtest: typed references + search
+    # Subtest: migrates legacy codes into typed references and rejects duplicates
+    ok 1 - migrates legacy codes into typed references and rejects duplicates
+      ---
+      duration_ms: 1.575167
+      type: 'test'
+      ...
+    # Subtest: searches typed alternative/compatible numbers
+    ok 2 - searches typed alternative/compatible numbers
+      ---
+      duration_ms: 26.070042
+      type: 'test'
+      ...
+    1..2
+ok 24 - typed references + search
+  ---
+  duration_ms: 28.090375
+  type: 'suite'
+  ...
+# [xref-bench] dataset=5000 query="ALTREF-4242" elapsed_ms=1.46 budget_ms=100 annex_100k=<2s=BLOCKED(no backend)
+# Subtest: cross-reference search benchmark
+    # Subtest: filters 5000 indexed rows under 100ms (client budget)
+    ok 1 - filters 5000 indexed rows under 100ms (client budget)
+      ---
+      duration_ms: 85.220833
+      type: 'test'
+      ...
+    1..1
+ok 25 - cross-reference search benchmark
+  ---
+  duration_ms: 86.162584
+  type: 'suite'
+  ...
+# Subtest: cross-reference relationships
+    # Subtest: creates a valid alternative relationship
+    ok 1 - creates a valid alternative relationship
+      ---
+      duration_ms: 63.01225
+      type: 'test'
+      ...
+    # Subtest: edits compatibility degree and notes
+    ok 2 - edits compatibility degree and notes
+      ---
+      duration_ms: 1.604084
+      type: 'test'
+      ...
+    # Subtest: removes a relationship
+    ok 3 - removes a relationship
+      ---
+      duration_ms: 0.977666
+      type: 'test'
+      ...
+    # Subtest: rejects self-referencing relationships
+    ok 4 - rejects self-referencing relationships
+      ---
+      duration_ms: 0.83475
+      type: 'test'
+      ...
+    # Subtest: rejects duplicate relationships
+    ok 5 - rejects duplicate relationships
+      ---
+      duration_ms: 1.6015
+      type: 'test'
+      ...
+    # Subtest: rejects nonexistent part IDs
+    ok 6 - rejects nonexistent part IDs
+      ---
+      duration_ms: 0.947708
+      type: 'test'
+      ...
+    # Subtest: preserves legacy alternativePartIds as exact links on hydrate
+    ok 7 - preserves legacy alternativePartIds as exact links on hydrate
+      ---
+      duration_ms: 0.98725
+      type: 'test'
+      ...
+    # Subtest: surfaces relationship changes in spare-part views (store)
+    ok 8 - surfaces relationship changes in spare-part views (store)
+      ---
+      duration_ms: 0.907708
+      type: 'test'
+      ...
+    # Subtest: searches by supported reference fields
+    ok 9 - searches by supported reference fields
+      ---
+      duration_ms: 9.576416
+      type: 'test'
+      ...
+    # Subtest: derives relationship kind and KPIs from real links
+    ok 10 - derives relationship kind and KPIs from real links
+      ---
+      duration_ms: 11.602958
+      type: 'test'
+      ...
+    # Subtest: keeps marine engine compatibility intact when managing alternatives
+    ok 11 - keeps marine engine compatibility intact when managing alternatives
+      ---
+      duration_ms: 5.53525
+      type: 'test'
+      ...
+    1..11
+ok 26 - cross-reference relationships
+  ---
+  duration_ms: 99.1505
+  type: 'suite'
+  ...
+# Subtest: cross-system integration (implemented modules)
+    # Subtest: Workflow A — supplier create is available for item-supplier link
+    ok 1 - Workflow A — supplier create is available for item-supplier link
+      ---
+      duration_ms: 18.216209
+      type: 'test'
+      ...
+    # Subtest: Workflow B — spare part links CatalogItem without duplicates
+    ok 2 - Workflow B — spare part links CatalogItem without duplicates
+      ---
+      duration_ms: 20.149458
+      type: 'test'
+      ...
+    # Subtest: Workflow C — supplier relationship visible both directions
+    ok 3 - Workflow C — supplier relationship visible both directions
+      ---
+      duration_ms: 7.180959
+      type: 'test'
+      ...
+    # Subtest: Workflow D — receive stock updates warehouse sum and low-stock derivation
+    ok 4 - Workflow D — receive stock updates warehouse sum and low-stock derivation
+      ---
+      duration_ms: 1.162708
+      type: 'test'
+      ...
+    # Subtest: Workflow D/E — spare on-hand prefers warehouse balances
+    ok 5 - Workflow D/E — spare on-hand prefers warehouse balances
+      ---
+      duration_ms: 1.163084
+      type: 'test'
+      ...
+    # Subtest: Workflow F — engine compatibility from live spare records
+    ok 6 - Workflow F — engine compatibility from live spare records
+      ---
+      duration_ms: 1.105625
+      type: 'test'
+      ...
+    # Subtest: Workflow G — purchase order create feeds store list used by dashboard/supplier
+    ok 7 - Workflow G — purchase order create feeds store list used by dashboard/supplier
+      ---
+      duration_ms: 1.775
+      type: 'test'
+      ...
+    # Subtest: client activity is recorded for creates (audit feed source)
+    ok 8 - client activity is recorded for creates (audit feed source)
+      ---
+      duration_ms: 1.168583
+      type: 'test'
+      ...
+    1..8
+ok 27 - cross-system integration (implemented modules)
+  ---
+  duration_ms: 53.064667
+  type: 'suite'
+  ...
+# Subtest: cross-tab-sync snapshots
+    # Subtest: detects storage snapshot changes
+    ok 1 - detects storage snapshot changes
+      ---
+      duration_ms: 1.457458
+      type: 'test'
+      ...
+    1..1
+ok 28 - cross-tab-sync snapshots
+  ---
+  duration_ms: 2.624458
+  type: 'suite'
+  ...
+# Subtest: customer-ar
+    # Subtest: computes outstanding as invoices − return credits − receipts
+    ok 1 - computes outstanding as invoices − return credits − receipts
+      ---
+      duration_ms: 3.715875
+      type: 'test'
+      ...
+    # Subtest: ignores draft invoices and returns in statement
+    ok 2 - ignores draft invoices and returns in statement
+      ---
+      duration_ms: 0.923625
+      type: 'test'
+      ...
+    # Subtest: builds chronological statement with debit/credit lines
+    ok 3 - builds chronological statement with debit/credit lines
+      ---
+      duration_ms: 18.103333
+      type: 'test'
+      ...
+    # Subtest: ages credit invoices after return credits
+    ok 4 - ages credit invoices after return credits
+      ---
+      duration_ms: 1.698083
+      type: 'test'
+      ...
+    # Subtest: applies unallocated receipts FIFO to AR aging
+    ok 5 - applies unallocated receipts FIFO to AR aging
+      ---
+      duration_ms: 0.625667
+      type: 'test'
+      ...
+    # Subtest: applies invoice-linked receipts before FIFO
+    ok 6 - applies invoice-linked receipts before FIFO
+      ---
+      duration_ms: 0.621625
+      type: 'test'
+      ...
+    1..6
+ok 29 - customer-ar
+  ---
+  duration_ms: 26.700417
+  type: 'suite'
+  ...
+# Subtest: customers-csv-import
+    # Subtest: maps Arabic headers in any order and mirrors a single-language name
+    ok 1 - maps Arabic headers in any order and mirrors a single-language name
+      ---
+      duration_ms: 5.585708
+      type: 'test'
+      ...
+    # Subtest: flags duplicate codes, bad email and missing names
+    ok 2 - flags duplicate codes, bad email and missing names
+      ---
+      duration_ms: 5.932875
+      type: 'test'
+      ...
+    # Subtest: rejects a file without name columns
+    ok 3 - rejects a file without name columns
+      ---
+      duration_ms: 0.515542
+      type: 'test'
+      ...
+    1..3
+ok 30 - customers-csv-import
+  ---
+  duration_ms: 16.58925
+  type: 'suite'
+  ...
+# Subtest: customers-hub
+    # Subtest: TA2-PFI-02: separates discounts and returns from net sales and estimates gross profit
+    ok 1 - TA2-PFI-02: separates discounts and returns from net sales and estimates gross profit
+      ---
+      duration_ms: 4.612625
+      type: 'test'
+      ...
+    # Subtest: flags incomplete cost instead of inventing profit
+    ok 2 - flags incomplete cost instead of inventing profit
+      ---
+      duration_ms: 0.644041
+      type: 'test'
+      ...
+    # Subtest: keeps AR outstanding separate and marks invoice settlement
+    ok 3 - keeps AR outstanding separate and marks invoice settlement
+      ---
+      duration_ms: 0.955292
+      type: 'test'
+      ...
+    # Subtest: cash invoices settle on post
+    ok 4 - cash invoices settle on post
+      ---
+      duration_ms: 1.300209
+      type: 'test'
+      ...
+    # Subtest: statement carries opening balance and running balance per currency
+    ok 5 - statement carries opening balance and running balance per currency
+      ---
+      duration_ms: 14.871833
+      type: 'test'
+      ...
+    # Subtest: TA2-SAN-01-02: counts balances older than 30 days as overdue
+    ok 6 - TA2-SAN-01-02: counts balances older than 30 days as overdue
+      ---
+      duration_ms: 1.160459
+      type: 'test'
+      ...
+    # Subtest: blocks deleting a customer with documents
+    ok 7 - blocks deleting a customer with documents
+      ---
+      duration_ms: 6.626708
+      type: 'test'
+      ...
+    1..7
+ok 31 - customers-hub
+  ---
+  duration_ms: 72.001291
+  type: 'suite'
+  ...
+# Subtest: customers-store
+    # Subtest: creates a customer
+    ok 1 - creates a customer
+      ---
+      duration_ms: 42.468875
+      type: 'test'
+      ...
+    # Subtest: rejects duplicate customer code
+    ok 2 - rejects duplicate customer code
+      ---
+      duration_ms: 3.03575
+      type: 'test'
+      ...
+    # Subtest: deactivates and reactivates a customer with activity
+    ok 3 - deactivates and reactivates a customer with activity
+      ---
+      duration_ms: 2.144583
+      type: 'test'
+      ...
+    1..3
+ok 32 - customers-store
+  ---
+  duration_ms: 50.612292
+  type: 'suite'
+  ...
+# Subtest: buildSalesDistributionByCategory
+    # Subtest: returns an array (live store; may be empty without posted sales)
+    ok 1 - returns an array (live store; may be empty without posted sales)
+      ---
+      duration_ms: 1.127834
+      type: 'test'
+      ...
+    1..1
+ok 33 - buildSalesDistributionByCategory
+  ---
+  duration_ms: 2.490542
+  type: 'suite'
+  ...
+# Subtest: dashboard-sales-trend
+    # Subtest: buckets posted sales into the matching month
+    ok 1 - buckets posted sales into the matching month
+      ---
+      duration_ms: 75.563
+      type: 'test'
+      ...
+    1..1
+ok 34 - dashboard-sales-trend
+  ---
+  duration_ms: 76.397833
+  type: 'suite'
+  ...
+# Subtest: date-range calendar days
+    # Subtest: keeps local midnight on its own calendar day
+    ok 1 - keeps local midnight on its own calendar day
+      ---
+      duration_ms: 23.320375
+      type: 'test'
+      ...
+    # Subtest: last30 spans exactly 30 calendar days ending today
+    ok 2 - last30 spans exactly 30 calendar days ending today
+      ---
+      duration_ms: 1.167292
+      type: 'test'
+      ...
+    1..2
+ok 35 - date-range calendar days
+  ---
+  duration_ms: 25.484917
+  type: 'suite'
+  ...
+# Subtest: real calculations ignore the demo workspace (PH0-04, PH0-10..13)
+    # Subtest: setup: demo workspace present; real data entered
+    ok 1 - setup: demo workspace present; real data entered
+      ---
+      duration_ms: 12.642375
+      type: 'test'
+      ...
+    # Subtest: stores expose real records only
+    ok 2 - stores expose real records only
+      ---
+      duration_ms: 1.627417
+      type: 'test'
+      ...
+    # Subtest: PH0-10: dashboard KPIs reflect real data only
+    ok 3 - PH0-10: dashboard KPIs reflect real data only
+      ---
+      duration_ms: 18.811292
+      type: 'test'
+      ...
+    # Subtest: PH0-11: profit reports contain no demo invoice
+    ok 4 - PH0-11: profit reports contain no demo invoice
+      ---
+      duration_ms: 1.073625
+      type: 'test'
+      ...
+    # Subtest: PH0-12: customer statement and AR aging show real records only
+    ok 5 - PH0-12: customer statement and AR aging show real records only
+      ---
+      duration_ms: 0.754958
+      type: 'test'
+      ...
+    # Subtest: PH0-13: supplier balances show real records only (none here)
+    ok 6 - PH0-13: supplier balances show real records only (none here)
+      ---
+      duration_ms: 0.273125
+      type: 'test'
+      ...
+    1..6
+ok 36 - real calculations ignore the demo workspace (PH0-04, PH0-10..13)
+  ---
+  duration_ms: 36.585834
+  type: 'suite'
+  ...
+# Subtest: legacy demo cleanup keeps every real record (PH0-05, PH0-08)
+    # Subtest: setup: real records next to legacy demo records
+    ok 1 - setup: real records next to legacy demo records
+      ---
+      duration_ms: 8.269209
+      type: 'test'
+      ...
+    # Subtest: removes only legacy demo records and reports what was kept
+    ok 2 - removes only legacy demo records and reports what was kept
+      ---
+      duration_ms: 7.906541
+      type: 'test'
+      ...
+    # Subtest: real cash stays exactly as the real documents say
+    ok 3 - real cash stays exactly as the real documents say
+      ---
+      duration_ms: 0.301917
+      type: 'test'
+      ...
+    # Subtest: stock rows with real history keep only the real qty; movement-less demo rows go
+    ok 4 - stock rows with real history keep only the real qty; movement-less demo rows go
+      ---
+      duration_ms: 0.890542
+      type: 'test'
+      ...
+    1..4
+ok 37 - legacy demo cleanup keeps every real record (PH0-05, PH0-08)
+  ---
+  duration_ms: 18.312875
+  type: 'suite'
+  ...
+# Subtest: legacy demo cleanup refuses unsafe removals
+    # Subtest: detects legacy demo records in the real workspace
+    ok 1 - detects legacy demo records in the real workspace
+      ---
+      duration_ms: 5.632708
+      type: 'test'
+      ...
+    # Subtest: PH0-06: a real receipt referencing a demo invoice blocks cleanup
+    ok 2 - PH0-06: a real receipt referencing a demo invoice blocks cleanup
+      ---
+      duration_ms: 34.931959
+      type: 'test'
+      ...
+    # Subtest: PH0-07: a real return referencing a demo invoice blocks cleanup
+    ok 3 - PH0-07: a real return referencing a demo invoice blocks cleanup
+      ---
+      duration_ms: 6.906583
+      type: 'test'
+      ...
+    # Subtest: PH0-08: a real payment funded by a demo opening blocks cleanup
+    ok 4 - PH0-08: a real payment funded by a demo opening blocks cleanup
+      ---
+      duration_ms: 12.795042
+      type: 'test'
+      ...
+    1..4
+ok 38 - legacy demo cleanup refuses unsafe removals
+  ---
+  duration_ms: 64.8155
+  type: 'suite'
+  ...
+# Subtest: legacy seeded stock with real movement history
+    # Subtest: refuses cleanup, changes nothing and keeps the marker when real issues used seeded stock
+    ok 1 - refuses cleanup, changes nothing and keeps the marker when real issues used seeded stock
+      ---
+      duration_ms: 6.593459
+      type: 'test'
+      ...
+    1..1
+ok 39 - legacy seeded stock with real movement history
+  ---
+  duration_ms: 7.322208
+  type: 'suite'
+  ...
+# Subtest: spare parts and supplier links respect the storage workspace (Codex P1)
+    # Subtest: setup: real spare part and real supplier link in the real workspace
+    ok 1 - setup: real spare part and real supplier link in the real workspace
+      ---
+      duration_ms: 43.438125
+      type: 'test'
+      ...
+    # Subtest: the demo workspace does not see the real spare part or supplier link
+    ok 2 - the demo workspace does not see the real spare part or supplier link
+      ---
+      duration_ms: 3.23175
+      type: 'test'
+      ...
+    # Subtest: demo create/edit writes only demo-prefixed keys; real keys stay byte-identical
+    ok 3 - demo create/edit writes only demo-prefixed keys; real keys stay byte-identical
+      ---
+      duration_ms: 19.669375
+      type: 'test'
+      ...
+    # Subtest: a demo reload keeps showing demo records, never real ones
+    ok 4 - a demo reload keeps showing demo records, never real ones
+      ---
+      duration_ms: 1.220792
+      type: 'test'
+      ...
+    # Subtest: backup ignores the demo copies of spare parts and supplier links
+    ok 5 - backup ignores the demo copies of spare parts and supplier links
+      ---
+      duration_ms: 0.9205
+      type: 'test'
+      ...
+    # Subtest: exit discards the demo records and the real workspace is unchanged after reload
+    ok 6 - exit discards the demo records and the real workspace is unchanged after reload
+      ---
+      duration_ms: 6.540375
+      type: 'test'
+      ...
+    1..6
+ok 40 - spare parts and supplier links respect the storage workspace (Codex P1)
+  ---
+  duration_ms: 76.676667
+  type: 'suite'
+  ...
+# Subtest: demo workspace lifecycle (RT-01 / RT-02)
+    # Subtest: PH0-01: a fresh browser has no invoices, shipments, stock or money
+    ok 1 - PH0-01: a fresh browser has no invoices, shipments, stock or money
+      ---
+      duration_ms: 40.468583
+      type: 'test'
+      ...
+    # Subtest: real records are created in the real workspace
+    ok 2 - real records are created in the real workspace
+      ---
+      duration_ms: 11.515792
+      type: 'test'
+      ...
+    # Subtest: PH0-02: entering the demo workspace is explicit and locks this page until reload
+    ok 3 - PH0-02: entering the demo workspace is explicit and locks this page until reload
+      ---
+      duration_ms: 2.804084
+      type: 'test'
+      ...
+    # Subtest: PH0-03: the demo pack installs once; a second install is refused
+    ok 4 - PH0-03: the demo pack installs once; a second install is refused
+      ---
+      duration_ms: 22.90275
+      type: 'test'
+      ...
+    # Subtest: PH0-04: the demo workspace never sees real records and never changes real keys
+    ok 5 - PH0-04: the demo workspace never sees real records and never changes real keys
+      ---
+      duration_ms: 3.074208
+      type: 'test'
+      ...
+    # Subtest: PH0-09: demo stock balances reconcile with movements
+    ok 6 - PH0-09: demo stock balances reconcile with movements
+      ---
+      duration_ms: 0.277708
+      type: 'test'
+      ...
+    # Subtest: PH0-05 / PH0-08: exiting discards only demo data; real keys are byte-identical
+    ok 7 - PH0-05 / PH0-08: exiting discards only demo data; real keys are byte-identical
+      ---
+      duration_ms: 0.610042
+      type: 'test'
+      ...
+    # Subtest: after reload the real workspace shows exactly the real records
+    ok 8 - after reload the real workspace shows exactly the real records
+      ---
+      duration_ms: 0.206208
+      type: 'test'
+      ...
+    1..8
+ok 41 - demo workspace lifecycle (RT-01 / RT-02)
+  ---
+  duration_ms: 83.002791
+  type: 'suite'
+  ...
+# Subtest: design tokens
+    # Subtest: PH0-14: no undefined --am-* token is referenced
+    ok 1 - PH0-14: no undefined --am-* token is referenced
+      ---
+      duration_ms: 185.460167
+      type: 'test'
+      ...
+    # Subtest: PH0-14: the removed --am-interaction token is not used anywhere
+    ok 2 - PH0-14: the removed --am-interaction token is not used anywhere
+      ---
+      duration_ms: 357.537666
+      type: 'test'
+      ...
+    1..2
+ok 42 - design tokens
+  ---
+  duration_ms: 543.90675
+  type: 'suite'
+  ...
+# Subtest: duplicate-line-integrity
+    # Subtest: rejects duplicate item lines on sales invoices
+    ok 1 - rejects duplicate item lines on sales invoices
+      ---
+      duration_ms: 17.727792
+      type: 'test'
+      ...
+    # Subtest: rejects duplicate item lines on goods receipts and purchase invoices
+    ok 2 - rejects duplicate item lines on goods receipts and purchase invoices
+      ---
+      duration_ms: 177.553
+      type: 'test'
+      ...
+    # Subtest: rejects duplicate item lines on sales returns
+    ok 3 - rejects duplicate item lines on sales returns
+      ---
+      duration_ms: 16.323375
+      type: 'test'
+      ...
+    1..3
+ok 43 - duplicate-line-integrity
+  ---
+  duration_ms: 214.059541
+  type: 'suite'
+  ...
+# Subtest: engine compatibility evidence
+    # Subtest: requires evidence, blocks duplicates, verifies into spare links
+    ok 1 - requires evidence, blocks duplicates, verifies into spare links
+      ---
+      duration_ms: 222.887375
+      type: 'test'
+      ...
+    1..1
+ok 44 - engine compatibility evidence
+  ---
+  duration_ms: 224.068584
+  type: 'suite'
+  ...
+# Subtest: erp-financial-integration
+    # Subtest: A/B — credit SI AR + partial then full receipt reconcile
+    ok 1 - A/B — credit SI AR + partial then full receipt reconcile
+      ---
+      duration_ms: 12.150792
+      type: 'test'
+      ...
+    # Subtest: E/F — unallocated supplier payment FIFO-reduces AP aging
+    ok 2 - E/F — unallocated supplier payment FIFO-reduces AP aging
+      ---
+      duration_ms: 6.149875
+      type: 'test'
+      ...
+    # Subtest: G — bank transfer conserves total
+    ok 3 - G — bank transfer conserves total
+      ---
+      duration_ms: 2.861167
+      type: 'test'
+      ...
+    # Subtest: H — currency separation on customer KPIs and overview
+    ok 4 - H — currency separation on customer KPIs and overview
+      ---
+      duration_ms: 1.091625
+      type: 'test'
+      ...
+    # Subtest: K — PI purchase posting is idempotent by invoice id
+    ok 5 - K — PI purchase posting is idempotent by invoice id
+      ---
+      duration_ms: 1.986417
+      type: 'test'
+      ...
+    # Subtest: J — supplier balance rows match AP aging after FIFO
+    ok 6 - J — supplier balance rows match AP aging after FIFO
+      ---
+      duration_ms: 1.573
+      type: 'test'
+      ...
+    # Subtest: cashbox payment cannot drive balance negative
+    ok 7 - cashbox payment cannot drive balance negative
+      ---
+      duration_ms: 2.764458
+      type: 'test'
+      ...
+    1..7
+ok 45 - erp-financial-integration
+  ---
+  duration_ms: 30.057209
+  type: 'suite'
+  ...
+# Subtest: finance-dashboard selectors
+    # Subtest: builds treasury distribution from active balances
+    ok 1 - builds treasury distribution from active balances
+      ---
+      duration_ms: 75.468875
+      type: 'test'
+      ...
+    # Subtest: computes period totals as zero without posted docs
+    ok 2 - computes period totals as zero without posted docs
+      ---
+      duration_ms: 1.111709
+      type: 'test'
+      ...
+    # Subtest: exposes indicator ratios as null when AR/AP are zero
+    ok 3 - exposes indicator ratios as null when AR/AP are zero
+      ---
+      duration_ms: 2.353709
+      type: 'test'
+      ...
+    1..3
+ok 46 - finance-dashboard selectors
+  ---
+  duration_ms: 80.059416
+  type: 'suite'
+  ...
+# Subtest: finance-hub
+    # Subtest: classifies transfers, financing and adjustments explicitly
+    ok 1 - classifies transfers, financing and adjustments explicitly
+      ---
+      duration_ms: 3.49275
+      type: 'test'
+      ...
+    # Subtest: closing = opening + inflows − outflows; transfers net out on the consolidated view
+    ok 2 - closing = opening + inflows − outflows; transfers net out on the consolidated view
+      ---
+      duration_ms: 3.157209
+      type: 'test'
+      ...
+    # Subtest: keeps currencies separate
+    ok 3 - keeps currencies separate
+      ---
+      duration_ms: 1.460459
+      type: 'test'
+      ...
+    # Subtest: series excludes transfers
+    ok 4 - series excludes transfers
+      ---
+      duration_ms: 3.0105
+      type: 'test'
+      ...
+    # Subtest: statement carries a running balance from the opening
+    ok 5 - statement carries a running balance from the opening
+      ---
+      duration_ms: 25.709125
+      type: 'test'
+      ...
+    1..5
+ok 47 - finance-hub
+  ---
+  duration_ms: 37.853333
+  type: 'suite'
+  ...
+# Subtest: finance-reports selectors
+    # Subtest: lists bank transfer movements for reports
+    ok 1 - lists bank transfer movements for reports
+      ---
+      duration_ms: 73.843459
+      type: 'test'
+      ...
+    1..1
+ok 48 - finance-reports selectors
+  ---
+  duration_ms: 75.301584
+  type: 'suite'
+  ...
+# Subtest: financial integrity — supplier payment funding
+    # Subtest: funds PI payment via opening cashbox without touching customer AR
+    ok 1 - funds PI payment via opening cashbox without touching customer AR
+      ---
+      duration_ms: 71.401
+      type: 'test'
+      ...
+    1..1
+ok 49 - financial integrity — supplier payment funding
+  ---
+  duration_ms: 72.991542
+  type: 'suite'
+  ...
+# Subtest: financial-reports-hub
+    # Subtest: classifies movements by cash-flow class (TA2-CFM-01/02/04, §3.6)
+    ok 1 - classifies movements by cash-flow class (TA2-CFM-01/02/04, §3.6)
+      ---
+      duration_ms: 1.791042
+      type: 'test'
+      ...
+    # Subtest: consolidated report: formula holds and transfers stay out of in/out
+    ok 2 - consolidated report: formula holds and transfers stay out of in/out
+      ---
+      duration_ms: 17.602542
+      type: 'test'
+      ...
+    # Subtest: account rows reconcile to live balances, transfers shown per account
+    ok 3 - account rows reconcile to live balances, transfers shown per account
+      ---
+      duration_ms: 1.159375
+      type: 'test'
+      ...
+    # Subtest: treasury ledger filters by kind and account, newest first
+    ok 4 - treasury ledger filters by kind and account, newest first
+      ---
+      duration_ms: 1.262291
+      type: 'test'
+      ...
+    # Subtest: aging report aggregates buckets and parties per currency
+    ok 5 - aging report aggregates buckets and parties per currency
+      ---
+      duration_ms: 3.395958
+      type: 'test'
+      ...
+    1..5
+ok 50 - financial-reports-hub
+  ---
+  duration_ms: 26.503958
+  type: 'suite'
+  ...
+# Subtest: fiscal-close-store
+    # Subtest: gathers live snapshot with honest profit note
+    ok 1 - gathers live snapshot with honest profit note
+      ---
+      duration_ms: 54.072709
+      type: 'test'
+      ...
+    # Subtest: closes fiscal year once and propagates opening to next FY
+    ok 2 - closes fiscal year once and propagates opening to next FY
+      ---
+      duration_ms: 23.739292
+      type: 'test'
+      ...
+    1..2
+ok 51 - fiscal-close-store
+  ---
+  duration_ms: 78.931083
+  type: 'suite'
+  ...
+# Subtest: fiscal-year-hub
+    # Subtest: counts days inclusively and tracks phase/progress for a non-calendar year
+    ok 1 - counts days inclusively and tracks phase/progress for a non-calendar year
+      ---
+      duration_ms: 59.885375
+      type: 'test'
+      ...
+    # Subtest: picks the year containing today, else the latest open year
+    ok 2 - picks the year containing today, else the latest open year
+      ---
+      duration_ms: 10.632208
+      type: 'test'
+      ...
+    # Subtest: builds month buckets across a year boundary with no documents
+    ok 3 - builds month buckets across a year boundary with no documents
+      ---
+      duration_ms: 2.277042
+      type: 'test'
+      ...
+    # Subtest: flags opening balances that differ from the source closing snapshot
+    ok 4 - flags opening balances that differ from the source closing snapshot
+      ---
+      duration_ms: 0.475833
+      type: 'test'
+      ...
+    1..4
+ok 52 - fiscal-year-hub
+  ---
+  duration_ms: 76.469417
+  type: 'suite'
+  ...
+# Subtest: fiscal-years-store
+    # Subtest: creates fiscal year and resolves date
+    ok 1 - creates fiscal year and resolves date
+      ---
+      duration_ms: 3.25875
+      type: 'test'
+      ...
+    # Subtest: rejects invalid and overlapping ranges
+    ok 2 - rejects invalid and overlapping ranges
+      ---
+      duration_ms: 0.571959
+      type: 'test'
+      ...
+    # Subtest: marks closed and blocks reopen by default
+    ok 3 - marks closed and blocks reopen by default
+      ---
+      duration_ms: 0.4845
+      type: 'test'
+      ...
+    1..3
+ok 53 - fiscal-years-store
+  ---
+  duration_ms: 7.475791
+  type: 'suite'
+  ...
+# Subtest: format time — 12-hour product standard
+    # Subtest: formats English with am/pm
+    ok 1 - formats English with am/pm
+      ---
+      duration_ms: 54.531209
+      type: 'test'
+      ...
+    # Subtest: formats Arabic with 12-hour markers and Latin digits
+    ok 2 - formats Arabic with 12-hour markers and Latin digits
+      ---
+      duration_ms: 1.445
+      type: 'test'
+      ...
+    # Subtest: formatDateTime includes clock in 12-hour form
+    ok 3 - formatDateTime includes clock in 12-hour form
+      ---
+      duration_ms: 0.654
+      type: 'test'
+      ...
+    # Subtest: clock helpers are stable across process timezones (hydrate-safe)
+    ok 4 - clock helpers are stable across process timezones (hydrate-safe)
+      ---
+      duration_ms: 1.047916
+      type: 'test'
+      ...
+    # Subtest: bare ISO calendar dates stay stable (UTC noon)
+    ok 5 - bare ISO calendar dates stay stable (UTC noon)
+      ---
+      duration_ms: 0.541208
+      type: 'test'
+      ...
+    1..5
+ok 54 - format time — 12-hour product standard
+  ---
+  duration_ms: 60.095417
+  type: 'suite'
+  ...
+# Subtest: full process journey A–F + Annex 02 integration
+    # Subtest: one continuous journey: enter masters → A→B→C→D→E→F → Annex02 checks
+    ok 1 - one continuous journey: enter masters → A→B→C→D→E→F → Annex02 checks
+      ---
+      duration_ms: 318.185959
+      type: 'test'
+      ...
+    1..1
+ok 55 - full process journey A–F + Annex 02 integration
+  ---
+  duration_ms: 318.976
+  type: 'suite'
+  ...
+# Subtest: global-product-search
+    # Subtest: matches code, names, part, OEM, barcode, manufacturer
+    ok 1 - matches code, names, part, OEM, barcode, manufacturer
+      ---
+      duration_ms: 7.593583
+      type: 'test'
+      ...
+    1..1
+ok 56 - global-product-search
+  ---
+  duration_ms: 9.263542
+  type: 'suite'
+  ...
+# Subtest: goods-receipts-store
+    # Subtest: receipt updates stock and PO received qty
+    ok 1 - receipt updates stock and PO received qty
+      ---
+      duration_ms: 49.392209
+      type: 'test'
+      ...
+    # Subtest: PO snapshot restore undoes receivedQty after apply (GR failure path)
+    ok 2 - PO snapshot restore undoes receivedQty after apply (GR failure path)
+      ---
+      duration_ms: 1.084542
+      type: 'test'
+      ...
+    # Subtest: partial then remaining receipt reaches full qty without double stock
+    ok 3 - partial then remaining receipt reaches full qty without double stock
+      ---
+      duration_ms: 3.376583
+      type: 'test'
+      ...
+    # Subtest: clientRequestId makes createGoodsReceipt idempotent
+    ok 4 - clientRequestId makes createGoodsReceipt idempotent
+      ---
+      duration_ms: 1.322417
+      type: 'test'
+      ...
+    # Subtest: rejects over-receipt
+    ok 5 - rejects over-receipt
+      ---
+      duration_ms: 1.820125
+      type: 'test'
+      ...
+    # Subtest: logs a single goods-receipt activity on success (not per-line stock noise)
+    ok 6 - logs a single goods-receipt activity on success (not per-line stock noise)
+      ---
+      duration_ms: 1.056583
+      type: 'test'
+      ...
+    # Subtest: stock restore after skipped activity leaves no orphan activity rows
+    ok 7 - stock restore after skipped activity leaves no orphan activity rows
+      ---
+      duration_ms: 2.892875
+      type: 'test'
+      ...
+    # Subtest: failure injection: mid-receipt restore leaves no partial GR, PO, or activity
+    ok 8 - failure injection: mid-receipt restore leaves no partial GR, PO, or activity
+      ---
+      duration_ms: 1.504333
+      type: 'test'
+      ...
+    1..8
+ok 57 - goods-receipts-store
+  ---
+  duration_ms: 63.968917
+  type: 'suite'
+  ...
+# Subtest: tabs held after another tab restores a backup (Codex P1)
+    # Subtest: refuses storage once another tab writes the reload signal
+    ok 1 - refuses storage once another tab writes the reload signal
+      ---
+      duration_ms: 5.253292
+      type: 'test'
+      ...
+    # Subtest: a page that boots after the signal is writable
+    ok 2 - a page that boots after the signal is writable
+      ---
+      duration_ms: 0.495375
+      type: 'test'
+      ...
+    # Subtest: the restoring tab stays writable after signalling, other tabs do not
+    ok 3 - the restoring tab stays writable after signalling, other tabs do not
+      ---
+      duration_ms: 1.114416
+      type: 'test'
+      ...
+    # Subtest: workspace switch still blocks writes
+    ok 4 - workspace switch still blocks writes
+      ---
+      duration_ms: 0.626625
+      type: 'test'
+      ...
+    1..4
+ok 58 - tabs held after another tab restores a backup (Codex P1)
+  ---
+  duration_ms: 8.931583
+  type: 'suite'
+  ...
+# Subtest: backup rollback order (Codex P2)
+    # Subtest: restores a large earlier key that forward-order rollback could not
+    ok 1 - restores a large earlier key that forward-order rollback could not
+      ---
+      duration_ms: 5.699041
+      type: 'test'
+      ...
+    # Subtest: applyBrowserBackup leaves every key unchanged when a later write fails
+    ok 2 - applyBrowserBackup leaves every key unchanged when a later write fails
+      ---
+      duration_ms: 2.661625
+      type: 'test'
+      ...
+    1..2
+ok 59 - backup rollback order (Codex P2)
+  ---
+  duration_ms: 8.623208
+  type: 'suite'
+  ...
+# Subtest: import-costs-store allocateCosts
+    # Subtest: allocates once and preserves original unitCost
+    ok 1 - allocates once and preserves original unitCost
+      ---
+      duration_ms: 22.604916
+      type: 'test'
+      ...
+    1..1
+ok 60 - import-costs-store allocateCosts
+  ---
+  duration_ms: 23.335
+  type: 'suite'
+  ...
+# Subtest: import landed cost → catalog
+    # Subtest: allocates by value / quantity / weight and rejects missing weight
+    ok 1 - allocates by value / quantity / weight and rejects missing weight
+      ---
+      duration_ms: 148.169666
+      type: 'test'
+      ...
+    # Subtest: rejects unbalanced manual allocation; preview does not mutate catalog
+    ok 2 - rejects unbalanced manual allocation; preview does not mutate catalog
+      ---
+      duration_ms: 9.22825
+      type: 'test'
+      ...
+    # Subtest: approve updates landed cost without changing purchase cost or stock
+    ok 3 - approve updates landed cost without changing purchase cost or stock
+      ---
+      duration_ms: 9.482083
+      type: 'test'
+      ...
+    1..3
+ok 61 - import landed cost → catalog
+  ---
+  duration_ms: 175.2285
+  type: 'suite'
+  ...
+# Subtest: import-shipment-partial-arrival
+    # Subtest: keeps shipment not arrived after partial GR; arrives only when PO fully received
+    ok 1 - keeps shipment not arrived after partial GR; arrives only when PO fully received
+      ---
+      duration_ms: 136.599042
+      type: 'test'
+      ...
+    1..1
+ok 62 - import-shipment-partial-arrival
+  ---
+  duration_ms: 137.445875
+  type: 'suite'
+  ...
+# Subtest: import shipment stock posting
+    # Subtest: posts lines to warehouse once and rejects duplicate
+    ok 1 - posts lines to warehouse once and rejects duplicate
+      ---
+      duration_ms: 43.21225
+      type: 'test'
+      ...
+    1..1
+ok 63 - import shipment stock posting
+  ---
+  duration_ms: 52.133166
+  type: 'suite'
+  ...
+# Subtest: cross-module acceptance (isolated fixture)
+    # Subtest: A — catalog item ↔ warehouse
+        # Subtest: shows warehouse-scoped balances and matching deep-link targets
+        ok 1 - shows warehouse-scoped balances and matching deep-link targets
+          ---
+          duration_ms: 220.440084
+          type: 'test'
+          ...
+        # Subtest: totals Item B across warehouses without mixing scopes
+        ok 2 - totals Item B across warehouses without mixing scopes
+          ---
+          duration_ms: 63.187666
+          type: 'test'
+          ...
+        1..2
+    ok 1 - A — catalog item ↔ warehouse
+      ---
+      duration_ms: 284.389666
+      type: 'suite'
+      ...
+    # Subtest: B — supplier ↔ item ↔ spare
+        # Subtest: preserves bidirectional supplier links and canonical item identity
+        ok 1 - preserves bidirectional supplier links and canonical item identity
+          ---
+          duration_ms: 38.001583
+          type: 'test'
+          ...
+        # Subtest: does not create stock when viewing supplier relationships
+        ok 2 - does not create stock when viewing supplier relationships
+          ---
+          duration_ms: 7.995667
+          type: 'test'
+          ...
+        1..2
+    ok 2 - B — supplier ↔ item ↔ spare
+      ---
+      duration_ms: 46.307583
+      type: 'suite'
+      ...
+    # Subtest: C — spare alternatives ↔ stock
+        # Subtest: keeps directed alternative and matches xref on-hand to ledger
+        ok 1 - keeps directed alternative and matches xref on-hand to ledger
+          ---
+          duration_ms: 50.957875
+          type: 'test'
+          ...
+        # Subtest: rejects self / duplicate alternative links without stock mutation
+        ok 2 - rejects self / duplicate alternative links without stock mutation
+          ---
+          duration_ms: 5.542917
+          type: 'test'
+          ...
+        1..2
+    ok 3 - C — spare alternatives ↔ stock
+      ---
+      duration_ms: 57.885208
+      type: 'suite'
+      ...
+    # Subtest: D — engine ↔ compatible spares
+        # Subtest: shows only explicit compatibility and correct spare stock
+        ok 1 - shows only explicit compatibility and correct spare stock
+          ---
+          duration_ms: 5.274042
+          type: 'test'
+          ...
+        1..1
+    ok 4 - D — engine ↔ compatible spares
+      ---
+      duration_ms: 5.558708
+      type: 'suite'
+      ...
+    # Subtest: E — verified zero vs catalog-demo
+        # Subtest: Case 1: verified positive stock uses ledger
+        ok 1 - Case 1: verified positive stock uses ledger
+          ---
+          duration_ms: 64.67425
+          type: 'test'
+          ...
+        # Subtest: Case 2: verified zero ledger row is not replaced by demo
+        ok 2 - Case 2: verified zero ledger row is not replaced by demo
+          ---
+          duration_ms: 19.080834
+          type: 'test'
+          ...
+        # Subtest: Case 3: no ledger rows → operational 0 and catalog seed 40
+        ok 3 - Case 3: no ledger rows → operational 0 and catalog seed 40
+          ---
+          duration_ms: 11.712125
+          type: 'test'
+          ...
+        1..3
+    ok 5 - E — verified zero vs catalog-demo
+      ---
+      duration_ms: 95.674542
+      type: 'suite'
+      ...
+    # Subtest: F — warehouse scoping and movements
+        # Subtest: isolates balances and records transfer in/out correctly
+        ok 1 - isolates balances and records transfer in/out correctly
+          ---
+          duration_ms: 23.1125
+          type: 'test'
+          ...
+        # Subtest: blocks stock ops against inactive warehouse
+        ok 2 - blocks stock ops against inactive warehouse
+          ---
+          duration_ms: 27.630792
+          type: 'test'
+          ...
+        # Subtest: viewing warehouse projections does not mutate stock
+        ok 3 - viewing warehouse projections does not mutate stock
+          ---
+          duration_ms: 64.2025
+          type: 'test'
+          ...
+        1..3
+    ok 6 - F — warehouse scoping and movements
+      ---
+      duration_ms: 115.473875
+      type: 'suite'
+      ...
+    # Subtest: G — search, navigation, missing records
+        # Subtest: resolves codes / part / OEM / barcode identities
+        ok 1 - resolves codes / part / OEM / barcode identities
+          ---
+          duration_ms: 10.349083
+          type: 'test'
+          ...
+        # Subtest: handles missing related records safely
+        ok 2 - handles missing related records safely
+          ---
+          duration_ms: 12.430125
+          type: 'test'
+          ...
+        1..2
+    ok 7 - G — search, navigation, missing records
+      ---
+      duration_ms: 22.948083
+      type: 'suite'
+      ...
+    # Subtest: read-only side-effect audit
+        # Subtest: resolving on-hand / links / xref does not create movements
+        ok 1 - resolving on-hand / links / xref does not create movements
+          ---
+          duration_ms: 11.159458
+          type: 'test'
+          ...
+        1..1
+    ok 8 - read-only side-effect audit
+      ---
+      duration_ms: 11.251542
+      type: 'suite'
+      ...
+    1..8
+ok 64 - cross-module acceptance (isolated fixture)
+  ---
+  duration_ms: 640.901083
+  type: 'suite'
+  ...
+# Subtest: inventory cross-module integration
+    # Subtest: resolves live spare for catalog item (not seed-only)
+    ok 1 - resolves live spare for catalog item (not seed-only)
+      ---
+      duration_ms: 263.667041
+      type: 'test'
+      ...
+    # Subtest: scopes warehouse balances and keeps zero-qty ledger rows
+    ok 2 - scopes warehouse balances and keeps zero-qty ledger rows
+      ---
+      duration_ms: 6.778958
+      type: 'test'
+      ...
+    # Subtest: does not mutate inventory when resolving supplier or engine links
+    ok 3 - does not mutate inventory when resolving supplier or engine links
+      ---
+      duration_ms: 43.220333
+      type: 'test'
+      ...
+    # Subtest: keeps warehouse A balances out of warehouse B projections
+    ok 4 - keeps warehouse A balances out of warehouse B projections
+      ---
+      duration_ms: 4.866958
+      type: 'test'
+      ...
+    1..4
+ok 65 - inventory cross-module integration
+  ---
+  duration_ms: 322.056834
+  type: 'suite'
+  ...
+# Subtest: inventory-operations projections
+    # Subtest: movement KPIs split in/out/transfer/adjustment
+    ok 1 - movement KPIs split in/out/transfer/adjustment
+      ---
+      duration_ms: 18.915667
+      type: 'test'
+      ...
+    # Subtest: transfer ops KPIs and listTransfersForOps
+    ok 2 - transfer ops KPIs and listTransfersForOps
+      ---
+      duration_ms: 3.480166
+      type: 'test'
+      ...
+    # Subtest: adjustment direction + KPIs from adjust-up/down refs
+    ok 3 - adjustment direction + KPIs from adjust-up/down refs
+      ---
+      duration_ms: 16.197333
+      type: 'test'
+      ...
+    # Subtest: stock-adjustments workspace list includes manual receive/issue
+    ok 4 - stock-adjustments workspace list includes manual receive/issue
+      ---
+      duration_ms: 11.510625
+      type: 'test'
+      ...
+    # Subtest: withBalanceBefore derives prior qty for receipts/issues
+    ok 5 - withBalanceBefore derives prior qty for receipts/issues
+      ---
+      duration_ms: 1.106041
+      type: 'test'
+      ...
+    # Subtest: inventory status slices use min stock bands
+    ok 6 - inventory status slices use min stock bands
+      ---
+      duration_ms: 1.397625
+      type: 'test'
+      ...
+    1..6
+ok 66 - inventory-operations projections
+  ---
+  duration_ms: 53.757042
+  type: 'suite'
+  ...
+# Subtest: inventory operations E2E scenarios
+    # Subtest: scenario: manual receipt then issue across item + warehouses
+    ok 1 - scenario: manual receipt then issue across item + warehouses
+      ---
+      duration_ms: 2.81125
+      type: 'test'
+      ...
+    # Subtest: scenario: transfer A→B keeps company total
+    ok 2 - scenario: transfer A→B keeps company total
+      ---
+      duration_ms: 1.757375
+      type: 'test'
+      ...
+    # Subtest: scenario: count adjustment 30→27 posts −3 once
+    ok 3 - scenario: count adjustment 30→27 posts −3 once
+      ---
+      duration_ms: 5.328833
+      type: 'test'
+      ...
+    # Subtest: scenario: invalid ops do not corrupt stock
+    ok 4 - scenario: invalid ops do not corrupt stock
+      ---
+      duration_ms: 6.050542
+      type: 'test'
+      ...
+    1..4
+ok 67 - inventory operations E2E scenarios
+  ---
+  duration_ms: 16.427542
+  type: 'suite'
+  ...
+# Subtest: inventory-overview
+    # Subtest: derives balance status without inventing qty
+    ok 1 - derives balance status without inventing qty
+      ---
+      duration_ms: 2.845375
+      type: 'test'
+      ...
+    # Subtest: computes shortage percent from min and qty
+    ok 2 - computes shortage percent from min and qty
+      ---
+      duration_ms: 0.246708
+      type: 'test'
+      ...
+    # Subtest: builds ledger balance rows only from warehouse balances
+    ok 3 - builds ledger balance rows only from warehouse balances
+      ---
+      duration_ms: 0.477125
+      type: 'test'
+      ...
+    # Subtest: summarizes warehouse qty and distinct items from ledger
+    ok 4 - summarizes warehouse qty and distinct items from ledger
+      ---
+      duration_ms: 7.234166
+      type: 'test'
+      ...
+    # Subtest: lists warehouse low-stock from ledger only
+    ok 5 - lists warehouse low-stock from ledger only
+      ---
+      duration_ms: 6.439292
+      type: 'test'
+      ...
+    # Subtest: signs stocktaking decrease adjustments as negative (display)
+    ok 6 - signs stocktaking decrease adjustments as negative (display)
+      ---
+      duration_ms: 0.530333
+      type: 'test'
+      ...
+    1..6
+ok 68 - inventory-overview
+  ---
+  duration_ms: 21.086459
+  type: 'suite'
+  ...
+# Subtest: inventory ↔ purchasing scenarios A–J
+    # Subtest: A+B: normal + partial then full receipt — stock once, remaining correct
+    ok 1 - A+B: normal + partial then full receipt — stock once, remaining correct
+      ---
+      duration_ms: 82.374875
+      type: 'test'
+      ...
+    # Subtest: C: duplicate clientRequestId does not double stock
+    ok 2 - C: duplicate clientRequestId does not double stock
+      ---
+      duration_ms: 4.050958
+      type: 'test'
+      ...
+    # Subtest: D: cancelled PO cannot receive
+    ok 3 - D: cancelled PO cannot receive
+      ---
+      duration_ms: 3.213875
+      type: 'test'
+      ...
+    # Subtest: E: transfer conserves company stock
+    ok 4 - E: transfer conserves company stock
+      ---
+      duration_ms: 8.550417
+      type: 'test'
+      ...
+    # Subtest: F: stocktaking after GR reconciles post-snapshot movement
+    ok 5 - F: stocktaking after GR reconciles post-snapshot movement
+      ---
+      duration_ms: 11.179041
+      type: 'test'
+      ...
+    # Subtest: G: import cost allocation does not create stock; GR posts once
+    ok 6 - G: import cost allocation does not create stock; GR posts once
+      ---
+      duration_ms: 4.074542
+      type: 'test'
+      ...
+    # Subtest: H: three-way match + posted PI does not change stock
+    ok 7 - H: three-way match + posted PI does not change stock
+      ---
+      duration_ms: 3.979708
+      type: 'test'
+      ...
+    # Subtest: I: multi-item batch transfer rollback leaves no orphan activity
+    ok 8 - I: multi-item batch transfer rollback leaves no orphan activity
+      ---
+      duration_ms: 3.252041
+      type: 'test'
+      ...
+    # Subtest: J: GR referenceLineId points at PO line
+    ok 9 - J: GR referenceLineId points at PO line
+      ---
+      duration_ms: 1.372708
+      type: 'test'
+      ...
+    1..9
+ok 69 - inventory ↔ purchasing scenarios A–J
+  ---
+  duration_ms: 123.9085
+  type: 'suite'
+  ...
+# Subtest: inventory-reports-analytics
+    # Subtest: picks granularity from period span
+    ok 1 - picks granularity from period span
+      ---
+      duration_ms: 1.890958
+      type: 'test'
+      ...
+    # Subtest: builds monthly inbound/outbound trend
+    ok 2 - builds monthly inbound/outbound trend
+      ---
+      duration_ms: 0.561167
+      type: 'test'
+      ...
+    1..2
+ok 70 - inventory-reports-analytics
+  ---
+  duration_ms: 3.434792
+  type: 'suite'
+  ...
+# Subtest: inventory-reports
+    # Subtest: builds qty-per-item from ledger only with warehouse isolation
+    ok 1 - builds qty-per-item from ledger only with warehouse isolation
+      ---
+      duration_ms: 112.142
+      type: 'test'
+      ...
+    # Subtest: values inventory as ledger qty × catalog cost with honest basis
+    ok 2 - values inventory as ledger qty × catalog cost with honest basis
+      ---
+      duration_ms: 1.411292
+      type: 'test'
+      ...
+    # Subtest: builds warehouse-scoped low-stock with deficit
+    ok 3 - builds warehouse-scoped low-stock with deficit
+      ---
+      duration_ms: 1.173584
+      type: 'test'
+      ...
+    # Subtest: company low-stock includes items with no warehouse balance rows
+    ok 4 - company low-stock includes items with no warehouse balance rows
+      ---
+      duration_ms: 0.515375
+      type: 'test'
+      ...
+    # Subtest: classifies slow-moving from movement history
+    ok 5 - classifies slow-moving from movement history
+      ---
+      duration_ms: 0.874042
+      type: 'test'
+      ...
+    # Subtest: ranks fast-moving by issue qty and separates transfers
+    ok 6 - ranks fast-moving by issue qty and separates transfers
+      ---
+      duration_ms: 8.965667
+      type: 'test'
+      ...
+    # Subtest: marks best-selling as blocked by sales module
+    ok 7 - marks best-selling as blocked by sales module
+      ---
+      duration_ms: 0.22
+      type: 'test'
+      ...
+    # Subtest: builds movement report with signed deltas and transfer pairing
+    ok 8 - builds movement report with signed deltas and transfer pairing
+      ---
+      duration_ms: 3.30425
+      type: 'test'
+      ...
+    # Subtest: read-only report builders do not create movements
+    ok 9 - read-only report builders do not create movements
+      ---
+      duration_ms: 1.1285
+      type: 'test'
+      ...
+    # Subtest: filters stock movement report by itemId without treating code as reference
+    ok 10 - filters stock movement report by itemId without treating code as reference
+      ---
+      duration_ms: 0.922292
+      type: 'test'
+      ...
+    1..10
+ok 71 - inventory-reports
+  ---
+  duration_ms: 132.277709
+  type: 'suite'
+  ...
+# Subtest: inventory-stock-store
+    # Subtest: receive stock creates balance and movement
+    ok 1 - receive stock creates balance and movement
+      ---
+      duration_ms: 65.700959
+      type: 'test'
+      ...
+    # Subtest: issue stock decreases the correct warehouse balance
+    ok 2 - issue stock decreases the correct warehouse balance
+      ---
+      duration_ms: 0.767084
+      type: 'test'
+      ...
+    # Subtest: insufficient stock is rejected without changing balances or movements
+    ok 3 - insufficient stock is rejected without changing balances or movements
+      ---
+      duration_ms: 0.727083
+      type: 'test'
+      ...
+    # Subtest: transfer decreases source and increases destination by the same qty
+    ok 4 - transfer decreases source and increases destination by the same qty
+      ---
+      duration_ms: 2.072291
+      type: 'test'
+      ...
+    # Subtest: transfer conserves total stock across warehouses
+    ok 5 - transfer conserves total stock across warehouses
+      ---
+      duration_ms: 1.258917
+      type: 'test'
+      ...
+    # Subtest: rejects same-warehouse transfers
+    ok 6 - rejects same-warehouse transfers
+      ---
+      duration_ms: 0.619792
+      type: 'test'
+      ...
+    # Subtest: rejects unknown warehouse and item ids
+    ok 7 - rejects unknown warehouse and item ids
+      ---
+      duration_ms: 0.789584
+      type: 'test'
+      ...
+    # Subtest: rejects inactive warehouse and inactive item at store boundary
+    ok 8 - rejects inactive warehouse and inactive item at store boundary
+      ---
+      duration_ms: 0.795333
+      type: 'test'
+      ...
+    # Subtest: rejects invalid, zero, and negative quantities
+    ok 9 - rejects invalid, zero, and negative quantities
+      ---
+      duration_ms: 1.140542
+      type: 'test'
+      ...
+    # Subtest: failed transfer leaves no partial balances or movements
+    ok 10 - failed transfer leaves no partial balances or movements
+      ---
+      duration_ms: 2.312
+      type: 'test'
+      ...
+    # Subtest: transfer movement records include source and destination
+    ok 11 - transfer movement records include source and destination
+      ---
+      duration_ms: 1.125375
+      type: 'test'
+      ...
+    # Subtest: duplicate operationId does not double-post
+    ok 12 - duplicate operationId does not double-post
+      ---
+      duration_ms: 0.464459
+      type: 'test'
+      ...
+    # Subtest: persisted balances rehydrate consistently
+    ok 13 - persisted balances rehydrate consistently
+      ---
+      duration_ms: 0.338042
+      type: 'test'
+      ...
+    # Subtest: shared on-hand helpers stay consistent across modules
+    ok 14 - shared on-hand helpers stay consistent across modules
+      ---
+      duration_ms: 0.622542
+      type: 'test'
+      ...
+    # Subtest: seed warehouses remain usable for integration-style ids
+    ok 15 - seed warehouses remain usable for integration-style ids
+      ---
+      duration_ms: 0.212
+      type: 'test'
+      ...
+    # Subtest: opening balance posts once and rejects duplicates
+    ok 16 - opening balance posts once and rejects duplicates
+      ---
+      duration_ms: 0.436791
+      type: 'test'
+      ...
+    # Subtest: count-style adjustment difference posts signed movement once
+    ok 17 - count-style adjustment difference posts signed movement once
+      ---
+      duration_ms: 0.251834
+      type: 'test'
+      ...
+    # Subtest: transferStockBatch moves multiple lines and keeps company total
+    ok 18 - transferStockBatch moves multiple lines and keeps company total
+      ---
+      duration_ms: 0.569667
+      type: 'test'
+      ...
+    # Subtest: transferStockBatch rolls back when a later line lacks stock
+    ok 19 - transferStockBatch rolls back when a later line lacks stock
+      ---
+      duration_ms: 0.496416
+      type: 'test'
+      ...
+    # Subtest: transferStockBatch rejects same warehouse and duplicate lines
+    ok 20 - transferStockBatch rejects same warehouse and duplicate lines
+      ---
+      duration_ms: 0.266667
+      type: 'test'
+      ...
+    1..20
+ok 72 - inventory-stock-store
+  ---
+  duration_ms: 96.97
+  type: 'suite'
+  ...
+# Subtest: validateItemDocumentFile
+    # Subtest: accepts a pdf under the size limit
+    ok 1 - accepts a pdf under the size limit
+      ---
+      duration_ms: 1.559292
+      type: 'test'
+      ...
+    # Subtest: accepts png jpeg webp
+    ok 2 - accepts png jpeg webp
+      ---
+      duration_ms: 22.8365
+      type: 'test'
+      ...
+    # Subtest: rejects empty files
+    ok 3 - rejects empty files
+      ---
+      duration_ms: 10.653875
+      type: 'test'
+      ...
+    # Subtest: rejects oversized files
+    ok 4 - rejects oversized files
+      ---
+      duration_ms: 0.64875
+      type: 'test'
+      ...
+    # Subtest: rejects unsupported types
+    ok 5 - rejects unsupported types
+      ---
+      duration_ms: 0.137792
+      type: 'test'
+      ...
+    1..5
+ok 73 - validateItemDocumentFile
+  ---
+  duration_ms: 37.074667
+  type: 'suite'
+  ...
+# Subtest: item-on-hand source-of-truth
+    # Subtest: uses catalog-demo when no ledger rows exist
+    ok 1 - uses catalog-demo when no ledger rows exist
+      ---
+      duration_ms: 8.76225
+      type: 'test'
+      ...
+    # Subtest: switches to ledger including zero after a warehouse row exists
+    ok 2 - switches to ledger including zero after a warehouse row exists
+      ---
+      duration_ms: 0.891
+      type: 'test'
+      ...
+    # Subtest: ITM-0001 catalog seed 48 is not warehouse available until posted
+    ok 3 - ITM-0001 catalog seed 48 is not warehouse available until posted
+      ---
+      duration_ms: 5.332625
+      type: 'test'
+      ...
+    1..3
+ok 74 - item-on-hand source-of-truth
+  ---
+  duration_ms: 16.104916
+  type: 'suite'
+  ...
+# Subtest: item↔supplier relationship store
+    # Subtest: links an existing supplier to an item
+    ok 1 - links an existing supplier to an item
+      ---
+      duration_ms: 4.320375
+      type: 'test'
+      ...
+    # Subtest: links multiple suppliers to one item
+    ok 2 - links multiple suppliers to one item
+      ---
+      duration_ms: 0.759834
+      type: 'test'
+      ...
+    # Subtest: links multiple items to one supplier
+    ok 3 - links multiple items to one supplier
+      ---
+      duration_ms: 0.7695
+      type: 'test'
+      ...
+    # Subtest: prevents duplicate active item-supplier relationships
+    ok 4 - prevents duplicate active item-supplier relationships
+      ---
+      duration_ms: 1.411541
+      type: 'test'
+      ...
+    # Subtest: rejects an unknown item id
+    ok 5 - rejects an unknown item id
+      ---
+      duration_ms: 1.052541
+      type: 'test'
+      ...
+    # Subtest: rejects an unknown supplier id
+    ok 6 - rejects an unknown supplier id
+      ---
+      duration_ms: 0.897208
+      type: 'test'
+      ...
+    # Subtest: prevents new relationships with inactive suppliers
+    ok 7 - prevents new relationships with inactive suppliers
+      ---
+      duration_ms: 0.903167
+      type: 'test'
+      ...
+    # Subtest: preserves historical links when a supplier becomes inactive
+    ok 8 - preserves historical links when a supplier becomes inactive
+      ---
+      duration_ms: 0.59625
+      type: 'test'
+      ...
+    # Subtest: edits supplier-specific relationship data
+    ok 9 - edits supplier-specific relationship data
+      ---
+      duration_ms: 1.285333
+      type: 'test'
+      ...
+    # Subtest: removes one relationship without deleting the supplier or item
+    ok 10 - removes one relationship without deleting the supplier or item
+      ---
+      duration_ms: 0.79625
+      type: 'test'
+      ...
+    # Subtest: preserves relationships when general item data changes
+    ok 11 - preserves relationships when general item data changes
+      ---
+      duration_ms: 0.520583
+      type: 'test'
+      ...
+    # Subtest: preserves relationships when supplier contact details change
+    ok 12 - preserves relationships when supplier contact details change
+      ---
+      duration_ms: 1.944041
+      type: 'test'
+      ...
+    # Subtest: reflects the same relationship on item and supplier views
+    ok 13 - reflects the same relationship on item and supplier views
+      ---
+      duration_ms: 0.608209
+      type: 'test'
+      ...
+    # Subtest: persists relationships after refresh
+    ok 14 - persists relationships after refresh
+      ---
+      duration_ms: 0.470334
+      type: 'test'
+      ...
+    # Subtest: keeps cross-record isolation between item pairs
+    ok 15 - keeps cross-record isolation between item pairs
+      ---
+      duration_ms: 0.436417
+      type: 'test'
+      ...
+    # Subtest: validates currency and numeric fields
+    ok 16 - validates currency and numeric fields
+      ---
+      duration_ms: 0.864208
+      type: 'test'
+      ...
+    # Subtest: rejects invalid price on create
+    ok 17 - rejects invalid price on create
+      ---
+      duration_ms: 0.503541
+      type: 'test'
+      ...
+    # Subtest: does not delete sibling links when one is removed
+    ok 18 - does not delete sibling links when one is removed
+      ---
+      duration_ms: 0.607625
+      type: 'test'
+      ...
+    # Subtest: round-trips form values for edit
+    ok 19 - round-trips form values for edit
+      ---
+      duration_ms: 0.366708
+      type: 'test'
+      ...
+    # Subtest: allows linking without a purchase price
+    ok 20 - allows linking without a purchase price
+      ---
+      duration_ms: 0.506375
+      type: 'test'
+      ...
+    # Subtest: leaves item catalog size unchanged when linking
+    ok 21 - leaves item catalog size unchanged when linking
+      ---
+      duration_ms: 0.536209
+      type: 'test'
+      ...
+    1..21
+ok 75 - item↔supplier relationship store
+  ---
+  duration_ms: 22.459375
+  type: 'suite'
+  ...
+# Subtest: items-overview
+    # Subtest: classifies stock from the ledger only
+    ok 1 - classifies stock from the ledger only
+      ---
+      duration_ms: 13.464042
+      type: 'test'
+      ...
+    # Subtest: labels list margin and markup distinctly (cost 100, sell 140)
+    ok 2 - labels list margin and markup distinctly (cost 100, sell 140)
+      ---
+      duration_ms: 0.414167
+      type: 'test'
+      ...
+    # Subtest: does not invent profit when cost is missing
+    ok 3 - does not invent profit when cost is missing
+      ---
+      duration_ms: 0.19575
+      type: 'test'
+      ...
+    # Subtest: flags EGP drift vs approved rate unless FX-protected
+    ok 4 - flags EGP drift vs approved rate unless FX-protected
+      ---
+      duration_ms: 0.1225
+      type: 'test'
+      ...
+    # Subtest: aggregates counts, averages and ledger stock value
+    ok 5 - aggregates counts, averages and ledger stock value
+      ---
+      duration_ms: 3.261208
+      type: 'test'
+      ...
+    1..5
+ok 76 - items-overview
+  ---
+  duration_ms: 20.300792
+  type: 'suite'
+  ...
+# Subtest: items-store CRUD
+    # Subtest: creates an item with stable unique id
+    ok 1 - creates an item with stable unique id
+      ---
+      duration_ms: 12.270708
+      type: 'test'
+      ...
+    # Subtest: creates uncategorized items by default (not other_materials)
+    ok 2 - creates uncategorized items by default (not other_materials)
+      ---
+      duration_ms: 0.607625
+      type: 'test'
+      ...
+    # Subtest: preserves explicit other_materials on create and leaves seeds untouched
+    ok 3 - preserves explicit other_materials on create and leaves seeds untouched
+      ---
+      duration_ms: 0.434458
+      type: 'test'
+      ...
+    # Subtest: rejects duplicate item codes
+    ok 4 - rejects duplicate item codes
+      ---
+      duration_ms: 1.212792
+      type: 'test'
+      ...
+    # Subtest: isItemCodeTaken respects exceptId on edit
+    ok 5 - isItemCodeTaken respects exceptId on edit
+      ---
+      duration_ms: 0.453375
+      type: 'test'
+      ...
+    # Subtest: persists created items across rehydrate
+    ok 6 - persists created items across rehydrate
+      ---
+      duration_ms: 0.658625
+      type: 'test'
+      ...
+    # Subtest: does not re-seed when persisted catalog is intentionally empty
+    ok 7 - does not re-seed when persisted catalog is intentionally empty
+      ---
+      duration_ms: 13.079333
+      type: 'test'
+      ...
+    # Subtest: updates item and preserves qtyOnHand / unrelated fields
+    ok 8 - updates item and preserves qtyOnHand / unrelated fields
+      ---
+      duration_ms: 241.397041
+      type: 'test'
+      ...
+    # Subtest: records local price history when pricing changes
+    ok 9 - records local price history when pricing changes
+      ---
+      duration_ms: 1.093667
+      type: 'test'
+      ...
+    # Subtest: records price history when only costEgp changes
+    ok 10 - records price history when only costEgp changes
+      ---
+      duration_ms: 0.531375
+      type: 'test'
+      ...
+    # Subtest: no-op edit does not append activity or bump updatedAt
+    ok 11 - no-op edit does not append activity or bump updatedAt
+      ---
+      duration_ms: 0.46125
+      type: 'test'
+      ...
+    # Subtest: rolls back in-memory create when persist fails
+    ok 12 - rolls back in-memory create when persist fails
+      ---
+      duration_ms: 0.566417
+      type: 'test'
+      ...
+    # Subtest: deactivates without erasing master data
+    ok 13 - deactivates without erasing master data
+      ---
+      duration_ms: 0.391834
+      type: 'test'
+      ...
+    # Subtest: deletes an item permanently from the catalog
+    ok 14 - deletes an item permanently from the catalog
+      ---
+      duration_ms: 2.824625
+      type: 'test'
+      ...
+    # Subtest: bulk status updates only selected ids
+    ok 15 - bulk status updates only selected ids
+      ---
+      duration_ms: 0.745542
+      type: 'test'
+      ...
+    # Subtest: persists relatedEngineType and preserves imageSrc on unrelated edits
+    ok 16 - persists relatedEngineType and preserves imageSrc on unrelated edits
+      ---
+      duration_ms: 1.694208
+      type: 'test'
+      ...
+    # Subtest: generateItemCode increments past highest ITM-\#\#\#\#
+    ok 17 - generateItemCode increments past highest ITM-\#\#\#\#
+      ---
+      duration_ms: 0.304042
+      type: 'test'
+      ...
+    # Subtest: generateItemBarcode allocates unique numeric barcode
+    ok 18 - generateItemBarcode allocates unique numeric barcode
+      ---
+      duration_ms: 0.207916
+      type: 'test'
+      ...
+    1..18
+ok 77 - items-store CRUD
+  ---
+  duration_ms: 289.631708
+  type: 'suite'
+  ...
+# Subtest: item-validation
+    # Subtest: requires core fields
+    ok 1 - requires core fields
+      ---
+      duration_ms: 0.392625
+      type: 'test'
+      ...
+    # Subtest: rejects invalid code format
+    ok 2 - rejects invalid code format
+      ---
+      duration_ms: 0.123083
+      type: 'test'
+      ...
+    # Subtest: flags duplicate code when option set
+    ok 3 - flags duplicate code when option set
+      ---
+      duration_ms: 0.109209
+      type: 'test'
+      ...
+    # Subtest: rejects negative pricing numbers
+    ok 4 - rejects negative pricing numbers
+      ---
+      duration_ms: 0.094
+      type: 'test'
+      ...
+    1..4
+ok 78 - item-validation
+  ---
+  duration_ms: 0.856167
+  type: 'suite'
+  ...
+# Subtest: catalog search identifiers
+    # Subtest: finds by barcode / part / oem via stored fields
+    ok 1 - finds by barcode / part / oem via stored fields
+      ---
+      duration_ms: 0.152208
+      type: 'test'
+      ...
+    1..1
+ok 79 - catalog search identifiers
+  ---
+  duration_ms: 0.19725
+  type: 'suite'
+  ...
+# Subtest: item details routing data
+    # Subtest: exposes the eight reference tabs
+    ok 1 - exposes the eight reference tabs
+      ---
+      duration_ms: 1.3565
+      type: 'test'
+      ...
+    # Subtest: loads the correct item by code and rejects unknown codes
+    ok 2 - loads the correct item by code and rejects unknown codes
+      ---
+      duration_ms: 0.531417
+      type: 'test'
+      ...
+    # Subtest: keeps pricing currencies as stored fields (no auto FX apply)
+    ok 3 - keeps pricing currencies as stored fields (no auto FX apply)
+      ---
+      duration_ms: 0.229792
+      type: 'test'
+      ...
+    1..3
+ok 80 - item details routing data
+  ---
+  duration_ms: 13.813625
+  type: 'suite'
+  ...
+# Subtest: item form filter options
+    # Subtest: merges form manufacturers with catalog data
+    ok 1 - merges form manufacturers with catalog data
+      ---
+      duration_ms: 33.922166
+      type: 'test'
+      ...
+    # Subtest: merges form units with catalog data
+    ok 2 - merges form units with catalog data
+      ---
+      duration_ms: 0.222166
+      type: 'test'
+      ...
+    1..2
+ok 81 - item form filter options
+  ---
+  duration_ms: 35.080542
+  type: 'suite'
+  ...
+# Subtest: item-images validation
+    # Subtest: rejects empty files
+    ok 1 - rejects empty files
+      ---
+      duration_ms: 1.663166
+      type: 'test'
+      ...
+    # Subtest: rejects oversized files
+    ok 2 - rejects oversized files
+      ---
+      duration_ms: 0.818875
+      type: 'test'
+      ...
+    # Subtest: rejects non-image types
+    ok 3 - rejects non-image types
+      ---
+      duration_ms: 0.159791
+      type: 'test'
+      ...
+    # Subtest: accepts png jpeg webp
+    ok 4 - accepts png jpeg webp
+      ---
+      duration_ms: 0.31475
+      type: 'test'
+      ...
+    1..4
+ok 82 - item-images validation
+  ---
+  duration_ms: 4.131166
+  type: 'suite'
+  ...
+# Subtest: item-images stale workspace protection
+    # Subtest: refuses an image overwrite before opening IndexedDB in a held tab
+    ok 1 - refuses an image overwrite before opening IndexedDB in a held tab
+      ---
+      duration_ms: 2.427458
+      type: 'test'
+      ...
+    # Subtest: refuses stale-tab image deletion before opening IndexedDB
+    ok 2 - refuses stale-tab image deletion before opening IndexedDB
+      ---
+      duration_ms: 0.468625
+      type: 'test'
+      ...
+    1..2
+ok 83 - item-images stale workspace protection
+  ---
+  duration_ms: 3.188833
+  type: 'suite'
+  ...
+# Subtest: latin-digits
+    # Subtest: maps Arabic-Indic digits to Latin
+    ok 1 - maps Arabic-Indic digits to Latin
+      ---
+      duration_ms: 1.018833
+      type: 'test'
+      ...
+    # Subtest: maps Persian digits to Latin
+    ok 2 - maps Persian digits to Latin
+      ---
+      duration_ms: 0.134208
+      type: 'test'
+      ...
+    # Subtest: maps Arabic decimal and group separators
+    ok 3 - maps Arabic decimal and group separators
+      ---
+      duration_ms: 0.070416
+      type: 'test'
+      ...
+    # Subtest: leaves Latin digits unchanged
+    ok 4 - leaves Latin digits unchanged
+      ---
+      duration_ms: 0.084417
+      type: 'test'
+      ...
+    # Subtest: normalizeNumericInput strips grouping for parse
+    ok 5 - normalizeNumericInput strips grouping for parse
+      ---
+      duration_ms: 0.262708
+      type: 'test'
+      ...
+    1..5
+ok 84 - latin-digits
+  ---
+  duration_ms: 3.035958
+  type: 'suite'
+  ...
+# Subtest: marine engines ↔ spare parts integration
+    # Subtest: newly created engines appear for spare compatibility and reverse list
+    ok 1 - newly created engines appear for spare compatibility and reverse list
+      ---
+      duration_ms: 156.206666
+      type: 'test'
+      ...
+    # Subtest: does not invent compatibility from similar names
+    ok 2 - does not invent compatibility from similar names
+      ---
+      duration_ms: 1.25975
+      type: 'test'
+      ...
+    # Subtest: syncEngineCompatibleSpares adds and removes links without duplicates
+    ok 3 - syncEngineCompatibleSpares adds and removes links without duplicates
+      ---
+      duration_ms: 1.723917
+      type: 'test'
+      ...
+    # Subtest: delete clears spare compatibility then removes the engine
+    ok 4 - delete clears spare compatibility then removes the engine
+      ---
+      duration_ms: 1.019875
+      type: 'test'
+      ...
+    1..4
+ok 85 - marine engines ↔ spare parts integration
+  ---
+  duration_ms: 161.28675
+  type: 'suite'
+  ...
+# Subtest: marine-engines-store
+    # Subtest: creates, reads, updates, and deactivates an engine
+    ok 1 - creates, reads, updates, and deactivates an engine
+      ---
+      duration_ms: 5.330875
+      type: 'test'
+      ...
+    # Subtest: rejects duplicate serial numbers
+    ok 2 - rejects duplicate serial numbers
+      ---
+      duration_ms: 0.613667
+      type: 'test'
+      ...
+    # Subtest: persists across rehydrate
+    ok 3 - persists across rehydrate
+      ---
+      duration_ms: 0.384792
+      type: 'test'
+      ...
+    # Subtest: filterValidEngineIds drops unknowns
+    ok 4 - filterValidEngineIds drops unknowns
+      ---
+      duration_ms: 1.430042
+      type: 'test'
+      ...
+    1..4
+ok 86 - marine-engines-store
+  ---
+  duration_ms: 8.748959
+  type: 'suite'
+  ...
+# Subtest: marine-engine-validation
+    # Subtest: requires annex identity fields
+    ok 1 - requires annex identity fields
+      ---
+      duration_ms: 0.221084
+      type: 'test'
+      ...
+    1..1
+ok 87 - marine-engine-validation
+  ---
+  duration_ms: 1.646208
+  type: 'suite'
+  ...
+# Subtest: marine engines system integration (A–J)
+    # Subtest: Workflow A — create → update → deactivate → reload preserves identity
+    ok 1 - Workflow A — create → update → deactivate → reload preserves identity
+      ---
+      duration_ms: 181.423667
+      type: 'test'
+      ...
+    # Subtest: Workflow B — spare↔engine link visible both directions with matching counts
+    ok 2 - Workflow B — spare↔engine link visible both directions with matching counts
+      ---
+      duration_ms: 21.998
+      type: 'test'
+      ...
+    # Subtest: Workflow C — sync add/remove updates reverse views; alternatives stay distinct; item survives
+    ok 3 - Workflow C — sync add/remove updates reverse views; alternatives stay distinct; item survives
+      ---
+      duration_ms: 17.616541
+      type: 'test'
+      ...
+    # Subtest: Workflow D — stock on engine-linked item follows warehouse SoT; sync does not change qty
+    ok 4 - Workflow D — stock on engine-linked item follows warehouse SoT; sync does not change qty
+      ---
+      duration_ms: 1.201041
+      type: 'test'
+      ...
+    # Subtest: Workflow E — linked spare pricing remains on CatalogItem; sync does not rewrite prices
+    ok 5 - Workflow E — linked spare pricing remains on CatalogItem; sync does not rewrite prices
+      ---
+      duration_ms: 3.2375
+      type: 'test'
+      ...
+    # Subtest: Workflow F — deactivate preserves spare links and inventory; missing id is undefined
+    ok 6 - Workflow F — deactivate preserves spare links and inventory; missing id is undefined
+      ---
+      duration_ms: 2.068292
+      type: 'test'
+      ...
+    # Subtest: Workflow G — sales history has no fabricated KPI source; docs remain empty by design
+    ok 7 - Workflow G — sales history has no fabricated KPI source; docs remain empty by design
+      ---
+      duration_ms: 0.6045
+      type: 'test'
+      ...
+    # Subtest: Workflow H — invalid engine ids stripped on spare write; name similarity ≠ compatibility
+    ok 8 - Workflow H — invalid engine ids stripped on spare write; name similarity ≠ compatibility
+      ---
+      duration_ms: 0.727125
+      type: 'test'
+      ...
+    # Subtest: Workflow I — directory search by manufacturer, model, serial
+    ok 9 - Workflow I — directory search by manufacturer, model, serial
+      ---
+      duration_ms: 0.857292
+      type: 'test'
+      ...
+    # Subtest: Workflow J — seed ids preserved; delete cascade unlinks and audits
+    ok 10 - Workflow J — seed ids preserved; delete cascade unlinks and audits
+      ---
+      duration_ms: 4.669209
+      type: 'test'
+      ...
+    1..10
+ok 88 - marine engines system integration (A–J)
+  ---
+  duration_ms: 245.256625
+  type: 'suite'
+  ...
+# Subtest: engines overview
+    # Subtest: derives compatibility, availability and sales per engine
+    ok 1 - derives compatibility, availability and sales per engine
+      ---
+      duration_ms: 4.615458
+      type: 'test'
+      ...
+    # Subtest: alternatives skip compatible-typed links and parts already compatible
+    ok 2 - alternatives skip compatible-typed links and parts already compatible
+      ---
+      duration_ms: 0.225917
+      type: 'test'
+      ...
+    # Subtest: aggregates the hub without double-counting shared parts
+    ok 3 - aggregates the hub without double-counting shared parts
+      ---
+      duration_ms: 119.478458
+      type: 'test'
+      ...
+    # Subtest: lists model-level parts and flags sibling-only gaps
+    ok 4 - lists model-level parts and flags sibling-only gaps
+      ---
+      duration_ms: 0.473625
+      type: 'test'
+      ...
+    # Subtest: flattens sales documents and buckets them by month
+    ok 5 - flattens sales documents and buckets them by month
+      ---
+      duration_ms: 0.349667
+      type: 'test'
+      ...
+    # Subtest: converts power and age
+    ok 6 - converts power and age
+      ---
+      duration_ms: 1.328917
+      type: 'test'
+      ...
+    1..6
+ok 89 - engines overview
+  ---
+  duration_ms: 127.733583
+  type: 'suite'
+  ...
+# Subtest: opening-balance-reconciliation
+    # Subtest: previews catalog seed as ready only when ledger is empty
+    ok 1 - previews catalog seed as ready only when ledger is empty
+      ---
+      duration_ms: 7.299417
+      type: 'test'
+      ...
+    # Subtest: confirm posts opening once and skips duplicates
+    ok 2 - confirm posts opening once and skips duplicates
+      ---
+      duration_ms: 4.144916
+      type: 'test'
+      ...
+    # Subtest: preview reports before/after suggestion without posting
+    ok 3 - preview reports before/after suggestion without posting
+      ---
+      duration_ms: 1.345167
+      type: 'test'
+      ...
+    1..3
+ok 90 - opening-balance-reconciliation
+  ---
+  duration_ms: 13.645041
+  type: 'suite'
+  ...
+# Subtest: partners-capital-store
+    # Subtest: auto-assigns partner codes and ignores supplied codes
+    ok 1 - auto-assigns partner codes and ignores supplied codes
+      ---
+      duration_ms: 152.540667
+      type: 'test'
+      ...
+    # Subtest: defaults ownership to capital pro-rata from contributions
+    ok 2 - defaults ownership to capital pro-rata from contributions
+      ---
+      duration_ms: 7.902167
+      type: 'test'
+      ...
+    # Subtest: percent share derives contribution from company capital
+    ok 3 - percent share derives contribution from company capital
+      ---
+      duration_ms: 0.794833
+      type: 'test'
+      ...
+    # Subtest: posts contribution and withdrawal to treasury as partner-capital
+    ok 4 - posts contribution and withdrawal to treasury as partner-capital
+      ---
+      duration_ms: 1.502584
+      type: 'test'
+      ...
+    # Subtest: manual ownership schedule still validates 100%
+    ok 5 - manual ownership schedule still validates 100%
+      ---
+      duration_ms: 32.731958
+      type: 'test'
+      ...
+    # Subtest: distributable profit, statement, and dashboard earnings
+    ok 6 - distributable profit, statement, and dashboard earnings
+      ---
+      duration_ms: 12.926792
+      type: 'test'
+      ...
+    # Subtest: bank contribution posts financing inflow
+    ok 7 - bank contribution posts financing inflow
+      ---
+      duration_ms: 1.942334
+      type: 'test'
+      ...
+    # Subtest: separates entitlement, paid distributions and classified offsets
+    ok 8 - separates entitlement, paid distributions and classified offsets
+      ---
+      duration_ms: 7.47375
+      type: 'test'
+      ...
+    # Subtest: capital reduction lowers capital and pro-rata ownership; cannot exceed capital
+    ok 9 - capital reduction lowers capital and pro-rata ownership; cannot exceed capital
+      ---
+      duration_ms: 2.034333
+      type: 'test'
+      ...
+    # Subtest: manual schedule distribution requires a 100% ownership base
+    ok 10 - manual schedule distribution requires a 100% ownership base
+      ---
+      duration_ms: 4.573792
+      type: 'test'
+      ...
+    # Subtest: ledger running balance reconciles with the statement closing
+    ok 11 - ledger running balance reconciles with the statement closing
+      ---
+      duration_ms: 1.833083
+      type: 'test'
+      ...
+    # Subtest: edits profile (code fixed) and deletes only partners without history
+    ok 12 - edits profile (code fixed) and deletes only partners without history
+      ---
+      duration_ms: 0.560542
+      type: 'test'
+      ...
+    1..12
+ok 91 - partners-capital-store
+  ---
+  duration_ms: 228.252625
+  type: 'suite'
+  ...
+# Subtest: party posting idempotency
+    # Subtest: does not double-apply the same customer receipt id
+    ok 1 - does not double-apply the same customer receipt id
+      ---
+      duration_ms: 13.3285
+      type: 'test'
+      ...
+    # Subtest: does not double-apply the same supplier payment id
+    ok 2 - does not double-apply the same supplier payment id
+      ---
+      duration_ms: 21.115791
+      type: 'test'
+      ...
+    1..2
+ok 92 - party posting idempotency
+  ---
+  duration_ms: 35.669875
+  type: 'suite'
+  ...
+# Subtest: posting idempotency sweep
+    # Subtest: GR → SI → partial sales return → second post does not double restock
+    ok 1 - GR → SI → partial sales return → second post does not double restock
+      ---
+      duration_ms: 60.360834
+      type: 'test'
+      ...
+    # Subtest: warehouse transfer operationId does not double-move stock
+    ok 2 - warehouse transfer operationId does not double-move stock
+      ---
+      duration_ms: 3.736167
+      type: 'test'
+      ...
+    1..2
+ok 93 - posting idempotency sweep
+  ---
+  duration_ms: 72.776667
+  type: 'suite'
+  ...
+# Subtest: pricing stores
+    # Subtest: setPriceListItemPrice appends price history
+    ok 1 - setPriceListItemPrice appends price history
+      ---
+      duration_ms: 281.333208
+      type: 'test'
+      ...
+    # Subtest: bulk preview and apply writes history
+    ok 2 - bulk preview and apply writes history
+      ---
+      duration_ms: 1.539
+      type: 'test'
+      ...
+    # Subtest: auto reprice dry-run returns proposals without mutating list
+    ok 3 - auto reprice dry-run returns proposals without mutating list
+      ---
+      duration_ms: 0.543917
+      type: 'test'
+      ...
+    # Subtest: converts USD cost before applying an EGP margin
+    ok 4 - converts USD cost before applying an EGP margin
+      ---
+      duration_ms: 1.371833
+      type: 'test'
+      ...
+    # Subtest: refuses EGP margin repricing when USD cost has no effective FX rate
+    ok 5 - refuses EGP margin repricing when USD cost has no effective FX rate
+      ---
+      duration_ms: 1.982917
+      type: 'test'
+      ...
+    1..5
+ok 94 - pricing stores
+  ---
+  duration_ms: 288.889291
+  type: 'suite'
+  ...
+# Subtest: procurement → sales return journey (annex path)
+    # Subtest: GR stock → SI issue → partial SR restock once; no purchase-return path
+    ok 1 - GR stock → SI issue → partial SR restock once; no purchase-return path
+      ---
+      duration_ms: 100.311167
+      type: 'test'
+      ...
+    1..1
+ok 95 - procurement → sales return journey (annex path)
+  ---
+  duration_ms: 101.0895
+  type: 'suite'
+  ...
+# Subtest: profit-reports totals
+    # Subtest: aggregates margin and markup from rows using authoritative math
+    ok 1 - aggregates margin and markup from rows using authoritative math
+      ---
+      duration_ms: 1.030041
+      type: 'test'
+      ...
+    # Subtest: marks net profit unavailable even when gross is complete
+    ok 2 - marks net profit unavailable even when gross is complete
+      ---
+      duration_ms: 0.187209
+      type: 'test'
+      ...
+    # Subtest: supplier profitability rows are estimates (isExact false)
+    ok 3 - supplier profitability rows are estimates (isExact false)
+      ---
+      duration_ms: 0.352958
+      type: 'test'
+      ...
+    1..3
+ok 96 - profit-reports totals
+  ---
+  duration_ms: 2.5145
+  type: 'suite'
+  ...
+# Subtest: profitability-dashboard
+    # Subtest: rolls document profit into monthly buckets via shared math
+    ok 1 - rolls document profit into monthly buckets via shared math
+      ---
+      duration_ms: 1.603459
+      type: 'test'
+      ...
+    # Subtest: exposes netProfitAvailable false on dashboard totals
+    ok 2 - exposes netProfitAvailable false on dashboard totals
+      ---
+      duration_ms: 1.129917
+      type: 'test'
+      ...
+    1..2
+ok 97 - profitability-dashboard
+  ---
+  duration_ms: 4.075542
+  type: 'suite'
+  ...
+# Subtest: profitability-math — Annex formulas
+    # Subtest: matches client example: cost 100 sell 140 → profit 40, margin ~28.57%, markup 40%
+    ok 1 - matches client example: cost 100 sell 140 → profit 40, margin ~28.57%, markup 40%
+      ---
+      duration_ms: 4.873708
+      type: 'test'
+      ...
+    # Subtest: never conflates markup with margin
+    ok 2 - never conflates markup with margin
+      ---
+      duration_ms: 0.154291
+      type: 'test'
+      ...
+    # Subtest: handles zero revenue (margin null) and zero COGS (markup null)
+    ok 3 - handles zero revenue (margin null) and zero COGS (markup null)
+      ---
+      duration_ms: 0.186083
+      type: 'test'
+      ...
+    # Subtest: handles negative and decimal quantities safely via finite checks
+    ok 4 - handles negative and decimal quantities safely via finite checks
+      ---
+      duration_ms: 0.080042
+      type: 'test'
+      ...
+    # Subtest: resolveUnitCostEstimate prefers last landed over catalog
+    ok 5 - resolveUnitCostEstimate prefers last landed over catalog
+      ---
+      duration_ms: 1.127125
+      type: 'test'
+      ...
+    # Subtest: formatPctOrDash uses em dash when null
+    ok 6 - formatPctOrDash uses em dash when null
+      ---
+      duration_ms: 0.186333
+      type: 'test'
+      ...
+    # Subtest: handles discount-reduced revenue (margin on net sales)
+    ok 7 - handles discount-reduced revenue (margin on net sales)
+      ---
+      duration_ms: 0.072917
+      type: 'test'
+      ...
+    1..7
+ok 98 - profitability-math — Annex formulas
+  ---
+  duration_ms: 7.773375
+  type: 'suite'
+  ...
+# Subtest: direct purchase invoice workflow
+    # Subtest: creates direct PI with linked commitment PO without increasing stock
+    ok 1 - creates direct PI with linked commitment PO without increasing stock
+      ---
+      duration_ms: 42.265125
+      type: 'test'
+      ...
+    # Subtest: rejects duplicate item lines and missing warehouse on direct PI
+    ok 2 - rejects duplicate item lines and missing warehouse on direct PI
+      ---
+      duration_ms: 2.241167
+      type: 'test'
+      ...
+    # Subtest: partial then full receive posts stock exactly once per qty; PI post does not duplicate stock
+    ok 3 - partial then full receive posts stock exactly once per qty; PI post does not duplicate stock
+      ---
+      duration_ms: 9.139375
+      type: 'test'
+      ...
+    # Subtest: payment links to posted direct PI and clears AP via opening-funded cashbox
+    ok 4 - payment links to posted direct PI and clears AP via opening-funded cashbox
+      ---
+      duration_ms: 20.980042
+      type: 'test'
+      ...
+    # Subtest: preserves historical manual POs and does not auto-convert them
+    ok 5 - preserves historical manual POs and does not auto-convert them
+      ---
+      duration_ms: 4.040708
+      type: 'test'
+      ...
+    1..5
+ok 99 - direct purchase invoice workflow
+  ---
+  duration_ms: 101.679792
+  type: 'suite'
+  ...
+# Subtest: direct purchase invoice draft edit
+    # Subtest: updates lines and header and keeps the commitment PO in sync
+    ok 1 - updates lines and header and keeps the commitment PO in sync
+      ---
+      duration_ms: 52.297125
+      type: 'test'
+      ...
+    # Subtest: protects quantities already received on the commitment PO
+    ok 2 - protects quantities already received on the commitment PO
+      ---
+      duration_ms: 18.500667
+      type: 'test'
+      ...
+    # Subtest: refuses edits once the invoice is posted
+    ok 3 - refuses edits once the invoice is posted
+      ---
+      duration_ms: 5.6605
+      type: 'test'
+      ...
+    1..3
+ok 100 - direct purchase invoice draft edit
+  ---
+  duration_ms: 79.698875
+  type: 'suite'
+  ...
+# Subtest: purchase invoice matching helpers
+    # Subtest: builds ordered/received/invoiced match lines from stores
+    ok 1 - builds ordered/received/invoiced match lines from stores
+      ---
+      duration_ms: 41.321708
+      type: 'test'
+      ...
+    # Subtest: surfaces invoice unit price variance from existing helpers
+    ok 2 - surfaces invoice unit price variance from existing helpers
+      ---
+      duration_ms: 4.640042
+      type: 'test'
+      ...
+    1..2
+ok 101 - purchase invoice matching helpers
+  ---
+  duration_ms: 47.428708
+  type: 'suite'
+  ...
+# Subtest: CR-PURCHASE-INVOICE-02 unified purchasing nav
+    # Subtest: retires purchase-orders from active sidebar leaves
+    ok 1 - retires purchase-orders from active sidebar leaves
+      ---
+      duration_ms: 5.999708
+      type: 'test'
+      ...
+    # Subtest: keeps legacy PO routes resolvable for breadcrumbs and archive
+    ok 2 - keeps legacy PO routes resolvable for breadcrumbs and archive
+      ---
+      duration_ms: 0.285792
+      type: 'test'
+      ...
+    # Subtest: points mobile purchasing tab at purchase invoices
+    ok 3 - points mobile purchasing tab at purchase invoices
+      ---
+      duration_ms: 0.147542
+      type: 'test'
+      ...
+    # Subtest: keeps purchase invoices as the primary purchasing leaf
+    ok 4 - keeps purchase invoices as the primary purchasing leaf
+      ---
+      duration_ms: 0.2535
+      type: 'test'
+      ...
+    1..4
+ok 102 - CR-PURCHASE-INVOICE-02 unified purchasing nav
+  ---
+  duration_ms: 8.096416
+  type: 'suite'
+  ...
+# Subtest: purchase invoices + AP
+    # Subtest: PO and GR alone do not create payables; posted invoice + payment do
+    ok 1 - PO and GR alone do not create payables; posted invoice + payment do
+      ---
+      duration_ms: 55.791334
+      type: 'test'
+      ...
+    # Subtest: binds a cashbox and settles it into supplier AP on cash post
+    ok 2 - binds a cashbox and settles it into supplier AP on cash post
+      ---
+      duration_ms: 10.4425
+      type: 'test'
+      ...
+    # Subtest: converts approved PO to draft invoice before goods receipt
+    ok 3 - converts approved PO to draft invoice before goods receipt
+      ---
+      duration_ms: 173.8455
+      type: 'test'
+      ...
+    1..3
+ok 103 - purchase invoices + AP
+  ---
+  duration_ms: 259.639792
+  type: 'suite'
+  ...
+# Subtest: purchase-invoices-hub
+    # Subtest: derives payment state, paid and remaining amounts
+    ok 1 - derives payment state, paid and remaining amounts
+      ---
+      duration_ms: 1.851542
+      type: 'test'
+      ...
+    # Subtest: computes overdue days only for open posted invoices
+    ok 2 - computes overdue days only for open posted invoices
+      ---
+      duration_ms: 0.414292
+      type: 'test'
+      ...
+    # Subtest: aggregates period purchases, open AP aging and drafts
+    ok 3 - aggregates period purchases, open AP aging and drafts
+      ---
+      duration_ms: 392.407667
+      type: 'test'
+      ...
+    # Subtest: gates posting of drafts above an active approval threshold (TA2-APW)
+    ok 4 - gates posting of drafts above an active approval threshold (TA2-APW)
+      ---
+      duration_ms: 12.951125
+      type: 'test'
+      ...
+    1..4
+ok 104 - purchase-invoices-hub
+  ---
+  duration_ms: 425.817
+  type: 'suite'
+  ...
+# Subtest: PO form blank-line prune (DEF-06)
+    # Subtest: keeps filled lines and drops empty add-line rows
+    ok 1 - keeps filled lines and drops empty add-line rows
+      ---
+      duration_ms: 0.816125
+      type: 'test'
+      ...
+    # Subtest: returns empty when only blank lines exist
+    ok 2 - returns empty when only blank lines exist
+      ---
+      duration_ms: 0.108042
+      type: 'test'
+      ...
+    1..2
+ok 105 - PO form blank-line prune (DEF-06)
+  ---
+  duration_ms: 1.800875
+  type: 'suite'
+  ...
+# Subtest: purchase-orders-store
+    # Subtest: creates PO with lines and correct total
+    ok 1 - creates PO with lines and correct total
+      ---
+      duration_ms: 85.779292
+      type: 'test'
+      ...
+    # Subtest: rejects duplicate line items
+    ok 2 - rejects duplicate line items
+      ---
+      duration_ms: 6.762375
+      type: 'test'
+      ...
+    # Subtest: transitions draft → submitted → approved
+    ok 3 - transitions draft → submitted → approved
+      ---
+      duration_ms: 13.117709
+      type: 'test'
+      ...
+    # Subtest: rejects missing supplier
+    ok 4 - rejects missing supplier
+      ---
+      duration_ms: 7.2385
+      type: 'test'
+      ...
+    # Subtest: rejects inactive supplier
+    ok 5 - rejects inactive supplier
+      ---
+      duration_ms: 1.719791
+      type: 'test'
+      ...
+    # Subtest: rejects empty lines / zero qty / negative price / unknown item
+    ok 6 - rejects empty lines / zero qty / negative price / unknown item
+      ---
+      duration_ms: 0.704
+      type: 'test'
+      ...
+    # Subtest: stamps created-by actor on create
+    ok 7 - stamps created-by actor on create
+      ---
+      duration_ms: 4.639458
+      type: 'test'
+      ...
+    1..7
+ok 106 - purchase-orders-store
+  ---
+  duration_ms: 122.026334
+  type: 'suite'
+  ...
+# Subtest: purchasing cross-module integration
+    # Subtest: reuses supplier + item identity; confirm does not move stock
+    ok 1 - reuses supplier + item identity; confirm does not move stock
+      ---
+      duration_ms: 21.961542
+      type: 'test'
+      ...
+    # Subtest: partial then full GR updates warehouse A only and item history
+    ok 2 - partial then full GR updates warehouse A only and item history
+      ---
+      duration_ms: 19.858125
+      type: 'test'
+      ...
+    # Subtest: PO-linked import shipment must receive via goods receipt
+    ok 3 - PO-linked import shipment must receive via goods receipt
+      ---
+      duration_ms: 61.216
+      type: 'test'
+      ...
+    # Subtest: activity href resolves purchasing entities
+    ok 4 - activity href resolves purchasing entities
+      ---
+      duration_ms: 0.565292
+      type: 'test'
+      ...
+    # Subtest: receiving progress reflects partial GR without inventing finance fields
+    ok 5 - receiving progress reflects partial GR without inventing finance fields
+      ---
+      duration_ms: 1.34725
+      type: 'test'
+      ...
+    # Subtest: preserves USD historical currency on FX-independent totals
+    ok 6 - preserves USD historical currency on FX-independent totals
+      ---
+      duration_ms: 0.843584
+      type: 'test'
+      ...
+    1..6
+ok 107 - purchasing cross-module integration
+  ---
+  duration_ms: 106.937375
+  type: 'suite'
+  ...
+# Subtest: purchasing reports origin split (CR-PI-02)
+    # Subtest: keeps direct_invoice commitments out of employeeFacing PO KPIs
+    ok 1 - keeps direct_invoice commitments out of employeeFacing PO KPIs
+      ---
+      duration_ms: 17.903667
+      type: 'test'
+      ...
+    1..1
+ok 108 - purchasing reports origin split (CR-PI-02)
+  ---
+  duration_ms: 19.601958
+  type: 'suite'
+  ...
+# Subtest: purchasing management acceptance
+    # Subtest: A — create, confirm, receive into warehouse A
+    ok 1 - A — create, confirm, receive into warehouse A
+      ---
+      duration_ms: 93.101084
+      type: 'test'
+      ...
+    # Subtest: B — partial then remaining receipt
+    ok 2 - B — partial then remaining receipt
+      ---
+      duration_ms: 1.681958
+      type: 'test'
+      ...
+    # Subtest: C — over-receipt rejected and stock unchanged
+    ok 3 - C — over-receipt rejected and stock unchanged
+      ---
+      duration_ms: 1.104208
+      type: 'test'
+      ...
+    # Subtest: D — duplicate clientRequestId posts stock once
+    ok 4 - D — duplicate clientRequestId posts stock once
+      ---
+      duration_ms: 0.960167
+      type: 'test'
+      ...
+    # Subtest: E — FX snapshot preserved when live rate changes
+    ok 5 - E — FX snapshot preserved when live rate changes
+      ---
+      duration_ms: 2.450417
+      type: 'test'
+      ...
+    # Subtest: draft edit works; non-draft edit rejected; draft does not receive
+    ok 6 - draft edit works; non-draft edit rejected; draft does not receive
+      ---
+      duration_ms: 1.494708
+      type: 'test'
+      ...
+    # Subtest: status changes write activity
+    ok 7 - status changes write activity
+      ---
+      duration_ms: 0.483917
+      type: 'test'
+      ...
+    # Subtest: cancelled PO cannot receive; receipt lines keep PO unit cost
+    ok 8 - cancelled PO cannot receive; receipt lines keep PO unit cost
+      ---
+      duration_ms: 1.035
+      type: 'test'
+      ...
+    1..8
+ok 109 - purchasing management acceptance
+  ---
+  duration_ms: 103.944083
+  type: 'suite'
+  ...
+# Subtest: quotations-store
+    # Subtest: creates draft quotation with line totals
+    ok 1 - creates draft quotation with line totals
+      ---
+      duration_ms: 3.27225
+      type: 'test'
+      ...
+    # Subtest: rejects zero unit price (align with sales invoice)
+    ok 2 - rejects zero unit price (align with sales invoice)
+      ---
+      duration_ms: 0.991625
+      type: 'test'
+      ...
+    # Subtest: transitions draft → sent → accepted
+    ok 3 - transitions draft → sent → accepted
+      ---
+      duration_ms: 0.929334
+      type: 'test'
+      ...
+    # Subtest: rejects convert when quotation is not accepted
+    ok 4 - rejects convert when quotation is not accepted
+      ---
+      duration_ms: 0.8475
+      type: 'test'
+      ...
+    # Subtest: converts accepted quotation to invoice exactly once
+    ok 5 - converts accepted quotation to invoice exactly once
+      ---
+      duration_ms: 1.804625
+      type: 'test'
+      ...
+    # Subtest: marks sent quotation expired when validity is past
+    ok 6 - marks sent quotation expired when validity is past
+      ---
+      duration_ms: 0.8325
+      type: 'test'
+      ...
+    # Subtest: allows reject from draft
+    ok 7 - allows reject from draft
+      ---
+      duration_ms: 0.396042
+      type: 'test'
+      ...
+    # Subtest: updates draft quotation lines
+    ok 8 - updates draft quotation lines
+      ---
+      duration_ms: 0.428
+      type: 'test'
+      ...
+    1..8
+ok 110 - quotations-store
+  ---
+  duration_ms: 10.598125
+  type: 'suite'
+  ...
+# Subtest: receipts-payments-store posting
+    # Subtest: updates cashbox and customer totalReceipts on post
+    ok 1 - updates cashbox and customer totalReceipts on post
+      ---
+      duration_ms: 8.323583
+      type: 'test'
+      ...
+    # Subtest: picks funded EGP cashbox and blocks shortfall before party mutate
+    ok 2 - picks funded EGP cashbox and blocks shortfall before party mutate
+      ---
+      duration_ms: 6.641208
+      type: 'test'
+      ...
+    # Subtest: rejects settled sales invoice instead of defaulting a fake amount
+    ok 3 - rejects settled sales invoice instead of defaulting a fake amount
+      ---
+      duration_ms: 57.276709
+      type: 'test'
+      ...
+    # Subtest: rejects overpayment against linked sales invoice outstanding
+    ok 4 - rejects overpayment against linked sales invoice outstanding
+      ---
+      duration_ms: 4.15875
+      type: 'test'
+      ...
+    1..4
+ok 111 - receipts-payments-store posting
+  ---
+  duration_ms: 83.224791
+  type: 'suite'
+  ...
+# Subtest: financial dialogs — edit rules
+    # Subtest: edits a draft voucher without touching treasury balances
+    ok 1 - edits a draft voucher without touching treasury balances
+      ---
+      duration_ms: 0.915042
+      type: 'test'
+      ...
+    # Subtest: refuses to edit posted vouchers or change the voucher type
+    ok 2 - refuses to edit posted vouchers or change the voucher type
+      ---
+      duration_ms: 0.427666
+      type: 'test'
+      ...
+    # Subtest: edits cash box / bank profiles but keeps code, currency and balance
+    ok 3 - edits cash box / bank profiles but keeps code, currency and balance
+      ---
+      duration_ms: 0.670208
+      type: 'test'
+      ...
+    1..3
+ok 112 - financial dialogs — edit rules
+  ---
+  duration_ms: 2.2955
+  type: 'suite'
+  ...
+# Subtest: record-routes deep links
+    # Subtest: builds goods receipts PO deep link
+    ok 1 - builds goods receipts PO deep link
+      ---
+      duration_ms: 0.985417
+      type: 'test'
+      ...
+    # Subtest: builds purchase invoices PO deep link
+    ok 2 - builds purchase invoices PO deep link
+      ---
+      duration_ms: 0.127542
+      type: 'test'
+      ...
+    # Subtest: builds supplier payment deep link from PI
+    ok 3 - builds supplier payment deep link from PI
+      ---
+      duration_ms: 0.158375
+      type: 'test'
+      ...
+    1..3
+ok 113 - record-routes deep links
+  ---
+  duration_ms: 3.800084
+  type: 'suite'
+  ...
+# Subtest: sales-draft-validation
+    # Subtest: rejects quotation with zero/blank unit price
+    ok 1 - rejects quotation with zero/blank unit price
+      ---
+      duration_ms: 1.527625
+      type: 'test'
+      ...
+    # Subtest: accepts valid quotation draft
+    ok 2 - accepts valid quotation draft
+      ---
+      duration_ms: 0.226666
+      type: 'test'
+      ...
+    # Subtest: rejects sales invoice without warehouse or price
+    ok 3 - rejects sales invoice without warehouse or price
+      ---
+      duration_ms: 0.382375
+      type: 'test'
+      ...
+    # Subtest: rejects sales return without invoice lines
+    ok 4 - rejects sales return without invoice lines
+      ---
+      duration_ms: 0.148875
+      type: 'test'
+      ...
+    1..4
+ok 114 - sales-draft-validation
+  ---
+  duration_ms: 10.820667
+  type: 'suite'
+  ...
+# Subtest: sales-inventory integration
+    # Subtest: marks sales inventory integration available
+    ok 1 - marks sales inventory integration available
+      ---
+      duration_ms: 3.729041
+      type: 'test'
+      ...
+    # Subtest: draft invoice does not issue stock
+    ok 2 - draft invoice does not issue stock
+      ---
+      duration_ms: 1.115083
+      type: 'test'
+      ...
+    # Subtest: posting issues stock once; duplicate post does not re-issue
+    ok 3 - posting issues stock once; duplicate post does not re-issue
+      ---
+      duration_ms: 3.14325
+      type: 'test'
+      ...
+    # Subtest: rejects post when insufficient stock and leaves balances unchanged
+    ok 4 - rejects post when insufficient stock and leaves balances unchanged
+      ---
+      duration_ms: 1.067375
+      type: 'test'
+      ...
+    # Subtest: cancel posted invoice reverses stock once
+    ok 5 - cancel posted invoice reverses stock once
+      ---
+      duration_ms: 77.49275
+      type: 'test'
+      ...
+    # Subtest: AM-02: cancel is refused after a posted return; stock and invoice unchanged
+    ok 6 - AM-02: cancel is refused after a posted return; stock and invoice unchanged
+      ---
+      duration_ms: 13.225125
+      type: 'test'
+      ...
+    # Subtest: AM-03: cancel is refused while a customer receipt is applied; allowed after it is voided
+    ok 7 - AM-03: cancel is refused while a customer receipt is applied; allowed after it is voided
+      ---
+      duration_ms: 2.311083
+      type: 'test'
+      ...
+    # Subtest: return cannot exceed eligible sold qty; posted restocks sellable once
+    ok 8 - return cannot exceed eligible sold qty; posted restocks sellable once
+      ---
+      duration_ms: 0.984375
+      type: 'test'
+      ...
+    # Subtest: damaged return does not restock ledger qty
+    ok 9 - damaged return does not restock ledger qty
+      ---
+      duration_ms: 1.286375
+      type: 'test'
+      ...
+    # Subtest: best-selling uses net sold after returns, not stock issues
+    ok 10 - best-selling uses net sold after returns, not stock issues
+      ---
+      duration_ms: 1.865125
+      type: 'test'
+      ...
+    # Subtest: cash post creates settlement receipt so AR outstanding is zero
+    ok 11 - cash post creates settlement receipt so AR outstanding is zero
+      ---
+      duration_ms: 1.171292
+      type: 'test'
+      ...
+    # Subtest: credit post does not create settlement receipt
+    ok 12 - credit post does not create settlement receipt
+      ---
+      duration_ms: 0.46825
+      type: 'test'
+      ...
+    1..12
+ok 115 - sales-inventory integration
+  ---
+  duration_ms: 109.495791
+  type: 'suite'
+  ...
+# Subtest: sales-invoices-hub
+    # Subtest: derives invoice financials: discount, returns credit, collected, outstanding
+    ok 1 - derives invoice financials: discount, returns credit, collected, outstanding
+      ---
+      duration_ms: 10.620167
+      type: 'test'
+      ...
+    # Subtest: drafts and cancelled invoices carry no receivable
+    ok 2 - drafts and cancelled invoices carry no receivable
+      ---
+      duration_ms: 1.455833
+      type: 'test'
+      ...
+    # Subtest: TA2-PFI-01: margin on selling price and markup on cost stay distinct
+    ok 3 - TA2-PFI-01: margin on selling price and markup on cost stay distinct
+      ---
+      duration_ms: 0.660792
+      type: 'test'
+      ...
+    # Subtest: reverses COGS for sellable returns and flags missing cost
+    ok 4 - reverses COGS for sellable returns and flags missing cost
+      ---
+      duration_ms: 0.701916
+      type: 'test'
+      ...
+    # Subtest: builds period KPIs, payment mix, aging and trend
+    ok 5 - builds period KPIs, payment mix, aging and trend
+      ---
+      duration_ms: 14.0085
+      type: 'test'
+      ...
+    # Subtest: aging buckets by days since invoice date
+    ok 6 - aging buckets by days since invoice date
+      ---
+      duration_ms: 0.318791
+      type: 'test'
+      ...
+    # Subtest: record view lists linked receipts, returns and eligible return qty
+    ok 7 - record view lists linked receipts, returns and eligible return qty
+      ---
+      duration_ms: 66.385
+      type: 'test'
+      ...
+    1..7
+ok 116 - sales-invoices-hub
+  ---
+  duration_ms: 96.775
+  type: 'suite'
+  ...
+# Subtest: sales invoice discount approval gate (TA2-APW)
+    # Subtest: is not required without an active discount rule
+    ok 1 - is not required without an active discount rule
+      ---
+      duration_ms: 1.410417
+      type: 'test'
+      ...
+    # Subtest: blocks posting until the discount is approved, and an edit needs a new approval
+    ok 2 - blocks posting until the discount is approved, and an edit needs a new approval
+      ---
+      duration_ms: 4.554667
+      type: 'test'
+      ...
+    1..2
+ok 117 - sales invoice discount approval gate (TA2-APW)
+  ---
+  duration_ms: 6.439916
+  type: 'suite'
+  ...
+# Subtest: sales-reports-analytics
+    # Subtest: picks granularity from period span
+    ok 1 - picks granularity from period span
+      ---
+      duration_ms: 0.858375
+      type: 'test'
+      ...
+    # Subtest: builds monthly posted trend and kpis
+    ok 2 - builds monthly posted trend and kpis
+      ---
+      duration_ms: 63.931167
+      type: 'test'
+      ...
+    1..2
+ok 118 - sales-reports-analytics
+  ---
+  duration_ms: 65.812666
+  type: 'suite'
+  ...
+# Subtest: sales-return domain (annex §9.3)
+    # Subtest: rejects qty 0 and negative
+    ok 1 - rejects qty 0 and negative
+      ---
+      duration_ms: 7.243292
+      type: 'test'
+      ...
+    # Subtest: rejects return greater than eligible sold qty
+    ok 2 - rejects return greater than eligible sold qty
+      ---
+      duration_ms: 1.469583
+      type: 'test'
+      ...
+    # Subtest: rejects nonexistent invoice and draft invoice
+    ok 3 - rejects nonexistent invoice and draft invoice
+      ---
+      duration_ms: 1.172625
+      type: 'test'
+      ...
+    # Subtest: rejects inactive / missing warehouse
+    ok 4 - rejects inactive / missing warehouse
+      ---
+      duration_ms: 1.96125
+      type: 'test'
+      ...
+    # Subtest: draft does not change stock; cancel/reject keep stock unchanged
+    ok 5 - draft does not change stock; cancel/reject keep stock unchanged
+      ---
+      duration_ms: 60.029333
+      type: 'test'
+      ...
+    # Subtest: partial then another partial; duplicate post is idempotent
+    ok 6 - partial then another partial; duplicate post is idempotent
+      ---
+      duration_ms: 7.660542
+      type: 'test'
+      ...
+    # Subtest: multi-item return restocks both sellable lines once
+    ok 7 - multi-item return restocks both sellable lines once
+      ---
+      duration_ms: 2.951125
+      type: 'test'
+      ...
+    # Subtest: allows restock into a different active warehouse (annex FE rule)
+    ok 8 - allows restock into a different active warehouse (annex FE rule)
+      ---
+      duration_ms: 3.086375
+      type: 'test'
+      ...
+    # Subtest: posted return cannot be cancelled (no silent reverse)
+    ok 9 - posted return cannot be cancelled (no silent reverse)
+      ---
+      duration_ms: 3.834042
+      type: 'test'
+      ...
+    1..9
+ok 119 - sales-return domain (annex §9.3)
+  ---
+  duration_ms: 91.037708
+  type: 'suite'
+  ...
+# Subtest: sales settlement AR integrity
+    # Subtest: binds cash settlement to salesInvoiceId so credit aging is not FIFO-stolen
+    ok 1 - binds cash settlement to salesInvoiceId so credit aging is not FIFO-stolen
+      ---
+      duration_ms: 10.934125
+      type: 'test'
+      ...
+    # Subtest: clears settlementReceiptId when settlement voucher is voided
+    ok 2 - clears settlementReceiptId when settlement voucher is voided
+      ---
+      duration_ms: 1.937041
+      type: 'test'
+      ...
+    # Subtest: rejects voucher currency mismatched to cashbox
+    ok 3 - rejects voucher currency mismatched to cashbox
+      ---
+      duration_ms: 0.734625
+      type: 'test'
+      ...
+    1..3
+ok 120 - sales settlement AR integrity
+  ---
+  duration_ms: 15.144208
+  type: 'suite'
+  ...
+# Subtest: auth password hash
+    # Subtest: hashes and verifies password with scrypt
+    ok 1 - hashes and verifies password with scrypt
+      ---
+      duration_ms: 226.791541
+      type: 'test'
+      ...
+    1..1
+ok 121 - auth password hash
+  ---
+  duration_ms: 230.67725
+  type: 'suite'
+  ...
+# Subtest: requirePermission capability deny
+    # Subtest: denies readonly role from warehouses.write
+    ok 1 - denies readonly role from warehouses.write
+      ---
+      duration_ms: 0.235625
+      type: 'test'
+      ...
+    # Subtest: allows admin role for warehouses.write
+    ok 2 - allows admin role for warehouses.write
+      ---
+      duration_ms: 0.057
+      type: 'test'
+      ...
+    1..2
+ok 122 - requirePermission capability deny
+  ---
+  duration_ms: 0.398167
+  type: 'suite'
+  ...
+# Subtest: browserBackupToCsv / validateBrowserBackup
+    # Subtest: round-trips CSV with quoted JSON and null markers
+    ok 1 - round-trips CSV with quoted JSON and null markers
+      ---
+      duration_ms: 37.732167
+      type: 'test'
+      ...
+    # Subtest: still accepts legacy JSON backups
+    ok 2 - still accepts legacy JSON backups
+      ---
+      duration_ms: 0.201208
+      type: 'test'
+      ...
+    # Subtest: rejects empty / wrong CSV
+    ok 3 - rejects empty / wrong CSV
+      ---
+      duration_ms: 0.109
+      type: 'test'
+      ...
+    1..3
+ok 123 - browserBackupToCsv / validateBrowserBackup
+  ---
+  duration_ms: 39.026333
+  type: 'suite'
+  ...
+# Subtest: shared metric consistency
+    # Subtest: catalog seed is never treated as available qty across on-hand + low-stock
+    ok 1 - catalog seed is never treated as available qty across on-hand + low-stock
+      ---
+      duration_ms: 10.578916
+      type: 'test'
+      ...
+    # Subtest: after receive + SI, on-hand matches warehouse qty used by sales posting
+    ok 2 - after receive + SI, on-hand matches warehouse qty used by sales posting
+      ---
+      duration_ms: 6.525542
+      type: 'test'
+      ...
+    1..2
+ok 124 - shared metric consistency
+  ---
+  duration_ms: 18.531625
+  type: 'suite'
+  ...
+# Subtest: smart-alerts
+    # Subtest: documents interim thresholds for DEC-TA2-SAN-THR
+    ok 1 - documents interim thresholds for DEC-TA2-SAN-THR
+      ---
+      duration_ms: 7.621333
+      type: 'test'
+      ...
+    # Subtest: generates low-stock alert from live catalog
+    ok 2 - generates low-stock alert from live catalog
+      ---
+      duration_ms: 10.1035
+      type: 'test'
+      ...
+    # Subtest: persists acknowledge without removing source data
+    ok 3 - persists acknowledge without removing source data
+      ---
+      duration_ms: 1.437334
+      type: 'test'
+      ...
+    # Subtest: persists dismiss
+    ok 4 - persists dismiss
+      ---
+      duration_ms: 9.405416
+      type: 'test'
+      ...
+    1..4
+ok 125 - smart-alerts
+  ---
+  duration_ms: 31.776291
+  type: 'suite'
+  ...
+# Subtest: spare-parts-csv-import
+    # Subtest: accepts its own template
+    ok 1 - accepts its own template
+      ---
+      duration_ms: 6.089667
+      type: 'test'
+      ...
+    # Subtest: rejects bad files and missing columns
+    ok 2 - rejects bad files and missing columns
+      ---
+      duration_ms: 0.206959
+      type: 'test'
+      ...
+    # Subtest: matches columns by header name and reports row errors without aborting
+    ok 3 - matches columns by header name and reports row errors without aborting
+      ---
+      duration_ms: 1.658917
+      type: 'test'
+      ...
+    # Subtest: follows the chosen duplicate policy and keeps links on update
+    ok 4 - follows the chosen duplicate policy and keeps links on update
+      ---
+      duration_ms: 0.253833
+      type: 'test'
+      ...
+    # Subtest: commits only valid rows through the store writers
+    ok 5 - commits only valid rows through the store writers
+      ---
+      duration_ms: 52.86475
+      type: 'test'
+      ...
+    1..5
+ok 126 - spare-parts-csv-import
+  ---
+  duration_ms: 62.110792
+  type: 'suite'
+  ...
+# Subtest: spare-parts cross-system integration
+    # Subtest: uses shared PART_CATEGORIES as the single enum source
+    ok 1 - uses shared PART_CATEGORIES as the single enum source
+      ---
+      duration_ms: 74.067542
+      type: 'test'
+      ...
+    # Subtest: resolves country from shared world-countries (ISO code)
+    ok 2 - resolves country from shared world-countries (ISO code)
+      ---
+      duration_ms: 1.316667
+      type: 'test'
+      ...
+    # Subtest: surfaces manufacturers from shared merge + catalog/spare data
+    ok 3 - surfaces manufacturers from shared merge + catalog/spare data
+      ---
+      duration_ms: 1.974333
+      type: 'test'
+      ...
+    # Subtest: uses shared ITEM_UNITS / mergeUnitOptions for UoM
+    ok 4 - uses shared ITEM_UNITS / mergeUnitOptions for UoM
+      ---
+      duration_ms: 0.758
+      type: 'test'
+      ...
+    # Subtest: applies latest exchange-rates-store rate on create (not hardcoded-only)
+    ok 5 - applies latest exchange-rates-store rate on create (not hardcoded-only)
+      ---
+      duration_ms: 5.304667
+      type: 'test'
+      ...
+    # Subtest: links a supplier via item-suppliers store and reverse-lists it
+    ok 6 - links a supplier via item-suppliers store and reverse-lists it
+      ---
+      duration_ms: 2.7385
+      type: 'test'
+      ...
+    # Subtest: engine compatibility uses live spare records (not seed reverse ids only)
+    ok 7 - engine compatibility uses live spare records (not seed reverse ids only)
+      ---
+      duration_ms: 0.572334
+      type: 'test'
+      ...
+    # Subtest: persists engine + alt relationships across rehydrate
+    ok 8 - persists engine + alt relationships across rehydrate
+      ---
+      duration_ms: 6.451917
+      type: 'test'
+      ...
+    # Subtest: Items update of spare_part spine syncs PN/OEM/manufacturer onto SparePartRecord
+    ok 9 - Items update of spare_part spine syncs PN/OEM/manufacturer onto SparePartRecord
+      ---
+      duration_ms: 3.19925
+      type: 'test'
+      ...
+    # Subtest: edit spare does not create a second CatalogItem
+    ok 10 - edit spare does not create a second CatalogItem
+      ---
+      duration_ms: 1.936291
+      type: 'test'
+      ...
+    # Subtest: prefers warehouse stock for on-hand qty and badge when balances exist
+    ok 11 - prefers warehouse stock for on-hand qty and badge when balances exist
+      ---
+      duration_ms: 1.560083
+      type: 'test'
+      ...
+    # Subtest: directory filters use the same shared manufacturer / country values
+    ok 12 - directory filters use the same shared manufacturer / country values
+      ---
+      duration_ms: 1.121458
+      type: 'test'
+      ...
+    # Subtest: rejects invalid engine ids (does not invent engines)
+    ok 13 - rejects invalid engine ids (does not invent engines)
+      ---
+      duration_ms: 0.555708
+      type: 'test'
+      ...
+    1..13
+ok 127 - spare-parts cross-system integration
+  ---
+  duration_ms: 103.151208
+  type: 'suite'
+  ...
+# Subtest: spare-parts + marine-engines acceptance
+    # Subtest: scenario A: create spare on catalog spine, receive stock, balances + movements
+    ok 1 - scenario A: create spare on catalog spine, receive stock, balances + movements
+      ---
+      duration_ms: 34.266792
+      type: 'test'
+      ...
+    # Subtest: scenario B: engine compatibility bidirectional + persist
+    ok 2 - scenario B: engine compatibility bidirectional + persist
+      ---
+      duration_ms: 3.172292
+      type: 'test'
+      ...
+    # Subtest: scenario C: alternative parts + cross-ref search matched field
+    ok 3 - scenario C: alternative parts + cross-ref search matched field
+      ---
+      duration_ms: 2.797167
+      type: 'test'
+      ...
+    # Subtest: scenario D: operational chain receive → transfer → issue on spare item
+    ok 4 - scenario D: operational chain receive → transfer → issue on spare item
+      ---
+      duration_ms: 3.9685
+      type: 'test'
+      ...
+    # Subtest: scenario D2: spare on PO → GR → sales issue + engine-related sales
+    ok 5 - scenario D2: spare on PO → GR → sales issue + engine-related sales
+      ---
+      duration_ms: 7.160583
+      type: 'test'
+      ...
+    # Subtest: scenario E: invalid ops — duplicate part, duplicate engine serial, delete with history
+    ok 6 - scenario E: invalid ops — duplicate part, duplicate engine serial, delete with history
+      ---
+      duration_ms: 5.202542
+      type: 'test'
+      ...
+    1..6
+ok 128 - spare-parts + marine-engines acceptance
+  ---
+  duration_ms: 58.64325
+  type: 'suite'
+  ...
+# Subtest: spare-parts-overview
+    # Subtest: classifies stock from the ledger only
+    ok 1 - classifies stock from the ledger only
+      ---
+      duration_ms: 1.0355
+      type: 'test'
+      ...
+    # Subtest: labels list margin and markup apart (cost 100, sell 140)
+    ok 2 - labels list margin and markup apart (cost 100, sell 140)
+      ---
+      duration_ms: 0.424
+      type: 'test'
+      ...
+    # Subtest: never invents profit when cost is missing
+    ok 3 - never invents profit when cost is missing
+      ---
+      duration_ms: 0.115875
+      type: 'test'
+      ...
+    # Subtest: builds stock health, value and a reorder queue
+    ok 4 - builds stock health, value and a reorder queue
+      ---
+      duration_ms: 4.168042
+      type: 'test'
+      ...
+    # Subtest: normalises sales to EGP and reverses sellable returns
+    ok 5 - normalises sales to EGP and reverses sellable returns
+      ---
+      duration_ms: 11.863375
+      type: 'test'
+      ...
+    # Subtest: flags FX-incomplete instead of mixing currencies
+    ok 6 - flags FX-incomplete instead of mixing currencies
+      ---
+      duration_ms: 0.288667
+      type: 'test'
+      ...
+    # Subtest: buckets inbound and outbound units by month
+    ok 7 - buckets inbound and outbound units by month
+      ---
+      duration_ms: 1.178667
+      type: 'test'
+      ...
+    1..7
+ok 129 - spare-parts-overview
+  ---
+  duration_ms: 48.616542
+  type: 'suite'
+  ...
+# Subtest: validateSparePartForm
+    # Subtest: requires identity fields
+    ok 1 - requires identity fields
+      ---
+      duration_ms: 1.103625
+      type: 'test'
+      ...
+    # Subtest: requires classification fields
+    ok 2 - requires classification fields
+      ---
+      duration_ms: 0.169708
+      type: 'test'
+      ...
+    # Subtest: flags invalid catalog pricing numbers
+    ok 3 - flags invalid catalog pricing numbers
+      ---
+      duration_ms: 0.262375
+      type: 'test'
+      ...
+    # Subtest: accepts a valid full form
+    ok 4 - accepts a valid full form
+      ---
+      duration_ms: 0.313125
+      type: 'test'
+      ...
+    1..4
+ok 130 - validateSparePartForm
+  ---
+  duration_ms: 2.785292
+  type: 'suite'
+  ...
+# Subtest: spare-parts-store
+    # Subtest: creates a spare part and linked spare_part catalog item
+    ok 1 - creates a spare part and linked spare_part catalog item
+      ---
+      duration_ms: 68.1215
+      type: 'test'
+      ...
+    # Subtest: persists successfully to localStorage
+    ok 2 - persists successfully to localStorage
+      ---
+      duration_ms: 1.062792
+      type: 'test'
+      ...
+    # Subtest: rejects duplicate part numbers case-insensitively
+    ok 3 - rejects duplicate part numbers case-insensitively
+      ---
+      duration_ms: 3.128333
+      type: 'test'
+      ...
+    # Subtest: rejects duplicate item codes
+    ok 4 - rejects duplicate item codes
+      ---
+      duration_ms: 1.33125
+      type: 'test'
+      ...
+    # Subtest: updates spare without creating a second catalog item
+    ok 5 - updates spare without creating a second catalog item
+      ---
+      duration_ms: 2.06575
+      type: 'test'
+      ...
+    # Subtest: throws missing-item when linked catalog item is gone
+    ok 6 - throws missing-item when linked catalog item is gone
+      ---
+      duration_ms: 0.538875
+      type: 'test'
+      ...
+    # Subtest: surfaces persist failure and rolls back create
+    ok 7 - surfaces persist failure and rolls back create
+      ---
+      duration_ms: 9.894125
+      type: 'test'
+      ...
+    # Subtest: keeps a created record after simulated refresh
+    ok 8 - keeps a created record after simulated refresh
+      ---
+      duration_ms: 93.877958
+      type: 'test'
+      ...
+    # Subtest: directory query finds a newly created record by name/OEM/part
+    ok 9 - directory query finds a newly created record by name/OEM/part
+      ---
+      duration_ms: 2.70275
+      type: 'test'
+      ...
+    # Subtest: edit survives refresh without duplicating records
+    ok 10 - edit survives refresh without duplicating records
+      ---
+      duration_ms: 0.808584
+      type: 'test'
+      ...
+    # Subtest: deletes spare and cascades spare_part item
+    ok 11 - deletes spare and cascades spare_part item
+      ---
+      duration_ms: 1.078542
+      type: 'test'
+      ...
+    1..11
+ok 131 - spare-parts-store
+  ---
+  duration_ms: 185.38925
+  type: 'suite'
+  ...
+# Subtest: spare-part-validation helpers
+    # Subtest: parses cross-reference codes
+    ok 1 - parses cross-reference codes
+      ---
+      duration_ms: 9.964625
+      type: 'test'
+      ...
+    # Subtest: reports duplicate part number option
+    ok 2 - reports duplicate part number option
+      ---
+      duration_ms: 0.386375
+      type: 'test'
+      ...
+    1..2
+ok 132 - spare-part-validation helpers
+  ---
+  duration_ms: 13.763042
+  type: 'suite'
+  ...
+# Subtest: record-scoped conflict detection (RT-03, PH0-18..21)
+    # Subtest: PH0-18: this tab saving twice never conflicts with itself
+    ok 1 - PH0-18: this tab saving twice never conflicts with itself
+      ---
+      duration_ms: 2.090959
+      type: 'test'
+      ...
+    # Subtest: PH0-19: another tab saving the SAME record marks this form stale
+    ok 2 - PH0-19: another tab saving the SAME record marks this form stale
+      ---
+      duration_ms: 0.276875
+      type: 'test'
+      ...
+    # Subtest: PH0-20: another tab saving a DIFFERENT record is not a conflict
+    ok 3 - PH0-20: another tab saving a DIFFERENT record is not a conflict
+      ---
+      duration_ms: 0.316375
+      type: 'test'
+      ...
+    # Subtest: another tab creating a new record is not a conflict
+    ok 4 - another tab creating a new record is not a conflict
+      ---
+      duration_ms: 0.253917
+      type: 'test'
+      ...
+    # Subtest: PH0-21: after loading the latest version (or reloading) saving is allowed again
+    ok 5 - PH0-21: after loading the latest version (or reloading) saving is allowed again
+      ---
+      duration_ms: 0.506833
+      type: 'test'
+      ...
+    # Subtest: a record deleted in another tab is a conflict for its editor
+    ok 6 - a record deleted in another tab is a conflict for its editor
+      ---
+      duration_ms: 0.146625
+      type: 'test'
+      ...
+    1..6
+ok 133 - record-scoped conflict detection (RT-03, PH0-18..21)
+  ---
+  duration_ms: 4.838875
+  type: 'suite'
+  ...
+# Subtest: stale form tracker (AM-10)
+    # Subtest: own saves never block the next save
+    ok 1 - own saves never block the next save
+      ---
+      duration_ms: 0.997125
+      type: 'test'
+      ...
+    # Subtest: a write from another tab while editing marks the form stale
+    ok 2 - a write from another tab while editing marks the form stale
+      ---
+      duration_ms: 0.175166
+      type: 'test'
+      ...
+    # Subtest: an external write while not editing only moves the baseline
+    ok 3 - an external write while not editing only moves the baseline
+      ---
+      duration_ms: 0.178625
+      type: 'test'
+      ...
+    # Subtest: an external event with unchanged content is not a conflict
+    ok 4 - an external event with unchanged content is not a conflict
+      ---
+      duration_ms: 0.075791
+      type: 'test'
+      ...
+    1..4
+ok 134 - stale form tracker (AM-10)
+  ---
+  duration_ms: 2.478583
+  type: 'suite'
+  ...
+# Subtest: stocktaking cross-module integration
+    # Subtest: Scenario A — purchase receipt after snapshot does not duplicate adjustment
+    ok 1 - Scenario A — purchase receipt after snapshot does not duplicate adjustment
+      ---
+      duration_ms: 68.031333
+      type: 'test'
+      ...
+    # Subtest: Scenario B — sales issue after snapshot is recognized (no duplicate shortage)
+    ok 2 - Scenario B — sales issue after snapshot is recognized (no duplicate shortage)
+      ---
+      duration_ms: 24.240792
+      type: 'test'
+      ...
+    # Subtest: Scenario C — sales return after snapshot is included
+    ok 3 - Scenario C — sales return after snapshot is included
+      ---
+      duration_ms: 64.823834
+      type: 'test'
+      ...
+    # Subtest: Scenario D — warehouse transfer reconciled on both sides
+    ok 4 - Scenario D — warehouse transfer reconciled on both sides
+      ---
+      duration_ms: 40.643875
+      type: 'test'
+      ...
+    # Subtest: Scenario E — multiple movements: only remaining variance posts
+    ok 5 - Scenario E — multiple movements: only remaining variance posts
+      ---
+      duration_ms: 4.328458
+      type: 'test'
+      ...
+    # Subtest: Scenario F — item history + movement ↔ session navigation
+    ok 6 - Scenario F — item history + movement ↔ session navigation
+      ---
+      duration_ms: 1.403542
+      type: 'test'
+      ...
+    # Subtest: Scenario G — warehouse/ops KPIs reflect actual sessions
+    ok 7 - Scenario G — warehouse/ops KPIs reflect actual sessions
+      ---
+      duration_ms: 4.924375
+      type: 'test'
+      ...
+    # Subtest: Scenario H — duplicate post protection
+    ok 8 - Scenario H — duplicate post protection
+      ---
+      duration_ms: 1.563291
+      type: 'test'
+      ...
+    # Subtest: does not create supplier/customer financial side-effects on post
+    ok 9 - does not create supplier/customer financial side-effects on post
+      ---
+      duration_ms: 17.085
+      type: 'test'
+      ...
+    1..9
+ok 135 - stocktaking cross-module integration
+  ---
+  duration_ms: 233.894708
+  type: 'suite'
+  ...
+# Subtest: stocktaking dashboard + reports
+    # Subtest: dashboard KPIs: cancelled excluded; posted unique; draft not posted
+    ok 1 - dashboard KPIs: cancelled excluded; posted unique; draft not posted
+      ---
+      duration_ms: 24.356083
+      type: 'test'
+      ...
+    # Subtest: report filters + warehouse/item/adjustment accuracy
+    ok 2 - report filters + warehouse/item/adjustment accuracy
+      ---
+      duration_ms: 6.765167
+      type: 'test'
+      ...
+    # Subtest: dashboard KPIs agree with summary report for same session set
+    ok 3 - dashboard KPIs agree with summary report for same session set
+      ---
+      duration_ms: 1.967083
+      type: 'test'
+      ...
+    # Subtest: EN/AR CSV headers differ and BOM for Arabic
+    ok 4 - EN/AR CSV headers differ and BOM for Arabic
+      ---
+      duration_ms: 2.900375
+      type: 'test'
+      ...
+    1..4
+ok 136 - stocktaking dashboard + reports
+  ---
+  duration_ms: 37.229709
+  type: 'suite'
+  ...
+# Subtest: stocktaking-store
+    # Subtest: creates periodic and surprise sessions with ledger snapshots
+    ok 1 - creates periodic and surprise sessions with ledger snapshots
+      ---
+      duration_ms: 8.817583
+      type: 'test'
+      ...
+    # Subtest: supports draft create then start
+    ok 2 - supports draft create then start
+      ---
+      duration_ms: 1.080917
+      type: 'test'
+      ...
+    # Subtest: filters scope by category / manufacturer
+    ok 3 - filters scope by category / manufacturer
+      ---
+      duration_ms: 0.756584
+      type: 'test'
+      ...
+    # Subtest: rejects inactive warehouse and empty scope
+    ok 4 - rejects inactive warehouse and empty scope
+      ---
+      duration_ms: 1.914125
+      type: 'test'
+      ...
+    # Subtest: dedupes create via operationId
+    ok 5 - dedupes create via operationId
+      ---
+      duration_ms: 1.339875
+      type: 'test'
+      ...
+    # Subtest: counts zero / positive / rejects negative; computes variance
+    ok 6 - counts zero / positive / rejects negative; computes variance
+      ---
+      duration_ms: 1.382541
+      type: 'test'
+      ...
+    # Subtest: marks selected items without ledger as unavailable baseline
+    ok 7 - marks selected items without ledger as unavailable baseline
+      ---
+      duration_ms: 33.988584
+      type: 'test'
+      ...
+    # Subtest: validateStocktakingReadyToApply rejects incomplete ledger counts
+    ok 8 - validateStocktakingReadyToApply rejects incomplete ledger counts
+      ---
+      duration_ms: 1.756709
+      type: 'test'
+      ...
+    # Subtest: lifecycle: complete counting → submit → approve → post
+    ok 9 - lifecycle: complete counting → submit → approve → post
+      ---
+      duration_ms: 3.25925
+      type: 'test'
+      ...
+    # Subtest: requires all ledger lines counted before submit
+    ok 10 - requires all ledger lines counted before submit
+      ---
+      duration_ms: 12.563084
+      type: 'test'
+      ...
+    # Subtest: preserves original count on recount and blocks approve until resolved
+    ok 11 - preserves original count on recount and blocks approve until resolved
+      ---
+      duration_ms: 74.859333
+      type: 'test'
+      ...
+    # Subtest: applies shortage, surplus, and zero variance idempotently
+    ok 12 - applies shortage, surplus, and zero variance idempotently
+      ---
+      duration_ms: 5.68175
+      type: 'test'
+      ...
+    # Subtest: reconciles legitimate post-snapshot movements on post
+    ok 13 - reconciles legitimate post-snapshot movements on post
+      ---
+      duration_ms: 25.5325
+      type: 'test'
+      ...
+    # Subtest: supports cancel + immutability
+    ok 14 - supports cancel + immutability
+      ---
+      duration_ms: 1.251916
+      type: 'test'
+      ...
+    # Subtest: summarizes progress correctly
+    ok 15 - summarizes progress correctly
+      ---
+      duration_ms: 2.542834
+      type: 'test'
+      ...
+    # Subtest: variance percentage and estimated value helpers
+    ok 16 - variance percentage and estimated value helpers
+      ---
+      duration_ms: 0.215666
+      type: 'test'
+      ...
+    1..16
+ok 137 - stocktaking-store
+  ---
+  duration_ms: 179.660542
+  type: 'suite'
+  ...
+# Subtest: storage bypass audit
+    # Subtest: no module outside the allow-list touches raw localStorage
+    ok 1 - no module outside the allow-list touches raw localStorage
+      ---
+      duration_ms: 87.403042
+      type: 'test'
+      ...
+    # Subtest: the two modules named in the review use the workspace accessor
+    ok 2 - the two modules named in the review use the workspace accessor
+      ---
+      duration_ms: 0.330417
+      type: 'test'
+      ...
+    # Subtest: every IndexedDB database is opened through workspaceDbName()
+    ok 3 - every IndexedDB database is opened through workspaceDbName()
+      ---
+      duration_ms: 14.504583
+      type: 'test'
+      ...
+    1..3
+ok 138 - storage bypass audit
+  ---
+  duration_ms: 103.31875
+  type: 'suite'
+  ...
+# [storage] azzam-marine:warehouse-stock:v1: unsupported-version; original kept in azzam-marine:quarantine:v1:warehouse-stock:v1:mxjnw50t
+# Subtest: stock ledger quarantine (AM-09)
+    # Subtest: keeps the unreadable ledger verbatim when the first movement is saved
+    ok 1 - keeps the unreadable ledger verbatim when the first movement is saved
+      ---
+      duration_ms: 218.741208
+      type: 'test'
+      ...
+    1..1
+ok 139 - stock ledger quarantine (AM-09)
+  ---
+  duration_ms: 219.611958
+  type: 'suite'
+  ...
+# [storage] azzam-marine:customers:v1: unparseable; original kept in azzam-marine:quarantine:v1:customers:v1:mxjnw511
+# [storage] azzam-marine:customers:v1: unsupported-version; original kept in azzam-marine:quarantine:v1:customers:v1:mxjnw51g
+# [storage] azzam-marine:customers:v1: invalid-records; original kept in azzam-marine:quarantine:v1:customers:v1:mxjnw51g
+# Subtest: storage quarantine (AM-09)
+    # Subtest: truncated JSON: a byte-identical copy survives the next save
+    ok 1 - truncated JSON: a byte-identical copy survives the next save
+      ---
+      duration_ms: 17.363209
+      type: 'test'
+      ...
+    # Subtest: newer envelope version: a byte-identical copy survives the next save
+    ok 2 - newer envelope version: a byte-identical copy survives the next save
+      ---
+      duration_ms: 0.826709
+      type: 'test'
+      ...
+    # Subtest: invalid records are left out of the view, and the full payload is kept
+    ok 3 - invalid records are left out of the view, and the full payload is kept
+      ---
+      duration_ms: 0.356083
+      type: 'test'
+      ...
+    # Subtest: a clean payload is not quarantined
+    ok 4 - a clean payload is not quarantined
+      ---
+      duration_ms: 1.795208
+      type: 'test'
+      ...
+    # Subtest: when the copy cannot be written, saves to that key are refused
+    ok 5 - when the copy cannot be written, saves to that key are refused
+      ---
+      duration_ms: 6.01975
+      type: 'test'
+      ...
+    1..5
+ok 140 - storage quarantine (AM-09)
+  ---
+  duration_ms: 32.867042
+  type: 'suite'
+  ...
+# Subtest: storage workspaces
+    # Subtest: maps ERP keys into the demo namespace; shared keys stay global
+    ok 1 - maps ERP keys into the demo namespace; shared keys stay global
+      ---
+      duration_ms: 1.330167
+      type: 'test'
+      ...
+    # Subtest: demo writes never touch real keys, and real reads never see demo keys
+    ok 2 - demo writes never touch real keys, and real reads never see demo keys
+      ---
+      duration_ms: 1.860458
+      type: 'test'
+      ...
+    # Subtest: a page refuses storage once another tab switches the workspace
+    ok 3 - a page refuses storage once another tab switches the workspace
+      ---
+      duration_ms: 0.399709
+      type: 'test'
+      ...
+    # Subtest: demo workspace uses separate IndexedDB databases
+    ok 4 - demo workspace uses separate IndexedDB databases
+      ---
+      duration_ms: 0.257042
+      type: 'test'
+      ...
+    1..4
+ok 141 - storage workspaces
+  ---
+  duration_ms: 5.116625
+  type: 'suite'
+  ...
+# Subtest: backup and restore (PH0-22)
+    # Subtest: exports real data only — never demo keys or the workspace flag
+    ok 1 - exports real data only — never demo keys or the workspace flag
+      ---
+      duration_ms: 2.101167
+      type: 'test'
+      ...
+    # Subtest: export and restore are refused inside the demo workspace
+    ok 2 - export and restore are refused inside the demo workspace
+      ---
+      duration_ms: 0.410792
+      type: 'test'
+      ...
+    # Subtest: a restore that fails part-way puts every key back (no silent partial restore)
+    ok 3 - a restore that fails part-way puts every key back (no silent partial restore)
+      ---
+      duration_ms: 0.331875
+      type: 'test'
+      ...
+    # Subtest: a successful restore writes real keys and ignores demo/control keys
+    ok 4 - a successful restore writes real keys and ignores demo/control keys
+      ---
+      duration_ms: 0.263833
+      type: 'test'
+      ...
+    1..4
+ok 142 - backup and restore (PH0-22)
+  ---
+  duration_ms: 3.652041
+  type: 'suite'
+  ...
+# Subtest: supplier-price-history
+    # Subtest: derives PO line prices without overwriting prior rows
+    ok 1 - derives PO line prices without overwriting prior rows
+      ---
+      duration_ms: 70.715792
+      type: 'test'
+      ...
+    1..1
+ok 143 - supplier-price-history
+  ---
+  duration_ms: 71.443625
+  type: 'suite'
+  ...
+# Subtest: filterSuppliers
+    # Subtest: searches by name, email, and tax id
+    ok 1 - searches by name, email, and tax id
+      ---
+      duration_ms: 25.418625
+      type: 'test'
+      ...
+    # Subtest: filters by status and country
+    ok 2 - filters by status and country
+      ---
+      duration_ms: 0.42
+      type: 'test'
+      ...
+    # Subtest: filters by derived AP — ignores stale master balance scalar
+    ok 3 - filters by derived AP — ignores stale master balance scalar
+      ---
+      duration_ms: 0.82275
+      type: 'test'
+      ...
+    # Subtest: sorts by derived AP descending
+    ok 4 - sorts by derived AP descending
+      ---
+      duration_ms: 0.379625
+      type: 'test'
+      ...
+    # Subtest: CSV balanceUSD uses derived AP not master scalar
+    ok 5 - CSV balanceUSD uses derived AP not master scalar
+      ---
+      duration_ms: 7.536625
+      type: 'test'
+      ...
+    # Subtest: supports pagination over filtered results
+    ok 6 - supports pagination over filtered results
+      ---
+      duration_ms: 19.529917
+      type: 'test'
+      ...
+    1..6
+ok 144 - filterSuppliers
+  ---
+  duration_ms: 56.170125
+  type: 'suite'
+  ...
+# Subtest: suppliers hub (TA-07 / TA-10-04)
+    # Subtest: derives payables from posted invoices and payments only
+    ok 1 - derives payables from posted invoices and payments only
+      ---
+      duration_ms: 20.431542
+      type: 'test'
+      ...
+    # Subtest: values open purchase orders at the quantity still to receive
+    ok 2 - values open purchase orders at the quantity still to receive
+      ---
+      duration_ms: 1.744667
+      type: 'test'
+      ...
+    # Subtest: builds the supplier file with settlement, items and statement
+    ok 3 - builds the supplier file with settlement, items and statement
+      ---
+      duration_ms: 3.468125
+      type: 'test'
+      ...
+    # Subtest: reports payments beyond purchases as an advance, not a negative balance
+    ok 4 - reports payments beyond purchases as an advance, not a negative balance
+      ---
+      duration_ms: 3.14775
+      type: 'test'
+      ...
+    # Subtest: ignores payments linked to a voided invoice
+    ok 5 - ignores payments linked to a voided invoice
+      ---
+      duration_ms: 2.376208
+      type: 'test'
+      ...
+    1..5
+ok 145 - suppliers hub (TA-07 / TA-10-04)
+  ---
+  duration_ms: 34.85225
+  type: 'suite'
+  ...
+# Subtest: suppliers-store CRUD
+    # Subtest: creates a supplier with a stable unique id (not the name)
+    ok 1 - creates a supplier with a stable unique id (not the name)
+      ---
+      duration_ms: 84.677417
+      type: 'test'
+      ...
+    # Subtest: generateSupplierId never collides with existing ids
+    ok 2 - generateSupplierId never collides with existing ids
+      ---
+      duration_ms: 1.486666
+      type: 'test'
+      ...
+    # Subtest: persists created suppliers across rehydrate (refresh)
+    ok 3 - persists created suppliers across rehydrate (refresh)
+      ---
+      duration_ms: 1.420292
+      type: 'test'
+      ...
+    # Subtest: updates supplier and preserves financial / related ids
+    ok 4 - updates supplier and preserves financial / related ids
+      ---
+      duration_ms: 2.230917
+      type: 'test'
+      ...
+    # Subtest: plans permanent delete when there is no history
+    ok 5 - plans permanent delete when there is no history
+      ---
+      duration_ms: 44.035334
+      type: 'test'
+      ...
+    # Subtest: plans deactivate when supplier has history
+    ok 6 - plans deactivate when supplier has history
+      ---
+      duration_ms: 1.19425
+      type: 'test'
+      ...
+    # Subtest: deletes a supplier without history
+    ok 7 - deletes a supplier without history
+      ---
+      duration_ms: 0.766666
+      type: 'test'
+      ...
+    # Subtest: deactivates instead of deleting when history exists
+    ok 8 - deactivates instead of deleting when history exists
+      ---
+      duration_ms: 1.272959
+      type: 'test'
+      ...
+    # Subtest: returns not-found for unknown supplier removal
+    ok 9 - returns not-found for unknown supplier removal
+      ---
+      duration_ms: 1.595666
+      type: 'test'
+      ...
+    # Subtest: returns undefined for unknown supplier get
+    ok 10 - returns undefined for unknown supplier get
+      ---
+      duration_ms: 1.258166
+      type: 'test'
+      ...
+    # Subtest: rejects duplicate supplier codes on create
+    ok 11 - rejects duplicate supplier codes on create
+      ---
+      duration_ms: 1.378208
+      type: 'test'
+      ...
+    # Subtest: assigns a supplier code when omitted
+    ok 12 - assigns a supplier code when omitted
+      ---
+      duration_ms: 1.345
+      type: 'test'
+      ...
+    # Subtest: marks created suppliers as user origin (not seed)
+    ok 13 - marks created suppliers as user origin (not seed)
+      ---
+      duration_ms: 1.218542
+      type: 'test'
+      ...
+    # Subtest: keeps supplier A data isolated when updating supplier B
+    ok 14 - keeps supplier A data isolated when updating supplier B
+      ---
+      duration_ms: 1.003375
+      type: 'test'
+      ...
+    # Subtest: does not invent financial totals for a newly created supplier
+    ok 15 - does not invent financial totals for a newly created supplier
+      ---
+      duration_ms: 0.940334
+      type: 'test'
+      ...
+    1..15
+ok 146 - suppliers-store CRUD
+  ---
+  duration_ms: 148.899084
+  type: 'suite'
+  ...
+# Subtest: supplier activity feed
+    # Subtest: uses live documents only (no fabricated mock ledger rows)
+    ok 1 - uses live documents only (no fabricated mock ledger rows)
+      ---
+      duration_ms: 7.902084
+      type: 'test'
+      ...
+    # Subtest: includes audit events and formats bilingual titles
+    ok 2 - includes audit events and formats bilingual titles
+      ---
+      duration_ms: 4.650167
+      type: 'test'
+      ...
+    # Subtest: diffs master fields without leaking values
+    ok 3 - diffs master fields without leaking values
+      ---
+      duration_ms: 1.448625
+      type: 'test'
+      ...
+    1..3
+ok 147 - supplier activity feed
+  ---
+  duration_ms: 30.852
+  type: 'suite'
+  ...
+# Subtest: supplier audit
+    # Subtest: records and lists events for a supplier
+    ok 1 - records and lists events for a supplier
+      ---
+      duration_ms: 2.887959
+      type: 'test'
+      ...
+    1..1
+ok 148 - supplier audit
+  ---
+  duration_ms: 3.567667
+  type: 'suite'
+  ...
+# Subtest: validateSupplierDocumentFile
+    # Subtest: accepts a pdf under the size limit
+    ok 1 - accepts a pdf under the size limit
+      ---
+      duration_ms: 1.297042
+      type: 'test'
+      ...
+    # Subtest: rejects empty files
+    ok 2 - rejects empty files
+      ---
+      duration_ms: 13.00075
+      type: 'test'
+      ...
+    # Subtest: rejects oversized files
+    ok 3 - rejects oversized files
+      ---
+      duration_ms: 2.318875
+      type: 'test'
+      ...
+    # Subtest: rejects unsupported types
+    ok 4 - rejects unsupported types
+      ---
+      duration_ms: 0.268917
+      type: 'test'
+      ...
+    1..4
+ok 149 - validateSupplierDocumentFile
+  ---
+  duration_ms: 17.886667
+  type: 'suite'
+  ...
+# Subtest: supplier-persist
+    # Subtest: round-trips suppliers through localStorage
+    ok 1 - round-trips suppliers through localStorage
+      ---
+      duration_ms: 1.982375
+      type: 'test'
+      ...
+    # Subtest: returns null for missing storage
+    ok 2 - returns null for missing storage
+      ---
+      duration_ms: 0.146458
+      type: 'test'
+      ...
+    # Subtest: returns null for invalid JSON payload
+    ok 3 - returns null for invalid JSON payload
+      ---
+      duration_ms: 0.211291
+      type: 'test'
+      ...
+    # Subtest: filters out invalid records
+    ok 4 - filters out invalid records
+      ---
+      duration_ms: 0.224083
+      type: 'test'
+      ...
+    1..4
+ok 150 - supplier-persist
+  ---
+  duration_ms: 50.497917
+  type: 'suite'
+  ...
+# Subtest: supplier-statement filters
+    # Subtest: filters by movement type
+    ok 1 - filters by movement type
+      ---
+      duration_ms: 2.176916
+      type: 'test'
+      ...
+    # Subtest: filters by query across locale labels
+    ok 2 - filters by query across locale labels
+      ---
+      duration_ms: 0.193584
+      type: 'test'
+      ...
+    # Subtest: exports CSV with headers
+    ok 3 - exports CSV with headers
+      ---
+      duration_ms: 0.254292
+      type: 'test'
+      ...
+    # Subtest: filters by date range without dropping opening when type is all
+    ok 4 - filters by date range without dropping opening when type is all
+      ---
+      duration_ms: 1.290833
+      type: 'test'
+      ...
+    # Subtest: keeps CSV export limited to filtered rows
+    ok 5 - keeps CSV export limited to filtered rows
+      ---
+      duration_ms: 0.134125
+      type: 'test'
+      ...
+    1..5
+ok 151 - supplier-statement filters
+  ---
+  duration_ms: 6.677125
+  type: 'suite'
+  ...
+# Subtest: validateSupplierForm
+    # Subtest: accepts a valid supplier payload
+    ok 1 - accepts a valid supplier payload
+      ---
+      duration_ms: 17.352208
+      type: 'test'
+      ...
+    # Subtest: requires supplier name on basic step
+    ok 2 - requires supplier name on basic step
+      ---
+      duration_ms: 0.370875
+      type: 'test'
+      ...
+    # Subtest: rejects invalid email
+    ok 3 - rejects invalid email
+      ---
+      duration_ms: 0.540833
+      type: 'test'
+      ...
+    # Subtest: rejects missing phone
+    ok 4 - rejects missing phone
+      ---
+      duration_ms: 0.667583
+      type: 'test'
+      ...
+    # Subtest: rejects invalid phone
+    ok 5 - rejects invalid phone
+      ---
+      duration_ms: 0.403375
+      type: 'test'
+      ...
+    # Subtest: does not require banking fields
+    ok 6 - does not require banking fields
+      ---
+      duration_ms: 0.364333
+      type: 'test'
+      ...
+    # Subtest: returns Arabic validation messages when locale is ar
+    ok 7 - returns Arabic validation messages when locale is ar
+      ---
+      duration_ms: 2.200833
+      type: 'test'
+      ...
+    # Subtest: rejects invalid supplier codes
+    ok 8 - rejects invalid supplier codes
+      ---
+      duration_ms: 1.045334
+      type: 'test'
+      ...
+    # Subtest: flags duplicate supplier codes when requested
+    ok 9 - flags duplicate supplier codes when requested
+      ---
+      duration_ms: 9.705417
+      type: 'test'
+      ...
+    1..9
+ok 152 - validateSupplierForm
+  ---
+  duration_ms: 34.55425
+  type: 'suite'
+  ...
+# Subtest: transaction-feedback-store
+    # Subtest: keeps sticky success active until dismissed
+    ok 1 - keeps sticky success active until dismissed
+      ---
+      duration_ms: 2.897042
+      type: 'test'
+      ...
+    # Subtest: records history and replaces active on newer push
+    ok 2 - records history and replaces active on newer push
+      ---
+      duration_ms: 0.448625
+      type: 'test'
+      ...
+    1..2
+ok 153 - transaction-feedback-store
+  ---
+  duration_ms: 4.199292
+  type: 'suite'
+  ...
+# Subtest: resolveVoucherAllocationDisplay (DEF-08)
+    # Subtest: marks draft vouchers without claiming allocation
+    ok 1 - marks draft vouchers without claiming allocation
+      ---
+      duration_ms: 1.229833
+      type: 'test'
+      ...
+    # Subtest: marks explicit PI-linked payments as invoice-linked
+    ok 2 - marks explicit PI-linked payments as invoice-linked
+      ---
+      duration_ms: 0.632041
+      type: 'test'
+      ...
+    # Subtest: marks posted payments without PI as no-invoice-link with FIFO hint
+    ok 3 - marks posted payments without PI as no-invoice-link with FIFO hint
+      ---
+      duration_ms: 2.670917
+      type: 'test'
+      ...
+    # Subtest: marks posted receipts without SI as no-invoice-link
+    ok 4 - marks posted receipts without SI as no-invoice-link
+      ---
+      duration_ms: 0.086334
+      type: 'test'
+      ...
+    1..4
+ok 154 - resolveVoucherAllocationDisplay (DEF-08)
+  ---
+  duration_ms: 5.679334
+  type: 'suite'
+  ...
+# Subtest: warehouses-store
+    # Subtest: creates a warehouse
+    ok 1 - creates a warehouse
+      ---
+      duration_ms: 5.316584
+      type: 'test'
+      ...
+    # Subtest: rejects duplicate warehouse code
+    ok 2 - rejects duplicate warehouse code
+      ---
+      duration_ms: 0.582958
+      type: 'test'
+      ...
+    # Subtest: updates warehouse fields and toggles status
+    ok 3 - updates warehouse fields and toggles status
+      ---
+      duration_ms: 0.452209
+      type: 'test'
+      ...
+    # Subtest: suggests an unused code and deletes empty warehouses
+    ok 4 - suggests an unused code and deletes empty warehouses
+      ---
+      duration_ms: 0.535
+      type: 'test'
+      ...
+    # Subtest: refuses delete when ledger balance rows exist for the warehouse
+    ok 5 - refuses delete when ledger balance rows exist for the warehouse
+      ---
+      duration_ms: 2.716375
+      type: 'test'
+      ...
+    1..5
+ok 155 - warehouses-store
+  ---
+  duration_ms: 10.828417
+  type: 'suite'
+  ...
+# Subtest: warehouse-details projections
+    # Subtest: scopes balances and movements to one warehouse
+    ok 1 - scopes balances and movements to one warehouse
+      ---
+      duration_ms: 2.385084
+      type: 'test'
+      ...
+    # Subtest: never treats foreign warehouse rows as local
+    ok 2 - never treats foreign warehouse rows as local
+      ---
+      duration_ms: 0.267209
+      type: 'test'
+      ...
+    # Subtest: computes KPIs from ledger qty × catalog cost only
+    ok 3 - computes KPIs from ledger qty × catalog cost only
+      ---
+      duration_ms: 0.491375
+      type: 'test'
+      ...
+    # Subtest: keeps KPI totals aligned with catalog-known balance rows only
+    ok 4 - keeps KPI totals aligned with catalog-known balance rows only
+      ---
+      duration_ms: 0.186542
+      type: 'test'
+      ...
+    # Subtest: ranks top items by warehouse ledger qty
+    ok 5 - ranks top items by warehouse ledger qty
+      ---
+      duration_ms: 0.495791
+      type: 'test'
+      ...
+    # Subtest: classifies stock bands without inventing qty
+    ok 6 - classifies stock bands without inventing qty
+      ---
+      duration_ms: 3.2845
+      type: 'test'
+      ...
+    # Subtest: builds category slices from ledger rows only
+    ok 7 - builds category slices from ledger rows only
+      ---
+      duration_ms: 0.24025
+      type: 'test'
+      ...
+    # Subtest: summarizes status counts for one warehouse
+    ok 8 - summarizes status counts for one warehouse
+      ---
+      duration_ms: 2.992209
+      type: 'test'
+      ...
+    1..8
+ok 156 - warehouse-details projections
+  ---
+  duration_ms: 12.718125
+  type: 'suite'
+  ...
+# Subtest: warehouse-validation
+    # Subtest: normalizes codes to uppercase hyphenated
+    ok 1 - normalizes codes to uppercase hyphenated
+      ---
+      duration_ms: 1.044042
+      type: 'test'
+      ...
+    # Subtest: requires bilingual names
+    ok 2 - requires bilingual names
+      ---
+      duration_ms: 0.351
+      type: 'test'
+      ...
+    # Subtest: rejects invalid codes and duplicate codes
+    ok 3 - rejects invalid codes and duplicate codes
+      ---
+      duration_ms: 0.534375
+      type: 'test'
+      ...
+    # Subtest: allows blank code when auto-generate is permitted
+    ok 4 - allows blank code when auto-generate is permitted
+      ---
+      duration_ms: 0.113208
+      type: 'test'
+      ...
+    # Subtest: sanitizes trimmed fields
+    ok 5 - sanitizes trimmed fields
+      ---
+      duration_ms: 0.145167
+      type: 'test'
+      ...
+    # Subtest: scopes wizard step validation
+    ok 6 - scopes wizard step validation
+      ---
+      duration_ms: 0.224541
+      type: 'test'
+      ...
+    1..6
+ok 157 - warehouse-validation
+  ---
+  duration_ms: 17.078709
+  type: 'suite'
+  ...
+# Subtest: workspace switch guard
+    # Subtest: reloads a tab with nothing being edited
+    ok 1 - reloads a tab with nothing being edited
+      ---
+      duration_ms: 0.968583
+      type: 'test'
+      ...
+    # Subtest: holds a tab with an open editor dialog
+    ok 2 - holds a tab with an open editor dialog
+      ---
+      duration_ms: 0.381959
+      type: 'test'
+      ...
+    # Subtest: holds a tab whose focus is in a text field outside a dialog
+    ok 3 - holds a tab whose focus is in a text field outside a dialog
+      ---
+      duration_ms: 0.269459
+      type: 'test'
+      ...
+    # Subtest: ignores search boxes and read-only fields
+    ok 4 - ignores search boxes and read-only fields
+      ---
+      duration_ms: 1.193042
+      type: 'test'
+      ...
+    1..4
+ok 158 - workspace switch guard
+  ---
+  duration_ms: 4.904958
+  type: 'suite'
+  ...
+1..158
+# tests 743
+# suites 166
+# pass 743
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20824.925833
+EXIT 0

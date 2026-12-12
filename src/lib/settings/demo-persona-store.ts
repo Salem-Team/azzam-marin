@@ -172,6 +172,12 @@ export function setDemoPersona(persona: DemoPersonaId): void {
   emit();
 }
 
+/** Permission keys a role grants in the frontend preview; `null` = everything (admin). */
+export function rolePermissionKeys(role: AnnexUserRole): readonly string[] | null {
+  if (role === "admin") return null;
+  return ROLE_PERMISSIONS[role] ?? [];
+}
+
 /** null = show all (admin / all). Otherwise a Set of permission keys. */
 export function permissionsForDemoPersona(
   persona: DemoPersonaId = getDemoPersona(),

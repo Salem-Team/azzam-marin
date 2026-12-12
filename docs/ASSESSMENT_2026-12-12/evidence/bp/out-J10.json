@@ -1,0 +1,187 @@
+{
+  "name": "J10",
+  "passed": 19,
+  "total": 19,
+  "blocked": 2,
+  "results": [
+    {
+      "id": "S1",
+      "step": "manual item created, code upper-cased",
+      "expected": "ITM-J10-M",
+      "actual": "ITM-J10-M",
+      "pass": true
+    },
+    {
+      "id": "S2",
+      "step": "duplicate item code refused",
+      "expected": "throw duplicate-code",
+      "actual": "throw duplicate-code",
+      "pass": true
+    },
+    {
+      "id": "S3",
+      "step": "item search by part number / OEM finds the new item",
+      "expected": "ITM-J10-M/ITM-J10-M",
+      "actual": "ITM-J10-M/ITM-J10-M",
+      "pass": true
+    },
+    {
+      "id": "S4",
+      "step": "[A02] preview (update policy): 1 create, 1 update, 2 rejects (bad enum, duplicate-in-file)",
+      "expected": "1/1/2",
+      "actual": "1/1/2",
+      "pass": true
+    },
+    {
+      "id": "S5",
+      "step": "[A02] preview row issues",
+      "expected": "(info)",
+      "actual": "[[\"ITM-C001\",\"create\",[]],[\"ITM-C002\",\"reject\",[\"status: unknown value \\\"bogus\\\"\"]],[\"ITM-C001\",\"reject\",[\"Duplicate itemCode in file (first at line 2).\"]],[\"ITM-J10-M\",\"update\",[]]]",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S6",
+      "step": "[A02] preview (reject policy): existing item row rejected",
+      "expected": 3,
+      "actual": 3,
+      "pass": true
+    },
+    {
+      "id": "S7",
+      "step": "[A02] preview (skip policy): existing item row skipped",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "id": "S8",
+      "step": "[A02] commit: created 1 / updated 1 / failed 2",
+      "expected": "1/1/2",
+      "actual": "1/1/2",
+      "pass": true
+    },
+    {
+      "id": "S9",
+      "step": "[A02] imported item fields by header (reversed columns): cost 12 / sell 25 / PN",
+      "expected": "12/25/PN-ITM-C001",
+      "actual": "12/25/PN-ITM-C001",
+      "pass": true
+    },
+    {
+      "id": "S10",
+      "step": "[A02] partial update: sellUsd 95, other fields kept (cost 40, name, OEM)",
+      "expected": "95/40/Manual part/OEM-M-1",
+      "actual": "95/40/Manual part/OEM-M-1",
+      "pass": true
+    },
+    {
+      "id": "S11",
+      "step": "[A02] rejected row not created (CSV-2)",
+      "pass": true
+    },
+    {
+      "id": "S12",
+      "step": "[A02] missing columns -> invalid-header, nothing previewed",
+      "expected": "invalid-header/0",
+      "actual": "invalid-header/0",
+      "pass": true
+    },
+    {
+      "id": "S13",
+      "step": "[A02] imported item exchangeRate stamp (no FX column; approved FX is 50)",
+      "expected": "(info)",
+      "actual": "48.5 (system)",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S14",
+      "step": "[A02] import duplicate-handling default",
+      "expected": "client-chosen default",
+      "actual": "explicit user choice required each import (no default)",
+      "pass": false,
+      "note": "BLOCKED DEC-TA2-XIE-DUP"
+    },
+    {
+      "id": "S15",
+      "step": "[A02] link created; visible from item and supplier",
+      "expected": "1/1",
+      "actual": "1/1",
+      "pass": true
+    },
+    {
+      "id": "S16",
+      "step": "[A02] duplicate active link refused",
+      "expected": "throw duplicate",
+      "actual": "throw duplicate",
+      "pass": true
+    },
+    {
+      "id": "S17",
+      "step": "[A02] link to inactive supplier refused",
+      "expected": "throw inactive-supplier",
+      "actual": "throw inactive-supplier",
+      "pass": true
+    },
+    {
+      "id": "S18",
+      "step": "[A02] link effect on purchasing",
+      "expected": "(info)",
+      "actual": "purchase-invoice create does not read item-supplier links (no default price / no supplier filter); links feed profit-report supplier attribution only",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S19",
+      "step": "PI with imported + manual items posted: 20x11 + 5x40 = 420",
+      "expected": 420,
+      "actual": 420,
+      "pass": true
+    },
+    {
+      "id": "S20",
+      "step": "stock after GR: CSV-1 20 / M 5",
+      "expected": "20/5",
+      "actual": "20/5",
+      "pass": true
+    },
+    {
+      "id": "S21",
+      "step": "inactive item in new PI / SI (no annex rule; import shipments refuse inactive items)",
+      "expected": "(info)",
+      "actual": "PI accepted; SI accepted",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S22",
+      "step": "sale: CSV-1 16 / M 4",
+      "expected": "16/4",
+      "actual": "16/4",
+      "pass": true
+    },
+    {
+      "id": "S23",
+      "step": "sales report net 4x25 + 95 = 195; cogs 4x12 + 40 = 88",
+      "expected": "195/88",
+      "actual": "195/88",
+      "pass": true
+    },
+    {
+      "id": "S24",
+      "step": "profit hub gross profit 107",
+      "expected": 107,
+      "actual": 107,
+      "pass": true
+    },
+    {
+      "id": "S25",
+      "step": "[A02] supplier profit attribution for CSV-1 via link",
+      "expected": "exact supplier profit",
+      "actual": "estimate only (primary_link / shipment_link)",
+      "pass": false,
+      "note": "BLOCKED DEC-TA2-PFI-SUP"
+    }
+  ]
+}

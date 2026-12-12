@@ -1,0 +1,1297 @@
+[
+ {
+  "route": "/alerts",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [
+   [
+    "FE-01",
+    "P2",
+    "row has cursor:pointer but clicking outside the first cell does nothing (stretched link confined to a position:relative cell)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/alerts/[key]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /alerts/low_stock%3Aitem-004)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/alerts/rules/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /alerts/rules/alr-0001)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/approvals",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/approvals/[id]",
+  "dynamic": true,
+  "reachable": "no — no approval requests in demo",
+  "loads": 0,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "NOT TESTED"
+ },
+ {
+  "route": "/approvals/rules/[id]",
+  "dynamic": true,
+  "reachable": "yes (link after UI-created record: /approvals/rules/apr-0001)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/audit-log",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/audit-log/[id]",
+  "dynamic": true,
+  "reachable": "yes (link after UI-created record: /audit-log/act-0013)",
+  "loads": 6,
+  "sweep_flags": {
+   "truncNum": 6
+  },
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/automatic-repricing",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [
+   [
+    "FE-01",
+    "P2",
+    "row has cursor:pointer but clicking outside the first cell does nothing (stretched link confined to a position:relative cell)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/automatic-repricing/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /automatic-repricing/ar-001)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/bank-accounts",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/bank-accounts/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /bank-accounts/bank-usd)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/bulk-price-updates",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/bulk-price-updates/[id]",
+  "dynamic": true,
+  "reachable": "yes (link after UI-created record: /bulk-price-updates/bpu-0001)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/cashboxes",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/cashboxes/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /cashboxes/cb-main)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/containers",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/containers/[id]",
+  "dynamic": true,
+  "reachable": "no — no costed container in demo",
+  "loads": 0,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "NOT TESTED"
+ },
+ {
+  "route": "/cross-reference",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [
+   [
+    "FE-01",
+    "P2",
+    "row has cursor:pointer but clicking outside the first cell does nothing (stretched link confined to a position:relative cell)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/cross-reference/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /cross-reference/sp-006)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/customer-balances",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/customers",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [
+   [
+    "FE-01",
+    "P2",
+    "row has cursor:pointer but clicking outside the first cell does nothing (stretched link confined to a position:relative cell)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/customers/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /customers/cus-alexandria-marine)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/dashboard",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [
+   [
+    "AM-17",
+    "P2",
+    "KPI labelled \"Net Profit\"/\"صافي الربح\" for a gross figure"
+   ],
+   [
+    "AM-54",
+    "P3",
+    "FX card lists USD history by date, \"Last update 1 Jan 2026\" without stale warning"
+   ],
+   [
+    "UI-N07",
+    "P3",
+    "AR recent-operations doc numbers truncated (\"…-037\"); empty sales chart shows placeholder bars (real workspace)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/exchange-rates",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [
+   [
+    "FE-01",
+    "P2",
+    "row has cursor:pointer but clicking outside the first cell does nothing (stretched link confined to a position:relative cell)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/exchange-rates/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /exchange-rates/fx-001)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/finance",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/fiscal-years",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/fiscal-years/[id]",
+  "dynamic": true,
+  "reachable": "yes (link after UI-created record: /fiscal-years/fy-0001)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/goods-receipts",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/goods-receipts/[id]",
+  "dynamic": true,
+  "reachable": "no — needs a posted purchase document; none in demo",
+  "loads": 0,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "NOT TESTED"
+ },
+ {
+  "route": "/import-costs",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {
+   "truncNum": 4
+  },
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/import-costs/[id]",
+  "dynamic": true,
+  "reachable": "no — no worksheet in demo; not created",
+  "loads": 0,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "NOT TESTED"
+ },
+ {
+  "route": "/import-shipments",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {
+   "truncNum": 1
+  },
+  "defects": [
+   [
+    "FE-01",
+    "P2",
+    "row has cursor:pointer but clicking outside the first cell does nothing (stretched link confined to a position:relative cell)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/import-shipments/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /import-shipments/ish-ref-008)",
+  "loads": 6,
+  "sweep_flags": {
+   "truncNum": 2
+  },
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/items",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {
+   "truncNum": 6
+  },
+  "defects": [
+   [
+    "UI-N05",
+    "P3",
+    "item code/OEM line ellipsis-truncated in mobile cards at 375/430"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/items/[itemCode]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /items/ITM-0004)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/low-stock",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/marine-engines",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {
+   "arLeak": 9
+  },
+  "defects": [
+   [
+    "FE-01",
+    "P2",
+    "row has cursor:pointer but clicking outside the first cell does nothing (stretched link confined to a position:relative cell)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/marine-engines/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /marine-engines/eng-003)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/partners",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/partners/[id]",
+  "dynamic": true,
+  "reachable": "no — no partners in demo; add-partner dialog not completed by automation",
+  "loads": 0,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "NOT TESTED"
+ },
+ {
+  "route": "/price-history",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/price-history/[id]",
+  "dynamic": true,
+  "reachable": "no — price-history rows not rendered as links even after a repricing run",
+  "loads": 0,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "NOT TESTED"
+ },
+ {
+  "route": "/price-lists",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [
+   [
+    "FE-01",
+    "P2",
+    "row has cursor:pointer but clicking outside the first cell does nothing (stretched link confined to a position:relative cell)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/price-lists/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /price-lists/pl-002)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/products",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {
+   "truncNum": 6
+  },
+  "defects": [
+   [
+    "UI-N05",
+    "P3",
+    "item code/OEM line ellipsis-truncated in mobile cards at 375/430"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/products/[partNumber]",
+  "dynamic": true,
+  "reachable": "no — direct URL only: redirects to spare-part/item detail (works); no in-app link found",
+  "loads": 0,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "NOT TESTED"
+ },
+ {
+  "route": "/purchase-invoices",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [
+   [
+    "UI-N06",
+    "P3",
+    "grey placeholder bars under \"No invoices in this period\" look like data"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/purchase-invoices/[id]",
+  "dynamic": true,
+  "reachable": "no — demo workspace has no purchase invoices; PI wizard not completed by automation",
+  "loads": 0,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "NOT TESTED"
+ },
+ {
+  "route": "/purchase-orders",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {
+   "truncNum": 4
+  },
+  "defects": [
+   [
+    "UI-N02",
+    "P2",
+    "KPI labels/values ellipsis-truncated at 1024/1280 (\"T o.\", \"U\", \"USD 0\")"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/purchase-orders/[id]",
+  "dynamic": true,
+  "reachable": "no — legacy PO archive empty in demo",
+  "loads": 0,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "NOT TESTED"
+ },
+ {
+  "route": "/purchases/[id]",
+  "dynamic": true,
+  "reachable": "no — legacy redirect to /purchase-invoices/[id]; no in-app link; demo has no purchase invoices",
+  "loads": 0,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "NOT TESTED"
+ },
+ {
+  "route": "/quotations",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/quotations/[id]",
+  "dynamic": true,
+  "reachable": "yes (link after UI-created record: /quotations/qt-0001)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/receipts-payments",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [
+   [
+    "UI-N01",
+    "P2",
+    "list shows voucher amount rounded \"USD 12\" for 12.35 (record page shows USD 12.35)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/receipts-payments/[id]",
+  "dynamic": true,
+  "reachable": "yes (link after UI-created record: /receipts-payments/rp-0001)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/financial",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {
+   "truncNum": 3
+  },
+  "defects": [
+   [
+    "UI-N02",
+    "P2",
+    "money truncated in report tiles at 1280/1440 (\"USD 5…\", \"USD 4…\")"
+   ],
+   [
+    "UI-N08",
+    "P3",
+    "opening balances shown as +USD 100,000 net cash inflow"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/reports/financial/ap-aging",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/financial/ar-aging",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {
+   "orphanGrid": 4
+  },
+  "defects": [
+   [
+    "FE-07",
+    "P3",
+    "orphaned half-width \"90+\" bucket card at 768/1024"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/reports/financial/bank-movement",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/financial/cash-flow",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/financial/cash-movement",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/financial/customer-statements",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/financial/customer-statements/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /reports/financial/customer-statements/cus-alexandria-marine)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/financial/supplier-statements",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/financial/supplier-statements/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /reports/financial/supplier-statements/sup-yanmar)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/inventory",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/inventory/items/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /reports/inventory/items/item-eng-001)",
+  "loads": 6,
+  "sweep_flags": {
+   "truncNum": 2
+  },
+  "defects": [
+   [
+    "AM-63",
+    "P3",
+    "raw reference \"demo-opening:wh-main:item-eng-001\" shown (and truncated at 375)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/reports/inventory/periods/[key]",
+  "dynamic": true,
+  "reachable": "no — renders by direct URL (2026-06); no in-app link found in demo; not swept",
+  "loads": 0,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "NOT TESTED"
+ },
+ {
+  "route": "/reports/inventory/warehouses/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /reports/inventory/warehouses/wh-main)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/profit",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/profit/brands/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /reports/profit/brands/gates)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/profit/categories/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /reports/profit/categories/hoses)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/profit/customers/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /reports/profit/customers/cus-alexandria-marine)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/profit/items/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /reports/profit/items/item-002)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/profit/periods/[key]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /reports/profit/periods/2026-06)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/profitability-dashboard",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/purchasing-import",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/purchasing-import/items/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /reports/purchasing-import/items/item-sp-001)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/purchasing-import/periods/[key]",
+  "dynamic": true,
+  "reachable": "no — renders by direct URL (2026-06); no in-app link found in demo; not swept",
+  "loads": 0,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "NOT TESTED"
+ },
+ {
+  "route": "/reports/purchasing-import/shipments/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /reports/purchasing-import/shipments/ish-ref-008)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/purchasing-import/suppliers/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /reports/purchasing-import/suppliers/sup-yanmar)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/sales",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/sales/customers/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /reports/sales/customers/cus-alexandria-marine)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/sales/items/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /reports/sales/items/item-002)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/reports/sales/periods/[key]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /reports/sales/periods/2026-06)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/sales-invoices",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [
+   [
+    "FE-01",
+    "P2",
+    "row has cursor:pointer but clicking outside the first cell does nothing (stretched link confined to a position:relative cell)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/sales-invoices/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /sales-invoices/si-ref-001)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/sales-returns",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {
+   "hydration": 14,
+   "truncNum": 6
+  },
+  "defects": [
+   [
+    "UI-N03",
+    "P2",
+    "React #418 hydration error on every load (14/14)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/sales-returns/[id]",
+  "dynamic": true,
+  "reachable": "yes (link after UI-created record: /sales-returns/sr-0001)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/settings/backup",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {
+   "orphanGrid": 4,
+   "arLeak": 9
+  },
+  "defects": [
+   [
+    "FE-07",
+    "P3",
+    "orphaned half-width 5th KPI card at 375"
+   ],
+   [
+    "AM-63",
+    "P3",
+    "raw dataset keys (sales-invoices, items, suppliers…) shown in AR"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/settings/company",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {
+   "hydration": 18,
+   "arInEn": 9,
+   "arLeak": 9
+  },
+  "defects": [
+   [
+    "UI-N03",
+    "P2",
+    "React #418 hydration error on every load (14/14)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/settings/cost-visibility",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {
+   "orphanGrid": 4
+  },
+  "defects": [
+   [
+    "FE-07",
+    "P3",
+    "orphaned half-width 5th KPI card at 375"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/settings/document-numbering",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/settings/hardware",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {
+   "hydration": 18
+  },
+  "defects": [
+   [
+    "UI-N03",
+    "P2",
+    "React #418 hydration error on every load (14/14)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/settings/languages",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {
+   "arLeak": 9
+  },
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/settings/users",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/settings/users/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /settings/users/user-ahmed-azzam)",
+  "loads": 6,
+  "sweep_flags": {
+   "orphanGrid": 2,
+   "hydration": 1
+  },
+  "defects": [
+   [
+    "UI-N03",
+    "P2",
+    "React #418 hydration error (1/6 loads, 768 EN)"
+   ],
+   [
+    "FE-07",
+    "P3",
+    "orphaned half-width 5th KPI card at 375"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/spare-parts",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [
+   [
+    "FE-01",
+    "P2",
+    "row has cursor:pointer but clicking outside the first cell does nothing (stretched link confined to a position:relative cell)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/spare-parts/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /spare-parts/sp-006)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [
+   [
+    "AM-63",
+    "P3",
+    "AR page shows English \"Catalog spine for spare-part module.\" and \"United States\""
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/stock-adjustments",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/stock-movements",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/stock-movements/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /stock-movements/stm-9-mxk8x6j0)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [
+   [
+    "AM-63",
+    "P3",
+    "raw reference \"demo-opening:…\" shown as document reference"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/stock-transfers",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/stock-transfers/[id]",
+  "dynamic": true,
+  "reachable": "yes (link after UI-created record: /stock-transfers/ui-batch-991e8b42-0740-4572-bd72-38871ad2c2e9)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/stocktaking",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/stocktaking/[id]",
+  "dynamic": true,
+  "reachable": "yes (link after UI-created record: /stocktaking/stk-0001)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/supplier-balances",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/supplier-payments/[id]",
+  "dynamic": true,
+  "reachable": "no — legacy redirect to /receipts-payments?rp=…; no in-app link",
+  "loads": 0,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "NOT TESTED"
+ },
+ {
+  "route": "/supplier-purchase-prices",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [
+   [
+    "FE-01",
+    "P2",
+    "row has cursor:pointer but clicking outside the first cell does nothing (stretched link confined to a position:relative cell)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/supplier-purchase-prices/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /supplier-purchase-prices/item-sp-001~sup-yanmar)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/suppliers",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [
+   [
+    "FE-01",
+    "P2",
+    "row has cursor:pointer but clicking outside the first cell does nothing (stretched link confined to a position:relative cell)"
+   ]
+  ],
+  "result": "FAIL"
+ },
+ {
+  "route": "/suppliers/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /suppliers/sup-yanmar)",
+  "loads": 6,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/warehouses",
+  "dynamic": false,
+  "reachable": "yes (static)",
+  "loads": 18,
+  "sweep_flags": {},
+  "defects": [],
+  "result": "PASS"
+ },
+ {
+  "route": "/warehouses/[id]",
+  "dynamic": true,
+  "reachable": "yes (demo link: /warehouses/wh-main)",
+  "loads": 6,
+  "sweep_flags": {
+   "truncNum": 2
+  },
+  "defects": [],
+  "result": "PASS"
+ }
+]

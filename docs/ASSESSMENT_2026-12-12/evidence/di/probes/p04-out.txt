@@ -1,0 +1,69 @@
+{
+ "AM13_duplicateBarcodeOnCreate": "ACCEPTED (item-020 and item-021 share barcode)",
+ "AM13_itemsWithBarcode": [
+  "item-021",
+  "item-020"
+ ],
+ "AM12_deleteItemReferencedByQuotation": {
+  "item": "item-022",
+  "quotation": "QT-2026-0001",
+  "deleteResult": "true"
+ },
+ "AM12_idReuse": {
+  "deletedId": "item-022",
+  "newItemId": "item-022",
+  "reused": true,
+  "quotationLineNowResolvesTo": "Unrelated new item"
+ },
+ "AM12_deleteEngineSpineItem": {
+  "engine": "eng-001",
+  "itemId": "item-eng-001",
+  "deleteResult": "true",
+  "engineStillListed": true,
+  "itemExists": false
+ },
+ "AM12_deleteSpareSpineItemViaItems": {
+  "spare": "sp-001",
+  "itemId": "item-sp-001",
+  "deleteResult": "true",
+  "spareStillListed": true,
+  "itemExists": false
+ },
+ "AM38_quotations": {
+  "all": [
+   "qt-0004:QT-2026-0004",
+   "qt-0003:QT-2026-0003",
+   "qt-0002:QT-2026-0002"
+  ],
+  "duplicateNumbers": []
+ },
+ "AM12_quotationIdReuse": {
+  "deletedId": "qt-0004",
+  "newId": "qt-0004",
+  "reused": true,
+  "q2": "qt-0002",
+  "q3": "qt-0003"
+ },
+ "AM12_customerIdReuse": {
+  "deleted": "cus-0003/CUS-003 (deleted)",
+  "created": "cus-0003/CUS-003",
+  "idReused": true,
+  "codeReused": true,
+  "activityRowsNowAttributedToNewCustomer": [
+   "Created customer CUS-003",
+   "Deleted customer CUS-003",
+   "Created customer CUS-003"
+  ],
+  "deleteLoggedToActivity": true
+ },
+ "warehouseIdReuse": {
+  "deleted": "wh-0005/WH-005 deleted",
+  "created": "wh-0005/WH-005",
+  "reused": true
+ },
+ "warehouseDeleteLoggedToActivity": false,
+ "supplierDeleteWithPriceLink": {
+  "removeResult": "delete",
+  "linkStillPresent": true
+ }
+}

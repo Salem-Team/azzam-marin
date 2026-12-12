@@ -1,0 +1,23 @@
+PASS [AM-14] EGP 4850 @48.5 charge -> 100 USD; landed unit 50+10 = 60 :: expected=60 actual=60
+PASS [AM-14] EGP charge without FX refused :: expected="throw:missing-fx" actual="throw:missing-fx"
+PASS [AM-14] document-manual 70/10/10 honoured :: expected=[70,10,10] actual=[70,10,10]
+FAIL [AM-14] manual + one stale per-charge method: manual shares still honoured (or refused) :: expected=[70,10,10] actual=[30,30,30]
+FAIL [AM-14] per-charge manual under value document silently computed by value :: expected=[70,10,10] actual=[30,30,30]
+FAIL [AM-14] EGP-PO shipment line (485 EGP = 10 USD) + 10 USD/unit charge -> landed 20 USD :: expected=20 actual=495
+FAIL [AM-14] shipment line has a currency field :: expected=true actual=false
+PASS [AM-43] admin charge kind present :: expected=true actual=true
+PASS [AM-43] two admin amounts kept :: expected=2 actual=2
+PASS [AM-43] total 100 :: expected=100 actual=100
+PASS [AM-33] landed cost recorded 20 :: expected=20 actual=20
+FAIL [AM-33] catalog costUsd (valuation basis) updated to 20 or one basis :: expected=20 actual=10
+FAIL [AM-33] past sale profit unchanged after a later allocation :: expected=90 actual=80
+INFO AM-33 profit before/after: 90 80
+FAIL [AM-33] sales line stores unit cost :: expected=true actual=false
+FAIL [AM-60] shipment lines editable after allocation refused :: expected="throw:*" actual="ok"
+INFO AM-60 shipment lines after edit: [{"itemId":"item-001","quantity":20,"unitCost":10,"allocatedUnitCost":15,"weightKg":1},{"itemId":"item-003","quantity":5,"unitCost":10,"allocatedUnitCost":null,"weightKg":1}]
+PASS [AM-60] manual shares summing 99.99 vs 100 accepted (tolerance 0.01) :: expected="ok" actual="ok"
+FAIL [AM-60] approve-to-catalog without submit/approver refused by store :: expected="throw:*" actual="ok"
+FAIL [AM-60] PO -> received without any GR refused (store) :: expected="throw:*" actual="ok"
+FAIL [AM-60] re-applying unchanged rule adds no history row :: expected=2 actual=3
+
+SUMMARY: 8/19 pass, 11 fail

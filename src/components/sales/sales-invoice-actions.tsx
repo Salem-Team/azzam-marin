@@ -8,7 +8,7 @@ import { publishTransactionFeedback } from "@/components/ui/transaction-feedback
 import { useToast } from "@/components/ui/toast";
 import { salesInvoiceHubErrorMessage, tsih, tsihf } from "@/i18n/sales-invoices-hub";
 import { getCustomerById } from "@/lib/customers-store";
-import { formatMoney } from "@/lib/format";
+import { formatMoneyExact } from "@/lib/format";
 import { salesInvoiceFinancials } from "@/lib/sales-invoices-hub";
 import {
   cancelSalesInvoice,
@@ -81,14 +81,14 @@ export function useSalesInvoiceActions() {
         entityId: posted.id,
         detailEn: [
           `Customer: ${customerName(posted)}`,
-          `Total: ${formatMoney(total, posted.currency, "en")}`,
-          `Outstanding: ${formatMoney(outstanding, posted.currency, "en")}`,
+          `Total: ${formatMoneyExact(total, posted.currency, "en")}`,
+          `Outstanding: ${formatMoneyExact(outstanding, posted.currency, "en")}`,
           "Inventory issued through the stock ledger (once per line).",
         ].join("\n"),
         detailAr: [
           `العميل: ${customerName(posted)}`,
-          `الإجمالي: ${formatMoney(total, posted.currency, "ar")}`,
-          `المتبقي: ${formatMoney(outstanding, posted.currency, "ar")}`,
+          `الإجمالي: ${formatMoneyExact(total, posted.currency, "ar")}`,
+          `المتبقي: ${formatMoneyExact(outstanding, posted.currency, "ar")}`,
           "تم صرف المخزون عبر دفتر الحركات مرة واحدة لكل بند.",
         ].join("\n"),
         actions: [
@@ -149,7 +149,7 @@ export function useSalesInvoiceActions() {
   let dialog: ReactNode = null;
   if (pending) {
     const inv = pending.invoice;
-    const money = (v: number) => formatMoney(v, inv.currency, locale);
+    const money = (v: number) => formatMoneyExact(v, inv.currency, locale);
     const close = () => setPending(null);
     const errorEl = error ? (
       <p role="alert" className="flex items-start gap-2 rounded-[8px] bg-[color-mix(in_srgb,var(--am-danger-600)_10%,var(--am-surface-raised))] px-3 py-2 text-[12.5px] font-medium text-[var(--am-danger-600)]">

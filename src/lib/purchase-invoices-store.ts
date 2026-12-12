@@ -1,5 +1,6 @@
 "use client";
 
+import { nextYearSequenceNumber } from "@/lib/document-sequence";
 import { useSyncExternalStore } from "react";
 
 import {
@@ -335,10 +336,7 @@ export class PurchaseInvoiceError extends Error {
 }
 
 function nextNumber(): string {
-  const year = new Date().getFullYear();
-  const seq =
-    invoices.filter((i) => i.number.includes(String(year))).length + 1;
-  return `PI-${year}-${String(seq).padStart(4, "0")}`;
+  return nextYearSequenceNumber("PI", invoices.map((i) => i.number));
 }
 
 function reservedQtyByItem(
@@ -1128,11 +1126,44 @@ export function postPurchaseInvoice(id: string): PurchaseInvoiceRecord {
   return settled;
 }
 
+/**
+ * Posted goods receipts that exist only because of this invoice: for a direct
+ * invoice, every non-reversed receipt on its commitment PO. Voiding the invoice
+ * while they stand leaves stock with no liability (D1).
+ */
+export function purchaseInvoiceActiveGoodsReceiptIds(
+  invoice: Pick<PurchaseInvoiceRecord, "origin" | "purchaseOrderId">,
+): string[] {
+  if (invoice.origin !== "direct" || !invoice.purchaseOrderId) return [];
+  return listGoodsReceipts()
+    .filter((gr) => gr.purchaseOrderId === invoice.purchaseOrderId && gr.status !== "reversed")
+    .map((gr) => gr.id);
+}
+
 export function voidPurchaseInvoice(id: string): PurchaseInvoiceRecord {
   ensureHydrated();
   const existing = getPurchaseInvoiceById(id);
   if (!existing) throw new PurchaseInvoiceError("not-found");
   if (existing.status === "void") return existing;
+  // Refuse before any side effect (settlement reversal) — D1.
+  if (purchaseInvoiceActiveGoodsReceiptIds(existing).length > 0) {
+    throw new PurchaseInvoiceError("goods-received");
+  }
+  if (existing.status === "posted") {
+    // Refuse before any side effect: other payments besides this invoice's own
+    // settlement mean the void would orphan them (NEW-01 — the settlement was
+    // reversed first, then the void was refused, leaving cash restored).
+    const voucher = existing.settlementPaymentId
+      ? getReceiptPaymentById(existing.settlementPaymentId)
+      : undefined;
+    const settled =
+      voucher && voucher.status === "posted" && voucher.purchaseInvoiceId === existing.id
+        ? voucher.amount
+        : 0;
+    if (existing.outstandingAmount + settled + 1e-9 < purchaseInvoiceTotal(existing)) {
+      throw new PurchaseInvoiceError("has-payments");
+    }
+  }
   if (existing.status === "posted" && existing.settlementPaymentId) {
     try {
       voidReceiptPayment(existing.settlementPaymentId);

@@ -448,6 +448,8 @@ export interface FinKpi {
   label: string;
   value: string;
   footer?: ReactNode;
+  /** Trailing footer element (e.g. period-over-period chip). */
+  footerEnd?: ReactNode;
   valueTone?: KpiTone | "neutral";
   href?: string;
 }

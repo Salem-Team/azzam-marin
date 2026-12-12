@@ -431,8 +431,10 @@ export function buildSuppliersHub(
     }
 
     let open = 0;
+    // CR-PI-03: an order carried by a purchase invoice is shown as that invoice.
+    const invoicedOrders = new Set(docs.invoices.filter((i) => i.status !== "void").map((i) => i.purchaseOrderId));
     for (const po of docs.orders) {
-      if (po.status !== "draft" && po.status !== "cancelled") {
+      if (po.status !== "draft" && po.status !== "cancelled" && !invoicedOrders.has(po.id) && !po.linkedPurchaseInvoiceId) {
         recent.push({
           id: po.id,
           kind: "order",

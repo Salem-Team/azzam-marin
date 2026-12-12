@@ -1,0 +1,4 @@
+value a: share 100.00 unit 110.00 | b: share 200.00 unit 440.00 allocated 300
+weight a: share 54.55 unit 105.45 | b: share 245.45 unit 449.09 allocated 300
+quantity a: share 200.00 unit 120.00 | b: share 100.00 unit 420.00 allocated 300
+expected value: a 1000/3000*300=100 -> unit 110; b 200 -> unit 440. weight(line kg? per-unit?) a?; qty: a 200 unit 120, b 100 unit 420

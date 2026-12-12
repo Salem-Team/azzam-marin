@@ -1,0 +1,23 @@
+PASS S1 overlapping fiscal year refused | exp="throw overlap" act="throw overlap"
+PASS S2 duplicate fiscal-year code refused (AM-27) | exp="throw code-taken" act="throw code-taken"
+PASS S3 pre-close checks: no blockers for open year | exp=0 act=0
+PASS S4 closing date outside year refused | exp="throw closing-date-outside-year" act="throw closing-date-outside-year"
+PASS S5 closing date in the future refused | exp="throw closing-date-future" act="throw closing-date-future"
+PASS S6 close recorded, year closed, closing date 2026-10-31 | exp="closed/closed/2026-10-31" act="closed/closed/2026-10-31"
+PASS S7 snapshot actor stamped | exp=true act=true
+PASS S8 snapshot inventory as of 10-31: qty 15 | exp=15 act=15
+PASS S9 snapshot inventory value as of 10-31: 150 USD | exp=150 act=150
+FAIL S10 snapshot cash USD as of 10-31: 1000 (100 receipt on 11-05 excluded) | exp=1000 act=1100 | gatherClosingSnapshot uses live finance KPIs at capture time for money; only inventory is rolled back to the closing date
+FAIL S11 snapshot AR USD as of 10-31: 500 | exp=500 act=400
+PASS S12 snapshot AP EGP as of 10-31: 10000 | exp=10000 act=10000
+PASS S13 snapshot reconciliationStatus (back-dated close) | exp="(info)" act="partial"
+PASS S14 opening balances created for next year FY2627, equal to snapshot | exp="FY2627/matched" act="FY2627/matched"
+PASS S15 opening is verified and single | exp="true/1" act="true/1"
+PASS S16 second close of same year refused | exp="throw already-closed" act="throw already-closed"
+PASS S17 reopen blocked by default (DEC-TA2-FY-REOPEN) | exp="throw reopen-blocked" act="throw reopen-blocked"
+PASS S18 FY2627 has no opening yet for a non-existent FY2728 | exp=0 act=0
+PASS S19 creating FY2728 after closing FY2627 carries the opening forward | exp="1/FY2728" act="1/FY2728"
+PASS S20 FY2627 closing cash USD 1100 = FY2728 opening cash | exp="1100/1100" act="1100/1100"
+BLKD S21 posting a document dated inside a closed year | exp="soft warn / hard block / adjustment-only" act="posted" | BLOCKED DEC-TA2-FY-CLOSE | closed FY2526 snapshot unchanged: AR 400
+BLKD S22 fiscal-year close requires approval | exp="per approval catalog" act="executeFiscalClose has no approval gate" | BLOCKED DEC-TA2-APW-OPS
+== J8: 17/19 passed; 2 blocked

@@ -14,7 +14,7 @@ import {
 import { to } from "@/i18n/ops";
 import { buildReceiptPaymentDocument } from "@/lib/build-document-models";
 import { todayIsoDate } from "@/lib/browser-entity-store";
-import { formatIsoDate, formatMoney } from "@/lib/format";
+import { formatIsoDate, formatMoneyExact } from "@/lib/format";
 import {
   getBankAccountById,
   useBankAccounts,
@@ -292,7 +292,7 @@ function SupplierPaymentDialogInner({
               className="mt-0.5 text-[13px] font-semibold tabular-nums"
               dir="ltr"
             >
-              {formatMoney(outstanding, currency, locale)}
+              {formatMoneyExact(outstanding, currency, locale)}
             </dd>
           </div>
         </dl>
@@ -342,7 +342,7 @@ function SupplierPaymentDialogInner({
               options={currencyCashboxes.map((a) => ({
                 id: a.id,
                 label: locale === "ar" ? a.nameAr : a.nameEn,
-                secondary: `${a.code} · ${formatMoney(a.balance, a.currency, locale)}`,
+                secondary: `${a.code} · ${formatMoneyExact(a.balance, a.currency, locale)}`,
                 keywords: `${a.nameEn} ${a.nameAr} ${a.code}`,
               }))}
               placeholder="—"
@@ -360,7 +360,7 @@ function SupplierPaymentDialogInner({
               options={currencyBanks.map((a) => ({
                 id: a.id,
                 label: locale === "ar" ? a.nameAr : a.nameEn,
-                secondary: `${a.code} · ${formatMoney(a.balance, a.currency, locale)}`,
+                secondary: `${a.code} · ${formatMoneyExact(a.balance, a.currency, locale)}`,
                 keywords: `${a.nameEn} ${a.nameAr} ${a.code}`,
               }))}
               placeholder="—"
@@ -375,7 +375,7 @@ function SupplierPaymentDialogInner({
                 dir="ltr"
                 className="font-medium text-[var(--am-text-primary)]"
               >
-                {formatMoney(fundingBalance, currency, locale)}
+                {formatMoneyExact(fundingBalance, currency, locale)}
               </span>
               {shortfall > 0.009 ? (
                 <>
@@ -383,7 +383,7 @@ function SupplierPaymentDialogInner({
                   <span className="font-medium text-[var(--am-danger-600)]">
                     {tif(locale, "rp.funding.shortfall")}:{" "}
                     <span dir="ltr">
-                      {formatMoney(shortfall, currency, locale)}
+                      {formatMoneyExact(shortfall, currency, locale)}
                     </span>
                   </span>
                 </>
@@ -465,7 +465,7 @@ function SupplierPaymentDialogInner({
                         </span>
                         {" · "}
                         <span dir="ltr">
-                          {formatMoney(v.amount, v.currency, locale)}
+                          {formatMoneyExact(v.amount, v.currency, locale)}
                         </span>
                         {" · "}
                         {v.status}

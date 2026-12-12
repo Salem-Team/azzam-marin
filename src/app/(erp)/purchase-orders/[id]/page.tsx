@@ -1,9 +1,9 @@
-import { PurchaseOrderDetailsView } from "@/components/purchasing/purchase-order-details-view";
+import { PurchaseOrderResolver } from "@/components/purchasing/purchase-order-resolver";
 import { PURCHASE_ORDERS } from "@/config/mock-dashboard";
 import { allSupplierLinkedPoIds } from "@/config/mock-supplier-ledger";
 import { decodeRecordParam } from "@/lib/record-routes";
 
-/** Dynamic record pages use pathname-aware shell chrome. */
+/** CR-PI-03 — forwards to the purchase invoice that represents the order. */
 export const instant = false;
 
 export function generateStaticParams() {
@@ -20,5 +20,5 @@ interface PageProps {
 
 export default async function PurchaseOrderDetailsPage({ params }: PageProps) {
   const { id: raw } = await params;
-  return <PurchaseOrderDetailsView id={decodeRecordParam(raw)} />;
+  return <PurchaseOrderResolver id={decodeRecordParam(raw)} />;
 }

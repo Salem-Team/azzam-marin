@@ -1,0 +1,4 @@
+re-import own export: header issues 0 | row action update | parsed itemCode "ITM-0001" nameEn "Marine Engine Oil 15W-40" costUsd "12" issues 
+reordered header (sellUsd=99 costUsd=12): parsed costUsd 12 sellUsd 99 (expected cost 12 sell 99)
+invalid enums status=ACTIVEX itemType=bogus_type -> action reject status active itemType uncategorized issues 2
+after update: descriptionEn "Keep me" -> "Keep me" | barcode 6221001000001 -> "6221001000001" | targetMargin 45 -> 45 | itemType operating_supplies -> operating_supplies

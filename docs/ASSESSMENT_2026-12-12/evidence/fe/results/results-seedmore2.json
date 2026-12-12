@@ -1,0 +1,50 @@
+{
+ "voucher": {
+  "links": [
+   "/receipts-payments/rp-0001"
+  ],
+  "text": [
+   "USD 12"
+  ]
+ },
+ "transfer": {
+  "f": "New spare parts\nWH-NEW",
+  "t": "Complete engines\nWH-ENG",
+  "it": "none",
+  "links": []
+ },
+ "return": {
+  "n": 36,
+  "url": "http://localhost:3499/sales-returns/sr-0001",
+  "still": 0,
+  "msgs": null,
+  "links": [
+   "/sales-returns/sr-0001"
+  ],
+  "d1": "BUTTON||| ;; BUTTON|Posted invoice|listbox|SI-REF-035/Red Sea Y ;; BUTTON|Receiving warehouse|listbox|Main warehouse/WH-MA ;; INPUT||| ;; BUTTON|||All ;; BUTTON|||Clear ;; INPUT|Return qty — ITM-0005||0 ;; BUTTON|||All ;; BUTTON|||Sellable ;; BUTTON|||Damaged ;; BUTTON|||Quarantine ;; INPUT|Return qty — ITM-0006||0 ;; BUTTON|||All ;; BUTTON|||Sellable ;; BUTTON|||Damaged ;; BUTTON|||Quarantine ;; INPUT|||e.g. wrong part, def ;; TEXTAREA|||Optional ;; BUTTON|||Cancel ;; BUTTON|||Save draft"
+ },
+ "stocktake": {
+  "bl": [
+   "All categories",
+   "All manufacturers",
+   "Cancel",
+   "Create session"
+  ],
+  "url": "http://localhost:3499/stocktaking/stk-0001",
+  "links": [
+   "/stocktaking/stk-0001"
+  ]
+ },
+ "bulk": {
+  "seq": [
+   "Next",
+   "Next",
+   "Next",
+   "Next",
+   "Save preview"
+  ],
+  "links": [
+   "/bulk-price-updates/bpu-0001"
+  ]
+ }
+}

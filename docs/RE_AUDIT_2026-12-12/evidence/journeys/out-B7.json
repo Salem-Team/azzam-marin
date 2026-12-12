@@ -1,0 +1,158 @@
+{
+  "name": "B7",
+  "passed": 17,
+  "total": 18,
+  "results": [
+    {
+      "id": "S1",
+      "step": "empty real workspace: no approval rules",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S2",
+      "step": "without rules a 50% discount posts (no invented rule)",
+      "expected": "posted",
+      "actual": "posted",
+      "pass": true
+    },
+    {
+      "id": "S3",
+      "step": "annex example rules created on explicit action (3)",
+      "expected": 3,
+      "actual": 3,
+      "pass": true
+    },
+    {
+      "id": "S4",
+      "step": "20% discount gate = required",
+      "expected": "required",
+      "actual": "required",
+      "pass": true
+    },
+    {
+      "id": "S5",
+      "step": "post without approval refused",
+      "expected": "throw approval-required",
+      "actual": "throw approval-required",
+      "pass": true
+    },
+    {
+      "id": "S6",
+      "step": "refused post leaves stock 90",
+      "expected": 90,
+      "actual": 90,
+      "pass": true
+    },
+    {
+      "id": "S7",
+      "step": "request needs reason",
+      "expected": "throw approval-reason-required",
+      "actual": "throw approval-reason-required",
+      "pass": true
+    },
+    {
+      "id": "S8",
+      "step": "post while pending refused",
+      "expected": "throw approval-pending",
+      "actual": "throw approval-pending",
+      "pass": true
+    },
+    {
+      "id": "S9",
+      "step": "duplicate request while pending refused",
+      "expected": "throw approval-pending",
+      "actual": "throw approval-pending",
+      "pass": true
+    },
+    {
+      "id": "S10",
+      "step": "post after rejection refused",
+      "expected": "throw approval-required",
+      "actual": "throw approval-required",
+      "pass": true
+    },
+    {
+      "id": "S11",
+      "step": "approve a rejected request refused",
+      "expected": "throw invalid-transition",
+      "actual": "throw invalid-transition",
+      "pass": true
+    },
+    {
+      "id": "S12",
+      "step": "approve twice refused",
+      "expected": "throw invalid-transition",
+      "actual": "throw invalid-transition",
+      "pass": true
+    },
+    {
+      "id": "S13",
+      "step": "cancel approved request refused",
+      "expected": "throw invalid-transition",
+      "actual": "throw invalid-transition",
+      "pass": true
+    },
+    {
+      "id": "S14",
+      "step": "discount raised after approval needs new approval",
+      "expected": "throw approval-required",
+      "actual": "throw approval-required",
+      "pass": true
+    },
+    {
+      "id": "S15",
+      "step": "approved discount posts; stock 80",
+      "expected": "posted/80",
+      "actual": "posted/80",
+      "pass": true
+    },
+    {
+      "id": "S16",
+      "step": "approval request record stamped approver",
+      "expected": "(info)",
+      "actual": "{\"status\":\"approved\",\"approver\":\"Ahmed Azzam\"}",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S17",
+      "step": "PI 3000 USD = 150,000 EGP → approval required (UI gate)",
+      "expected": "required",
+      "actual": "required",
+      "pass": true
+    },
+    {
+      "id": "S18",
+      "step": "UI canPost false",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "S19",
+      "step": "store postPurchaseInvoice refuses unapproved PI above threshold",
+      "expected": "refused",
+      "actual": "posted",
+      "pass": false,
+      "note": "purchase-invoices-store postPurchaseInvoice has no approval gate (only purchase-invoices-hub purchaseInvoiceCanPost in UI); sales gate is store-enforced"
+    },
+    {
+      "id": "S20",
+      "step": "selling-price change with active PRICE-CHG rule",
+      "expected": "(info)",
+      "actual": "items-store/bulk-price-updates/price-lists never call rulesRequiringApproval('selling_price_change') — not gated (DEC-TA2-APW-OPS open; not invented)",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S21",
+      "step": "other operation types gated in stores",
+      "expected": "(info)",
+      "actual": "stock_adjustment, profit_distribution, fiscal_year_close, partner_withdrawal: no store calls rulesRequiringApproval (only discount + PI threshold wired)",
+      "pass": true,
+      "note": "info"
+    }
+  ]
+}

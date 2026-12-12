@@ -1,0 +1,10 @@
+/purchase-invoices/pi-0001
+/purchase-orders/po-0001
+/goods-receipts/gr-0001
+/import-costs/ic-0001
+/containers/ish-0012
+/partners/ptr-0001
+/approvals/arq-0001
+/price-history/ph-0001
+/reports/inventory/periods/2026-06
+/reports/purchasing-import/periods/2026-06

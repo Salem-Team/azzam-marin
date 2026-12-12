@@ -1,0 +1,24 @@
+{
+ "return": {
+  "inv": "SI-REF-035 / Red Sea Yacht Club · 38 ret",
+  "form": "BUTTON||button| ;; BUTTON|Posted invoice|listbox|SI-REF-035/Red Sea Yacht ;; BUTTON|Receiving warehouse|listbox|Main warehouse/WH-MAIN ;; INPUT||date|2026-12-12 ;; BUTTON||button|All ;; BUTTON||button|Clear ;; INPUT|Return qty — ITM-0005|text|0 ;; BUTTON||button|All ;; BUTTON||button|Sellable ;; BUTTON||button|Damaged ;; BUTTON||button|Quarantine ;; INPUT|Return qty — ITM-0006|text|0 ;; BUTTON||button|All ;; BUTTON||button|Sellable ;; BUTTON||button|Damaged ;; BUTTON||button|Quarantine ;; INPUT||text|e.g. wrong part, defecti ;; TEXTAREA||textarea|Optional ;; BUTTON||button|Cancel ;; BUTTON||button|Save draft",
+  "toasts": [
+   "Return saved as draft."
+  ],
+  "url": "/sales-returns/sr-0001",
+  "still": false,
+  "msgs": null,
+  "links": [
+   "/sales-returns/sr-0001"
+  ],
+  "post": [
+   "Return posted — stock and customer account updated."
+  ],
+  "status": "Sales returns SR-2026-0001 Red Sea Yacht Club Posted 12 Dec 2026 Export Copy number Customer credit USD 42 Posted to account Units 1 1 lines Back to stock 1 0 n",
+  "errors": [
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e",
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e"
+  ],
+  "shot": "shots/en6-return.png"
+ }
+}

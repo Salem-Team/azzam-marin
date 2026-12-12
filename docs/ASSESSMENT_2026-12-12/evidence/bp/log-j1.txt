@@ -1,0 +1,63 @@
+PASS S1 purchase request entity | exp="(info)" act="none: no store/route/type for a purchase requisition (grep 'purchase request' finds only a dashboard i18n string)"
+PASS S2 PO leaf retired from active navigation (CR-PURCHASE-INVOICE-02) | exp=false act=false
+PASS S3 PO archive route still exists | exp=true act=true
+PASS S4 PI draft created (origin direct) | exp="draft/direct" act="draft/direct"
+PASS S5 commitment PO auto-created, approved, origin direct_invoice, linked | exp="approved/direct_invoice/linked" act="approved/direct_invoice/linked"
+PASS S6 draft PI: no stock | exp=0 act=0
+PASS S7 draft PI: no supplier balance | exp=0 act=0
+PASS S8 draft PI: AP rows outstanding 0 | exp=0 act=0
+PASS S9 direct PI with duplicate item lines refused | exp="throw duplicate-line-item" act="throw duplicate-line-item"
+PASS S10 direct PI without warehouse refused | exp="throw warehouse-required" act="throw warehouse-required"
+PASS S11 post PI: outstanding 400 (10x20 + 5x40) | exp=400 act=400
+PASS S12 post PI: no stock (stock only via GR) | exp=0 act=0
+PASS S13 post PI: supplier totalPurchases 400 / balance 400 | exp="400/400" act="400/400"
+PASS S14 double post idempotent (totalPurchases 400) | exp=400 act=400
+PASS S15 AP balance rows outstandingUsd 400 | exp=400 act=400
+PASS S16 receivable qty outstanding 15 | exp=15 act=15
+PASS S17 GR1: stock A 6, B 0 | exp="6/0" act="6/0"
+PASS S18 GR1: PO partially_received | exp="partially_received" act="partially_received"
+PASS S19 GR1: PI receivable qty 9 | exp=9 act=9
+PASS S20 duplicate GR submission ignored (A 6) | exp=6 act=6
+PASS S21 over-receipt A 5 > outstanding 4 refused | exp="throw over-receipt" act="throw over-receipt"
+PASS S22 GR2: stock A 10 / B 5 | exp="10/5" act="10/5"
+PASS S23 GR2: PO received; PI cannot receive more | exp="received/false" act="received/false"
+PASS S24 item catalog cost after receipt at 20/40 (cost basis CD-02 open) | exp="(info)" act="A 18 / B 35"
+PASS S25 EGP payment on USD PI refused | exp="throw invoice-currency-mismatch" act="throw invoice-currency-mismatch"
+PASS S26 partial payment: PI outstanding 250, cashbox 4850 | exp="250/4850" act="250/4850"
+PASS S27 over-payment 300 > 250 refused | exp="throw overpayment" act="throw overpayment"
+PASS S28 void PI with payments refused | exp="throw has-payments" act="throw has-payments"
+PASS S29 final payment: PI outstanding 0, bank 2750 | exp="0/2750" act="0/2750"
+PASS S30 supplier totalPayments 400 / balance 0 | exp="400/0" act="400/0"
+PASS S31 cash PI: settlement voucher posted, outstanding 0 | exp="posted/0" act="posted/0"
+PASS S32 cash PI: cashbox 4850-100 = 4750 | exp=4750 act=4750
+PASS S33 cash PI: supplier balance 0 (purchases 500, payments 500) | exp="500/500/0" act="500/500/0"
+PASS S34 cash PI 100 from cashbox holding 50 refused | exp="throw insufficient-funds" act="throw insufficient-funds"
+PASS S35 refused cash PI: stays draft, cashbox 50, supplier purchases 500, no orphan voucher | exp="draft/50/500/0" act="draft/50/500/0"
+PASS S36 cash PI receipt: A 15 | exp=15 act=15
+PASS S37 EGP PI posted outstanding 4000 | exp=4000 act=4000
+PASS S38 balance rows: USD 0 / EGP 4000 | exp="0/4000" act="0/4000"
+FAIL S39 supplier master balance currency-safe (EGP 4000 only, no USD+EGP blend) | exp="not blended" act="blended totalPurchases 4500 (500 USD + 4000 EGP)" | suppliers-store applySupplierPurchasePosting sums amounts across currencies
+PASS S40 unlinked EGP 5000 vs 4000 owed: balance row outstanding 0 | exp=0 act=0
+BLKD S41 supplier advance 1000 EGP visible on balance rows | exp="advance visible" act="not represented (row shows 0; statement shows -1000)" | BLOCKED CD-03 | finance-balances buildSupplierBalanceRows has no supplier credit-surplus field
+PASS S42 statement USD debits 500 / credits 500 / closing 0 | exp="500/500/0" act="500/500/0"
+PASS S43 statement EGP debits 4000 / credits 5000 / closing -1000 | exp="4000/5000/-1000" act="4000/5000/-1000"
+PASS S44 suppliers-hub statement agrees (USD 0 / EGP -1000) | exp="0/-1000" act="0/-1000"
+PASS S45 statement period opening (to 11-10): 400-150 = 250 | exp=250 act=250
+PASS S46 AP aging: no open rows for supplier | exp=0 act=0
+PASS S47 payables report USD outstanding 0 | exp=0 act=0
+PASS S48 purchase report USD view: purchases 500 + 4000/50 = 580 | exp=580 act=580
+PASS S49 purchase report invoiceCount 3 (void excluded) | exp=3 act=3
+PASS S50 purchase report paid (USD view) 500 + 5000/50 = 600 | exp=600 act=600
+PASS S51 purchase report voidCount 1 | exp=1 act=1
+PASS S52 inventory hub: A in 15, B in 5 | exp="15/5" act="15/5"
+PASS S53 inventory value (catalog cost) A 15x18 + B 5x35 = 445 | exp=445 act=445
+PASS S54 pre-void: B 8, supplier USD outstanding 120 | exp="8/120" act="8/120"
+FAIL S55 void of PI whose goods were received: refused, or GR reversed with it (no stock without payable) | exp="consistent" act="voided; stock B stays 8, AP USD 0, commitment PO received" | voidPurchaseInvoice has no GR check; UI shows Void when no payments (purchase-invoice-details-view.tsx:537)
+PASS S56 GR reversal without reason refused | exp="throw reason-required" act="throw reason-required"
+PASS S57 GR reversal: stock A -2, PI receivable qty back to 2 | exp="15/2" act="15/2"
+PASS S58 reverse already-reversed GR refused | exp="throw reversed" act="throw reversed"
+PASS S59 GR with 1 damaged of 4: stock +3 only | exp=11 act=11
+PASS S60 damaged unit: PO line received/outstanding after GR(3 + 1 damaged) | exp="(info)" act="PI receivable qty 1; supplier still billed 160 (no claim/debit-note path; supplier returns are CR-PURCHASE-RETURN-01)"
+PASS S61 legacy PO with posted GR: cancel refused | exp="refused" act="refused"
+PASS S62 dashboard inventory-value (EGP) vs value report x50 (includes seed items if any) | exp="(info)" act="36350 vs 36350"
+== J1: 55/57 passed; 1 blocked

@@ -1,0 +1,7 @@
+pro-rata ownership 3 equal partners: { 'ptr-0003': 33.33, 'ptr-0002': 33.33, 'ptr-0001': 33.33 } sum 99.99
+distribute 100,000 -> allocated sum 100000 leak 0
+duplicate FY distribution (+0.01) refused: duplicate-distribution
+USD 300 distribution -> partner A entitlementToDate 33433.33 (raw USD 99.99 + EGP 33,330 summed? => mixed if ~33429.99)
+schedule accepted: {"ptr-0001":150,"ptr-0002":-50}
+schedule accepted: {"ptr-0001":60,"ptr-ghost":40}
+schedule with effectiveDate 'not-a-date' accepted

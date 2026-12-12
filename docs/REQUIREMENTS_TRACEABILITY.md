@@ -90,7 +90,7 @@
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
 | TA-01-01 | تعريف المشروع | Central ERP platform covering listed operational domains | Platform | PARTIALLY_IMPLEMENTED | Repo inspection | `src/config/navigation.ts`, `src/app/(erp)/**` | Navigation maps most domains; majority modules are placeholders |
-| TA-01-02 | تعريف المشروع | Users & permissions management | Users/RBAC | PARTIALLY_IMPLEMENTED | Repo inspection | `settings/users`, `permissions.ts` | Route shell + nav stubs only |
+| TA-01-02 | تعريف المشروع | Users & permissions management | Users/RBAC | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `/settings/users`, `/settings/users/[id]`, `users-settings-store`, `settings-hub.ts` | Browser-local users + 7 annex roles, role-access preview, user record page; no server auth/RBAC (CR-AUTH-01) |
 | TA-01-03 | تعريف المشروع | Spare parts catalog | Products | IMPLEMENTED | SPARE_PARTS_MARINE_ENGINES_COMPLETION_REPORT.md 2026-12-02 | `/items`, `/spare-parts` | Overlay on CatalogItem; FE persist; no server |
 | TA-01-04 | تعريف المشروع | Marine engines | Engines | IMPLEMENTED | SPARE_PARTS_MARINE_ENGINES_COMPLETION_REPORT.md 2026-12-02 | `/marine-engines`, `marine-engines-store` | Frontend CRUD + SoT links; browser localStorage only |
 | TA-01-05 | تعريف المشروع | Warehouses & inventory | Inventory | PARTIALLY_IMPLEMENTED | WAREHOUSE_TECHNICAL_ANNEX_AUDIT.md 2026-12-02 | warehouses + ledger routes | FE ledger workspace; reports/RBAC/server open |
@@ -102,28 +102,35 @@
 | TA-01-11 | تعريف المشروع | Customer & supplier balances | Finance | VERIFIED (FE) | derived SoT + browser KPIs 2026-12-04 | `/supplier-balances`, `/customer-balances` | Posted docs drive balances; legacy scalars not SoT |
 | TA-01-12 | تعريف المشروع | Import expenses & costs | Import Costs | IMPLEMENTED | remaining-partial report 2026-12-02 | `/import-costs` | Allocate + approve → catalog landed fields |
 | TA-01-13 | تعريف المشروع | Reports & statistics | Reports | PARTIALLY_IMPLEMENTED | inventory/sales/financial packs 2026-12-03 | `/reports/*` | FE selectors; profit honesty limits |
-| TA-01-14 | تعريف المشروع | Backup & restore | Backup | PARTIALLY_IMPLEMENTED | BackupRestoreWorkspace | `/settings/backup` | Browser Excel CSV export/restore (legacy JSON import kept); cloud BLOCKED |
-| TA-01-15 | تعريف المشروع | External device integrations | Hardware | PARTIALLY_IMPLEMENTED | HardwareSettingsWorkspace | `/settings/hardware` | Settings draft only; drivers BLOCKED |
+| TA-01-14 | تعريف المشروع | Backup & restore | Backup | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `/settings/backup`, `backup-hub.tsx`, `browser-backup.ts` | Browser CSV backup/restore + stored-data view + history; daily automatic/server backup BLOCKED (hosting) |
+| TA-01-15 | تعريف المشروع | External device integrations | Hardware | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `/settings/hardware`, `hardware-hub.tsx` | Scanner / invoice printer / barcode printer config + browser scan & print tests; drivers BLOCKED |
 | TA-01-16 | تعريف المشروع | Arabic & English support | i18n | PARTIALLY_IMPLEMENTED | UI/code inspection | `src/i18n/*`, locale providers | Shell/dashboard/suppliers dictionaries; not full module coverage |
 
 ---
 
 ### 4.2 Users, roles & permissions (RBAC)
 
+> **System Settings (2026-12-12, FE only):** all 7 settings pages rebuilt in the dashboard composition (banner, settings tabs, KPI strip, cards, change history linked to `/audit-log/[id]`) with a new user record page `/settings/users/[id]`. Popups: add/edit user, edit numbering sequence, configure device, scanner/print tests, cost-visibility save confirmation, backup restore/demo confirmations. Unit: `settings-hub.test.ts`. Decisions (need client confirmation):
+> - **DEC-SET-USER-DISABLE:** annex §2.1 says "تعطيل أو حذف"; users are only disabled (never hard-deleted) so the audit trail keeps the actor. The signed-in admin cannot demote/disable themself and the last active administrator cannot be disabled or demoted.
+> - **DEC-SET-ROLES-FIXED:** the 7 annex roles are fixed; their screen access comes from `ROLE_PERMISSIONS` and is shown read-only. A role/permission editor (TA-02-01-04/05) is a gap, not delivered.
+> - **Hardware:** an invoice-printer field was added (annex lists Invoice Printer); scale and cash drawer are kept as optional extras outside annex scope.
+> - **Numbering:** prefixes must be unique, 1–6 capitals/digits; lowering the next number needs explicit confirmation. Only purchase orders and goods receipts draw from it today — others are marked "not wired yet".
+> - Limits: browser-local storage, menu filtering is not authorization (CR-AUTH-01), automatic daily backup needs hosting (TA-BK-01).
+
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
-| TA-RBAC-01 | المستخدمون والصلاحيات | Full RBAC for users/roles/permissions | Users/RBAC | NOT_IMPLEMENTED | Repo inspection | `permissions.ts`, `settings/users` | Keys exist for nav filtering only |
-| TA-02-01-01 | 2.1 مدير النظام | Add users | Users | NOT_IMPLEMENTED | Repo inspection | `/settings/users` | Placeholder |
-| TA-02-01-02 | 2.1 مدير النظام | Edit users | Users | NOT_IMPLEMENTED | Repo inspection | `/settings/users` | Placeholder |
-| TA-02-01-03 | 2.1 مدير النظام | Disable/delete users per permissions | Users | NOT_IMPLEMENTED | Repo inspection | `/settings/users` | Placeholder |
-| TA-02-01-04 | 2.1 مدير النظام | Create/manage roles | Roles | NOT_IMPLEMENTED | Repo inspection | `/settings/users` | No role editor |
-| TA-02-01-05 | 2.1 مدير النظام | Assign permissions | Roles | NOT_IMPLEMENTED | Repo inspection | `permissions.ts` | Stub only |
-| TA-02-01-06 | 2.1 مدير النظام | System settings management | Settings | NOT_IMPLEMENTED | Repo inspection | `/settings/*` | All settings pages placeholders |
+| TA-RBAC-01 | المستخدمون والصلاحيات | Full RBAC for users/roles/permissions | Users/RBAC | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `permissions.ts`, `demo-persona-store`, `/settings/users` | Role → screen map shown per role + menu preview; NOT enforced (no server AuthZ, CR-AUTH-01) |
+| TA-02-01-01 | 2.1 مدير النظام | Add users | Users | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `user-form-dialog.tsx`, `users-settings-store` | Add-user popup with validation (email, Arabic name, duplicates) + activity log; browser-local, no password/sign-in |
+| TA-02-01-02 | 2.1 مدير النظام | Edit users | Users | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `user-form-dialog.tsx`, `/settings/users/[id]` | Edit popup from list + record page; field before/after logged; browser-local |
+| TA-02-01-03 | 2.1 مدير النظام | Disable/delete users per permissions | Users | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `users-settings-store` `setSettingsUserStatus` | Disable/enable (history kept); session admin and last active admin protected; delete not offered (DEC-SET-USER-DISABLE) |
+| TA-02-01-04 | 2.1 مدير النظام | Create/manage roles | Roles | NOT_IMPLEMENTED | Settings hub 2026-12-12 | `/settings/users` | 7 fixed annex roles shown with duties + access; no create/edit-role editor (gap) |
+| TA-02-01-05 | 2.1 مدير النظام | Assign permissions | Roles | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `user-form-dialog.tsx`, `/settings/cost-visibility` | Role assignment per user + cost-class visibility per role; per-permission editor not implemented |
+| TA-02-01-06 | 2.1 مدير النظام | System settings management | Settings | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `/settings/*` (7 hubs) | All 7 settings pages dashboard-style, validated, logged; browser-local only |
 | TA-02-01-07 | 2.1 مدير النظام | Access reports & statistics | Reports | NOT_IMPLEMENTED | Repo inspection | `/reports/*` | Placeholder reports |
-| TA-02-01-08 | 2.1 مدير النظام | Monitor main system operations | Audit/Ops | NOT_IMPLEMENTED | Repo inspection | `/audit-log` | Placeholder |
+| TA-02-01-08 | 2.1 مدير النظام | Monitor main system operations | Audit/Ops | PARTIALLY_IMPLEMENTED | Audit hub 2026-12-12 | `/audit-log` | FE-local activity monitoring with review queue; no server monitoring |
 | TA-02-02-01 | 2.2 مدير المخازن | Add products | Products | NOT_IMPLEMENTED | Repo inspection | `/products` | No create flow |
 | TA-02-02-02 | 2.2 مدير المخازن | Edit products per permissions | Products | NOT_IMPLEMENTED | Repo inspection | product detail | Read-only mock detail |
-| TA-02-02-03 | 2.2 مدير المخازن | Receive goods | Goods Receipts | VERIFIED (FE) | Chrome walk-1796737320692 + partial-receive UX 2026-12-08 | `goods-receipts-store`, `goods-receipts-directory` (PO deep-link auto-open) | FE posts ledger; guided UX; role not enforced |
+| TA-02-02-03 | 2.2 مدير المخازن | Receive goods | Goods Receipts | VERIFIED (FE) | Chrome walk-1796737320692 + partial-receive UX 2026-12-08; dashboard hub + receive/edit/reverse popups + `/goods-receipts/[id]` browser walk 2026-12-12 (partial + damaged + edit + reversal, EN/AR) | `goods-receipts-store`, `components/goods-receipts/*`, `lib/purchasing/goods-receipts-hub` (PO deep-link `?po=` auto-open; `?gr=` → record page) | FE posts ledger; header-only edit after posting; quantity corrections via reversal (stock must still be on hand); role not enforced |
 | TA-02-02-04 | 2.2 مدير المخازن | Add stock | Stock | IMPLEMENTED | Unit + ops UI 2026-12-02 | `receiveStock`, `/stock-adjustments` | FE only; role not enforced |
 | TA-02-02-05 | 2.2 مدير المخازن | Issue/stock out | Stock | IMPLEMENTED | Unit + sales + ops UI 2026-12-02 | `issueStock`, sales post | FE only; role not enforced |
 | TA-02-02-06 | 2.2 مدير المخازن | Transfer between warehouses | Transfers | IMPLEMENTED | Unit batch + multi-line UI 2026-12-02 | `transferStockBatch`, `/stock-transfers` | FE snapshot/restore; role not enforced |
@@ -152,8 +159,8 @@
 | TA-02-05-03 | 2.5 قسم المشتريات | Record import operations | Import | NOT_IMPLEMENTED | Repo inspection | import routes | Placeholder |
 | TA-02-05-04 | 2.5 قسم المشتريات | Track shipments | Import | NOT_IMPLEMENTED | Repo inspection | `/import-shipments` | Placeholder (dashboard shipment card is mock display) |
 | TA-02-05-05 | 2.5 قسم المشتريات | Record container data | Import | NOT_IMPLEMENTED | Repo inspection | `/import-shipments` | Placeholder |
-| TA-02-05-06 | 2.5 قسم المشتريات | Record freight/insurance/customs/expenses | Import Costs | NOT_IMPLEMENTED | Repo inspection | `/import-costs` | Placeholder |
-| TA-02-05-07 | 2.5 قسم المشتريات | Allocate import costs to items | Import Costs | NOT_IMPLEMENTED | Repo inspection | `/import-costs` | Placeholder; see §33 |
+| TA-02-05-06 | 2.5 قسم المشتريات | Record freight/insurance/customs/expenses | Import Costs | IMPLEMENTED_UNVERIFIED | `import-costs-workflow.test.ts` + browser 2026-12-11 | `/import-costs/[id]` charges editor | 8 charge kinds incl. admin / clearance / port / local transport; USD or EGP (rate) + reference; FE local |
+| TA-02-05-07 | 2.5 قسم المشتريات | Allocate import costs to items | Import Costs | IMPLEMENTED_UNVERIFIED | unit + browser 2026-12-11 | `/import-costs/[id]` allocation table | Review → approve workflow; see §33 |
 | TA-02-05-08 | 2.5 قسم المشتريات | Track shipment status | Import | NOT_IMPLEMENTED | Repo inspection | `/import-shipments` | Placeholder |
 
 ---
@@ -204,25 +211,25 @@
 
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
-| TA-05-01 | إدارة المخازن والمخزون | Multi-warehouse independent management | Warehouses | PARTIALLY_IMPLEMENTED | Unit + UI; delete `has-stock` guard 2026-12-02 | `warehouses-store`, `/warehouses`, `/warehouses/[id]` | FE persist; no server; see WAREHOUSE_TECHNICAL_ANNEX_AUDIT.md |
+| TA-05-01 | إدارة المخازن والمخزون | Multi-warehouse independent management | Warehouses | PARTIALLY_IMPLEMENTED | Unit + UI; delete `has-stock` guard 2026-12-02; `warehouses-hub.test.ts` + in-app browser EN/AR/mobile 2026-12-12 | `warehouses-store`, `/warehouses`, `/warehouses/[id]`, `warehouses-hub.ts` | FE persist; no server; see WAREHOUSE_TECHNICAL_ANNEX_AUDIT.md. 2026-12-12: dashboard-style hub (KPIs, stock-by-warehouse donut, company in/out flow excluding transfers, operations tiles, register with health/in-out/last movement, needs-attention, recent movements, inter-warehouse transfers, cross-warehouse balances) and record page (profile, stock health, 6-month flow, top items, attention, operations deep-linked with warehouse pre-selected, stock/ledger/transfers/stocktaking/activity tabs). Ledger scoping now by owning warehouse only (no transfer double count) |
 | TA-05-02 | أمثلة للمخازن | Support warehouse types (main/new/used/engines) | Warehouses | PARTIALLY_IMPLEMENTED | UI | `WarehouseKind` + seeds | Illustrative taxonomy |
-| TA-05-03 | عمليات المخزون | Add stock | Inventory | IMPLEMENTED | Unit + ops UI 2026-12-02 | `receiveStock`, `/stock-adjustments` receive | FE localStorage; role not enforced |
-| TA-05-04 | عمليات المخزون | Goods receipt | Inventory | VERIFIED (FE) | Integrated Chrome GR-0013/14/15 2026-12-05 | `goods-receipts-store`, `inventory-purchasing-scenarios.test.ts` | FE; full + partial receive verified in `azzam-chrome-qa` |
-| TA-05-05 | عمليات المخزون | Stock issue | Inventory | IMPLEMENTED | Unit + sales-inventory + ops UI 2026-12-02 | `issueStock`, sales post, `/stock-adjustments` | FE idempotent; no server authz |
-| TA-05-06 | عمليات المخزون | Transfer between warehouses | Transfers | IMPLEMENTED | Batch skipActivity + rollback test 2026-12-03 | `transferStock`/`transferStockBatch`, `/stock-transfers` | Snapshot/restore FE; not server ACID |
-| TA-05-07 | عمليات المخزون | Stock adjustment | Adjustments | IMPLEMENTED | Unit + count UI + stocktaking 2026-12-02 | `/stock-adjustments`, `stocktaking-store` | Count→diff; FE only |
-| TA-05-08 | عمليات المخزون | Periodic stocktaking | Stocktaking | IMPLEMENTED | Unit + cross-module + **Chrome `:3464` STK-0001 Posted** 2026-12-06 | `stocktaking-store`, `stocktaking-reports`, `/stocktaking`, `/dashboard`, `/reports/inventory` | Snapshot→count→approve→post→ledger; FE-local; see FINAL_ANNEX_COMPLIANCE_AND_IMPLEMENTATION_REPORT |
-| TA-05-09 | عمليات المخزون | Surprise stocktaking | Stocktaking | IMPLEMENTED | Unit + cross-module + reports + Chrome engine parity 2026-12-04 | same engine, `kind=surprise` | Same limitations as TA-05-08 |
-| TA-05-10 | عمليات المخزون | Item movement history | Movements | IMPLEMENTED | Unit + ops UI + deep-link itemId/warehouse 2026-12-04 | `/stock-movements`, `inventory-operations`, item inventory panel | Ledger list + KPIs; FE persist |
+| TA-05-03 | عمليات المخزون | Add stock | Inventory | IMPLEMENTED | Unit + ops UI 2026-12-02 | `receiveStock`, `/stock-adjustments` receive | FE localStorage; role not enforced 2026-12-12: `/stock-adjustments` dashboard hub + brand operation popup (`stock-op-dialog.tsx`, `?mode=&warehouseId=` deep link); `stock-adjustments-hub.test.ts`. |
+| TA-05-04 | عمليات المخزون | Goods receipt | Inventory | VERIFIED (FE) | Integrated Chrome GR-0013/14/15 2026-12-05; reversal posts `goods-receipt-reversal` adjustment movements (unit tests 2026-12-12) | `goods-receipts-store`, `goods-receipts-store.test.ts`, `goods-receipts-hub.test.ts`, `inventory-purchasing-scenarios.test.ts` | FE; full + partial receive verified in `azzam-chrome-qa` |
+| TA-05-05 | عمليات المخزون | Stock issue | Inventory | IMPLEMENTED | Unit + sales-inventory + ops UI 2026-12-02 | `issueStock`, sales post, `/stock-adjustments` | FE idempotent; no server authz 2026-12-12: issue mode in `/stock-adjustments` popup (available-qty guard unchanged). |
+| TA-05-06 | عمليات المخزون | Transfer between warehouses | Transfers | IMPLEMENTED | Batch skipActivity + rollback test 2026-12-03 | `transferStock`/`transferStockBatch`, `/stock-transfers` | Snapshot/restore FE; not server ACID 2026-12-12: `/stock-transfers` hub + transfer popup (`?from=`/`?to=`) + document page `/stock-transfers/[id]` (lines, paired legs, activity); `stock-transfers-hub.test.ts`. |
+| TA-05-07 | عمليات المخزون | Stock adjustment | Adjustments | IMPLEMENTED | Unit + count UI + stocktaking 2026-12-02 | `/stock-adjustments`, `stocktaking-store` | Count→diff; FE only 2026-12-12: adjustment mode in brand popup; register/charts in `/stock-adjustments` hub; balance-after inferred from ledger. |
+| TA-05-08 | عمليات المخزون | Periodic stocktaking | Stocktaking | IMPLEMENTED | Unit + cross-module + **Chrome `:3464` STK-0001 Posted** 2026-12-06 | `stocktaking-store`, `stocktaking-reports`, `/stocktaking`, `/dashboard`, `/reports/inventory` | Snapshot→count→approve→post→ledger; FE-local; see FINAL_ANNEX_COMPLIANCE_AND_IMPLEMENTATION_REPORT 2026-12-12: `/stocktaking` hub (pipeline, periodic vs surprise, variance by WH), brand create popup, session page banner; workflow logic unchanged; `stocktaking-hub.test.ts`. |
+| TA-05-09 | عمليات المخزون | Surprise stocktaking | Stocktaking | IMPLEMENTED | Unit + cross-module + reports + Chrome engine parity 2026-12-04 | same engine, `kind=surprise` | Same limitations as TA-05-08 2026-12-12: surprise kind tile in create popup; periodic vs surprise card on hub. |
+| TA-05-10 | عمليات المخزون | Item movement history | Movements | IMPLEMENTED | Unit + ops UI + deep-link itemId/warehouse 2026-12-04 | `/stock-movements`, `inventory-operations`, item inventory panel | Ledger list + KPIs; FE persist 2026-12-12: `/stock-movements` hub + movement record page `/stock-movements/[id]` (balance before/after, paired transfer leg, other movements of item, activity); `stock-movements-hub.test.ts`. |
 | TA-05-11 | عمليات المخزون | Current balance per warehouse | Inventory | PARTIALLY_IMPLEMENTED | Unit + SoT helper + UI | `inventory-stock-store`, `item-on-hand` | Unified display; reserved marked not tracked 2026-12-04 |
 | TA-05-12 | تقارير المخزون | Qty per item | Reports/Inventory | IMPLEMENTED | Unit + UI 2026-12-02 | `inventory-reports`, `/reports/inventory` | Ledger-only; FE persist; +adjustments/purchase-receipts tabs 2026-12-03 |
 | TA-05-13 | تقارير المخزون | Current inventory value | Reports/Inventory | PARTIALLY_IMPLEMENTED | Unit + UI | catalog cost × ledger | Honest estimate; not accounting valuation |
-| TA-05-14 | تقارير المخزون | Low stock items | Inventory | IMPLEMENTED | Unit + `/low-stock` DateRange/Import/Export/WH 2026-12-04 | `buildLowStockReport`, `low-stock-directory` | WH-scoped ledger; browser QA AR |
+| TA-05-14 | تقارير المخزون | Low stock items | Inventory | IMPLEMENTED | Unit + `/low-stock` DateRange/Import/Export/WH 2026-12-04 | `buildLowStockReport`, `low-stock-directory` | WH-scoped ledger; browser QA AR 2026-12-12: `/low-stock` dashboard hub (`low-stock-hub.tsx`, severity/WH/top-shortage cards, coverage + days of cover); `low-stock-hub.test.ts`. |
 | TA-05-15 | تقارير المخزون | Slow-moving items | Reports | IMPLEMENTED | Unit + UI + link from `/low-stock` 2026-12-04 | slow-moving report | Configurable inactivity |
 | TA-05-16 | تقارير المخزون | Best-selling items | Reports | IMPLEMENTED | Report + sales-inventory tests 2026-12-02 | inventory-reports + sales stores | FE net sold; not server history |
 | TA-05-17 | تقارير المخزون | Fast-moving items | Reports | IMPLEMENTED | Unit + UI | fast-moving report | Issue vs outbound modes |
 | TA-05-18 | تقارير المخزون | Stock movement reports | Reports | IMPLEMENTED | Unit + UI | movement report | Adjustment balance-after null |
-| TA-05-19 | تقارير المخزون | Inter-warehouse transfer reports | Reports | IMPLEMENTED | Unit + UI | transfer report | Paired complete/incomplete |
+| TA-05-19 | تقارير المخزون | Inter-warehouse transfer reports | Reports | IMPLEMENTED | Unit + UI | transfer report | Paired complete/incomplete 2026-12-12: transfers hub routes/trend + transfer document pages. |
 
 ---
 
@@ -231,7 +238,7 @@
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
 | TA-06-00 | إدارة المشتريات والاستيراد | Full purchase/import cycle | Purchasing | VERIFIED (FE) | Integrated Chrome PO→GR→PI→PAY 2026-12-05 | purchasing routes + stores | FE cycle verified; import shipment depth separate; no server |
-| TA-06-01-UX | 6.1 + CR-PI-02 | PO active employee workflow retired | Purchasing | IMPLEMENTED (FE UX) | Chrome + `purchase-invoice-unified-workflow.test.ts` | Nav `retired`, `/purchase-invoices` primary, legacy `/purchase-orders` archive | Commitment PO retained under direct PI; see `PURCHASE_INVOICE_UNIFIED_WORKFLOW_REPORT.md`. 2026-12-11: `/purchase-invoices` rebuilt as dashboard hub (banner, 6 KPIs in EGP base, purchases trend, payment-status donut, AP aging, filtered table, quick actions, due/overdue list) and `/purchase-invoices/[id]` record page (KPIs, process stepper draft→approval→posted→received→paid, lines with received qty, payments, receipts, activity, void with confirm); `purchase-invoices-hub.ts` + test **2026-12-11 (add/edit popup):** create popup redesigned (brand modal, 4-step wizard, live summary + TA2-APW approval hint); draft **edit** for direct (`updateDirectPurchaseInvoiceDraft` + receipt-safe commitment-PO sync `syncDirectInvoiceCommitmentOrder`) and matched (`updatePurchaseInvoiceDraft`, qty ≤ received−invoiced) invoices; Edit actions in list row + record banner; activity logged with actor + ISO time; `purchase-invoice-draft-edit.test.ts`. FE-local only. |
+| TA-06-01-UX | 6.1 + CR-PI-02 | PO active employee workflow retired | Purchasing | IMPLEMENTED (FE UX) | Chrome + `purchase-invoice-unified-workflow.test.ts` | Nav `retired`, `/purchase-invoices` primary, legacy `/purchase-orders` archive | Commitment PO retained under direct PI; see `PURCHASE_INVOICE_UNIFIED_WORKFLOW_REPORT.md`. 2026-12-11: `/purchase-invoices` rebuilt as dashboard hub (banner, 6 KPIs in EGP base, purchases trend, payment-status donut, AP aging, filtered table, quick actions, due/overdue list) and `/purchase-invoices/[id]` record page (KPIs, process stepper draft→approval→posted→received→paid, lines with received qty, payments, receipts, activity, void with confirm); `purchase-invoices-hub.ts` + test **2026-12-11 (add/edit popup):** create popup redesigned (brand modal, 4-step wizard, live summary + TA2-APW approval hint); draft **edit** for direct (`updateDirectPurchaseInvoiceDraft` + receipt-safe commitment-PO sync `syncDirectInvoiceCommitmentOrder`) and matched (`updatePurchaseInvoiceDraft`, qty ≤ received−invoiced) invoices; Edit actions in list row + record banner; activity logged with actor + ISO time; `purchase-invoice-draft-edit.test.ts`. FE-local only. **2026-12-12 — CR-PI-03 (owner request: "purchase orders become purchase invoices across the whole system"):** `/purchase-orders` now redirects to `/purchase-invoices`; `/purchase-orders/[id]` resolves to the purchase invoice that carries the order (`purchase-document-ref.ts` → `purchaseInvoiceForOrder` / `purchaseDocumentRef`), or offers "Create purchase invoice" when a legacy order has none. Goods receipts, shipments, containers, import costs, supplier hub/record (Orders tab removed, PO column removed from invoices tab, duplicate order rows dropped from recent docs / activity), item purchase history, supplier price history (orders with a posted invoice no longer duplicate the invoice prices), purchasing and inventory reports, and the dashboard shortcut show and link the invoice number; labels renamed EN/AR. The PO record remains the internal commitment that anchors receiving, shipments and stock, so §6.1 data (number, supplier, date, currency + FX snapshot, lines, qty, prices, total, status) is still stored. **Conflict:** Annex 01 §6.1 lists the purchase order as a user-facing document; this CR hides it — owner sign-off on CR-PI-03 required. FE-local only; not VERIFIED (no UAT). |
 | TA-06-01-01 | 6.1 أمر الشراء | PO number | Purchasing | IMPLEMENTED | Unit + acceptance | `allocateDocumentNumber`, `purchase-orders-store` | Settings-backed FE numbering; employee create via PI commitment |
 | TA-06-01-02 | 6.1 أمر الشراء | Supplier on PO | Purchasing | IMPLEMENTED | Unit + acceptance | PO create + supplier link | Active supplier required |
 | TA-06-01-03 | 6.1 أمر الشراء | Purchase date | Purchasing | IMPLEMENTED | Unit tests | `orderDate` | — |
@@ -248,7 +255,7 @@
 | TA-06-02-05 | 6.2 متابعة الشحنة | Ship date | Import | IMPLEMENTED | shipDate on store/form/detail + status UI | `import-shipments-store`, closure test | FE-local |
 | TA-06-02-06 | 6.2 متابعة الشحنة | ETA | Import | IMPLEMENTED_UNVERIFIED | expectedArrivalDate | form + details | FE |
 | TA-06-02-07 | 6.2 متابعة الشحنة | Shipment status | Import | IMPLEMENTED_UNVERIFIED | status enum + UI 2026-12-03 | `/import-shipments/[id]` | Dashboard mock still separate |
-| TA-06-03-01 | 6.3 توزيع تكاليف الاستيراد | Record goods value / freight / insurance / customs / admin / other | Import Costs | IMPLEMENTED | import-costs-store + tests 2026-12-02 | `/import-costs` | Charge kinds freight/customs/insurance/other; FE local |
+| TA-06-03-01 | 6.3 توزيع تكاليف الاستيراد | Record goods value / freight / insurance / customs / admin / other | Import Costs | IMPLEMENTED | import-costs-store + tests 2026-12-02; workflow tests 2026-12-11 | `/import-costs`, `/import-costs/[id]` | Goods value from shipment lines; charge kinds freight / insurance / customs / clearance / port / local transport / admin / other (2026-12-11); FE local |
 | TA-06-03-02 | 6.3 توزيع تكاليف الاستيراد | Allocate costs to items for final unit cost | Import Costs | IMPLEMENTED | `import-landed-cost.test.ts` 2026-12-02 | `approveImportCostAllocation` → `lastLandedCost*` | Value/qty/weight/manual; does not rewrite PO unit price |
 
 ---
@@ -286,26 +293,36 @@
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
 | TA-09-00 | إدارة المبيعات | Full sales cycle | Sales | VERIFIED (FE) | Integrated Chrome SI→issue→RCT→SR 2026-12-05 | quote→invoice→stock→return→AR | FE cycle Chrome-verified; email/WA BLOCKED |
-| TA-09-01-01 | 9.1 عروض الأسعار | Create quotation | Quotations | IMPLEMENTED_UNVERIFIED | quotations-store.test.ts 2026-12-03 | `/quotations`, `quotations-store` | Draft create + lifecycle |
-| TA-09-01-02 | 9.1 عروض الأسعار | Add items/qty/prices & totals | Quotations | IMPLEMENTED_UNVERIFIED | quotations UI + store 2026-12-03 | directory modal + `quotationTotal` | Draft edit wired |
+| TA-09-01-01 | 9.1 عروض الأسعار | Create quotation | Quotations | IMPLEMENTED_UNVERIFIED | quotations-store.test.ts 2026-12-03 | `/quotations`, `quotations-store` | Draft create + lifecycle · 2026-12-12: dashboard hub + record page + add/edit dialog (quotations-hub.test.ts; demo QT-2026-0001 draft→sent→accepted→SI-2026-0001) |
+| TA-09-01-02 | 9.1 عروض الأسعار | Add items/qty/prices & totals | Quotations | IMPLEMENTED_UNVERIFIED | quotations UI + store 2026-12-03 | directory modal + `quotationTotal` | Draft edit wired · 2026-12-12: dashboard hub + record page + add/edit dialog (quotations-hub.test.ts; demo QT-2026-0001 draft→sent→accepted→SI-2026-0001) |
 | TA-09-01-03 | 9.1 عروض الأسعار | Generate PDF | Quotations | IMPLEMENTED | client PDF download 2026-12-06 | `quotation-pdf.ts` + quotations directory | Browser-generated PDF blob; not email/WA |
-| TA-09-01-04 | 9.1 عروض الأسعار | Send via WhatsApp | Quotations | BLOCKED | AMB-02 | — | No delivery gateway; do not fake send |
-| TA-09-01-05 | 9.1 عروض الأسعار | Send via email | Quotations | BLOCKED | AMB-02 | — | No delivery gateway; do not fake send |
+| TA-09-01-04 | 9.1 عروض الأسعار | Send via WhatsApp | Quotations | PARTIAL | send dialog 2026-12-12 | `quotation-record-view` SendDialog | wa.me link opens the user's own WhatsApp with prefilled text; no gateway, no delivery confirmation (AMB-02 still open) |
+| TA-09-01-05 | 9.1 عروض الأسعار | Send via email | Quotations | PARTIAL | send dialog 2026-12-12 | `quotation-record-view` SendDialog | mailto opens the user's own mail app; PDF attached manually; no gateway (AMB-02 still open) |
 | TA-09-02-01 | 9.2 فواتير البيع | Cash sale | Invoices | IMPLEMENTED_UNVERIFIED | sales-inventory.test.ts 2026-12-03 | post + settlement receipt | Cash → cashbox receipt. 2026-12-11: post confirm states stock + cashbox effect; record page Payments tab shows the settlement voucher |
 | TA-09-02-02 | 9.2 فواتير البيع | Credit sale | Invoices | VERIFIED (FE) | SI-2026-0002 Chrome 2026-12-05 | paymentMethod credit | Credit + AR; receipt separate |
 | TA-09-02-03 | 9.2 فواتير البيع | Bank transfer sale | Invoices | IMPLEMENTED_UNVERIFIED | sales-invoices-store settle 2026-12-03 | bank_transfer → bank receipt | Uses active bank account. 2026-12-11: same confirm + Payments tab as cash |
 | TA-09-02-04 | 9.2 فواتير البيع | Invoice with customer/items/qty/prices/totals | Invoices | VERIFIED (FE) | SI create/post Chrome 2026-12-05; hub + record page EN/AR in-app browser 2026-12-11 | create/edit/post | Draft edit + stock on post. 2026-12-11: dashboard-style hub (KPIs, sales/collections trend, payment mix, open-invoice aging, top customers, filtered table/export) and record page `/sales-invoices/[id]` (progress, amounts, customer, payments, returns eligibility, stock movements, estimate profitability, activity). Form shows live totals, warehouse availability and the discount approval rule. No tax field — Annex wording “وفق إعدادات النظام” has no tax setting in scope |
-| TA-09-03-01 | 9.3 مرتجعات المبيعات | Record return | Returns | VERIFIED (FE) | SR-2026-0002 Chrome 2026-12-05 | `/sales-returns`, store | Against posted invoice |
-| TA-09-03-02 | 9.3 مرتجعات المبيعات | Restock per approved condition | Returns/Inventory | VERIFIED (FE) | SR sellable +2 Chrome 2026-12-05 | sellable vs damaged | Damaged skips stock |
-| TA-09-03-03 | 9.3 مرتجعات المبيعات | Update stock qty | Returns/Inventory | VERIFIED (FE) | item-003 15→17 Chrome 2026-12-05 | postSalesReturn | Ledger receive sellable |
-| TA-09-03-04 | 9.3 مرتجعات المبيعات | Update customer account | Returns/AR | VERIFIED (FE) | surplus USD 100 Chrome 2026-12-05 | return credits in outstanding | FE projection only |
-| TA-09-03-05 | 9.3 مرتجعات المبيعات | Record financial impact | Returns/Finance | IMPLEMENTED | financialCreditAmount on post + AR | `sales-returns-store`, returns directory credit col | FE AR credit snapshot; not GL CN |
+| TA-09-03-01 | 9.3 مرتجعات المبيعات | Record return | Returns | VERIFIED (FE) | SR-2026-0002 Chrome 2026-12-05 | `/sales-returns`, store | Against posted invoice · 2026-12-12: rebuilt hub `/sales-returns` + record `/sales-returns/[id]` + add/edit dialog; sales-returns-hub.test.ts; demo SR-2026-0001 posted (sellable +3 only, outstanding 1,325→1,271) |
+| TA-09-03-02 | 9.3 مرتجعات المبيعات | Restock per approved condition | Returns/Inventory | VERIFIED (FE) | SR sellable +2 Chrome 2026-12-05 | sellable vs damaged | Damaged skips stock · 2026-12-12: rebuilt hub `/sales-returns` + record `/sales-returns/[id]` + add/edit dialog; sales-returns-hub.test.ts; demo SR-2026-0001 posted (sellable +3 only, outstanding 1,325→1,271) |
+| TA-09-03-03 | 9.3 مرتجعات المبيعات | Update stock qty | Returns/Inventory | VERIFIED (FE) | item-003 15→17 Chrome 2026-12-05 | postSalesReturn | Ledger receive sellable · 2026-12-12: rebuilt hub `/sales-returns` + record `/sales-returns/[id]` + add/edit dialog; sales-returns-hub.test.ts; demo SR-2026-0001 posted (sellable +3 only, outstanding 1,325→1,271) |
+| TA-09-03-04 | 9.3 مرتجعات المبيعات | Update customer account | Returns/AR | VERIFIED (FE) | surplus USD 100 Chrome 2026-12-05 | return credits in outstanding | FE projection only · 2026-12-12: rebuilt hub `/sales-returns` + record `/sales-returns/[id]` + add/edit dialog; sales-returns-hub.test.ts; demo SR-2026-0001 posted (sellable +3 only, outstanding 1,325→1,271) |
+| TA-09-03-05 | 9.3 مرتجعات المبيعات | Record financial impact | Returns/Finance | IMPLEMENTED | financialCreditAmount on post + AR | `sales-returns-store`, returns directory credit col | FE AR credit snapshot; not GL CN · 2026-12-12: rebuilt hub `/sales-returns` + record `/sales-returns/[id]` + add/edit dialog; sales-returns-hub.test.ts; demo SR-2026-0001 posted (sellable +3 only, outstanding 1,325→1,271) |
 
 ---
 
 ### 4.10 Accounting & finance
 
 > **Finance hub UI (2026-12-11, FE only):** `/finance`, `/cashboxes`, `/bank-accounts`, `/receipts-payments`, `/customer-balances`, `/supplier-balances` rebuilt in the dashboard composition (navy banner, 6-KPI strip, section navigator, chart + table cards). New record pages: `/cashboxes/[id]`, `/bank-accounts/[id]` (statements), `/receipts-payments/[id]` (voucher with post / confirmed void). Selectors in `src/lib/finance-hub.ts` apply TA2-CFM rules: per-currency closing = opening + in − out; transfers excluded; partner capital classed as financing; opening balances explicitly classed; voided vouchers net against their original side. Browser-local projections — no server ledger, GL, or bank feed is claimed.
+
+> **Containers module UI (2026-12-12, FE only):** `/containers` rebuilt as a dashboard-style hub (banner; 6 KPIs: active, on the water, port & customs, delayed, goods value + import charges, received + on-time %; 9-stage pipeline (TA2-CSM-02 order) that filters the register; expected vs arrived chart; arrival watch (delayed + upcoming); container register with stage-group tabs, search, document export; supplier shipments; cost by container; received vs expected). Header Import is an honest "not available" dialog; Export is CSV of the period. Add/edit popup `src/components/containers/container-form-dialog.tsx`: supplier + PO (with "Load PO lines" from open PO quantities; EGP POs converted with the PO's own FX snapshot), carrier, B/L, ISO 6346 container-number soft check + duplicate warning, seal, vessel, origin/destination, departure/ETA/actual dates with ordering checks, starting stage limited to pre-arrival stages (`INITIAL_STAGES`), contents editor, live summary (units, gross weight, planned transit, goods value) and a save checklist; unsaved-changes + cross-tab stale guards; contents/PO locked once stock is posted. New record page `/containers/[id]`: all 14 TA2-CSM-01 profile fields (customs status derived from stage), route & schedule with voyage progress, 9-step stage tracker, status history with dates/notes/actor (TA2-CSM-02-02), contents with expected / received / short / landed unit cost (TA2-CSM-03), cost breakdown by type with total, per-unit and per-item cost and worksheet link (TA2-CSM-04), receive into warehouse (direct import receipt or GR draft for PO-linked), related document references, and profitability with cost shown and revenue/COGS/margin/remaining stock marked pending `DEC-TA2-CSM-TRACE`. Stage moves use `advanceImportShipmentStage` (forward only, no lifecycle skip, received/closed need posted stock); posting a direct receipt records "Received in warehouse". **Implementation proposal (UI-level, needs client confirmation under `DEC-TA2-CSM-WF`):** closing is blocked while an existing import-cost worksheet is not approved. Gaps: damaged quantities (TA2-CSM-03-07) are not captured; container file attachments need CR-DOC-01; nothing is server-enforced.
+
+> **Import costs add/edit popup (2026-12-12, FE only):** worksheets are created and edited in one brand popup (`src/components/import-costs/import-cost-form-dialog.tsx`), opened from the hub ("New worksheet", awaiting-shipment "Start", `?shipment=` deep link), from the draft row's Edit action in the worksheet table, and from the record page (banner Edit + charges card). It covers TA-02-05-06 / TA-06-03-01 / TA2-CSM-04 (8 charge kinds with quick-add, reference, USD/EGP with an exchange rate prefilled from the latest rate) and §33 (default method tiles, per-charge method, manual split with a balance check and split-by-value, plus a live landed-cost preview: goods, charges, uplift, average per unit, mix by charge type, largest line shares, and the allocation error shown as it happens). A pre-submit checklist gates "Save & submit"; "Save draft" keeps a draft. It has an unsaved-changes guard, a cross-tab stale guard (`useStaleFormGuard`) and Ctrl+Enter. Editing is draft-only. The record page is now read-only, with one editing path. Default charge-type labels stay bilingual on save. Tests: `src/components/import-costs/import-cost-draft.test.ts` (4/4). Not server-enforced. Approval is still not wired to TA2-APW.
+
+> **Import shipments UI (2026-12-12, FE only):** `/import-shipments` rebuilt as a dashboard-style hub (banner + date range, Import = honest "not available" dialog, Export = CSV of the filtered set; 6 KPIs: shipments, in transit, at port/customs, delayed, goods value, received; shipments-by-stage donut (TA2-CSM-06-01); arrivals schedule expected vs arrived (TA2-CSM-06-02); tracking pipeline; register with status tabs/search/document export; arrivals watch delayed/upcoming (TA2-CSM-06-03); shipments by supplier (TA2-CSM-06-08); tracking log). New add/edit popup (supplier/PO with "load outstanding PO lines", container/seal/B/L/vessel/carrier/ports per §6.2, ship date/ETA/actual with ETA ≥ ship-date validation, initial stage, contents, notes, live summary + checklist). Record page `/import-shipments/[id]`: 9-stage Annex 02 tracker, profile incl. derived customs status (TA2-CSM-01-11), route & voyage progress, tracking history with actor + note, contents with expected/received/variance (TA2-CSM-03-06), receiving (GR for PO-linked, direct post otherwise), costing summary linking to `/import-costs`, honest profitability block (`DEC-TA2-CSM-TRACE`). **`DEC-TA2-CSM-MAP` (FE proposal):** Annex 02 stages stored as `stage` and mapped onto lifecycle status in `src/lib/import-shipment-stages.ts` (factory/preparing→draft, in transit→in_transit, port/customs→arrived, cleared/arrived/received→cleared, closed→closed); forward-only, no status skipping, received/closed require posted stock; cancel needs a reason and is blocked after receipt; contents/PO locked after stock posting. Tests `src/lib/import-shipment-stages.test.ts` (6/6). Known gaps: damaged/missing qty (TA2-CSM-03-07) not captured; related documents are free-text notes only (no file attachments); shipment currency fixed to USD like import costs; workflow not configurable (TA2-CSM-02-04 documented fixed process).
+
+> **Containers UI (2026-12-12, FE only):** `/containers` rebuilt as a dashboard-style page over the same shipment records (`src/components/import-shipments/containers-overview.tsx`): 6 KPIs (containers, on the water, in customs, import charges, avg. transit, on-time rate), container board cards grouped Active / On the water / At port-customs / Received / All with search (TA2-CSM-06-01), cost by container goods vs charges with uplift (TA2-CSM-06-04/05), honest profitability block (TA2-CSM-06-06, `DEC-TA2-CSM-TRACE`), item quantities by container (TA2-CSM-06-07), received vs expected (TA2-CSM-06-09), delayed containers (TA2-CSM-06-03), CSV export of the period. Cost figures hidden for personas without `item_cost` visibility. Replaces `containers-summary-workspace.tsx`.
+
+> **Import costs UI (2026-12-11, FE only):** `/import-costs` rebuilt as a dashboard-style hub (banner, 6 KPIs: worksheets, awaiting review, approved, charges, goods value, landed uplift; charges-by-type donut; goods vs charges trend with uplift %; costing workflow pipeline; worksheet table with status tabs, search, document export; shipments awaiting costing; cost by shipment (TA2-CSM-06-04/05); allocation log). Header Import is an honest "not available" dialog; Export is CSV of the filtered set. New record page `/import-costs/[id]`: shipment profile (§6.2), cost structure, allocation record, charges editor (8 kinds, USD/EGP with rate, reference, per-charge method), manual shares with balance check, live/frozen allocation per item, receive & stock actions, and the review workflow (submit → return with reason / approve → catalog landed cost). `?shipment=` deep links open the shipment's worksheet or start one. Cost visibility (TA2-CVP `item_cost`) hides the module for restricted demo personas — UI masking only. Selectors: `src/lib/import-costs-overview.ts`; tests `src/lib/import-costs-workflow.test.ts` (5/5). Known limits: approval is not wired to the TA2-APW rule engine (no `import_cost` operation type yet); allocation does not update WAC/stock valuation or post GL; one worksheet per shipment.
 
 > **Fiscal years UI (2026-12-11, FE only):** `/fiscal-years` rebuilt in the same composition (current FY KPIs, monthly sales vs purchases for the current FY, fiscal calendar with progress, all-years table + CSV export, create dialog with suggested contiguous period and live length / range validation). New record page `/fiscal-years/[id]`: per-FY results (posted sales / purchases / receipts / payments per currency; USD gross-profit estimate — no net profit, DEC-TA2-GL-01), per-currency cash position, pre-closing checklist (TA2-FYC-03: drafts dated in FY, year not ended, earlier FY still open, cash reconciliation, missing cost/FX, next FY for carry-forward), live vs frozen closing snapshot, opening balances with closing-vs-opening variance (TA2-FYC-02-03), audit trail with actor + datetime, and a confirmed close dialog (explicit acknowledgement; warnings carried, not blocking, while `DEC-TA2-FY-CLOSE` is pending). Selectors: `src/lib/fiscal-year-hub.ts` (+ tests). Known limits: the snapshot captures balances at the moment of closing, not back-dated to FY end; partner capital total is stored without a currency split; import charges are not reported per FY (no currency on import-cost records); the shared `fiscalYear` date preset is still a fixed Jul–Jun range, not read from the FY master (TA2-FY-AC-04 gap).
 
@@ -330,12 +347,12 @@
 
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
-| TA-11-01 | تقارير المبيعات | Daily/weekly/monthly/yearly sales reports | Reports | PARTIALLY_IMPLEMENTED | sales reports workspace 2026-12-03 | `/reports/sales` | From posted invoices; FE |
-| TA-11-02 | تقارير المبيعات | Sales by customer / by item | Reports | PARTIALLY_IMPLEMENTED | sales reports 2026-12-03 | `/reports/sales` | Grouped selectors; FE |
-| TA-11-03 | تقارير الأرباح | Sales total, COGS, gross profit, net profit | Reports | PARTIALLY_IMPLEMENTED | profitability-math + by item/customer views 2026-12-07; tests pass | `/reports/profit`, `profitability-math.ts`, `profit-reports.ts` | Gross + margin% + markup%; docs/items/customers; AR separate; **net** unavailable; no exact supplier profit; not FIFO/WAC |
-| TA-11-04 | تقارير المخزون | Inventory value, low/slow/fast, movements, warehouse balances | Reports | PARTIALLY_IMPLEMENTED | Gap closure 2026-12-02 | `/reports/inventory` | Best-seller blocked; FE-only |
+| TA-11-01 | تقارير المبيعات | Daily/weekly/monthly/yearly sales reports | Reports | PARTIALLY_IMPLEMENTED | 2026-12-11 dashboard-style hub + period drill-down; `sales-reports-hub.test.ts` (ISO-week keys, gross→net, returns) | `/reports/sales`, `/reports/sales/periods/[key]` (`YYYY-MM-DD` · `YYYY-Www` · `YYYY-MM` · `YYYY`), `src/lib/sales-reports-hub.ts`, `src/components/reports/sales/*` | Daily/weekly/monthly/yearly toggle; period page with prev/next + vs-previous deltas; FY filter (TA2-FY-AC-04); USD/EGP at document-date rate, no-rate docs excluded + counted. Browser-local FE projection — no backend/server reporting |
+| TA-11-02 | تقارير المبيعات | Sales by customer / by item | Reports | PARTIALLY_IMPLEMENTED | 2026-12-11 customer + item drill-down pages; unit tests reconcile by-customer/by-item to totals | `/reports/sales/customers/[id]`, `/reports/sales/items/[id]`, `sales-report-tables.tsx` | Gross, discounts, returns, net, share, units; estimated gross profit (TA2-PFI-01/02, masked by TA2-CVP; incomplete cost → not shown); customer outstanding shown apart from profit (TA2-PFI-02-04); credit ≠ cash (TA2-CFM-01). FE only |
+| TA-11-03 | تقارير الأرباح | Sales total, COGS, gross profit, net profit | Reports | PARTIALLY_IMPLEMENTED | 2026-12-12 dashboard-style hub + item/customer/period/category/brand drill-downs; `profit-reports-hub.test.ts` 8/8 incl. reconciliation with sales hub; browser EN/AR demo (net 46,777 / GP 18,452 / 39.4% = sales hub) | `/reports/profit` (+`items/[id]`,`customers/[id]`,`periods/[key]`,`categories/[id]`,`brands/[id]`), `/reports/profitability-dashboard`, `profit-reports-hub.ts`, `components/reports/profit/*` | Same line source as sales hub (TA2-PFI-01/02); margin ≠ markup; COGS/GP null when cost incomplete + coverage %; **net profit unavailable** (no expense data); supplier/container profit estimate/unavailable; profit masking TA2-CVP; Fix-cost via item edit popup; FE only, not FIFO/WAC |
+| TA-11-04 | تقارير المخزون | Inventory value, low/slow/fast, movements, warehouse balances | Reports | PARTIALLY_IMPLEMENTED | 2026-12-12 dashboard-style hub + item/warehouse/period drill-downs; `inventory-reports-hub.test.ts` 10/10; browser EN/AR demo | `/reports/inventory` (+`items/[id]`,`warehouses/[id]`,`periods/[key]`), `inventory-reports-hub.ts`, `components/reports/inventory/*` | Opening+flows=closing ledger replay; low/slow/fast/best-seller/movements/transfers/stocktaking; value = catalog cost × qty **estimate** (no WAC/FIFO); cost masking TA2-CVP; add/edit popups reuse item, warehouse, transfer, stock-op, stocktaking dialogs; FE only |
 | TA-11-05 | التقارير المالية | Customer/supplier statements, cash/bank movement, aging | Reports | VERIFIED (FE) | Chrome KPIs+export 2026-12-05; cash-flow statement + unit test 2026-12-07; dashboard-style hub + inner pages, `financial-reports-hub.test.ts` (5 tests) + browser EN/AR check 2026-12-11; add/edit dialogs (receipt/payment voucher, bank transfer, cash box/bank account) + `receipts-payments-store.test.ts` edit-rule tests + browser draft→edit→post check 2026-12-11 | `/reports/financial` (hub), `/cash-flow`, `/cash-movement`, `/bank-movement`, `/ar-aging`, `/ap-aging`, `/customer-statements[/id]`, `/supplier-statements[/id]`; `financial-reports-hub.ts`, `cash-flow-statement.ts` | Per-currency only (never blended); cash/bank masked by `cash_detail` (TA2-CVP-01-05, FE only); FY quick filter; only draft vouchers are editable (posted = void + re-issue); account code/currency locked after create; not CoA/GL |
-| TA-11-06 | التقارير | Purchasing/import reports route | Reports | NOT_IMPLEMENTED | Repo inspection | `/reports/purchasing-import` | Placeholder (nav exists) |
+| TA-11-06 | التقارير | Purchasing/import reports route | Reports | PARTIALLY_IMPLEMENTED | 2026-12-12 dashboard-style hub + supplier/item/period/shipment drill-downs; `purchasing-reports-hub.test.ts` 7/7; browser EN/AR demo (demo pack has no purchase invoices; shipments only) | `/reports/purchasing-import` (+`suppliers/[id]`,`items/[id]`,`periods/[key]`,`shipments/[id]`), `purchasing-reports-hub.ts`, `components/reports/purchasing/*` | Posted PIs only; credit ≠ cash (TA2-CFM-02); AP outstanding apart; PO fulfilment; landed cost only after approved cost sheet; container profit not computed; **purchase returns: no document in system** (possible CR); shipment amounts assumed USD; FE only |
 
 ---
 
@@ -365,8 +382,8 @@
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
 | TA-HW-01 | التكامل مع الأجهزة | Barcode Scanner integration | Hardware | PARTIALLY_IMPLEMENTED | Browser check 2026-12-11: photo decode → items search, topbar search (opens item), stock-adjustment item picker | `src/lib/barcode-scan.ts`, `src/components/ui/barcode-scanner.tsx`, `SearchableEntitySelect` `scannable`, `EntitySelect` (item) | Browser camera/photo scan (native BarcodeDetector + zxing fallback) + USB keyboard-wedge into focused fields; camera needs HTTPS/localhost; no device drivers/SDKs; AMB-03 |
-| TA-HW-02 | التكامل مع الأجهزة | Invoice Printer integration | Hardware | NOT_IMPLEMENTED | Repo inspection | — | Missing |
-| TA-HW-03 | التكامل مع الأجهزة | Barcode Printer integration | Hardware | NOT_IMPLEMENTED | Repo inspection | — | Missing |
+| TA-HW-02 | التكامل مع الأجهزة | Invoice Printer integration | Hardware | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `hardware-hub.tsx`, `hardware-settings-store` `invoicePrinterName` | Printer name setting + browser print test page; no driver/silent printing |
+| TA-HW-03 | التكامل مع الأجهزة | Barcode Printer integration | Hardware | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `hardware-hub.tsx` | Printer host setting + browser label test page; no label templates/driver |
 
 ---
 
@@ -374,9 +391,9 @@
 
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
-| TA-BK-01 | النسخ الاحتياطي | Automatic daily backups | Backup | NOT_IMPLEMENTED | Repo inspection | `/settings/backup` | Placeholder; needs backend/hosting |
+| TA-BK-01 | النسخ الاحتياطي | Automatic daily backups | Backup | NOT_IMPLEMENTED | Settings hub 2026-12-12 | `/settings/backup` | Page states requirement as pending server; needs backend/hosting |
 | TA-BK-02 | النسخ الاحتياطي | Suitable backup storage | Backup | NOT_IMPLEMENTED | Repo inspection | — | Missing |
-| TA-BK-03 | النسخ الاحتياطي | Data restore capability | Backup | NOT_IMPLEMENTED | Repo inspection | — | Missing |
+| TA-BK-03 | النسخ الاحتياطي | Data restore capability | Backup | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `backup-hub.tsx`, `browser-backup.ts` | Browser restore from CSV with validation, confirm and all-tab reload; server restore BLOCKED |
 | TA-BK-04 | النسخ الاحتياطي | Backup protection per hosting settings | Backup | NOT_IMPLEMENTED | Repo inspection | — | Missing |
 | TA-BK-05 | النسخ الاحتياطي | Cloud/hosting fees independent unless contract says otherwise | Commercial | NOT_INSPECTED | Contractual note | annex text | Commercial clause; not a UI feature |
 
@@ -389,7 +406,7 @@
 | TA-LANG-01 | اللغات | Arabic language | i18n | PARTIALLY_IMPLEMENTED | UI/code inspection | `src/i18n/ar.ts`, locale provider | Shell + selected modules |
 | TA-LANG-02 | اللغات | English language | i18n | PARTIALLY_IMPLEMENTED | UI/code inspection | `src/i18n/en.ts` | Shell + selected modules |
 | TA-LANG-03 | اللغات | Appropriate text direction (RTL/LTR) | i18n | IMPLEMENTED_UNVERIFIED | Code inspection | preferences, layout dir | Persisted prefs + RTL/LTR; needs full visual QA across all future pages |
-| TA-LANG-04 | اللغات | Languages settings page (admin) | Settings | NOT_IMPLEMENTED | Repo inspection | `/settings/languages` | Placeholder (runtime language switch exists in topbar) |
+| TA-LANG-04 | اللغات | Languages settings page (admin) | Settings | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `/settings/languages`, `languages-hub.tsx` | Language cards (switch, direction, samples) + Arabic coverage of shell dictionary |
 
 ---
 
@@ -413,7 +430,7 @@
 | TA-SEC-03 | الأمان وإدارة الوصول | User Permissions | Authz | NOT_IMPLEMENTED | Repo inspection | — | Missing |
 | TA-SEC-04 | الأمان وإدارة الوصول | Role Permissions | Authz | NOT_IMPLEMENTED | Repo inspection | — | Missing |
 | TA-SEC-05 | الأمان وإدارة الوصول | Protect sensitive operations | Authz | NOT_IMPLEMENTED | Repo inspection | — | Missing |
-| TA-SEC-06 | الأمان وإدارة الوصول | Access permission management | Settings | NOT_IMPLEMENTED | Repo inspection | `/settings/users` | Placeholder |
+| TA-SEC-06 | الأمان وإدارة الوصول | Access permission management | Settings | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `/settings/users`, `/settings/cost-visibility` | FE access management (roles, cost visibility); not enforced server-side |
 | TA-SEC-07 | الأمان وإدارة الوصول | HTTPS in supporting production environments | Ops | NOT_INSPECTED | Deployment not reviewed | — | Environment-dependent |
 
 ---
@@ -427,7 +444,7 @@
 | TA-QA-03 | الاختبار وضمان الجودة | Inventory Testing | QA | PARTIALLY_IMPLEMENTED | npm test 275/275 2026-12-02 + inventory unit suites | warehouses/stock/stocktaking/GR tests | Unit coverage strong; full annex E2E open |
 | TA-QA-04 | الاختبار وضمان الجودة | Sales Testing | QA | NOT_IMPLEMENTED | Repo inspection | — | Missing |
 | TA-QA-05 | الاختبار وضمان الجودة | Purchase Testing | QA | NOT_IMPLEMENTED | Repo inspection | — | Missing |
-| TA-QA-06 | الاختبار وضمان الجودة | Import Cost Testing | QA | NOT_IMPLEMENTED | Repo inspection | — | Missing |
+| TA-QA-06 | الاختبار وضمان الجودة | Import Cost Testing | QA | IMPLEMENTED_UNVERIFIED | `import-costs-workflow.test.ts`, `import-landed-cost.test.ts` 2026-12-11 | `/import-costs`, `/import-costs/[id]` | FE local; no client UAT / backend |
 | TA-QA-07 | الاختبار وضمان الجودة | Customer Testing | QA | NOT_IMPLEMENTED | Repo inspection | — | Missing |
 | TA-QA-08 | الاختبار وضمان الجودة | Supplier Testing | QA | PARTIALLY_IMPLEMENTED | `npm test` 2026-10-21 | `src/**/*.test.ts` (46 cases / 8 suites) | Validation, persist, CRUD, query, ledger, documents, audit, statement |
 | TA-QA-09 | الاختبار وضمان الجودة | Accounting Testing | QA | VERIFIED (FE) | Final closure Chrome + **445** tests 2026-12-04 | `FINAL_OPERATIONAL_QUALITY_CLOSURE_REPORT.md`, REAL_USER + GAP_REGISTER | DEF-07…09 + stocktaking posted + surplus UX; FE only |
@@ -467,22 +484,22 @@
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
 | TA-AC-01 | Acceptance Criteria | Login | Auth | NOT_IMPLEMENTED | Repo inspection | — | Missing |
-| TA-AC-02 | Acceptance Criteria | Users & permissions management | Users | NOT_IMPLEMENTED | Repo inspection | `/settings/users` | Placeholder |
+| TA-AC-02 | Acceptance Criteria | Users & permissions management | Users | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `/settings/users` | Browser-local users & roles; acceptance needs server auth (CR-AUTH-01) |
 | TA-AC-03 | Acceptance Criteria | Products management | Products | PARTIALLY_IMPLEMENTED | Repo inspection | products routes | Incomplete |
 | TA-AC-04 | Acceptance Criteria | Product search | Products | IMPLEMENTED_UNVERIFIED | global-product-search 2026-12-03 | topbar palette | Catalog + on-hand + price; scale targets BLOCKED |
 | TA-AC-05 | Acceptance Criteria | Marine engines management | Engines | IMPLEMENTED | system A–J + acceptance 2026-12-02 | `/marine-engines`, store + directory UI | Frontend CRUD + SoT map; no server/authz |
 | TA-AC-06 | Acceptance Criteria | Link parts to engines | Engines | IMPLEMENTED | integration + acceptance B 2026-12-02 | `syncEngineCompatibleSpares`, `deleteMarineEngineAndUnlink` | Bidirectional via spare SoT; FE only |
-| TA-AC-07 | Acceptance Criteria | Warehouses management | Warehouses | PARTIALLY_IMPLEMENTED | UI + unit + details + delete stock-guard 2026-12-02 | `/warehouses/[id]`, warehouses-store tests | FE only; WAREHOUSE_TECHNICAL_ANNEX_AUDIT.md |
-| TA-AC-08 | Acceptance Criteria | Stock in/out/transfer | Inventory | IMPLEMENTED | Sales post/return tests 2026-12-02 | sales + stock stores | FE idempotent; not server ACID |
-| TA-AC-09 | Acceptance Criteria | Stocktaking operations | Stocktaking | IMPLEMENTED (FE) | Chrome `:3464` STK-0001 Posted + unit/cross-module 2026-12-06 | `stocktaking-store`, reports, `/stocktaking` | FE lifecycle verified; server authz/ACID BLOCKED |
+| TA-AC-07 | Acceptance Criteria | Warehouses management | Warehouses | PARTIALLY_IMPLEMENTED | UI + unit + details + delete stock-guard 2026-12-02; hub + record page redesign 2026-12-12 | `/warehouses`, `/warehouses/[id]`, warehouses-store + warehouses-hub tests | FE only; values are catalog-cost estimates; WAREHOUSE_TECHNICAL_ANNEX_AUDIT.md 2026-12-12: brand add/edit warehouse popup (live preview, kind tiles, deactivate-with-stock warning). |
+| TA-AC-08 | Acceptance Criteria | Stock in/out/transfer | Inventory | IMPLEMENTED | Sales post/return tests 2026-12-02 | sales + stock stores | FE idempotent; not server ACID 2026-12-12: stock ops UI rebuilt (movements/transfers/adjustments hubs + record pages); FE only. |
+| TA-AC-09 | Acceptance Criteria | Stocktaking operations | Stocktaking | IMPLEMENTED (FE) | Chrome `:3464` STK-0001 Posted + unit/cross-module 2026-12-06 | `stocktaking-store`, reports, `/stocktaking` | FE lifecycle verified; server authz/ACID BLOCKED 2026-12-12: stocktaking hub + brand create popup; FE only. |
 | TA-AC-10 | Acceptance Criteria | Create purchase orders | Purchasing | IMPLEMENTED | `purchasing-management-acceptance.test.ts` | PO→GR→ledger | FE-only; AP posting still PARTIAL |
 | TA-AC-11 | Acceptance Criteria | Suppliers management | Suppliers | PARTIALLY_IMPLEMENTED | UI inspection | suppliers module | Frontend mock |
 | TA-AC-12 | Acceptance Criteria | Record shipment data | Import | IMPLEMENTED_UNVERIFIED | import shipment details 2026-12-03 | `/import-shipments/[id]` | Annex fields + links; FE-only |
-| TA-AC-13 | Acceptance Criteria | Allocate import costs | Import Costs | NOT_IMPLEMENTED | Repo inspection | — | Missing |
+| TA-AC-13 | Acceptance Criteria | Allocate import costs | Import Costs | IMPLEMENTED_UNVERIFIED | `import-costs-workflow.test.ts`, `import-landed-cost.test.ts` 2026-12-11 | `/import-costs`, `/import-costs/[id]` | FE local; no client UAT / backend |
 | TA-AC-14 | Acceptance Criteria | Customers management | Customers | VERIFIED (FE) | customers-hub + csv-import tests; browser 2026-12-11 | `/customers`, `/customers/[id]` | FE CRUD/import/profile/statement/profitability; server AR BLOCKED |
 | TA-AC-15 | Acceptance Criteria | Create quotations | Sales | IMPLEMENTED_UNVERIFIED | quotations-store.test.ts 2026-12-03 | `/quotations` | FE lifecycle; WA/email BLOCKED |
 | TA-AC-16 | Acceptance Criteria | Issue sales invoices | Sales | IMPLEMENTED_UNVERIFIED | sales-inventory.test.ts 2026-12-03 | post + settlement | FE stock + cash/bank settle |
-| TA-AC-17 | Acceptance Criteria | Record returns | Sales | IMPLEMENTED_UNVERIFIED | sales-inventory + customer-ar 2026-12-03 | `/sales-returns` | Restock + AR credit projection |
+| TA-AC-17 | Acceptance Criteria | Record returns | Sales | IMPLEMENTED_UNVERIFIED | sales-inventory + customer-ar 2026-12-03 | `/sales-returns` | Restock + AR credit projection · 2026-12-12: rebuilt hub `/sales-returns` + record `/sales-returns/[id]` + add/edit dialog; sales-returns-hub.test.ts; demo SR-2026-0001 posted (sellable +3 only, outstanding 1,325→1,271) |
 | TA-AC-18 | Acceptance Criteria | Cashbox management | Finance | VERIFIED (FE) | final closure 2026-12-04 | `/cashboxes` + RP | FE local only |
 | TA-AC-19 | Acceptance Criteria | Bank accounts management | Finance | VERIFIED (FE) | final closure 2026-12-04 | `/bank-accounts` | Same-currency transfer; FE only |
 | TA-AC-20 | Acceptance Criteria | Customer & supplier balances | Finance | VERIFIED (FE) | derived SoT + browser KPIs 2026-12-04 | `/customer-balances`, `/supplier-balances` | Legacy scalars not SoT |
@@ -503,7 +520,7 @@
 | TA-DEL-USER | Deliverables | User Management | Users | NOT_IMPLEMENTED | Repo inspection | — | Missing |
 | TA-DEL-ROLE | Deliverables | Roles & Permissions | Authz | NOT_IMPLEMENTED | Repo inspection | — | Missing |
 | TA-DEL-INV | Deliverables | Inventory Management | Inventory | PARTIALLY_IMPLEMENTED | Audit 2026-12-02 + unit suites | ledger stores + stock routes | FE deliverable; reports/server open |
-| TA-DEL-WH | Deliverables | Warehouse Management | Warehouses | PARTIALLY_IMPLEMENTED | Audit 2026-12-02 + unit | `/warehouses`, warehouses-store | FE deliverable; multi-user open |
+| TA-DEL-WH | Deliverables | Warehouse Management | Warehouses | PARTIALLY_IMPLEMENTED | Audit 2026-12-02 + unit; hub/record redesign 2026-12-12 | `/warehouses`, `/warehouses/[id]`, warehouses-store, warehouses-hub | FE deliverable; multi-user open |
 | TA-DEL-PARTS | Deliverables | Spare Parts Management | Products | IMPLEMENTED | Acceptance A–E + delete guards + match UX 2026-12-02; dashboard-style hub + record Sales/Supplier-price tabs 2026-12-11 | `/spare-parts`, `/spare-parts/[id]`, spare-parts-store, inventory ledger, `spare-parts-overview.ts`, `spare-parts-csv-import.ts` | FE complete; server/authz/100k search BLOCKED; cost masking is FE only (CR-AUTH-01) |
 | TA-DEL-ENG | Deliverables | Marine Engines Management | Engines | IMPLEMENTED | System A–J + acceptance B/E 2026-12-02 | `MARINE_ENGINES_MODULE_IMPLEMENTATION.md` | FE complete; sales history empty; backend open |
 | TA-DEL-PUR | Deliverables | Purchasing Management | Purchasing | PARTIALLY_IMPLEMENTED | Repo inspection | — | Thin PO mock |
@@ -532,7 +549,7 @@
 
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
-| TA-27-01 | 27 | Multi-currency pricing USD/EGP | Pricing | PARTIALLY_IMPLEMENTED | Gap closure 2026-12-02 | items + price-lists | FE catalogs; no server |
+| TA-27-01 | 27 | Multi-currency pricing USD/EGP | Pricing | PARTIALLY_IMPLEMENTED | Gap closure 2026-12-02; `price-lists-workflow.test.ts` + in-app browser EN/AR 2026-12-12 | items + `/price-lists` hub + `/price-lists/[id]` | 2026-12-12: USD/EGP lists with per-line currency, effective-from/to (in force / scheduled / expired), copy-from-list with FX conversion; FE-local only, no server |
 | TA-27-02 | 27 بيانات التسعير | Purchase cost USD | Pricing | IMPLEMENTED | items-store | `costUsd` | Browser-local |
 | TA-27-03 | 27 بيانات التسعير | Purchase cost local when needed | Pricing | PARTIALLY_IMPLEMENTED | items-store | `costEgp` | Optional field |
 | TA-27-04 | 27 بيانات التسعير | Sell price USD | Pricing | IMPLEMENTED | items-store | `sellUsd` | — |
@@ -541,9 +558,9 @@
 | TA-27-07 | 27 بيانات التسعير | FX used in price calculation | Pricing | PARTIALLY_IMPLEMENTED | Gap closure 2026-12-02 | item `exchangeRate` + FX store | Not always synced from latest FX |
 | TA-27-08 | 27 بيانات التسعير | Last price update date | Pricing | IMPLEMENTED | items-store | `priceUpdatedAt` | — |
 | TA-27-09 | 27 بيانات التسعير | FX source/type | Pricing | PARTIALLY_IMPLEMENTED | catalog types | `exchangeRateSource` | — |
-| TA-27-10 | 27 احتساب سعر البيع | Auto EGP = USD × approved FX | Pricing | PARTIALLY_IMPLEMENTED | auto-reprice `fx_linked` | `/automatic-repricing` | Preview/apply; not forced on every FX add |
-| TA-27-11 | 27 احتساب سعر البيع | Price from profit % per item/category | Pricing | PARTIALLY_IMPLEMENTED | `margin_on_cost` rule | automatic-repricing-store | Category-wide rule UI limited |
-| TA-27-12 | 27 احتساب سعر البيع | Retain FX used at last pricing | Pricing | PARTIALLY_IMPLEMENTED | item + price history | exchangeRate on item | — |
+| TA-27-10 | 27 احتساب سعر البيع | Auto EGP = USD × approved FX | Pricing | PARTIALLY_IMPLEMENTED | auto-reprice `fx_linked`; price-line popup 2026-12-12 | `/automatic-repricing`; `PriceLineDialog` calculator (`egpFromUsd`) | Preview/apply; list basis `fx_linked` suggests USD × approved FX in the price popup; not forced on every FX add |
+| TA-27-11 | 27 احتساب سعر البيع | Price from profit % per item/category | Pricing | PARTIALLY_IMPLEMENTED | `margin_on_cost` rule; price-line popup 2026-12-12 | automatic-repricing-store; list `basis` + `defaultMarginPct`; `priceFromMargin` | Item target margin wins, list default margin as fallback; cost shown only with `item_cost` visibility. Category-wide rule UI limited |
+| TA-27-12 | 27 احتساب سعر البيع | Retain FX used at last pricing | Pricing | PARTIALLY_IMPLEMENTED | item + price history; `price-lists-workflow.test.ts` 2026-12-12 | exchangeRate on item; `PriceListItem.fxEgpPerUsd` | Every price-list write stamps the approved FX on the line and the history row (old/new FX); record page flags EGP lines priced on an older rate |
 
 ---
 
@@ -595,8 +612,10 @@
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
 | TA-31-01 | 31 | Full historical price-change log | Price History | PARTIALLY_IMPLEMENTED | Gap closure 2026-12-02 | `/price-history` + item history | Dual stores; landed not always in module store |
 | TA-31-02 | 31 | Old/new price, % change, old/new FX | Price History | PARTIALLY_IMPLEMENTED | price-history-store | previous/new + source | FX pair not on every row |
-| TA-31-03 | 31 | Timestamp, user, reason, affected items | Price History | PARTIALLY_IMPLEMENTED | appendPriceHistory | session actor | — |
+| TA-31-03 | 31 | Timestamp, user, reason, affected items | Price History | PARTIALLY_IMPLEMENTED | appendPriceHistory; `price-lists-workflow.test.ts` 2026-12-12 | session actor; `PriceHistoryEntry.reason` | Reason captured on manual price-list changes, removals and approved changes (required when approval is needed); bulk/auto paths do not pass a reason yet |
 | TA-31-04 | 31 | Change type & source (manual/auto/bulk) | Price History | IMPLEMENTED | historySource enum | manual/bulk/auto | — |
+
+> **Price lists module (2026-12-12, FE only):** `/price-lists` is a dashboard-style hub (6 KPIs, lines-by-currency donut, change activity by source, approved FX card with stale EGP lines, lists table + CSV/PDF export, recent changes, price approvals, unpriced active items) and `/price-lists/[id]` is the record page (KPIs incl. coverage, average margin masked by `item_cost`, vs catalog price; details, category mix, activity; tabs Lines / Approvals / History / Activity). Brand popups: add/edit list (identity, currency, §27 basis, default margin, copy-from with FX conversion, status, notes) and add/change item price (calculators, effective dates, reason, impact preview). Manual price changes meeting an active `selling_price_change` rule are held as pending (current price stays) until the approval request is approved, then applied once with the request id as history source ref (TA2-APW). Priced lists cannot be deleted (deactivate). Store/overview: `price-lists-store.ts`, `price-lists-overview.ts`; tests `price-lists-workflow.test.ts` (11/11). Browser-local; approvals and cost masking are not server-enforced (CR-AUTH-01).
 
 ---
 
@@ -604,10 +623,10 @@
 
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
-| TA-32-01 | 32 | Cross Reference capability | Cross Reference | IMPLEMENTED | cross-reference*.test.ts + match UX 2026-12-02 | `/cross-reference`, spare store | FE CRUD + typed refs + CSV; server BLOCKED |
-| TA-32-02 | 32 Cross Reference | Link multiple OEM/Part/MPN/Alt/Compatible numbers | Cross Reference | IMPLEMENTED | typed-ref migrate/search/CSV tests | `typedReferences` + spine OEM/PN/MPN; codes mirror | Server durability BLOCKED |
-| TA-32-03 | 32 القطع البديلة | Define original vs alternative with manufacturer, number, compatibility, notes | Cross Reference | IMPLEMENTED | CRUD + relationshipType + acceptance C 2026-12-02 | `alternativeLinks` | Browser-local only |
-| TA-32-04 | 32 | Show alternatives when searching a part | Cross Reference | IMPLEMENTED | Search + matched-field UX 2026-12-02 | `explainCrossRefQueryMatch` + directory | 100k/<2s BLOCKED (no backend) |
+| TA-32-01 | 32 | Cross Reference capability | Cross Reference | IMPLEMENTED | cross-reference*.test.ts + `cross-reference-overview.test.ts` + browser EN/AR/mobile 2026-12-12 | `/cross-reference` dashboard hub, `/cross-reference/[id]` part record, spare store | FE CRUD + typed refs + CSV; server BLOCKED |
+| TA-32-02 | 32 Cross Reference | Link multiple OEM/Part/MPN/Alt/Compatible numbers | Cross Reference | IMPLEMENTED | typed-ref migrate/search/CSV tests; record Numbers tab add/remove + activity verified in browser 2026-12-12 | `typedReferences` + spine OEM/PN/MPN; `CrossRefReferenceDialog` (type, value, manufacturer, notes; shared-number hint) | Server durability BLOCKED |
+| TA-32-03 | 32 القطع البديلة | Define original vs alternative with manufacturer, number, compatibility, notes | Cross Reference | IMPLEMENTED | CRUD + relationshipType + acceptance C 2026-12-02; record Compare tab 2026-12-12 | `alternativeLinks`; directional original→alternative kept; one-way links flagged with reverse-link prefill | Browser-local only |
+| TA-32-04 | 32 | Show alternatives when searching a part | Cross Reference | IMPLEMENTED | Search + matched-field UX 2026-12-02; substitution ranking unit tests 2026-12-12 | `explainCrossRefQueryMatch` + hub registry; “Sell instead” + record substitution guide rank in-stock alternatives by degree | 100k/<2s BLOCKED (no backend) |
 
 ---
 
@@ -620,20 +639,22 @@
 | TA-33-03 | 33 التوزيع حسب الكمية | Allocate by quantity | Import Costs | IMPLEMENTED | unit test 2026-12-02 | `previewImportCostAllocation` | — |
 | TA-33-04 | 33 التوزيع حسب الوزن | Allocate by weight when available | Import Costs | IMPLEMENTED | unit test 2026-12-02 | missing-weight guard | Never invents weights |
 | TA-33-05 | 33 التوزيع اليدوي | Manual allocation by authorized user | Import Costs | IMPLEMENTED | unit test 2026-12-02 | manualShares reconcile | unbalanced-manual rejected |
-| TA-33-06 | 33 اختيار طريقة التوزيع | Choose method per additional cost | Import Costs | IMPLEMENTED_UNVERIFIED | per-charge method 2026-12-03 | charge `allocationMethod` + UI select + test | Defaults to shipment method when blank; WAC/GL still out |
-| TA-33-07 | 33 | Preview pre/post allocation per item | Import Costs | IMPLEMENTED | preview API 2026-12-02 | `previewImportCostAllocation` | Preview does not mutate catalog |
-| TA-33-08 | 33 | Review, approve, update final costs, keep allocation log | Import Costs | IMPLEMENTED | approve + item history 2026-12-02 | `approveImportCostAllocation`, priceHistory | Landed fields; activity log |
+| TA-33-06 | 33 اختيار طريقة التوزيع | Choose method per additional cost | Import Costs | IMPLEMENTED_UNVERIFIED | per-charge method 2026-12-03; worksheet editor 2026-12-11 | charge `allocationMethod` + per-row select on `/import-costs/[id]` | Defaults to worksheet method when blank; manual stays worksheet-level; WAC/GL still out |
+| TA-33-07 | 33 | Preview pre/post allocation per item | Import Costs | IMPLEMENTED | preview API 2026-12-02; live per-charge breakdown 2026-12-11 | `computeImportCostAllocation`, `/import-costs/[id]` | Live preview while editing (per charge kind, purchase vs landed unit, uplift, current catalog landed); does not mutate catalog |
+| TA-33-08 | 33 | Review, approve, update final costs, keep allocation log | Import Costs | IMPLEMENTED_UNVERIFIED | `import-costs-workflow.test.ts` + browser 2026-12-11 | `submitImportCostForReview`, `returnImportCostForRevision`, `approveImportCostAllocation`; record `history` + `allocationSnapshot` | Draft → under review → approved (+ return with reason); frozen allocation kept on approval; events stamped with actor + ISO time. FE-local workflow, not server-enforced (TA2-APW-04) |
 
 ---
 
 ### 4.29 §34 Audit Log
 
+> **Audit log (2026-12-12, FE only):** `/audit-log` rebuilt in the dashboard composition and a new record page `/audit-log/[id]` added. **DEC-AUDIT-REVIEW (interpretation, needs client confirmation):** the request asked for an add / edit popup; audit entries are system-written evidence and must not be created, edited or deleted by hand (§34 purpose: "who changed what and when"). The popup therefore adds / edits a *management review* of an entry (verdict + note, revision history) — the entry itself is read-only. Import is shown as unavailable for the same reason. Limits: browser-local storage (500-entry cap in `client-activity-store`), no IP, no server immutability, sensitivity levels are a frontend classification (`audit-taxonomy.ts`) pending client sign-off.
+
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
-| TA-34-01 | 34 | Audit Log for sensitive operations | Audit | PARTIALLY_IMPLEMENTED | Gap closure 2026-12-02 | `/audit-log` + client-activity | FE-local; not server audit |
-| TA-34-02 | 34 | Capture create/update/delete & domain events listed | Audit | PARTIALLY_IMPLEMENTED | Gap closure 2026-12-02 | logClientActivity coverage | Coverage incomplete vs full annex list |
-| TA-34-03 | 34 بيانات Audit Log | User, action type, module, record, old/new, timestamp, IP, details | Audit | PARTIALLY_IMPLEMENTED | Gap closure 2026-12-02 | detailBefore/After optional | IP BLOCKED (no server); filters added |
-| TA-34-04 | 34 | Management review of who/when/what changed | Audit | PARTIALLY_IMPLEMENTED | Gap closure 2026-12-02 | audit filters Module/Action/Date | Dashboard recent may still fall back to mock |
+| TA-34-01 | 34 | Audit Log for sensitive operations | Audit | PARTIALLY_IMPLEMENTED | Unit `audit-log-hub.test.ts` (11) + in-app browser EN/AR desktop/mobile 2026-12-12 | `/audit-log`, `/audit-log/[id]`, `src/lib/audit/*`, `src/components/audit/*` | 2026-12-12: dashboard-style hub (KPIs, sensitivity trend, module mix, §34 coverage, filterable log, review queue, users, most-changed records) + entry record page. FE-local; not a tamper-proof server audit |
+| TA-34-02 | 34 | Capture create/update/delete & domain events listed | Audit | PARTIALLY_IMPLEMENTED | Unit `audit-log-hub.test.ts` (11) + in-app browser EN/AR desktop/mobile 2026-12-12 | `audit-taxonomy.ts` (`annexOperationsOf`), `logClientActivity` callers, supplier audit merged via `useAllSupplierAudit` | Every row is classified against the 20 §34 operations; the coverage card shows which have events in the period. Instrumentation still incomplete for some (e.g. permission edits beyond users, item price edits outside repricing) — a zero count is reported honestly, not hidden |
+| TA-34-03 | 34 بيانات Audit Log | User, action type, module, record, old/new, timestamp, IP, details | Audit | PARTIALLY_IMPLEMENTED | Unit `audit-log-hub.test.ts` (11) + in-app browser EN/AR desktop/mobile 2026-12-12 | `audit-record-view.tsx`, `diffAuditSnapshots` | Record page shows user (name/role/email/id), action kind + raw action, module, linked record, field-level old→new diff (raw fallback), 12h datetime, §34 operations, source. IP BLOCKED (no server) — shown as unavailable |
+| TA-34-04 | 34 | Management review of who/when/what changed | Audit | PARTIALLY_IMPLEMENTED | Unit `audit-log-hub.test.ts` (11) + in-app browser EN/AR desktop/mobile 2026-12-12 | `audit-review-store.ts`, `audit-review-dialog.tsx` | Add/edit review popup (reviewed / follow-up / flagged + note; note required unless reviewed); entries themselves stay read-only; every review edit is appended to `revisions` and logged with actor + ISO time. See DEC-AUDIT-REVIEW. Browser-local |
 
 ---
 
@@ -655,11 +676,11 @@
 | TA-35-12 | 35 | Full price-change history | Price History | NOT_IMPLEMENTED | Repo inspection | — | Missing |
 | TA-35-13 | 35 | Cross Reference support | Cross Reference | IMPLEMENTED | `/cross-reference` + tests 2026-12-02 | spare typed refs | FE only |
 | TA-35-14 | 35 | Alternative parts support | Cross Reference | IMPLEMENTED | alternativeLinks + UI 2026-12-02 | spare store | FE only |
-| TA-35-15 | 35 | Import cost allocation by value | Import Costs | NOT_IMPLEMENTED | Repo inspection | — | Missing |
-| TA-35-16 | 35 | Import cost allocation by quantity | Import Costs | NOT_IMPLEMENTED | Repo inspection | — | Missing |
-| TA-35-17 | 35 | Import cost allocation by weight | Import Costs | NOT_IMPLEMENTED | Repo inspection | — | Missing |
-| TA-35-18 | 35 | Manual import cost allocation | Import Costs | NOT_IMPLEMENTED | Repo inspection | — | Missing |
-| TA-35-19 | 35 | Audit Log for sensitive ops | Audit | NOT_IMPLEMENTED | Repo inspection | — | Missing |
+| TA-35-15 | 35 | Import cost allocation by value | Import Costs | IMPLEMENTED_UNVERIFIED | `import-costs-workflow.test.ts`, `import-landed-cost.test.ts` 2026-12-11 | `/import-costs`, `/import-costs/[id]` | FE local; no client UAT / backend |
+| TA-35-16 | 35 | Import cost allocation by quantity | Import Costs | IMPLEMENTED_UNVERIFIED | `import-costs-workflow.test.ts`, `import-landed-cost.test.ts` 2026-12-11 | `/import-costs`, `/import-costs/[id]` | FE local; no client UAT / backend |
+| TA-35-17 | 35 | Import cost allocation by weight | Import Costs | IMPLEMENTED_UNVERIFIED | `import-costs-workflow.test.ts`, `import-landed-cost.test.ts` 2026-12-11 | `/import-costs`, `/import-costs/[id]` | FE local; no client UAT / backend |
+| TA-35-18 | 35 | Manual import cost allocation | Import Costs | IMPLEMENTED_UNVERIFIED | `import-costs-workflow.test.ts`, `import-landed-cost.test.ts` 2026-12-11 | `/import-costs`, `/import-costs/[id]` | FE local; no client UAT / backend |
+| TA-35-19 | 35 | Audit Log for sensitive ops | Audit | PARTIALLY_IMPLEMENTED | Audit hub 2026-12-12 | `/audit-log` | See TA-34-* — FE-local, not server audit |
 
 ---
 
@@ -679,8 +700,8 @@
 | TA-36-10 | 36 | Exchange Rate History in scope | Pricing | NOT_IMPLEMENTED | — | — | In scope |
 | TA-36-11 | 36 | Cross Reference in scope | Cross Reference | IMPLEMENTED | SPARE_PARTS_MARINE_ENGINES_COMPLETION_REPORT.md | `/cross-reference` | FE deliverable |
 | TA-36-12 | 36 | Alternative Parts in scope | Cross Reference | IMPLEMENTED | SPARE_PARTS_MARINE_ENGINES_COMPLETION_REPORT.md | alternativeLinks | FE deliverable |
-| TA-36-13 | 36 | Multiple Import Cost Allocation Methods in scope | Import Costs | NOT_IMPLEMENTED | — | — | In scope |
-| TA-36-14 | 36 | Audit Log in scope | Audit | NOT_IMPLEMENTED | — | — | In scope |
+| TA-36-13 | 36 | Multiple Import Cost Allocation Methods in scope | Import Costs | IMPLEMENTED_UNVERIFIED | `import-costs-workflow.test.ts`, `import-landed-cost.test.ts` 2026-12-11 | `/import-costs`, `/import-costs/[id]` | FE local; no client UAT / backend |
+| TA-36-14 | 36 | Audit Log in scope | Audit | PARTIALLY_IMPLEMENTED | Audit hub 2026-12-12 | `/audit-log` | See TA-34-* |
 
 ---
 
@@ -698,14 +719,14 @@
 | Low stock | `/low-stock` | Live derived list via shared on-hand | PARTIALLY_IMPLEMENTED |
 | Suppliers | `/suppliers`, `/suppliers/[id]` | Deepest frontend module; in-memory | PARTIALLY_IMPLEMENTED |
 | Purchase orders | `/purchase-orders`, `/[id]` | Wizard create, 8 KPIs, filters, workspace, lifecycle, GR link | IMPLEMENTED (FE) |
-| Goods receipts | `/goods-receipts` | Partial/full post + idempotency + CSV export | IMPLEMENTED (FE) |
+| Goods receipts | `/goods-receipts`, `/goods-receipts/[id]` | Dashboard hub (KPIs, awaiting-receipt queue, trend, mix, register) + guided receive popup (accepted/damaged per line, delivery note) + header edit + reversal + record page (flow, lines, stock postings, related receipts, activity) + CSV export | IMPLEMENTED (FE) |
 | Import shipments/costs | import routes | FE shipment/cost allocation + GR gate (2026-12-03) | PARTIALLY_IMPLEMENTED |
 | Customers / quotations / invoices / returns | sales-customer routes | FE CRUD + post/return/AR projection + deep-link highlights (2026-12-03) | PARTIALLY_IMPLEMENTED |
 | Pricing / FX / bulk / auto / history | pricing routes | FX store + catalog prices; bulk/auto vary | PARTIALLY_IMPLEMENTED |
 | Finance (all) | finance routes | Receipts/payments + cash/bank + AP/AR projections | PARTIALLY_IMPLEMENTED |
 | Reports (all) | `/reports/*` | Inventory reports live (incl. stocktaking tab 2026-12-03); other report packs vary | PARTIALLY_IMPLEMENTED |
-| Audit log | `/audit-log` | Client activity feed (session-local) | PARTIALLY_IMPLEMENTED |
-| Settings (all) | `/settings/*` | Placeholder | NOT_IMPLEMENTED |
+| Audit log | `/audit-log`, `/audit-log/[id]` | Dashboard-style hub + entry record page + management review (browser-local) 2026-12-12 | PARTIALLY_IMPLEMENTED |
+| Settings (all) | `/settings/*`, `/settings/users/[id]` | 7 dashboard-style hubs + user record page, popups, change history (browser-local) 2026-12-12 | PARTIALLY_IMPLEMENTED |
 | i18n runtime | shell language controls | EN/AR + RTL/LTR prefs | PARTIALLY_IMPLEMENTED / IMPLEMENTED_UNVERIFIED (direction) |
 | Auth / Backend / APIs / DB / Tests | — | Absent | NOT_IMPLEMENTED |
 
@@ -780,9 +801,9 @@ Next-phase CR readiness (no PASS elevation): [`NEXT_PHASE_ARCHITECTURE_READINESS
 | 6 | Containers & Shipments | `TA2-CSM-*` | §7 | **IMPLEMENTED_FE** (ops) | `/containers` + shipment history | `DEC-TA2-CSM-TRACE` | Exact profit unavailable |
 | 7 | Approval Workflow | `TA2-APW-*` | §8 | **IMPLEMENTED_FE** (local) | `/approvals` dashboard + `/approvals/[id]` request record + `/approvals/rules/[id]` rule record (2026-12-11) | **CR-AUTH-01**, `DEC-TA2-APW-OPS` | Explicitly not server RBAC; only SI discount + PI amount gate posting |
 | 8 | Item Documents & Attachments | `TA2-IDA-*` | §9 | **IMPLEMENTED_FE** (browser) | Photos + PDF/cert/invoice IDB | CR-DOC-01, `DEC-TA2-IDA-PERSIST` | Honesty banner |
-| 9 | Smart Alerts & Notifications | `TA2-SAN-*` | §10 | **IMPLEMENTED_FE** (in-app) | `/alerts` live generators | CR-MSG-01 for push; `DEC-TA2-SAN-THR` | No external push claimed |
+| 9 | Smart Alerts & Notifications | `TA2-SAN-*` | §10 | **IMPLEMENTED_FE** (in-app) | `/alerts` center + rules (`/alerts/rules/[id]`) + alert record pages (`/alerts/[key]`) | CR-MSG-01 for push; `DEC-TA2-SAN-THR` | No external push claimed |
 | 10 | Excel Import & Export | `TA2-XIE-*` | §11 | **IMPLEMENTED_FE** (CSV) | Catalog import preview + filtered CSV export | CR-SCALE-01; `DEC-TA2-XIE-DUP` | Explicit dup policy at commit |
-| 11 | Supplier Price History | `TA2-SPH-*` | §12 | **IMPLEMENTED_FE** | `/supplier-purchase-prices` derived | CR-SCALE-01; CVP | Distinct from sell-price history |
+| 11 | Supplier Price History | `TA2-SPH-*` | §12 | **IMPLEMENTED_FE** | `/supplier-purchase-prices` hub + `/supplier-purchase-prices/[id]` record (derived from posted docs) | CR-SCALE-01; CVP | Distinct from sell-price history |
 | 12 | Cost Visibility & Financial Permissions | `TA2-CVP-*` | §13 | **IMPLEMENTED_FE** (mask) | `/settings/cost-visibility` | **CR-AUTH-01**; `DEC-TA2-CVP-AUTH` | Presentation ≠ server AuthZ |
 | 13 | Profitability Dashboard | `TA2-PFD-*` | §14 | **IMPLEMENTED_FE** | `/reports/profitability-dashboard` | CR-SCALE-01, CR-AUTH-01 | Shared selectors; net profit blocked |
 
@@ -869,12 +890,12 @@ Next-phase CR readiness (no PASS elevation): [`NEXT_PHASE_ARCHITECTURE_READINESS
 
 | ID | Requirement (short) | Status | Classification | Related Files | Notes |
 |----|---------------------|--------|----------------|---------------|-------|
-| TA2-CSM-01-01…14 | Container profile | PARTIALLY_IMPLEMENTED | Partial FE | `import-shipments-store` | Annex 01 subset exists |
+| TA2-CSM-01-01…14 | Container profile | PARTIALLY_IMPLEMENTED | Partial FE | `import-shipments-store`, `/import-shipments/[id]` | Profile + derived customs status (2026-12-12); related documents are notes only |
 | TA2-CSM-02-01…04 | Status workflow + history + invalid transitions | NOT_IMPLEMENTED | Partial FE | status enum shorter today | `DEC-TA2-CSM-MAP/WF` |
 | TA2-CSM-03-01…07 | Contents expected/received/damage | PARTIALLY_IMPLEMENTED | Partial FE | shipment lines | — |
-| TA2-CSM-04-01…04 | Costs + allocation methods | PARTIALLY_IMPLEMENTED | Partial FE | `import-costs-store` | Annex 01 §33 methods |
+| TA2-CSM-04-01…04 | Costs + allocation methods | PARTIALLY_IMPLEMENTED | FE 2026-12-11: TA2 cost types + §33 methods, cost per item / per unit / landed total on `/import-costs/[id]` | `import-costs-store` | Annex 01 §33 methods only (no volume, DEC-TA2-CSM-VOL); no GL posting (DEC-TA2-GL-01) |
 | TA2-CSM-05-01…02 | Container profitability + no fabrication | BLOCKED (design) | Awaiting decision | — | `DEC-TA2-CSM-TRACE` |
-| TA2-CSM-06-01…09 | Container reports | NOT_IMPLEMENTED | Partial FE | — | — |
+| TA2-CSM-06-01…09 | Container reports | PARTIALLY_IMPLEMENTED | FE 2026-12-12: `/containers` hub — by stage (06-01), expected arrivals (06-02), delayed (06-03), total import charges KPI (06-04), cost by container (06-05), supplier shipments (06-08), received vs expected (06-09); item quantities per container on `/containers/[id]` (06-07) | `src/components/containers/*`, `import-shipments-overview` | 06-06 container profitability blocked by `DEC-TA2-CSM-TRACE` (shown as pending, never estimated) |
 | TA2-CSM-AC-01…06 | Acceptance set | NOT_IMPLEMENTED | — | — | — |
 
 #### 8.2.7 Module 07 — `TA2-APW-*` (Annex §8)
@@ -908,15 +929,19 @@ Next-phase CR readiness (no PASS elevation): [`NEXT_PHASE_ARCHITECTURE_READINESS
 
 | ID | Requirement (short) | Status | Classification | Notes |
 |----|---------------------|--------|----------------|-------|
-| TA2-SAN-01-01 | Low stock alert | PARTIALLY_IMPLEMENTED | Partial FE | `/low-stock` signals exist; not alert center |
-| TA2-SAN-01-02 | Overdue customer balances | PARTIALLY_IMPLEMENTED | Partial FE | Overdue +30d KPI, aging card, "Overdue" filter on `/customers`; aged from invoice date (no due-date field); not yet in alert center |
-| TA2-SAN-01-03 | Due invoices | PARTIALLY_IMPLEMENTED | Partial FE | 2026-12-11: purchase invoices — due & overdue list, overdue KPI and per-row overdue days on `/purchase-invoices`. Sales-invoice dues and the alert center not yet |
-| TA2-SAN-01-04 | Container arrival | NOT_IMPLEMENTED | Partial FE | shipment ETA exists |
-| TA2-SAN-02-01…05 | In-app center, deep-link, ack, refresh, thresholds | NOT_IMPLEMENTED | Partial / Awaiting | `DEC-TA2-SAN-THR` |
-| TA2-SAN-02-06 | Role-based alert visibility | NOT_IMPLEMENTED | Backend enforce | CR-AUTH-01 |
-| TA2-SAN-02-07 | External push delivery | NOT_IMPLEMENTED | Backend / CR | CR-MSG-01 patterns |
-| TA2-SAN-02-08 | Shared multi-user alert state | NOT_IMPLEMENTED | Backend / CR | CR-SCALE-01 |
-| TA2-SAN-AC-01…05 | Acceptance set | NOT_IMPLEMENTED | — | — |
+| TA2-SAN-01-01 | Low stock alert | IMPLEMENTED_FE | Partial FE | 2026-12-12: `/alerts` generator over `listLowStockRows` under rule `ALR-STK` (below-min = warning, zero = critical; "out only" mode). `src/lib/smart-alerts.ts` |
+| TA2-SAN-01-02 | Overdue customer balances | IMPLEMENTED_FE | Partial FE | 2026-12-12: rule `ALR-AR` — due = invoice date + credit terms (no due-date field on SI), grace + critical days, min amount. Interim defaults keep the earlier aging behaviour |
+| TA2-SAN-01-03 | Due invoices | IMPLEMENTED_FE | Partial FE | 2026-12-12: rules `ALR-AP-DUE` (posted PI due date) and `ALR-AR-DUE` (SI + terms): due-soon = info, overdue = warning, optional critical days |
+| TA2-SAN-01-04 | Container arrival | IMPLEMENTED_FE | Partial FE | 2026-12-12: rule `ALR-CTR` — ETA within lead days / ETA passed / optional arrival notice from import-shipment status + dates |
+| TA2-SAN-02-01 | In-app notification center | IMPLEMENTED_FE | FE | `/alerts` dashboard-style center (KPIs, severity mix, by-type, status tabs, search/filters, export) + top-bar bell → `/alerts/[key]` |
+| TA2-SAN-02-02 | Entity ref, severity, created-at ISO, deep-link | IMPLEMENTED_FE | FE | Stable first-detected ISO per alert key (persisted), record + party deep-links (`record-routes`), alert record page `/alerts/[key]` |
+| TA2-SAN-02-03 | Acknowledge / dismiss without deleting data | IMPLEMENTED_FE | FE | Ack (note) / dismiss (reason required) / reopen; history stamped with session user + ISO time + activity log. Source records untouched (unit-tested) |
+| TA2-SAN-02-04 | Recalculate from live data | IMPLEMENTED_FE | Partial FE | `refreshSmartAlerts()` on load + "Recalculate"; cleared conditions → `resolved`, reappearing → `recurred`. Browser-local, not server-scheduled |
+| TA2-SAN-02-05 | Configurable thresholds | IMPLEMENTED_FE (interim defaults) | Awaiting client decision | Alert rules CRUD (`alert-rules-store`, `/alerts/rules/[id]`, add/edit dialog with live preview), one active rule per type/scope. Defaults remain interim until `DEC-TA2-SAN-THR` |
+| TA2-SAN-02-06 | Role-based alert visibility | PARTIALLY_IMPLEMENTED | Backend enforce | Per-rule audience + "View as" display filter only — not enforced (CR-AUTH-01) |
+| TA2-SAN-02-07 | External push delivery | NOT_IMPLEMENTED | Backend / CR | Shown as not enabled on `/alerts` (CR-MSG-01); no push claimed |
+| TA2-SAN-02-08 | Shared multi-user alert state | NOT_IMPLEMENTED | Backend / CR | Ack/dismiss state is per browser (CR-SCALE-01) |
+| TA2-SAN-AC-01…05 | Acceptance set | PARTIALLY_IMPLEMENTED | — | AC-01…04 met in FE (`src/lib/smart-alerts.test.ts`, browser check EN/AR + mobile 2026-12-12). AC-05 waits on `DEC-TA2-SAN-THR`. Not VERIFIED — needs UAT |
 
 #### 8.2.10 Module 10 — `TA2-XIE-*` (Annex §11)
 
@@ -935,13 +960,13 @@ Next-phase CR readiness (no PASS elevation): [`NEXT_PHASE_ARCHITECTURE_READINESS
 
 | ID | Requirement (short) | Status | Classification | Notes |
 |----|---------------------|--------|----------------|-------|
-| TA2-SPH-01-01…08 | Supplier price history fields | NOT_IMPLEMENTED | Frontend-compatible | ≠ `TA-31` sell history |
-| TA2-SPH-02-01…02 | Append-only + auto-capture from purchasing | NOT_IMPLEMENTED | Partial FE | — |
-| TA2-SPH-02-03 | Manual observations | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-SPH-MAN` |
-| TA2-SPH-02-04…06 | Query/trend + distinguish landed/sell | PARTIALLY_IMPLEMENTED | Frontend-compatible | Spare record Supplier prices tab (supplier history per currency, separate from sell history; masked without `supplier_commercial`) 2026-12-11; supplier record Prices tab (`/suppliers/[id]?tab=prices`, item filter + stats, same masking) 2026-12-11 |
-| TA2-SPH-02-07 | CVP visibility | NOT_IMPLEMENTED | Partial FE / CR-AUTH-01 | Module 12 |
+| TA2-SPH-01-01…08 | Supplier price history fields | IMPLEMENTED_FE | Frontend-compatible | ≠ `TA-31` sell history. `src/lib/supplier-price-history.ts` rows carry item, supplier, unit price, currency, qty, source doc (PO/PI/shipment) + status, effective date, recorded-at from the source document (ISO) and recorded-by when the document stores an actor (PO); manual source absent (`DEC-TA2-SPH-MAN`) 2026-12-12 |
+| TA2-SPH-02-01…02 | Append-only + auto-capture from purchasing | IMPLEMENTED_FE | Partial FE | Derived from posted documents only: PO submitted→received, PI posted, shipment in-transit→closed (draft/cancelled/void excluded); every observation kept, same PO price repeated on shipment/PI collapses to one price point, invoice variance stays a new point (`src/lib/supplier-prices-overview.ts`, tests `supplier-prices-overview.test.ts`) 2026-12-12. Recomputed in-browser, not a durable audit store (CR-SCALE-01) |
+| TA2-SPH-02-03 | Manual observations | NOT_IMPLEMENTED | Awaiting decision | `DEC-TA2-SPH-MAN` — hub Import shows an honest unavailable dialog citing the decision |
+| TA2-SPH-02-04…06 | Query/trend + distinguish landed/sell | IMPLEMENTED_FE | Frontend-compatible | Hub `/supplier-purchase-prices` (dashboard style 2026-12-12): date range + item/supplier/currency filters (`?item=`/`?supplier=` deep links), KPIs, capture-source donut, price index trend, movement (up/down/stable/single), price-lines table (last/change/min–max/avg/obs), supplier scorecard, multi-supplier comparison, latest observations, CSV + PDF/Excel export of the filtered set. Record page `/supplier-purchase-prices/[itemId~supplierId]` (`?cur=`): last/change/min/max/avg/qty KPIs, step price trend, price context card separating supplier price vs agreed link price vs catalog cost vs last landed cost vs selling price, peer suppliers, tabs History / Supplier comparison / Source documents linking to PO/PI/shipment records. Also spare record Supplier prices tab and supplier record Prices tab (2026-12-11) |
+| TA2-SPH-02-07 | CVP visibility | PARTIALLY_IMPLEMENTED | Partial FE / CR-AUTH-01 | Hub, record page and exports gated on `supplier_commercial`; landed/catalog cost on record page gated on `item_cost`; FE masking only (CR-AUTH-01) |
 | TA2-SPH-02-08 | Durable shared history | NOT_IMPLEMENTED | Backend / CR | CR-SCALE-01 |
-| TA2-SPH-AC-01…05 | Acceptance set | NOT_IMPLEMENTED | — | — |
+| TA2-SPH-AC-01…05 | Acceptance set | PARTIALLY_IMPLEMENTED | — | AC-01…04 met in-browser (unit tests + browser check EN/AR, desktop/mobile 2026-12-12); AC-05 UI masking only until CR-AUTH-01 |
 
 #### 8.2.12 Module 12 — `TA2-CVP-*` (Annex §13)
 

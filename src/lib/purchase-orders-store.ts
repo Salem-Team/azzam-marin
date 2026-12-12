@@ -13,6 +13,8 @@ import {
 } from "@/lib/browser-entity-store";
 import { getLatestExchangeRate } from "@/lib/exchange-rates-store";
 import { getItemById, listItems } from "@/lib/items-store";
+// Runtime-only use (inside functions) — safe despite the reverse import.
+import { listPurchaseInvoices } from "@/lib/purchase-invoices-store";
 import { currentActivityActor } from "@/lib/activity-actor";
 import { logClientActivity } from "@/lib/log-client-activity";
 import { allocateDocumentNumber } from "@/lib/settings/document-numbering-store";
@@ -590,6 +592,21 @@ const TRANSITIONS: Record<PurchaseOrderStatus, PurchaseOrderStatus[]> = {
   cancelled: [],
 };
 
+/**
+ * Why a PO cannot be cancelled: goods already received on it, or a purchase
+ * invoice (draft or posted) still references it. Cancelling would orphan those
+ * documents — reverse the receipts / void the invoices first.
+ */
+export function purchaseOrderCancelBlocker(
+  order: Pick<PurchaseOrderRecord, "id" | "lines">,
+): "has-receipts" | "has-invoices" | null {
+  if (order.lines.some((l) => l.receivedQty > 0)) return "has-receipts";
+  if (listPurchaseInvoices().some((pi) => pi.purchaseOrderId === order.id && pi.status !== "void")) {
+    return "has-invoices";
+  }
+  return null;
+}
+
 export function setPurchaseOrderStatus(
   id: string,
   status: PurchaseOrderStatus,
@@ -600,6 +617,10 @@ export function setPurchaseOrderStatus(
   if (existing.status === status) return normalize(existing);
   if (!TRANSITIONS[existing.status].includes(status)) {
     throw new PurchaseOrderError("invalid-transition");
+  }
+  if (status === "cancelled") {
+    const blocker = purchaseOrderCancelBlocker(existing);
+    if (blocker) throw new PurchaseOrderError(blocker);
   }
   const next = normalize({
     ...existing,
@@ -652,6 +673,50 @@ export function applyReceiptToPurchaseOrder(
     : anyReceived
       ? "partially_received"
       : existing.status;
+  const next = normalize({
+    ...existing,
+    lines,
+    status,
+    updatedAt: nowIso(),
+  });
+  orders = orders.map((o) => (o.id === orderId ? next : normalize(o)));
+  persist();
+  emit();
+  return next;
+}
+
+/**
+ * Undo receipt quantities on PO lines (goods-receipt reversal).
+ * Status steps back: received → partially_received → approved.
+ */
+export function reverseReceiptOnPurchaseOrder(
+  orderId: string,
+  receipts: ReadonlyArray<{ itemId: string; qty: number }>,
+): PurchaseOrderRecord {
+  ensureHydrated();
+  const existing = orders.find((o) => o.id === orderId);
+  if (!existing) throw new PurchaseOrderError("not-found");
+  const lines = existing.lines.map((line) => {
+    const remove = receipts
+      .filter((r) => r.itemId === line.itemId)
+      .reduce((s, r) => s + r.qty, 0);
+    if (!remove) return line;
+    const nextReceived = line.receivedQty - remove;
+    if (nextReceived < -1e-9) {
+      throw new PurchaseOrderError("over-reversal");
+    }
+    return normalizeLine({ ...line, receivedQty: Math.max(0, nextReceived) });
+  });
+  const allReceived = lines.every((l) => l.receivedQty >= l.quantity);
+  const anyReceived = lines.some((l) => l.receivedQty > 0);
+  const status: PurchaseOrderStatus =
+    existing.status === "cancelled"
+      ? existing.status
+      : allReceived
+        ? "received"
+        : anyReceived
+          ? "partially_received"
+          : "approved";
   const next = normalize({
     ...existing,
     lines,

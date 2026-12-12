@@ -195,7 +195,7 @@ function SuppliersKpiRow({ hub }: { hub: SuppliersHub }) {
       label: tsh(locale, "sh.kpi.openOrders"),
       value: formatCount(hub.openOrders.count, locale),
       footer: `${openValue.primary}${openValue.secondary ? ` + ${openValue.secondary}` : ""} ${tsh(locale, "sh.kpi.openOrdersFoot")}`,
-      href: "/purchase-orders",
+      href: "/goods-receipts",
     },
   ];
   return (
@@ -342,7 +342,6 @@ function OperationsCard({ onAdd }: { onAdd: () => void }) {
   const { locale } = useLocale();
   const actions: { id: string; label: string; icon: typeof UserPlus; href?: string }[] = [
     { id: "supplier", label: tsh(locale, "sh.ops.supplier"), icon: UserPlus },
-    { id: "order", label: tsh(locale, "sh.ops.order"), icon: ClipboardList, href: "/purchase-orders" },
     { id: "invoice", label: tsh(locale, "sh.ops.invoice"), icon: ReceiptText, href: purchaseInvoicesHref({ create: true }) },
     { id: "receipt", label: tsh(locale, "sh.ops.receipt"), icon: PackageCheck, href: "/goods-receipts" },
     { id: "payment", label: tsh(locale, "sh.ops.payment"), icon: Wallet, href: receiptsPaymentsHref({ create: "payment" }) },

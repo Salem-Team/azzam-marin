@@ -203,6 +203,16 @@ function nextNumber(type: ReceiptPaymentType): string {
 }
 
 function validateParty(values: ReceiptPaymentFormValues) {
+  // Only customer receipts and supplier payments update a party balance. A
+  // payment to a customer or a receipt from a supplier would move cash with no
+  // AR/AP effect, so the money would vanish from every statement (AM-61).
+  // Refunds need an agreed flow before they can be recorded.
+  if (
+    (values.type === "payment" && values.partyType === "customer") ||
+    (values.type === "receipt" && values.partyType === "supplier")
+  ) {
+    throw new ReceiptPaymentError("unsupported-party");
+  }
   if (values.partyType === "customer") {
     if (!getCustomerById(values.partyId)) {
       throw new ReceiptPaymentError("unknown-customer");

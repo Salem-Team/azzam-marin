@@ -110,6 +110,9 @@ const EN = {
   "fy.err.duplicate-close": "This fiscal year already has a closing record.",
   "fy.err.not-found": "Fiscal year not found.",
   "fy.err.generic": "The operation could not be completed.",
+  "fy.err.closing-date-invalid": "Enter a valid closing date.",
+  "fy.err.closing-date-outside-year": "The closing date must fall within this fiscal year.",
+  "fy.err.closing-date-future": "The closing date can't be in the future.",
 
   "fy.detail.period": "Period",
   "fy.detail.length": "Length",
@@ -165,7 +168,7 @@ const EN = {
   "fy.snapshot.qty": "Stock quantity",
   "fy.snapshot.parties": "parties",
   "fy.snapshot.timing":
-    "The snapshot records balances at the moment of closing, not back-dated to the year-end date.",
+    "Stock is taken as of the closing date. Cash, bank, receivables and payables are recorded at the moment of closing.",
   "fy.line.cash-egp": "Cash",
   "fy.line.cash-usd": "Cash",
   "fy.line.bank-egp": "Bank",
@@ -317,6 +320,9 @@ const AR: Record<FiscalYearsHubKey, string> = {
   "fy.err.duplicate-close": "يوجد سجل إقفال لهذه السنة بالفعل.",
   "fy.err.not-found": "السنة المالية غير موجودة.",
   "fy.err.generic": "تعذّر إتمام العملية.",
+  "fy.err.closing-date-invalid": "أدخل تاريخ إقفال صحيحًا.",
+  "fy.err.closing-date-outside-year": "يجب أن يقع تاريخ الإقفال داخل هذه السنة المالية.",
+  "fy.err.closing-date-future": "لا يمكن أن يكون تاريخ الإقفال في المستقبل.",
 
   "fy.detail.period": "الفترة",
   "fy.detail.length": "المدة",
@@ -371,7 +377,7 @@ const AR: Record<FiscalYearsHubKey, string> = {
   "fy.snapshot.value": "القيمة",
   "fy.snapshot.qty": "كمية المخزون",
   "fy.snapshot.parties": "طرف",
-  "fy.snapshot.timing": "تسجّل اللقطة الأرصدة لحظة الإقفال، وليست بأثر رجعي حتى تاريخ نهاية السنة.",
+  "fy.snapshot.timing": "يُحتسب المخزون حتى تاريخ الإقفال. تُسجَّل النقدية والبنوك والمديونيات والمستحقات لحظة الإقفال.",
   "fy.line.cash-egp": "الخزائن",
   "fy.line.cash-usd": "الخزائن",
   "fy.line.bank-egp": "البنوك",

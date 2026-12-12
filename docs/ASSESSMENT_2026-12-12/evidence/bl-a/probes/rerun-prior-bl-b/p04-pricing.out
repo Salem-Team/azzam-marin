@@ -1,0 +1,13 @@
+engine costUsd 18500 costEgp null targetMargin 35
+AM-06 EGP margin engine: expected 1301012.5 actual 1301012.5
+zero-cost candidate: undefined undefined undefined
+AM-20 target margin: item ITM-0002 target 52% cost 95 -> proposed 137.75 (rule 45% => 137.75)
+blank margin refused invalid-form
+AM-20 blank margin stored as: REFUSED (expected rejection, not 45 kept / 0)
+AM-20 bulk with empty selection [] -> 2 lines (list has 2); expected error
+stale apply refused stale-preview
+AM-20 stale preview: price changed to 100 after preview; +10% applied => 100 (expected 110)
+AM-19 price history after FX 48.5->52: previousFx 48.5 newFx 52 (expected 48.5 vs 52 if FX-driven; manual edit both = current is debatable)
+future-dated 60 added; getLatestExchangeRate() today = 52 ; UI confirmReprice passes pendingRate = 60 to syncCatalogSellEgpFromApprovedFx
+  catalog sellEgp 1494000 = sellUsd 24900 x 60 (future rate applied today); priceHistory[0].exchangeRateSource = manual
+AM-47 item-001 priceHistory length after 60 FX syncs: 50 (cap 50 => truncation)

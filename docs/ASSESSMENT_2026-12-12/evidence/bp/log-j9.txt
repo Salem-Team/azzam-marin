@@ -1,0 +1,38 @@
+PASS S1 empty real workspace: no approval rules | exp=0 act=0
+PASS S2 without rules a 50% discount posts (no invented rule) | exp="posted" act="posted"
+PASS S3 annex example rules created on explicit action (3) | exp=3 act=3
+PASS S4 20% discount gate = required | exp="required" act="required"
+PASS S5 post without approval refused | exp="throw approval-required" act="throw approval-required"
+PASS S6 refused post leaves stock 90 | exp=90 act=90
+PASS S7 request needs reason | exp="throw approval-reason-required" act="throw approval-reason-required"
+PASS S8 post while pending refused | exp="throw approval-pending" act="throw approval-pending"
+PASS S9 duplicate request while pending refused | exp="throw approval-pending" act="throw approval-pending"
+PASS S10 post after rejection refused | exp="throw approval-required" act="throw approval-required"
+PASS S11 approve a rejected request refused | exp="throw invalid-transition" act="throw invalid-transition"
+PASS S12 approve twice refused | exp="throw invalid-transition" act="throw invalid-transition"
+PASS S13 cancel approved request refused | exp="throw invalid-transition" act="throw invalid-transition"
+PASS S14 discount raised after approval needs new approval | exp="throw approval-required" act="throw approval-required"
+PASS S15 approved discount posts; stock 80 | exp="posted/80" act="posted/80"
+PASS S16 approval request record stamped approver | exp="(info)" act="{\"status\":\"approved\",\"approver\":\"Ahmed Azzam\"}"
+PASS S17 PI 3000 USD = 150,000 EGP → approval required (UI gate) | exp="required" act="required"
+PASS S18 UI canPost false | exp=false act=false
+FAIL S19 store postPurchaseInvoice refuses unapproved PI above threshold | exp="refused" act="posted" | purchase-invoices-store postPurchaseInvoice has no approval gate (only purchase-invoices-hub purchaseInvoiceCanPost in UI); sales gate is store-enforced
+PASS S20 direct PI 125,000 EGP: approval required, UI canPost false | exp="required/false" act="required/false"
+PASS S21 PI approval pending | exp="pending" act="pending"
+PASS S22 after approval: canPost true | exp=true act=true
+FAIL S23 PI raised to 500,000 EGP after approval needs a new approval (UI gate) | exp="required" act="approved" | purchase-invoices-hub purchaseInvoiceApproval treats any approved request as approval, regardless of the amount approved (sales discount gate re-checks)
+PASS S24 approved PI posts: AP +125,000 | exp=128000 act=128000
+PASS S25 20% discount builds a 2-step chain | exp=2 act=2
+PASS S26 after step 1: still pending | exp="pending_approval" act="pending_approval"
+PASS S27 post after step 1 only refused | exp="throw approval-pending" act="throw approval-pending"
+PASS S28 after step 2: approved; post ok; stock 100-10-10+300(GR)-10 = 370 | exp="approved/posted/370" act="approved/posted/370"
+PASS S29 price change held for approval (price stays 100) | exp="pending/100" act="pending/100"
+PASS S30 apply before approval refused | exp="throw not-approved" act="throw not-approved"
+PASS S31 approved price applied: 120 | exp=120 act=120
+PASS S32 rejected price change cannot be applied | exp="throw not-approved" act="throw not-approved"
+PASS S33 rejected change leaves price 120 | exp=120 act=120
+PASS S34 approvals report | exp="(info)" act="{\"total\":6,\"byGroup\":{\"pending\":0,\"approved\":4,\"rejected\":2,\"returned\":0,\"draft\":0,\"cancelled\":0},\"activeRules\":4}"
+PASS S35 approvals report total = requests | exp=6 act=6
+PASS S36 self-approval | exp="(info)" act="requester and approver are the same session user in every step above; role/segregation enforcement needs server auth (CR-AUTH-01, OUT_OF_SCOPE)"
+BLKD S37 stock adjustment / fiscal-year close / partner withdrawal / profit distribution gated by approval | exp="gated per finalized catalog" act="no store calls rulesRequiringApproval for these operation types" | BLOCKED DEC-TA2-APW-OPS
+== J9: 31/33 passed; 1 blocked

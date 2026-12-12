@@ -1,5 +1,11 @@
-import { ExchangeRatesDirectory } from "@/components/pricing/exchange-rates-directory";
+import { Suspense } from "react";
+
+import { ExchangeRatesHub } from "@/components/pricing/exchange-rates/exchange-rates-hub";
 
 export default function ExchangeRatesPage() {
-  return <ExchangeRatesDirectory />;
+  return (
+    <Suspense fallback={null}>
+      <ExchangeRatesHub />
+    </Suspense>
+  );
 }

@@ -55,6 +55,27 @@ function collectAllKeys(storage: Storage): string[] {
   return [...keys].sort();
 }
 
+export interface BrowserStorageStat {
+  key: string;
+  bytes: number;
+  known: boolean;
+}
+
+/** What a backup would contain right now (keys present + approximate UTF-16 size). */
+export function browserStorageStats(): { stats: BrowserStorageStat[]; knownTotal: number } {
+  const storage = getBrowserLocalStorage();
+  const known = new Set<string>(KNOWN_ERP_STORAGE_KEYS);
+  if (!storage) return { stats: [], knownTotal: known.size };
+  const stats: BrowserStorageStat[] = [];
+  for (const key of collectAllKeys(storage)) {
+    const value = storage.getItem(key);
+    if (value == null) continue;
+    stats.push({ key, bytes: (key.length + value.length) * 2, known: known.has(key) });
+  }
+  stats.sort((a, b) => b.bytes - a.bytes);
+  return { stats, knownTotal: known.size };
+}
+
 export function exportBrowserBackup(): BrowserBackupPayload | null {
   if (getBootWorkspace() !== "real") return null;
   const storage = getBrowserLocalStorage();

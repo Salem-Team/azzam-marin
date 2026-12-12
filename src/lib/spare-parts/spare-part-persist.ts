@@ -3,7 +3,7 @@
  * Linked CatalogItem spine stays in items-store.
  */
 
-import { getBrowserLocalStorage } from "@/lib/browser-entity-store";
+import { getBrowserLocalStorage, isStorageKeyWriteBlocked, quarantineStoredPayload } from "@/lib/browser-entity-store";
 import {
   codesFromTypedReferences,
   dedupeTypedReferences,
@@ -188,13 +188,23 @@ export function normalizeSparePart(raw: SparePartRecord): SparePartRecord {
 export function loadSparePartsFromStorage(): SparePartRecord[] | null {
   const storage = getLocalStorage();
   if (!storage) return null;
+  let raw: string | null = null;
   try {
-    const raw = storage.getItem(SPARE_PARTS_STORAGE_KEY);
+    raw = storage.getItem(SPARE_PARTS_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as PersistedSpares;
-    if (parsed?.version !== 1 || !Array.isArray(parsed.records)) return null;
-    return parsed.records.filter(isSpare).map(normalizeSparePart);
+    if (parsed?.version !== 1 || !Array.isArray(parsed.records)) {
+      // Keep the original before anything can overwrite it (AM-09).
+      quarantineStoredPayload(storage, SPARE_PARTS_STORAGE_KEY, raw, "unsupported-version");
+      return null;
+    }
+    const valid = parsed.records.filter(isSpare);
+    if (valid.length !== parsed.records.length) {
+      quarantineStoredPayload(storage, SPARE_PARTS_STORAGE_KEY, raw, "invalid-records");
+    }
+    return valid.map(normalizeSparePart);
   } catch {
+    if (raw) quarantineStoredPayload(storage, SPARE_PARTS_STORAGE_KEY, raw, "unparseable");
     return null;
   }
 }
@@ -204,6 +214,9 @@ export function saveSparePartsToStorage(
 ): { ok: true } | { ok: false; error: string } {
   const storage = getLocalStorage();
   if (!storage) return { ok: false, error: "storage-unavailable" };
+  if (isStorageKeyWriteBlocked(SPARE_PARTS_STORAGE_KEY)) {
+    return { ok: false, error: "stored-data-unreadable" };
+  }
   try {
     const payload: PersistedSpares = {
       version: 1,

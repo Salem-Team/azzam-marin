@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import { AppFooter } from "@/components/layout/app-footer";
 import { DemoDataBanner } from "@/components/layout/demo-data-banner";
@@ -8,6 +8,7 @@ import { MobileBottomNav } from "@/components/layout/mobile/mobile-bottom-nav";
 import { MobileSidebar } from "@/components/layout/sidebar/mobile-sidebar";
 import { Sidebar } from "@/components/layout/sidebar/sidebar";
 import { Topbar } from "@/components/layout/topbar/topbar";
+import { useFilterScrollAnchor } from "@/components/layout/use-filter-scroll-anchor";
 import { TransactionFeedbackProvider } from "@/components/ui/transaction-feedback";
 import { cn } from "@/lib/cn";
 import { LocaleProvider, useLocale } from "@/providers/locale-provider";
@@ -18,6 +19,10 @@ import { CrossTabStoreBridge } from "@/providers/cross-tab-store-bridge";
 function ShellFrame({ children }: { children: ReactNode }) {
   const { collapsed } = useShell();
   const { dir, locale } = useLocale();
+  const mainRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const anchorSpacerRef = useRef<HTMLDivElement>(null);
+  useFilterScrollAnchor(mainRef, contentRef, anchorSpacerRef);
 
   return (
     <div
@@ -53,6 +58,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
         <Topbar />
         <DemoDataBanner />
         <main
+          ref={mainRef}
           className={cn(
             "flex min-h-0 flex-1 flex-col",
             "overflow-x-hidden overflow-y-auto overscroll-y-contain",
@@ -65,8 +71,10 @@ function ShellFrame({ children }: { children: ReactNode }) {
             min-h-full: at least the main viewport (full-height dashboards).
             Content may grow taller so main's overflow-y-auto becomes the scroller.
           */}
-          <div className="mx-auto flex w-full min-h-full max-w-[var(--am-content-max)] flex-col">
+          <div ref={contentRef} className="mx-auto flex w-full min-h-full max-w-[var(--am-content-max)] flex-col">
             {children}
+            {/* Temporary room so a switched filter keeps its screen position (useFilterScrollAnchor). */}
+            <div ref={anchorSpacerRef} aria-hidden className="shrink-0" />
           </div>
         </main>
         {/*

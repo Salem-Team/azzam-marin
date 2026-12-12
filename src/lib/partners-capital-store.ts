@@ -824,6 +824,29 @@ export function recordPartnerWithdrawal(input: {
   return record;
 }
 
+/**
+ * Split `amount` by `shares` to the cent so the parts add up exactly
+ * (largest remainder). Rounding each part on its own leaked money: three
+ * 33.33% partners on 100,000 received 99,990 in total (AM-24).
+ */
+export function allocateByShares(amount: number, shares: readonly number[]): number[] {
+  const totalShares = shares.reduce((s, x) => s + x, 0);
+  if (!(totalShares > 0)) return shares.map(() => 0);
+  const cents = Math.round(amount * 100);
+  const exact = shares.map((s) => (cents * s) / totalShares);
+  const floors = exact.map((x) => Math.floor(x));
+  let left = cents - floors.reduce((s, x) => s + x, 0);
+  const order = exact
+    .map((x, i) => ({ i, frac: x - Math.floor(x) }))
+    .sort((a, b) => b.frac - a.frac || a.i - b.i);
+  for (const { i } of order) {
+    if (left <= 0) break;
+    floors[i] = floors[i]! + 1;
+    left -= 1;
+  }
+  return floors.map((c) => c / 100);
+}
+
 export function recordProfitDistribution(input: {
   fiscalYearId: string;
   fiscalYearCode: string;
@@ -841,18 +864,19 @@ export function recordProfitDistribution(input: {
 
   const asOf = (input.distributionDate || todayIsoDate()).slice(0, 10);
   const ownership = resolveOwnershipAsOf(asOf);
-  const lines: ProfitDistributionLine[] = [];
-  for (const [partnerId, pct] of Object.entries(ownership)) {
-    lines.push({
-      partnerId,
-      ownershipPercent: pct,
-      allocatedAmount: Math.round((distributableProfit * pct) / 100 * 100) / 100,
-    });
-  }
-  if (lines.length === 0) throw new Error("no-ownership");
-  const ownershipSum = lines.reduce((s, l) => s + l.ownershipPercent, 0);
+  const entries = Object.entries(ownership);
+  if (entries.length === 0) throw new Error("no-ownership");
+  const ownershipSum = entries.reduce((s, [, pct]) => s + pct, 0);
   // TA2-PIC-03-02: allocation needs a complete 100% ownership base.
   if (Math.abs(ownershipSum - 100) > 0.05) throw new Error("ownership-not-100");
+  const lines: ProfitDistributionLine[] = allocateByShares(
+    distributableProfit,
+    entries.map(([, pct]) => pct),
+  ).map((allocatedAmount, i) => ({
+    partnerId: entries[i]![0],
+    ownershipPercent: entries[i]![1],
+    allocatedAmount,
+  }));
 
   const record: ProfitDistributionRecord = {
     id: generatePrefixedId(

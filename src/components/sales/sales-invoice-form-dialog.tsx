@@ -33,7 +33,7 @@ import { rulesRequiringApproval } from "@/lib/approvals-store";
 import { catalogSellUnitPriceString } from "@/lib/catalog-sell-price";
 import { cn } from "@/lib/cn";
 import { useCustomers } from "@/lib/customers-store";
-import { formatCount, formatMoney, formatShare } from "@/lib/format";
+import { formatCount, formatMoneyExact, formatShare } from "@/lib/format";
 import { getStockQty, useWarehouseStock } from "@/lib/inventory-stock-store";
 import { getItemById, useItems } from "@/lib/items-store";
 import { isSalesInvoiceDraftValid } from "@/lib/sales-draft-validation";
@@ -242,7 +242,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
     setFormState(next);
   }
 
-  const money = (v: number) => formatMoney(v, form.currency, locale);
+  const money = (v: number) => formatMoneyExact(v, form.currency, locale);
   const canSave = isSalesInvoiceDraftValid(form);
 
   const totals = useMemo(() => {

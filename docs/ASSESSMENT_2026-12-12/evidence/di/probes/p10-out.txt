@@ -1,0 +1,27 @@
+{
+ "azzam-marine:customers:v1": {
+  "records": 3,
+  "changedAfterRoundTrip": [],
+  "sample": null
+ },
+ "azzam-marine:items:v1": {
+  "records": 20,
+  "changedAfterRoundTrip": [],
+  "sample": null
+ },
+ "azzam-marine:quotations:v1": {
+  "records": 1,
+  "changedAfterRoundTrip": [],
+  "sample": null
+ },
+ "azzam-marine:warehouses:v1": {
+  "records": 5,
+  "changedAfterRoundTrip": [],
+  "sample": null
+ },
+ "azzam-marine:spare-parts:v1": {
+  "records": 7,
+  "changedAfterRoundTrip": [],
+  "sample": null
+ }
+}

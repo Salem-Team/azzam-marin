@@ -106,6 +106,27 @@ export function formatMoney(
 }
 
 /**
+ * Document money: whole amounts stay whole, amounts with cents always show two
+ * decimals (17.5 → "USD 17.50"). `formatMoney` rounds to whole units, which on
+ * invoices showed 17.50 as "USD 18" and 2 × 17.50 as "USD 35" (UI-N01).
+ */
+export function formatMoneyExact(
+  value: number,
+  currency: "USD" | "EGP",
+  locale: Locale = "en",
+): string {
+  const cents = Math.round(value * 100);
+  const hasCents = cents % 100 !== 0;
+  const formatted = new Intl.NumberFormat(localeTag(locale), {
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: hasCents ? 2 : 0,
+    numberingSystem: "latn",
+  }).format(cents / 100);
+  if (currency === "EGP") return locale === "ar" ? `${formatted} ج.م` : `EGP ${formatted}`;
+  return `USD ${formatted}`;
+}
+
+/**
  * Calendar date only (no clock).
  * Accepts `YYYY-MM-DD` or a full ISO instant (date portion only for bare dates).
  * Bare dates are parsed as UTC noon so SSR/client calendar labels stay aligned.

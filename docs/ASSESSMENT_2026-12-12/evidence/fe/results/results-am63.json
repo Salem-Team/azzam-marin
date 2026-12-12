@@ -1,0 +1,325 @@
+{
+ "/import-shipments/ish-ref-008": {
+  "words": [
+   "ISH-REF-",
+   "MSCU-",
+   "USD",
+   "SL--",
+   "BL-ISH-REF-",
+   "Maersk",
+   "AZZAM",
+   "TRADER",
+   "Yokohama",
+   "Alexandria",
+   "ITM-",
+   "DEC-TA",
+   "CSM-TRACE",
+   "Dashboard",
+   "demo",
+   "seed"
+  ],
+  "checks": {
+   "catalogSpine": false,
+   "unitedStates": false,
+   "demoOpening": false,
+   "system": false,
+   "itemUnitCost": false
+  }
+ },
+ "/items/ITM-0004": {
+  "words": [
+   "Coolant",
+   "Fluid",
+   "Concentrate",
+   "ITM-",
+   "Total",
+   "USD",
+   "Marine",
+   "coolant",
+   "concentrate",
+   "France",
+   "OEM"
+  ],
+  "checks": {
+   "catalogSpine": false,
+   "unitedStates": false,
+   "demoOpening": false,
+   "system": false,
+   "itemUnitCost": false
+  }
+ },
+ "/spare-parts/sp-006": {
+  "words": [
+   "CAT-",
+   "OEM",
+   "SKU",
+   "ITM-CAT-FF",
+   "Caterpillar",
+   "USD",
+   "CAT-FF-",
+   "United",
+   "States",
+   "Catalog",
+   "spine",
+   "for",
+   "spare-part",
+   "module.",
+   "MAN",
+   "Yanmar"
+  ],
+  "checks": {
+   "catalogSpine": true,
+   "unitedStates": true,
+   "demoOpening": false,
+   "system": false,
+   "itemUnitCost": false
+  }
+ },
+ "/suppliers/sup-yanmar": {
+  "words": [
+   "SUP-YANMAR",
+   "USD",
+   "marine",
+   "yanmar.com"
+  ],
+  "checks": {
+   "catalogSpine": false,
+   "unitedStates": false,
+   "demoOpening": false,
+   "system": false,
+   "itemUnitCost": false
+  }
+ },
+ "/warehouses": {
+  "words": [
+   "USD",
+   "WH-MAIN",
+   "WH-NEW",
+   "WH-USED",
+   "WH-ENG",
+   "ITM-SIE-TB",
+   "ITM-IMP-IP",
+   "ITM-",
+   "ITM-REC-ALT",
+   "M-AF",
+   "ETP",
+   "OEM",
+   "ITM-ENG-",
+   "ENG-",
+   "ITM-ENG-D",
+   "ENG-D",
+   "REC-",
+   "FIFO"
+  ],
+  "checks": {
+   "catalogSpine": false,
+   "unitedStates": false,
+   "demoOpening": false,
+   "system": false,
+   "itemUnitCost": false
+  }
+ },
+ "/warehouses/wh-main": {
+  "words": [
+   "WH-MAIN",
+   "USD",
+   "Primary",
+   "stocking",
+   "location",
+   "ETP",
+   "ITM-SIE-TB",
+   "ITM-IMP-IP",
+   "ITM-",
+   "ITM-REC-ALT",
+   "M-AF",
+   "FIFO"
+  ],
+  "checks": {
+   "catalogSpine": false,
+   "unitedStates": false,
+   "demoOpening": false,
+   "system": false,
+   "itemUnitCost": false
+  }
+ },
+ "/exchange-rates": {
+  "words": [
+   "CR-AUTH-",
+   "EGP",
+   "USD",
+   "fx-"
+  ],
+  "checks": {
+   "catalogSpine": false,
+   "unitedStates": false,
+   "demoOpening": false,
+   "system": false,
+   "itemUnitCost": false
+  }
+ },
+ "/exchange-rates/fx-001": {
+  "words": [
+   "EGP",
+   "USD",
+   "fx-",
+   "CR-AUTH-",
+   "Seed",
+   "demo",
+   "rate",
+   "not",
+   "live",
+   "market",
+   "data"
+  ],
+  "checks": {
+   "catalogSpine": false,
+   "unitedStates": false,
+   "demoOpening": false,
+   "system": false,
+   "itemUnitCost": false
+  }
+ },
+ "/reports/inventory/items/item-eng-001": {
+  "words": [
+   "ETP",
+   "ITM-ENG-",
+   "USD",
+   "EGP",
+   "FIFO.",
+   "demo-opening:wh-main:item-eng-"
+  ],
+  "checks": {
+   "catalogSpine": false,
+   "unitedStates": false,
+   "demoOpening": true,
+   "system": false,
+   "itemUnitCost": false
+  }
+ },
+ "/stock-movements/stm-9-mxk8x6j0": {
+  "words": [
+   "ETP",
+   "ITM-ENG-",
+   "USD",
+   "stm-",
+   "mxk",
+   "demo-data",
+   "demo-opening:wh-main:item-eng-",
+   "demo-opening",
+   "ENG-",
+   "OEM"
+  ],
+  "checks": {
+   "catalogSpine": false,
+   "unitedStates": false,
+   "demoOpening": true,
+   "system": false,
+   "itemUnitCost": false
+  }
+ },
+ "/settings/backup": {
+  "words": [
+   "Excel",
+   "CSV",
+   "sales-invoices",
+   "items",
+   "suppliers",
+   "import-shipments",
+   "spare-parts",
+   "warehouse-stock",
+   "marine-engines",
+   "smart-alert-rules",
+   "warehouses",
+   "bank-accounts",
+   "exchange-rates",
+   "price-lists",
+   "customers",
+   "cashboxes"
+  ],
+  "checks": {
+   "catalogSpine": false,
+   "unitedStates": false,
+   "demoOpening": false,
+   "system": false,
+   "itemUnitCost": false
+  }
+ },
+ "/settings/company": {
+  "words": [
+   "info",
+   "azzammarine.local",
+   "EG-",
+   "INV-"
+  ],
+  "checks": {
+   "catalogSpine": false,
+   "unitedStates": false,
+   "demoOpening": false,
+   "system": false,
+   "itemUnitCost": false
+  }
+ },
+ "/settings/languages": {
+  "words": [
+   "RTL",
+   "INV-",
+   "English",
+   "LTR",
+   "SAMPLE",
+   "Invoice",
+   "Dec",
+   "EGP"
+  ],
+  "checks": {
+   "catalogSpine": false,
+   "unitedStates": false,
+   "demoOpening": false,
+   "system": false,
+   "itemUnitCost": false
+  }
+ },
+ "/dashboard": {
+  "words": [
+   "AZZAM",
+   "MARINE",
+   "Marine",
+   "Spare",
+   "Parts",
+   "Global",
+   "Trade",
+   "EGP",
+   "SI-REF-"
+  ],
+  "checks": {
+   "catalogSpine": false,
+   "unitedStates": false,
+   "demoOpening": false,
+   "system": false,
+   "itemUnitCost": false
+  }
+ },
+ "/customers/cus-alexandria-marine": {
+  "words": [
+   "CUS-ALEX",
+   "USD",
+   "ops",
+   "alexmarine.example",
+   "EG-TAX-",
+   "Seed",
+   "demo",
+   "customer",
+   "SI-REF-",
+   "ITM-",
+   "ITM-CAT-FF",
+   "M-AF",
+   "ITM-MAN-GP"
+  ],
+  "checks": {
+   "catalogSpine": false,
+   "unitedStates": false,
+   "demoOpening": false,
+   "system": false,
+   "itemUnitCost": false
+  }
+ }
+}

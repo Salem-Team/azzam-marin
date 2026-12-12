@@ -2408,7 +2408,8 @@ a.am-activity-item {
 
 /* Spare parts hub — same composition as the partners overview. */
 .am-spr-home,
-.am-eng-home {
+.am-eng-home,
+.am-xref-home {
   position: relative;
   isolation: isolate;
   gap: 0.75rem;
@@ -2417,8 +2418,10 @@ a.am-activity-item {
 
 .am-spr-mid-grid,
 .am-eng-mid-grid,
+.am-xref-mid-grid,
 .am-spr-bottom-grid,
-.am-eng-bottom-grid {
+.am-eng-bottom-grid,
+.am-xref-bottom-grid {
   display: grid;
   width: 100%;
   min-width: 0;
@@ -2428,7 +2431,8 @@ a.am-activity-item {
 }
 
 .am-spr-mid-grid > *,
-.am-eng-mid-grid > * {
+.am-eng-mid-grid > *,
+.am-xref-mid-grid > * {
   min-width: 0;
   min-height: 248px;
   display: flex;
@@ -2436,32 +2440,37 @@ a.am-activity-item {
 }
 
 .am-spr-bottom-grid > *,
-.am-eng-bottom-grid > * {
+.am-eng-bottom-grid > *,
+.am-xref-bottom-grid > * {
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
 .am-spr-bottom-grid > :first-child > *,
-.am-eng-bottom-grid > :first-child > * {
+.am-eng-bottom-grid > :first-child > *,
+.am-xref-bottom-grid > :first-child > * {
   flex: 1 1 auto;
 }
 
 @media (min-width: 768px) and (max-width: 1099px) {
   .am-spr-mid-grid,
-  .am-eng-mid-grid {
+  .am-eng-mid-grid,
+  .am-xref-mid-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .am-spr-mid-grid > :last-child:nth-child(odd),
-  .am-eng-mid-grid > :last-child:nth-child(odd) {
+  .am-eng-mid-grid > :last-child:nth-child(odd),
+  .am-xref-mid-grid > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
 }
 
 @media (min-width: 768px) and (max-width: 1279px) {
   .am-spr-bottom-grid > :last-child,
-  .am-eng-bottom-grid > :last-child {
+  .am-eng-bottom-grid > :last-child,
+  .am-xref-bottom-grid > :last-child {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
@@ -2470,20 +2479,23 @@ a.am-activity-item {
 
 @media (min-width: 1100px) {
   .am-spr-mid-grid,
-  .am-eng-mid-grid {
+  .am-eng-mid-grid,
+  .am-xref-mid-grid {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr) minmax(0, 1fr);
     gap: 0.75rem;
   }
 
   .am-spr-mid-grid > *,
-  .am-eng-mid-grid > * {
+  .am-eng-mid-grid > *,
+  .am-xref-mid-grid > * {
     min-height: 268px;
   }
 }
 
 @media (min-width: 1280px) {
   .am-spr-bottom-grid,
-  .am-eng-bottom-grid {
+  .am-eng-bottom-grid,
+  .am-xref-bottom-grid {
     grid-template-columns: minmax(0, 3fr) minmax(18rem, 1fr);
     gap: 0.75rem;
   }
@@ -2491,11 +2503,38 @@ a.am-activity-item {
 
 /* Spare part record page: tab panels share the hub card language. */
 .am-spr-record,
-.am-eng-record {
+.am-eng-record,
+.am-xref-record {
   position: relative;
   isolation: isolate;
   gap: 0.75rem;
   overflow-x: clip;
+}
+
+/* Cross reference record: overview 2-up / 3-up with equal row heights. */
+.am-xref-rec-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--am-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.am-xref-rec-grid > * {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.am-xref-rec-grid > * > * {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 1100px) {
+  .am-xref-rec-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  }
 }
 
 /* Soft marine wave atmosphere behind dashboard composition */
@@ -3489,5 +3528,40 @@ a.am-activity-item {
   }
   to {
     top: 88%;
+  }
+}
+
+/* System Settings — form-led split (main + side panel) and 2-up equal rows. */
+.am-set-split-grid,
+.am-set-pair-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--am-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.am-set-split-grid > *,
+.am-set-pair-grid > * {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.am-set-split-grid > * > *,
+.am-set-pair-grid > * > * {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 1100px) {
+  .am-set-split-grid {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .am-set-pair-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
   }
 }

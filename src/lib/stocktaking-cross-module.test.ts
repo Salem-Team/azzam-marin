@@ -252,8 +252,9 @@ describe("stocktaking cross-module integration", () => {
     assert.equal(grLink?.kind, "goods-receipt");
     assert.ok(grLink?.href?.includes(gr.id));
 
-    // Physical includes the receipt → no adjustment
-    const posted = countAndPost(session.id, session.lines[0]!.id, 110);
+    // Count is as of the snapshot (AM-32 "variance at count"): 100 counted =
+    // no variance; the later receipt stays → no adjustment
+    const posted = countAndPost(session.id, session.lines[0]!.id, 100);
     assert.equal(posted.status, "applied");
     assert.equal(getStockQty(wh.id, item.id), 110);
     assert.equal(
@@ -293,8 +294,8 @@ describe("stocktaking cross-module integration", () => {
     assert.equal(breakdown.expectedLiveQty, 90);
     assert.equal(breakdown.recon?.netMovementQty, -10);
 
-    // Physical matches expected → skip adjustment
-    const posted = countAndPost(session.id, session.lines[0]!.id, 90);
+    // Count as of the snapshot matches it → no adjustment; the later sale stays
+    const posted = countAndPost(session.id, session.lines[0]!.id, 100);
     assert.equal(posted.status, "applied");
     assert.equal(getStockQty(wh.id, item.id), 90);
     assert.equal(listPostedStocktakingMovements(session.id).length, 0);
@@ -343,7 +344,8 @@ describe("stocktaking cross-module integration", () => {
     assert.equal(breakdown.expectedLiveQty, 45);
     assert.equal(breakdown.recon?.netMovementQty, 5);
 
-    const posted = countAndPost(session.id, session.lines[0]!.id, 45);
+    // Counted as of the snapshot (40); the later return stays → no adjustment
+    const posted = countAndPost(session.id, session.lines[0]!.id, 40);
     assert.equal(posted.status, "applied");
     assert.equal(listPostedStocktakingMovements(session.id).length, 0);
   });
@@ -391,8 +393,9 @@ describe("stocktaking cross-module integration", () => {
     assert.equal(srcBreak.expectedLiveQty, 40);
     assert.equal(dstBreak.expectedLiveQty, 30);
 
-    const srcPosted = countAndPost(srcSession.id, srcSession.lines[0]!.id, 40);
-    const dstPosted = countAndPost(dstSession.id, dstSession.lines[0]!.id, 30);
+    // Counts as of each snapshot; the later transfer stays on both sides
+    const srcPosted = countAndPost(srcSession.id, srcSession.lines[0]!.id, 50);
+    const dstPosted = countAndPost(dstSession.id, dstSession.lines[0]!.id, 20);
     assert.equal(srcPosted.status, "applied");
     assert.equal(dstPosted.status, "applied");
     assert.equal(listPostedStocktakingMovements(srcSession.id).length, 0);
@@ -453,8 +456,9 @@ describe("stocktaking cross-module integration", () => {
     assert.equal(breakdown.expectedLiveQty, 97);
     assert.equal(breakdown.recon?.netMovementQty, -3);
 
-    // Physical 95 → adjustment −2 only
-    const posted = countAndPost(session.id, session.lines[0]!.id, 95);
+    // Counted 98 against snapshot 100 → adjustment −2 only, on top of the
+    // later movements (97 − 2 = 95)
+    const posted = countAndPost(session.id, session.lines[0]!.id, 98);
     assert.equal(posted.status, "applied");
     assert.equal(getStockQty(whA.id, item.id), 95);
     const adj = listPostedStocktakingMovements(session.id);

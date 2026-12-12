@@ -342,8 +342,9 @@ describe("inventory ↔ purchasing scenarios A–J", () => {
       clientRequestId: "scen-f-post-snap",
     });
     const line = session.lines.find((l) => l.itemId === item.id)!;
-    // Physical = expected (snapshot 50 + post-snapshot 5) → zero variance adjustment
-    setStocktakingLineCount(session.id, line.id, 55);
+    // Counted as of the snapshot (50) → zero variance; the later receipt of 5
+    // stays (AM-32 "variance at count")
+    setStocktakingLineCount(session.id, line.id, 50);
     submitStocktakingSession(session.id);
     approveStocktakingSession(session.id);
     applyStocktakingSession(session.id);

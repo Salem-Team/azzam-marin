@@ -1,0 +1,449 @@
+{
+  "name": "J1",
+  "passed": 55,
+  "total": 57,
+  "blocked": 1,
+  "results": [
+    {
+      "id": "S1",
+      "step": "purchase request entity",
+      "expected": "(info)",
+      "actual": "none: no store/route/type for a purchase requisition (grep 'purchase request' finds only a dashboard i18n string)",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S2",
+      "step": "PO leaf retired from active navigation (CR-PURCHASE-INVOICE-02)",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "S3",
+      "step": "PO archive route still exists",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "S4",
+      "step": "PI draft created (origin direct)",
+      "expected": "draft/direct",
+      "actual": "draft/direct",
+      "pass": true
+    },
+    {
+      "id": "S5",
+      "step": "commitment PO auto-created, approved, origin direct_invoice, linked",
+      "expected": "approved/direct_invoice/linked",
+      "actual": "approved/direct_invoice/linked",
+      "pass": true
+    },
+    {
+      "id": "S6",
+      "step": "draft PI: no stock",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S7",
+      "step": "draft PI: no supplier balance",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S8",
+      "step": "draft PI: AP rows outstanding 0",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S9",
+      "step": "direct PI with duplicate item lines refused",
+      "expected": "throw duplicate-line-item",
+      "actual": "throw duplicate-line-item",
+      "pass": true
+    },
+    {
+      "id": "S10",
+      "step": "direct PI without warehouse refused",
+      "expected": "throw warehouse-required",
+      "actual": "throw warehouse-required",
+      "pass": true
+    },
+    {
+      "id": "S11",
+      "step": "post PI: outstanding 400 (10x20 + 5x40)",
+      "expected": 400,
+      "actual": 400,
+      "pass": true
+    },
+    {
+      "id": "S12",
+      "step": "post PI: no stock (stock only via GR)",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S13",
+      "step": "post PI: supplier totalPurchases 400 / balance 400",
+      "expected": "400/400",
+      "actual": "400/400",
+      "pass": true
+    },
+    {
+      "id": "S14",
+      "step": "double post idempotent (totalPurchases 400)",
+      "expected": 400,
+      "actual": 400,
+      "pass": true
+    },
+    {
+      "id": "S15",
+      "step": "AP balance rows outstandingUsd 400",
+      "expected": 400,
+      "actual": 400,
+      "pass": true
+    },
+    {
+      "id": "S16",
+      "step": "receivable qty outstanding 15",
+      "expected": 15,
+      "actual": 15,
+      "pass": true
+    },
+    {
+      "id": "S17",
+      "step": "GR1: stock A 6, B 0",
+      "expected": "6/0",
+      "actual": "6/0",
+      "pass": true
+    },
+    {
+      "id": "S18",
+      "step": "GR1: PO partially_received",
+      "expected": "partially_received",
+      "actual": "partially_received",
+      "pass": true
+    },
+    {
+      "id": "S19",
+      "step": "GR1: PI receivable qty 9",
+      "expected": 9,
+      "actual": 9,
+      "pass": true
+    },
+    {
+      "id": "S20",
+      "step": "duplicate GR submission ignored (A 6)",
+      "expected": 6,
+      "actual": 6,
+      "pass": true
+    },
+    {
+      "id": "S21",
+      "step": "over-receipt A 5 > outstanding 4 refused",
+      "expected": "throw over-receipt",
+      "actual": "throw over-receipt",
+      "pass": true
+    },
+    {
+      "id": "S22",
+      "step": "GR2: stock A 10 / B 5",
+      "expected": "10/5",
+      "actual": "10/5",
+      "pass": true
+    },
+    {
+      "id": "S23",
+      "step": "GR2: PO received; PI cannot receive more",
+      "expected": "received/false",
+      "actual": "received/false",
+      "pass": true
+    },
+    {
+      "id": "S24",
+      "step": "item catalog cost after receipt at 20/40 (cost basis CD-02 open)",
+      "expected": "(info)",
+      "actual": "A 18 / B 35",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S25",
+      "step": "EGP payment on USD PI refused",
+      "expected": "throw invoice-currency-mismatch",
+      "actual": "throw invoice-currency-mismatch",
+      "pass": true
+    },
+    {
+      "id": "S26",
+      "step": "partial payment: PI outstanding 250, cashbox 4850",
+      "expected": "250/4850",
+      "actual": "250/4850",
+      "pass": true
+    },
+    {
+      "id": "S27",
+      "step": "over-payment 300 > 250 refused",
+      "expected": "throw overpayment",
+      "actual": "throw overpayment",
+      "pass": true
+    },
+    {
+      "id": "S28",
+      "step": "void PI with payments refused",
+      "expected": "throw has-payments",
+      "actual": "throw has-payments",
+      "pass": true
+    },
+    {
+      "id": "S29",
+      "step": "final payment: PI outstanding 0, bank 2750",
+      "expected": "0/2750",
+      "actual": "0/2750",
+      "pass": true
+    },
+    {
+      "id": "S30",
+      "step": "supplier totalPayments 400 / balance 0",
+      "expected": "400/0",
+      "actual": "400/0",
+      "pass": true
+    },
+    {
+      "id": "S31",
+      "step": "cash PI: settlement voucher posted, outstanding 0",
+      "expected": "posted/0",
+      "actual": "posted/0",
+      "pass": true
+    },
+    {
+      "id": "S32",
+      "step": "cash PI: cashbox 4850-100 = 4750",
+      "expected": 4750,
+      "actual": 4750,
+      "pass": true
+    },
+    {
+      "id": "S33",
+      "step": "cash PI: supplier balance 0 (purchases 500, payments 500)",
+      "expected": "500/500/0",
+      "actual": "500/500/0",
+      "pass": true
+    },
+    {
+      "id": "S34",
+      "step": "cash PI 100 from cashbox holding 50 refused",
+      "expected": "throw insufficient-funds",
+      "actual": "throw insufficient-funds",
+      "pass": true
+    },
+    {
+      "id": "S35",
+      "step": "refused cash PI: stays draft, cashbox 50, supplier purchases 500, no orphan voucher",
+      "expected": "draft/50/500/0",
+      "actual": "draft/50/500/0",
+      "pass": true
+    },
+    {
+      "id": "S36",
+      "step": "cash PI receipt: A 15",
+      "expected": 15,
+      "actual": 15,
+      "pass": true
+    },
+    {
+      "id": "S37",
+      "step": "EGP PI posted outstanding 4000",
+      "expected": 4000,
+      "actual": 4000,
+      "pass": true
+    },
+    {
+      "id": "S38",
+      "step": "balance rows: USD 0 / EGP 4000",
+      "expected": "0/4000",
+      "actual": "0/4000",
+      "pass": true
+    },
+    {
+      "id": "S39",
+      "step": "supplier master balance currency-safe (EGP 4000 only, no USD+EGP blend)",
+      "expected": "not blended",
+      "actual": "blended totalPurchases 4500 (500 USD + 4000 EGP)",
+      "pass": false,
+      "note": "suppliers-store applySupplierPurchasePosting sums amounts across currencies"
+    },
+    {
+      "id": "S40",
+      "step": "unlinked EGP 5000 vs 4000 owed: balance row outstanding 0",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S41",
+      "step": "supplier advance 1000 EGP visible on balance rows",
+      "expected": "advance visible",
+      "actual": "not represented (row shows 0; statement shows -1000)",
+      "pass": false,
+      "note": "BLOCKED CD-03 | finance-balances buildSupplierBalanceRows has no supplier credit-surplus field"
+    },
+    {
+      "id": "S42",
+      "step": "statement USD debits 500 / credits 500 / closing 0",
+      "expected": "500/500/0",
+      "actual": "500/500/0",
+      "pass": true
+    },
+    {
+      "id": "S43",
+      "step": "statement EGP debits 4000 / credits 5000 / closing -1000",
+      "expected": "4000/5000/-1000",
+      "actual": "4000/5000/-1000",
+      "pass": true
+    },
+    {
+      "id": "S44",
+      "step": "suppliers-hub statement agrees (USD 0 / EGP -1000)",
+      "expected": "0/-1000",
+      "actual": "0/-1000",
+      "pass": true
+    },
+    {
+      "id": "S45",
+      "step": "statement period opening (to 11-10): 400-150 = 250",
+      "expected": 250,
+      "actual": 250,
+      "pass": true
+    },
+    {
+      "id": "S46",
+      "step": "AP aging: no open rows for supplier",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S47",
+      "step": "payables report USD outstanding 0",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S48",
+      "step": "purchase report USD view: purchases 500 + 4000/50 = 580",
+      "expected": 580,
+      "actual": 580,
+      "pass": true
+    },
+    {
+      "id": "S49",
+      "step": "purchase report invoiceCount 3 (void excluded)",
+      "expected": 3,
+      "actual": 3,
+      "pass": true
+    },
+    {
+      "id": "S50",
+      "step": "purchase report paid (USD view) 500 + 5000/50 = 600",
+      "expected": 600,
+      "actual": 600,
+      "pass": true
+    },
+    {
+      "id": "S51",
+      "step": "purchase report voidCount 1",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "id": "S52",
+      "step": "inventory hub: A in 15, B in 5",
+      "expected": "15/5",
+      "actual": "15/5",
+      "pass": true
+    },
+    {
+      "id": "S53",
+      "step": "inventory value (catalog cost) A 15x18 + B 5x35 = 445",
+      "expected": 445,
+      "actual": 445,
+      "pass": true
+    },
+    {
+      "id": "S54",
+      "step": "pre-void: B 8, supplier USD outstanding 120",
+      "expected": "8/120",
+      "actual": "8/120",
+      "pass": true
+    },
+    {
+      "id": "S55",
+      "step": "void of PI whose goods were received: refused, or GR reversed with it (no stock without payable)",
+      "expected": "consistent",
+      "actual": "voided; stock B stays 8, AP USD 0, commitment PO received",
+      "pass": false,
+      "note": "voidPurchaseInvoice has no GR check; UI shows Void when no payments (purchase-invoice-details-view.tsx:537)"
+    },
+    {
+      "id": "S56",
+      "step": "GR reversal without reason refused",
+      "expected": "throw reason-required",
+      "actual": "throw reason-required",
+      "pass": true
+    },
+    {
+      "id": "S57",
+      "step": "GR reversal: stock A -2, PI receivable qty back to 2",
+      "expected": "15/2",
+      "actual": "15/2",
+      "pass": true
+    },
+    {
+      "id": "S58",
+      "step": "reverse already-reversed GR refused",
+      "expected": "throw reversed",
+      "actual": "throw reversed",
+      "pass": true
+    },
+    {
+      "id": "S59",
+      "step": "GR with 1 damaged of 4: stock +3 only",
+      "expected": 11,
+      "actual": 11,
+      "pass": true
+    },
+    {
+      "id": "S60",
+      "step": "damaged unit: PO line received/outstanding after GR(3 + 1 damaged)",
+      "expected": "(info)",
+      "actual": "PI receivable qty 1; supplier still billed 160 (no claim/debit-note path; supplier returns are CR-PURCHASE-RETURN-01)",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S61",
+      "step": "legacy PO with posted GR: cancel refused",
+      "expected": "refused",
+      "actual": "refused",
+      "pass": true
+    },
+    {
+      "id": "S62",
+      "step": "dashboard inventory-value (EGP) vs value report x50 (includes seed items if any)",
+      "expected": "(info)",
+      "actual": "36350 vs 36350",
+      "pass": true,
+      "note": "info"
+    }
+  ]
+}

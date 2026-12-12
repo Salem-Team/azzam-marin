@@ -1,5 +1,6 @@
 "use client";
 
+import { nextYearSequenceNumber } from "@/lib/document-sequence";
 import { useSyncExternalStore } from "react";
 
 import { isDashboardSalesSeedId } from "@/config/mock-dashboard-ops";
@@ -329,10 +330,7 @@ export class SalesInvoiceError extends Error {
 }
 
 function nextNumber(): string {
-  const year = new Date().getFullYear();
-  const seq =
-    invoices.filter((i) => i.number.includes(String(year))).length + 1;
-  return `SI-${year}-${String(seq).padStart(4, "0")}`;
+  return nextYearSequenceNumber("SI", invoices.map((i) => i.number));
 }
 
 function parseLines(
@@ -356,7 +354,9 @@ function parseLines(
     if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
       throw new SalesInvoiceError("invalid-price");
     }
-    if (!Number.isFinite(discount) || discount < 0) {
+    // A discount can't exceed its line amount (NEW-04): it was stored as
+    // entered while totals capped it, so the record and reports disagreed.
+    if (!Number.isFinite(discount) || discount < 0 || discount > quantity * unitPrice + 1e-9) {
       throw new SalesInvoiceError("invalid-discount");
     }
     lines.push({

@@ -64,7 +64,7 @@ import { buildPurchaseInvoiceDocument, buildReceiptPaymentDocument } from "@/lib
 import { getCashboxById } from "@/lib/cashboxes-store";
 import { useClientActivity } from "@/lib/client-activity-store";
 import { cn } from "@/lib/cn";
-import { formatCount, formatDateTime, formatEgp, formatIsoDate, formatMoney } from "@/lib/format";
+import { formatCount, formatDateTime, formatEgp, formatIsoDate, formatMoneyExact } from "@/lib/format";
 import { useGoodsReceipts } from "@/lib/goods-receipts-store";
 import { getItemById, useItems } from "@/lib/items-store";
 import { evaluateInvoiceMatch, receivedQtyByItemForPo } from "@/lib/purchase-invoice-matching";
@@ -93,14 +93,13 @@ import {
   usePurchaseInvoices,
   voidPurchaseInvoice,
 } from "@/lib/purchase-invoices-store";
-import { getPurchaseOrderById, usePurchaseOrders } from "@/lib/purchase-orders-store";
+import { usePurchaseOrders } from "@/lib/purchase-orders-store";
 import { useReceiptsPayments } from "@/lib/receipts-payments-store";
 import {
   bankAccountDetailsHref,
   cashboxDetailsHref,
   goodsReceiptsHref,
   itemDetailsHref,
-  purchaseOrderDetailsHref,
   receiptPaymentDetailsHref,
   supplierDetailsHref,
 } from "@/lib/record-routes";
@@ -355,8 +354,7 @@ function DetailsInner({ id }: { id: string }) {
 
   const inv = invoice;
   const d = derived;
-  const money = (v: number) => formatMoney(v, inv.currency, locale);
-  const po = getPurchaseOrderById(inv.purchaseOrderId);
+  const money = (v: number) => formatMoneyExact(v, inv.currency, locale);
   const warehouse = inv.warehouseId ? getWarehouseById(inv.warehouseId) : undefined;
   const name = supplierName(inv.supplierId, locale);
   const activePayments = payments.filter((p) => p.status !== "void");
@@ -680,16 +678,6 @@ function DetailsInner({ id }: { id: string }) {
                       value={tif(locale, inv.origin === "direct" ? "pi.origin.direct" : "pi.origin.matched")}
                     />
                     <InfoRow
-                      icon={FileText}
-                      label={tpi(locale, "pih.d.f.po")}
-                      ltr
-                      value={
-                        <Link href={purchaseOrderDetailsHref(inv.purchaseOrderId)} className={cn(linkClass(), "font-mono")}>
-                          {po?.number ?? inv.purchaseOrderId}
-                        </Link>
-                      }
-                    />
-                    <InfoRow
                       icon={Warehouse}
                       label={tpi(locale, "pih.d.f.warehouse")}
                       value={warehouse ? (locale === "ar" ? warehouse.nameAr : warehouse.nameEn) : null}
@@ -913,7 +901,7 @@ function DetailsInner({ id }: { id: string }) {
                             </td>
                             <td className="px-3 py-2.5">{account ? `${account.code} — ${locale === "ar" ? account.nameAr : account.nameEn}` : "—"}</td>
                             <td className={cn(NUM, "font-bold text-[var(--am-success-600)]")} dir="ltr">
-                              {formatMoney(v.amount, v.currency, locale)}
+                              {formatMoneyExact(v.amount, v.currency, locale)}
                             </td>
                             <td className="px-3 py-2.5">
                               <StatusBadge
@@ -1040,8 +1028,8 @@ function DetailsInner({ id }: { id: string }) {
               reference: updated.number,
               entityType: "purchase-invoice",
               entityId: updated.id,
-              detailEn: `Total: ${formatMoney(purchaseInvoiceTotal(updated), updated.currency, "en")}`,
-              detailAr: `الإجمالي: ${formatMoney(purchaseInvoiceTotal(updated), updated.currency, "ar")}`,
+              detailEn: `Total: ${formatMoneyExact(purchaseInvoiceTotal(updated), updated.currency, "en")}`,
+              detailAr: `الإجمالي: ${formatMoneyExact(purchaseInvoiceTotal(updated), updated.currency, "ar")}`,
             });
           }}
           suppliers={suppliersAll}

@@ -1,0 +1,25 @@
+PASS [TA-06-02-01..06] container/shipping co/ports/ship date/ETA stored :: expected=["MSKU1234567","Maersk","Shanghai","Alexandria","2026-02-01","2026-02-20"] actual=["MSKU1234567","Maersk","Shanghai","Alexandria","2026-02-01","2026-02-20"]
+PASS [TA-06-02-06] ETA before ship date refused :: expected="throw:eta-before-ship" actual="throw:eta-before-ship"
+FAIL [TA-06-02-07/AM-49] shipment cannot be created directly as closed :: expected="throw:*" actual="ok"
+FAIL [TA-06-02-07/AM-49] cleared with actual arrival a year before ETA refused :: expected="throw:*" actual="ok"
+PASS [TA-06-02-07] illegal status jump in_transit -> draft refused :: expected="throw:*" actual="throw:invalid-status-transition"
+PASS [TA-33-01/06] total charges before allocation 1,000 USD :: expected=1000 actual=1000
+PASS [TA-33-02..04] landed unit A/B/C = 76.7857 / 274.2857 / 43.0357 :: expected=[76.7857,274.2857,43.0357] actual=[76.7857,274.2857,43.0357]
+PASS [TA-33-07] sum allocated = charges (1,000) :: expected=1000 actual=1000
+PASS [TA-33-07] preview does not mutate shipment :: expected=null actual=null
+PASS [TA-33-02] 3-way value split: each 33.3333, total allocated 100 :: expected=[33.3333,100] actual=[33.3333,100]
+PASS [TA-33-04] weight method with a zero-weight line refused :: expected="throw:missing-weight" actual="throw:missing-weight"
+PASS [TA-33-05] document manual 70/10/10 honoured :: expected=[70,10,10] actual=[70,10,10]
+PASS [TA-33-05] manual shares 89.98 vs 90 refused :: expected="throw:*" actual="throw:unbalanced-manual"
+PASS [TA-33-05/AM-60] manual shares 89.99 vs 90 refused (exact match) :: expected="throw:*" actual="throw:unbalanced-manual"
+FAIL [TA-33-05/AM-60] manual shares 50 + 49.995 vs 100 accepted? (tolerance 0.01) :: expected="throw:*" actual="ok"
+FAIL [TA-33-06/AM-14] per-charge manual 70/10/10 + qty 30 => 80/20/20 :: expected=[80,20,20] actual=[40,40,40]
+FAIL [AUD-IMP-08] approve without submit-for-review refused by store :: expected="throw:*" actual="ok"
+PASS [AUD-IMP-10] lastLandedCostUsd on item A = 76.7857 :: expected=76.7857 actual=76.7857
+FAIL [AUD-IMP-10 (DEC-TA2-COST-01)] catalog costUsd updated to landed (basis open) :: expected=76.7857 actual=10
+PASS [AUD-IMP-11] allocation record kept (snapshot lines 3, totals 1000) :: expected=[3,1000,1000] actual=[3,1000,1000]
+PASS [AUD-IMP-09] second approve idempotent (same allocatedAt) :: expected="2026-12-12T10:11:43.131Z" actual="2026-12-12T10:11:43.131Z"
+FAIL [AUD-IMP-11/AM-60] shipment qty edit after allocation refused :: expected="throw:*" actual="ok"
+PASS [AUD-IMP-11] history has events :: expected=true actual=true
+
+SUMMARY: 16/23 pass, 7 fail

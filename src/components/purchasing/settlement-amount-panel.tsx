@@ -2,7 +2,7 @@
 
 import { CheckCircle2, CircleDollarSign, SplitSquareHorizontal } from "lucide-react";
 
-import { formatMoney } from "@/lib/format";
+import { formatMoneyExact } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/types/i18n";
 
@@ -49,19 +49,19 @@ export function SettlementSummary({
     {
       key: "total",
       label: ar ? "إجمالي الفاتورة" : "Invoice total",
-      value: formatMoney(total, currency, locale),
+      value: formatMoneyExact(total, currency, locale),
       tone: "text-[var(--am-text-primary)]",
     },
     {
       key: "paid",
       label: ar ? "المدفوع الآن" : "Paid now",
-      value: formatMoney(paid, currency, locale),
+      value: formatMoneyExact(paid, currency, locale),
       tone: "text-[var(--am-blue-700)]",
     },
     {
       key: "remaining",
       label: ar ? "المتبقي" : "Remaining",
-      value: formatMoney(remaining, currency, locale),
+      value: formatMoneyExact(remaining, currency, locale),
       tone: settled
         ? "text-[var(--am-success-600)]"
         : "text-[var(--am-warning-600)]",

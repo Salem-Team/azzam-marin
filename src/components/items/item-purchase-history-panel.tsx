@@ -6,7 +6,9 @@ import { useMemo } from "react";
 import { StatusBadge, type StatusTone } from "@/components/dashboard/status-badge";
 import { tc } from "@/i18n/catalog";
 import { to, type OpsKey } from "@/i18n/ops";
+import { tpo } from "@/i18n/purchase-orders-hub";
 import { formatIsoDate, formatMoney } from "@/lib/format";
+import { purchaseDocumentRef } from "@/lib/purchase-document-ref";
 import { listItemPurchaseHistory } from "@/lib/purchasing-cross-module";
 import {
   goodsReceiptsHref,
@@ -60,7 +62,7 @@ export function ItemPurchaseHistoryPanel({
         <table className="w-full min-w-[52rem] text-start text-[12.5px]">
           <thead className="am-table-head">
             <tr>
-              <th className="px-3 py-2">{to(locale, "po.number")}</th>
+              <th className="px-3 py-2">{tpo(locale, "poh.ref.invoice")}</th>
               <th className="px-3 py-2">{to(locale, "po.supplier")}</th>
               <th className="px-3 py-2">{to(locale, "po.date")}</th>
               <th className="px-3 py-2">{to(locale, "po.currency")}</th>
@@ -83,16 +85,21 @@ export function ItemPurchaseHistoryPanel({
                 className="border-t border-[var(--am-border-default)]"
               >
                 <td className="px-3 py-2 font-mono font-semibold" dir="ltr">
-                  <Link
-                    href={purchaseOrderDetailsHref(row.purchaseOrderId)}
-                    className="text-[var(--am-blue-700)] hover:underline"
-                  >
-                    {row.purchaseOrderNumber}
-                  </Link>
+                  {(() => {
+                    const ref = purchaseDocumentRef(row.purchaseOrderId, row.purchaseOrderNumber);
+                    return (
+                      <Link
+                        href={ref?.href ?? purchaseOrderDetailsHref(row.purchaseOrderId)}
+                        className="text-[var(--am-blue-700)] hover:underline"
+                      >
+                        {ref?.number ?? row.purchaseOrderNumber}
+                      </Link>
+                    );
+                  })()}
                 </td>
                 <td className="px-3 py-2">
                   <Link
-                    href={supplierDetailsHref(row.supplierId, { tab: "orders" })}
+                    href={supplierDetailsHref(row.supplierId, { tab: "invoices" })}
                     className="font-medium text-[var(--am-text-primary)] hover:underline"
                   >
                     {locale === "ar" ? row.supplierNameAr : row.supplierNameEn}

@@ -59,6 +59,12 @@ interface CrossRefFormDrawerProps {
   mode: "create" | "edit";
   row: CrossRefRelationshipRow | null;
   preferredOriginalId?: string;
+  /** Create mode: prefill the alternative (e.g. recording the reverse link). */
+  preferredAlternative?: {
+    id: string;
+    degree?: CompatibilityDegreeId;
+    kind?: CrossRefRelationshipKind;
+  };
   onClose: () => void;
   onSaved: () => void;
 }
@@ -84,6 +90,7 @@ export function CrossRefFormDrawer({
   mode,
   row,
   preferredOriginalId,
+  preferredAlternative,
   onClose,
   onSaved,
 }: CrossRefFormDrawerProps) {
@@ -96,6 +103,7 @@ export function CrossRefFormDrawer({
       mode={mode}
       row={row}
       preferredOriginalId={preferredOriginalId}
+      preferredAlternative={preferredAlternative}
       onClose={onClose}
       onSaved={onSaved}
     />
@@ -107,6 +115,7 @@ function CrossRefWizardBody({
   mode,
   row,
   preferredOriginalId,
+  preferredAlternative,
   onClose,
   onSaved,
 }: {
@@ -114,6 +123,7 @@ function CrossRefWizardBody({
   mode: "create" | "edit";
   row: CrossRefRelationshipRow | null;
   preferredOriginalId?: string;
+  preferredAlternative?: CrossRefFormDrawerProps["preferredAlternative"];
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -126,14 +136,15 @@ function CrossRefWizardBody({
       row?.original ?? getSparePartById(preferredOriginalId ?? "");
     return {
       originalId,
-      alternativeId: row?.alternativeId ?? "",
-      degree: (row?.degree ?? "exact") as CompatibilityDegreeId,
+      alternativeId: row?.alternativeId ?? preferredAlternative?.id ?? "",
+      degree: (row?.degree ?? preferredAlternative?.degree ?? "exact") as CompatibilityDegreeId,
       relationshipKind: (row?.relationshipKind ??
+        preferredAlternative?.kind ??
         "alternative") as CrossRefRelationshipKind,
       notes: row?.notes ?? "",
       codes: codesSource?.crossReferenceCodes.join(", ") ?? "",
     };
-  }, [row, preferredOriginalId]);
+  }, [row, preferredOriginalId, preferredAlternative]);
 
   const [step, setStep] = useState<Step>(1);
   const [originalId, setOriginalId] = useState(initial.originalId);

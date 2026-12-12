@@ -52,6 +52,7 @@ function normalize(raw: PriceHistoryEntry): PriceHistoryEntry {
     newFxEgpPerUsd:
       raw.newFxEgpPerUsd == null ? null : Number(raw.newFxEgpPerUsd) || null,
     sourceRef: raw.sourceRef?.trim() || null,
+    reason: raw.reason?.trim() || null,
     effectiveTo: raw.effectiveTo?.trim() || null,
   };
 }
@@ -106,6 +107,7 @@ export interface AppendPriceHistoryInput {
   effectiveTo: string | null;
   source: PriceHistorySource;
   sourceRef?: string | null;
+  reason?: string | null;
   summaryEn: string;
   summaryAr: string;
   previousFxEgpPerUsd?: number | null;
@@ -140,6 +142,7 @@ export function appendPriceHistory(input: AppendPriceHistoryInput): PriceHistory
     effectiveTo: input.effectiveTo,
     source: input.source,
     sourceRef: input.sourceRef ?? null,
+    reason: input.reason?.trim() || null,
     summaryEn: input.summaryEn,
     summaryAr: input.summaryAr,
     userId: actor.userId,

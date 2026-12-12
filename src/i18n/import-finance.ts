@@ -257,6 +257,7 @@ export type ImportFinanceKey =
   | "pi.err.supplier-locked"
   | "pi.err.currency-locked"
   | "pi.err.not-direct"
+  | "pi.err.goods-received"
   | "pi.err.not-commitment"
   | "ar.agingTitle"
   | "bal.returned"
@@ -433,6 +434,7 @@ export type ImportFinanceKey =
   | "rp.err.invoice-supplier-mismatch"
   | "rp.err.unknown-invoice"
   | "rp.err.invoice-link-invalid"
+  | "rp.err.unsupported-party"
   | "rp.err.generic"
   | "rp.funding"
   | "rp.funding.balance"
@@ -448,7 +450,7 @@ const en: Record<ImportFinanceKey, string> = {
   "ish.add": "New shipment",
   "ish.number": "Shipment #",
   "ish.supplier": "Supplier",
-  "ish.po": "Purchase order",
+  "ish.po": "Purchase invoice",
   "ish.status": "Status",
   "ish.shipDate": "Ship date",
   "ish.expected": "Expected arrival",
@@ -710,6 +712,7 @@ const en: Record<ImportFinanceKey, string> = {
   "pi.err.supplier-locked": "Supplier cannot change after goods were received.",
   "pi.err.currency-locked": "Currency cannot change after goods were received.",
   "pi.err.not-direct": "Only direct invoices can be edited this way.",
+  "pi.err.goods-received": "Goods were already received against this invoice. Reverse its goods receipts first, then void the invoice.",
   "pi.err.not-commitment": "The linked order is not a direct-invoice order.",
   "ar.agingTitle": "AR aging",
   "bal.returned": "Return credits",
@@ -749,7 +752,7 @@ const en: Record<ImportFinanceKey, string> = {
   "rpt.profit.col.supplier": "Supplier",
   "rpt.profit.col.attribution": "Attribution",
   "rpt.profit.col.mixed": "Mixed stock",
-  "rpt.profit.attr.shipment": "Shipment / PO link",
+  "rpt.profit.attr.shipment": "Shipment / invoice link",
   "rpt.profit.attr.primary": "Primary item supplier (estimate)",
   "rpt.pfd.title": "Profitability dashboard",
   "rpt.pfd.estimate":
@@ -895,6 +898,7 @@ const en: Record<ImportFinanceKey, string> = {
   "rp.err.invoice-supplier-mismatch": "Invoice supplier does not match the selected party.",
   "rp.err.unknown-invoice": "Linked invoice was not found.",
   "rp.err.invoice-link-invalid": "Invoice link is not valid for this voucher type.",
+  "rp.err.unsupported-party": "Receipts are from customers and payments are to suppliers. Refunds are not supported yet.",
   "rp.err.generic": "Could not save the voucher.",
   "rp.funding": "Funding source",
   "rp.funding.balance": "Available",
@@ -911,7 +915,7 @@ const ar: Record<ImportFinanceKey, string> = {
   "ish.add": "شحنة جديدة",
   "ish.number": "رقم الشحنة",
   "ish.supplier": "المورد",
-  "ish.po": "أمر شراء",
+  "ish.po": "فاتورة شراء",
   "ish.status": "الحالة",
   "ish.shipDate": "تاريخ الشحن",
   "ish.expected": "الوصول المتوقع",
@@ -1172,6 +1176,7 @@ const ar: Record<ImportFinanceKey, string> = {
   "pi.err.supplier-locked": "لا يمكن تغيير المورد بعد استلام البضاعة.",
   "pi.err.currency-locked": "لا يمكن تغيير العملة بعد استلام البضاعة.",
   "pi.err.not-direct": "هذا التعديل متاح للفواتير المباشرة فقط.",
+  "pi.err.goods-received": "تم استلام بضاعة على هذه الفاتورة. اعكس أذونات الاستلام أولاً ثم ألغِ الفاتورة.",
   "pi.err.not-commitment": "الأمر المرتبط ليس أمر فاتورة مباشرة.",
   "ar.agingTitle": "أعمار ذمم العملاء",
   "bal.returned": "ائتمان المرتجعات",
@@ -1211,7 +1216,7 @@ const ar: Record<ImportFinanceKey, string> = {
   "rpt.profit.col.supplier": "المورد",
   "rpt.profit.col.attribution": "الإسناد",
   "rpt.profit.col.mixed": "مخزون مختلط",
-  "rpt.profit.attr.shipment": "رابط شحنة / أمر شراء",
+  "rpt.profit.attr.shipment": "رابط شحنة / فاتورة شراء",
   "rpt.profit.attr.primary": "المورد الأساسي للصنف (تقديري)",
   "rpt.pfd.title": "لوحة الربحية",
   "rpt.pfd.estimate":
@@ -1357,6 +1362,7 @@ const ar: Record<ImportFinanceKey, string> = {
   "rp.err.invoice-supplier-mismatch": "مورد الفاتورة لا يطابق الطرف المحدد.",
   "rp.err.unknown-invoice": "الفاتورة المرتبطة غير موجودة.",
   "rp.err.invoice-link-invalid": "ربط الفاتورة غير صالح لهذا النوع من السند.",
+  "rp.err.unsupported-party": "السندات: القبض من العملاء والصرف للموردين. المرتجعات النقدية غير مدعومة حاليًا.",
   "rp.err.generic": "تعذر حفظ السند.",
   "rp.funding": "مصدر التمويل",
   "rp.funding.balance": "المتاح",

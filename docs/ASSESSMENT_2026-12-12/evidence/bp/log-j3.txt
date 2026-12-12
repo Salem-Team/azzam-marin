@@ -1,0 +1,58 @@
+PASS S1 return against draft invoice refused | exp="throw invoice-not-posted" act="throw invoice-not-posted"
+PASS S2 invoice posted: K 10, L 6 | exp="10/6" act="10/6"
+PASS S3 outstanding after 100 receipt: 470−100 = 370 | exp=370 act=370
+PASS S4 eligibility K = 10 | exp=10 act=10
+PASS S5 return item not on invoice refused | exp="throw any" act="throw exceeds-eligible"
+PASS S6 draft return no stock effect | exp=10 act=10
+PASS S7 credit preview 4 × (300−30)/10 = 108 | exp=108 act=108
+PASS S8 post partial return: K restocked once → 14 | exp=14 act=14
+PASS S9 eligibility K now 6 | exp=6 act=6
+PASS S10 outstanding 370−108 = 262 | exp=262 act=262
+PASS S11 over-return K 7 > 6 refused | exp="throw exceeds-eligible" act="throw exceeds-eligible"
+PASS S12 second concurrent draft for same remainder refused at post | exp="throw exceeds-eligible" act="throw exceeds-eligible"
+PASS S13 full remainder: K back to 20 (sellable), L stays 6 (damaged not restocked) | exp="20/6" act="20/6"
+PASS S14 restock movements for return dA: exactly 1 (K only) | exp=1 act=1
+PASS S15 eligibility K 0 / L 0 | exp="0/0" act="0/0"
+PASS S16 return dA credit 6×27 + 4×50 = 362 | exp=362 act=362
+PASS S17 invoice receipt outstanding 0 | exp=0 act=0
+PASS S18 reject posted return refused | exp="throw not-draft" act="throw not-draft"
+PASS S19 cancel posted return refused | exp="throw posted-locked" act="throw posted-locked"
+PASS S20 cancel draft return ok | exp="cancelled" act="cancelled"
+PASS S21 AR outstanding USD 0 | exp=0 act=0
+PASS S22 customer credit surplus USD 100 (paid 100, everything returned) | exp=100 act=100
+PASS S23 statement debits 470 | exp=470 act=470
+PASS S24 statement credits 100 + 108 + 362 = 570 | exp=570 act=570
+PASS S25 statement closing −100 (credit owed to customer) | exp=-100 act=-100
+PASS S26 customers-hub statement closing −100 | exp=-100 act=-100
+PASS S27 AR aging rows for customer: none | exp=0 act=0
+PASS S28 sales-hub customerReceivable outstanding 0 | exp=0 act=0
+PASS S29 refund of customer credit | exp="(info)" act="no customer-refund voucher type in receipts-payments-store (UI maps receipt→customer, payment→supplier); finance-balances note: cash refund of surplus out of Annex §10.3 scope"
+PASS S30 cancel invoice with posted returns refused | exp="throw cancel-has-returns" act="throw cancel-has-returns"
+PASS S31 cancel refusal leaves stock K 20 | exp=20 act=20
+PASS S32 sales report invoiceNet 470 | exp=470 act=470
+PASS S33 sales report returns 470 | exp=470 act=470
+PASS S34 sales report netSales 0 | exp=0 act=0
+PASS S35 sales report unitsReturned 14 | exp=14 act=14
+PASS S36 sales report returnDocCount 2 | exp=2 act=2
+PASS S37 sales report cogs: sold (10×12+4×20) − sellable returned 10×12 = 80 | exp=80 act=80 | damaged returns keep cost (goods not restocked)
+PASS S38 dashboard total-sales 0 EGP after full return | exp=0 act=0
+PASS S39 dashboard gross-profit = 0 − 80×50 = −4000 | exp=-4000 act=-4000
+PASS S40 profit-reports-hub totals | exp="(info)" act="{\"gross\":500,\"discounts\":30,\"invoiceNet\":470,\"returns\":470,\"netSales\":0,\"invoiceCount\":1,\"returnDocCount\":2,\"customerCount\":1,\"itemCount\":2,\"unitsSold\":14,\"unitsReturned\":14,\"netUnits\":0,\"cogs\":80,\"grossProfit\":-80,\"grossMarginPct\":null,\"markupPct\":-100,\"costIncomplete\":false,\"costedNetSales\":0,\"costedCogs\":80,\"costedProfit\":-80,\"costedMarginPct\":null,\"coveragePct\":0,\"uncostedLines\":0,\"uncostedItems\":0,\"lossLines\":0,\"discountPct\":6,\"returnRatePct\":100}"
+PASS S41 profit hub revenue (net) 0 | exp=0 act=0
+PASS S42 profit hub grossProfit −80 | exp=-80 act=-80
+PASS S43 EGP return credit in EGP 1500 | exp="1500 EGP" act="1500 EGP"
+PASS S44 EGP statement closing 1500 (USD credit −100 not netted) | exp=1500 act=1500
+PASS S45 USD statement still −100 | exp=-100 act=-100
+PASS S46 AR summary outstanding EGP 1500 / USD 0 | exp="1500/0" act="1500/0"
+PASS S47 AR summary blended outstanding field (UI uses split fields) | exp="(info)" act=1500
+PASS S48 cash sale settled: cashbox USD +100 | exp=200 act=200
+PASS S49 cash-sale return: L restocked (6-2+1 = 5) | exp=5 act=5
+PASS S50 cash-sale return credit 50 USD recorded | exp=50 act=50
+BLKD S51 cash-sale return: cash refunded from cashbox (or credit note per policy) | exp="refund or explicit credit policy" act="cashbox USD unchanged 200; customer USD credit 150" | BLOCKED CD-05 | no customer-refund voucher; cash-refund policy pending CD-05
+PASS S52 statement USD closing -150 (prior -100 credit + 50 return credit on a paid cash sale) | exp=-150 act=-150
+BLKD S53 damaged return goes to quarantine / damaged stock | exp="damaged stock handling per policy" act="L damaged units not restocked; no quarantine location" | BLOCKED CD-06 | damaged/quarantine returns pending CD-06
+PASS S54 returns hub: posted units 16 / restocked 12 / not restocked 4 | exp="16/12/4" act="16/12/4"
+PASS S55 returns hub: credit USD 520 / EGP 1500 | exp="520/1500" act="520/1500"
+PASS S56 returns hub: creditUsd equivalent 520 + 1500/50 = 550 | exp=550 act=550
+PASS S57 returns hub: cancelled drafts 1 | exp=1 act=1
+== J3: 52/52 passed; 2 blocked

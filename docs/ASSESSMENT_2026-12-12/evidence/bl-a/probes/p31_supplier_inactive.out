@@ -1,0 +1,7 @@
+FAIL [TA-06-01-02] submit PO of now-inactive supplier refused :: expected="throw:*" actual="ok"
+PASS [TA-06-01-02] goods receipt from inactive supplier (info: allowed is acceptable) :: expected="info" actual="info"
+INFO GR on inactive supplier: ok
+INFO convert PO->PI on inactive supplier: ok
+FAIL [TA-06-01-02] posting a PI to an inactive supplier refused :: expected="throw:*" actual="ok"
+
+SUMMARY: 1/3 pass, 2 fail

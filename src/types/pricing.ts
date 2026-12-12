@@ -10,6 +10,30 @@ export interface PriceListItem {
   currency: PricingCurrency;
   effectiveFrom: string;
   effectiveTo: string | null;
+  /** §27 — approved FX (EGP per USD) in force when this line was last priced. */
+  fxEgpPerUsd?: number | null;
+  /** ISO-8601 timestamp of the last price write on this line. */
+  updatedAt?: string | null;
+}
+
+/**
+ * §27 calculation basis used as the default when pricing lines on a list:
+ * manual entry, USD × approved FX, or cost × (1 + margin %).
+ */
+export type PriceListBasis = "manual" | "fx_linked" | "margin_on_cost";
+
+/** A manual price write held for `selling_price_change` approval (TA2-APW). */
+export interface PendingPriceChange {
+  requestId: string;
+  itemId: string;
+  price: number;
+  currency: PricingCurrency;
+  previousPrice: number | null;
+  changePct: number | null;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  reason: string;
+  requestedAt: string;
 }
 
 export interface PriceList {
@@ -20,7 +44,14 @@ export interface PriceList {
   /** Default currency when adding lines. */
   currency: PricingCurrency;
   status: PriceListStatus;
+  /** Defaults to `manual` for lists stored before the basis existed. */
+  basis?: PriceListBasis;
+  /** Default target margin % for `margin_on_cost` (item margin wins when set). */
+  defaultMarginPct?: number | null;
+  notes?: string;
   items: PriceListItem[];
+  /** Price changes waiting on an approval decision. */
+  pending?: PendingPriceChange[];
   createdAt: string;
   updatedAt: string;
 }
@@ -49,6 +80,8 @@ export interface PriceHistoryEntry {
   effectiveTo: string | null;
   source: PriceHistorySource;
   sourceRef: string | null;
+  /** §31 — change reason when the user recorded one. */
+  reason?: string | null;
   summaryEn: string;
   summaryAr: string;
   userId: string;
@@ -114,6 +147,11 @@ export interface PriceListFormValues {
   nameAr: string;
   currency: PricingCurrency;
   status: PriceListStatus;
+  basis?: PriceListBasis;
+  defaultMarginPct?: string;
+  notes?: string;
+  /** Create only: seed lines from another list. */
+  copyFromListId?: string;
 }
 
 export interface PriceListItemFormValues {

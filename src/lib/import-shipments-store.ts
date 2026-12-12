@@ -22,17 +22,36 @@ import { logClientActivity } from "@/lib/log-client-activity";
 import { getPurchaseOrderById } from "@/lib/purchase-orders-store";
 import { getSupplierById } from "@/lib/suppliers-store";
 import { canTransitionImportShipmentStatus } from "@/lib/import-shipment-status-workflow";
+import {
+  INITIAL_STAGES,
+  isImportShipmentStage,
+  resolveShipmentStage,
+  STAGE_STATUS,
+  stageBlockReason,
+} from "@/lib/import-shipment-stages";
+import { currentActivityActor } from "@/lib/activity-actor";
 import { getWarehouseById } from "@/lib/warehouses-store";
 import type {
   ImportShipmentFormValues,
   ImportShipmentGrDraftRef,
   ImportShipmentLine,
   ImportShipmentRecord,
+  ImportShipmentStage,
   ImportShipmentStatus,
   ImportShipmentStatusHistoryEntry,
 } from "@/types/import-shipment";
 
-const STORAGE_KEY = "azzam-marine:import-shipments:v1";
+function actorStamp(): Pick<ImportShipmentStatusHistoryEntry, "actorNameEn" | "actorNameAr"> {
+  try {
+    const actor = currentActivityActor();
+    return { actorNameEn: actor.nameEn, actorNameAr: actor.nameAr };
+  } catch {
+    return {};
+  }
+}
+
+export const IMPORT_SHIPMENTS_STORAGE_KEY = "azzam-marine:import-shipments:v1";
+const STORAGE_KEY = IMPORT_SHIPMENTS_STORAGE_KEY;
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -97,6 +116,9 @@ function normalizeStatusHistory(
           status: e.status as ImportShipmentStatus,
           at: e.at,
           note: e.note?.trim() || undefined,
+          stage: isImportShipmentStage(e.stage) ? e.stage : undefined,
+          actorNameEn: e.actorNameEn || undefined,
+          actorNameAr: e.actorNameAr || undefined,
         }))
     : [];
   if (fromRaw.length > 0) return fromRaw;
@@ -109,10 +131,14 @@ function appendStatusIfChanged(
   status: ImportShipmentStatus,
   at: string,
   note?: string,
+  stage?: ImportShipmentStage,
 ): ImportShipmentStatusHistoryEntry[] {
   const last = history[history.length - 1];
-  if (last?.status === status && !note) return [...history];
-  return [...history, { status, at, note: note?.trim() || undefined }];
+  if (last?.status === status && !note && (!stage || last?.stage === stage)) return [...history];
+  return [
+    ...history,
+    { status, at, note: note?.trim() || undefined, stage, ...actorStamp() },
+  ];
 }
 
 function normalize(raw: ImportShipmentRecord): ImportShipmentRecord {
@@ -125,6 +151,7 @@ function normalize(raw: ImportShipmentRecord): ImportShipmentRecord {
     purchaseOrderId: raw.purchaseOrderId?.trim() || null,
     status,
     statusHistory,
+    stage: isImportShipmentStage(raw.stage) ? raw.stage : undefined,
     shipDate: raw.shipDate || "",
     expectedArrivalDate: raw.expectedArrivalDate || "",
     actualArrivalDate: raw.actualArrivalDate || "",
@@ -268,6 +295,13 @@ function validateForm(values: ImportShipmentFormValues) {
   if (!getSupplierById(values.supplierId)) {
     throw new ImportShipmentError("unknown-supplier");
   }
+  const ship = values.shipDate || "";
+  if (ship && values.expectedArrivalDate && values.expectedArrivalDate < ship) {
+    throw new ImportShipmentError("eta-before-ship");
+  }
+  if (ship && values.actualArrivalDate && values.actualArrivalDate < ship) {
+    throw new ImportShipmentError("arrival-before-ship");
+  }
   if (values.purchaseOrderId.trim()) {
     const po = getPurchaseOrderById(values.purchaseOrderId.trim());
     if (!po) throw new ImportShipmentError("unknown-po");
@@ -276,6 +310,14 @@ function validateForm(values: ImportShipmentFormValues) {
     }
   }
   return parseLines(values.lines);
+}
+
+function sameLines(a: readonly ImportShipmentLine[], b: readonly ImportShipmentLine[]): boolean {
+  if (a.length !== b.length) return false;
+  const key = (l: ImportShipmentLine) => `${l.itemId}:${l.quantity}`;
+  const left = a.map(key).sort().join("|");
+  const right = b.map(key).sort().join("|");
+  return left === right;
 }
 
 function nextNumber(): string {
@@ -301,13 +343,17 @@ export function createImportShipment(
   ensureHydrated();
   const lines = validateForm(values);
   const now = nowIso();
+  const stage: ImportShipmentStage | undefined =
+    values.stage && INITIAL_STAGES.includes(values.stage) ? values.stage : undefined;
+  const status: ImportShipmentStatus = stage ? STAGE_STATUS[stage] : values.status;
   const record = normalize({
     id: generatePrefixedId("ish", shipments.map((s) => s.id)),
     number: nextNumber(),
     supplierId: values.supplierId.trim(),
     purchaseOrderId: values.purchaseOrderId.trim() || null,
-    status: values.status,
-    statusHistory: [{ status: values.status, at: now }],
+    status,
+    stage,
+    statusHistory: [{ status, at: now, stage, ...actorStamp() }],
     shipDate: values.shipDate || "",
     expectedArrivalDate: values.expectedArrivalDate || "",
     actualArrivalDate: values.actualArrivalDate || "",
@@ -356,6 +402,15 @@ export function updateImportShipment(
     throw new ImportShipmentError("not-editable");
   }
   const lines = validateForm(values);
+  if (existing.stockPostedAt && !sameLines(existing.lines, lines)) {
+    throw new ImportShipmentError("lines-locked-posted");
+  }
+  if (
+    existing.stockPostedAt &&
+    (existing.purchaseOrderId ?? "") !== values.purchaseOrderId.trim()
+  ) {
+    throw new ImportShipmentError("po-locked-posted");
+  }
   const mergedLines = lines.map((l) => {
     const prev = existing.lines.find((x) => x.itemId === l.itemId);
     if (prev?.allocatedUnitCost != null) {
@@ -421,6 +476,7 @@ export function updateImportShipment(
 export function setImportShipmentStatus(
   id: string,
   status: ImportShipmentStatus,
+  note?: string,
 ): ImportShipmentRecord {
   ensureHydrated();
   const existing = getImportShipmentById(id);
@@ -433,10 +489,14 @@ export function setImportShipmentStatus(
   }
   const previous = existing.status;
   const at = nowIso();
+  if (status === "cancelled" && existing.stockPostedAt) {
+    throw new ImportShipmentError("cancel-after-receipt");
+  }
   const statusHistory = appendStatusIfChanged(
     existing.statusHistory,
     status,
     at,
+    note,
   );
   const updated = normalize({
     ...existing,
@@ -456,6 +516,67 @@ export function setImportShipmentStatus(
       summaryAr: `حالة الشحنة ${updated.number}: ${previous} → ${status}`,
       detailBefore: JSON.stringify({ status: previous }),
       detailAfter: JSON.stringify({ status }),
+    });
+  } catch {
+    /* ignore */
+  }
+  return updated;
+}
+
+/**
+ * Advance the Annex 02 tracking stage (TA2-CSM-02-01/02/03). Forward only;
+ * may not skip a lifecycle status; received/closed need posted stock.
+ * Reaching "at_port" stamps the actual arrival date when it is empty.
+ */
+export function advanceImportShipmentStage(
+  id: string,
+  stage: ImportShipmentStage,
+  options?: { note?: string; actualArrivalDate?: string },
+): ImportShipmentRecord {
+  ensureHydrated();
+  const existing = getImportShipmentById(id);
+  if (!existing) throw new ImportShipmentError("not-found");
+  if (!isImportShipmentStage(stage)) throw new ImportShipmentError("invalid-stage");
+  const blocked = stageBlockReason(existing, stage);
+  if (blocked === "terminal") throw new ImportShipmentError("not-editable");
+  if (blocked === "stock-required") throw new ImportShipmentError("stock-required");
+  if (blocked) throw new ImportShipmentError("invalid-status-transition");
+  const previousStage = resolveShipmentStage(existing);
+  const status = STAGE_STATUS[stage];
+  const at = nowIso();
+  const reachesPort = status === "arrived" || status === "cleared" || status === "closed";
+  let actualArrivalDate = existing.actualArrivalDate;
+  if (options?.actualArrivalDate) {
+    if (existing.shipDate && options.actualArrivalDate < existing.shipDate) {
+      throw new ImportShipmentError("arrival-before-ship");
+    }
+    actualArrivalDate = options.actualArrivalDate;
+  } else if (reachesPort && !actualArrivalDate) {
+    actualArrivalDate = at.slice(0, 10);
+  }
+  const updated = normalize({
+    ...existing,
+    status,
+    stage,
+    statusHistory: [
+      ...existing.statusHistory,
+      { status, at, stage, note: options?.note?.trim() || undefined, ...actorStamp() },
+    ],
+    actualArrivalDate,
+    updatedAt: at,
+  });
+  shipments = shipments.map((s) => (s.id === existing.id ? updated : s));
+  persist();
+  emit();
+  try {
+    logClientActivity({
+      entityType: "import-shipment",
+      entityId: updated.id,
+      action: "status",
+      summaryEn: `Shipment ${updated.number} stage ${previousStage} → ${stage}`,
+      summaryAr: `مرحلة الشحنة ${updated.number}: ${previousStage} → ${stage}`,
+      detailBefore: JSON.stringify({ stage: previousStage, status: existing.status }),
+      detailAfter: JSON.stringify({ stage, status }),
     });
   } catch {
     /* ignore */

@@ -1,0 +1,7 @@
+attachment evil.svg (image/svg+xml): {"ok":true}
+attachment payload.exe (empty MIME): {"ok":true}
+attachment x.html (image/x-anything): {"ok":true}
+attachment ok.pdf (application/pdf): {"ok":true}
+low-stock alert for item-001 (no stock): low_stock:item-001 open
+after restock, alert present: false
+stock runs out again (new episode): visible in default feed? false disposition dismissed

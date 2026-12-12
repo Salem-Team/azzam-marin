@@ -1,0 +1,77 @@
+{
+  "newly": {
+    "/approvals/rules/[id]": "/approvals/rules/apr-0001",
+    "/audit-log/[id]": "/audit-log/act-0013",
+    "/stock-transfers/[id]": "/stock-transfers/ui-batch-991e8b42-0740-4572-bd72-38871ad2c2e9",
+    "/stocktaking/[id]": "/stocktaking/stk-0001",
+    "/sales-returns/[id]": "/sales-returns/sr-0001",
+    "/receipts-payments/[id]": "/receipts-payments/rp-0001",
+    "/fiscal-years/[id]": "/fiscal-years/fy-0001",
+    "/quotations/[id]": "/quotations/qt-0001",
+    "/bulk-price-updates/[id]": "/bulk-price-updates/bpu-0001"
+  },
+  "links": {
+    "/approvals/rules/[id]": [
+      "/approvals -> /approvals/rules/apr-0001",
+      "/approvals -> /approvals/rules/apr-0002",
+      "/approvals -> /approvals/rules/apr-0003",
+      "/audit-log -> /approvals/rules/apr-0003",
+      "/audit-log -> /approvals/rules/apr-0002"
+    ],
+    "/audit-log/[id]": [
+      "/audit-log -> /audit-log/act-0013",
+      "/audit-log -> /audit-log/act-0012",
+      "/audit-log -> /audit-log/act-0011",
+      "/audit-log -> /audit-log/act-0010",
+      "/audit-log -> /audit-log/act-0009"
+    ],
+    "/stock-transfers/[id]": [
+      "/audit-log -> /stock-transfers/ui-batch-991e8b42-0740-4572-bd72-38871ad2c2e9",
+      "/stock-transfers -> /stock-transfers/ui-batch-991e8b42-0740-4572-bd72-38871ad2c2e9",
+      "/warehouses -> /stock-transfers/ui-batch-991e8b42-0740-4572-bd72-38871ad2c2e9",
+      "/audit-log/act-0013 -> /stock-transfers/ui-batch-991e8b42-0740-4572-bd72-38871ad2c2e9",
+      "/stock-movements/stm-12-mxk9ssxr -> /stock-transfers/ui-batch-991e8b42-0740-4572-bd72-38871ad2c2e9"
+    ],
+    "/stocktaking/[id]": [
+      "/audit-log -> /stocktaking/stk-0001",
+      "/stocktaking -> /stocktaking/stk-0001"
+    ],
+    "/sales-returns/[id]": [
+      "/audit-log -> /sales-returns/sr-0001",
+      "/sales-returns -> /sales-returns/sr-0001"
+    ],
+    "/receipts-payments/[id]": [
+      "/audit-log -> /receipts-payments/rp-0001",
+      "/finance -> /receipts-payments/rp-0001",
+      "/receipts-payments -> /receipts-payments/rp-0001",
+      "/reports/financial -> /receipts-payments/rp-0001",
+      "/reports/financial/cash-flow -> /receipts-payments/rp-0001"
+    ],
+    "/fiscal-years/[id]": [
+      "/audit-log -> /fiscal-years/fy-0001",
+      "/fiscal-years -> /fiscal-years/fy-0001"
+    ],
+    "/quotations/[id]": [
+      "/audit-log -> /quotations/qt-0001",
+      "/quotations -> /quotations/qt-0001"
+    ],
+    "/bulk-price-updates/[id]": [
+      "/bulk-price-updates -> /bulk-price-updates/bpu-0001"
+    ]
+  },
+  "missing": [
+    "/approvals/[id]",
+    "/containers/[id]",
+    "/goods-receipts/[id]",
+    "/import-costs/[id]",
+    "/partners/[id]",
+    "/price-history/[id]",
+    "/products/[partNumber]",
+    "/purchase-invoices/[id]",
+    "/purchase-orders/[id]",
+    "/purchases/[id]",
+    "/reports/inventory/periods/[key]",
+    "/reports/purchasing-import/periods/[key]",
+    "/supplier-payments/[id]"
+  ]
+}

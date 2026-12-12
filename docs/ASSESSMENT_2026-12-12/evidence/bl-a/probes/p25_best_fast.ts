@@ -1,0 +1,20 @@
+// bl-a P25: best-selling (net of returns, excludes cancelled) and fast-moving vs cancelled invoices.
+import { setup, check, summary, inv, line } from "./h";
+import { createSalesInvoice, postSalesInvoice, cancelSalesInvoice } from "@/lib/sales-invoices-store";
+import { createSalesReturn, postSalesReturn, netSoldQuantityByItem } from "@/lib/sales-returns-store";
+import { buildBestSellingReport, buildFastMovingReport } from "@/lib/inventory-reports";
+import { listItems } from "@/lib/items-store";
+import { listStockMovements, listStockBalances } from "@/lib/inventory-stock-store";
+import { listWarehouses } from "@/lib/warehouses-store";
+const c = setup({ cashUsd: 1000 });
+const s1 = createSalesInvoice(inv(c, { lines: [line(c.itemA, 5, 20), line(c.itemB, 3, 30)] })); postSalesInvoice(s1.id);
+const r = createSalesReturn({ invoiceId: s1.id, warehouseId: c.wh, returnDate: "2026-02-12", reason: "r", notes: "", lines: [{ itemId: c.itemA, quantity: "2", condition: "sellable" }] } as any); postSalesReturn(r.id);
+const s2 = createSalesInvoice(inv(c, { lines: [line(c.itemC, 40, 1)] })); postSalesInvoice(s2.id); cancelSalesInvoice(s2.id);
+const best = buildBestSellingReport(listItems(), { netSoldByItem: netSoldQuantityByItem() });
+const q = (id: string) => best.find((b) => b.itemId === id)?.netSoldQty ?? null;
+check("TA-05-16", "best-selling net qty A=3, B=3, C (cancelled) absent", [3, 3, null], [q(c.itemA), q(c.itemB), q(c.itemC)]);
+const period = { start: new Date("2020-01-01"), end: new Date("2099-12-31"), preset: "custom" } as any;
+const fast = buildFastMovingReport(listStockMovements(), listStockBalances(), listWarehouses(), listItems(), { period });
+const f = (id: string) => fast.find((x) => x.itemId === id)?.issueQty ?? 0;
+check("TA-05-17/AM-59", "fast-moving issue qty: A 5-2? (gross 5), C 0 after cancel", [5, 0], [f(c.itemA), f(c.itemC)]);
+summary();

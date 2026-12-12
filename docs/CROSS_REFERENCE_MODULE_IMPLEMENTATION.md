@@ -67,9 +67,27 @@
 - Spare details Cross Ref tab lists typed references.
 - Times via `formatDateTime` (12-hour).
 
+## 2026-12-12 — Dashboard hub + part record pages
+
+- `/cross-reference` now follows the dashboard composition (`ModuleBanner`, 6 KPI tiles, 3-up mid grid, registry + side cards), same as Marine Engines.
+  - KPIs: relationships (alternative/compatible split), parts covered, typed reference numbers, strong matches (full/high), needs review (+ one-way links), substitution ready.
+  - Cards: compatibility-degree donut, reference numbers by annex type (master vs added), operations, relationship registry (kind tabs, filters incl. link health, barcode search, matched-field chip, PDF/Excel export), “Sell instead”, “Needs attention” (partial/low matches, one-way links, isolated parts).
+  - Banner Import (CSV wizard) + Export (re-importable CSV) + DateRangeFilter kept on the list only.
+- `/cross-reference/[id]` (id = spare part id; `?alt=` opens that relationship's comparison) — record page, no import/export/date filter.
+  - Overview: part identity, relationship map (incoming originals → part → outgoing alternatives), substitution guide (in-stock first, then degree; price delta vs original).
+  - Reference numbers: master PN/OEM/MPN (locked, edit in spare part) + typed numbers CRUD via `CrossRefReferenceDialog`; duplicate + master-number guards; “also on part X” hint (not a block).
+  - Alternatives: outgoing + incoming tables with compare / reverse link / edit / remove.
+  - Compare: relationship header, attribute diff table (cost gated by `canViewCostClass("item_cost")`), engine fit (shared / only-in), shared numbers.
+  - Activity: client activity for alternative + reference changes (user + 12-hour datetime).
+- Business rules (pure, tested in `cross-reference-overview.test.ts`): directional links preserved; one-way = no reverse link recorded; partial/functional = needs review; substitution = original out/below-min with an available alternative, ranked by degree then stock.
+- Store: `upsertSpareTypedReference` / `removeSpareTypedReference` now write activity.
+- Rows navigate by stable id via `crossReferenceDetailsHref` (`src/lib/record-routes.ts`).
+- Removed the old `cross-reference-directory.tsx` and `cross-ref-detail-dialog.tsx` (replaced by the hub + record page).
+
 ## Tests
 
 - `cross-reference.test.ts` — CRUD, validation, migrate, search, KPIs, engine regression
+- `cross-reference-overview.test.ts` — one-way/isolated detection, substitution ranking, part profile, comparison
 - `cross-reference-csv.test.ts` — CSV parse/import/duplicates/Unicode/export
 - `cross-reference-search.bench.test.ts` — 5k indexed filter budget
 - `spare-parts-integration.test.ts` — shared store regression

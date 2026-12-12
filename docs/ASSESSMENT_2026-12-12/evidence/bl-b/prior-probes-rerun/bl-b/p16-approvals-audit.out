@@ -1,0 +1,5 @@
+request status pending_approval requestedBy user-ahmed-azzam
+approved by same actor as requester: approved approver user-ahmed-azzam (segregation of duties expected)
+approved -> rejected refused: invalid-transition
+AM-21 item price/cost edit -> global activity rows added: 0 (expected >=1 with before/after)
+AM-21 after 600 events, retained: 500

@@ -1,0 +1,23 @@
+{
+ "/suppliers": {
+  "q": "Marine",
+  "shown": "10 of 18",
+  "rows": 10,
+  "file": "suppliers-2026-12-31.xls",
+  "path": "/private/tmp/claude-501/s/427329593722/scratchpad/assess/fe/downloads/_suppliers-suppliers-2026-12-31.xls"
+ },
+ "/customers": {
+  "q": "Red",
+  "shown": null,
+  "rows": 1,
+  "file": "customers-2026-12-31.xls",
+  "path": "/private/tmp/claude-501/s/427329593722/scratchpad/assess/fe/downloads/_customers-customers-2026-12-31.xls"
+ },
+ "/spare-parts": {
+  "q": "Filter",
+  "shown": "3 of 3",
+  "rows": 3,
+  "file": "spare-parts-2026-12-12.xls",
+  "path": "/private/tmp/claude-501/s/427329593722/scratchpad/assess/fe/downloads/_spare-parts-spare-parts-2026-12-12.xls"
+ }
+}

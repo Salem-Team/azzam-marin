@@ -57,6 +57,7 @@ import { fiscalYearErrorMessage, tfy, type FiscalYearsHubKey } from "@/i18n/fisc
 import { todayIsoDate } from "@/lib/browser-entity-store";
 import { cn } from "@/lib/cn";
 import {
+  defaultClosingDate,
   executeFiscalClose,
   gatherClosingSnapshot,
   useFiscalCloses,
@@ -503,14 +504,15 @@ function CloseYearDialog({
   const { locale } = useLocale();
   const toast = useToast();
   const counts = preCloseCounts(checks);
-  const [closingDate, setClosingDate] = useState(today);
+  const initialDate = defaultClosingDate(fy, today);
+  const [closingDate, setClosingDate] = useState(initialDate);
   const [ack, setAck] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   function reset() {
     setAck(false);
     setError(null);
-    setClosingDate(today);
+    setClosingDate(initialDate);
   }
 
   function dismiss() {
@@ -571,6 +573,8 @@ function CloseYearDialog({
             type="date"
             className={HUB_INPUT}
             value={closingDate}
+            min={fy.startDate}
+            max={fy.endDate < today ? fy.endDate : today}
             onChange={(e) => setClosingDate(e.target.value)}
             dir="ltr"
           />
