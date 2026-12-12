@@ -445,10 +445,10 @@ Columns: ID · Requirement · Module · Priority · Status · Evidence · Missin
 |----|-------------|--------|-----|--------|----------|---------|------|----------|-------------|
 | TA-11-01 | Daily/weekly/monthly/yearly sales reports | Reports | P1 | PARTIAL | 2026-12-11 hub day/week/month/year toggle + period report pages (prev/next, vs-previous); `sales-reports-hub.test.ts` | Server-side reporting / multi-user data (CR-SCALE-01) | Sales | Partial | Backend reporting later |
 | TA-11-02 | Sales by customer / by item | Reports | P1 | PARTIAL | 2026-12-11 by-customer / by-item tables + `/reports/sales/customers/[id]`, `/reports/sales/items/[id]`; unit tests reconcile to totals | Approved cost basis for profit (`DEC-TA2-COST-01`); server reporting | Sales | Partial | Backend reporting later |
-| TA-11-03 | Sales total, COGS, gross profit, net profit | Reports | P1 | PARTIAL | `profit-reports-hub.test.ts` 8/8 + browser EN/AR 2026-12-12 | Net profit needs expense data; costing estimate | — | Partial | Expense capture + costing engine later |
+| TA-11-03 | Sales total, COGS, gross profit, net profit | Reports | P1 | PARTIAL | `profit-reports-hub.test.ts` 8/8 + browser EN/AR 2026-12-12 | Net profit from posted expenses (TA3-EXP) at company level; costing estimate | — | Partial | Costing engine later |
 | TA-11-04 | Inventory value, low/slow/fast, movements, warehouse balances | Reports | P1 | PASS | Full 8-tab pack 2026-12-02 | Valuation still estimate (TA-05-13 PARTIAL) | — | Partial | Costing engine later |
 | TA-11-05 | Customer/supplier statements, cash/bank movement, aging | Reports | P1 | VERIFIED (FE) | Chrome KPIs+export reconcile 2026-12-05; hub + inner pages + unit tests 2026-12-11 | Hub + 7 report pages from posted SoT | Unit + Chrome | Yes (server later) | Keep FE; no CoA/FS invented |
-| TA-11-06 | Purchasing/import reports route | Reports | P1 | PARTIAL | `purchasing-reports-hub.test.ts` 7/7 + browser EN/AR 2026-12-12 | No purchase returns document; shipment currency assumed USD | — | Partial | Confirm purchase returns scope (CR) |
+| TA-11-06 | Purchasing/import reports route | Reports | P1 | PARTIAL | `purchasing-reports-hub.test.ts` 7/7 + browser EN/AR 2026-12-12 | Purchase returns exist (TA3-PRT) but not netted in this hub; shipment currency assumed USD | — | Partial | Net purchase returns in hub |
 
 ### Dashboard
 

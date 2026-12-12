@@ -17,6 +17,7 @@ import {
   loadMarineEnginesFromStorage,
   normalizeMarineEngine,
   saveMarineEnginesToStorage,
+  MARINE_ENGINES_STORAGE_KEY,
 } from "@/lib/marine-engines/marine-engine-persist";
 import { getCountryLabel } from "@/lib/world-countries";
 import type {
@@ -26,6 +27,7 @@ import type {
   MarineEngineStatusId,
 } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -453,3 +455,11 @@ export function __rehydrateMarineEnginesStoreForTests(): void {
   applyStored();
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(MARINE_ENGINES_STORAGE_KEY, reloadFromStorageForTransaction);

@@ -332,7 +332,7 @@ export function TransactionFeedbackHost() {
   );
   if (!mounted || !active) return null;
   return createPortal(
-    <div className="pointer-events-none fixed inset-x-0 top-[calc(var(--am-topbar-height,3.75rem)+0.5rem)] z-[85] flex justify-center px-3">
+    <div data-am-transaction-feedback="" className="pointer-events-none fixed inset-x-0 top-[calc(var(--am-topbar-height,3.75rem)+0.5rem)] z-[85] flex justify-center px-3">
       <div className="pointer-events-auto w-full max-w-md">
         <TransactionFeedbackBanner />
       </div>

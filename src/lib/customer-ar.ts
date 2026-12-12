@@ -251,7 +251,7 @@ export interface ArAgingRow {
 }
 
 /**
- * Credit-sale invoices with remaining amount after return credits and receipts.
+ * Posted sales invoices with remaining amount after return credits and receipts.
  * Invoice-linked receipts reduce that invoice first; remaining unallocated
  * receipts for the same customer+currency apply FIFO (oldest invoice date).
  * Customer-level AR (`buildCustomerHistorySummary`) remains the party SoT.
@@ -269,7 +269,9 @@ export function listArAgingRows(asOfDate = todayIsoDate()): ArAgingRow[] {
   const working: Working[] = [];
   for (const inv of listSalesInvoices()) {
     if (inv.status !== "posted") continue;
-    if (inv.paymentMethod !== "credit") continue;
+    // Cash/bank sales normally net to 0 via their linked settlement receipt; if
+    // that receipt is voided the debt is real and must age (AM-16: aging 100 vs
+    // balance 150). Settled ones drop out below once linked receipts apply.
     if (inv.invoiceDate > asOfDate) continue;
     const total = salesInvoiceTotal(inv);
     const returned = postedReturnCreditForInvoice(

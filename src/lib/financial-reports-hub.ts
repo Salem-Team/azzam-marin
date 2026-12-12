@@ -48,6 +48,8 @@ export type CashFlowClass =
   | "other_receipt"
   | "supplier_payment"
   | "other_payment"
+  /** Operating expense voucher (Annex 03 TA3-EXP-05). */
+  | "operating_expense"
   | "partner_contribution"
   | "partner_withdrawal"
   | "opening_adjustment"
@@ -63,6 +65,7 @@ export const INFLOW_CLASSES: readonly CashFlowClass[] = [
 export const OUTFLOW_CLASSES: readonly CashFlowClass[] = [
   "supplier_payment",
   "other_payment",
+  "operating_expense",
   "partner_withdrawal",
   "opening_adjustment",
 ];
@@ -73,6 +76,7 @@ export function classifyMovement(m: Pick<CashMovement, "referenceType" | "refere
     return m.amount >= 0 ? "partner_contribution" : "partner_withdrawal";
   }
   if (m.referenceType === "adjustment") return "opening_adjustment";
+  if (m.referenceType === "expense") return "operating_expense";
   const voucher = m.referenceId ? getReceiptPaymentById(m.referenceId) : undefined;
   if (m.amount >= 0) {
     return voucher && voucher.type === "receipt" && voucher.partyType === "customer"

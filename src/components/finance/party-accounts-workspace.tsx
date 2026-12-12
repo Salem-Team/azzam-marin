@@ -63,6 +63,7 @@ import { formatCount, formatIsoDate, formatMoney, formatShare } from "@/lib/form
 import { usePurchaseInvoices } from "@/lib/purchase-invoices-store";
 import { useReceiptsPayments } from "@/lib/receipts-payments-store";
 import { useSalesInvoices } from "@/lib/sales-invoices-store";
+import { usePurchaseReturns } from "@/lib/purchase-returns-store";
 import { useSalesReturns } from "@/lib/sales-returns-store";
 import { useSuppliers } from "@/lib/suppliers-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
@@ -86,6 +87,7 @@ function Workspace({ kind }: { kind: PartyKind }) {
   const salesInvoices = useSalesInvoices();
   const salesReturns = useSalesReturns();
   const purchaseInvoices = usePurchaseInvoices();
+  const purchaseReturns = usePurchaseReturns();
   const vouchers = useReceiptsPayments();
 
   const [period, setPeriod] = useState<DateRangeValue>(() => resolveDatePreset("thisYear"));
@@ -101,14 +103,14 @@ function Workspace({ kind }: { kind: PartyKind }) {
   const asOf = end < today ? end : today;
 
   const data = useMemo(() => {
-    void [customers, suppliers, salesInvoices, salesReturns, purchaseInvoices, vouchers];
+    void [customers, suppliers, salesInvoices, salesReturns, purchaseInvoices, purchaseReturns, vouchers];
     if (!mounted) return null;
     return {
       balances: buildPartyBalances(kind),
       docs: listPartyAgingDocs(kind, asOf),
       aging: isCustomers ? buildArAgingSummary(asOf) : buildApAgingSummary(asOf),
     };
-  }, [mounted, kind, isCustomers, asOf, customers, suppliers, salesInvoices, salesReturns, purchaseInvoices, vouchers]);
+  }, [mounted, kind, isCustomers, asOf, customers, suppliers, salesInvoices, salesReturns, purchaseInvoices, purchaseReturns, vouchers]);
 
   const totals = useMemo(() => {
     const t = { EGP: 0, USD: 0 };
@@ -496,7 +498,7 @@ function BalancesTable({
                 <tr>
                   <th className={HUB_TH}>{tfh(locale, isCustomers ? "fh.pa.col.party.customers" : "fh.pa.col.party.suppliers")}</th>
                   <th className={cn(HUB_TH, "text-end")}>{tfh(locale, "fh.pa.col.billed")}</th>
-                  {isCustomers ? <th className={cn(HUB_TH, "text-end")}>{tfh(locale, "fh.pa.col.credits")}</th> : null}
+                  <th className={cn(HUB_TH, "text-end")}>{tfh(locale, "fh.pa.col.credits")}</th>
                   <th className={cn(HUB_TH, "text-end")}>
                     {tfh(locale, isCustomers ? "fh.pa.col.settled.customers" : "fh.pa.col.settled.suppliers")}
                   </th>
@@ -518,11 +520,9 @@ function BalancesTable({
                     <td className={HUB_NUM} dir="ltr">
                       {m(r.billed[currency])}
                     </td>
-                    {isCustomers ? (
-                      <td className={HUB_NUM} dir="ltr">
-                        {m(r.credits[currency])}
-                      </td>
-                    ) : null}
+                    <td className={HUB_NUM} dir="ltr">
+                      {m(r.credits[currency])}
+                    </td>
                     <td className={cn(HUB_NUM, "text-[var(--am-success-600)]")} dir="ltr">
                       {m(r.settled[currency])}
                     </td>
@@ -544,11 +544,9 @@ function BalancesTable({
                   <td className={HUB_NUM} dir="ltr">
                     {m(totals.billed)}
                   </td>
-                  {isCustomers ? (
-                    <td className={HUB_NUM} dir="ltr">
-                      {m(totals.credits)}
-                    </td>
-                  ) : null}
+                  <td className={HUB_NUM} dir="ltr">
+                    {m(totals.credits)}
+                  </td>
                   <td className={HUB_NUM} dir="ltr">
                     {m(totals.settled)}
                   </td>

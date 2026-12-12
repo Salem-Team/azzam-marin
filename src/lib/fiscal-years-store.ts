@@ -19,6 +19,7 @@ import type {
   FiscalYearRecord,
   FiscalYearStatus,
 } from "@/types/fiscal-year";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:fiscal-years:v1";
 
@@ -361,3 +362,11 @@ export function __resetFiscalYearsStoreForTests(
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

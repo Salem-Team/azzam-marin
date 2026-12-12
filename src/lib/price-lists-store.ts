@@ -11,6 +11,7 @@ import {
   nowIso,
   saveJsonRecords,
   todayIsoDate,
+  retirePrefixedId,
 } from "@/lib/browser-entity-store";
 import {
   approvalActionsFor,
@@ -33,6 +34,7 @@ import type {
   PriceListStatus,
   PricingCurrency,
 } from "@/types/pricing";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:price-lists:v1";
 
@@ -550,6 +552,7 @@ export function deletePriceList(id: string): void {
   if (list.items.length > 0) throw new PriceListError("has-lines");
   if ((list.pending ?? []).length > 0) throw new PriceListError("line-pending");
   lists = lists.filter((l) => l.id !== id).map(normalizeList);
+  retirePrefixedId(list.id, list.code); // AM-12
   persist();
   emit();
   stampActivity(
@@ -787,3 +790,11 @@ export function __resetPriceListsStoreForTests(
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

@@ -22,6 +22,7 @@ import {
 import { ConditionChip, CONDITION_TONE } from "@/components/sales-returns/sales-returns-shared";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
+import { EntitySelect } from "@/components/forms/entity-select";
 import { ItemThumb, warehouseName } from "@/components/warehouses/warehouses-shared";
 import { tsih } from "@/i18n/sales-invoices-hub";
 import { salesReturnErrorMessage } from "@/i18n/sales";
@@ -464,7 +465,8 @@ function ReturnFormSession({ record, initialInvoiceId, onClose, onSaved }: Retur
             </label>
             <label className="flex flex-col gap-1">
               <Label required>{tsr(locale, "srh.f.warehouse")}</Label>
-              <SearchableEntitySelect
+              <EntitySelect
+                quickCreate="warehouse"
                 className="w-full"
                 label={tsr(locale, "srh.f.warehouse")}
                 value={warehouseId}

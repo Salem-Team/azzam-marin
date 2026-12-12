@@ -15,6 +15,7 @@ import {
 } from "@/lib/activity-actor";
 import { getLatestExchangeRate } from "@/lib/exchange-rates-store";
 import type { PriceHistoryEntry, PriceHistorySource } from "@/types/pricing";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:price-history:v1";
 
@@ -199,3 +200,11 @@ export function __resetPriceHistoryStoreForTests(
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

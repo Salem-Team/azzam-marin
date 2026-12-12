@@ -357,12 +357,22 @@ describe("financial dialogs — edit rules", () => {
 
   it("edits cash box / bank profiles but keeps code, currency and balance", () => {
     const box = createCashbox({ code: "CB-EDIT", nameEn: "Box", nameAr: "صندوق", currency: "EGP", status: "active", openingBalance: "50" });
-    const b2 = updateCashbox(box.id, { nameEn: "Front desk", nameAr: "الاستقبال", status: "inactive" });
+    // A funded box cannot be deactivated (NEW-BLB-02) — its 50 would vanish from liquidity.
+    assert.throws(
+      () => updateCashbox(box.id, { nameEn: "Front desk", nameAr: "الاستقبال", status: "inactive" }),
+      (e: unknown) => (e as { code?: string }).code === "has-balance",
+    );
+    const b2 = updateCashbox(box.id, { nameEn: "Front desk", nameAr: "الاستقبال", status: "active" });
     assert.equal(b2.code, "CB-EDIT");
     assert.equal(b2.currency, "EGP");
     assert.equal(b2.balance, 50);
     assert.equal(b2.nameEn, "Front desk");
-    assert.equal(b2.status, "inactive");
+    assert.equal(b2.status, "active");
+    const empty = createCashbox({ code: "CB-EMPTY", nameEn: "Empty", nameAr: "فارغ", currency: "EGP", status: "active", openingBalance: "0" });
+    const off = updateCashbox(empty.id, { nameEn: "Empty", nameAr: "فارغ", status: "inactive" });
+    assert.equal(off.status, "inactive");
+    assert.equal(off.code, "CB-EMPTY");
+    assert.equal(off.currency, "EGP");
     assert.throws(() => updateCashbox(box.id, { nameEn: "", nameAr: "x", status: "active" }));
 
     const bank = createBankAccount({

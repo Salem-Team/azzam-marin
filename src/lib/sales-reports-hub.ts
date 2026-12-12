@@ -29,7 +29,7 @@ import { getCustomerById } from "@/lib/customers-store";
 import { convertEgpToUsd, convertUsdToEgp } from "@/lib/exchange-rates-store";
 import { getItemById } from "@/lib/items-store";
 import { computeProfitabilityMetrics, resolveUnitCostEstimate } from "@/lib/profitability-math";
-import { listReceiptsPayments } from "@/lib/receipts-payments-store";
+import { listReceiptsPayments, salesInvoiceEffectiveOutstanding } from "@/lib/receipts-payments-store";
 import { returnCreditFor } from "@/lib/sales-invoices-hub";
 import { listSalesInvoices, salesInvoiceLineNet, salesInvoiceTotal } from "@/lib/sales-invoices-store";
 import { listSalesReturns } from "@/lib/sales-returns-store";
@@ -808,7 +808,8 @@ export function customerReceivable(
     const credit = returns.filter((r) => r.invoiceId === inv.id).reduce((s, r) => s + returnCreditFor(r, inv), 0);
     const linked = receipts.filter((v) => v.salesInvoiceId === inv.id);
     const collected = linked.reduce((s, v) => s + v.amount, 0);
-    const open = salesInvoiceTotal(inv) - credit - collected;
+    // Linked figure, then the FIFO share of unlinked receipts (same rule as AR aging — D2).
+    const open = Math.min(salesInvoiceTotal(inv) - credit - collected, salesInvoiceEffectiveOutstanding(inv.id));
     if (open > EPS) {
       const conv = toReportCurrency(open, inv.currency, inv.invoiceDate, filters.currency);
       if (conv != null) {

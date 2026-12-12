@@ -21,6 +21,7 @@ import type {
   CashMovement,
   FinanceAccountStatus,
 } from "@/types/finance";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:cashboxes:v1";
 
@@ -275,6 +276,11 @@ export function updateCashbox(
   if (!values.nameEn.trim() || !values.nameAr.trim()) {
     throw new CashboxError("required");
   }
+  // Inactive boxes drop out of liquidity and the fiscal snapshot — refuse while
+  // money is still in it (NEW-BLB-02). Transfer the balance out first.
+  if (box.status === "active" && values.status !== "active" && Math.abs(box.balance) > 0.009) {
+    throw new CashboxError("has-balance");
+  }
   const updated = normalize({
     ...box,
     nameEn: values.nameEn,
@@ -410,3 +416,11 @@ export function __resetCashboxesStoreForTests(
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

@@ -200,7 +200,7 @@ const en: Record<SalesKey, string> = {
   "si.err.cancelled": "Invoice is already cancelled.",
   "si.err.insufficient-stock": "Insufficient stock to post.",
   "si.err.settlement-funding-missing":
-    "No active cashbox/bank account available to settle this payment method.",
+    "No active cash box or bank account in the invoice currency to settle this payment method.",
   "si.err.generic": "Could not complete the action.",
   "si.err.cancel-has-returns":
     "Cannot cancel: this invoice has posted returns. Cancelling would restock and credit the returned goods twice.",
@@ -338,7 +338,7 @@ const ar: Record<SalesKey, string> = {
   "si.err.cancelled": "الفاتورة ملغاة بالفعل.",
   "si.err.insufficient-stock": "مخزون غير كافٍ للترحيل.",
   "si.err.settlement-funding-missing":
-    "لا يوجد صندوق/حساب بنكي نشط لتسوية طريقة الدفع هذه.",
+    "لا يوجد صندوق أو حساب بنكي نشط بعملة الفاتورة لتسوية طريقة الدفع هذه.",
   "si.err.generic": "تعذّر إتمام الإجراء.",
   "si.err.cancel-has-returns":
     "لا يمكن الإلغاء: على هذه الفاتورة مرتجعات مُرحّلة، والإلغاء سيعيد المخزون ويضيف رصيد المرتجع مرتين.",

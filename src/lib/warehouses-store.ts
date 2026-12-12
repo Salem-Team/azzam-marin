@@ -11,6 +11,7 @@ import {
   nowIso,
   saveJsonRecords,
   todayIsoDate,
+  retirePrefixedId,
 } from "@/lib/browser-entity-store";
 import {
   listStockBalances,
@@ -21,6 +22,7 @@ import type {
   WarehouseRecord,
   WarehouseStatus,
 } from "@/types/warehouse";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:warehouses:v1";
 
@@ -285,6 +287,7 @@ export function deleteWarehouse(id: string): void {
   if (hasMovements) throw new Error("has-movements");
   const previous = warehouses;
   warehouses = warehouses.filter((w) => w.id !== id).map(normalize);
+  retirePrefixedId(existing.id, existing.code); // AM-12
   persist();
   if (lastPersistError) {
     warehouses = previous;
@@ -317,3 +320,11 @@ export function getLastWarehousePersistError(): string | null {
 }
 
 export { nowIso as warehouseNowIso };
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

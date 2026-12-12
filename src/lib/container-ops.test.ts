@@ -40,7 +40,7 @@ function sampleShipment(
         itemId: "item-1",
         quantity: 10,
         unitCost: 5,
-        allocatedUnitCost: null,
+        currency: "USD" as const, allocatedUnitCost: null,
         weightKg: 0,
       },
     ],

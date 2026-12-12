@@ -23,6 +23,7 @@ import {
   ListOrdered,
   NotebookPen,
   PackageCheck,
+  PackageMinus,
   Receipt,
   Route,
   Scale,
@@ -57,6 +58,8 @@ import { ToastProvider, useToast } from "@/components/ui/toast";
 import { purchaseInvoiceErrorMessage, tif } from "@/i18n/import-finance";
 import { to } from "@/i18n/ops";
 import { tpi, type PurchaseInvoicesHubKey } from "@/i18n/purchase-invoices-hub";
+import { tprt } from "@/i18n/purchase-returns";
+import { usePurchaseReturns } from "@/lib/purchase-returns-store";
 import { buildPurchaseInvoiceApBreakdown } from "@/lib/accounts-payable";
 import { useApprovalRequests, useApprovalRules } from "@/lib/approvals-store";
 import { getBankAccountById } from "@/lib/bank-accounts-store";
@@ -257,6 +260,7 @@ function DetailsInner({ id }: { id: string }) {
   const mounted = useClientMounted();
   const invoices = usePurchaseInvoices();
   const vouchers = useReceiptsPayments();
+  const purchaseReturns = usePurchaseReturns();
   const receiptsAll = useGoodsReceipts();
   const purchaseOrders = usePurchaseOrders();
   const approvalRules = useApprovalRules();
@@ -305,8 +309,9 @@ function DetailsInner({ id }: { id: string }) {
 
   const breakdown = useMemo(() => {
     void vouchers;
+    void purchaseReturns;
     return invoice && invoice.status === "posted" ? buildPurchaseInvoiceApBreakdown(invoice) : null;
-  }, [invoice, vouchers]);
+  }, [invoice, vouchers, purchaseReturns]);
 
   const payments = useMemo(
     () =>
@@ -358,6 +363,7 @@ function DetailsInner({ id }: { id: string }) {
   const warehouse = inv.warehouseId ? getWarehouseById(inv.warehouseId) : undefined;
   const name = supplierName(inv.supplierId, locale);
   const activePayments = payments.filter((p) => p.status !== "void");
+  const linkedReturns = purchaseReturns.filter((r) => r.invoiceId === inv.id && r.status === "posted");
   const approvalState = d.approval.state;
 
   function errorText(e: unknown) {
@@ -532,7 +538,15 @@ function DetailsInner({ id }: { id: string }) {
                     <span className="hidden sm:inline">{tpi(locale, "pih.d.edit")}</span>
                   </button>
                 ) : null}
-                {inv.status !== "void" && activePayments.every((p) => p.id === inv.settlementPaymentId) ? (
+                {inv.status === "posted" ? (
+                  <Link href={`/purchase-returns?create=${encodeURIComponent(inv.id)}`} className={BANNER_GHOST_BUTTON_CLASS} aria-label={tprt(locale, "prt.pi.returnGoods")}>
+                    <PackageMinus className="size-3.5" aria-hidden />
+                    <span className="hidden md:inline">{tprt(locale, "prt.pi.returnGoods")}</span>
+                  </Link>
+                ) : null}
+                {inv.status !== "void" &&
+                activePayments.every((p) => p.id === inv.settlementPaymentId) &&
+                linkedReturns.length === 0 ? (
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setVoidOpen(true)} aria-label={tpi(locale, "pih.d.void")}>
                     <Ban className="size-3.5" aria-hidden />
                     <span className="hidden md:inline">{tpi(locale, "pih.d.void")}</span>

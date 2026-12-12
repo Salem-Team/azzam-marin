@@ -45,7 +45,7 @@ import {
   ShortcutHint,
 } from "@/components/pricing/price-lists/price-form-ui";
 import { ModalDialog } from "@/components/ui/modal-dialog";
-import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
+import { EntitySelect } from "@/components/forms/entity-select";
 import { tpl, tplf } from "@/i18n/price-lists-hub";
 import { todayIsoDate } from "@/lib/browser-entity-store";
 import { cn } from "@/lib/cn";
@@ -409,7 +409,8 @@ function PriceLineSession({
                 existing && !isEdit ? tpl(locale, "pl.p.onList") : undefined
               }
             >
-              <SearchableEntitySelect
+              <EntitySelect
+                quickCreate="item"
                 invalid={Boolean(show("itemId"))}
                 className="w-full"
                 label={tpl(locale, "pl.p.item")}

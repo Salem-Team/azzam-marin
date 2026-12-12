@@ -14,6 +14,7 @@ import type {
   DocumentNumberingSettings,
   DocumentSequenceConfig,
 } from "@/types/settings";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:settings:document-numbering:v1";
 
@@ -181,3 +182,14 @@ export function __resetDocumentNumberingForTests(): void {
   getBrowserLocalStorage()?.removeItem(STORAGE_KEY);
   emit();
 }
+
+/** AM-52: a rolled-back posting must not keep an advanced sequence in memory. */
+registerStorageReloader(STORAGE_KEY, () => {
+  const stored = loadJsonRecords(STORAGE_KEY, isSettings, normalize);
+  numbering = stored?.[0] ?? {
+    sequences: DEFAULT_SEQUENCES.map((s) => ({ ...s })),
+    updatedAt: "1970-01-01T00:00:00.000Z",
+  };
+  hydrated = true;
+  emit();
+});

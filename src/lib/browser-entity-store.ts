@@ -4,6 +4,7 @@
  */
 
 import { getWorkspaceStorage } from "@/lib/storage-workspace";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 export type PersistResult = { ok: true } | { ok: false; error: string };
 
@@ -161,13 +162,75 @@ export function nowIso(): string {
   return new Date().toISOString();
 }
 
+/**
+ * Highest number ever issued per ID prefix that has since been deleted (AM-12).
+ * Workspace-scoped and included in browser backups (azzam-marin: prefix).
+ */
+export const RETIRED_IDS_STORAGE_KEY = "azzam-marine:id-retired:v1";
+
+function readRetiredIds(): Record<string, number> {
+  try {
+    const raw = getBrowserLocalStorage()?.getItem(RETIRED_IDS_STORAGE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+      if (typeof v === "number" && Number.isFinite(v) && v > 0) out[k] = Math.floor(v);
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function splitPrefixedId(id: string): { prefix: string; n: number } | null {
+  const m = /^(.*)-(\d+)$/.exec(id);
+  return m ? { prefix: m[1]!, n: Number(m[2]) } : null;
+}
+
+/**
+ * Record that a prefixed ID / code was deleted so it is never issued again
+ * (AM-12: a deleted `qt-0004` was re-issued and old references then pointed at
+ * the new record). Call from every hard-delete path.
+ */
+export function retirePrefixedId(...ids: readonly (string | null | undefined)[]): void {
+  const storage = getBrowserLocalStorage();
+  if (!storage) return;
+  const map = readRetiredIds();
+  let changed = false;
+  for (const id of ids) {
+    const parts = id ? splitPrefixedId(id) : null;
+    if (!parts) continue;
+    if ((map[parts.prefix] ?? 0) < parts.n) {
+      map[parts.prefix] = parts.n;
+      changed = true;
+    }
+  }
+  if (!changed) return;
+  try {
+    storage.setItem(RETIRED_IDS_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    /* quota — next ID still skips every live ID */
+  }
+}
+
+/** First number above every live and retired ID for this prefix. */
+export function nextPrefixedNumber(prefix: string, ids: ReadonlySet<string>): number {
+  let max = ids.size;
+  for (const id of ids) {
+    const parts = splitPrefixedId(id);
+    if (parts && parts.prefix === prefix && parts.n > max) max = parts.n;
+  }
+  return Math.max(max, readRetiredIds()[prefix] ?? 0) + 1;
+}
+
 export function generatePrefixedId(
   prefix: string,
   existingIds: Iterable<string>,
   pad = 4,
 ): string {
   const set = new Set(existingIds);
-  let n = set.size + 1;
+  let n = nextPrefixedNumber(prefix, set);
   let id = `${prefix}-${String(n).padStart(pad, "0")}`;
   while (set.has(id)) {
     n += 1;
@@ -175,3 +238,6 @@ export function generatePrefixedId(
   }
   return id;
 }
+
+// AM-52: retired IDs are read from storage on demand; nothing to reload.
+registerStorageReloader(RETIRED_IDS_STORAGE_KEY, () => {});

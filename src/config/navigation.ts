@@ -5,6 +5,7 @@ import {
   Banknote,
   Building2,
   Calculator,
+  HandCoins,
   ChartBar,
   ChartColumnIncreasing,
   ChartNoAxesCombined,
@@ -33,6 +34,7 @@ import {
   PackageX,
   Printer,
   ReceiptText,
+  PackageMinus,
   RefreshCw,
   ShieldCheck,
   ShieldUser,
@@ -176,6 +178,13 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
         icon: ReceiptText,
         labelKey: "nav.item.purchase-invoices",
         permissionKey: "purchasing.invoices.view",
+      },
+      {
+        id: "purchase-returns",
+        href: "/purchase-returns",
+        icon: PackageMinus,
+        labelKey: "nav.item.purchase-returns",
+        permissionKey: "purchasing.returns.view",
       },
       {
         id: "purchase-orders",
@@ -325,6 +334,13 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
         icon: Banknote,
         labelKey: "nav.item.receipts-payments",
         permissionKey: "finance.payments.view",
+      },
+      {
+        id: "expenses",
+        href: "/expenses",
+        icon: HandCoins,
+        labelKey: "nav.item.expenses",
+        permissionKey: "finance.expenses.view",
       },
       {
         id: "customer-balances",

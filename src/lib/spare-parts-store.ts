@@ -30,6 +30,7 @@ import {
   loadSparePartsFromStorage,
   normalizeSparePart,
   saveSparePartsToStorage,
+  SPARE_PARTS_STORAGE_KEY,
 } from "@/lib/spare-parts/spare-part-persist";
 import {
   codesFromTypedReferences,
@@ -52,6 +53,7 @@ import type {
   SparePartTypedReference,
 } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 export { alternativePartIdsOf };
 
@@ -908,3 +910,11 @@ export function __rehydrateSparePartsStoreForTests(): void {
 }
 
 registerAfterItemUpdate(syncSparePartFromCatalogItem);
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(SPARE_PARTS_STORAGE_KEY, reloadFromStorageForTransaction);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 
 import { Sidebar } from "@/components/layout/sidebar/sidebar";
@@ -10,6 +11,21 @@ import { useShell } from "@/providers/shell-provider";
 export function MobileSidebar() {
   const { mobileOpen, closeMobile } = useShell();
   const { t, dir } = useLocale();
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  // FE-05: move focus into the drawer when it opens; give it back on close.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const returnTo =
+      document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+        ? document.activeElement
+        : null;
+    const timer = window.setTimeout(() => closeRef.current?.focus(), 0);
+    return () => {
+      window.clearTimeout(timer);
+      if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
+    };
+  }, [mobileOpen]);
 
   return (
     <div className="lg:hidden" dir={dir}>
@@ -42,6 +58,7 @@ export function MobileSidebar() {
       >
         <div className="relative flex h-full w-full overflow-hidden">
           <button
+            ref={closeRef}
             type="button"
             onClick={closeMobile}
             className="am-topbar-control am-touch-target absolute end-2 top-3 z-10 inline-flex items-center justify-center rounded-full text-white/70 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-[var(--am-action-accent)]"

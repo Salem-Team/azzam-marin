@@ -184,7 +184,15 @@ export function buildImportShipmentsHub(
       }),
     )
     .sort((a, b) => b.shipment.createdAt.localeCompare(a.shipment.createdAt));
-  const rows = allRows.filter((r) => r.date >= period.from && r.date <= period.to);
+  // A shipment belongs to a period when its life (loading → arrival) overlaps it.
+  // Anchoring on the arrival date alone hid a December shipment with a January
+  // ETA from "This year" — including one just created from the board (FE-19).
+  const rows = allRows.filter((r) => {
+    const s = r.shipment;
+    const start = (s.shipDate || s.createdAt).slice(0, 10);
+    const end = r.date >= start ? r.date : start;
+    return start <= period.to && end >= period.from;
+  });
 
   const stageCounts = Object.fromEntries(IMPORT_SHIPMENT_STAGES.map((s) => [s, 0])) as Record<ImportShipmentStage, number>;
   const statusCounts: Record<ImportShipmentStatus, number> = {

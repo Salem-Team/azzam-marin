@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 
+import { convertEgpToUsd } from "@/lib/exchange-rates-store";
+import { __resetExpensesStoreForTests } from "@/lib/expenses-store";
 import { __resetImportShipmentsStoreForTests } from "@/lib/import-shipments-store";
 import { __resetItemSupplierStoreForTests } from "@/lib/item-suppliers-store";
 import { __resetItemsStoreForTests, listItems } from "@/lib/items-store";
@@ -82,6 +84,7 @@ describe("profit-reports-hub (TA-11-03, TA2-PFI)", () => {
     __resetSalesInvoicesStoreForTests([]);
     __resetImportShipmentsStoreForTests([]);
     __resetItemSupplierStoreForTests([]);
+    __resetExpensesStoreForTests();
   });
 
   it("margin and markup follow §2.2 (C=100, S=140 → 28.57% / 40%)", () => {
@@ -128,7 +131,7 @@ describe("profit-reports-hub (TA-11-03, TA2-PFI)", () => {
     assert.equal(r.totals.grossProfit, null);
     assert.equal(r.totals.cogs, null);
     assert.equal(r.totals.costIncomplete, true);
-    assert.deepEqual(r.net, { available: false, reason: "cost_incomplete" });
+    assert.deepEqual(r.net, { available: false, reason: "cost_incomplete", expenses: 0 });
     // Costed lines: A 300 + 80 = 380 net, cogs 300 → 80.
     assert.equal(r.totals.costedNetSales, 380);
     assert.equal(r.totals.costedProfit, 80);
@@ -145,10 +148,40 @@ describe("profit-reports-hub (TA-11-03, TA2-PFI)", () => {
     assert.equal(r.customers.find((c) => c.id === "c-1")!.grossProfit, null);
   });
 
-  it("net profit stays unavailable without an expense ledger", () => {
+  it("net profit = gross profit − posted expenses in the period (TA3-EXP-08)", () => {
     seedItems();
     __resetSalesInvoicesStoreForTests([invoice({ id: "SI-1", invoiceDate: "2026-02-01", lines: [line("A", 1, 140)] })]);
-    assert.deepEqual(buildProfitReport(YEAR).net, { available: false, reason: "no_expense_ledger" });
+    const base = { expenseTypeId: "ext-rent", currency: "USD" as const, cashboxId: "cb-main", bankAccountId: null, payee: "", notes: "", postedAt: "2026-02-02T09:00:00.000Z", voidedAt: null, createdAt: "2026-02-02T09:00:00.000Z", updatedAt: "2026-02-02T09:00:00.000Z" };
+    __resetExpensesStoreForTests({
+      expenses: [
+        { ...base, id: "exp-1", number: "EXP-0001", amount: 15, documentDate: "2026-02-02", status: "posted" },
+        { ...base, id: "exp-2", number: "EXP-0002", amount: 99, documentDate: "2026-02-03", status: "void" },
+        { ...base, id: "exp-3", number: "EXP-0003", amount: 50, documentDate: "2025-12-31", status: "posted" },
+      ],
+    });
+    // Gross profit 140 − 100 = 40; only the posted in-period 15 counts.
+    assert.deepEqual(buildProfitReport(YEAR).net, { available: true, expenses: 15, expenseCount: 1, netProfit: 25 });
+    // Scoped views never subtract company expenses.
+    assert.deepEqual(buildProfitReport({ ...YEAR, customerId: "c-1" }).net, { available: false, reason: "scoped", expenses: null });
+    assert.deepEqual(buildProfitReport({ ...YEAR, categoryId: "electrical" }).net, { available: false, reason: "scoped", expenses: null });
+  });
+
+  it("converts expenses at their document-date rate, or reports expense_fx", () => {
+    seedItems();
+    __resetSalesInvoicesStoreForTests([invoice({ id: "SI-1", invoiceDate: "2026-02-01", lines: [line("A", 1, 140)] })]);
+    __resetExpensesStoreForTests({
+      expenses: [
+        { id: "exp-1", number: "EXP-0001", expenseTypeId: "ext-rent", amount: 500, currency: "EGP", cashboxId: "cb-x", bankAccountId: null, payee: "", documentDate: "2026-02-02", notes: "", status: "posted", postedAt: null, voidedAt: null, createdAt: "", updatedAt: "" },
+      ],
+    });
+    const usd = convertEgpToUsd(500, "2026-02-02");
+    const net = buildProfitReport(YEAR).net;
+    if (usd == null) {
+      assert.deepEqual(net, { available: false, reason: "expense_fx", expenses: null });
+    } else {
+      assert.equal(net.available, true);
+      if (net.available) assert.equal(net.netProfit, Math.round((40 - usd) * 100) / 100);
+    }
   });
 
   it("reconciles with the sales reports hub for the same scope", () => {

@@ -276,10 +276,12 @@ export function profitKpis(
       footer: !report
         ? ""
         : report.net.available
-          ? ""
+          ? tprh(locale, "prh.kpi.netFoot")
           : report.net.reason === "cost_incomplete"
             ? tprh(locale, "prh.kpi.netNeedsCost")
-            : tprh(locale, "prh.kpi.netNeedsExpenses"),
+            : report.net.reason === "scoped"
+              ? tprh(locale, "prh.kpi.netScoped")
+              : tprh(locale, "prh.kpi.netFx"),
     },
   ];
 }
@@ -632,14 +634,21 @@ export function ProfitBridgeCard({
       strong: true,
       note: totals.grossMarginPct != null ? `${tprh(locale, "prh.kpi.margin")} ${pct(totals.grossMarginPct, locale)}` : undefined,
     },
-    { id: "exp", label: tprh(locale, "prh.bridge.expenses"), value: null, text: tprh(locale, "prh.bridge.notRecorded"), sign: "−", color: "var(--am-chart-muted)" },
+    {
+      id: "exp",
+      label: tprh(locale, "prh.bridge.expenses"),
+      value: net.expenses,
+      text: net.expenses == null ? tprh(locale, "prh.bridge.unavailable") : undefined,
+      sign: "−",
+      color: "var(--am-chart-negative)",
+    },
     {
       id: "np",
       label: tprh(locale, "prh.bridge.netProfit"),
       value: net.available ? net.netProfit : null,
       text: net.available ? undefined : tprh(locale, "prh.bridge.unavailable"),
       sign: "=",
-      color: "var(--am-chart-positive)",
+      color: net.available && net.netProfit < 0 ? "var(--am-chart-negative)" : "var(--am-chart-positive)",
       strong: true,
     },
   ];

@@ -19,6 +19,35 @@ const getServerMounted = () => false;
 /** Top-most open modal id — Escape / backdrop only close the stack top. */
 const modalStack: string[] = [];
 
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+
+/** Portaled UI that may legitimately hold focus while a modal is open. */
+const FOCUS_ALLOWED_OUTSIDE =
+  "[data-am-entity-select-panel], [data-am-dropdown], [aria-live], [role=status], [role=alert], [role=listbox], [role=menu], [data-am-transaction-feedback]";
+
+/**
+ * Last element focused outside any dialog. A child with `autoFocus` moves focus
+ * into the panel during commit — before the open effect can read the trigger.
+ */
+let lastFocusedOutsideDialog: HTMLElement | null = null;
+if (typeof document !== "undefined") {
+  document.addEventListener(
+    "focusin",
+    (e) => {
+      const el = e.target;
+      if (el instanceof HTMLElement && !el.closest("[role=dialog]")) lastFocusedOutsideDialog = el;
+    },
+    true,
+  );
+}
+
+function focusableIn(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (el) => el.getClientRects().length > 0 && !el.closest("[inert]"),
+  );
+}
+
 interface ModalDialogProps {
   open: boolean;
   onClose: () => void;
@@ -75,14 +104,21 @@ export function ModalDialog({
 
   useEffect(() => {
     if (!open) return;
+    // FE-02: remember the trigger so focus returns to it when the dialog closes.
+    const active = document.activeElement;
+    const returnTo =
+      active instanceof HTMLElement && active !== document.body && !panelRef.current?.contains(active)
+        ? active
+        : lastFocusedOutsideDialog;
     modalStack.push(instanceId);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const t = window.setTimeout(() => {
-      const focusable = panelRef.current?.querySelector<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-      );
-      focusable?.focus();
+      const panel = panelRef.current;
+      if (!panel) return;
+      const first = focusableIn(panel)[0];
+      if (first) first.focus();
+      else panel.focus();
     }, 0);
     return () => {
       const idx = modalStack.lastIndexOf(instanceId);
@@ -91,6 +127,54 @@ export function ModalDialog({
         document.body.style.overflow = prev;
       }
       window.clearTimeout(t);
+      if (returnTo && returnTo.isConnected) {
+        window.setTimeout(() => {
+          if (returnTo.isConnected) returnTo.focus({ preventScroll: true });
+        }, 0);
+      }
+    };
+  }, [open, instanceId]);
+
+  // AM-51: keep keyboard focus inside the top-most dialog.
+  useEffect(() => {
+    if (!open) return;
+    const isTop = () => modalStack[modalStack.length - 1] === instanceId;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Tab" || !isTop()) return;
+      const panel = panelRef.current;
+      if (!panel) return;
+      const active = document.activeElement;
+      if (active instanceof Element && active.closest(FOCUS_ALLOWED_OUTSIDE)) return;
+      const items = focusableIn(panel);
+      if (items.length === 0) {
+        e.preventDefault();
+        panel.focus();
+        return;
+      }
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      const inside = active instanceof Node && panel.contains(active);
+      if (e.shiftKey && (active === first || !inside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !inside)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+    function onFocusIn(e: FocusEvent) {
+      if (!isTop()) return;
+      const panel = panelRef.current;
+      const target = e.target;
+      if (!panel || !(target instanceof Element)) return;
+      if (panel.contains(target) || target.closest(FOCUS_ALLOWED_OUTSIDE)) return;
+      (focusableIn(panel)[0] ?? panel).focus();
+    }
+    document.addEventListener("keydown", onKeyDown, true);
+    document.addEventListener("focusin", onFocusIn, true);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown, true);
+      document.removeEventListener("focusin", onFocusIn, true);
     };
   }, [open, instanceId]);
 
@@ -143,11 +227,12 @@ export function ModalDialog({
       />
       <div
         ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         className={cn(
-          "relative z-[1] mx-auto flex max-h-[min(92dvh,840px)] w-full flex-col overflow-hidden rounded-t-[var(--am-radius-xl)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-lg)] sm:rounded-[var(--am-radius-xl)]",
+          "outline-none relative z-[1] mx-auto flex max-h-[min(92dvh,840px)] w-full flex-col overflow-hidden rounded-t-[var(--am-radius-xl)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] shadow-[var(--am-shadow-lg)] sm:rounded-[var(--am-radius-xl)]",
           maxWidth,
         )}
       >

@@ -8,8 +8,9 @@ import {
   listPurchaseInvoices,
   purchaseInvoiceTotal,
 } from "@/lib/purchase-invoices-store";
+import { postedPurchaseReturnCredits } from "@/lib/purchase-returns-store";
 import { listReceiptsPayments } from "@/lib/receipts-payments-store";
-import { purchaseInvoiceDetailsHref } from "@/lib/record-routes";
+import { purchaseInvoiceDetailsHref, purchaseReturnDetailsHref } from "@/lib/record-routes";
 import { getSupplierById, listSuppliers } from "@/lib/suppliers-store";
 import type { PurchaseInvoiceRecord } from "@/types/purchase-invoice";
 
@@ -65,8 +66,9 @@ export function apAgingBucket(
 
 /**
  * Posted PI outstanding as of a date: reconstruct from invoice total, apply
- * linked payments dated on/before asOf, then FIFO unallocated payments
- * (same currency) dated on/before asOf. Mirrors AR aging as-of semantics —
+ * linked payments and purchase-return credits (TA3-PRT-04) dated on/before
+ * asOf, then FIFO unallocated payments and the return credit left over after
+ * its own invoice (same currency) dated on/before asOf. Mirrors AR aging as-of semantics —
  * does not trust live `outstandingAmount` alone (which includes future-dated
  * linked payments).
  */
@@ -113,10 +115,29 @@ export function listApAgingRows(asOfDate = todayIsoDate()): ApAgingRow[] {
     row.remaining = Math.max(0, row.remaining - v.amount);
   }
 
-  // 2) FIFO unallocated payments per supplier + currency (on/before asOf)
-  const unallocated = payments
-    .filter((v) => !v.purchaseInvoiceId && v.documentDate <= asOfDate)
-    .sort(
+  // 1b) Purchase-return credits against their own invoice first; any excess
+  //     becomes a supplier credit applied FIFO below (DEC-TA3-PRT-AP).
+  const returnExcess: { partyId: string; currency: "USD" | "EGP"; amount: number; documentDate: string; id: string }[] = [];
+  for (const r of postedPurchaseReturnCredits({ asOf: asOfDate })) {
+    let left = r.creditAmount;
+    const row = working.find((w) => w.invoiceId === r.invoiceId && w.currency === r.currency);
+    if (row) {
+      const apply = Math.min(row.remaining, left);
+      row.remaining = Math.max(0, row.remaining - apply);
+      left -= apply;
+    }
+    if (left > 0.009) {
+      returnExcess.push({ partyId: r.supplierId, currency: r.currency, amount: left, documentDate: r.returnDate, id: r.id });
+    }
+  }
+
+  // 2) FIFO unallocated payments + leftover return credits per supplier + currency (on/before asOf)
+  const unallocated = [
+    ...payments
+      .filter((v) => !v.purchaseInvoiceId && v.documentDate <= asOfDate)
+      .map((v) => ({ partyId: v.partyId, currency: v.currency, amount: v.amount, documentDate: v.documentDate, id: v.id })),
+    ...returnExcess,
+  ].sort(
       (a, b) =>
         a.documentDate.localeCompare(b.documentDate) ||
         a.id.localeCompare(b.id),
@@ -220,7 +241,29 @@ export function buildSupplierDerivedStatement(
     });
   }
 
+  for (const r of postedPurchaseReturnCredits({ supplierId })) {
+    if (currency && r.currency !== currency) continue;
+    lines.push({
+      id: r.id,
+      date: r.returnDate,
+      kind: "credit",
+      labelEn: `Purchase return ${r.number}`,
+      labelAr: `مرتجع مشتريات ${r.number}`,
+      debit: 0,
+      credit: r.creditAmount,
+      currency: r.currency,
+      href: purchaseReturnDetailsHref(r.id),
+    });
+  }
+
   return lines.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** Posted purchase-return credits for a supplier, per currency (TA3-PRT-04). */
+export function postedPurchaseReturnCreditsByCurrency(supplierId: string): { USD: number; EGP: number } {
+  const out = { USD: 0, EGP: 0 };
+  for (const r of postedPurchaseReturnCredits({ supplierId })) out[r.currency] += r.creditAmount;
+  return out;
 }
 
 /**

@@ -75,6 +75,10 @@ export function classifyMovement(
       voucher: undefined,
     };
   }
+  if (m.referenceType === "expense") {
+    // Operating expense (TA3-EXP-05): an outflow; its void (+) nets on the same side.
+    return { category: "payment", inflow: 0, outflow: -m.amount, voucher: undefined };
+  }
   if (m.referenceType === "receipt-payment") {
     const voucher = vouchers.get(m.referenceId);
     // Receipts add cash (+) and their void reverses it (−): both land on the
@@ -427,6 +431,7 @@ export interface AccountStatement {
 export function movementHref(m: Pick<CashMovement, "referenceType" | "referenceId">): string | null {
   if (m.referenceType === "receipt-payment") return `/receipts-payments/${encodeURIComponent(m.referenceId)}`;
   if (m.referenceType === "partner-capital") return "/partners";
+  if (m.referenceType === "expense") return `/expenses/${encodeURIComponent(m.referenceId)}`;
   return null;
 }
 
@@ -703,10 +708,14 @@ export function buildPartyBalances(kind: PartyKind): PartyBalance[] {
     nameAr: r.nameAr,
     href: `/suppliers/${encodeURIComponent(r.supplierId)}?tab=statement`,
     billed: { USD: r.postedInvoicesUsd, EGP: r.postedInvoicesEgp },
-    credits: zeroPair(),
+    credits: { USD: r.returnCreditsUsd, EGP: r.returnCreditsEgp },
     settled: { USD: r.paymentsUsd, EGP: r.paymentsEgp },
     outstanding: { USD: Math.max(0, r.outstandingUsd), EGP: Math.max(0, r.outstandingEgp) },
-    surplus: { USD: Math.max(0, -r.outstandingUsd), EGP: Math.max(0, -r.outstandingEgp) },
+    // Paid or credited beyond what was billed — a supplier credit balance.
+    surplus: {
+      USD: Math.max(0, Math.round((r.paymentsUsd + r.returnCreditsUsd - r.postedInvoicesUsd) * 100) / 100),
+      EGP: Math.max(0, Math.round((r.paymentsEgp + r.returnCreditsEgp - r.postedInvoicesEgp) * 100) / 100),
+    },
   }));
 }
 

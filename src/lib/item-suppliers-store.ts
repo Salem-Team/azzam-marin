@@ -8,6 +8,7 @@ import {
   loadItemSupplierLinksFromStorage,
   normalizeItemSupplierLink,
   saveItemSupplierLinksToStorage,
+  ITEM_SUPPLIER_STORAGE_KEY,
 } from "@/lib/item-suppliers/item-supplier-persist";
 import { listSuppliers } from "@/lib/suppliers-store";
 import type {
@@ -16,6 +17,7 @@ import type {
   ItemSupplierLinkFormValues,
   ItemSupplierLinkStatus,
 } from "@/types/item-supplier";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 type Listener = () => void;
 
@@ -436,3 +438,11 @@ export function __rehydrateItemSupplierStoreForTests(): void {
   applyStoredLinks();
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStoredLinks();
+  emit();
+}
+registerStorageReloader(ITEM_SUPPLIER_STORAGE_KEY, reloadFromStorageForTransaction);

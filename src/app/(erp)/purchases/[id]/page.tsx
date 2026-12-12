@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import {
   decodeRecordParam,
   purchaseInvoiceDetailsHref,
+  purchaseOrderDetailsHref,
 } from "@/lib/record-routes";
 
 export const instant = false;
@@ -18,5 +19,8 @@ interface PageProps {
 export default async function PurchaseRecordPage({ params }: PageProps) {
   const { id: raw } = await params;
   const id = decodeRecordParam(raw);
+  // FE-12: a PO id / number went to "Purchase invoice not found". The PO
+  // resolver forwards to the invoice that represents the order.
+  if (/^po-/i.test(id)) redirect(purchaseOrderDetailsHref(id));
   redirect(purchaseInvoiceDetailsHref(id));
 }

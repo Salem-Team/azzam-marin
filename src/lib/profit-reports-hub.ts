@@ -22,8 +22,12 @@
  * revenue and reverse COGS only for sellable qty; discounts reduce net sales;
  * document-date FX with missing rates excluded and counted).
  *
- * Net profit: the browser stores hold no operating-expense ledger (vouchers
- * are not classified as expenses), so net profit is reported as unavailable.
+ * Net profit (Annex 03 TA3-EXP-08): company-level gross profit − posted
+ * operating expenses (`expenses-store`) in the same period, converted to the
+ * report currency at their document-date rate. Unavailable when cost is
+ * incomplete, when the view is scoped (warehouse / customer / item / category
+ * / brand — company expenses are not attributable, TA2-PFI-02-05) or when an
+ * expense lacks an FX rate.
  *
  * Cost basis is the FE estimate (last landed → catalog), not an approved
  * valuation engine (`DEC-TA2-COST-01`). Frontend projection — not a server ledger.
@@ -31,6 +35,7 @@
 
 import { listBrands } from "@/lib/brands-store";
 import { getCustomerById } from "@/lib/customers-store";
+import { listExpenses } from "@/lib/expenses-store";
 import { listImportShipments } from "@/lib/import-shipments-store";
 import { listLinksForItem } from "@/lib/item-suppliers-store";
 import { getItemById } from "@/lib/items-store";
@@ -41,6 +46,7 @@ import {
   parsePeriodKey,
   periodKeyFor,
   periodKeysBetween,
+  toReportCurrency,
   type ReportCurrency,
   type SalesFact,
   type SalesGranularity,
@@ -575,17 +581,57 @@ function costGapsOf(facts: readonly ProfitFact[]): CostGapRow[] {
 /* ─────────────────────────── Net profit ─────────────────────────── */
 
 /**
- * Net profit = gross profit − approved attributable expenses. The FE stores
- * have no expense ledger (payment vouchers are not expense-classified), so
- * net profit is never computed (TA-11-03, TA2-PFI-AC-05).
+ * Net profit = gross profit − posted operating expenses (TA-11-03 "per the data
+ * recorded in the system", Annex 03 TA3-EXP-08). Company level only: a scoped
+ * view never subtracts company expenses (TA2-PFI-02-05). Never invented when
+ * cost is incomplete or an expense cannot be converted (TA2-PFI-AC-05).
  */
 export type NetProfitStatus =
-  | { available: true; expenses: number; netProfit: number }
-  | { available: false; reason: "no_expense_ledger" | "cost_incomplete" };
+  | { available: true; expenses: number; expenseCount: number; netProfit: number }
+  | { available: false; reason: "scoped" | "cost_incomplete" | "expense_fx"; expenses: number | null };
 
-export function netProfitStatus(totals: Pick<ProfitTotals, "costIncomplete">): NetProfitStatus {
-  if (totals.costIncomplete) return { available: false, reason: "cost_incomplete" };
-  return { available: false, reason: "no_expense_ledger" };
+export interface ExpenseTotal {
+  /** Posted expenses in the report currency, or `null` when a rate is missing. */
+  amount: number | null;
+  count: number;
+  fxMissing: number;
+}
+
+/** Posted operating expenses within [from, to] in the report currency. */
+export function postedExpensesIn(from: string, to: string, currency: ReportCurrency): ExpenseTotal {
+  let amount = 0;
+  let count = 0;
+  let fxMissing = 0;
+  for (const e of listExpenses()) {
+    if (e.status !== "posted") continue;
+    if (e.documentDate < from || e.documentDate > to) continue;
+    const v = toReportCurrency(e.amount, e.currency, e.documentDate, currency);
+    count += 1;
+    if (v == null) {
+      fxMissing += 1;
+      continue;
+    }
+    amount += v;
+  }
+  return { amount: fxMissing > 0 ? null : round2(amount), count, fxMissing };
+}
+
+export function netProfitStatus(
+  totals: Pick<ProfitTotals, "costIncomplete" | "grossProfit">,
+  scope: { from: string; to: string; currency: ReportCurrency; scoped: boolean },
+): NetProfitStatus {
+  if (scope.scoped) return { available: false, reason: "scoped", expenses: null };
+  const exp = postedExpensesIn(scope.from, scope.to, scope.currency);
+  if (totals.costIncomplete || totals.grossProfit == null) {
+    return { available: false, reason: "cost_incomplete", expenses: exp.amount };
+  }
+  if (exp.amount == null) return { available: false, reason: "expense_fx", expenses: null };
+  return {
+    available: true,
+    expenses: exp.amount,
+    expenseCount: exp.count,
+    netProfit: round2(totals.grossProfit - exp.amount),
+  };
 }
 
 /* ─────────────────────────── Report ─────────────────────────── */
@@ -620,13 +666,19 @@ export function buildProfitReport(filters: ProfitReportFilters, granularity?: Sa
   const totals = profitTotalsOf(facts);
   const g = granularity ?? autoGranularity(filters.from, filters.to);
   const scoped = Boolean(categoryId || brandKey);
+  const netScoped = scoped || Boolean(salesFilters.warehouseId || salesFilters.customerId || salesFilters.itemId);
   const itemIds = scoped ? new Set(facts.map((f) => f.itemId)) : null;
   const drafts = itemIds ? sales.drafts.filter((d) => d.lines.some((l) => itemIds.has(l.itemId))) : sales.drafts;
   return {
     filters,
     granularity: g,
     totals,
-    net: netProfitStatus(totals),
+    net: netProfitStatus(totals, {
+      from: filters.from,
+      to: filters.to,
+      currency: filters.currency,
+      scoped: netScoped,
+    }),
     series: seriesOf(facts, filters.from, filters.to, g),
     items: itemsOf(facts, totals.netSales),
     customers: customersOf(facts, totals.netSales),

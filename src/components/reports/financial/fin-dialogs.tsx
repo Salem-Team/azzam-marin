@@ -25,7 +25,7 @@ import {
 
 import { BANNER_BUTTON_CLASS } from "@/components/dashboard/module-banner";
 import { ModalDialog } from "@/components/ui/modal-dialog";
-import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
+import { EntitySelect } from "@/components/forms/entity-select";
 import { useToast } from "@/components/ui/toast";
 import {
   finDialogError,
@@ -60,7 +60,7 @@ import {
   getReceiptPaymentById,
   listAllocatableSalesInvoices,
   postReceiptPayment,
-  salesInvoiceReceiptOutstanding,
+  salesInvoiceEffectiveOutstanding,
   updateReceiptPaymentDraft,
 } from "@/lib/receipts-payments-store";
 import { useSuppliers } from "@/lib/suppliers-store";
@@ -323,7 +323,7 @@ function VoucherDialog({
             id: i.id,
             number: i.number,
             date: i.invoiceDate,
-            remaining: salesInvoiceReceiptOutstanding(i.id),
+            remaining: salesInvoiceEffectiveOutstanding(i.id),
           }))
       : listPostedInvoicesForSupplier(partyId)
           .filter((i) => i.currency === currency)
@@ -473,7 +473,8 @@ function VoucherDialog({
           required
           className="sm:col-span-2"
         >
-          <SearchableEntitySelect
+          <EntitySelect
+            quickCreate={isReceipt ? "customer" : "supplier"}
             className="w-full"
             label={tfr(locale, isReceipt ? "fr.d.customer" : "fr.d.supplier")}
             value={partyId}

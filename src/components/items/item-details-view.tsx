@@ -110,7 +110,6 @@ import {
 } from "@/lib/stocktaking-ui";
 import { tst } from "@/i18n/stocktaking";
 import {
-  deleteItem,
   getLastItemPersistError,
   setItemImageSrc,
   setItemStatus,
@@ -118,6 +117,7 @@ import {
   useItems,
   useItemsHydrated,
 } from "@/lib/items-store";
+import { deleteItemChecked, itemDeleteBlocker } from "@/lib/item-delete";
 import {
   marineEngineDetailsHref,
   sparePartDetailsHref,
@@ -299,6 +299,13 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
     if (!item || deleteSubmitting) return;
     setDeleteSubmitting(true);
     const itemId = item.id;
+    // Refuse before any cleanup: a refused delete must not drop supplier links (F7).
+    const blocker = itemDeleteBlocker(itemId);
+    if (blocker) {
+      toast.push(tc(locale, `items.deleteBlocked.${blocker}` as CatalogKey), "error");
+      setDeleteSubmitting(false);
+      return;
+    }
     try {
       try {
         removeLinksForItem(itemId);
@@ -310,7 +317,7 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
       } catch {
         /* image cleanup best-effort */
       }
-      const ok = deleteItem(itemId);
+      const ok = deleteItemChecked(itemId);
       if (!ok || getLastItemPersistError()) {
         toast.push(tc(locale, "items.form.saveError"), "error");
         return;

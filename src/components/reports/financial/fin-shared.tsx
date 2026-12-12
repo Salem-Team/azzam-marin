@@ -384,6 +384,7 @@ const CLASS_TONE: Record<CashFlowClass, string> = {
   other_receipt: "text-[var(--am-success-600)] bg-[color-mix(in_srgb,var(--am-success-600)_9%,var(--am-surface-raised))]",
   supplier_payment: "text-[var(--am-danger-600)] bg-[color-mix(in_srgb,var(--am-danger-600)_11%,var(--am-surface-raised))]",
   other_payment: "text-[var(--am-danger-600)] bg-[color-mix(in_srgb,var(--am-danger-600)_8%,var(--am-surface-raised))]",
+  operating_expense: "text-[var(--am-warning-600)] bg-[color-mix(in_srgb,var(--am-warning-600)_12%,var(--am-surface-raised))]",
   partner_contribution: "text-[var(--am-purple-600)] bg-[color-mix(in_srgb,var(--am-purple-600)_12%,var(--am-surface-raised))]",
   partner_withdrawal: "text-[var(--am-purple-600)] bg-[color-mix(in_srgb,var(--am-purple-600)_12%,var(--am-surface-raised))]",
   opening_adjustment: "text-[var(--am-text-secondary)] bg-[var(--am-surface-page)]",
@@ -393,7 +394,7 @@ const CLASS_TONE: Record<CashFlowClass, string> = {
 
 export function FlowClassBadge({ flowClass }: { flowClass: CashFlowClass }) {
   const { locale } = useLocale();
-  const Icon = flowClass.startsWith("transfer") ? ArrowLeftRight : flowClass.endsWith("payment") || flowClass === "partner_withdrawal" ? ArrowUpRight : ArrowDownLeft;
+  const Icon = flowClass.startsWith("transfer") ? ArrowLeftRight : flowClass.endsWith("payment") || flowClass === "partner_withdrawal" || flowClass === "operating_expense" ? ArrowUpRight : ArrowDownLeft;
   return (
     <span
       className={cn(

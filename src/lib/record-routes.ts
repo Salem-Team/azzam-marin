@@ -243,6 +243,16 @@ export function receiptPaymentDetailsHref(id: string): string {
   return `/receipts-payments/${encodeURIComponent(id)}`;
 }
 
+/** Purchase return to supplier (Annex 03 TA3-PRT-06). */
+export function purchaseReturnDetailsHref(id: string): string {
+  return `/purchase-returns/${encodeURIComponent(id)}`;
+}
+
+/** Operating expense voucher (Annex 03 TA3-EXP-06). */
+export function expenseDetailsHref(id: string): string {
+  return `/expenses/${encodeURIComponent(id)}`;
+}
+
 /** Fiscal year details, close and opening balances (Annex 02 §4–§5). */
 export function fiscalYearDetailsHref(id: string): string {
   return `/fiscal-years/${encodeURIComponent(id)}`;

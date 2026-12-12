@@ -11,6 +11,7 @@ import {
   nowIso,
   saveJsonRecords,
   todayIsoDate,
+  retirePrefixedId,
 } from "@/lib/browser-entity-store";
 import { getCustomerById } from "@/lib/customers-store";
 import { getItemById } from "@/lib/items-store";
@@ -31,6 +32,7 @@ import type {
   SalesInvoiceFormValues,
   SalesInvoiceRecord,
 } from "@/types/sales";
+import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:quotations:v1";
 
@@ -381,26 +383,30 @@ export function updateQuotation(
 }
 
 export function deleteQuotation(id: string): void {
-  ensureHydrated();
-  const existing = getQuotationById(id);
-  if (!existing) throw new QuotationError("not-found");
-  if (existing.status !== "draft") {
-    throw new QuotationError("not-draft");
-  }
-  quotations = quotations.filter((q) => q.id !== existing.id);
-  persist();
-  emit();
-  try {
-    logClientActivity({
-      entityType: "quotation",
-      entityId: existing.id,
-      action: "delete",
-      summaryEn: `Deleted draft quotation ${existing.number}`,
-      summaryAr: `حذف مسودة عرض السعر ${existing.number}`,
-    });
-  } catch {
-    /* ignore */
-  }
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = getQuotationById(id);
+    if (!existing) throw new QuotationError("not-found");
+    if (existing.status !== "draft") {
+      throw new QuotationError("not-draft");
+    }
+    quotations = quotations.filter((q) => q.id !== existing.id);
+    retirePrefixedId(existing.id, existing.number); // AM-12
+    persist();
+    emit();
+    try {
+      logClientActivity({
+        entityType: "quotation",
+        entityId: existing.id,
+        action: "delete",
+        summaryEn: `Deleted draft quotation ${existing.number}`,
+        summaryAr: `حذف مسودة عرض السعر ${existing.number}`,
+      });
+    } catch {
+      /* ignore */
+    }
+  });
 }
 
 function transitionStatus(
@@ -546,3 +552,11 @@ export function __resetQuotationsStoreForTests(
   if (canUseBrowserStorage()) persist();
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

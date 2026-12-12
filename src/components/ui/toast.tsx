@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -39,6 +40,16 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
+/**
+ * FE-15: a toast pushed right before a route change dies with the old page's
+ * provider. Queue it here; the next provider to mount shows it (in memory only).
+ */
+const pendingNavigationToasts: { message: string; tone: ToastTone }[] = [];
+
+export function queueToastForNextPage(message: string, tone: ToastTone = "success"): void {
+  pendingNavigationToasts.push({ message, tone });
+}
+
 const subscribeNoop = () => () => {};
 const getClientMounted = () => true;
 const getServerMounted = () => false;
@@ -69,6 +80,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     },
     [],
   );
+
+  useEffect(() => {
+    if (pendingNavigationToasts.length === 0) return;
+    const t = window.setTimeout(() => {
+      for (const q of pendingNavigationToasts.splice(0)) push(q.message, q.tone);
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, [push]);
 
   const value = useMemo(() => ({ push }), [push]);
 

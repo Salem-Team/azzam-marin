@@ -299,12 +299,12 @@ describe("purchasing-reports-hub · containers (TA2-CSM-06)", () => {
       shipment({
         id: "SHP-1",
         lines: [
-          { itemId: "i-1", quantity: 100, unitCost: 2, allocatedUnitCost: null, weightKg: 1 },
-          { itemId: "i-2", quantity: 10, unitCost: 30, allocatedUnitCost: null, weightKg: 5 },
+          { itemId: "i-1", quantity: 100, unitCost: 2, currency: "USD" as const, allocatedUnitCost: null, weightKg: 1 },
+          { itemId: "i-2", quantity: 10, unitCost: 30, currency: "USD" as const, allocatedUnitCost: null, weightKg: 5 },
         ],
       }),
-      shipment({ id: "SHP-2", status: "arrived", actualArrivalDate: "2026-02-20", stockPostedAt: STAMP, lines: [{ itemId: "i-1", quantity: 5, unitCost: 2, allocatedUnitCost: null, weightKg: 1 }] }),
-      shipment({ id: "SHP-X", status: "cancelled", lines: [{ itemId: "i-1", quantity: 5, unitCost: 2, allocatedUnitCost: null, weightKg: 1 }] }),
+      shipment({ id: "SHP-2", status: "arrived", actualArrivalDate: "2026-02-20", stockPostedAt: STAMP, lines: [{ itemId: "i-1", quantity: 5, unitCost: 2, currency: "USD" as const, allocatedUnitCost: null, weightKg: 1 }] }),
+      shipment({ id: "SHP-X", status: "cancelled", lines: [{ itemId: "i-1", quantity: 5, unitCost: 2, currency: "USD" as const, allocatedUnitCost: null, weightKg: 1 }] }),
     ]);
     const r = buildShipmentsReport({ ...RANGE, currency: "USD" }, "2026-03-11");
     assert.equal(r.count, 2);

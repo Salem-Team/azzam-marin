@@ -34,6 +34,9 @@ const en = {
   "prh.kpi.coverageFull": "Every line has a cost",
   "prh.kpi.net": "Net profit",
   "prh.kpi.netNeedsExpenses": "Needs recorded expenses",
+  "prh.kpi.netScoped": "Company level only — clear filters",
+  "prh.kpi.netFx": "An expense has no exchange rate",
+  "prh.kpi.netFoot": "After posted expenses",
   "prh.kpi.netNeedsCost": "Needs complete cost first",
   "prh.kpi.costIncomplete": "Cost incomplete — not shown",
   "prh.kpi.costedOnly": "Costed lines only",
@@ -193,7 +196,7 @@ const en = {
   "prh.export.title": "Profit report",
   "prh.export.dash": "Profitability dashboard",
   "prh.note.estimate": "Estimate cost basis (last landed → catalog) — not FIFO / WAC.",
-  "prh.note.net": "Net profit needs recorded operating expenses — none exist in the system.",
+  "prh.note.net": "Net profit is shown at company level only, with complete cost and converted expenses.",
 };
 
 export type ProfitReportsHubKey = keyof typeof en;
@@ -232,6 +235,9 @@ const ar: Record<ProfitReportsHubKey, string> = {
   "prh.kpi.coverageFull": "كل البنود لها تكلفة",
   "prh.kpi.net": "صافي الربح",
   "prh.kpi.netNeedsExpenses": "يتطلب تسجيل المصروفات",
+  "prh.kpi.netScoped": "على مستوى الشركة فقط — أزل الفلاتر",
+  "prh.kpi.netFx": "مصروف بدون سعر صرف",
+  "prh.kpi.netFoot": "بعد المصروفات المرحّلة",
   "prh.kpi.netNeedsCost": "يتطلب اكتمال التكلفة أولاً",
   "prh.kpi.costIncomplete": "التكلفة غير مكتملة — لا يُعرض",
   "prh.kpi.costedOnly": "البنود ذات التكلفة فقط",
@@ -391,7 +397,7 @@ const ar: Record<ProfitReportsHubKey, string> = {
   "prh.export.title": "تقرير الأرباح",
   "prh.export.dash": "لوحة الربحية",
   "prh.note.estimate": "أساس تكلفة تقديري (آخر تكلفة واصلة ← الكتالوج) — ليس FIFO / متوسط مرجح.",
-  "prh.note.net": "صافي الربح يتطلب تسجيل المصروفات التشغيلية — لا توجد في النظام.",
+  "prh.note.net": "صافي الربح يظهر على مستوى الشركة فقط، مع اكتمال التكلفة وتحويل المصروفات.",
 };
 
 export function tprh(locale: Locale, key: ProfitReportsHubKey): string {

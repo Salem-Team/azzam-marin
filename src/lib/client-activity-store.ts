@@ -14,6 +14,7 @@ import {
   loadJsonRecords,
   saveJsonRecords,
 } from "@/lib/browser-entity-store";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:client-activity:v1";
 
@@ -210,3 +211,11 @@ export function __resetClientActivityStoreForTests(): void {
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

@@ -11,6 +11,7 @@ import {
   nowIso,
   saveJsonRecords,
   todayIsoDate,
+  retirePrefixedId,
 } from "@/lib/browser-entity-store";
 import { __applyCashboxMovement, getCashboxById } from "@/lib/cashboxes-store";
 import { convertEgpToUsd, convertUsdToEgp } from "@/lib/exchange-rates-store";
@@ -34,6 +35,7 @@ import type {
   WithdrawalClassification,
   WithdrawalStatus,
 } from "@/types/partner-capital";
+import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 
 const PARTNERS_KEY = "azzam-marine:partners:v1";
 const CONTRIBUTIONS_KEY = "azzam-marine:partner-contributions:v1";
@@ -519,46 +521,49 @@ export function recordPartnerShare(input: {
   reference?: string;
   notes?: string;
 }): CapitalContributionRecord {
-  ensureHydrated();
-  if (input.mode === "amount") {
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    if (input.mode === "amount") {
+      return appendContribution({
+        partnerId: input.partnerId,
+        amount: Number(input.amount),
+        currency: input.currency,
+        contributionDate: input.contributionDate,
+        paymentMethod: input.paymentMethod,
+        cashboxId: input.cashboxId,
+        bankAccountId: input.bankAccountId,
+        reference: input.reference,
+        notes: input.notes,
+      });
+    }
+  
+    const percent = Number(input.percent);
+    const amountEgp = contributionAmountForOwnershipPercent(
+      percent,
+      input.contributionDate,
+    );
+    // Capital base is EGP; a USD contribution needs the dated FX rate.
+    let amount = amountEgp;
+    if ((input.currency ?? "EGP") === "USD") {
+      const usd = convertEgpToUsd(amountEgp, input.contributionDate);
+      if (usd == null) throw new Error("fx-missing");
+      amount = usd;
+    }
+    const note =
+      input.notes?.trim() ||
+      `Ownership target ${percent}% → contribution ${amount}`;
     return appendContribution({
       partnerId: input.partnerId,
-      amount: Number(input.amount),
+      amount,
       currency: input.currency,
       contributionDate: input.contributionDate,
       paymentMethod: input.paymentMethod,
       cashboxId: input.cashboxId,
       bankAccountId: input.bankAccountId,
       reference: input.reference,
-      notes: input.notes,
+      notes: note,
     });
-  }
-
-  const percent = Number(input.percent);
-  const amountEgp = contributionAmountForOwnershipPercent(
-    percent,
-    input.contributionDate,
-  );
-  // Capital base is EGP; a USD contribution needs the dated FX rate.
-  let amount = amountEgp;
-  if ((input.currency ?? "EGP") === "USD") {
-    const usd = convertEgpToUsd(amountEgp, input.contributionDate);
-    if (usd == null) throw new Error("fx-missing");
-    amount = usd;
-  }
-  const note =
-    input.notes?.trim() ||
-    `Ownership target ${percent}% → contribution ${amount}`;
-  return appendContribution({
-    partnerId: input.partnerId,
-    amount,
-    currency: input.currency,
-    contributionDate: input.contributionDate,
-    paymentMethod: input.paymentMethod,
-    cashboxId: input.cashboxId,
-    bankAccountId: input.bankAccountId,
-    reference: input.reference,
-    notes: note,
   });
 }
 
@@ -752,76 +757,79 @@ export function recordPartnerWithdrawal(input: {
   notes?: string;
   status?: WithdrawalStatus;
 }): PartnerWithdrawalRecord {
-  ensureHydrated();
-  const partner = getPartnerById(input.partnerId);
-  if (!partner) throw new Error("partner-not-found");
-  const amount = Number(input.amount);
-  if (!(amount > 0)) throw new Error("invalid-amount");
-  const currency = input.currency ?? "EGP";
-  const status: WithdrawalStatus = input.status ?? "posted";
-  const withdrawalDate = (input.withdrawalDate || todayIsoDate()).slice(0, 10);
-  if (status === "posted") {
-    const egp = baseEgp(amount, currency, withdrawalDate);
-    if (egp == null) throw new Error("fx-missing");
-    if (input.classification === "capital_reduction") {
-      if (egp > netCapitalForPartner(partner.id, withdrawalDate) + 0.005) {
-        throw new Error("exceeds-capital");
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const partner = getPartnerById(input.partnerId);
+    if (!partner) throw new Error("partner-not-found");
+    const amount = Number(input.amount);
+    if (!(amount > 0)) throw new Error("invalid-amount");
+    const currency = input.currency ?? "EGP";
+    const status: WithdrawalStatus = input.status ?? "posted";
+    const withdrawalDate = (input.withdrawalDate || todayIsoDate()).slice(0, 10);
+    if (status === "posted") {
+      const egp = baseEgp(amount, currency, withdrawalDate);
+      if (egp == null) throw new Error("fx-missing");
+      if (input.classification === "capital_reduction") {
+        if (egp > netCapitalForPartner(partner.id, withdrawalDate) + 0.005) {
+          throw new Error("exceeds-capital");
+        }
+      }
+      if (input.classification === "approved_profit_distribution") {
+        const pos = partnerEntitlementPosition(partner.id, withdrawalDate);
+        if (egp > pos.entitlement - pos.paid + 0.005) {
+          throw new Error("exceeds-entitlement");
+        }
       }
     }
-    if (input.classification === "approved_profit_distribution") {
-      const pos = partnerEntitlementPosition(partner.id, withdrawalDate);
-      if (egp > pos.entitlement - pos.paid + 0.005) {
-        throw new Error("exceeds-entitlement");
-      }
-    }
-  }
-  const record: PartnerWithdrawalRecord = {
-    id: generatePrefixedId(
-      "pwd",
-      withdrawals.map((w) => w.id),
-    ),
-    partnerId: input.partnerId,
-    amount,
-    currency,
-    withdrawalDate,
-    paymentMethod: input.paymentMethod?.trim() || "cash",
-    cashboxId: input.cashboxId?.trim() || null,
-    bankAccountId: input.bankAccountId?.trim() || null,
-    classification: input.classification,
-    reference: input.reference?.trim() ?? "",
-    notes: input.notes?.trim() ?? "",
-    status,
-    createdAt: nowIso(),
-  };
-
-  if (status === "posted") {
-    applyTreasuryInflow({
+    const record: PartnerWithdrawalRecord = {
+      id: generatePrefixedId(
+        "pwd",
+        withdrawals.map((w) => w.id),
+      ),
+      partnerId: input.partnerId,
       amount,
       currency,
-      referenceId: record.id,
-      cashboxId: record.cashboxId,
-      bankAccountId: record.bankAccountId,
-      signedAmount: -amount,
-      noteEn: `Partner draw ${partner.code} −${amount} ${currency} (${input.classification})`,
-      noteAr: `سحب شريك ${partner.code} −${amount} ${currency}`,
-    });
-  }
-
-  withdrawals = [record, ...withdrawals];
-  saveSimple(WITHDRAWALS_KEY, withdrawals);
-  emit();
-  try {
-    logClientActivity({
-      entityType: "partner_withdrawal",
-      entityId: record.id,
-      action: "create",
-      summaryEn: `Partner withdrawal ${amount} (${input.classification}) — not OpEx`,
-      summaryAr: `سحب شريك ${amount} (${input.classification}) — ليس مصروف تشغيل`,
-    });
-  } catch {
-    /* ignore */
-  }
-  return record;
+      withdrawalDate,
+      paymentMethod: input.paymentMethod?.trim() || "cash",
+      cashboxId: input.cashboxId?.trim() || null,
+      bankAccountId: input.bankAccountId?.trim() || null,
+      classification: input.classification,
+      reference: input.reference?.trim() ?? "",
+      notes: input.notes?.trim() ?? "",
+      status,
+      createdAt: nowIso(),
+    };
+  
+    if (status === "posted") {
+      applyTreasuryInflow({
+        amount,
+        currency,
+        referenceId: record.id,
+        cashboxId: record.cashboxId,
+        bankAccountId: record.bankAccountId,
+        signedAmount: -amount,
+        noteEn: `Partner draw ${partner.code} −${amount} ${currency} (${input.classification})`,
+        noteAr: `سحب شريك ${partner.code} −${amount} ${currency}`,
+      });
+    }
+  
+    withdrawals = [record, ...withdrawals];
+    saveSimple(WITHDRAWALS_KEY, withdrawals);
+    emit();
+    try {
+      logClientActivity({
+        entityType: "partner_withdrawal",
+        entityId: record.id,
+        action: "create",
+        summaryEn: `Partner withdrawal ${amount} (${input.classification}) — not OpEx`,
+        summaryAr: `سحب شريك ${amount} (${input.classification}) — ليس مصروف تشغيل`,
+      });
+    } catch {
+      /* ignore */
+    }
+    return record;
+  });
 }
 
 /**
@@ -855,58 +863,61 @@ export function recordProfitDistribution(input: {
   distributionDate?: string;
   notes?: string;
 }): ProfitDistributionRecord {
-  ensureHydrated();
-  const distributableProfit = Number(input.distributableProfit);
-  if (!(distributableProfit > 0)) throw new Error("invalid-amount");
-  // TA2-PIC-04-07: one approved allocation per fiscal year / period.
-  const dup = distributions.find((d) => d.fiscalYearId === input.fiscalYearId);
-  if (dup) throw new Error("duplicate-distribution");
-
-  const asOf = (input.distributionDate || todayIsoDate()).slice(0, 10);
-  const ownership = resolveOwnershipAsOf(asOf);
-  const entries = Object.entries(ownership);
-  if (entries.length === 0) throw new Error("no-ownership");
-  const ownershipSum = entries.reduce((s, [, pct]) => s + pct, 0);
-  // TA2-PIC-03-02: allocation needs a complete 100% ownership base.
-  if (Math.abs(ownershipSum - 100) > 0.05) throw new Error("ownership-not-100");
-  const lines: ProfitDistributionLine[] = allocateByShares(
-    distributableProfit,
-    entries.map(([, pct]) => pct),
-  ).map((allocatedAmount, i) => ({
-    partnerId: entries[i]![0],
-    ownershipPercent: entries[i]![1],
-    allocatedAmount,
-  }));
-
-  const record: ProfitDistributionRecord = {
-    id: generatePrefixedId(
-      "pdi",
-      distributions.map((d) => d.id),
-    ),
-    fiscalYearId: input.fiscalYearId,
-    fiscalYearCode: input.fiscalYearCode,
-    distributableProfit,
-    currency: input.currency ?? "EGP",
-    distributionDate: asOf,
-    lines,
-    notes: input.notes?.trim() ?? "",
-    createdAt: nowIso(),
-  };
-  distributions = [record, ...distributions];
-  saveSimple(DISTRIBUTIONS_KEY, distributions);
-  emit();
-  try {
-    logClientActivity({
-      entityType: "partner_distribution",
-      entityId: record.id,
-      action: "create",
-      summaryEn: `Approved distributable profit ${distributableProfit} for ${input.fiscalYearCode}`,
-      summaryAr: `توزيع ربح قابل للتوزيع ${distributableProfit} للسنة ${input.fiscalYearCode}`,
-    });
-  } catch {
-    /* ignore */
-  }
-  return record;
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const distributableProfit = Number(input.distributableProfit);
+    if (!(distributableProfit > 0)) throw new Error("invalid-amount");
+    // TA2-PIC-04-07: one approved allocation per fiscal year / period.
+    const dup = distributions.find((d) => d.fiscalYearId === input.fiscalYearId);
+    if (dup) throw new Error("duplicate-distribution");
+  
+    const asOf = (input.distributionDate || todayIsoDate()).slice(0, 10);
+    const ownership = resolveOwnershipAsOf(asOf);
+    const entries = Object.entries(ownership);
+    if (entries.length === 0) throw new Error("no-ownership");
+    const ownershipSum = entries.reduce((s, [, pct]) => s + pct, 0);
+    // TA2-PIC-03-02: allocation needs a complete 100% ownership base.
+    if (Math.abs(ownershipSum - 100) > 0.05) throw new Error("ownership-not-100");
+    const lines: ProfitDistributionLine[] = allocateByShares(
+      distributableProfit,
+      entries.map(([, pct]) => pct),
+    ).map((allocatedAmount, i) => ({
+      partnerId: entries[i]![0],
+      ownershipPercent: entries[i]![1],
+      allocatedAmount,
+    }));
+  
+    const record: ProfitDistributionRecord = {
+      id: generatePrefixedId(
+        "pdi",
+        distributions.map((d) => d.id),
+      ),
+      fiscalYearId: input.fiscalYearId,
+      fiscalYearCode: input.fiscalYearCode,
+      distributableProfit,
+      currency: input.currency ?? "EGP",
+      distributionDate: asOf,
+      lines,
+      notes: input.notes?.trim() ?? "",
+      createdAt: nowIso(),
+    };
+    distributions = [record, ...distributions];
+    saveSimple(DISTRIBUTIONS_KEY, distributions);
+    emit();
+    try {
+      logClientActivity({
+        entityType: "partner_distribution",
+        entityId: record.id,
+        action: "create",
+        summaryEn: `Approved distributable profit ${distributableProfit} for ${input.fiscalYearCode}`,
+        summaryAr: `توزيع ربح قابل للتوزيع ${distributableProfit} للسنة ${input.fiscalYearCode}`,
+      });
+    } catch {
+      /* ignore */
+    }
+    return record;
+  });
 }
 
 function inDateRange(iso: string, from?: string, to?: string): boolean {
@@ -1135,6 +1146,7 @@ export function deletePartner(id: string): void {
   if (!existing) throw new Error("partner-not-found");
   if (partnerHasLedger(existing.id)) throw new Error("partner-has-ledger");
   partners = partners.filter((p) => p.id !== existing.id);
+  retirePrefixedId(existing.id, existing.code); // AM-12
   saveJsonRecords(PARTNERS_KEY, partners, normalizePartner);
   emit();
   try {
@@ -1286,3 +1298,16 @@ export function __resetPartnersCapitalStoreForTests(): void {
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(PARTNERS_KEY, reloadFromStorageForTransaction);
+registerStorageReloader(CONTRIBUTIONS_KEY, reloadFromStorageForTransaction);
+registerStorageReloader(OWNERSHIP_KEY, reloadFromStorageForTransaction);
+registerStorageReloader(WITHDRAWALS_KEY, reloadFromStorageForTransaction);
+registerStorageReloader(DISTRIBUTIONS_KEY, reloadFromStorageForTransaction);
+registerStorageReloader(META_KEY, reloadFromStorageForTransaction);

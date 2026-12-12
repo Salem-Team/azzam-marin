@@ -192,6 +192,13 @@ export type CatalogKey =
   | "items.deleteConfirm.body"
   | "items.deleteConfirm.confirm"
   | "items.deleteSuccess"
+  | "products.legacy.notFound"
+  | "products.legacy.openItems"
+  | "items.deleteBlocked.has-stock"
+  | "items.deleteBlocked.has-movements"
+  | "items.deleteBlocked.linked-spare-part"
+  | "items.deleteBlocked.linked-engine"
+  | "items.deleteBlocked.on-documents"
   | "items.statusConfirm.titleActivate"
   | "items.statusConfirm.titleDeactivate"
   | "items.statusConfirm.bodyActivate"
@@ -1015,6 +1022,13 @@ const en: Record<CatalogKey, string> = {
     "This permanently removes the item from the local catalog, including supplier links and the primary image. This cannot be undone.",
   "items.deleteConfirm.confirm": "Delete permanently",
   "items.deleteSuccess": "Item deleted",
+  "products.legacy.notFound": "No item or spare part matches this part number.",
+  "products.legacy.openItems": "Open items",
+  "items.deleteBlocked.has-stock": "This item still has stock. Deactivate it instead of deleting.",
+  "items.deleteBlocked.has-movements": "This item has stock movements. Deactivate it instead of deleting.",
+  "items.deleteBlocked.linked-spare-part": "This item is linked to a spare-part record. Delete the spare part instead.",
+  "items.deleteBlocked.linked-engine": "This item is linked to a marine engine record. Unlink it first, or deactivate the item.",
+  "items.deleteBlocked.on-documents": "This item appears on quotations, invoices, orders or shipments. Deactivate it instead of deleting.",
   "items.statusConfirm.titleActivate": "Activate item?",
   "items.statusConfirm.titleDeactivate": "Deactivate item?",
   "items.statusConfirm.bodyActivate":
@@ -1902,6 +1916,13 @@ const ar: Record<CatalogKey, string> = {
     "سيُحذف الصنف نهائيًا من الكتالوج المحلي، بما في ذلك روابط الموردين والصورة الرئيسية. لا يمكن التراجع.",
   "items.deleteConfirm.confirm": "حذف نهائي",
   "items.deleteSuccess": "تم حذف الصنف",
+  "products.legacy.notFound": "لا يوجد صنف أو قطعة غيار بهذا الرقم.",
+  "products.legacy.openItems": "فتح الأصناف",
+  "items.deleteBlocked.has-stock": "لا يزال لهذا الصنف رصيد. أوقفه بدلاً من حذفه.",
+  "items.deleteBlocked.has-movements": "لهذا الصنف حركات مخزون. أوقفه بدلاً من حذفه.",
+  "items.deleteBlocked.linked-spare-part": "هذا الصنف مرتبط بسجل قطعة غيار. احذف قطعة الغيار بدلاً منه.",
+  "items.deleteBlocked.linked-engine": "هذا الصنف مرتبط بسجل محرك بحري. افصل الربط أولاً أو أوقف الصنف.",
+  "items.deleteBlocked.on-documents": "هذا الصنف موجود في عروض أسعار أو فواتير أو أوامر أو شحنات. أوقفه بدلاً من حذفه.",
   "items.statusConfirm.titleActivate": "تنشيط الصنف؟",
   "items.statusConfirm.titleDeactivate": "إلغاء تنشيط الصنف؟",
   "items.statusConfirm.bodyActivate":

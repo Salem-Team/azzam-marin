@@ -6,7 +6,7 @@ import { useRef, useState, type ComponentType, type ReactNode } from "react";
 import { Boxes, CalendarRange, Check, CircleAlert, FileText, NotebookPen, Plus, ShieldAlert, Trash2, UserRound } from "lucide-react";
 
 import { ModalDialog } from "@/components/ui/modal-dialog";
-import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
+import { EntitySelect } from "@/components/forms/entity-select";
 import { ItemThumb } from "@/components/warehouses/warehouses-shared";
 import { quotationErrorMessage } from "@/i18n/quotations";
 import { tqh, tqhf } from "@/i18n/quotations-hub";
@@ -367,7 +367,8 @@ function QuotationFormSession({ record, duplicate, initialCustomerId, onClose, o
           <SectionCard step={1} icon={CalendarRange} title={tqh(locale, "qth.f.s.customer")} bodyClassName="grid gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1 sm:col-span-2">
               <Label required>{tqh(locale, "qth.f.customer")}</Label>
-              <SearchableEntitySelect
+              <EntitySelect
+                quickCreate="customer"
                 className="w-full"
                 label={tqh(locale, "qth.f.customer")}
                 value={customerId}
@@ -475,7 +476,8 @@ function QuotationFormSession({ record, duplicate, initialCustomerId, onClose, o
                   <div className="flex min-w-0 flex-col gap-1">
                     <div className="flex items-center gap-2">
                       {item ? <ItemThumb src={item.imageSrc} code={item.itemCode} /> : null}
-                      <SearchableEntitySelect
+                      <EntitySelect
+                        quickCreate="item"
                         className="w-full min-w-0"
                         label={tqh(locale, "qth.f.item")}
                         value={l.itemId}

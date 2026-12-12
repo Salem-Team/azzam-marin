@@ -26,8 +26,11 @@ import {
   type SalesTrendMonthRow,
 } from "@/lib/dashboard-sales-trend";
 import { formatEgp } from "@/lib/format";
+import { useExchangeRates } from "@/lib/exchange-rates-store";
+import { useItems } from "@/lib/items-store";
 import { usePurchaseInvoices } from "@/lib/purchase-invoices-store";
 import { useSalesInvoices } from "@/lib/sales-invoices-store";
+import { useSalesReturns } from "@/lib/sales-returns-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 
@@ -48,11 +51,18 @@ export function SalesTrendChart({
   const mounted = useClientMounted();
   const salesInvoices = useSalesInvoices();
   const purchaseInvoices = usePurchaseInvoices();
+  // Returns, item costs and FX all feed sales-net and gross profit.
+  const salesReturns = useSalesReturns();
+  const items = useItems();
+  const fxRates = useExchangeRates();
   const [windowMonths, setWindowMonths] = useState<ChartWindow>(6);
 
   const months = useMemo(() => {
     void salesInvoices;
     void purchaseInvoices;
+    void salesReturns;
+    void items;
+    void fxRates;
     // Stable empty until mount — avoids SSR seed vs localStorage #418.
     if (!mounted) return [] as SalesTrendMonthRow[];
     const asOf = dateRange?.end
@@ -62,7 +72,7 @@ export function SalesTrendChart({
     // Do not clip months to the KPI date-range — matches client reference
     // monthly trend (independent 6-month ribbon).
     return buildSalesTrendMonths(asOf);
-  }, [salesInvoices, purchaseInvoices, dateRange, mounted]);
+  }, [salesInvoices, purchaseInvoices, salesReturns, items, fxRates, dateRange, mounted]);
 
   const data = useMemo(() => {
     const sliced = months.slice(-windowMonths);
@@ -70,13 +80,13 @@ export function SalesTrendChart({
       month: locale === "ar" ? row.labelAr : row.labelEn,
       sales: row.sales,
       // Hide flat zero profit line — only plot when a real delta exists.
-      profit: row.profit !== 0 ? row.profit : null,
+      profit: row.profit != null && row.profit !== 0 ? row.profit : null,
       profitRaw: row.profit,
     }));
   }, [locale, months, windowMonths]);
 
   const hasSales = useMemo(
-    () => data.some((row) => row.sales > 0),
+    () => data.some((row) => (row.sales ?? 0) > 0),
     [data],
   );
   const hasProfit = useMemo(
@@ -87,7 +97,7 @@ export function SalesTrendChart({
   const yMax = useMemo(() => {
     let max = 0;
     for (const row of data) {
-      max = Math.max(max, row.sales, Math.abs(row.profitRaw ?? 0));
+      max = Math.max(max, row.sales ?? 0, Math.abs(row.profitRaw ?? 0));
     }
     if (max <= 0) return 1000;
     const padded = max * 1.18;

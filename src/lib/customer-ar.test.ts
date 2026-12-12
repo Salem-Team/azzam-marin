@@ -208,10 +208,14 @@ describe("customer-ar", () => {
     ]);
     __resetSalesReturnsStoreForTests([salesReturn()]);
     const aging = listArAgingRows("2026-03-01");
-    assert.equal(aging.length, 1);
-    assert.equal(aging[0]!.invoiceId, "si-1");
-    assert.equal(aging[0]!.outstandingAmount, 800);
-    assert.equal(aging[0]!.bucket, "d1_30");
+    const si1 = aging.find((r) => r.invoiceId === "si-1");
+    assert.equal(si1?.outstandingAmount, 800);
+    assert.equal(si1?.bucket, "d1_30");
+    // A posted cash invoice with no settlement receipt is still owed: the
+    // balance counts it, so aging must too (AM-16 — aging total = balance).
+    assert.ok(aging.some((r) => r.invoiceId === "si-cash"));
+    const total = aging.reduce((sum, r) => sum + r.outstandingAmount, 0);
+    assert.equal(total, buildCustomerHistorySummary(CUSTOMER_ID).outstanding);
   });
 
   it("applies unallocated receipts FIFO to AR aging", () => {

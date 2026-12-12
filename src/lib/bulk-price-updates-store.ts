@@ -43,6 +43,37 @@ import type {
   BulkUpdateMode,
   PricingCurrency,
 } from "@/types/pricing";
+import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
+
+function fmtSummaryNumber(value: number, locale: "en" | "ar", digits: number): string {
+  return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: digits,
+    numberingSystem: "latn",
+  }).format(value);
+}
+
+/**
+ * FE-17: price-history line for a bulk update. The Arabic text used the raw
+ * mode token ("percent") and unformatted numbers.
+ */
+export function bulkPriceChangeSummary(
+  locale: "en" | "ar",
+  mode: BulkUpdateMode,
+  value: number,
+  itemCode: string,
+  previousPrice: number,
+  newPrice: number,
+): string {
+  const sign = value > 0 ? "+" : value < 0 ? "−" : "";
+  const magnitude = fmtSummaryNumber(Math.abs(value), locale, 2);
+  const change = mode === "percent" ? `${sign}${magnitude}%` : `${sign}${magnitude}`;
+  const from = fmtSummaryNumber(previousPrice, locale, 2);
+  const to = fmtSummaryNumber(newPrice, locale, 2);
+  return locale === "ar"
+    ? `تحديث جماعي (${mode === "percent" ? "نسبة" : "مبلغ ثابت"} ${change}): ${itemCode} ${from} ← ${to}`
+    : `Bulk update (${mode === "percent" ? "percentage" : "fixed amount"} ${change}): ${itemCode} ${from} → ${to}`;
+}
 
 export type {
   BulkDirection,
@@ -476,62 +507,65 @@ export function bulkPriceUpdateDrift(jobId: string): string[] {
  * Every price write goes through `setPriceListItemPrice` → price history `bulk_update`.
  */
 export function applyBulkPriceUpdate(jobId: string): BulkPriceUpdateJobRecord {
-  ensureHydrated();
-  const job = jobs.find((j) => j.id === jobId);
-  if (!job) throw new BulkPriceUpdateError("job-not-found");
-  if (job.status === "applied") throw new BulkPriceUpdateError("already-applied");
-  if (job.status !== "preview") throw new BulkPriceUpdateError("not-preview");
-  const listBefore = getPriceListById(job.priceListId);
-  if (!listBefore) throw new BulkPriceUpdateError("list-not-found");
-  if (job.previewLines.length === 0) throw new BulkPriceUpdateError("no-lines");
-  if (detectBulkDrift(job, listBefore).length > 0) throw new BulkPriceUpdateError("stale-preview");
-
-  const reasonEn = job.reason ? ` · Reason: ${job.reason}` : "";
-  const reasonAr = job.reason ? ` · السبب: ${job.reason}` : "";
-  for (const line of job.previewLines) {
-    if (!getItemById(line.itemId)) continue;
-    const existing = listBefore.items.find((i) => i.itemId === line.itemId);
-    setPriceListItemPrice(
-      job.priceListId,
-      line.itemId,
-      line.newPrice,
-      line.currency,
-      existing?.effectiveFrom ?? todayIsoDate(),
-      existing?.effectiveTo ?? null,
-      {
-        historySource: "bulk_update",
-        historySourceRef: job.id,
-        summaryEn: `Bulk ${job.mode} ${job.value}: ${line.itemCode} ${line.previousPrice} → ${line.newPrice}${reasonEn}`,
-        summaryAr: `تحديث جماعي ${job.mode} ${job.value}: ${line.itemCode} ${line.previousPrice} → ${line.newPrice}${reasonAr}`,
-      },
-    );
-  }
-
-  const at = activityTimestampIso();
-  const actor = actorSnapshot();
-  const applied = normalizeJob({
-    ...job,
-    status: "applied",
-    appliedAt: at,
-    appliedBy: actor,
-    updatedAt: at,
-    updatedBy: actor,
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const job = jobs.find((j) => j.id === jobId);
+    if (!job) throw new BulkPriceUpdateError("job-not-found");
+    if (job.status === "applied") throw new BulkPriceUpdateError("already-applied");
+    if (job.status !== "preview") throw new BulkPriceUpdateError("not-preview");
+    const listBefore = getPriceListById(job.priceListId);
+    if (!listBefore) throw new BulkPriceUpdateError("list-not-found");
+    if (job.previewLines.length === 0) throw new BulkPriceUpdateError("no-lines");
+    if (detectBulkDrift(job, listBefore).length > 0) throw new BulkPriceUpdateError("stale-preview");
+  
+    const reasonEn = job.reason ? ` · Reason: ${job.reason}` : "";
+    const reasonAr = job.reason ? ` · السبب: ${job.reason}` : "";
+    for (const line of job.previewLines) {
+      if (!getItemById(line.itemId)) continue;
+      const existing = listBefore.items.find((i) => i.itemId === line.itemId);
+      setPriceListItemPrice(
+        job.priceListId,
+        line.itemId,
+        line.newPrice,
+        line.currency,
+        existing?.effectiveFrom ?? todayIsoDate(),
+        existing?.effectiveTo ?? null,
+        {
+          historySource: "bulk_update",
+          historySourceRef: job.id,
+          summaryEn: bulkPriceChangeSummary("en", job.mode, job.value, line.itemCode, line.previousPrice, line.newPrice) + reasonEn,
+          summaryAr: bulkPriceChangeSummary("ar", job.mode, job.value, line.itemCode, line.previousPrice, line.newPrice) + reasonAr,
+        },
+      );
+    }
+  
+    const at = activityTimestampIso();
+    const actor = actorSnapshot();
+    const applied = normalizeJob({
+      ...job,
+      status: "applied",
+      appliedAt: at,
+      appliedBy: actor,
+      updatedAt: at,
+      updatedBy: actor,
+    });
+    jobs = jobs.map((j) => (j.id === jobId ? applied : j));
+    persist();
+    emit();
+  
+    logClientActivity({
+      entityType: "bulk_price_update",
+      entityId: job.id,
+      action: "apply",
+      summaryEn: `Bulk price update applied on ${listBefore.code} (${applied.previewLines.length} lines)`,
+      summaryAr: `تم تطبيق التحديث الجماعي على ${listBefore.code} (${applied.previewLines.length} سطر)`,
+      actor: currentActivityActor(),
+      createdAt: at,
+    });
+  
+    return applied;
   });
-  jobs = jobs.map((j) => (j.id === jobId ? applied : j));
-  persist();
-  emit();
-
-  logClientActivity({
-    entityType: "bulk_price_update",
-    entityId: job.id,
-    action: "apply",
-    summaryEn: `Bulk price update applied on ${listBefore.code} (${applied.previewLines.length} lines)`,
-    summaryAr: `تم تطبيق التحديث الجماعي على ${listBefore.code} (${applied.previewLines.length} سطر)`,
-    actor: currentActivityActor(),
-    createdAt: at,
-  });
-
-  return applied;
 }
 
 /** Cancel a preview job — no prices are written. */
@@ -581,3 +615,11 @@ export function __resetBulkPriceUpdatesStoreForTests(
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

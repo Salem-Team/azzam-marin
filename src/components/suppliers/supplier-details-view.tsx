@@ -89,6 +89,7 @@ import { useReceiptsPayments } from "@/lib/receipts-payments-store";
 import {
   itemDetailsHref,
   purchaseInvoiceDetailsHref,
+  purchaseReturnDetailsHref,
   purchaseInvoicesHref,
   purchaseOrderDetailsHref,
   receiptPaymentDetailsHref,
@@ -1003,7 +1004,17 @@ function StatementTab({
                           </td>
                           <td className={TD}>
                             <span className="me-1.5 text-[var(--am-text-secondary)]">{tsh(locale, `sh.kind.${e.kind}` as SuppliersHubKey)}</span>
-                            <DocLink href={e.kind === "invoice" ? purchaseInvoiceDetailsHref(e.id) : receiptPaymentDetailsHref(e.id)}>{e.number}</DocLink>
+                            <DocLink
+                              href={
+                                e.kind === "invoice"
+                                  ? purchaseInvoiceDetailsHref(e.id)
+                                  : e.kind === "return"
+                                    ? purchaseReturnDetailsHref(e.id)
+                                    : receiptPaymentDetailsHref(e.id)
+                              }
+                            >
+                              {e.number}
+                            </DocLink>
                           </td>
                           <td className={cn(TD, "font-mono text-[var(--am-text-secondary)]")} dir="ltr">
                             {e.refNumber ?? (e.kind === "payment" ? tsh(locale, "sh.d.unallocated") : "—")}

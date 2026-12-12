@@ -17,6 +17,7 @@ import type {
   ExchangeRateFormValues,
   ExchangeRateRecord,
 } from "@/types/exchange-rate";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:exchange-rates:v1";
 
@@ -372,3 +373,11 @@ export function __resetExchangeRatesStoreForTests(
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

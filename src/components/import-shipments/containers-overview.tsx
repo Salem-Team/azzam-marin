@@ -59,7 +59,7 @@ import { buildImportShipmentsHub, type ShipmentRow } from "@/lib/import-shipment
 import { useImportShipments } from "@/lib/import-shipments-store";
 import { useItems } from "@/lib/items-store";
 import { usePurchaseOrders } from "@/lib/purchase-orders-store";
-import { importCostDetailsHref, importShipmentDetailsHref, itemDetailsHref } from "@/lib/record-routes";
+import { containerDetailsHref, importCostDetailsHref, importShipmentDetailsHref, itemDetailsHref } from "@/lib/record-routes";
 import { useDemoPersona } from "@/lib/settings/demo-persona-store";
 import { useSuppliers } from "@/lib/suppliers-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
@@ -80,7 +80,8 @@ function ContainerCard({ row, supplier, showCost }: { row: ShipmentRow; supplier
   const hint = etaHint(locale, row.daysToEta, row.delayed);
   return (
     <RecordCardLink
-      href={importShipmentDetailsHref(s.id)}
+      // FE-20: a container card opens the container record (the shipment lists below open shipments).
+      href={containerDetailsHref(s.id)}
       label={`${s.container.containerNumber || s.number}`}
       className="flex h-full flex-col gap-2.5 rounded-[12px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] p-3 shadow-[0_1px_4px_rgba(8,60,130,0.05)] am-transition-colors hover:border-[color-mix(in_srgb,var(--am-blue-700)_40%,var(--am-border-default))]"
     >

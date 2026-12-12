@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
-import { useToast } from "@/components/ui/toast";
+import { queueToastForNextPage, useToast } from "@/components/ui/toast";
 import { WarehouseDeleteDialog } from "@/components/warehouses/warehouse-delete-dialog";
 import { WarehouseFormDialog } from "@/components/warehouses/warehouse-form-dialog";
 import { WarehouseStatusDialog } from "@/components/warehouses/warehouse-status-dialog";
@@ -116,7 +116,10 @@ export function WarehouseDialogs({
         onSaved={(_record, mode) => toast.push(twx(locale, mode === "create" ? "whx.toast.created" : "whx.toast.updated"))}
         onOpenRecord={(record) => {
           close();
-          if (openCreatedRecord) router.push(warehouseDetailsHref(record.id));
+          if (openCreatedRecord) {
+            queueToastForNextPage(twx(locale, "whx.toast.created"));
+            router.push(warehouseDetailsHref(record.id));
+          }
         }}
       />
 

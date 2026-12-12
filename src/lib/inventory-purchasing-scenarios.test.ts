@@ -27,6 +27,8 @@ import {
   previewImportCostAllocation,
   upsertImportCost,
   __resetImportCostsStoreForTests,
+  getImportCostByShipmentId,
+  submitImportCostForReview,
 } from "@/lib/import-costs-store";
 import {
   getStockQty,
@@ -396,6 +398,7 @@ describe("inventory ↔ purchasing scenarios A–J", () => {
     });
     const preview = previewImportCostAllocation(shipment.id);
     assert.ok(preview.totalAllocated > 0);
+    submitImportCostForReview(getImportCostByShipmentId(shipment.id)!.id); // D11: approve follows review
     approveImportCostAllocation(shipment.id);
     assert.equal(getStockQty(wh.id, item.id), 0);
     assert.ok((getItemById(item.id)?.lastLandedCostUsd ?? 0) > 0);

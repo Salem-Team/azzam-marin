@@ -20,6 +20,7 @@ import {
 
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
+import { EntitySelect } from "@/components/forms/entity-select";
 import { warehouseName } from "@/components/warehouses/warehouses-shared";
 import { tst } from "@/i18n/stock-transfers-hub";
 import { cn } from "@/lib/cn";
@@ -393,7 +394,8 @@ function TransferFormSession({ initialFromId, initialToId, onClose, onPosted }: 
                   {tst(locale, "stx.f.from")}
                   <span className="ms-0.5 text-[var(--am-danger-600)]">*</span>
                 </span>
-                <SearchableEntitySelect
+                <EntitySelect
+                  quickCreate="warehouse"
                   label={tst(locale, "stx.f.from")}
                   value={fromId}
                   onChange={(v) => {
@@ -427,7 +429,8 @@ function TransferFormSession({ initialFromId, initialToId, onClose, onPosted }: 
                   {tst(locale, "stx.f.to")}
                   <span className="ms-0.5 text-[var(--am-danger-600)]">*</span>
                 </span>
-                <SearchableEntitySelect
+                <EntitySelect
+                  quickCreate="warehouse"
                   label={tst(locale, "stx.f.to")}
                   value={toId}
                   onChange={(v) => {

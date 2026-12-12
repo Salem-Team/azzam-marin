@@ -19,6 +19,7 @@ import {
   loadSuppliersFromStorage,
   normalizeSupplierRecord,
   saveSuppliersToStorage,
+  SUPPLIERS_STORAGE_KEY,
 } from "@/lib/suppliers/supplier-persist";
 import type {
   SupplierFormValues,
@@ -26,6 +27,7 @@ import type {
   SupplierRemovalPlan,
   SupplierStatus,
 } from "@/types/supplier";
+import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 
 type Listener = () => void;
 
@@ -272,32 +274,35 @@ export function getSupplierById(id: string): SupplierRecord | undefined {
 }
 
 export function addSupplier(values: SupplierFormValues): SupplierRecord {
-  ensureHydrated();
-  if (values.code.trim() && isSupplierCodeTaken(values.code)) {
-    throw new Error("duplicate-code");
-  }
-  const record = fromForm(values);
-  suppliers = [record, ...suppliers.map(cloneRecord)];
-  persist();
-  emit();
-  recordSupplierAudit({
-    action: "supplier.create",
-    supplierId: record.id,
-    meta: {
-      code: record.code,
-      fields: ["code", "nameEn", "nameAr", "status"],
-    },
-  });
-  void import("@/lib/log-client-activity").then(({ logClientActivity }) => {
-    logClientActivity({
-      entityType: "supplier",
-      entityId: record.id,
-      action: "create",
-      summaryEn: `Created supplier ${record.code}`,
-      summaryAr: `تم إنشاء المورد ${record.code}`,
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    if (values.code.trim() && isSupplierCodeTaken(values.code)) {
+      throw new Error("duplicate-code");
+    }
+    const record = fromForm(values);
+    suppliers = [record, ...suppliers.map(cloneRecord)];
+    persist();
+    emit();
+    recordSupplierAudit({
+      action: "supplier.create",
+      supplierId: record.id,
+      meta: {
+        code: record.code,
+        fields: ["code", "nameEn", "nameAr", "status"],
+      },
     });
+    void import("@/lib/log-client-activity").then(({ logClientActivity }) => {
+      logClientActivity({
+        entityType: "supplier",
+        entityId: record.id,
+        action: "create",
+        summaryEn: `Created supplier ${record.code}`,
+        summaryAr: `تم إنشاء المورد ${record.code}`,
+      });
+    });
+    return record;
   });
-  return record;
 }
 
 export function createSupplier(values: SupplierFormValues): SupplierRecord {
@@ -308,26 +313,29 @@ export function updateSupplier(
   id: string,
   values: SupplierFormValues,
 ): SupplierRecord | undefined {
-  ensureHydrated();
-  const existing = suppliers.find((s) => s.id === id);
-  if (!existing) return undefined;
-  if (values.code.trim() && isSupplierCodeTaken(values.code, id)) {
-    throw new Error("duplicate-code");
-  }
-  const next = fromForm(values, existing);
-  const fields = diffSupplierMasterFields(existing, next);
-  suppliers = suppliers.map((s) => (s.id === id ? next : cloneRecord(s)));
-  persist();
-  emit();
-  recordSupplierAudit({
-    action: "supplier.update",
-    supplierId: id,
-    meta: {
-      code: next.code,
-      fields: fields.length ? fields : ["master"],
-    },
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = suppliers.find((s) => s.id === id);
+    if (!existing) return undefined;
+    if (values.code.trim() && isSupplierCodeTaken(values.code, id)) {
+      throw new Error("duplicate-code");
+    }
+    const next = fromForm(values, existing);
+    const fields = diffSupplierMasterFields(existing, next);
+    suppliers = suppliers.map((s) => (s.id === id ? next : cloneRecord(s)));
+    persist();
+    emit();
+    recordSupplierAudit({
+      action: "supplier.update",
+      supplierId: id,
+      meta: {
+        code: next.code,
+        fields: fields.length ? fields : ["master"],
+      },
+    });
+    return next;
   });
-  return next;
 }
 
 export function setSupplierStatus(
@@ -521,38 +529,41 @@ export function removeSupplier(
 ):
   | { ok: true; mode: "delete" | "deactivate"; supplier: SupplierRecord }
   | { ok: false; reason: "not-found" } {
-  ensureHydrated();
-  const existing = suppliers.find((s) => s.id === id);
-  if (!existing) return { ok: false, reason: "not-found" };
-
-  if (supplierHasHistory(existing)) {
-    const next = cloneRecord({ ...existing, status: "inactive" });
-    suppliers = suppliers.map((s) => (s.id === id ? next : cloneRecord(s)));
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = suppliers.find((s) => s.id === id);
+    if (!existing) return { ok: false, reason: "not-found" };
+  
+    if (supplierHasHistory(existing)) {
+      const next = cloneRecord({ ...existing, status: "inactive" });
+      suppliers = suppliers.map((s) => (s.id === id ? next : cloneRecord(s)));
+      persist();
+      emit();
+      recordSupplierAudit({
+        action: "supplier.deactivate",
+        supplierId: id,
+        meta: {
+          code: next.code,
+          fields: ["status"],
+          reason: "history-present",
+          previousStatus: existing.status,
+          nextStatus: "inactive",
+        },
+      });
+      return { ok: true, mode: "deactivate", supplier: next };
+    }
+  
+    suppliers = suppliers.filter((s) => s.id !== id).map(cloneRecord);
     persist();
     emit();
     recordSupplierAudit({
-      action: "supplier.deactivate",
+      action: "supplier.delete",
       supplierId: id,
-      meta: {
-        code: next.code,
-        fields: ["status"],
-        reason: "history-present",
-        previousStatus: existing.status,
-        nextStatus: "inactive",
-      },
+      meta: { code: existing.code },
     });
-    return { ok: true, mode: "deactivate", supplier: next };
-  }
-
-  suppliers = suppliers.filter((s) => s.id !== id).map(cloneRecord);
-  persist();
-  emit();
-  recordSupplierAudit({
-    action: "supplier.delete",
-    supplierId: id,
-    meta: { code: existing.code },
+    return { ok: true, mode: "delete", supplier: existing };
   });
-  return { ok: true, mode: "delete", supplier: existing };
 }
 
 export function findSupplierInStore(id: string): SupplierRecord | undefined {
@@ -607,3 +618,11 @@ export function __rehydrateSuppliersStoreForTests(): void {
   ensureHydrated();
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStoredCatalog();
+  emit();
+}
+registerStorageReloader(SUPPLIERS_STORAGE_KEY, reloadFromStorageForTransaction);

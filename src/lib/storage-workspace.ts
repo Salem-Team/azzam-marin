@@ -161,7 +161,16 @@ let demoView: { raw: Storage; view: Storage } | null = null;
  * Storage for the workspace this page booted in, or null when unavailable
  * or when another tab has switched the workspace since this page loaded.
  */
-export function getWorkspaceStorage(): Storage | null {
+/** Set by storage-transaction.ts while an atomic posting runs (AM-52). */
+let storageInterceptor: ((base: Storage) => Storage) | null = null;
+
+export function __setWorkspaceStorageInterceptor(
+  fn: ((base: Storage) => Storage) | null,
+): void {
+  storageInterceptor = fn;
+}
+
+function baseWorkspaceStorage(): Storage | null {
   const raw = getRawLocalStorage();
   if (!raw) return null;
   const boot = getBootWorkspace();
@@ -171,6 +180,11 @@ export function getWorkspaceStorage(): Storage | null {
     demoView = { raw, view: createDemoStorageView(raw) };
   }
   return demoView.view;
+}
+
+export function getWorkspaceStorage(): Storage | null {
+  const base = baseWorkspaceStorage();
+  return base && storageInterceptor ? storageInterceptor(base) : base;
 }
 
 /** Workspace-specific IndexedDB name (images / documents). */

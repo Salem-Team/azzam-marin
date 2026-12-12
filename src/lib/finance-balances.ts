@@ -3,7 +3,10 @@
  * Browser-local demo; not server ACID.
  */
 
-import { postedPurchaseInvoiceOutstandingByCurrency } from "@/lib/accounts-payable";
+import {
+  postedPurchaseInvoiceOutstandingByCurrency,
+  postedPurchaseReturnCreditsByCurrency,
+} from "@/lib/accounts-payable";
 import { listBankAccounts } from "@/lib/bank-accounts-store";
 import { listCashboxes } from "@/lib/cashboxes-store";
 import {
@@ -70,6 +73,9 @@ export interface SupplierBalanceRow {
   paymentsUsd: number;
   paymentsEgp: number;
   paymentsOnRecord: number;
+  /** Posted purchase-return credits (TA3-PRT-04). */
+  returnCreditsUsd: number;
+  returnCreditsEgp: number;
   /**
    * AP outstanding = sum of posted invoice outstanding (USD+EGP shown separately;
    * `balance` remains USD-biased for KPI continuity: outstandingUsd).
@@ -229,6 +235,7 @@ export function buildSupplierBalanceRows(): SupplierBalanceRow[] {
     const paymentsByCur = postedSupplierPaymentsByCurrency(s.id);
     const paymentsFromVouchers = postedSupplierPayments(s.id);
     const paymentsOnRecord = s.totalPayments;
+    const returnCredits = postedPurchaseReturnCreditsByCurrency(s.id);
     return {
       supplierId: s.id,
       code: s.code,
@@ -245,6 +252,8 @@ export function buildSupplierBalanceRows(): SupplierBalanceRow[] {
       paymentsUsd: paymentsByCur.USD,
       paymentsEgp: paymentsByCur.EGP,
       paymentsOnRecord,
+      returnCreditsUsd: returnCredits.USD,
+      returnCreditsEgp: returnCredits.EGP,
       balance: outstandingUsd,
       methodNoteEn:
         "Balance = AP aging (invoice total − linked payments − FIFO unallocated same-currency payments). Invoice “linked outstanding” ignores unallocated FIFO. PO totals are commitments only — not payables.",

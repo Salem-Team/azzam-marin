@@ -9,6 +9,7 @@ import {
   loadJsonRecords,
   nowIso,
   saveJsonRecords,
+  retirePrefixedId,
 } from "@/lib/browser-entity-store";
 import {
   __patchImportShipmentLines,
@@ -34,6 +35,7 @@ import type {
   ImportShipmentLine,
   ImportShipmentRecord,
 } from "@/types/import-shipment";
+import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 
 /** Charge kinds in annex order (§6.3 + TA2-CSM-04). */
 export const IMPORT_COST_CHARGE_KINDS: readonly ImportCostChargeKind[] = [
@@ -387,6 +389,7 @@ export function deleteImportCostDraft(id: string): void {
   if (!record) throw new ImportCostError("cost-not-found");
   if (record.allocatedAt) throw new ImportCostError("already-allocated");
   records = records.filter((r) => r.id !== id);
+  retirePrefixedId(record.id); // AM-12
   persist();
   emit();
   const shipment = getImportShipmentById(record.shipmentId);
@@ -513,9 +516,14 @@ export function computeImportCostAllocation(
   const totalCharges = charges.reduce((s, c) => s + c.amount, 0);
   if (totalCharges <= 0) throw new ImportCostError("no-charges");
 
-  const usesDocumentManual =
-    input.allocationMethod === "manual" &&
-    charges.every((c) => !c.allocationMethod || c.allocationMethod === "manual");
+  // A manual worksheet applies its shares to every charge — the form disables
+  // per-charge methods in that mode, so a stale per-charge method must not
+  // silently replace the user's shares (AM-14b: 70/10/10 became 30/30/30).
+  const usesDocumentManual = input.allocationMethod === "manual";
+  if (!usesDocumentManual && charges.some((c) => c.allocationMethod === "manual")) {
+    // Manual shares are document-level; a single manual charge cannot be split.
+    throw new ImportCostError("manual-needs-manual-worksheet");
+  }
 
   const finish = (
     shares: number[],
@@ -663,6 +671,9 @@ export function allocateImportCosts(shipmentId: string): ImportCostRecord {
   const cost = getImportCostByShipmentId(shipmentId);
   if (!cost) throw new ImportCostError("cost-not-found");
   if (cost.allocatedAt) return cost;
+  // D11: approval follows review. The UI offers Approve only on a submitted
+  // worksheet; the store now enforces the same rule.
+  if (!cost.submittedAt) throw new ImportCostError("not-submitted");
 
   const preview = previewImportCostAllocation(shipmentId);
   const shipment = getImportShipmentById(shipmentId);
@@ -714,8 +725,11 @@ export function allocateImportCosts(shipmentId: string): ImportCostRecord {
 export function approveImportCostAllocation(
   shipmentId: string,
 ): ImportCostRecord {
-  allocateImportCosts(shipmentId);
-  return applyImportCostsToCatalog(shipmentId);
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    allocateImportCosts(shipmentId);
+    return applyImportCostsToCatalog(shipmentId);
+  });
 }
 
 /**
@@ -785,3 +799,11 @@ export function __resetImportCostsStoreForTests(): void {
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

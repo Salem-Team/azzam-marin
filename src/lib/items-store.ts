@@ -3,6 +3,8 @@
 import { useSyncExternalStore } from "react";
 import {
   getBrowserLocalStorage,
+  nextPrefixedNumber,
+  retirePrefixedId,
   scheduleStoreEmit,
 } from "@/lib/browser-entity-store";
 
@@ -16,6 +18,7 @@ import {
   loadItemsFromStorage,
   normalizeCatalogItem,
   saveItemsToStorage,
+  ITEMS_STORAGE_KEY,
 } from "@/lib/items/item-persist";
 import { logClientActivity } from "@/lib/log-client-activity";
 import type {
@@ -26,6 +29,7 @@ import type {
   ItemPriceHistoryEntry,
   ItemStatusId,
 } from "@/types/catalog";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 type Listener = () => void;
 type AfterItemUpdateHook = (item: CatalogItem) => void;
@@ -169,9 +173,9 @@ function pushActivity(
 export function generateItemId(
   existing: readonly CatalogItem[] = items,
 ): string {
-  let n = existing.length + 1;
-  let id = `item-${String(n).padStart(3, "0")}`;
   const ids = new Set(existing.map((i) => i.id));
+  let n = nextPrefixedNumber("item", ids); // AM-12: never re-issue a deleted id
+  let id = `item-${String(n).padStart(3, "0")}`;
   while (ids.has(id)) {
     n += 1;
     id = `item-${String(n).padStart(3, "0")}`;
@@ -589,6 +593,9 @@ export function deleteItem(id: string): boolean {
   const existing = items.find((i) => i.id === id);
   if (!existing) return false;
 
+  // Store-level stock guard. Document / record references are checked by
+  // `deleteItemChecked` (item-delete.ts) — importing those stores here would
+  // create a module-init cycle (spare-parts-store registers hooks on this one).
   const history = itemHasInventoryHistory(id);
   if (history.hasBalances) throw new Error("has-stock");
   if (history.hasMovements) throw new Error("has-movements");
@@ -596,6 +603,7 @@ export function deleteItem(id: string): boolean {
   const code = existing.itemCode;
   const previous = items;
   items = items.filter((i) => i.id !== id).map(cloneItem);
+  retirePrefixedId(id); // AM-12
   persist();
   if (lastPersistError) {
     items = previous;
@@ -853,3 +861,11 @@ export function __rehydrateItemsStoreForTests(): void {
   applyStoredCatalog();
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStoredCatalog();
+  emit();
+}
+registerStorageReloader(ITEMS_STORAGE_KEY, reloadFromStorageForTransaction);

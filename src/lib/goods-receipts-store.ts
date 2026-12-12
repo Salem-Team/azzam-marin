@@ -34,6 +34,7 @@ import { announceEntityWrite } from "@/lib/cross-tab-sync";
 import { getItemById } from "@/lib/items-store";
 import { allocateDocumentNumber } from "@/lib/settings/document-numbering-store";
 import { getWarehouseById } from "@/lib/warehouses-store";
+import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 
 export const GOODS_RECEIPTS_STORAGE_KEY = "azzam-marine:goods-receipts:v1";
 const STORAGE_KEY = GOODS_RECEIPTS_STORAGE_KEY;
@@ -244,162 +245,165 @@ export class GoodsReceiptError extends Error {
 export function createGoodsReceipt(
   values: GoodsReceiptFormValues,
 ): GoodsReceiptRecord {
-  ensureHydrated();
-  const clientRequestId = values.clientRequestId?.trim() ?? "";
-  if (clientRequestId) {
-    const existing = receipts.find((r) => r.clientRequestId === clientRequestId);
-    if (existing) return normalize(existing);
-  }
-  const po = getPurchaseOrderById(values.purchaseOrderId);
-  if (!po) throw new GoodsReceiptError("unknown-po");
-  if (
-    po.status !== "approved" &&
-    po.status !== "partially_received" &&
-    po.status !== "received"
-  ) {
-    throw new GoodsReceiptError("po-not-receivable");
-  }
-  const warehouse = getWarehouseById(values.warehouseId);
-  if (!warehouse) throw new GoodsReceiptError("unknown-warehouse");
-  if (warehouse.status !== "active") {
-    throw new GoodsReceiptError("inactive-warehouse");
-  }
-
-  const lines: GoodsReceiptLine[] = [];
-  const seen = new Set<string>();
-  const qtyOnThisReceipt = new Map<string, number>();
-  for (const form of values.lines) {
-    const rawQty = form.quantity?.toString().trim() ?? "";
-    const rawDamaged = form.damagedQty?.toString().trim() ?? "";
-    const qty = rawQty ? Number(rawQty) : 0;
-    const damaged = rawDamaged ? Number(rawDamaged) : 0;
-    if (!Number.isFinite(qty) || qty < 0) throw new GoodsReceiptError("invalid-quantity");
-    if (!Number.isFinite(damaged) || damaged < 0) {
-      throw new GoodsReceiptError("invalid-damaged");
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const clientRequestId = values.clientRequestId?.trim() ?? "";
+    if (clientRequestId) {
+      const existing = receipts.find((r) => r.clientRequestId === clientRequestId);
+      if (existing) return normalize(existing);
     }
-    if (!form.itemId || (qty <= 0 && damaged <= 0)) continue;
-    if (seen.has(form.itemId)) {
-      throw new GoodsReceiptError("duplicate-line-item");
+    const po = getPurchaseOrderById(values.purchaseOrderId);
+    if (!po) throw new GoodsReceiptError("unknown-po");
+    if (
+      po.status !== "approved" &&
+      po.status !== "partially_received" &&
+      po.status !== "received"
+    ) {
+      throw new GoodsReceiptError("po-not-receivable");
     }
-    seen.add(form.itemId);
-    const item = getItemById(form.itemId);
-    if (!item) throw new GoodsReceiptError("unknown-item");
-    if (item.status !== "active") {
-      throw new GoodsReceiptError("inactive-item");
+    const warehouse = getWarehouseById(values.warehouseId);
+    if (!warehouse) throw new GoodsReceiptError("unknown-warehouse");
+    if (warehouse.status !== "active") {
+      throw new GoodsReceiptError("inactive-warehouse");
     }
-    const poLine = po.lines.find((l) => l.itemId === form.itemId);
-    if (!poLine) throw new GoodsReceiptError("item-not-on-po");
-    const alreadyOnReceipt = qtyOnThisReceipt.get(form.itemId) ?? 0;
-    if (qty + alreadyOnReceipt > outstandingQty(poLine) + 1e-9) {
-      throw new GoodsReceiptError("over-receipt");
-    }
-    if (qty + damaged > outstandingQty(poLine) + 1e-9) {
-      throw new GoodsReceiptError("over-delivery");
-    }
-    qtyOnThisReceipt.set(form.itemId, alreadyOnReceipt + qty);
-    lines.push({
-      itemId: form.itemId,
-      quantity: qty,
-      unitCost: poLine.unitPrice,
-      damagedQty: damaged,
-      note: form.note?.trim() ?? "",
-    });
-  }
-  if (!lines.length) throw new GoodsReceiptError("lines-required");
-
-  const recordId = generatePrefixedId(
-    "gr",
-    receipts.map((r) => r.id),
-  );
-  let recordNumber: string;
-  try {
-    recordNumber = allocateDocumentNumber("goods_receipt");
-  } catch {
-    recordNumber = generatePrefixedId(
-      "GR",
-      receipts.map((r) => r.number),
-      4,
-    );
-  }
-
-  const stockSnapshot = captureInventoryStockState();
-  const poSnapshot = capturePurchaseOrdersState();
-  const previousReceipts = receipts;
-
-  try {
-    // skipActivity: avoid orphan activity rows if a later line fails and stock is restored.
-    for (const line of lines) {
-      if (line.quantity <= 0) continue;
-      const poLine = po.lines.find((l) => l.itemId === line.itemId);
-      receiveStock({
-        warehouseId: values.warehouseId,
-        itemId: line.itemId,
-        qty: line.quantity,
-        reason: `Goods receipt ${recordNumber} for ${po.number}`,
-        referenceType: "goods-receipt",
-        referenceId: recordId,
-        referenceLineId: poLine?.id,
-        operationId: `${recordId}:${line.itemId}`,
-        type: "receipt",
-        skipActivity: true,
+  
+    const lines: GoodsReceiptLine[] = [];
+    const seen = new Set<string>();
+    const qtyOnThisReceipt = new Map<string, number>();
+    for (const form of values.lines) {
+      const rawQty = form.quantity?.toString().trim() ?? "";
+      const rawDamaged = form.damagedQty?.toString().trim() ?? "";
+      const qty = rawQty ? Number(rawQty) : 0;
+      const damaged = rawDamaged ? Number(rawDamaged) : 0;
+      if (!Number.isFinite(qty) || qty < 0) throw new GoodsReceiptError("invalid-quantity");
+      if (!Number.isFinite(damaged) || damaged < 0) {
+        throw new GoodsReceiptError("invalid-damaged");
+      }
+      if (!form.itemId || (qty <= 0 && damaged <= 0)) continue;
+      if (seen.has(form.itemId)) {
+        throw new GoodsReceiptError("duplicate-line-item");
+      }
+      seen.add(form.itemId);
+      const item = getItemById(form.itemId);
+      if (!item) throw new GoodsReceiptError("unknown-item");
+      if (item.status !== "active") {
+        throw new GoodsReceiptError("inactive-item");
+      }
+      const poLine = po.lines.find((l) => l.itemId === form.itemId);
+      if (!poLine) throw new GoodsReceiptError("item-not-on-po");
+      const alreadyOnReceipt = qtyOnThisReceipt.get(form.itemId) ?? 0;
+      if (qty + alreadyOnReceipt > outstandingQty(poLine) + 1e-9) {
+        throw new GoodsReceiptError("over-receipt");
+      }
+      if (qty + damaged > outstandingQty(poLine) + 1e-9) {
+        throw new GoodsReceiptError("over-delivery");
+      }
+      qtyOnThisReceipt.set(form.itemId, alreadyOnReceipt + qty);
+      lines.push({
+        itemId: form.itemId,
+        quantity: qty,
+        unitCost: poLine.unitPrice,
+        damagedQty: damaged,
+        note: form.note?.trim() ?? "",
       });
     }
-    applyReceiptToPurchaseOrder(
-      po.id,
-      lines.filter((l) => l.quantity > 0).map((l) => ({ itemId: l.itemId, qty: l.quantity })),
+    if (!lines.length) throw new GoodsReceiptError("lines-required");
+  
+    const recordId = generatePrefixedId(
+      "gr",
+      receipts.map((r) => r.id),
     );
-
-    const actor = currentActivityActor();
-    const at = nowIso();
-    const record = normalize({
-      id: recordId,
-      number: recordNumber,
-      purchaseOrderId: po.id,
-      warehouseId: values.warehouseId,
-      receiptDate: values.receiptDate || todayIsoDate(),
-      deliveryNoteRef: values.deliveryNoteRef ?? "",
-      notes: values.notes,
-      lines,
-      status: "posted",
-      clientRequestId,
-      receivedByUserId: actor.userId,
-      receivedByNameEn: actor.nameEn,
-      receivedByNameAr: actor.nameAr,
-      createdAt: at,
-      updatedAt: at,
-      reversedAt: null,
-      reversalReason: "",
-      reversedByNameEn: "",
-      reversedByNameAr: "",
-    });
-
-    receipts = [record, ...receipts.map(normalize)];
-    persist();
-    emit();
+    let recordNumber: string;
     try {
-      if (lines.some((l) => l.quantity > 0)) markImportShipmentsStockPostedForPo(po.id, values.warehouseId);
+      recordNumber = allocateDocumentNumber("goods_receipt");
     } catch {
-      /* non-fatal: GR + ledger already committed */
+      recordNumber = generatePrefixedId(
+        "GR",
+        receipts.map((r) => r.number),
+        4,
+      );
     }
-    logClientActivity({
-      entityType: "goods-receipt",
-      entityId: record.id,
-      action: "receive",
-      summaryEn: `Goods receipt ${record.number}: ${lines.length} line(s) into warehouse ${values.warehouseId}`,
-      summaryAr: `استلام بضاعة ${record.number}: ${lines.length} بند/بنود إلى المخزن ${values.warehouseId}`,
-    });
-    return record;
-  } catch (err) {
-    restoreInventoryStockState(stockSnapshot);
-    restorePurchaseOrdersState(poSnapshot);
-    receipts = previousReceipts;
-    persist();
-    emit();
-    if (err instanceof GoodsReceiptError || err instanceof StockError) {
-      throw err;
+  
+    const stockSnapshot = captureInventoryStockState();
+    const poSnapshot = capturePurchaseOrdersState();
+    const previousReceipts = receipts;
+  
+    try {
+      // skipActivity: avoid orphan activity rows if a later line fails and stock is restored.
+      for (const line of lines) {
+        if (line.quantity <= 0) continue;
+        const poLine = po.lines.find((l) => l.itemId === line.itemId);
+        receiveStock({
+          warehouseId: values.warehouseId,
+          itemId: line.itemId,
+          qty: line.quantity,
+          reason: `Goods receipt ${recordNumber} for ${po.number}`,
+          referenceType: "goods-receipt",
+          referenceId: recordId,
+          referenceLineId: poLine?.id,
+          operationId: `${recordId}:${line.itemId}`,
+          type: "receipt",
+          skipActivity: true,
+        });
+      }
+      applyReceiptToPurchaseOrder(
+        po.id,
+        lines.filter((l) => l.quantity > 0).map((l) => ({ itemId: l.itemId, qty: l.quantity })),
+      );
+  
+      const actor = currentActivityActor();
+      const at = nowIso();
+      const record = normalize({
+        id: recordId,
+        number: recordNumber,
+        purchaseOrderId: po.id,
+        warehouseId: values.warehouseId,
+        receiptDate: values.receiptDate || todayIsoDate(),
+        deliveryNoteRef: values.deliveryNoteRef ?? "",
+        notes: values.notes,
+        lines,
+        status: "posted",
+        clientRequestId,
+        receivedByUserId: actor.userId,
+        receivedByNameEn: actor.nameEn,
+        receivedByNameAr: actor.nameAr,
+        createdAt: at,
+        updatedAt: at,
+        reversedAt: null,
+        reversalReason: "",
+        reversedByNameEn: "",
+        reversedByNameAr: "",
+      });
+  
+      receipts = [record, ...receipts.map(normalize)];
+      persist();
+      emit();
+      try {
+        if (lines.some((l) => l.quantity > 0)) markImportShipmentsStockPostedForPo(po.id, values.warehouseId);
+      } catch {
+        /* non-fatal: GR + ledger already committed */
+      }
+      logClientActivity({
+        entityType: "goods-receipt",
+        entityId: record.id,
+        action: "receive",
+        summaryEn: `Goods receipt ${record.number}: ${lines.length} line(s) into warehouse ${values.warehouseId}`,
+        summaryAr: `استلام بضاعة ${record.number}: ${lines.length} بند/بنود إلى المخزن ${values.warehouseId}`,
+      });
+      return record;
+    } catch (err) {
+      restoreInventoryStockState(stockSnapshot);
+      restorePurchaseOrdersState(poSnapshot);
+      receipts = previousReceipts;
+      persist();
+      emit();
+      if (err instanceof GoodsReceiptError || err instanceof StockError) {
+        throw err;
+      }
+      throw new GoodsReceiptError("posting-failed");
     }
-    throw new GoodsReceiptError("posting-failed");
-  }
+  });
 }
 
 /**
@@ -468,70 +472,73 @@ export function reverseGoodsReceipt(
   id: string,
   reason: string,
 ): GoodsReceiptRecord {
-  ensureHydrated();
-  const existing = receipts.find((r) => r.id === id);
-  if (!existing) throw new GoodsReceiptError("not-found");
-  const why = reason.trim();
-  if (!why) throw new GoodsReceiptError("reason-required");
-  const blocker = goodsReceiptReversalBlocker(existing);
-  if (blocker) throw new GoodsReceiptError(blocker);
-
-  const stockSnapshot = captureInventoryStockState();
-  const poSnapshot = capturePurchaseOrdersState();
-  const previousReceipts = receipts;
-  try {
-    for (const line of existing.lines) {
-      if (line.quantity <= 0) continue;
-      issueStock({
-        warehouseId: existing.warehouseId,
-        itemId: line.itemId,
-        qty: line.quantity,
-        reason: `Reversal of goods receipt ${existing.number}: ${why}`,
-        referenceType: "goods-receipt-reversal",
-        referenceId: existing.id,
-        operationId: `${existing.id}:reverse:${line.itemId}`,
-        type: "adjustment",
-        skipActivity: true,
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = receipts.find((r) => r.id === id);
+    if (!existing) throw new GoodsReceiptError("not-found");
+    const why = reason.trim();
+    if (!why) throw new GoodsReceiptError("reason-required");
+    const blocker = goodsReceiptReversalBlocker(existing);
+    if (blocker) throw new GoodsReceiptError(blocker);
+  
+    const stockSnapshot = captureInventoryStockState();
+    const poSnapshot = capturePurchaseOrdersState();
+    const previousReceipts = receipts;
+    try {
+      for (const line of existing.lines) {
+        if (line.quantity <= 0) continue;
+        issueStock({
+          warehouseId: existing.warehouseId,
+          itemId: line.itemId,
+          qty: line.quantity,
+          reason: `Reversal of goods receipt ${existing.number}: ${why}`,
+          referenceType: "goods-receipt-reversal",
+          referenceId: existing.id,
+          operationId: `${existing.id}:reverse:${line.itemId}`,
+          type: "adjustment",
+          skipActivity: true,
+        });
+      }
+      if (getPurchaseOrderById(existing.purchaseOrderId)) {
+        reverseReceiptOnPurchaseOrder(
+          existing.purchaseOrderId,
+          existing.lines.filter((l) => l.quantity > 0).map((l) => ({ itemId: l.itemId, qty: l.quantity })),
+        );
+      }
+      const actor = currentActivityActor();
+      const at = nowIso();
+      const next = normalize({
+        ...existing,
+        status: "reversed",
+        reversedAt: at,
+        reversalReason: why,
+        reversedByNameEn: actor.nameEn,
+        reversedByNameAr: actor.nameAr,
+        updatedAt: at,
       });
+      receipts = receipts.map((r) => (r.id === id ? next : r));
+      persist();
+      emit();
+      logClientActivity({
+        entityType: "goods-receipt",
+        entityId: next.id,
+        action: "reverse",
+        summaryEn: `Goods receipt ${next.number} reversed: ${why}`,
+        summaryAr: `عكس استلام البضاعة ${next.number}: ${why}`,
+      });
+      return next;
+    } catch (err) {
+      restoreInventoryStockState(stockSnapshot);
+      restorePurchaseOrdersState(poSnapshot);
+      receipts = previousReceipts;
+      persist();
+      emit();
+      if (err instanceof GoodsReceiptError) throw err;
+      if (err instanceof StockError) throw new GoodsReceiptError(err.code);
+      throw new GoodsReceiptError("reversal-failed");
     }
-    if (getPurchaseOrderById(existing.purchaseOrderId)) {
-      reverseReceiptOnPurchaseOrder(
-        existing.purchaseOrderId,
-        existing.lines.filter((l) => l.quantity > 0).map((l) => ({ itemId: l.itemId, qty: l.quantity })),
-      );
-    }
-    const actor = currentActivityActor();
-    const at = nowIso();
-    const next = normalize({
-      ...existing,
-      status: "reversed",
-      reversedAt: at,
-      reversalReason: why,
-      reversedByNameEn: actor.nameEn,
-      reversedByNameAr: actor.nameAr,
-      updatedAt: at,
-    });
-    receipts = receipts.map((r) => (r.id === id ? next : r));
-    persist();
-    emit();
-    logClientActivity({
-      entityType: "goods-receipt",
-      entityId: next.id,
-      action: "reverse",
-      summaryEn: `Goods receipt ${next.number} reversed: ${why}`,
-      summaryAr: `عكس استلام البضاعة ${next.number}: ${why}`,
-    });
-    return next;
-  } catch (err) {
-    restoreInventoryStockState(stockSnapshot);
-    restorePurchaseOrdersState(poSnapshot);
-    receipts = previousReceipts;
-    persist();
-    emit();
-    if (err instanceof GoodsReceiptError) throw err;
-    if (err instanceof StockError) throw new GoodsReceiptError(err.code);
-    throw new GoodsReceiptError("reversal-failed");
-  }
+  });
 }
 
 export function __resetGoodsReceiptsStoreForTests(): void {
@@ -548,3 +555,5 @@ export function __resetGoodsReceiptsStoreForTests(): void {
   }
   emit();
 }
+
+registerStorageReloader(GOODS_RECEIPTS_STORAGE_KEY, reloadGoodsReceiptsFromStorage); // AM-52

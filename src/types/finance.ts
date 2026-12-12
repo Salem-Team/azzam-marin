@@ -5,7 +5,9 @@ export type CashMovementReferenceType =
   | "adjustment"
   | "transfer"
   /** Partner capital contribution / withdrawal (financing, not operating). */
-  | "partner-capital";
+  | "partner-capital"
+  /** Operating expense voucher (Annex 03 TA3-EXP-05) — operating outflow. */
+  | "expense";
 
 export interface CashMovement {
   id: string;

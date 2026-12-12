@@ -32,6 +32,7 @@ import type {
   SalesReturnRecord,
   SalesReturnStatus,
 } from "@/types/sales";
+import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:sales-returns:v1";
 
@@ -363,79 +364,82 @@ export function updateSalesReturn(
  * Damaged/quarantine do not increase sellable ledger qty (honest FE rule).
  */
 export function postSalesReturn(id: string): SalesReturnRecord {
-  ensureHydrated();
-  const existing = getSalesReturnById(id);
-  if (!existing) throw new SalesReturnError("not-found");
-  if (existing.status === "posted") return existing;
-  if (existing.status !== "draft") throw new SalesReturnError("not-draft");
-
-  // Re-validate eligibility against concurrent posted returns
-  for (const line of existing.lines) {
-    const eligible = eligibleReturnQty(existing.invoiceId, line.itemId);
-    if (line.quantity > eligible) {
-      throw new SalesReturnError("exceeds-eligible");
-    }
-  }
-  validateWarehouse(existing.warehouseId);
-
-  const snap = captureInventoryStockState();
-  try {
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = getSalesReturnById(id);
+    if (!existing) throw new SalesReturnError("not-found");
+    if (existing.status === "posted") return existing;
+    if (existing.status !== "draft") throw new SalesReturnError("not-draft");
+  
+    // Re-validate eligibility against concurrent posted returns
     for (const line of existing.lines) {
-      if (line.condition !== "sellable") continue;
-      receiveStock({
-        warehouseId: existing.warehouseId,
-        itemId: line.itemId,
-        qty: line.quantity,
-        reason: `Sales return ${existing.number}`,
-        referenceType: "sales-return",
-        referenceId: existing.id,
-        operationId: `sales-return:${existing.id}:restock:${line.itemId}`,
-        skipActivity: true,
+      const eligible = eligibleReturnQty(existing.invoiceId, line.itemId);
+      if (line.quantity > eligible) {
+        throw new SalesReturnError("exceeds-eligible");
+      }
+    }
+    validateWarehouse(existing.warehouseId);
+  
+    const snap = captureInventoryStockState();
+    try {
+      for (const line of existing.lines) {
+        if (line.condition !== "sellable") continue;
+        receiveStock({
+          warehouseId: existing.warehouseId,
+          itemId: line.itemId,
+          qty: line.quantity,
+          reason: `Sales return ${existing.number}`,
+          referenceType: "sales-return",
+          referenceId: existing.id,
+          operationId: `sales-return:${existing.id}:restock:${line.itemId}`,
+          skipActivity: true,
+        });
+      }
+    } catch (err) {
+      restoreInventoryStockState(snap);
+      if (err instanceof StockError) {
+        throw new SalesReturnError(err.code);
+      }
+      throw err;
+    }
+  
+    const now = nowIso();
+    const credit = salesReturnFinancialCredit(existing);
+    const posted: SalesReturnRecord = {
+      ...existing,
+      status: "posted",
+      stockPostedAt: now,
+      financialCreditAmount: credit?.amount ?? 0,
+      financialCurrency: credit?.currency ?? null,
+      updatedAt: now,
+    };
+    returns = returns.map((r) => (r.id === existing.id ? posted : r));
+    persist();
+    emit();
+    try {
+      const creditLabel =
+        credit != null
+          ? `${credit.amount} ${credit.currency}`
+          : "0";
+      logClientActivity({
+        entityType: "sales-return",
+        entityId: posted.id,
+        action: "post",
+        summaryEn: `Posted sales return ${posted.number} — sellable restocked; AR credit ${creditLabel}`,
+        summaryAr: `ترحيل مرتجع بيع ${posted.number} — إعادة تخزين القابل للبيع؛ أثر مالي ${creditLabel}`,
+        detailAfter: JSON.stringify({
+          financialCreditAmount: posted.financialCreditAmount,
+          financialCurrency: posted.financialCurrency,
+          invoiceId: posted.invoiceId,
+          stockPostedAt: posted.stockPostedAt,
+        }),
       });
+    } catch {
+      /* ignore */
     }
-  } catch (err) {
-    restoreInventoryStockState(snap);
-    if (err instanceof StockError) {
-      throw new SalesReturnError(err.code);
-    }
-    throw err;
-  }
-
-  const now = nowIso();
-  const credit = salesReturnFinancialCredit(existing);
-  const posted: SalesReturnRecord = {
-    ...existing,
-    status: "posted",
-    stockPostedAt: now,
-    financialCreditAmount: credit?.amount ?? 0,
-    financialCurrency: credit?.currency ?? null,
-    updatedAt: now,
-  };
-  returns = returns.map((r) => (r.id === existing.id ? posted : r));
-  persist();
-  emit();
-  try {
-    const creditLabel =
-      credit != null
-        ? `${credit.amount} ${credit.currency}`
-        : "0";
-    logClientActivity({
-      entityType: "sales-return",
-      entityId: posted.id,
-      action: "post",
-      summaryEn: `Posted sales return ${posted.number} — sellable restocked; AR credit ${creditLabel}`,
-      summaryAr: `ترحيل مرتجع بيع ${posted.number} — إعادة تخزين القابل للبيع؛ أثر مالي ${creditLabel}`,
-      detailAfter: JSON.stringify({
-        financialCreditAmount: posted.financialCreditAmount,
-        financialCurrency: posted.financialCurrency,
-        invoiceId: posted.invoiceId,
-        stockPostedAt: posted.stockPostedAt,
-      }),
-    });
-  } catch {
-    /* ignore */
-  }
-  return posted;
+    return posted;
+  });
 }
 
 export function rejectSalesReturn(id: string): SalesReturnRecord {
@@ -466,34 +470,37 @@ export function rejectSalesReturn(id: string): SalesReturnRecord {
 }
 
 export function cancelSalesReturn(id: string): SalesReturnRecord {
-  ensureHydrated();
-  const existing = getSalesReturnById(id);
-  if (!existing) throw new SalesReturnError("not-found");
-  if (existing.status === "cancelled") return existing;
-  if (existing.status === "posted") {
-    // FE policy: posted returns are not reversed here (would need backend).
-    throw new SalesReturnError("posted-locked");
-  }
-  const cancelled: SalesReturnRecord = {
-    ...existing,
-    status: "cancelled",
-    updatedAt: nowIso(),
-  };
-  returns = returns.map((r) => (r.id === existing.id ? cancelled : r));
-  persist();
-  emit();
-  try {
-    logClientActivity({
-      entityType: "sales-return",
-      entityId: cancelled.id,
-      action: "cancel",
-      summaryEn: `Cancelled sales return ${cancelled.number}`,
-      summaryAr: `إلغاء مرتجع بيع ${cancelled.number}`,
-    });
-  } catch {
-    /* ignore */
-  }
-  return cancelled;
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = getSalesReturnById(id);
+    if (!existing) throw new SalesReturnError("not-found");
+    if (existing.status === "cancelled") return existing;
+    if (existing.status === "posted") {
+      // FE policy: posted returns are not reversed here (would need backend).
+      throw new SalesReturnError("posted-locked");
+    }
+    const cancelled: SalesReturnRecord = {
+      ...existing,
+      status: "cancelled",
+      updatedAt: nowIso(),
+    };
+    returns = returns.map((r) => (r.id === existing.id ? cancelled : r));
+    persist();
+    emit();
+    try {
+      logClientActivity({
+        entityType: "sales-return",
+        entityId: cancelled.id,
+        action: "cancel",
+        summaryEn: `Cancelled sales return ${cancelled.number}`,
+        summaryAr: `إلغاء مرتجع بيع ${cancelled.number}`,
+      });
+    } catch {
+      /* ignore */
+    }
+    return cancelled;
+  });
 }
 
 /** Net sold qty after posted returns (for best-seller report). */
@@ -544,3 +551,11 @@ export function __resetSalesReturnsStoreForTests(
   if (canUseBrowserStorage()) persist();
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

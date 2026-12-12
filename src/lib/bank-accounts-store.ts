@@ -21,6 +21,7 @@ import type {
   CashMovement,
   FinanceAccountStatus,
 } from "@/types/finance";
+import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:bank-accounts:v1";
 
@@ -280,6 +281,10 @@ export function updateBankAccount(
   if (!values.nameEn.trim() || !values.nameAr.trim()) {
     throw new BankAccountError("required");
   }
+  // Same rule as cash boxes (NEW-BLB-02): no deactivation while funded.
+  if (acct.status === "active" && values.status !== "active" && Math.abs(acct.balance) > 0.009) {
+    throw new BankAccountError("has-balance");
+  }
   const updated = normalize({
     ...acct,
     nameEn: values.nameEn,
@@ -354,69 +359,72 @@ export function transferBetweenBankAccounts(input: {
   amount: number;
   notes?: string;
 }): { transferId: string; from: BankAccountRecord; to: BankAccountRecord } {
-  ensureHydrated();
-  const amount = Number(input.amount);
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw new BankAccountError("invalid-amount");
-  }
-  const fromId = input.fromBankAccountId.trim();
-  const toId = input.toBankAccountId.trim();
-  if (!fromId || !toId) throw new BankAccountError("required");
-  if (fromId === toId) throw new BankAccountError("same-account");
-
-  const from = getBankAccountById(fromId);
-  const to = getBankAccountById(toId);
-  if (!from || !to) throw new BankAccountError("not-found");
-  if (from.status !== "active" || to.status !== "active") {
-    throw new BankAccountError("inactive");
-  }
-  if (from.currency !== to.currency) {
-    throw new BankAccountError("currency-mismatch");
-  }
-  if (from.balance + 0.009 < amount) {
-    throw new BankAccountError("insufficient-funds");
-  }
-
-  const transferId = generatePrefixedId(
-    "xfer",
-    accounts.flatMap((a) => a.movements.map((m) => m.referenceId)),
-  );
-  const noteExtra = input.notes?.trim() ? ` — ${input.notes.trim()}` : "";
-  const outNoteEn = `Transfer to ${to.code}${noteExtra}`;
-  const outNoteAr = `تحويل إلى ${to.code}${noteExtra}`;
-  const inNoteEn = `Transfer from ${from.code}${noteExtra}`;
-  const inNoteAr = `تحويل من ${from.code}${noteExtra}`;
-
-  const updatedFrom = __applyBankMovement(
-    from.id,
-    -amount,
-    transferId,
-    outNoteEn,
-    outNoteAr,
-    "transfer",
-  );
-  const updatedTo = __applyBankMovement(
-    to.id,
-    amount,
-    transferId,
-    inNoteEn,
-    inNoteAr,
-    "transfer",
-  );
-
-  try {
-    logClientActivity({
-      entityType: "bank-account",
-      entityId: transferId,
-      action: "transfer",
-      summaryEn: `Bank transfer ${amount} ${from.currency} ${from.code} → ${to.code}`,
-      summaryAr: `تحويل بنكي ${amount} ${from.currency} ${from.code} ← ${to.code}`,
-    });
-  } catch {
-    /* ignore */
-  }
-
-  return { transferId, from: updatedFrom, to: updatedTo };
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const amount = Number(input.amount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new BankAccountError("invalid-amount");
+    }
+    const fromId = input.fromBankAccountId.trim();
+    const toId = input.toBankAccountId.trim();
+    if (!fromId || !toId) throw new BankAccountError("required");
+    if (fromId === toId) throw new BankAccountError("same-account");
+  
+    const from = getBankAccountById(fromId);
+    const to = getBankAccountById(toId);
+    if (!from || !to) throw new BankAccountError("not-found");
+    if (from.status !== "active" || to.status !== "active") {
+      throw new BankAccountError("inactive");
+    }
+    if (from.currency !== to.currency) {
+      throw new BankAccountError("currency-mismatch");
+    }
+    if (from.balance + 0.009 < amount) {
+      throw new BankAccountError("insufficient-funds");
+    }
+  
+    const transferId = generatePrefixedId(
+      "xfer",
+      accounts.flatMap((a) => a.movements.map((m) => m.referenceId)),
+    );
+    const noteExtra = input.notes?.trim() ? ` — ${input.notes.trim()}` : "";
+    const outNoteEn = `Transfer to ${to.code}${noteExtra}`;
+    const outNoteAr = `تحويل إلى ${to.code}${noteExtra}`;
+    const inNoteEn = `Transfer from ${from.code}${noteExtra}`;
+    const inNoteAr = `تحويل من ${from.code}${noteExtra}`;
+  
+    const updatedFrom = __applyBankMovement(
+      from.id,
+      -amount,
+      transferId,
+      outNoteEn,
+      outNoteAr,
+      "transfer",
+    );
+    const updatedTo = __applyBankMovement(
+      to.id,
+      amount,
+      transferId,
+      inNoteEn,
+      inNoteAr,
+      "transfer",
+    );
+  
+    try {
+      logClientActivity({
+        entityType: "bank-account",
+        entityId: transferId,
+        action: "transfer",
+        summaryEn: `Bank transfer ${amount} ${from.currency} ${from.code} → ${to.code}`,
+        summaryAr: `تحويل بنكي ${amount} ${from.currency} ${from.code} ← ${to.code}`,
+      });
+    } catch {
+      /* ignore */
+    }
+  
+    return { transferId, from: updatedFrom, to: updatedTo };
+  });
 }
 
 export function exportBankAccountsCsv(
@@ -501,3 +509,11 @@ export function __resetBankAccountsStoreForTests(
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

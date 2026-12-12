@@ -40,6 +40,7 @@ import type {
   ImportShipmentStatus,
   ImportShipmentStatusHistoryEntry,
 } from "@/types/import-shipment";
+import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 
 function actorStamp(): Pick<ImportShipmentStatusHistoryEntry, "actorNameEn" | "actorNameAr"> {
   try {
@@ -92,6 +93,7 @@ function normalizeLine(line: ImportShipmentLine): ImportShipmentLine {
     itemId: line.itemId,
     quantity: Math.max(0, Number(line.quantity) || 0),
     unitCost: Math.max(0, Number(line.unitCost) || 0),
+    currency: "USD",
     allocatedUnitCost:
       line.allocatedUnitCost == null
         ? null
@@ -283,6 +285,7 @@ function parseLines(forms: ImportShipmentFormValues["lines"]): ImportShipmentLin
       itemId: form.itemId,
       quantity: qty,
       unitCost: Number.isFinite(unitCost) && unitCost >= 0 ? unitCost : 0,
+      currency: "USD",
       allocatedUnitCost: null,
       weightKg: Number.isFinite(weight) && weight >= 0 ? weight : 0,
     });
@@ -612,80 +615,83 @@ export function postImportShipmentReceipt(
   shipmentId: string,
   warehouseId: string,
 ): ImportShipmentRecord {
-  ensureHydrated();
-  const shipment = getImportShipmentById(shipmentId);
-  if (!shipment) throw new ImportShipmentError("not-found");
-  if (shipment.stockPostedAt) {
-    throw new ImportShipmentError("already-posted");
-  }
-  if (shipment.status === "cancelled") {
-    throw new ImportShipmentError("cancelled");
-  }
-  /**
-   * PO-linked shipments must receive via goods-receipts-store so PO
-   * receivedQty / status and ledger referenceType stay consistent.
-   * Direct stock post is only for non-PO import shipments.
-   */
-  if (shipment.purchaseOrderId?.trim()) {
-    throw new ImportShipmentError("use-goods-receipt");
-  }
-  const wh = getWarehouseById(warehouseId.trim());
-  if (!wh || wh.status !== "active") {
-    throw new ImportShipmentError("invalid-warehouse");
-  }
-  const lines = shipment.lines.filter((l) => l.quantity > 0);
-  if (lines.length === 0) throw new ImportShipmentError("no-lines");
-
-  const snapshot = captureInventoryStockState();
-  try {
-    for (const line of lines) {
-      receiveStock({
-        warehouseId: wh.id,
-        itemId: line.itemId,
-        qty: line.quantity,
-        type: "receipt",
-        reason: `Import shipment ${shipment.number}`,
-        referenceType: "import-shipment",
-        referenceId: shipment.id,
-        operationId: `import-receipt:${shipment.id}:${line.itemId}`,
-        skipActivity: true,
-      });
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const shipment = getImportShipmentById(shipmentId);
+    if (!shipment) throw new ImportShipmentError("not-found");
+    if (shipment.stockPostedAt) {
+      throw new ImportShipmentError("already-posted");
     }
-  } catch (err) {
-    restoreInventoryStockState(snapshot);
-    if (err instanceof StockError) {
-      throw new ImportShipmentError(err.code);
+    if (shipment.status === "cancelled") {
+      throw new ImportShipmentError("cancelled");
     }
-    throw err;
-  }
-
-  const stamp = nowIso();
-  const updated = normalize({
-    ...shipment,
-    stockPostedAt: stamp,
-    stockPostedWarehouseId: wh.id,
-    status:
-      shipment.status === "draft" || shipment.status === "in_transit"
-        ? "arrived"
-        : shipment.status,
-    actualArrivalDate: shipment.actualArrivalDate || stamp.slice(0, 10),
-    updatedAt: stamp,
-  });
-  shipments = shipments.map((s) => (s.id === shipment.id ? updated : s));
-  persist();
-  emit();
-  try {
-    logClientActivity({
-      entityType: "import-shipment",
-      entityId: shipment.id,
-      action: "stock-post",
-      summaryEn: `Posted import receipt ${shipment.number} into ${wh.code}`,
-      summaryAr: `ترحيل استلام شحنة ${shipment.number} إلى ${wh.code}`,
+    /**
+     * PO-linked shipments must receive via goods-receipts-store so PO
+     * receivedQty / status and ledger referenceType stay consistent.
+     * Direct stock post is only for non-PO import shipments.
+     */
+    if (shipment.purchaseOrderId?.trim()) {
+      throw new ImportShipmentError("use-goods-receipt");
+    }
+    const wh = getWarehouseById(warehouseId.trim());
+    if (!wh || wh.status !== "active") {
+      throw new ImportShipmentError("invalid-warehouse");
+    }
+    const lines = shipment.lines.filter((l) => l.quantity > 0);
+    if (lines.length === 0) throw new ImportShipmentError("no-lines");
+  
+    const snapshot = captureInventoryStockState();
+    try {
+      for (const line of lines) {
+        receiveStock({
+          warehouseId: wh.id,
+          itemId: line.itemId,
+          qty: line.quantity,
+          type: "receipt",
+          reason: `Import shipment ${shipment.number}`,
+          referenceType: "import-shipment",
+          referenceId: shipment.id,
+          operationId: `import-receipt:${shipment.id}:${line.itemId}`,
+          skipActivity: true,
+        });
+      }
+    } catch (err) {
+      restoreInventoryStockState(snapshot);
+      if (err instanceof StockError) {
+        throw new ImportShipmentError(err.code);
+      }
+      throw err;
+    }
+  
+    const stamp = nowIso();
+    const updated = normalize({
+      ...shipment,
+      stockPostedAt: stamp,
+      stockPostedWarehouseId: wh.id,
+      status:
+        shipment.status === "draft" || shipment.status === "in_transit"
+          ? "arrived"
+          : shipment.status,
+      actualArrivalDate: shipment.actualArrivalDate || stamp.slice(0, 10),
+      updatedAt: stamp,
     });
-  } catch {
-    /* ignore */
-  }
-  return updated;
+    shipments = shipments.map((s) => (s.id === shipment.id ? updated : s));
+    persist();
+    emit();
+    try {
+      logClientActivity({
+        entityType: "import-shipment",
+        entityId: shipment.id,
+        action: "stock-post",
+        summaryEn: `Posted import receipt ${shipment.number} into ${wh.code}`,
+        summaryAr: `ترحيل استلام شحنة ${shipment.number} إلى ${wh.code}`,
+      });
+    } catch {
+      /* ignore */
+    }
+    return updated;
+  });
 }
 
 /**
@@ -845,3 +851,11 @@ export function __resetImportShipmentsStoreForTests(
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

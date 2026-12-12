@@ -431,7 +431,8 @@ export function validateRateForm(
   const raw = values.egpPerUsd.trim();
   const n = parseRateInput(raw);
   if (!raw) issues.egpPerUsd = "required";
-  else if (n == null) issues.egpPerUsd = "invalid";
+  // FE-16: "-5" / "-0.5" is a number out of range, not malformed text.
+  else if (n == null) issues.egpPerUsd = /^-\s*\d+([.,]\d+)?$/.test(raw) ? "range" : "invalid";
   else if (n <= 0 || n > RATE_MAX) issues.egpPerUsd = "range";
   if (!values.effectiveDate) issues.effectiveDate = "required";
   else if (!/^\d{4}-\d{2}-\d{2}$/.test(values.effectiveDate)) issues.effectiveDate = "invalid";

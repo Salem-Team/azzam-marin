@@ -10,6 +10,7 @@ import {
   loadJsonRecords,
   saveJsonRecords,
   todayIsoDate,
+  retirePrefixedId,
 } from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import type {
@@ -17,6 +18,7 @@ import type {
   CustomerRecord,
   CustomerStatus,
 } from "@/types/customer";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:customers:v1";
 
@@ -336,6 +338,7 @@ export function deleteCustomer(id: string): boolean {
   if (!existing) return false;
   const previous = customers;
   customers = customers.filter((c) => c.id !== id);
+  retirePrefixedId(existing.id, existing.code); // AM-12
   persist();
   if (lastPersistError) {
     customers = previous;
@@ -425,3 +428,11 @@ export function __resetCustomersStoreForTests(
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

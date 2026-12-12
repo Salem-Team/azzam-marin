@@ -39,6 +39,12 @@ export interface ImportShipmentLine {
   quantity: number;
   /** Original goods value per unit — preserved after cost allocation. */
   unitCost: number;
+  /**
+   * Currency of `unitCost` / `allocatedUnitCost`. Landed cost is computed in USD,
+   * so lines are USD by contract (AM-14). Converting an EGP PO price needs an
+   * approved FX rule (CR-FX-MULTI-01); the form pre-fills catalog USD cost instead.
+   */
+  currency: "USD";
   /** Landed unit cost after import cost allocation (null until allocated). */
   allocatedUnitCost: number | null;
   weightKg: number;

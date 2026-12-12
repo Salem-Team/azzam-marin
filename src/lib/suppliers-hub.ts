@@ -25,6 +25,7 @@ import {
   purchaseInvoiceTotal,
 } from "@/lib/purchase-invoices-store";
 import { listPurchaseOrders, purchaseOrderTotal } from "@/lib/purchase-orders-store";
+import { postedPurchaseReturnCredits } from "@/lib/purchase-returns-store";
 import { listReceiptsPayments } from "@/lib/receipts-payments-store";
 import type { ReceiptPaymentRecord } from "@/types/finance";
 import type { PurchaseInvoiceRecord, PurchaseInvoiceStatus } from "@/types/purchase-invoice";
@@ -842,7 +843,7 @@ export function buildSupplierProfile(
 export interface StatementEntry {
   id: string;
   date: string;
-  kind: "invoice" | "payment";
+  kind: "invoice" | "payment" | "return";
   number: string;
   currency: Currency;
   /** Purchase invoice amount — increases what we owe. */
@@ -897,7 +898,19 @@ export function buildSupplierStatement(supplierId: string, period: HubPeriod): C
       refNumber: v.purchaseInvoiceId ? (getPurchaseInvoiceById(v.purchaseInvoiceId)?.number ?? null) : null,
     });
   }
-  const kindOrder = { invoice: 0, payment: 1 } as const;
+  for (const r of postedPurchaseReturnCredits({ supplierId })) {
+    raw.push({
+      id: r.id,
+      date: r.returnDate,
+      kind: "return",
+      number: r.number,
+      currency: r.currency,
+      purchases: 0,
+      payments: round2(r.creditAmount),
+      refNumber: getPurchaseInvoiceById(r.invoiceId)?.number ?? null,
+    });
+  }
+  const kindOrder = { invoice: 0, payment: 1, return: 2 } as const;
   raw.sort(
     (a, b) =>
       a.date.localeCompare(b.date) || kindOrder[a.kind] - kindOrder[b.kind] || a.number.localeCompare(b.number),

@@ -37,7 +37,7 @@ import { QuotationFormDialog } from "@/components/quotations/quotation-form-dial
 import { QuotationStatusBadge } from "@/components/quotations/quotations-shared";
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
-import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
+import { EntitySelect } from "@/components/forms/entity-select";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { EmptyState, ItemThumb, TH, THEAD, warehouseName } from "@/components/warehouses/warehouses-shared";
 import { quotationErrorMessage } from "@/i18n/quotations";
@@ -412,7 +412,8 @@ function ConvertDialog({ row, open, onClose, onDone }: { row: QuotationRow; open
         <p className="text-[12.5px] text-[var(--am-text-secondary)]">{tqh(locale, "qth.cv.body")}</p>
         <label className="flex flex-col gap-1">
           <span className="text-[11.5px] font-bold text-[var(--am-text-secondary)]">{tqh(locale, "qth.cv.warehouse")}</span>
-          <SearchableEntitySelect
+          <EntitySelect
+            quickCreate="warehouse"
             className="w-full"
             label={tqh(locale, "qth.cv.warehouse")}
             value={warehouseId}

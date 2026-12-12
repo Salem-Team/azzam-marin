@@ -24,6 +24,7 @@ import {
 import { ReceiveProgress, SourceChip, money } from "@/components/goods-receipts/goods-receipts-shared";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
+import { EntitySelect } from "@/components/forms/entity-select";
 import { ItemThumb, warehouseName } from "@/components/warehouses/warehouses-shared";
 import { tgr } from "@/i18n/goods-receipts-hub";
 import { todayIsoDate } from "@/lib/browser-entity-store";
@@ -608,7 +609,8 @@ function CreateSession({ initialPoId, onClose, onPosted }: { initialPoId?: strin
               </div>
               <div className="flex min-w-0 flex-col gap-1.5">
                 <FieldLabel required>{tgr(locale, "grh.f.warehouse")}</FieldLabel>
-                <SearchableEntitySelect
+                <EntitySelect
+                  quickCreate="warehouse"
                   label={tgr(locale, "grh.f.warehouse")}
                   value={warehouseId}
                   onChange={(v) => {

@@ -156,8 +156,9 @@ function postedSalesEgp(
     byDay.set(credit.date, (byDay.get(credit.date) ?? 0) - egp);
   }
 
-  const hadRows = inRange.length > 0 || returnsInRange.length > 0;
-  if (hadRows && missingFx && total === 0) {
+  // Any unconvertible USD amount makes the total unknown — never show an
+  // EGP-only partial as the figure (NEW-BLB-04 / AM-19; same rule as inventory value).
+  if (missingFx) {
     return { total: null, spark: [] };
   }
 
@@ -231,9 +232,20 @@ function grossProfitEstimateEgp(
     }
   }
 
-  const hadRows = inRange.length > 0 || returnsInRange.length > 0;
-  if (hadRows && missingFx && revenue === 0) return null;
+  // A missing rate used to drop the USD cost but keep the revenue (GP = all
+  // revenue). Unknown, not partial (NEW-BLB-04).
+  if (missingFx) return null;
   return revenue - cogs;
+}
+
+/** Posted sales net of returns in EGP for an inclusive date range; null when a rate is missing. */
+export function salesNetEgpForRange(range: { from: string; to: string }): number | null {
+  return postedSalesEgp(range).total;
+}
+
+/** Dashboard gross profit (revenue − COGS estimate, net of returns) for a range; null when a rate is missing. */
+export function grossProfitEgpForRange(range: { from: string; to: string }): number | null {
+  return grossProfitEstimateEgp(range);
 }
 
 /**
@@ -276,7 +288,7 @@ function liquidityEgp(): number | null {
     (k.cashUsd > 0 && cashUsdEgp == null) ||
     (k.bankUsd > 0 && bankUsdEgp == null)
   ) {
-    if (k.cashEgp === 0 && k.bankEgp === 0) return null;
+    return null; // USD money with no rate: total unknown, not the EGP part (NEW-BLB-04)
   }
   return k.cashEgp + k.bankEgp + (cashUsdEgp ?? 0) + (bankUsdEgp ?? 0);
 }

@@ -14,6 +14,7 @@ import { logClientActivity } from "@/lib/log-client-activity";
 import { getItemById } from "@/lib/items-store";
 import { getWarehouseById } from "@/lib/warehouses-store";
 import type { WarehouseStockBalance } from "@/types/warehouse";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 export const INVENTORY_STOCK_STORAGE_KEY = "azzam-marine:warehouse-stock:v1";
 const STORAGE_KEY = INVENTORY_STOCK_STORAGE_KEY;
@@ -901,3 +902,5 @@ export function __resetInventoryStockStoreForTests(
   }
   emit();
 }
+
+registerStorageReloader(INVENTORY_STOCK_STORAGE_KEY, reloadInventoryStockFromStorage); // AM-52

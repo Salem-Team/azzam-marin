@@ -71,7 +71,7 @@ import {
   startOfDay,
   type DateRangeValue,
 } from "@/lib/date-range";
-import { formatIsoDate, formatMoney } from "@/lib/format";
+import { formatIsoDate, formatMoney, formatMoneyExact } from "@/lib/format";
 import { listPostedInvoicesForSupplier } from "@/lib/accounts-payable";
 import {
   createReceiptPayment,
@@ -81,7 +81,8 @@ import {
   pickFundedTreasuryAccount,
   postReceiptPayment,
   ReceiptPaymentError,
-  salesInvoiceReceiptOutstanding,
+  purchaseInvoiceEffectiveOutstanding,
+  salesInvoiceEffectiveOutstanding,
   treasuryAvailableBalance,
   useReceiptsPayments,
   voidReceiptPayment,
@@ -105,6 +106,7 @@ import { getSupplierById, useSuppliers } from "@/lib/suppliers-store";
 import { resolveVoucherAllocationDisplay } from "@/lib/voucher-allocation-display";
 import { useLocale } from "@/providers/locale-provider";
 import { cn } from "@/lib/cn";
+import { downloadCsvFile } from "@/lib/download-blob";
 
 const voucherFieldClass =
   "am-focus-ring mt-1.5 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2.5 text-[length:var(--am-text-xs)] font-medium text-[var(--am-text-primary)] outline-none";
@@ -230,7 +232,7 @@ function Inner() {
   const allocatablePurchases =
     type === "payment" && partyId
       ? listPostedInvoicesForSupplier(partyId).filter(
-          (i) => i.currency === currency && i.outstandingAmount > 0.009,
+          (i) => i.currency === currency && purchaseInvoiceEffectiveOutstanding(i.id) > 0.009,
         )
       : [];
 
@@ -291,9 +293,10 @@ function Inner() {
       } else {
         nextParty = pi.supplierId;
         nextCurrency = pi.currency;
-        nextAmount = String(Math.max(pi.outstandingAmount, 0));
+        const piOpen = purchaseInvoiceEffectiveOutstanding(pi.id);
+        nextAmount = String(Math.max(piOpen, 0));
         nextPurchaseInvoiceId = pi.id;
-        if (pi.outstandingAmount <= 0.009) result = "settled";
+        if (piOpen <= 0.009) result = "settled";
         if (pi.bankAccountId) {
           nextFunding = "bank";
           preferBank = pi.bankAccountId;
@@ -313,7 +316,7 @@ function Inner() {
         nextParty = si.customerId;
         nextCurrency = si.currency;
         nextSalesInvoiceId = si.id;
-        const due = salesInvoiceReceiptOutstanding(si.id);
+        const due = salesInvoiceEffectiveOutstanding(si.id);
         // Never fall back to a fake 100 when the invoice is linked — that caused overpayment.
         nextAmount = String(Math.max(due, 0));
         if (due <= 0.009) result = "settled";
@@ -362,11 +365,11 @@ function Inner() {
 
   const linkedSiOutstanding =
     type === "receipt" && salesInvoiceId
-      ? salesInvoiceReceiptOutstanding(salesInvoiceId)
+      ? salesInvoiceEffectiveOutstanding(salesInvoiceId)
       : null;
   const linkedPiOutstanding =
     type === "payment" && purchaseInvoiceId
-      ? (getPurchaseInvoiceById(purchaseInvoiceId)?.outstandingAmount ?? null)
+      ? (getPurchaseInvoiceById(purchaseInvoiceId) ? purchaseInvoiceEffectiveOutstanding(purchaseInvoiceId) : null)
       : null;
   const linkedOutstanding =
     type === "receipt" ? linkedSiOutstanding : linkedPiOutstanding;
@@ -610,15 +613,8 @@ function Inner() {
                 className={BANNER_GHOST_BUTTON_CLASS}
                 disabled={filtered.length === 0}
                 onClick={() => {
-                  const blob = new Blob([exportReceiptsPaymentsCsv(filtered)], {
-                    type: "text/csv",
-                  });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement("a");
-                  a.href = url;
-                  a.download = "receipts-payments.csv";
-                  a.click();
-                  URL.revokeObjectURL(url);
+                  // UTF-8 BOM so Excel reads Arabic party names.
+                  downloadCsvFile(exportReceiptsPaymentsCsv(filtered), "receipts-payments.csv");
                   toast.push(tif(locale, "rp.toast.exported"));
                 }}
               >
@@ -788,7 +784,7 @@ function Inner() {
                       className={`${financeTdClass} am-text-financial text-end font-semibold`}
                       dir="ltr"
                     >
-                      {formatMoney(v.amount, v.currency, locale)}
+                      {formatMoneyExact(v.amount, v.currency, locale)}
                     </td>
                     <td className={`${financeTdClass} relative z-[2]`} data-row-ignore>
                       {alloc.kind === "draft" ? (
@@ -920,11 +916,11 @@ function Inner() {
                                       )
                                         .replace(
                                           "{available}",
-                                          formatMoney(available, v.currency, locale),
+                                          formatMoneyExact(available, v.currency, locale),
                                         )
                                         .replace(
                                           "{needed}",
-                                          formatMoney(v.amount, v.currency, locale),
+                                          formatMoneyExact(v.amount, v.currency, locale),
                                         ),
                                       "error",
                                       { persistent: true },
@@ -1110,7 +1106,7 @@ function Inner() {
                         dir="ltr"
                         className="font-medium text-[var(--am-text-primary)]"
                       >
-                        {formatMoney(formFundingBalance, currency, locale)}
+                        {formatMoneyExact(formFundingBalance, currency, locale)}
                       </span>
                       {formPaymentShortfall > 0.009 ? (
                         <>
@@ -1118,7 +1114,7 @@ function Inner() {
                           <span className="font-medium text-[var(--am-danger-600)]">
                             {tif(locale, "rp.funding.shortfall")}:{" "}
                             <span dir="ltr">
-                              {formatMoney(
+                              {formatMoneyExact(
                                 formPaymentShortfall,
                                 currency,
                                 locale,
@@ -1153,7 +1149,7 @@ function Inner() {
                   ...currencyCashboxes.map((a) => ({
                     id: a.id,
                     label: locale === "ar" ? a.nameAr : a.nameEn,
-                    secondary: `${a.code} · ${formatMoney(a.balance, a.currency, locale)}`,
+                    secondary: `${a.code} · ${formatMoneyExact(a.balance, a.currency, locale)}`,
                     keywords: `${a.nameEn} ${a.nameAr} ${a.code}`,
                   })),
                 ]}
@@ -1176,7 +1172,7 @@ function Inner() {
                   ...currencyBanks.map((a) => ({
                     id: a.id,
                     label: locale === "ar" ? a.nameAr : a.nameEn,
-                    secondary: `${a.code} · ${formatMoney(a.balance, a.currency, locale)}`,
+                    secondary: `${a.code} · ${formatMoneyExact(a.balance, a.currency, locale)}`,
                     keywords: `${a.nameEn} ${a.nameAr} ${a.code}`,
                   })),
                 ]}
@@ -1200,7 +1196,7 @@ function Inner() {
                           dir="ltr"
                           className="font-medium text-[var(--am-text-primary)]"
                         >
-                          {formatMoney(linkedOutstanding, currency, locale)}
+                          {formatMoneyExact(linkedOutstanding, currency, locale)}
                         </span>
                       </p>
                     ) : null}
@@ -1229,18 +1225,18 @@ function Inner() {
                   if (!si) return;
                   setPartyId(si.customerId);
                   setCurrency(si.currency);
-                  const due = salesInvoiceReceiptOutstanding(si.id);
+                  const due = salesInvoiceEffectiveOutstanding(si.id);
                   setAmount(String(Math.max(due, 0)));
                   applyTreasuryPick("cashbox", si.currency, "receipt", 0);
                 }}
                 options={[
                   { id: "", label: tif(locale, "rp.none") },
                   ...salesInvoiceOptions.map((inv) => {
-                    const due = salesInvoiceReceiptOutstanding(inv.id);
+                    const due = salesInvoiceEffectiveOutstanding(inv.id);
                     return {
                       id: inv.id,
                       label: inv.number,
-                      secondary: formatMoney(due, inv.currency, locale),
+                      secondary: formatMoneyExact(due, inv.currency, locale),
                       keywords: inv.number,
                     };
                   }),
@@ -1266,7 +1262,7 @@ function Inner() {
                           dir="ltr"
                           className="font-medium text-[var(--am-text-primary)]"
                         >
-                          {formatMoney(linkedOutstanding, currency, locale)}
+                          {formatMoneyExact(linkedOutstanding, currency, locale)}
                         </span>
                       </p>
                     ) : null}
@@ -1295,13 +1291,14 @@ function Inner() {
                   if (!pi) return;
                   setPartyId(pi.supplierId);
                   setCurrency(pi.currency);
-                  setAmount(String(Math.max(pi.outstandingAmount, 0)));
+                  const piOpen = purchaseInvoiceEffectiveOutstanding(pi.id);
+                  setAmount(String(Math.max(piOpen, 0)));
                   const nextFunding = pi.bankAccountId ? "bank" : "cashbox";
                   applyTreasuryPick(
                     nextFunding,
                     pi.currency,
                     "payment",
-                    pi.outstandingAmount,
+                    piOpen,
                     pi.bankAccountId ?? pi.cashboxId,
                   );
                 }}
@@ -1310,12 +1307,12 @@ function Inner() {
                   ...purchaseInvoiceOptions.map((inv) => {
                     const due =
                       "outstandingAmount" in inv
-                        ? Number(inv.outstandingAmount) || 0
+                        ? purchaseInvoiceEffectiveOutstanding(inv.id)
                         : 0;
                     return {
                       id: inv.id,
                       label: inv.number,
-                      secondary: formatMoney(due, inv.currency, locale),
+                      secondary: formatMoneyExact(due, inv.currency, locale),
                       keywords: inv.number,
                     };
                   }),
@@ -1382,7 +1379,7 @@ function Inner() {
         {voidVoucher ? (
           <div className="flex flex-col gap-2 text-[13px]">
             <p className="font-bold text-[var(--am-text-primary)]" dir="ltr">
-              {voidVoucher.number} · {formatMoney(voidVoucher.amount, voidVoucher.currency, locale)}
+              {voidVoucher.number} · {formatMoneyExact(voidVoucher.amount, voidVoucher.currency, locale)}
             </p>
             <p className="leading-relaxed text-[var(--am-text-secondary)]">{tfh(locale, "fh.vd.voidBody")}</p>
           </div>

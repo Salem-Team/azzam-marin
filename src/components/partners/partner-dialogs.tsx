@@ -6,6 +6,7 @@ import { CheckCircle2, CircleAlert, Trash2 } from "lucide-react";
 
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
+import { EntitySelect } from "@/components/forms/entity-select";
 import { useToast } from "@/components/ui/toast";
 import { partnerErrorMessage, tp, type PartnersKey } from "@/i18n/partners";
 import { todayIsoDate } from "@/lib/browser-entity-store";
@@ -548,7 +549,10 @@ function ContributionDialog({
           />
         </Field>
         <Field label={tp(locale, "ptr.f.treasury")}>
-          <SearchableEntitySelect
+          <EntitySelect
+            quickCreate="cashbox"
+            quickCreateCurrency={currency}
+            quickCreateValue={(r) => `cb:${r.id}`}
             className={fieldClass}
             label={tp(locale, "ptr.f.treasury")}
             value={treasury}
@@ -754,7 +758,10 @@ function WithdrawalDialog({
           />
         </Field>
         <Field label={tp(locale, "ptr.f.treasury")}>
-          <SearchableEntitySelect
+          <EntitySelect
+            quickCreate="cashbox"
+            quickCreateCurrency={currency}
+            quickCreateValue={(r) => `cb:${r.id}`}
             className={fieldClass}
             label={tp(locale, "ptr.f.treasury")}
             value={treasury}

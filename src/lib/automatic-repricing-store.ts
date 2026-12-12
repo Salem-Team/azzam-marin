@@ -36,6 +36,7 @@ import type {
   PriceListItem,
   PricingCurrency,
 } from "@/types/pricing";
+import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:auto-reprice-rules:v1";
 
@@ -689,74 +690,77 @@ export function applyAutoReprice(
   ruleId: string,
   opts?: { itemIds?: readonly string[] },
 ): AutoRepricePreviewLineExt[] {
-  ensureHydrated();
-  const rule = getAutoRepriceRule(ruleId);
-  if (!rule) throw new Error("rule-not-found");
-  if (!rule.active) throw new Error("rule-inactive");
-  const preview = dryRunAutoReprice(ruleId, opts);
-  const toApply = opts?.itemIds?.length
-    ? preview
-    : preview.filter((l) => l.status === "change");
-  const list = getPriceListById(rule.priceListId);
-  if (!list) throw new Error("list-not-found");
-  const fx = getLatestExchangeRate();
-
-  for (const line of toApply) {
-    const existing = list.items.find((i) => i.itemId === line.itemId);
-    setPriceListItemPrice(
-      rule.priceListId,
-      line.itemId,
-      line.proposedPrice,
-      line.currency,
-      existing?.effectiveFrom ?? todayIsoDate(),
-      existing?.effectiveTo ?? null,
-      {
-        historySource: "auto_reprice",
-        historySourceRef: rule.id,
-        reason: line.reasonEn,
-        summaryEn: `Auto reprice: ${line.itemCode} ${line.previousPrice} → ${line.proposedPrice} (${line.reasonEn})`,
-        summaryAr: `إعادة تسعير تلقائي: ${line.itemCode} ${line.previousPrice} → ${line.proposedPrice}`,
-      },
-    );
-  }
-
-  if (
-    rule.ruleType === "fx_linked" &&
-    rule.currency === "EGP" &&
-    rule.syncCatalogEgp &&
-    fx &&
-    toApply.length > 0
-  ) {
-    syncCatalogSellEgpFromApprovedFx({
-      itemIds: toApply.map((l) => l.itemId),
-      egpPerUsd: fx.egpPerUsd,
-      reasonEn: `Catalog sell EGP synced after auto reprice ${rule.nameEn}`,
-      reasonAr: `مزامنة سعر البيع بالجنيه بعد إعادة التسعير ${rule.nameAr}`,
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const rule = getAutoRepriceRule(ruleId);
+    if (!rule) throw new Error("rule-not-found");
+    if (!rule.active) throw new Error("rule-inactive");
+    const preview = dryRunAutoReprice(ruleId, opts);
+    const toApply = opts?.itemIds?.length
+      ? preview
+      : preview.filter((l) => l.status === "change");
+    const list = getPriceListById(rule.priceListId);
+    if (!list) throw new Error("list-not-found");
+    const fx = getLatestExchangeRate();
+  
+    for (const line of toApply) {
+      const existing = list.items.find((i) => i.itemId === line.itemId);
+      setPriceListItemPrice(
+        rule.priceListId,
+        line.itemId,
+        line.proposedPrice,
+        line.currency,
+        existing?.effectiveFrom ?? todayIsoDate(),
+        existing?.effectiveTo ?? null,
+        {
+          historySource: "auto_reprice",
+          historySourceRef: rule.id,
+          reason: line.reasonEn,
+          summaryEn: `Auto reprice: ${line.itemCode} ${line.previousPrice} → ${line.proposedPrice} (${line.reasonEn})`,
+          summaryAr: `إعادة تسعير تلقائي: ${line.itemCode} ${line.previousPrice} → ${line.proposedPrice}`,
+        },
+      );
+    }
+  
+    if (
+      rule.ruleType === "fx_linked" &&
+      rule.currency === "EGP" &&
+      rule.syncCatalogEgp &&
+      fx &&
+      toApply.length > 0
+    ) {
+      syncCatalogSellEgpFromApprovedFx({
+        itemIds: toApply.map((l) => l.itemId),
+        egpPerUsd: fx.egpPerUsd,
+        reasonEn: `Catalog sell EGP synced after auto reprice ${rule.nameEn}`,
+        reasonAr: `مزامنة سعر البيع بالجنيه بعد إعادة التسعير ${rule.nameAr}`,
+      });
+    }
+  
+    logClientActivity({
+      entityType: "auto_reprice_rule",
+      entityId: rule.id,
+      action: "apply",
+      summaryEn: `Auto reprice applied: ${rule.nameEn} (${toApply.length} lines)`,
+      summaryAr: `تم تطبيق إعادة التسعير: ${rule.nameAr} (${toApply.length} سطر)`,
+      actor: currentActivityActor(),
+      createdAt: activityTimestampIso(),
+      detailAfter: JSON.stringify({
+        priceListId: rule.priceListId,
+        fxEgpPerUsd: fx?.egpPerUsd ?? null,
+        fxEffectiveDate: fx?.effectiveDate ?? null,
+        lines: toApply.map((l) => ({
+          itemId: l.itemId,
+          from: l.previousPrice,
+          to: l.proposedPrice,
+          currency: l.currency,
+        })),
+      }),
     });
-  }
-
-  logClientActivity({
-    entityType: "auto_reprice_rule",
-    entityId: rule.id,
-    action: "apply",
-    summaryEn: `Auto reprice applied: ${rule.nameEn} (${toApply.length} lines)`,
-    summaryAr: `تم تطبيق إعادة التسعير: ${rule.nameAr} (${toApply.length} سطر)`,
-    actor: currentActivityActor(),
-    createdAt: activityTimestampIso(),
-    detailAfter: JSON.stringify({
-      priceListId: rule.priceListId,
-      fxEgpPerUsd: fx?.egpPerUsd ?? null,
-      fxEffectiveDate: fx?.effectiveDate ?? null,
-      lines: toApply.map((l) => ({
-        itemId: l.itemId,
-        from: l.previousPrice,
-        to: l.proposedPrice,
-        currency: l.currency,
-      })),
-    }),
+  
+    return toApply;
   });
-
-  return toApply;
 }
 
 /** Active fx_linked rules — used after FX update confirmation (never silent). */
@@ -781,3 +785,11 @@ export function __resetAutomaticRepricingStoreForTests(
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

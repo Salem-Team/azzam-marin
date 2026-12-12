@@ -94,6 +94,7 @@ const EN = {
 
   "sh.kind.invoice": "Purchase invoice",
   "sh.kind.payment": "Payment",
+  "sh.kind.return": "Purchase return",
   "sh.kind.order": "Purchase (no invoice)",
 
   "sh.toast.created": "Supplier created",
@@ -196,7 +197,7 @@ const EN = {
   "sh.d.stmt.opening": "Opening balance",
   "sh.d.stmt.closing": "Closing balance",
   "sh.d.stmt.purchases": "Purchases",
-  "sh.d.stmt.payments": "Payments",
+  "sh.d.stmt.payments": "Payments & returns",
   "sh.d.stmt.balance": "Balance due",
   "sh.d.stmt.date": "Date",
   "sh.d.stmt.document": "Document",
@@ -399,6 +400,7 @@ const AR: Record<SuppliersHubKey, string> = {
 
   "sh.kind.invoice": "فاتورة مشتريات",
   "sh.kind.payment": "سند صرف",
+  "sh.kind.return": "مرتجع مشتريات",
   "sh.kind.order": "مشتريات بدون فاتورة",
 
   "sh.toast.created": "تم إنشاء المورد",
@@ -500,7 +502,7 @@ const AR: Record<SuppliersHubKey, string> = {
   "sh.d.stmt.opening": "الرصيد الافتتاحي",
   "sh.d.stmt.closing": "الرصيد الختامي",
   "sh.d.stmt.purchases": "المشتريات",
-  "sh.d.stmt.payments": "المدفوعات",
+  "sh.d.stmt.payments": "المدفوعات والمرتجعات",
   "sh.d.stmt.balance": "الرصيد المستحق",
   "sh.d.stmt.date": "التاريخ",
   "sh.d.stmt.document": "المستند",

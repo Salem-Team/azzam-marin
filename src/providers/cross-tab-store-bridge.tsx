@@ -4,6 +4,15 @@ import { useEffect, useState } from "react";
 import { RefreshCw, TriangleAlert } from "lucide-react";
 
 import {
+  EXPENSE_TYPES_STORAGE_KEY,
+  EXPENSES_STORAGE_KEY,
+  reloadExpensesFromStorage,
+} from "@/lib/expenses-store";
+import {
+  PURCHASE_RETURNS_STORAGE_KEY,
+  reloadPurchaseReturnsFromStorage,
+} from "@/lib/purchase-returns-store";
+import {
   GOODS_RECEIPTS_STORAGE_KEY,
   reloadGoodsReceiptsFromStorage,
 } from "@/lib/goods-receipts-store";
@@ -45,6 +54,9 @@ const RELOADERS: Record<string, () => void> = {
   [PURCHASE_INVOICES_STORAGE_KEY]: reloadPurchaseInvoicesFromStorage,
   [SALES_INVOICES_STORAGE_KEY]: reloadSalesInvoicesFromStorage,
   [RECEIPTS_PAYMENTS_STORAGE_KEY]: reloadReceiptsPaymentsFromStorage,
+  [EXPENSES_STORAGE_KEY]: reloadExpensesFromStorage,
+  [EXPENSE_TYPES_STORAGE_KEY]: reloadExpensesFromStorage,
+  [PURCHASE_RETURNS_STORAGE_KEY]: reloadPurchaseReturnsFromStorage,
 };
 
 /**

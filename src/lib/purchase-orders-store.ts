@@ -29,6 +29,7 @@ import type {
   PurchaseOrderRecord,
   PurchaseOrderStatus,
 } from "@/types/purchase-order";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 export const PURCHASE_ORDERS_STORAGE_KEY = "azzam-marine:purchase-orders:v1";
 const STORAGE_KEY = PURCHASE_ORDERS_STORAGE_KEY;
@@ -771,3 +772,5 @@ export function __resetPurchaseOrdersStoreForTests(
   }
   emit();
 }
+
+registerStorageReloader(PURCHASE_ORDERS_STORAGE_KEY, reloadPurchaseOrdersFromStorage); // AM-52

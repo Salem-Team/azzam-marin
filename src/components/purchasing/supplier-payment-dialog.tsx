@@ -28,6 +28,7 @@ import {
   createReceiptPayment,
   pickFundedTreasuryAccount,
   postReceiptPayment,
+  purchaseInvoiceEffectiveOutstanding,
   ReceiptPaymentError,
   useReceiptsPayments,
 } from "@/lib/receipts-payments-store";
@@ -61,17 +62,18 @@ function initialFunding(invoice: PurchaseInvoiceRecord): {
   const picked = pickFundedTreasuryAccount({
     funding: nextFunding,
     currency: current.currency,
-    amount: current.outstandingAmount,
+    amount: purchaseInvoiceEffectiveOutstanding(current.id),
     preferId: prefer,
   });
   return {
     funding: nextFunding,
     cashboxId: picked.cashboxId,
     bankAccountId: picked.bankAccountId,
-    amount:
-      current.outstandingAmount > 0.009
-        ? String(current.outstandingAmount)
-        : "",
+    amount: (() => {
+      // FIFO share of unlinked payments already settles part of it (D2).
+      const open = purchaseInvoiceEffectiveOutstanding(current.id);
+      return open > 0.009 ? String(open) : "";
+    })(),
   };
 }
 
@@ -108,6 +110,8 @@ function SupplierPaymentDialogInner({
   onClose: () => void;
   onPosted?: (voucher: ReceiptPaymentRecord) => void;
 }) {
+  // Reads the invoice + voucher stores by id in render (effective outstanding).
+  "use no memo";
   const { locale } = useLocale();
   const toast = useToast();
   const cashboxes = useCashboxes();
@@ -126,7 +130,7 @@ function SupplierPaymentDialogInner({
     null,
   );
 
-  const outstanding = liveInvoice.outstandingAmount;
+  const outstanding = purchaseInvoiceEffectiveOutstanding(liveInvoice.id);
   const currency = liveInvoice.currency;
   const supplier = getSupplierById(liveInvoice.supplierId);
 
@@ -210,8 +214,7 @@ function SupplierPaymentDialogInner({
       setLastPosted(posted);
       onPosted?.(posted);
 
-      const remaining =
-        getPurchaseInvoiceById(liveInvoice.id)?.outstandingAmount ?? 0;
+      const remaining = purchaseInvoiceEffectiveOutstanding(liveInvoice.id);
       toast.push(
         tif(locale, "pi.pay.success").replace("{number}", posted.number),
         "success",

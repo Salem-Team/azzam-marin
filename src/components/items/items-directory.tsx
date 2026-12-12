@@ -82,13 +82,13 @@ import {
 } from "@/lib/items/item-form-options";
 import {
   createItem,
-  deleteItem,
   getLastItemPersistError,
   setItemsStatus,
   updateItem,
   useItems,
   useItemsHydrated,
 } from "@/lib/items-store";
+import { deleteItemChecked, itemDeleteBlocker } from "@/lib/item-delete";
 import { itemDetailsHref } from "@/lib/record-routes";
 import { getCountryLabel } from "@/lib/world-countries";
 import { useLocale } from "@/providers/locale-provider";
@@ -100,6 +100,8 @@ import type {
   ItemTypeId,
   StockLevelFilterId,
 } from "@/types/catalog";
+import { downloadCsvFile } from "@/lib/download-blob";
+import { todayIsoDate } from "@/lib/browser-entity-store";
 
 const PAGE_SIZES = [10, 25, 50] as const;
 
@@ -427,14 +429,8 @@ function ItemsDirectoryInner() {
       selectedIds.size > 0
         ? filtered.filter((item) => selectedIds.has(item.id))
         : filtered;
-    const csv = exportItemsCsv(source, locale);
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `azzam-marine-items-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    // FE-06: UTF-8 BOM so Excel reads Arabic names; local-day filename.
+    downloadCsvFile(exportItemsCsv(source, locale), `azzam-marine-items-${todayIsoDate()}.csv`);
     toast.push(tc(locale, "items.exportSuccess"));
   }
 
@@ -468,7 +464,12 @@ function ItemsDirectoryInner() {
     setDeleteSubmitting(true);
     try {
       const id = deletingItem.id;
-      const ok = deleteItem(id);
+      const blocker = itemDeleteBlocker(id);
+      if (blocker) {
+        toast.push(tc(locale, `items.deleteBlocked.${blocker}` as CatalogKey), "error");
+        return;
+      }
+      const ok = deleteItemChecked(id);
       if (!ok || getLastItemPersistError()) {
         toast.push(tc(locale, "items.form.saveError"), "error");
         return;

@@ -15,6 +15,7 @@ import {
   nowIso,
   saveJsonRecords,
   scheduleStoreEmit,
+  retirePrefixedId,
 } from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import type {
@@ -24,6 +25,7 @@ import type {
   SmartAlertScope,
   SmartAlertType,
 } from "@/types/smart-alert";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 export const ALERT_RULES_STORAGE_KEY = "azzam-marine:smart-alert-rules:v1";
 
@@ -407,6 +409,7 @@ export function deleteAlertRule(id: string): void {
   const existing = rules.find((r) => r.id === id);
   if (!existing) return;
   rules = rules.filter((r) => r.id !== id);
+  retirePrefixedId(existing.id, existing.code); // AM-12
   persist();
   emit();
   logRule(existing, "delete", `Deleted alert rule ${existing.code}`, `حذف قاعدة تنبيه ${existing.code}`);
@@ -444,3 +447,11 @@ export function __resetAlertRulesForTests(next?: SmartAlertRuleRecord[]): void {
   hydrated = true;
   hydrateScheduled = false;
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(ALERT_RULES_STORAGE_KEY, reloadFromStorageForTransaction);

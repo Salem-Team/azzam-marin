@@ -30,6 +30,7 @@ import {
   getReceiptPaymentById,
   listReceiptsPayments,
   postReceiptPayment,
+  __discardUnpostedSettlementDraft,
   ReceiptPaymentError,
   voidReceiptPayment,
 } from "@/lib/receipts-payments-store";
@@ -53,6 +54,7 @@ import type {
   SalesInvoiceStatus,
   SalesPaymentMethod,
 } from "@/types/sales";
+import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 
 export const SALES_INVOICES_STORAGE_KEY = "azzam-marine:sales-invoices:v1";
 const STORAGE_KEY = SALES_INVOICES_STORAGE_KEY;
@@ -446,14 +448,14 @@ function resolveSettlementFunding(
   if (method === "credit") return null;
   if (method === "cash") {
     const boxes = listCashboxes().filter((c) => c.status === "active");
-    const match =
-      boxes.find((c) => c.currency === currency) ?? boxes[0] ?? null;
+    // Same currency only: a box in another currency always failed at post with
+    // currency-mismatch and left an orphan draft receipt (AM-34).
+    const match = boxes.find((c) => c.currency === currency) ?? null;
     if (!match) return null;
     return { funding: "cashbox", cashboxId: match.id, bankAccountId: "" };
   }
   const banks = listBankAccounts().filter((b) => b.status === "active");
-  const match =
-    banks.find((b) => b.currency === currency) ?? banks[0] ?? null;
+  const match = banks.find((b) => b.currency === currency) ?? null;
   if (!match) return null;
   return { funding: "bank", cashboxId: "", bankAccountId: match.id };
 }
@@ -514,8 +516,13 @@ function settlePostedInvoice(invoice: SalesInvoiceRecord): string | null {
     notes: `Settlement for sales invoice ${invoice.number}`,
     /** Bind to this invoice so FIFO AR aging does not steal from open credit invoices. */
     salesInvoiceId: invoice.id,
-  });
-  postReceiptPayment(draft.id);
+  }, { invoiceSettlement: true });
+  try {
+    postReceiptPayment(draft.id, { invoiceSettlement: true });
+  } catch (err) {
+    __discardUnpostedSettlementDraft(draft.id);
+    throw err;
+  }
   return draft.id;
 }
 
@@ -563,137 +570,140 @@ export function updateSalesInvoice(
  * Snapshot+restore on failure. Duplicate post is a no-op success.
  */
 export function postSalesInvoice(id: string): SalesInvoiceRecord {
-  ensureHydrated();
-  const existing = getSalesInvoiceById(id);
-  if (!existing) throw new SalesInvoiceError("not-found");
-  if (existing.status === "cancelled") {
-    throw new SalesInvoiceError("cancelled");
-  }
-  if (existing.lines.length === 0) throw new SalesInvoiceError("no-lines");
-
-  const needsSettlement =
-    existing.paymentMethod === "cash" ||
-    existing.paymentMethod === "bank_transfer";
-
-  /**
-   * Resume path: already posted but cash/bank settlement missing after an
-   * interrupted prior attempt — complete settlement without re-issuing stock
-   * (issueStock is idempotent via operationId).
-   */
-  if (
-    existing.status === "posted" &&
-    needsSettlement &&
-    !existing.settlementReceiptId
-  ) {
-    if (!resolveSettlementFunding(existing.paymentMethod, existing.currency)) {
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = getSalesInvoiceById(id);
+    if (!existing) throw new SalesInvoiceError("not-found");
+    if (existing.status === "cancelled") {
+      throw new SalesInvoiceError("cancelled");
+    }
+    if (existing.lines.length === 0) throw new SalesInvoiceError("no-lines");
+  
+    const needsSettlement =
+      existing.paymentMethod === "cash" ||
+      existing.paymentMethod === "bank_transfer";
+  
+    /**
+     * Resume path: already posted but cash/bank settlement missing after an
+     * interrupted prior attempt — complete settlement without re-issuing stock
+     * (issueStock is idempotent via operationId).
+     */
+    if (
+      existing.status === "posted" &&
+      needsSettlement &&
+      !existing.settlementReceiptId
+    ) {
+      if (!resolveSettlementFunding(existing.paymentMethod, existing.currency)) {
+        throw new SalesInvoiceError("settlement-funding-missing");
+      }
+      const settlementReceiptId = settlePostedInvoice(existing);
+      const resumed: SalesInvoiceRecord = {
+        ...existing,
+        settlementReceiptId,
+        updatedAt: nowIso(),
+      };
+      invoices = invoices.map((i) => (i.id === existing.id ? resumed : i));
+      persist();
+      emit();
+      return resumed;
+    }
+  
+    if (existing.status === "posted") return existing;
+  
+    const gate = salesInvoiceApprovalGate(existing);
+    if (gate.status === "required" || gate.status === "rejected") {
+      throw new SalesInvoiceError("approval-required");
+    }
+    if (gate.status === "pending") {
+      throw new SalesInvoiceError("approval-pending");
+    }
+  
+    const wh = getWarehouseById(existing.warehouseId);
+    if (!wh || wh.status !== "active") {
+      throw new SalesInvoiceError("warehouse-inactive");
+    }
+  
+    if (
+      needsSettlement &&
+      !resolveSettlementFunding(existing.paymentMethod, existing.currency)
+    ) {
       throw new SalesInvoiceError("settlement-funding-missing");
     }
-    const settlementReceiptId = settlePostedInvoice(existing);
-    const resumed: SalesInvoiceRecord = {
+  
+    const snap = captureInventoryStockState();
+    const now = nowIso();
+    /** Promote to posted before settlement so receipt linking sees a posted invoice. */
+    let posted: SalesInvoiceRecord = {
       ...existing,
-      settlementReceiptId,
-      updatedAt: nowIso(),
-    };
-    invoices = invoices.map((i) => (i.id === existing.id ? resumed : i));
-    persist();
-    emit();
-    return resumed;
-  }
-
-  if (existing.status === "posted") return existing;
-
-  const gate = salesInvoiceApprovalGate(existing);
-  if (gate.status === "required" || gate.status === "rejected") {
-    throw new SalesInvoiceError("approval-required");
-  }
-  if (gate.status === "pending") {
-    throw new SalesInvoiceError("approval-pending");
-  }
-
-  const wh = getWarehouseById(existing.warehouseId);
-  if (!wh || wh.status !== "active") {
-    throw new SalesInvoiceError("warehouse-inactive");
-  }
-
-  if (
-    needsSettlement &&
-    !resolveSettlementFunding(existing.paymentMethod, existing.currency)
-  ) {
-    throw new SalesInvoiceError("settlement-funding-missing");
-  }
-
-  const snap = captureInventoryStockState();
-  const now = nowIso();
-  /** Promote to posted before settlement so receipt linking sees a posted invoice. */
-  let posted: SalesInvoiceRecord = {
-    ...existing,
-    status: "posted",
-    stockPostedAt: now,
-    settlementReceiptId: existing.settlementReceiptId ?? null,
-    updatedAt: now,
-  };
-  invoices = invoices.map((i) => (i.id === existing.id ? posted : i));
-  persist();
-
-  let settlementReceiptId: string | null = posted.settlementReceiptId ?? null;
-  try {
-    for (const line of existing.lines) {
-      issueStock({
-        warehouseId: existing.warehouseId,
-        itemId: line.itemId,
-        qty: line.quantity,
-        reason: `Sales invoice ${existing.number}`,
-        referenceType: "sales-invoice",
-        referenceId: existing.id,
-        operationId: `sales-invoice:${existing.id}:issue:${line.itemId}`,
-        skipActivity: true,
-      });
-    }
-    settlementReceiptId = settlePostedInvoice(posted);
-    posted = {
-      ...posted,
-      settlementReceiptId,
-      updatedAt: nowIso(),
+      status: "posted",
+      stockPostedAt: now,
+      settlementReceiptId: existing.settlementReceiptId ?? null,
+      updatedAt: now,
     };
     invoices = invoices.map((i) => (i.id === existing.id ? posted : i));
     persist();
-  } catch (err) {
-    restoreInventoryStockState(snap);
-    if (settlementReceiptId) {
-      try {
-        voidReceiptPayment(settlementReceiptId);
-      } catch {
-        /* best-effort */
+  
+    let settlementReceiptId: string | null = posted.settlementReceiptId ?? null;
+    try {
+      for (const line of existing.lines) {
+        issueStock({
+          warehouseId: existing.warehouseId,
+          itemId: line.itemId,
+          qty: line.quantity,
+          reason: `Sales invoice ${existing.number}`,
+          referenceType: "sales-invoice",
+          referenceId: existing.id,
+          operationId: `sales-invoice:${existing.id}:issue:${line.itemId}`,
+          skipActivity: true,
+        });
       }
-      settlementReceiptId = null;
+      settlementReceiptId = settlePostedInvoice(posted);
+      posted = {
+        ...posted,
+        settlementReceiptId,
+        updatedAt: nowIso(),
+      };
+      invoices = invoices.map((i) => (i.id === existing.id ? posted : i));
+      persist();
+    } catch (err) {
+      restoreInventoryStockState(snap);
+      if (settlementReceiptId) {
+        try {
+          voidReceiptPayment(settlementReceiptId);
+        } catch {
+          /* best-effort */
+        }
+        settlementReceiptId = null;
+      }
+      invoices = invoices.map((i) => (i.id === existing.id ? existing : i));
+      persist();
+      emit();
+      if (err instanceof StockError) {
+        throw new SalesInvoiceError(err.code);
+      }
+      if (err instanceof SalesInvoiceError) throw err;
+      throw err;
     }
-    invoices = invoices.map((i) => (i.id === existing.id ? existing : i));
-    persist();
+  
     emit();
-    if (err instanceof StockError) {
-      throw new SalesInvoiceError(err.code);
+    try {
+      logClientActivity({
+        entityType: "sales-invoice",
+        entityId: posted.id,
+        action: "post",
+        summaryEn: settlementReceiptId
+          ? `Posted sales invoice ${posted.number} — stock issued + settlement receipt`
+          : `Posted sales invoice ${posted.number} — stock issued (credit)`,
+        summaryAr: settlementReceiptId
+          ? `ترحيل فاتورة بيع ${posted.number} — صرف مخزون + سند قبض`
+          : `ترحيل فاتورة بيع ${posted.number} — صرف مخزون (آجل)`,
+      });
+    } catch {
+      /* ignore */
     }
-    if (err instanceof SalesInvoiceError) throw err;
-    throw err;
-  }
-
-  emit();
-  try {
-    logClientActivity({
-      entityType: "sales-invoice",
-      entityId: posted.id,
-      action: "post",
-      summaryEn: settlementReceiptId
-        ? `Posted sales invoice ${posted.number} — stock issued + settlement receipt`
-        : `Posted sales invoice ${posted.number} — stock issued (credit)`,
-      summaryAr: settlementReceiptId
-        ? `ترحيل فاتورة بيع ${posted.number} — صرف مخزون + سند قبض`
-        : `ترحيل فاتورة بيع ${posted.number} — صرف مخزون (آجل)`,
-    });
-  } catch {
-    /* ignore */
-  }
-  return posted;
+    return posted;
+  });
 }
 
 /**
@@ -725,92 +735,95 @@ export function salesInvoiceCancelBlockers(invoice: SalesInvoiceRecord): {
 }
 
 export function cancelSalesInvoice(id: string): SalesInvoiceRecord {
-  ensureHydrated();
-  const existing = getSalesInvoiceById(id);
-  if (!existing) throw new SalesInvoiceError("not-found");
-  if (existing.status === "cancelled") return existing;
-
-  if (existing.status === "draft") {
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = getSalesInvoiceById(id);
+    if (!existing) throw new SalesInvoiceError("not-found");
+    if (existing.status === "cancelled") return existing;
+  
+    if (existing.status === "draft") {
+      const cancelled: SalesInvoiceRecord = {
+        ...existing,
+        status: "cancelled",
+        updatedAt: nowIso(),
+      };
+      invoices = invoices.map((i) => (i.id === existing.id ? cancelled : i));
+      persist();
+      emit();
+      return cancelled;
+    }
+  
+    // AM-02 / AM-03 (RT-05): refuse while other documents depend on the
+    // invoice. CD-01 (forbid vs convert to credit) is open; forbid is the safe
+    // default — nothing changes, so stock and AR cannot be counted twice.
+    const blocked = salesInvoiceCancelBlockers(existing);
+    if (blocked.returns.length > 0) {
+      throw new SalesInvoiceError("cancel-has-returns");
+    }
+    if (blocked.receipts.length > 0) {
+      throw new SalesInvoiceError("cancel-has-receipts");
+    }
+  
+    // posted → reverse settlement first (fail closed), then stock.
+    // Swallowing void failure previously left cancelled SI + orphan posted receipt.
+    if (existing.settlementReceiptId) {
+      try {
+        voidReceiptPayment(existing.settlementReceiptId);
+      } catch (err) {
+        if (err instanceof ReceiptPaymentError) {
+          throw new SalesInvoiceError(`settlement-void-${err.code}`);
+        }
+        throw err;
+      }
+    }
+  
+    const snap = captureInventoryStockState();
+    try {
+      for (const line of existing.lines) {
+        receiveStock({
+          warehouseId: existing.warehouseId,
+          itemId: line.itemId,
+          qty: line.quantity,
+          reason: `Cancel sales invoice ${existing.number}`,
+          referenceType: "sales-invoice-cancel",
+          referenceId: existing.id,
+          operationId: `sales-invoice:${existing.id}:cancel:${line.itemId}`,
+          skipActivity: true,
+        });
+      }
+    } catch (err) {
+      restoreInventoryStockState(snap);
+      if (err instanceof StockError) {
+        throw new SalesInvoiceError(err.code);
+      }
+      throw err;
+    }
+  
+    const now = nowIso();
     const cancelled: SalesInvoiceRecord = {
       ...existing,
       status: "cancelled",
-      updatedAt: nowIso(),
+      stockReversedAt: now,
+      settlementReceiptId: null,
+      updatedAt: now,
     };
     invoices = invoices.map((i) => (i.id === existing.id ? cancelled : i));
     persist();
     emit();
-    return cancelled;
-  }
-
-  // AM-02 / AM-03 (RT-05): refuse while other documents depend on the
-  // invoice. CD-01 (forbid vs convert to credit) is open; forbid is the safe
-  // default — nothing changes, so stock and AR cannot be counted twice.
-  const blocked = salesInvoiceCancelBlockers(existing);
-  if (blocked.returns.length > 0) {
-    throw new SalesInvoiceError("cancel-has-returns");
-  }
-  if (blocked.receipts.length > 0) {
-    throw new SalesInvoiceError("cancel-has-receipts");
-  }
-
-  // posted → reverse settlement first (fail closed), then stock.
-  // Swallowing void failure previously left cancelled SI + orphan posted receipt.
-  if (existing.settlementReceiptId) {
     try {
-      voidReceiptPayment(existing.settlementReceiptId);
-    } catch (err) {
-      if (err instanceof ReceiptPaymentError) {
-        throw new SalesInvoiceError(`settlement-void-${err.code}`);
-      }
-      throw err;
-    }
-  }
-
-  const snap = captureInventoryStockState();
-  try {
-    for (const line of existing.lines) {
-      receiveStock({
-        warehouseId: existing.warehouseId,
-        itemId: line.itemId,
-        qty: line.quantity,
-        reason: `Cancel sales invoice ${existing.number}`,
-        referenceType: "sales-invoice-cancel",
-        referenceId: existing.id,
-        operationId: `sales-invoice:${existing.id}:cancel:${line.itemId}`,
-        skipActivity: true,
+      logClientActivity({
+        entityType: "sales-invoice",
+        entityId: cancelled.id,
+        action: "cancel",
+        summaryEn: `Cancelled sales invoice ${cancelled.number} — stock reversed`,
+        summaryAr: `إلغاء فاتورة بيع ${cancelled.number} — عكس المخزون`,
       });
+    } catch {
+      /* ignore */
     }
-  } catch (err) {
-    restoreInventoryStockState(snap);
-    if (err instanceof StockError) {
-      throw new SalesInvoiceError(err.code);
-    }
-    throw err;
-  }
-
-  const now = nowIso();
-  const cancelled: SalesInvoiceRecord = {
-    ...existing,
-    status: "cancelled",
-    stockReversedAt: now,
-    settlementReceiptId: null,
-    updatedAt: now,
-  };
-  invoices = invoices.map((i) => (i.id === existing.id ? cancelled : i));
-  persist();
-  emit();
-  try {
-    logClientActivity({
-      entityType: "sales-invoice",
-      entityId: cancelled.id,
-      action: "cancel",
-      summaryEn: `Cancelled sales invoice ${cancelled.number} — stock reversed`,
-      summaryAr: `إلغاء فاتورة بيع ${cancelled.number} — عكس المخزون`,
-    });
-  } catch {
-    /* ignore */
-  }
-  return cancelled;
+    return cancelled;
+  });
 }
 
 /**
@@ -851,3 +864,5 @@ export function __resetSalesInvoicesStoreForTests(
   if (canUseBrowserStorage()) persist();
   emit();
 }
+
+registerStorageReloader(SALES_INVOICES_STORAGE_KEY, reloadSalesInvoicesFromStorage); // AM-52

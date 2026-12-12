@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -40,6 +40,37 @@ interface RecordTableRowProps {
   children: ReactNode;
 }
 
+/** Controls inside a row that keep their own click behaviour. */
+const ROW_IGNORE_SELECTOR =
+  "a,button,input,select,textarea,label,summary,[role=button],[role=checkbox],[role=menuitem],[role=switch],[role=tab],[contenteditable=true],[data-row-ignore]";
+
+/**
+ * FE-01: the stretched link's overlay was confined to the first cell (that
+ * cell is `position: relative` in most lists), so clicks elsewhere on a
+ * `cursor:pointer` row did nothing. Forward any plain row click to the row's
+ * record link — modifier keys pass through (Ctrl/⌘-click opens a new tab).
+ */
+function forwardRowClick(event: MouseEvent<HTMLTableRowElement>): void {
+  if (event.defaultPrevented || event.button !== 0) return;
+  const target = event.target as Element | null;
+  if (!target || target.closest(ROW_IGNORE_SELECTOR)) return;
+  // Selecting text in a cell must not navigate away.
+  if (typeof window !== "undefined" && window.getSelection()?.toString()) return;
+  const link = event.currentTarget.querySelector<HTMLAnchorElement>("a.am-stretched-link");
+  if (!link) return;
+  link.dispatchEvent(
+    new globalThis.MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      button: 0,
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+      shiftKey: event.shiftKey,
+      altKey: event.altKey,
+    }),
+  );
+}
+
 /**
  * Navigable table row chrome. Place a `StretchedRecordLink` in one cell so the
  * entire row is clickable / keyboard-activatable without nested buttons.
@@ -48,6 +79,7 @@ interface RecordTableRowProps {
 export function RecordTableRow({ className, children }: RecordTableRowProps) {
   return (
     <tr
+      onClick={forwardRowClick}
       className={cn(
         "am-record-row relative border-t border-[var(--am-border-default)]",
         "am-transition-colors hover:bg-[var(--am-surface-page)]",

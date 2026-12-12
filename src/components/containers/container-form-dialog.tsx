@@ -31,6 +31,7 @@ import {
 } from "@/components/containers/containers-shared";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
+import { EntitySelect } from "@/components/forms/entity-select";
 import { useToast } from "@/components/ui/toast";
 import { useStaleFormGuard } from "@/hooks/use-stale-form-guard";
 import { containersErrorMessage, tcn } from "@/i18n/containers-hub";
@@ -505,7 +506,8 @@ function FormBody({ editing, onClose, onSaved }: ContainerFormDialogProps) {
           <SectionCard step={1} icon={Building2} title={tcn(locale, "cnt.f.s.party")}>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={tcn(locale, "cnt.f.supplier")} required>
-                <SearchableEntitySelect
+                <EntitySelect
+                  quickCreate="supplier"
                   value={draft.supplierId}
                   onChange={(id) => {
                     setConfirmDiscard(false);
@@ -706,7 +708,8 @@ function FormBody({ editing, onClose, onSaved }: ContainerFormDialogProps) {
                         <span className="mb-1 block text-[11px] font-bold text-[var(--am-text-secondary)] @[720px]/lines:sr-only">
                           {tcn(locale, "cnt.f.item")} {formatCount(idx + 1, locale)}
                         </span>
-                        <SearchableEntitySelect
+                        <EntitySelect
+                          quickCreate="item"
                           value={l.itemId}
                           onChange={(id) => patchLine(l.key, { itemId: id })}
                           options={itemOptionsFor(l.itemId)}

@@ -26,6 +26,7 @@ import {
   nowIso,
   saveJsonRecords,
   todayIsoDate,
+  retirePrefixedId,
 } from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import type {
@@ -40,6 +41,7 @@ import type {
   ApprovalRuleStatus,
   ApprovalStep,
 } from "@/types/approval-workflow";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const RULES_KEY = "azzam-marine:approval-rules:v1";
 const REQUESTS_KEY = "azzam-marine:approval-requests:v1";
@@ -501,6 +503,7 @@ export function deleteApprovalRule(id: string): void {
   if (!existing) throw new ApprovalError("not-found");
   if (requestsForRule(id).length > 0) throw new ApprovalError("rule-in-use");
   rules = rules.filter((r) => r.id !== id);
+  retirePrefixedId(existing.id, existing.code); // AM-12
   saveJsonRecords(RULES_KEY, rules, normalizeRule);
   emit();
   logRule(existing, "delete", `Deleted approval rule ${existing.code}`, `حذف قاعدة موافقة ${existing.code}`);
@@ -1160,3 +1163,12 @@ export function __resetApprovalsStoreForTests(): void {
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(RULES_KEY, reloadFromStorageForTransaction);
+registerStorageReloader(REQUESTS_KEY, reloadFromStorageForTransaction);

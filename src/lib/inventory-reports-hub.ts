@@ -26,7 +26,7 @@
  * Reads browser-local stores. Frontend projection — not a server ledger.
  */
 
-import type { DateRangeValue } from "@/lib/date-range";
+import { isoDateString, type DateRangeValue } from "@/lib/date-range";
 import { getLatestExchangeRate } from "@/lib/exchange-rates-store";
 import { adjustmentDirectionFromMovement } from "@/lib/inventory-operations";
 import { stockBalanceStatus, type StockBalanceStatus } from "@/lib/inventory-overview";
@@ -308,7 +308,7 @@ export function buildLedger(
     rows.push({
       movementId: m.id,
       createdAt: m.createdAt,
-      date: m.createdAt.slice(0, 10),
+      date: localDay(m.createdAt),
       type: m.type,
       flow: flowOf(m.type, signed),
       itemId: m.itemId,
@@ -372,6 +372,16 @@ export function flowsOf(rows: readonly LedgerRow[]): FlowTotals {
 }
 
 /** Balance at the end of `asOf` (inclusive) from the live balance. */
+/**
+ * Calendar day of a stored ISO instant in the user's local time zone (D8).
+ * `createdAt.slice(0, 10)` is the UTC day: a receipt at 01:00 Cairo time fell
+ * on the previous day. Report ranges are local calendar days (DateRangeFilter).
+ */
+function localDay(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso.slice(0, 10) : isoDateString(d);
+}
+
 function balanceAt(current: number, rows: readonly LedgerRow[], asOf: string): number {
   let q = current;
   for (const r of rows) if (r.date > asOf) q -= r.signed;
@@ -657,7 +667,7 @@ export function buildInventoryHubReport(
     const uv = unitValueFor(item, currency, data.egpPerUsd);
     const value = uv ? round2(b.qty * uv.unit) : null;
     const last = lastByKey.get(keyOf(b.warehouseId, b.itemId)) ?? null;
-    const daysIdle = last ? Math.max(0, dayDiff(last.slice(0, 10), today)) : null;
+    const daysIdle = last ? Math.max(0, dayDiff(localDay(last), today)) : null;
     const bucket = idleBucketOf(daysIdle);
     if (uv) {
       valueSum += value ?? 0;
@@ -741,7 +751,7 @@ export function buildInventoryHubReport(
       outQty: fl.outQty,
       issues: fl.issues,
       lastMovementAt: last,
-      daysIdle: last ? Math.max(0, dayDiff(last.slice(0, 10), today)) : null,
+      daysIdle: last ? Math.max(0, dayDiff(localDay(last), today)) : null,
       turnover: turnoverOf(fl.issues, opening, closing),
       daysCover: coverOf(closing, fl.issues, elapsedDays),
     });
@@ -749,7 +759,7 @@ export function buildInventoryHubReport(
   items.sort((a, b) => (b.value ?? -1) - (a.value ?? -1) || b.qty - a.qty || a.itemCode.localeCompare(b.itemCode));
 
   /* Stocktaking */
-  const sessions = data.sessions.filter((s) => (!wh || s.warehouseId === wh) && s.createdAt.slice(0, 10) >= from && s.createdAt.slice(0, 10) <= to);
+  const sessions = data.sessions.filter((s) => (!wh || s.warehouseId === wh) && localDay(s.createdAt) >= from && localDay(s.createdAt) <= to);
   const counts = sessions.map(countRow).sort((a, b) => b.session.createdAt.localeCompare(a.session.createdAt));
   // Open counts are actionable regardless of when they were created.
   const openCounts = data.sessions
@@ -971,7 +981,7 @@ export function buildInventoryItemReport(
   const last = full[0]?.createdAt ?? null;
   const lastInbound = full.find((r) => r.signed > 0)?.createdAt ?? null;
   const lastIssue = full.find((r) => r.flow === "issue")?.createdAt ?? null;
-  const daysIdle = last ? Math.max(0, dayDiff(last.slice(0, 10), today)) : null;
+  const daysIdle = last ? Math.max(0, dayDiff(localDay(last), today)) : null;
   const inactivity = filters.inactivityDays ?? DEFAULT_INACTIVITY_DAYS;
   const slowClass: SlowMovingClass | null =
     scopeBalances.length === 0 ? null : last == null ? "no_history" : daysIdle != null && daysIdle >= inactivity ? "slow" : inPeriod.length === 0 ? "no_movement_in_period" : "active";

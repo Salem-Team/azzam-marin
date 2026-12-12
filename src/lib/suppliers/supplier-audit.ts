@@ -19,6 +19,7 @@ import {
   currentActivityActor,
 } from "@/lib/activity-actor";
 import type { SupplierDocumentCategory, SupplierStatus } from "@/types/supplier";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 export type SupplierAuditAction =
   | "supplier.create"
@@ -190,3 +191,6 @@ export function __resetSupplierAuditForTests(): void {
   getLocalStorage()?.removeItem(SUPPLIER_AUDIT_KEY);
   emit();
 }
+
+// AM-52: audit is read from storage on demand; listeners just re-read.
+registerStorageReloader(SUPPLIER_AUDIT_KEY, emit);

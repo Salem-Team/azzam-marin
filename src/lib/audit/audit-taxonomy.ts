@@ -11,6 +11,8 @@ import {
   approvalRuleDetailsHref,
   bankAccountDetailsHref,
   cashboxDetailsHref,
+  expenseDetailsHref,
+  purchaseReturnDetailsHref,
   customerDetailsHref,
   fiscalYearDetailsHref,
   goodsReceiptsHref,
@@ -68,6 +70,7 @@ const MODULE_BY_ENTITY: Record<string, AuditModule> = {
   purchase_order: "purchasing",
   "purchase-order": "purchasing",
   "purchase-invoice": "purchasing",
+  "purchase-return": "purchasing",
   purchase_invoice: "purchasing",
   "import-shipment": "purchasing",
   import_shipment: "purchasing",
@@ -88,6 +91,8 @@ const MODULE_BY_ENTITY: Record<string, AuditModule> = {
   "receipt-payment": "finance",
   "supplier-payment": "finance",
   cashbox: "finance",
+  expense: "finance",
+  "expense-type": "finance",
   "bank-account": "finance",
   fiscal_year: "finance",
   fiscal_close: "finance",
@@ -343,6 +348,10 @@ export function auditRecordHref(entityType: string, entityId: string, ctx: Audit
       return receiptPaymentDetailsHref(id);
     case "cashbox":
       return cashboxDetailsHref(id);
+    case "expense":
+      return expenseDetailsHref(id);
+    case "purchase-return":
+      return purchaseReturnDetailsHref(id);
     case "bank-account":
       return bankAccountDetailsHref(id);
     case "fiscal_year":
