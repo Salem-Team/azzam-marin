@@ -139,7 +139,7 @@ td.d{padding-top:3px;font-weight:600}
 .bc svg{max-width:100%;height:40px}
 .f{text-align:center;font-size:9.5px;margin-top:6px}
 </style></head><body>
-<h1>${esc(m.companyName)}</h1>
+${m.companyName ? `<h1>${esc(m.companyName)}</h1>` : ""}
 ${m.companyAddress ? `<div class="sub">${esc(m.companyAddress)}</div>` : ""}
 ${m.companyPhone ? `<div class="sub" dir="ltr">${esc(m.companyPhone)}</div>` : ""}
 ${m.taxId ? `<div class="sub">${esc(m.taxId)}</div>` : ""}

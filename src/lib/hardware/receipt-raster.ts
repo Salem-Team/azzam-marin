@@ -20,9 +20,7 @@ type Op =
 /** Receipt content as drawing ops, in reading order. */
 export function receiptOps(m: ReceiptModel): Op[] {
   const L = m.labels;
-  const ops: Op[] = [
-    { t: "text", text: m.companyName, size: 30, bold: true, align: "center" },
-  ];
+  const ops: Op[] = m.companyName ? [{ t: "text", text: m.companyName, size: 30, bold: true, align: "center" }] : [];
   if (m.companyAddress) ops.push({ t: "text", text: m.companyAddress, size: 20, align: "center" });
   if (m.companyPhone) ops.push({ t: "text", text: m.companyPhone, size: 20, align: "center" });
   if (m.taxId) ops.push({ t: "text", text: m.taxId, size: 20, align: "center" });

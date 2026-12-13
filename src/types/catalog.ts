@@ -121,6 +121,18 @@ export interface ItemFormValues {
   status: ItemStatusId;
 }
 
+export type StockCostKind = "avg" | "last";
+
+/** One manual cost value with the ISO datetime it was entered. */
+export interface StockCostOverride {
+  value: number;
+  at: string;
+}
+
+export type StockCostOverrides = Partial<
+  Record<StockCostKind, Partial<Record<"USD" | "EGP", StockCostOverride>>>
+>;
+
 /** Canonical item master (shared spine for spare parts & sellable engines). */
 export interface CatalogItem {
   id: string;
@@ -168,6 +180,11 @@ export interface CatalogItem {
   sellEgp: number;
   /** DEC-TA3-D03 — optional list prices in foreign currencies (EUR / GBP / TRY). */
   sellPrices?: Partial<Record<"EUR" | "GBP" | "TRY", number>> | null;
+  /**
+   * TA3-SSR — manual average / last purchase cost entered in stock search
+   * (legacy F1 / F2). Wins until a newer purchase invoice is posted.
+   */
+  stockCostOverrides?: StockCostOverrides | null;
   targetMarginPct: number;
   exchangeRate: number;
   exchangeRateSource: ExchangeRateSourceId;

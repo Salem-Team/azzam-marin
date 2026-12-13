@@ -50,6 +50,10 @@ const EN = {
   "pos.key.lastReceipt": "Reprint last receipt",
   "pos.key.deleteLine": "Delete line",
   "pos.key.savePrint": "Save + print receipt",
+  "pos.key.sub": "Sub sales invoice",
+  "pos.key.main": "Sales invoice",
+  "pos.subReceiptTitle": "Sub sales invoice",
+  "pos.subOn": "Sub sales invoice (F8) — receipt prints without the company header, always on save",
   "pos.cantSave": "Complete the invoice before saving.",
 };
 
@@ -104,6 +108,10 @@ const AR: Record<PosKey, string> = {
   "pos.key.lastReceipt": "إعادة طباعة آخر إيصال",
   "pos.key.deleteLine": "حذف سطر",
   "pos.key.savePrint": "حفظ + طباعة إيصال",
+  "pos.key.sub": "فاتورة مبيعات فرعية",
+  "pos.key.main": "فاتورة مبيعات",
+  "pos.subReceiptTitle": "فاتورة مبيعات فرعية",
+  "pos.subOn": "فاتورة مبيعات فرعية (F8) — الإيصال بيتطبع من غير بيانات الشركة، ودايمًا مع الحفظ",
   "pos.cantSave": "أكمل بيانات الفاتورة قبل الحفظ.",
 };
 

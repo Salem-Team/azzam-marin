@@ -55,6 +55,12 @@ export interface SalesInvoiceRecord {
   revisionOf?: string | null;
   /** Set on the cancelled invoice that an edit replaced. */
   revisedBy?: string | null;
+  /**
+   * DEC-TA3-D11 — legacy F8 "فاتورة مبيعات فرعية": same numbering, stock and
+   * money effect as a normal invoice; the receipt prints without the company
+   * header and always prints on save.
+   */
+  subInvoice?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -84,6 +90,8 @@ export interface SalesInvoiceFormValues {
   fxCurrency?: "" | "EUR" | "GBP" | "TRY";
   /** USD per 1 foreign unit. */
   fxRate?: string;
+  /** DEC-TA3-D11 — legacy F8 sub sales invoice. */
+  subInvoice?: boolean;
   lines: Array<{
     itemId: string;
     quantity: string;

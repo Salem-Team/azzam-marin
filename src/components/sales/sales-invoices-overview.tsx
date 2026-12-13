@@ -847,6 +847,7 @@ function InvoicesTableCard({
                           </span>
                           <span className="block whitespace-nowrap text-[11px] text-[var(--am-text-muted)]">
                             {formatCount(inv.lines.length, locale)} {tsih(locale, "sih.d.kpi.lines")} · {inv.currency}
+                            {inv.subInvoice ? <> · <span className="font-bold text-[var(--am-blue-700)]">{tpos(locale, "pos.key.sub")}</span></> : null}
                           </span>
                         </StretchedRecordLink>
                       </td>

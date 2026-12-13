@@ -252,4 +252,4 @@ Recorded in §12. Each row says whether the ERP should **adopt**, **retain** its
 | DEC-TA3-TFX-FXD | FX difference on conversion | Store both amounts; no FX gain/loss posting |
 | DEC-TA3-D02 | Partial payment on the invoice itself | Keep receipt-after-posting |
 | DEC-TA3-D04 | Numbered goods issue / receipt permits | Keep stock operations |
-| DEC-TA3-D11 | Meaning of "sub sales invoice" | Not built |
+| DEC-TA3-D11 | Meaning of "sub sales invoice" | Observed 2026-12-13: same invoice and numbering, receipt without the company header, always printed. Built as a flag; report exclusion not confirmed (see traceability) |

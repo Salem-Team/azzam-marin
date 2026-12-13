@@ -28,6 +28,8 @@ import type {
   ItemFormValues,
   ItemPriceHistoryEntry,
   ItemStatusId,
+  StockCostKind,
+  StockCostOverrides,
 } from "@/types/catalog";
 import { registerStorageReloader } from "@/lib/storage-transaction";
 
@@ -708,6 +710,63 @@ export function setItemForeignPrices(
       action: "update",
       summaryEn: `${existing.itemCode} foreign list prices: ${summary}`,
       summaryAr: `${existing.itemCode} أسعار بعملات أخرى: ${summary}`,
+    });
+  } catch {
+    /* best-effort */
+  }
+  return next;
+}
+
+/**
+ * TA3-SSR — legacy stock search F1 (average) / F2 (last purchase) price edit.
+ * Stores a manual cost for one currency; it is shown until a newer purchase
+ * invoice in that currency is posted. Writes item + client activity.
+ */
+export function setItemStockCost(
+  id: string,
+  kind: StockCostKind,
+  currency: "USD" | "EGP",
+  value: number,
+): CatalogItem {
+  ensureHydrated();
+  const existing = items.find((i) => i.id === id);
+  if (!existing) throw new Error("item-not-found");
+  if (!Number.isFinite(value) || value < 0) throw new Error("invalid-cost");
+  const rounded = Math.round(value * 10000) / 10000;
+  const at = activityTimestampIso();
+  const prevKind = existing.stockCostOverrides?.[kind] ?? {};
+  const overrides: StockCostOverrides = {
+    ...(existing.stockCostOverrides ?? {}),
+    [kind]: { ...prevKind, [currency]: { value: rounded, at } },
+  };
+  const labelEn = kind === "avg" ? "Average purchase cost" : "Last purchase cost";
+  const labelAr = kind === "avg" ? "متوسط سعر الشراء" : "آخر سعر شراء";
+  const next = normalizeCatalogItem({
+    ...existing,
+    stockCostOverrides: overrides,
+    updatedAt: at,
+    activity: pushActivity(existing.activity ?? [], {
+      action: "price",
+      summaryEn: `${labelEn} set to ${rounded} ${currency} (stock search)`,
+      summaryAr: `${labelAr} = ${rounded} ${currency} (بحث في المخزن)`,
+    }),
+  });
+  const previous = items;
+  items = items.map((i) => (i.id === id ? next : cloneItem(i)));
+  persist();
+  if (lastPersistError) {
+    items = previous;
+    emit();
+    assertPersistOk();
+  }
+  emit();
+  try {
+    logClientActivity({
+      entityType: "item",
+      entityId: id,
+      action: "update",
+      summaryEn: `${existing.itemCode} ${labelEn.toLowerCase()}: ${rounded} ${currency}`,
+      summaryAr: `${existing.itemCode} ${labelAr}: ${rounded} ${currency}`,
     });
   } catch {
     /* best-effort */

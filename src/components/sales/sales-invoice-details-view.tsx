@@ -560,6 +560,7 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
                 value={`${formatMoneyExact(salesInvoiceFxTotals(inv)!.total, inv.fx.currency, locale)} · 1 ${inv.fx.currency} = ${inv.fx.rate} USD`}
               />
             ) : null}
+            {inv.subInvoice ? <InfoRow icon={FileText} label={tsih(locale, "sih.d.doc.type")} value={tpos(locale, "pos.key.sub")} /> : null}
             {inv.revisionOf || inv.revisedBy ? (
               <InfoRow
                 icon={Pencil}

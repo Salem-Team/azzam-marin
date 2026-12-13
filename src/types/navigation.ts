@@ -12,6 +12,7 @@ export type NavItemId =
   | "stock-transfers"
   | "stock-adjustments"
   | "stock-permits"
+  | "stock-search"
   | "stocktaking"
   | "low-stock"
   | "suppliers"

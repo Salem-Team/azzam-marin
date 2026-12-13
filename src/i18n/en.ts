@@ -77,6 +77,7 @@ export const en: Record<TranslationKey, string> = {
   "nav.item.stock-transfers": "Stock Transfers",
   "nav.item.stock-adjustments": "Stock Adjustments",
   "nav.item.stock-permits": "Issue & receipt permits",
+  "nav.item.stock-search": "Stock search",
   "nav.item.stocktaking": "Stocktaking",
   "nav.item.low-stock": "Low Stock",
   "nav.item.suppliers": "Suppliers",

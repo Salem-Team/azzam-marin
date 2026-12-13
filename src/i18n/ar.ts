@@ -77,6 +77,7 @@ export const ar: Record<TranslationKey, string> = {
   "nav.item.stock-transfers": "تحويلات المخزون",
   "nav.item.stock-adjustments": "تسويات المخزون",
   "nav.item.stock-permits": "أذون الصرف والاستلام",
+  "nav.item.stock-search": "بحث في المخزن",
   "nav.item.stocktaking": "الجرد",
   "nav.item.low-stock": "الأصناف منخفضة المخزون",
   "nav.item.suppliers": "الموردون",

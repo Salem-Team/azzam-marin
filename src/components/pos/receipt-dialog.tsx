@@ -42,11 +42,12 @@ export function invoiceReceiptModel(inv: SalesInvoiceRecord, locale: Locale): Re
   const sp = spRec ? salespersonName(spRec, ar ? "ar" : "en") : null;
   return {
     locale: ar ? "ar" : "en",
-    companyName: ar ? co.nameAr || co.nameEn : co.nameEn || co.nameAr,
-    companyAddress: ar ? co.addressAr || co.addressEn : co.addressEn || co.addressAr,
-    companyPhone: co.phone,
-    taxId: co.taxId,
-    title: inv.status === "draft" ? `${tpos(locale, "pos.receiptTitle")} · ${tpos(locale, "pos.draft")}` : tpos(locale, "pos.receiptTitle"),
+    // DEC-TA3-D11 — a sub sales invoice prints without the company header.
+    companyName: inv.subInvoice ? "" : ar ? co.nameAr || co.nameEn : co.nameEn || co.nameAr,
+    companyAddress: inv.subInvoice ? "" : ar ? co.addressAr || co.addressEn : co.addressEn || co.addressAr,
+    companyPhone: inv.subInvoice ? "" : co.phone,
+    taxId: inv.subInvoice ? "" : co.taxId,
+    title: `${tpos(locale, inv.subInvoice ? "pos.subReceiptTitle" : "pos.receiptTitle")}${inv.status === "draft" ? ` · ${tpos(locale, "pos.draft")}` : ""}`,
     number: inv.number,
     date: formatIsoDate(inv.invoiceDate, locale),
     customer: cus ? (ar ? cus.nameAr || cus.nameEn : cus.nameEn || cus.nameAr) : inv.customerId,

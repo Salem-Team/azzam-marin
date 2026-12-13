@@ -17,6 +17,7 @@ import {
   CircleDollarSign,
   ClipboardCheck,
   ClipboardList,
+  SearchCheck,
   Container,
   DatabaseBackup,
   FileChartColumn,
@@ -147,6 +148,13 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
         icon: ClipboardList,
         labelKey: "nav.item.stock-permits",
         permissionKey: "stock.permits.view",
+      },
+      {
+        id: "stock-search",
+        href: "/stock-search",
+        icon: SearchCheck,
+        labelKey: "nav.item.stock-search",
+        permissionKey: "stock.search.view",
       },
       {
         id: "stocktaking",

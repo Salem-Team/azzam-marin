@@ -149,6 +149,7 @@ function normalize(raw: SalesInvoiceRecord): SalesInvoiceRecord {
     fx: normalizeFx(raw.fx, (raw.lines ?? []).length),
     revisionOf: raw.revisionOf ?? null,
     revisedBy: raw.revisedBy ?? null,
+    subInvoice: raw.subInvoice === true,
     paidAmount:
       payment === "credit" && Number(raw.paidAmount) > 0 ? Math.round(Number(raw.paidAmount) * 100) / 100 : null,
     createdAt: raw.createdAt || nowIso(),
@@ -488,6 +489,7 @@ export function createSalesInvoice(
     salespersonId: values.salespersonId?.trim() || null,
     paidAmount: parsePaidAmount(values, lines),
     fx,
+    subInvoice: values.subInvoice === true,
     lines,
     createdAt: now,
     updatedAt: now,
@@ -500,8 +502,8 @@ export function createSalesInvoice(
       entityType: "sales-invoice",
       entityId: record.id,
       action: "create",
-      summaryEn: `Created sales invoice ${record.number} (draft)`,
-      summaryAr: `إنشاء فاتورة بيع ${record.number} (مسودة)`,
+      summaryEn: `Created ${record.subInvoice ? "sub " : ""}sales invoice ${record.number} (draft)`,
+      summaryAr: `إنشاء فاتورة بيع ${record.subInvoice ? "فرعية " : ""}${record.number} (مسودة)`,
     });
   } catch {
     /* activity must not abort CRUD */
@@ -523,6 +525,7 @@ export function salesInvoiceToForm(
     paidAmount: inv.fx ? (inv.fx.paid ? String(inv.fx.paid) : "") : inv.paidAmount ? String(inv.paidAmount) : "",
     fxCurrency: inv.fx?.currency ?? "",
     fxRate: inv.fx ? String(inv.fx.rate) : "",
+    subInvoice: inv.subInvoice === true,
     lines: inv.lines.map((l, i) => ({
       itemId: l.itemId,
       quantity: String(l.quantity),
@@ -646,6 +649,7 @@ export function updateSalesInvoice(
     salespersonId: values.salespersonId?.trim() || null,
     paidAmount: parsePaidAmount(values, lines),
     fx,
+    subInvoice: values.subInvoice === true,
     lines,
     updatedAt: nowIso(),
   };

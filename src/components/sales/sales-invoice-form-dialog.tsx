@@ -479,6 +479,10 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
       case "F7":
         removeLine(activeLineIndex());
         break;
+      case "F8":
+        // DEC-TA3-D11 — legacy F8 toggles the sub sales invoice.
+        setForm((prev) => ({ ...prev, subInvoice: !prev.subInvoice }));
+        break;
       case "F9":
         save({ receipt: true });
         break;
@@ -538,7 +542,9 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
     return true;
   }
 
-  function save(opts: { receipt: boolean } = { receipt: false }) {
+  function save(requested: { receipt: boolean } = { receipt: false }) {
+    // DEC-TA3-D11 — a sub sales invoice always prints its receipt on save (legacy).
+    const opts = { receipt: requested.receipt || form.subInvoice === true };
     if (!canSave) {
       if (opts.receipt) toast.push(tpos(locale, "pos.cantSave"), "error");
       return;
@@ -588,7 +594,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
           <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd>
           {tpos(locale, "pos.key.save")}
         </span>
-        {SHORTCUTS.map(([k, label]) => (
+        {[...SHORTCUTS.slice(0, 7), ["F8", form.subInvoice ? "pos.key.main" : "pos.key.sub"] as [string, PosKey], ...SHORTCUTS.slice(7)].map(([k, label]) => (
           <span key={k} className="inline-flex items-center gap-1">
             <Kbd>{k}</Kbd>
             {tpos(locale, label)}
@@ -625,7 +631,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
       size="2xl"
       variant="brand"
       icon={current ? <Pencil className="size-[18px]" aria-hidden /> : <FilePlus2 className="size-5" aria-hidden />}
-      title={tsih(locale, current ? "sih.form.edit" : "sih.form.create")}
+      title={form.subInvoice ? `${tsih(locale, current ? "sih.form.edit" : "sih.form.create")} · ${tpos(locale, "pos.key.sub")}` : tsih(locale, current ? "sih.form.edit" : "sih.form.create")}
       subtitle={
         current ? (
           <span dir="auto">
@@ -666,6 +672,21 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
               <CircleAlert className="size-4 shrink-0" aria-hidden />
               {error}
             </p>
+          ) : null}
+          {form.subInvoice ? (
+            <div
+              role="status"
+              className="flex flex-wrap items-center gap-2 rounded-[10px] border border-[color-mix(in_srgb,var(--am-blue-700)_30%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-blue-700)_7%,var(--am-surface-raised))] px-3 py-2 text-[12.5px] font-semibold text-[var(--am-blue-700)]"
+            >
+              <span className="min-w-0 flex-1">{tpos(locale, "pos.subOn")}</span>
+              <button
+                type="button"
+                className="am-btn am-btn--secondary am-btn--sm am-focus-ring"
+                onClick={() => setForm((prev) => ({ ...prev, subInvoice: false }))}
+              >
+                F8 · {tpos(locale, "pos.key.main")}
+              </button>
+            </div>
           ) : null}
           {externalUpdate ? (
             <div
@@ -1029,6 +1050,15 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
               onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))}
               aria-label={tsih(locale, "sih.form.notes")}
             />
+            <label className="mt-2.5 inline-flex items-center gap-2 text-[12.5px] font-semibold text-[var(--am-text-primary)]">
+              <input
+                type="checkbox"
+                className="am-focus-ring size-4"
+                checked={form.subInvoice === true}
+                onChange={(e) => setForm((prev) => ({ ...prev, subInvoice: e.target.checked }))}
+              />
+              {tpos(locale, "pos.key.sub")} <Kbd>F8</Kbd>
+            </label>
           </SectionCard>
         </div>
 
