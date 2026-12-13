@@ -21,9 +21,11 @@ import { listStockMovements, type StockMovement } from "@/lib/inventory-stock-st
 import { getItemById } from "@/lib/items-store";
 import {
   computeProfitabilityMetrics,
-  resolveUnitCostEstimate,
-} from "@/lib/profitability-math";
-import { listReceiptsPayments } from "@/lib/receipts-payments-store";
+  } from "@/lib/profitability-math";
+import {
+  listReceiptsPayments,
+  salesInvoiceEffectiveOutstanding,
+} from "@/lib/receipts-payments-store";
 import {
   listSalesInvoices,
   salesInvoiceDiscount,
@@ -39,6 +41,8 @@ import type {
   SalesPaymentMethod,
   SalesReturnRecord,
 } from "@/types/sales";
+import { resolveItemUnitCost } from "@/lib/item-unit-cost";
+import { returnFxDate } from "@/lib/return-fx";
 
 type Currency = "USD" | "EGP";
 
@@ -94,7 +98,12 @@ export interface InvoiceFinancials {
   returnsCredit: number;
   /** Posted customer receipts linked to the invoice (incl. cash settlement). */
   collected: number;
-  /** total − returns − collected, floored at 0 (posted only). */
+  /**
+   * Customer receipts not linked to any invoice that FIFO applies to this one
+   * (oldest invoice first) — the rule AR aging, statements and the receipt cap use.
+   */
+  onAccountApplied: number;
+  /** total − returns − collected − onAccountApplied, floored at 0 (posted only). */
   outstanding: number;
   settlement: InvoiceSettlementState;
   /** Days since invoice date (no due-date field on sales invoices). */
@@ -154,6 +163,7 @@ function financialsWith(
       ...base,
       returnsCredit: 0,
       collected: 0,
+      onAccountApplied: 0,
       outstanding: 0,
       settlement: inv.status === "draft" ? "draft" : "cancelled",
     };
@@ -168,10 +178,18 @@ function financialsWith(
       .filter((v) => v.status === "posted")
       .reduce((s, v) => s + v.amount, 0),
   );
-  const outstanding = round2(Math.max(0, total - returnsCredit - collected));
+  const linked = round2(Math.max(0, total - returnsCredit - collected));
+  // EQ-14: unlinked receipts settle the oldest invoices first. Without this the
+  // invoice showed more due than aging and the receipt form would accept.
+  const outstanding = round2(Math.min(linked, salesInvoiceEffectiveOutstanding(inv.id)));
+  const onAccountApplied = round2(linked - outstanding);
   const settlement: InvoiceSettlementState =
-    outstanding <= EPS ? "settled" : collected > EPS ? "partial" : "unpaid";
-  return { ...base, returnsCredit, collected, outstanding, settlement };
+    outstanding <= EPS
+      ? "settled"
+      : collected > EPS || onAccountApplied > EPS
+        ? "partial"
+        : "unpaid";
+  return { ...base, returnsCredit, collected, onAccountApplied, outstanding, settlement };
 }
 
 export function salesInvoiceFinancials(
@@ -209,7 +227,7 @@ export interface InvoiceProfitability {
 }
 
 function unitCostOf(itemId: string) {
-  const r = resolveUnitCostEstimate(getItemById(itemId));
+  const r = resolveItemUnitCost(getItemById(itemId));
   const missing = r.basis === "missing" || r.unitCost <= 0;
   return { cost: missing ? null : r.unitCost, basis: missing ? ("missing" as const) : r.basis };
 }
@@ -492,7 +510,7 @@ export function buildSalesInvoicesHub(
     if (ret.status !== "posted" || !inPeriod(ret.returnDate, period)) continue;
     const inv = byId.get(ret.invoiceId);
     if (!inv || inv.status !== "posted") continue;
-    const usd = salesToUsd(returnCreditFor(ret, inv), inv.currency, ret.returnDate);
+    const usd = salesToUsd(returnCreditFor(ret, inv), inv.currency, returnFxDate(ret, inv));
     if (usd == null) {
       fxMissing += 1;
       continue;
@@ -659,18 +677,35 @@ export function customerOpenInvoiceBalance(
   customerId: string,
   currency: Currency,
   excludeInvoiceId?: string,
-): { count: number; amount: number } {
+): { count: number; amount: number; unappliedCredit: number } {
   const index = buildDocIndex();
   const asOf = todayIsoDate();
   let count = 0;
   let amount = 0;
+  let invoiced = 0;
+  let returned = 0;
   for (const inv of listSalesInvoices()) {
     if (inv.customerId !== customerId || inv.currency !== currency) continue;
     if (inv.status !== "posted" || inv.id === excludeInvoiceId) continue;
     const f = financialsWith(inv, index, asOf);
+    invoiced += f.total;
+    returned += f.returnsCredit;
     if (f.outstanding <= EPS) continue;
     count += 1;
     amount += f.outstanding;
   }
-  return { count, amount: round2(amount) };
+  // EQ-14: receipts no open invoice has absorbed yet (an advance) reduce the
+  // next invoice — the customer balance (receipts − invoices) already counts them.
+  let received = 0;
+  for (const v of listReceiptsPayments()) {
+    if (v.status !== "posted" || v.type !== "receipt" || v.partyType !== "customer") continue;
+    if (v.partyId !== customerId || v.currency !== currency) continue;
+    if (v.salesInvoiceId) {
+      const linkedTo = listSalesInvoices().find((i) => i.id === v.salesInvoiceId);
+      if (!linkedTo || linkedTo.status === "cancelled" || linkedTo.id === excludeInvoiceId) continue;
+    }
+    received += v.amount;
+  }
+  const unappliedCredit = round2(Math.max(0, received + returned - invoiced));
+  return { count, amount: round2(amount), unappliedCredit };
 }

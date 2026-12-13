@@ -135,7 +135,7 @@ export function InventoryWarehouseReport({ warehouseId }: { warehouseId: string 
             {warehouse ? (
               <Link href={warehouseDetailsHref(warehouse.id)} className={BANNER_LINK_CLASS}>
                 <FileText className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tirh(locale, "irh.wh.file")}</span>
+                <span className="max-md:sr-only">{tirh(locale, "irh.wh.file")}</span>
               </Link>
             ) : null}
             <DocumentExportMenu getModel={getExportModel} disabled={!ctx} compact align="end" />

@@ -168,7 +168,7 @@ export function ProfitReportsOverview() {
           <CurrencyToggle value={c} onChange={f.setCurrency} />
           <Link href={profitabilityDashboardHref(q)} className={BANNER_LINK_CLASS}>
             <LayoutDashboard className="size-3.5" aria-hidden />
-            <span className="hidden md:inline">{tprh(locale, "prh.dash.open")}</span>
+            <span className="max-md:sr-only">{tprh(locale, "prh.dash.open")}</span>
           </Link>
           {canSeeProfit ? <DocumentExportMenu getModel={getExportModel} disabled={!report || tabRows().length === 0} compact align="end" /> : null}
           <NewOperationsMenu invoiceInitial={f.warehouseId ? { warehouseId: f.warehouseId } : undefined} />

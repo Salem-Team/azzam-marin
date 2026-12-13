@@ -88,6 +88,7 @@ import type { Locale } from "@/types/i18n";
 import type { ImportCostRecord, ImportCostStatus } from "@/types/import-cost";
 import type { ImportShipmentRecord } from "@/types/import-shipment";
 import type { SupplierRecord } from "@/types/supplier";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 const NO_COSTS: readonly ImportCostRecord[] = [];
 const NO_SHIPMENTS: readonly ImportShipmentRecord[] = [];
@@ -917,15 +918,15 @@ export function ImportCostsOverview() {
                 <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tic(locale, "icx.import")}>
                   <Upload className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tic(locale, "icx.import")}</span>
+                  <span className="max-md:sr-only">{tic(locale, "icx.import")}</span>
                 </button>
-                <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={hub.rows.length === 0} aria-label={tic(locale, "icx.export")}>
+                <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={hub.rows.length === 0} title={(hub.rows.length === 0) ? nothingToExportTitle(locale) : undefined} aria-label={tic(locale, "icx.export")}>
                   <Download className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tic(locale, "icx.export")}</span>
+                  <span className="max-md:sr-only">{tic(locale, "icx.export")}</span>
                 </button>
                 <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setCreateFor("")}>
                   <Plus className="size-4" aria-hidden />
-                  <span className="hidden sm:inline">{tic(locale, "icx.newWorksheet")}</span>
+                  <span className="max-sm:sr-only">{tic(locale, "icx.newWorksheet")}</span>
                 </button>
               </>
             ) : null

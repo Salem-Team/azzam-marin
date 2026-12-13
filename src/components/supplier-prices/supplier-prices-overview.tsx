@@ -99,6 +99,7 @@ import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 import type { CatalogItem, SparePartRecord } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 type ItemMap = ReadonlyMap<string, CatalogItem>;
 type SpareMap = ReadonlyMap<string, SparePartRecord>;
@@ -1063,17 +1064,17 @@ export function SupplierPricesOverview() {
                 <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tspp(locale, "spp.import")}>
                   <Upload className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tspp(locale, "spp.import")}</span>
+                  <span className="max-md:sr-only">{tspp(locale, "spp.import")}</span>
                 </button>
                 <button
                   type="button"
                   className={BANNER_GHOST_BUTTON_CLASS}
                   onClick={exportCsv}
-                  disabled={hub.rows.length === 0}
+                  disabled={hub.rows.length === 0} title={(hub.rows.length === 0) ? nothingToExportTitle(locale) : undefined}
                   aria-label={tspp(locale, "spp.export")}
                 >
                   <Download className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tspp(locale, "spp.export")}</span>
+                  <span className="max-md:sr-only">{tspp(locale, "spp.export")}</span>
                 </button>
               </>
             ) : null

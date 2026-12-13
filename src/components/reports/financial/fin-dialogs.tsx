@@ -1167,7 +1167,7 @@ export function NewOperationMenu({
         onClick={() => onPick(only.state)}
       >
         <Plus className="size-4" aria-hidden />
-        <span className="hidden sm:inline">{tfr(locale, only.label)}</span>
+        <span className="max-sm:sr-only">{tfr(locale, only.label)}</span>
       </button>
     );
   }
@@ -1183,7 +1183,7 @@ export function NewOperationMenu({
         onClick={toggle}
       >
         <Plus className="size-4" aria-hidden />
-        <span className="hidden sm:inline">{tfr(locale, "fr.d.new")}</span>
+        <span className="max-sm:sr-only">{tfr(locale, "fr.d.new")}</span>
         <ChevronDown
           className={cn(
             "size-3.5 am-transition-transform",

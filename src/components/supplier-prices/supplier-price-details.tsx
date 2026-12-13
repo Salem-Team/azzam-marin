@@ -801,13 +801,13 @@ function DetailBody({
               {ref.href ? (
                 <Link href={ref.href} className={BANNER_GHOST_BUTTON_CLASS}>
                   <Boxes className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tspp(locale, "spp.d.openItem")}</span>
+                  <span className="max-md:sr-only">{tspp(locale, "spp.d.openItem")}</span>
                 </Link>
               ) : null}
               {supplier ? (
                 <Link href={supplierDetailsHref(supplier.id, { tab: "prices" })} className={BANNER_GHOST_BUTTON_CLASS}>
                   <Building2 className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tspp(locale, "spp.d.openSupplier")}</span>
+                  <span className="max-md:sr-only">{tspp(locale, "spp.d.openSupplier")}</span>
                 </Link>
               ) : null}
             </>

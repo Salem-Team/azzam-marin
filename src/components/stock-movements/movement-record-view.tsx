@@ -529,19 +529,19 @@ export function MovementRecordView({ movementId }: { movementId: string }) {
                 {item ? (
                   <Link href={stockMovementsHref({ item: item.id })} className={BANNER_GHOST_BUTTON_CLASS}>
                     <History className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tsm(locale, "smx.d.historyAll")}</span>
+                    <span className="max-md:sr-only">{tsm(locale, "smx.d.historyAll")}</span>
                   </Link>
                 ) : null}
                 {isTransfer && record.transferDocumentId ? (
                   <Link href={stockTransferDetailsHref(record.transferDocumentId)} className={BANNER_GHOST_BUTTON_CLASS}>
                     <ArrowLeftRight className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tsm(locale, "smx.d.openTransfer")}</span>
+                    <span className="max-md:sr-only">{tsm(locale, "smx.d.openTransfer")}</span>
                   </Link>
                 ) : null}
                 {item ? (
                   <Link href={itemDetailsHref(item.itemCode)} className={BANNER_GHOST_BUTTON_CLASS}>
                     <Hash className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tsm(locale, "smx.d.openItem")}</span>
+                    <span className="max-md:sr-only">{tsm(locale, "smx.d.openItem")}</span>
                   </Link>
                 ) : null}
               </>

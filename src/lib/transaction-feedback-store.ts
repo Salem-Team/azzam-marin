@@ -3,7 +3,7 @@
  * Complements ephemeral toasts — critical ERP confirmations stay until dismissed.
  */
 
-import { getBrowserLocalStorage, nowIso } from "@/lib/browser-entity-store";
+import { loadStoredObject, nowIso, saveStoredObject } from "@/lib/browser-entity-store";
 
 export type TransactionFeedbackTone = "success" | "error" | "warning" | "info";
 
@@ -50,33 +50,23 @@ function emit() {
 function loadHistory() {
   if (hydrated || typeof window === "undefined") return;
   hydrated = true;
-  try {
-    const raw = getBrowserLocalStorage()?.getItem(HISTORY_KEY);
-    if (!raw) return;
-    const parsed = JSON.parse(raw) as { version?: number; items?: unknown };
-    if (parsed?.version !== 1 || !Array.isArray(parsed.items)) return;
-    history = parsed.items.filter(
-      (item): item is TransactionFeedback =>
-        !!item &&
-        typeof item === "object" &&
-        typeof (item as TransactionFeedback).id === "string" &&
-        typeof (item as TransactionFeedback).titleEn === "string",
-    );
-  } catch {
-    history = [];
-  }
+  // DI-N1: guarded load (an unreadable payload is kept aside, not overwritten).
+  const items = loadStoredObject(HISTORY_KEY, (v): unknown[] | null => {
+    const p = v as { version?: number; items?: unknown } | null;
+    return p?.version === 1 && Array.isArray(p.items) ? p.items : null;
+  });
+  history = (items ?? []).filter(
+    (item): item is TransactionFeedback =>
+      !!item &&
+      typeof item === "object" &&
+      typeof (item as TransactionFeedback).id === "string" &&
+      typeof (item as TransactionFeedback).titleEn === "string",
+  );
 }
 
 function persistHistory() {
   if (typeof window === "undefined") return;
-  try {
-    getBrowserLocalStorage()?.setItem(
-      HISTORY_KEY,
-      JSON.stringify({ version: 1, items: history.slice(0, HISTORY_MAX) }),
-    );
-  } catch {
-    /* ignore quota */
-  }
+  saveStoredObject(HISTORY_KEY, { version: 1, items: history.slice(0, HISTORY_MAX) });
 }
 
 function subscribe(listener: Listener) {

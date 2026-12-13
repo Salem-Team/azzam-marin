@@ -634,54 +634,54 @@ function QuotationRecordInner({ quotationId }: { quotationId: string }) {
               </span>
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setDuplicating(true)} aria-label={tqh(locale, "qth.d.duplicate")}>
                 <CopyPlus className="size-3.5" aria-hidden />
-                <span className="hidden lg:inline">{tqh(locale, "qth.d.duplicate")}</span>
+                <span className="max-lg:sr-only">{tqh(locale, "qth.d.duplicate")}</span>
               </button>
               {s === "draft" ? (
                 <>
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setConfirm("delete")} aria-label={tqh(locale, "qth.d.delete")}>
                     <Trash2 className="size-3.5" aria-hidden />
-                    <span className="hidden lg:inline">{tqh(locale, "qth.d.delete")}</span>
+                    <span className="max-lg:sr-only">{tqh(locale, "qth.d.delete")}</span>
                   </button>
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setEditing(true)} aria-label={tqh(locale, "qth.d.edit")}>
                     <Pencil className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tqh(locale, "qth.d.edit")}</span>
+                    <span className="max-md:sr-only">{tqh(locale, "qth.d.edit")}</span>
                   </button>
                 </>
               ) : null}
               {s === "draft" || s === "sent" ? (
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setConfirm("reject")} aria-label={tqh(locale, "qth.d.reject")}>
                   <X className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tqh(locale, "qth.d.reject")}</span>
+                  <span className="max-md:sr-only">{tqh(locale, "qth.d.reject")}</span>
                 </button>
               ) : null}
               {s === "draft" ? (
                 <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setSendOpen(true)}>
                   <Send className="size-4" aria-hidden />
-                  <span className="hidden sm:inline">{tqh(locale, "qth.d.send")}</span>
+                  <span className="max-sm:sr-only">{tqh(locale, "qth.d.send")}</span>
                 </button>
               ) : null}
               {s === "sent" ? (
                 <>
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setSendOpen(true)} aria-label={tqh(locale, "qth.d.send")}>
                     <Send className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tqh(locale, "qth.d.send")}</span>
+                    <span className="max-md:sr-only">{tqh(locale, "qth.d.send")}</span>
                   </button>
                   <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setConfirm("accept")}>
                     <BadgeCheck className="size-4" aria-hidden />
-                    <span className="hidden sm:inline">{tqh(locale, "qth.d.accept")}</span>
+                    <span className="max-sm:sr-only">{tqh(locale, "qth.d.accept")}</span>
                   </button>
                 </>
               ) : null}
               {s === "accepted" && !record.convertToInvoiceId ? (
                 <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setConvertOpen(true)}>
                   <FileOutput className="size-4" aria-hidden />
-                  <span className="hidden sm:inline">{tqh(locale, "qth.d.convert")}</span>
+                  <span className="max-sm:sr-only">{tqh(locale, "qth.d.convert")}</span>
                 </button>
               ) : null}
               {row.invoice ? (
                 <Link href={salesInvoiceDetailsHref(row.invoice.id)} className={BANNER_BUTTON_CLASS}>
                   <ReceiptText className="size-4" aria-hidden />
-                  <span className="hidden sm:inline">{tqh(locale, "qth.d.openInvoice")}</span>
+                  <span className="max-sm:sr-only">{tqh(locale, "qth.d.openInvoice")}</span>
                 </Link>
               ) : null}
             </>

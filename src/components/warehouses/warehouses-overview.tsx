@@ -105,6 +105,7 @@ import { useLocale } from "@/providers/locale-provider";
 import type { CatalogItem } from "@/types/catalog";
 import type { WarehouseRecord, WarehouseStockBalance } from "@/types/warehouse";
 import type { StockMovement } from "@/lib/inventory-stock-store";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 const NO_WAREHOUSES: readonly WarehouseRecord[] = [];
 const NO_BALANCES: readonly WarehouseStockBalance[] = [];
@@ -1236,21 +1237,21 @@ export function WarehousesOverview({ handlers, onAdd }: { handlers: WarehouseRow
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={twx(locale, "whx.import")}>
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{twx(locale, "whx.import")}</span>
+                <span className="max-md:sr-only">{twx(locale, "whx.import")}</span>
               </button>
               <button
                 type="button"
                 className={BANNER_GHOST_BUTTON_CLASS}
                 onClick={exportCsv}
-                disabled={hub.rows.length === 0}
+                disabled={hub.rows.length === 0} title={(hub.rows.length === 0) ? nothingToExportTitle(locale) : undefined}
                 aria-label={twx(locale, "whx.export")}
               >
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{twx(locale, "whx.export")}</span>
+                <span className="max-md:sr-only">{twx(locale, "whx.export")}</span>
               </button>
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={onAdd}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{twx(locale, "whx.add")}</span>
+                <span className="max-sm:sr-only">{twx(locale, "whx.add")}</span>
               </button>
             </>
           }

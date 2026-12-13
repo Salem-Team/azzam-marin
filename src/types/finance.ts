@@ -11,7 +11,13 @@ export type CashMovementReferenceType =
 
 export interface CashMovement {
   id: string;
+  /** Posting timestamp (audit). */
   at: string;
+  /**
+   * Business date of the source document (YYYY-MM-DD). Statements and period
+   * filters use it; absent on movements recorded before AM-41.
+   */
+  documentDate?: string | null;
   /** Signed delta: inflow positive, outflow negative. */
   amount: number;
   balanceAfter: number;

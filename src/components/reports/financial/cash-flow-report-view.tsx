@@ -34,7 +34,7 @@ import {
   type ClassifiedCashFlowLine,
   type FinCurrency,
 } from "@/lib/financial-reports-hub";
-import { formatCount, formatDateTime, formatShare } from "@/lib/format";
+import { formatCount, formatDateTime, formatShare, formatIsoDate } from "@/lib/format";
 import { useLocale } from "@/providers/locale-provider";
 
 import { CashFlowTrendChart, GranularitySwitch, movementHref } from "./financial-reports-hub-view";
@@ -59,6 +59,7 @@ import {
   useFinanceData,
   type FinKpi,
 } from "./fin-shared";
+import { hiddenForRoleTitle } from "@/i18n/ui-reasons";
 
 type Direction = "all" | "in" | "out" | "transfer";
 
@@ -322,7 +323,7 @@ export function CashFlowReportView() {
       ],
       rows: lines.map((l) => ({
         cells: {
-          when: formatDateTime(l.at, locale),
+          when: formatIsoDate(l.date, locale),
           account: `${l.accountCode} — ${partyName({ nameEn: l.accountNameEn, nameAr: l.accountNameAr }, locale)}`,
           class: tfr(locale, `fr.class.${l.flowClass}` as FinancialReportsKey),
           ref: l.referenceId || "—",
@@ -344,7 +345,7 @@ export function CashFlowReportView() {
       <FiscalYearSelect period={period} onPeriod={setPeriod} />
       <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
       <NewOperationMenu items={pickMenu(["receipt", "payment", "transfer"])} />
-      <DocumentExportMenu getModel={getExportModel} disabled={!ready || !cashVisible} compact align="end" />
+      <DocumentExportMenu getModel={getExportModel} disabled={!ready || !cashVisible} disabledReason={ready && !cashVisible ? hiddenForRoleTitle(locale) : undefined} compact align="end" />
     </>
   );
 
@@ -522,8 +523,8 @@ export function CashFlowReportView() {
               header: tfr(locale, "fr.cf.col.when"),
               mobile: "subtitle",
               render: (l) => (
-                <span className="whitespace-nowrap text-[var(--am-text-secondary)]" dir="ltr">
-                  {formatDateTime(l.at, locale)}
+                <span className="whitespace-nowrap text-[var(--am-text-secondary)]" dir="ltr" title={formatDateTime(l.at, locale)}>
+                  {formatIsoDate(l.date, locale)}
                 </span>
               ),
             },

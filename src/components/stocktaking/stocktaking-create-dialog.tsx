@@ -33,6 +33,7 @@ import { stocktakingErrorMessage } from "@/lib/stocktaking-ui";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { StocktakingKind, StocktakingScopeMode } from "@/types/stocktaking";
+import { useFieldLabel } from "@/components/ui/use-field-label";
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
@@ -51,11 +52,12 @@ interface StocktakingCreateDialogProps {
 /* ─────────────────────────── Primitives ─────────────────────────── */
 
 function Field({ label, required, hint, className, children }: { label: string; required?: boolean; hint?: ReactNode; className?: string; children: ReactNode }) {
+  const { fieldRef, labelId } = useFieldLabel();
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
+    <div ref={fieldRef} className={cn("flex min-w-0 flex-col gap-1.5", className)}>
+      <span id={labelId} className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
         {label}
-        {required ? <span className="ms-0.5 text-[var(--am-danger-600)]">*</span> : null}
+        {required ? <span className="ms-0.5 text-[var(--am-danger-600)]" aria-hidden>*</span> : null}
       </span>
       {children}
       {hint ? <span className="text-[11px] text-[var(--am-text-muted)]">{hint}</span> : null}

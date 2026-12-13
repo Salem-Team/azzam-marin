@@ -69,6 +69,7 @@ import type {
   SparePartRecord,
 } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
+import { useFieldLabel } from "@/components/ui/use-field-label";
 
 const STEPS = [1, 2, 3, 4] as const;
 type Step = (typeof STEPS)[number];
@@ -141,9 +142,10 @@ function Field({
   className?: string;
   children: ReactNode;
 }) {
+  const { fieldRef, labelId } = useFieldLabel();
   return (
-    <div className={cn("block min-w-0", className)}>
-      <span className={labelClass}>
+    <div ref={fieldRef} className={cn("block min-w-0", className)}>
+      <span id={labelId} className={labelClass}>
         {label}
         {required ? (
           <span className="ms-0.5 text-[var(--am-danger-600)]" aria-hidden>

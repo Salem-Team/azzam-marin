@@ -149,7 +149,9 @@ function receipt(overrides: Partial<ReceiptPaymentRecord> = {}): ReceiptPaymentR
 
 function seedItem(costUsd: number) {
   const base = CATALOG_ITEMS[0]!;
-  __resetItemsStoreForTests([{ ...base, id: ITEM_ID, costUsd, lastLandedCostUsd: null }]);
+  // costEgp: null — the seed row carries an EGP cost; NEW-B04 now counts it, and
+  // these cases control cost through costUsd only.
+  __resetItemsStoreForTests([{ ...base, id: ITEM_ID, costUsd, costEgp: null, lastLandedCostUsd: null }]);
 }
 
 describe("customers-hub", () => {

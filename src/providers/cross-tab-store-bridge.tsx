@@ -40,6 +40,7 @@ import {
   subscribeEntityWrites,
   type CrossTabWriteEvent,
 } from "@/lib/cross-tab-sync";
+import { reloadRegisteredStores } from "@/lib/storage-transaction";
 import {
   RELOAD_SIGNAL_KEY,
   WORKSPACE_FLAG_KEY,
@@ -91,13 +92,21 @@ export function CrossTabStoreBridge() {
 
   useEffect(() => {
     return subscribeEntityWrites((event: CrossTabWriteEvent) => {
+      // AM-11: besides the hand-wired stores, every store that registered a
+      // storage reloader (36 of them, e.g. customers, quotations) re-reads the
+      // key, so this tab's next save no longer overwrites the other tab's record.
       const reload = RELOADERS[event.storageKey];
-      if (!reload) return;
-      try {
-        reload();
-      } catch {
-        /* ignore bad payloads — still notify so the tab is aware */
+      let handled = false;
+      if (reload) {
+        try {
+          reload();
+        } catch {
+          /* ignore bad payloads — still notify so the tab is aware */
+        }
+        handled = true;
       }
+      if (reloadRegisteredStores(event.storageKey)) handled = true;
+      if (!handled) return;
       // Always surface awareness after a mapped remote write.
       setBanner({
         keys: [event.storageKey],

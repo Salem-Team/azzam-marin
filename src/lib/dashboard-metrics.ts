@@ -13,7 +13,6 @@ import { listImportShipments } from "@/lib/import-shipments-store";
 import { listLowStockRows } from "@/lib/inventory-low-stock";
 import { readInventoryData, unitValueFor, type InventoryData } from "@/lib/inventory-reports-hub";
 import { listItems } from "@/lib/items-store";
-import { resolveUnitCostEstimate } from "@/lib/profitability-math";
 import {
   getSalesInvoiceById,
   listSalesInvoices,
@@ -21,6 +20,8 @@ import {
   salesInvoiceTotal,
 } from "@/lib/sales-invoices-store";
 import { listSalesReturns } from "@/lib/sales-returns-store";
+import { resolveItemUnitCost } from "@/lib/item-unit-cost";
+import { returnFxDate } from "@/lib/return-fx";
 
 export type DashboardKpiId =
   | "liquidity"
@@ -59,6 +60,20 @@ export interface DashboardKpiMetric {
   hintEn?: string;
   hintAr?: string;
 }
+
+/**
+ * EQ-21: each tile opens the page that shows the same figure — liquidity on the
+ * finance overview (cash + banks), shortages on the low-stock list (same
+ * `listLowStockRows` source). Shared with the SSR placeholders.
+ */
+export const DASHBOARD_KPI_HREF: Record<DashboardKpiId, string> = {
+  liquidity: "/finance",
+  "total-sales": "/reports/sales",
+  "inventory-value": "/reports/inventory",
+  "gross-profit": "/reports/profit",
+  shipments: "/import-shipments",
+  shortages: "/low-stock",
+};
 
 function toEgp(amount: number, currency: "USD" | "EGP", asOf: string): number | null {
   if (currency === "EGP") return amount;
@@ -100,7 +115,7 @@ function dayInBounds(iso: string, range: { from: string; to: string }): boolean 
 
 function postedReturnCreditAmount(
   returnId: string,
-): { amount: number; currency: "USD" | "EGP"; date: string } | null {
+): { amount: number; currency: "USD" | "EGP"; date: string; fxDate: string } | null {
   const ret = listSalesReturns().find((r) => r.id === returnId);
   if (!ret || ret.status !== "posted") return null;
   const inv = getSalesInvoiceById(ret.invoiceId);
@@ -115,7 +130,8 @@ function postedReturnCreditAmount(
         : 0;
     credit += unitNet * line.quantity;
   }
-  return { amount: credit, currency: inv.currency, date: ret.returnDate };
+  // NEW-B03 / REM-CD-05: bucketed on the return date, converted at the invoice rate.
+  return { amount: credit, currency: inv.currency, date: ret.returnDate, fxDate: returnFxDate(ret, inv) };
 }
 
 function postedSalesEgp(
@@ -147,7 +163,7 @@ function postedSalesEgp(
   for (const ret of returnsInRange) {
     const credit = postedReturnCreditAmount(ret.id);
     if (!credit) continue;
-    const egp = toEgp(credit.amount, credit.currency, credit.date);
+    const egp = toEgp(credit.amount, credit.currency, credit.fxDate);
     if (egp == null) {
       missingFx = true;
       continue;
@@ -192,7 +208,7 @@ function grossProfitEstimateEgp(
     revenue += rev;
     for (const line of inv.lines) {
       const item = items.get(line.itemId);
-      const { unitCost } = resolveUnitCostEstimate(item);
+      const { unitCost } = resolveItemUnitCost(item, inv.invoiceDate);
       const lineCostUsd = unitCost * line.quantity;
       const costEgp = convertUsdToEgp(lineCostUsd, inv.invoiceDate);
       if (costEgp == null) {
@@ -210,7 +226,7 @@ function grossProfitEstimateEgp(
   for (const ret of returnsInRange) {
     const credit = postedReturnCreditAmount(ret.id);
     if (!credit) continue;
-    const creditEgp = toEgp(credit.amount, credit.currency, credit.date);
+    const creditEgp = toEgp(credit.amount, credit.currency, credit.fxDate);
     if (creditEgp == null) {
       missingFx = true;
       continue;
@@ -221,9 +237,9 @@ function grossProfitEstimateEgp(
     for (const line of ret.lines) {
       if (line.condition !== "sellable") continue;
       const item = items.get(line.itemId);
-      const { unitCost } = resolveUnitCostEstimate(item);
+      const { unitCost } = resolveItemUnitCost(item, credit.fxDate);
       const costUsd = unitCost * line.quantity;
-      const costEgp = convertUsdToEgp(costUsd, credit.date);
+      const costEgp = convertUsdToEgp(costUsd, credit.fxDate);
       if (costEgp == null) {
         missingFx = true;
         continue;
@@ -351,7 +367,7 @@ export function buildDashboardKpis(
       sparkline: [],
       icon: "liquidity",
       tone: "green",
-      href: "/receipts-payments",
+      href: DASHBOARD_KPI_HREF.liquidity,
       basisEn: `Active cashboxes + bank balances. ${basisFxEn}`,
       basisAr: `أرصدة الصناديق والحسابات البنكية النشطة. ${basisFxAr}`,
       hintEn: "cashboxes + banks",
@@ -366,7 +382,7 @@ export function buildDashboardKpis(
       sparkline: sales.spark,
       icon: "trending",
       tone: "blue",
-      href: "/reports/sales",
+      href: DASHBOARD_KPI_HREF["total-sales"],
       basisEn: `Posted invoices − posted return credits in range. ${basisFxEn}`,
       basisAr: `فواتير مرحّلة − اعتمادات المرتجعات المرحّلة في الفترة. ${basisFxAr}`,
     },
@@ -379,11 +395,12 @@ export function buildDashboardKpis(
       sparkline: [],
       icon: "inventory",
       tone: "purple",
-      href: "/reports/inventory",
+      href: DASHBOARD_KPI_HREF["inventory-value"],
       basisEn: `Ledger qty × catalog cost (estimate); USD cost at today's FX. Point-in-time, not period P&L.${invNoteEn}`,
       basisAr: `كمية الدفتر × تكلفة الكتالوج (تقديري)؛ تكلفة الدولار بسعر صرف اليوم. لحظة زمنية وليس ربح الفترة.${invNoteAr}`,
       hintEn: "ledger × catalog cost",
-      hintAr: "كمية الدفتر × التكلفة",
+      // AR said only "× cost" while EN named catalog cost (EQ-37 parity).
+      hintAr: "كمية الدفتر × تكلفة الكتالوج",
     },
     {
       id: "gross-profit",
@@ -394,7 +411,7 @@ export function buildDashboardKpis(
       sparkline: sales.spark,
       icon: "profit",
       tone: "green",
-      href: "/reports/profit",
+      href: DASHBOARD_KPI_HREF["gross-profit"],
       basisEn:
         "Gross profit estimate: posted revenue (invoices − returns) − (last landed when present, else catalog cost) × qty. Not net profit; not FIFO/WAC.",
       basisAr:
@@ -409,7 +426,7 @@ export function buildDashboardKpis(
       sparkline: [],
       icon: "shipments",
       tone: "orange",
-      href: "/import-shipments",
+      href: DASHBOARD_KPI_HREF.shipments,
       basisEn:
         "Count of import shipments with status draft or in_transit from the import-shipments store.",
       basisAr:
@@ -426,7 +443,7 @@ export function buildDashboardKpis(
       sparkline: [],
       icon: "shortages",
       tone: "red",
-      href: "/spare-parts",
+      href: DASHBOARD_KPI_HREF.shortages,
       basisEn: "Active catalog items at/below min stock from ledger qty.",
       basisAr: "أصناف نشطة عند/تحت الحد الأدنى من كمية الدفتر.",
       hintEn: "need reorder",

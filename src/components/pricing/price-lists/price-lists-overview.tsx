@@ -79,6 +79,7 @@ import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { PriceList } from "@/types/pricing";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 function bucketLabel(key: string, bucket: "day" | "month", locale: Locale) {
   if (bucket === "day") return formatIsoDate(key, locale);
@@ -809,11 +810,11 @@ export function PriceListsOverview() {
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tpl(locale, "pl.import")}>
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tpl(locale, "pl.import")}</span>
+                <span className="max-md:sr-only">{tpl(locale, "pl.import")}</span>
               </button>
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={visibleRows().length === 0} aria-label={tpl(locale, "pl.export")}>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={visibleRows().length === 0} title={(visibleRows().length === 0) ? nothingToExportTitle(locale) : undefined} aria-label={tpl(locale, "pl.export")}>
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tpl(locale, "pl.export")}</span>
+                <span className="max-md:sr-only">{tpl(locale, "pl.export")}</span>
               </button>
               <button
                 type="button"

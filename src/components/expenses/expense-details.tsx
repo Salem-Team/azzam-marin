@@ -155,7 +155,7 @@ function Details({ id }: { id: string }) {
                 <>
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setConfirm("delete")}>
                     <Trash2 className="size-4" aria-hidden />
-                    <span className="hidden sm:inline">{tex(locale, "ex.d.delete")}</span>
+                    <span className="max-sm:sr-only">{tex(locale, "ex.d.delete")}</span>
                   </button>
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setEditOpen(true)}>
                     <Pencil className="size-4" aria-hidden />

@@ -113,6 +113,7 @@ import { useLocale } from "@/providers/locale-provider";
 import type { ApprovalRequestRecord } from "@/types/approval-workflow";
 import type { Locale } from "@/types/i18n";
 import type { PriceList } from "@/types/pricing";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 type DetailTab = "lines" | "pending" | "history" | "activity";
 
@@ -869,15 +870,15 @@ function DetailBody({ list }: { list: PriceList }) {
             <>
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setEditOpen(true)} aria-label={tpl(locale, "pl.d.edit")}>
                 <Pencil className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tpl(locale, "pl.d.edit")}</span>
+                <span className="max-md:sr-only">{tpl(locale, "pl.d.edit")}</span>
               </button>
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setConfirm("status")} aria-label={tpl(locale, list.status === "active" ? "pl.d.deactivate" : "pl.d.activate")}>
                 <Power className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tpl(locale, list.status === "active" ? "pl.d.deactivate" : "pl.d.activate")}</span>
+                <span className="max-md:sr-only">{tpl(locale, list.status === "active" ? "pl.d.deactivate" : "pl.d.activate")}</span>
               </button>
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportLines} disabled={report.rows.length === 0} aria-label={tpl(locale, "pl.d.exportLines")}>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportLines} disabled={report.rows.length === 0} title={(report.rows.length === 0) ? nothingToExportTitle(locale) : undefined} aria-label={tpl(locale, "pl.d.exportLines")}>
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tpl(locale, "pl.d.exportLines")}</span>
+                <span className="max-md:sr-only">{tpl(locale, "pl.d.exportLines")}</span>
               </button>
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setConfirm("delete")} aria-label={tpl(locale, "pl.d.delete")}>
                 <Trash2 className="size-3.5" aria-hidden />

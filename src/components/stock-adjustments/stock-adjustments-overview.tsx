@@ -115,6 +115,7 @@ import { useLocale } from "@/providers/locale-provider";
 import type { CatalogItem } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
 import type { WarehouseRecord } from "@/types/warehouse";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 const NO_WAREHOUSES: readonly WarehouseRecord[] = [];
 const NO_MOVEMENTS: readonly StockMovement[] = [];
@@ -1039,7 +1040,7 @@ export function StockAdjustmentsOverview({
                 aria-label={tsax(locale, "sax.import")}
               >
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">
+                <span className="max-md:sr-only">
                   {tsax(locale, "sax.import")}
                 </span>
               </button>
@@ -1047,11 +1048,11 @@ export function StockAdjustmentsOverview({
                 type="button"
                 className={BANNER_GHOST_BUTTON_CLASS}
                 onClick={exportCsv}
-                disabled={visible.length === 0}
+                disabled={visible.length === 0} title={(visible.length === 0) ? nothingToExportTitle(locale) : undefined}
                 aria-label={tsax(locale, "sax.export")}
               >
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">
+                <span className="max-md:sr-only">
                   {tsax(locale, "sax.export")}
                 </span>
               </button>
@@ -1061,7 +1062,7 @@ export function StockAdjustmentsOverview({
                 onClick={() => onNew()}
               >
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">
+                <span className="max-sm:sr-only">
                   {tsax(locale, "sax.newOp")}
                 </span>
               </button>

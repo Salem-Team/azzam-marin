@@ -511,12 +511,12 @@ function SessionInner({ id }: { id: string }) {
               <>
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportVariance} aria-label={tst(locale, "stk.action.exportVariance")}>
                   <Download className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tst(locale, "stk.action.exportVariance")}</span>
+                  <span className="max-md:sr-only">{tst(locale, "stk.action.exportVariance")}</span>
                 </button>
                 {session.status !== "applied" && session.status !== "applying" && session.status !== "cancelled" ? (
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setConfirm("cancel")}>
                     <XCircle className="size-3.5" aria-hidden />
-                    <span className="hidden sm:inline">{tst(locale, "stk.action.cancel")}</span>
+                    <span className="max-sm:sr-only">{tst(locale, "stk.action.cancel")}</span>
                   </button>
                 ) : null}
                 {session.status === "draft" ? (

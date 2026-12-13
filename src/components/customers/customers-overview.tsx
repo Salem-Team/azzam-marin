@@ -1073,11 +1073,11 @@ export function CustomersOverview() {
                 aria-label={tcu(locale, "cu.import")}
               >
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tcu(locale, "cu.import")}</span>
+                <span className="max-md:sr-only">{tcu(locale, "cu.import")}</span>
               </button>
               <button type="button" onClick={() => setDialog({ kind: "create" })} className={BANNER_BUTTON_CLASS}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tcu(locale, "cu.add")}</span>
+                <span className="max-sm:sr-only">{tcu(locale, "cu.add")}</span>
               </button>
             </>
           }

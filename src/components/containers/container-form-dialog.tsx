@@ -541,7 +541,7 @@ function FormBody({ editing, onClose, onSaved }: ContainerFormDialogProps) {
                       title={tcn(locale, "cnt.f.fromPo")}
                     >
                       <Download className="size-4" aria-hidden />
-                      <span className="hidden sm:inline">{tcn(locale, "cnt.f.fromPo")}</span>
+                      <span className="max-sm:sr-only">{tcn(locale, "cnt.f.fromPo")}</span>
                     </button>
                   ) : null}
                 </div>

@@ -39,7 +39,7 @@ import { listExpenses } from "@/lib/expenses-store";
 import { listImportShipments } from "@/lib/import-shipments-store";
 import { listLinksForItem } from "@/lib/item-suppliers-store";
 import { getItemById } from "@/lib/items-store";
-import { computeProfitabilityMetrics, resolveUnitCostEstimate } from "@/lib/profitability-math";
+import { computeProfitabilityMetrics } from "@/lib/profitability-math";
 import {
   autoGranularity,
   buildSalesReport,
@@ -55,6 +55,7 @@ import {
 import { getSupplierById } from "@/lib/suppliers-store";
 import type { ItemCategoryId } from "@/types/catalog";
 import type { SalesInvoiceRecord } from "@/types/sales";
+import { resolveItemUnitCost } from "@/lib/item-unit-cost";
 
 export type { ReportCurrency, SalesGranularity } from "@/lib/sales-reports-hub";
 
@@ -97,7 +98,7 @@ function enrich(facts: readonly SalesFact[]): ProfitFact[] {
     let meta = itemCache.get(f.itemId);
     if (!meta) {
       const item = getItemById(f.itemId);
-      const r = resolveUnitCostEstimate(item);
+      const r = resolveItemUnitCost(item);
       meta = {
         categoryId: item?.mainCategory ?? "uncategorized",
         brandKey: brandKeyOf(item?.manufacturer),
@@ -318,7 +319,7 @@ function itemsOf(facts: readonly ProfitFact[], netTotal: number): ItemProfitRow[
     .map(([itemId, fs]) => {
       const item = getItemById(itemId);
       const base = baseRow(itemId, fs, netTotal);
-      const r = resolveUnitCostEstimate(item);
+      const r = resolveItemUnitCost(item);
       return {
         ...base,
         itemId,

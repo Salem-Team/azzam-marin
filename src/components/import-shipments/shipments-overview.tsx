@@ -76,6 +76,7 @@ import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { ImportShipmentRecord, ImportShipmentStage, ImportShipmentStatus } from "@/types/import-shipment";
 import type { SupplierRecord } from "@/types/supplier";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 const NO_SHIPMENTS: readonly ImportShipmentRecord[] = [];
 
@@ -932,15 +933,15 @@ export function ImportShipmentsOverview() {
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tis(locale, "shp.import")}>
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tis(locale, "shp.import")}</span>
+                <span className="max-md:sr-only">{tis(locale, "shp.import")}</span>
               </button>
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={hub.rows.length === 0} aria-label={tis(locale, "shp.export")}>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={hub.rows.length === 0} title={(hub.rows.length === 0) ? nothingToExportTitle(locale) : undefined} aria-label={tis(locale, "shp.export")}>
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tis(locale, "shp.export")}</span>
+                <span className="max-md:sr-only">{tis(locale, "shp.export")}</span>
               </button>
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={openCreate}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tis(locale, "shp.new")}</span>
+                <span className="max-sm:sr-only">{tis(locale, "shp.new")}</span>
               </button>
             </>
           }

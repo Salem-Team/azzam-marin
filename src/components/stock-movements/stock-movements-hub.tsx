@@ -82,6 +82,7 @@ import { useWarehouses, useWarehousesHydrated } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { CatalogItem } from "@/types/catalog";
 import type { WarehouseRecord, WarehouseStockBalance } from "@/types/warehouse";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 const NO_WAREHOUSES: readonly WarehouseRecord[] = [];
 const NO_BALANCES: readonly WarehouseStockBalance[] = [];
@@ -771,11 +772,11 @@ function StockMovementsHubInner() {
                 />
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tsm(locale, "smx.import")}>
                   <Upload className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tsm(locale, "smx.import")}</span>
+                  <span className="max-md:sr-only">{tsm(locale, "smx.import")}</span>
                 </button>
-                <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={rows.length === 0} aria-label={tsm(locale, "smx.export")}>
+                <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={rows.length === 0} title={(rows.length === 0) ? nothingToExportTitle(locale) : undefined} aria-label={tsm(locale, "smx.export")}>
                   <Download className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tsm(locale, "smx.export")}</span>
+                  <span className="max-md:sr-only">{tsm(locale, "smx.export")}</span>
                 </button>
               </>
             }

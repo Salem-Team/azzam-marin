@@ -281,7 +281,7 @@ function RequestDetailsInner({ requestId }: { requestId: string }) {
                 {txHref ? (
                   <Link href={txHref} className={BANNER_GHOST_BUTTON_CLASS}>
                     <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
-                    <span className="hidden md:inline">{tap(locale, "apw.d.openTransaction")}</span>
+                    <span className="max-md:sr-only">{tap(locale, "apw.d.openTransaction")}</span>
                   </Link>
                 ) : null}
                 {actionOrder

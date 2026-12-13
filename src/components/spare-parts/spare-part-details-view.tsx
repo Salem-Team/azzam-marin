@@ -584,7 +584,7 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
               <>
                 <Link href="/stock-adjustments" className={BANNER_GHOST_BUTTON_CLASS}>
                   <Boxes className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tc(locale, "spare.openStock")}</span>
+                  <span className="max-md:sr-only">{tc(locale, "spare.openStock")}</span>
                 </Link>
                 <button
                   type="button"
@@ -595,7 +595,7 @@ function SparePartDetailsInner({ partId }: { partId: string }) {
                   }}
                 >
                   <Pencil className="size-3.5" aria-hidden />
-                  <span className="hidden sm:inline">{tsp(locale, "sp.rec.edit")}</span>
+                  <span className="max-sm:sr-only">{tsp(locale, "sp.rec.edit")}</span>
                 </button>
                 <div ref={actionsRef} className="relative">
                   <button
@@ -1511,6 +1511,9 @@ function AttachmentsTab({
             type="file"
             accept={ITEM_IMAGE_ACCEPT_ATTR}
             className="sr-only"
+            // The visible button opens this picker; keep the hidden input out of tab order and the a11y tree.
+            tabIndex={-1}
+            aria-hidden
             onChange={(e) => void onPick(e.target.files?.[0] ?? null)}
           />
           <p className="text-center text-[11.5px] text-[var(--am-text-muted)]">

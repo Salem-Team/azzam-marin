@@ -69,14 +69,16 @@ type StatementPreset = "thisMonth" | "last30" | "thisYear" | "all";
 const CATEGORY_KEY: Record<CashFlowCategory, FinanceHubKey> = {
   collection: "fh.cat.collection",
   payment: "fh.cat.payment",
+  expense: "fh.cat.expense",
   financing: "fh.cat.financing",
   adjustment: "fh.cat.adjustment",
   transfer: "fh.cat.transfer",
 };
 
-const CATEGORY_TONE: Record<CashFlowCategory, "approved" | "purchase" | "inTransit" | "inventory" | "finance"> = {
+const CATEGORY_TONE: Record<CashFlowCategory, "approved" | "purchase" | "pending" | "inTransit" | "inventory" | "finance"> = {
   collection: "approved",
   payment: "purchase",
+  expense: "pending",
   financing: "inTransit",
   adjustment: "inventory",
   transfer: "finance",
@@ -85,6 +87,7 @@ const CATEGORY_TONE: Record<CashFlowCategory, "approved" | "purchase" | "inTrans
 const CATEGORY_COLOR: Record<CashFlowCategory, string> = {
   collection: AM_CHART_PALETTE.positive,
   payment: AM_CHART_PALETTE.negative,
+  expense: AM_CHART_PALETTE.warning,
   financing: AM_CHART_PALETTE.primary,
   adjustment: AM_CHART_PALETTE.muted,
   transfer: AM_CHART_PALETTE.secondary,
@@ -108,7 +111,7 @@ function BalanceTrendCard({
   const { locale } = useLocale();
   const data = useMemo(() => {
     const points = [{ label: tfh(locale, "fh.ad.openingRow"), balance: opening }];
-    for (const l of lines) points.push({ label: formatIsoDate(l.at, locale), balance: l.balance });
+    for (const l of lines) points.push({ label: formatIsoDate(l.date, locale), balance: l.balance });
     // Carry the closing level forward so the last step stays visible.
     if (lines.length > 0) points.push({ label: tfh(locale, "fh.ad.closingRow"), balance: lines[lines.length - 1]!.balance });
     return points;
@@ -296,8 +299,8 @@ function StatementCard({
                 </tr>
                 {lines.map((l) => (
                   <tr key={l.id} className="border-t border-[var(--am-border-default)] am-transition-colors hover:bg-[var(--am-surface-page)]">
-                    <td className={cn(HUB_TD, "whitespace-nowrap text-[var(--am-text-secondary)]")} dir="ltr">
-                      {formatDateTime(l.at, locale)}
+                    <td className={cn(HUB_TD, "whitespace-nowrap text-[var(--am-text-secondary)]")} dir="ltr" title={formatDateTime(l.at, locale)}>
+                      {formatIsoDate(l.date, locale)}
                     </td>
                     <td className={cn(HUB_TD, "font-mono text-[11.5px]")} dir="ltr">
                       {l.href ? (
@@ -353,7 +356,7 @@ function StatementCard({
                     {locale === "ar" ? l.noteAr || l.noteEn : l.noteEn || l.noteAr}
                   </p>
                   <p className="text-[11px] text-[var(--am-text-muted)]" dir="ltr">
-                    {formatDateTime(l.at, locale)} · {l.referenceLabel}
+                    {formatIsoDate(l.date, locale)} · {l.referenceLabel}
                   </p>
                 </div>
                 <div className="shrink-0 text-end">
@@ -540,7 +543,7 @@ function Details({ kind, id }: { kind: TreasuryKind; id: string }) {
       ],
       rows: statement.lines.map((l) => ({
         cells: {
-          date: formatDateTime(l.at, locale),
+          date: formatIsoDate(l.date, locale),
           ref: l.referenceLabel,
           type: tfh(locale, CATEGORY_KEY[l.category]),
           desc: locale === "ar" ? l.noteAr || l.noteEn : l.noteEn || l.noteAr,
@@ -594,16 +597,16 @@ function Details({ kind, id }: { kind: TreasuryKind; id: string }) {
               {!isCash ? (
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setTransferOpen(true)} disabled={account.status !== "active"}>
                   <ArrowLeftRight className="size-4" aria-hidden />
-                  <span className="hidden lg:inline">{tfh(locale, "fh.xfer.title")}</span>
+                  <span className="max-lg:sr-only">{tfh(locale, "fh.xfer.title")}</span>
                 </button>
               ) : null}
               <Link href="/receipts-payments?create=payment" className={BANNER_GHOST_BUTTON_CLASS}>
                 <ArrowUpFromLine className="size-4" aria-hidden />
-                <span className="hidden lg:inline">{tfh(locale, "fh.ov.newPayment")}</span>
+                <span className="max-lg:sr-only">{tfh(locale, "fh.ov.newPayment")}</span>
               </Link>
               <Link href="/receipts-payments?create=receipt" className={BANNER_BUTTON_CLASS}>
                 <ArrowDownToLine className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tfh(locale, "fh.ov.newReceipt")}</span>
+                <span className="max-sm:sr-only">{tfh(locale, "fh.ov.newReceipt")}</span>
               </Link>
             </>
           }

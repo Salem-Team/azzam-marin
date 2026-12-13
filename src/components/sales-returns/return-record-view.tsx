@@ -624,25 +624,25 @@ function ReturnRecordInner({ returnId }: { returnId: string }) {
               </span>
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={copyNumber} aria-label={tsr(locale, "srh.d.copy")}>
                 <Copy className="size-3.5" aria-hidden />
-                <span className="hidden lg:inline">{tsr(locale, "srh.d.copy")}</span>
+                <span className="max-lg:sr-only">{tsr(locale, "srh.d.copy")}</span>
               </button>
               {isDraft ? (
                 <>
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setEditing(true)} aria-label={tsr(locale, "srh.d.edit")}>
                     <Pencil className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tsr(locale, "srh.d.edit")}</span>
+                    <span className="max-md:sr-only">{tsr(locale, "srh.d.edit")}</span>
                   </button>
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setConfirm("reject")} aria-label={tsr(locale, "srh.d.reject")}>
                     <X className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tsr(locale, "srh.d.reject")}</span>
+                    <span className="max-md:sr-only">{tsr(locale, "srh.d.reject")}</span>
                   </button>
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setConfirm("cancel")} aria-label={tsr(locale, "srh.d.cancel")}>
                     <Ban className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tsr(locale, "srh.d.cancel")}</span>
+                    <span className="max-md:sr-only">{tsr(locale, "srh.d.cancel")}</span>
                   </button>
                   <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setConfirm("post")} disabled={overEligible}>
                     <Check className="size-4" aria-hidden />
-                    <span className="hidden sm:inline">{tsr(locale, "srh.d.post")}</span>
+                    <span className="max-sm:sr-only">{tsr(locale, "srh.d.post")}</span>
                   </button>
                 </>
               ) : null}

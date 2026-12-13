@@ -939,11 +939,11 @@ export function ApprovalsOverview() {
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" onClick={() => setDialog({ kind: "rule" })} className={BANNER_GHOST_BUTTON_CLASS}>
                 <Workflow className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tap(locale, "apw.newRule")}</span>
+                <span className="max-sm:sr-only">{tap(locale, "apw.newRule")}</span>
               </button>
               <button type="button" onClick={() => setDialog({ kind: "request" })} className={BANNER_BUTTON_CLASS}>
                 <Send className="size-4 rtl:-scale-x-100" aria-hidden />
-                <span className="hidden sm:inline">{tap(locale, "apw.newRequest")}</span>
+                <span className="max-sm:sr-only">{tap(locale, "apw.newRequest")}</span>
               </button>
             </>
           }

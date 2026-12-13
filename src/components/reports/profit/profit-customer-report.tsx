@@ -228,11 +228,11 @@ export function ProfitCustomerReport({ customerId }: { customerId: string }) {
           <CurrencyToggle value={c} onChange={f.setCurrency} />
           <Link href={customerDetailsHref(customerId)} className={BANNER_LINK_CLASS}>
             <FileText className="size-3.5" aria-hidden />
-            <span className="hidden md:inline">{tprh(locale, "prh.customer.file")}</span>
+            <span className="max-md:sr-only">{tprh(locale, "prh.customer.file")}</span>
           </Link>
           <Link href={salesReportCustomerHref(customerId, f.query)} className={BANNER_LINK_CLASS}>
             <BarChart3 className="size-3.5" aria-hidden />
-            <span className="hidden md:inline">{tprh(locale, "prh.open.sales")}</span>
+            <span className="max-md:sr-only">{tprh(locale, "prh.open.sales")}</span>
           </Link>
           {canSeeProfit ? <DocumentExportMenu getModel={getExportModel} disabled={!report || report.facts.length === 0} compact align="end" /> : null}
           <EditCustomerButton customerId={customerId} />

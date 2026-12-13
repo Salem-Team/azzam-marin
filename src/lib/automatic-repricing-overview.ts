@@ -128,7 +128,10 @@ export function computeFxDrift(
       if (row.currency !== "EGP") continue;
       const item = items.get(row.itemId);
       if (!item) continue;
-      if (item.excludeFromFxReprice) {
+      // An EGP-only item (no USD sell) is never FX-repriced (the rule skips it,
+      // NEW-BLA-01), so USD 0 × FX is not its "expected" price. Counting it as
+      // drifted showed a red KPI that no repricing run could ever clear.
+      if (item.excludeFromFxReprice || !(item.sellUsd > 0)) {
         excluded += 1;
         continue;
       }

@@ -88,6 +88,7 @@ import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { BulkPriceUpdateStatus } from "@/types/pricing";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 type StatusTab = BulkPriceUpdateStatus | "all";
 
@@ -806,11 +807,11 @@ export function BulkUpdatesOverview() {
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tbx(locale, "bpx.import")}>
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tbx(locale, "bpx.import")}</span>
+                <span className="max-md:sr-only">{tbx(locale, "bpx.import")}</span>
               </button>
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={visible.length === 0} aria-label={tbx(locale, "bpx.export")}>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={visible.length === 0} title={(visible.length === 0) ? nothingToExportTitle(locale) : undefined} aria-label={tbx(locale, "bpx.export")}>
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tbx(locale, "bpx.export")}</span>
+                <span className="max-md:sr-only">{tbx(locale, "bpx.export")}</span>
               </button>
               <button
                 type="button"

@@ -101,6 +101,7 @@ import { getCountryLabel } from "@/lib/world-countries";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 import type { CatalogItem, MarineEngineRecord, MarineEngineStatusId } from "@/types/catalog";
+import { useFieldLabel } from "@/components/ui/use-field-label";
 
 /* ─────────────────────────── constants ─────────────────────────── */
 
@@ -375,11 +376,11 @@ function EnginesHub() {
                 aria-label={teh(locale, "eh.import")}
               >
                 <Upload className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{teh(locale, "eh.import")}</span>
+                <span className="max-sm:sr-only">{teh(locale, "eh.import")}</span>
               </button>
               <button type="button" onClick={openCreate} className={BANNER_BUTTON_CLASS} aria-label={teh(locale, "eh.add")}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{teh(locale, "eh.add")}</span>
+                <span className="max-sm:sr-only">{teh(locale, "eh.add")}</span>
               </button>
             </>
           }
@@ -1247,9 +1248,10 @@ function RegistryCard({
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
+  const { fieldRef, labelId } = useFieldLabel();
   return (
-    <div className="grid min-w-0 gap-1 text-[11.5px]">
-      <span className="font-semibold text-[var(--am-text-secondary)]">{label}</span>
+    <div ref={fieldRef} className="grid min-w-0 gap-1 text-[11.5px]">
+      <span id={labelId} className="font-semibold text-[var(--am-text-secondary)]">{label}</span>
       {children}
     </div>
   );

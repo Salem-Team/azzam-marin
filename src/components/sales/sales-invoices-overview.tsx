@@ -96,6 +96,7 @@ import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { SalesInvoiceRecord, SalesInvoiceStatus, SalesPaymentMethod } from "@/types/sales";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 /* ─────────────────────────── Shared helpers ─────────────────────────── */
 
@@ -1250,15 +1251,15 @@ export function SalesInvoicesOverview() {
               <TransactionFeedbackHistoryButton />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tsih(locale, "sih.import")}>
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tsih(locale, "sih.import")}</span>
+                <span className="max-md:sr-only">{tsih(locale, "sih.import")}</span>
               </button>
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={filtered.length === 0} aria-label={tsih(locale, "sih.export")}>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={filtered.length === 0} title={(filtered.length === 0) ? nothingToExportTitle(locale) : undefined} aria-label={tsih(locale, "sih.export")}>
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tsih(locale, "sih.export")}</span>
+                <span className="max-md:sr-only">{tsih(locale, "sih.export")}</span>
               </button>
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={openCreate} disabled={!canCreate}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tsih(locale, "sih.create")}</span>
+                <span className="max-sm:sr-only">{tsih(locale, "sih.create")}</span>
               </button>
             </>
           }

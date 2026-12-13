@@ -61,6 +61,7 @@ import { useSalesInvoices } from "@/lib/sales-invoices-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 const PAGE_SIZE = 12;
 const usd = (v: number, locale: Locale) => formatMoney(v, "USD", locale);
@@ -643,15 +644,15 @@ function QuotationsHubInner() {
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tqh(locale, "qth.import")}>
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tqh(locale, "qth.import")}</span>
+                <span className="max-md:sr-only">{tqh(locale, "qth.import")}</span>
               </button>
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={visible.length === 0} aria-label={tqh(locale, "qth.export")}>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={visible.length === 0} title={(visible.length === 0) ? nothingToExportTitle(locale) : undefined} aria-label={tqh(locale, "qth.export")}>
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tqh(locale, "qth.export")}</span>
+                <span className="max-md:sr-only">{tqh(locale, "qth.export")}</span>
               </button>
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setFormOpen(true)}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tqh(locale, "qth.new")}</span>
+                <span className="max-sm:sr-only">{tqh(locale, "qth.new")}</span>
               </button>
             </>
           }

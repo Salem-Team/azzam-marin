@@ -10,7 +10,7 @@ import { useItemImageSrc } from "@/hooks/use-item-image-src";
 import { tc, type CatalogKey } from "@/i18n/catalog";
 import { ti } from "@/i18n/items-hub";
 import { cn } from "@/lib/cn";
-import { formatCount, formatMoney, formatShare } from "@/lib/format";
+import { formatCount, formatMoney, formatMoneyExact, formatShare } from "@/lib/format";
 import { resolveItemOnHand } from "@/lib/item-on-hand";
 import { classifyItemStock, itemListPricing, type ItemStockHealth } from "@/lib/items-overview";
 import { itemDetailsHref } from "@/lib/record-routes";
@@ -207,7 +207,7 @@ export function ItemsTable({
                           {formatMoney(item.sellEgp, "EGP", locale)}
                         </span>
                         <span className="block text-[10.5px] text-[var(--am-text-muted)]">
-                          {formatMoney(item.sellUsd, "USD", locale)}
+                          {formatMoneyExact(item.sellUsd, "USD", locale)}
                         </span>
                       </span>
                     </div>
@@ -329,7 +329,7 @@ export function ItemsTable({
                       </span>
                     ) : (
                       <span className="text-[var(--am-text-primary)]">
-                        {formatMoney(pricing.unitCostUsd, "USD", locale)}
+                        {formatMoneyExact(pricing.unitCostUsd, "USD", locale)}
                       </span>
                     )}
                   </td>
@@ -352,7 +352,7 @@ export function ItemsTable({
                       </span>
                     </span>
                     <span className="block text-[11px] text-[var(--am-text-muted)]" dir="ltr">
-                      {formatMoney(item.sellUsd, "USD", locale)}
+                      {formatMoneyExact(item.sellUsd, "USD", locale)}
                     </span>
                   </td>
                   <td className="whitespace-nowrap px-3 py-2.5 text-end tabular-nums" dir="ltr">

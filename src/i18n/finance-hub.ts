@@ -39,6 +39,7 @@ const EN = {
   /* Flow categories */
   "fh.cat.collection": "Customer collection",
   "fh.cat.payment": "Supplier payment",
+  "fh.cat.expense": "Operating expense",
   "fh.cat.financing": "Partner capital",
   "fh.cat.adjustment": "Opening / adjustment",
   "fh.cat.transfer": "Internal transfer",
@@ -72,6 +73,7 @@ const EN = {
   "fh.pos.opening": "Opening balance",
   "fh.pos.collections": "Customer collections",
   "fh.pos.payments": "Supplier payments",
+  "fh.pos.expenses": "Operating expenses",
   "fh.pos.financing": "Partner capital (net)",
   "fh.pos.adjustments": "Opening & adjustments",
   "fh.pos.closing": "Closing balance",
@@ -327,6 +329,7 @@ const AR: Record<FinanceHubKey, string> = {
 
   "fh.cat.collection": "تحصيل من عميل",
   "fh.cat.payment": "سداد لمورد",
+  "fh.cat.expense": "مصروف تشغيلي",
   "fh.cat.financing": "رأس مال الشركاء",
   "fh.cat.adjustment": "افتتاحي / تسوية",
   "fh.cat.transfer": "تحويل داخلي",
@@ -359,6 +362,7 @@ const AR: Record<FinanceHubKey, string> = {
   "fh.pos.opening": "الرصيد الافتتاحي",
   "fh.pos.collections": "تحصيلات العملاء",
   "fh.pos.payments": "مدفوعات الموردين",
+  "fh.pos.expenses": "مصروفات تشغيلية",
   "fh.pos.financing": "رأس مال الشركاء (صافي)",
   "fh.pos.adjustments": "أرصدة افتتاحية وتسويات",
   "fh.pos.closing": "الرصيد الختامي",

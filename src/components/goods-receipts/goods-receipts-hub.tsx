@@ -68,6 +68,7 @@ import { useSuppliers, useSuppliersHydrated } from "@/lib/suppliers-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useWarehouses, useWarehousesHydrated } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 const PAGE_SIZE = 12;
 
@@ -663,15 +664,15 @@ function GoodsReceiptsHubInner() {
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tgr(locale, "grh.import")}>
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tgr(locale, "grh.import")}</span>
+                <span className="max-md:sr-only">{tgr(locale, "grh.import")}</span>
               </button>
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={visible.length === 0} aria-label={tgr(locale, "grh.export")}>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={visible.length === 0} title={(visible.length === 0) ? nothingToExportTitle(locale) : undefined} aria-label={tgr(locale, "grh.export")}>
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tgr(locale, "grh.export")}</span>
+                <span className="max-md:sr-only">{tgr(locale, "grh.export")}</span>
               </button>
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setFormMode({ kind: "create" })}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tgr(locale, "grh.new")}</span>
+                <span className="max-sm:sr-only">{tgr(locale, "grh.new")}</span>
               </button>
             </>
           }

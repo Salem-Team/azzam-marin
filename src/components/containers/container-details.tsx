@@ -906,7 +906,7 @@ function ContainerBody({ shipment }: { shipment: ImportShipmentRecord }) {
               <>
                 <Link href={importShipmentDetailsHref(shipment.id)} className={BANNER_GHOST_BUTTON_CLASS}>
                   <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
-                  <span className="hidden xl:inline">{tcn(locale, "cnt.d.openShipment")}</span>
+                  <span className="max-xl:sr-only">{tcn(locale, "cnt.d.openShipment")}</span>
                 </Link>
                 {canCancel ? (
                   <button
@@ -925,13 +925,13 @@ function ContainerBody({ shipment }: { shipment: ImportShipmentRecord }) {
                 {editable ? (
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setEditOpen(true)}>
                     <Pencil className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tcn(locale, "cnt.d.edit")}</span>
+                    <span className="max-md:sr-only">{tcn(locale, "cnt.d.edit")}</span>
                   </button>
                 ) : null}
                 {editable && recommended ? (
                   <button type="button" className={BANNER_BUTTON_CLASS} onClick={openAdvance}>
                     <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
-                    <span className="hidden sm:inline">
+                    <span className="max-sm:sr-only">
                       {tcn(locale, "cnt.d.advance")} {stageLabel(locale, recommended)}
                     </span>
                   </button>

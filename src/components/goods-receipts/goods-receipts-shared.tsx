@@ -8,7 +8,7 @@ import { warehouseName } from "@/components/warehouses/warehouses-shared";
 import { tgr } from "@/i18n/goods-receipts-hub";
 import { cn } from "@/lib/cn";
 import { downloadCsvFile } from "@/lib/download-blob";
-import { formatIsoDate, formatMoney } from "@/lib/format";
+import { formatIsoDate, formatMoneyExact } from "@/lib/format";
 import type { ReceiptDocument, ReceiptSource } from "@/lib/purchasing/goods-receipts-hub";
 import { purchaseInvoiceDetailsHref, purchaseOrderDetailsHref } from "@/lib/record-routes";
 import { useLocale } from "@/providers/locale-provider";
@@ -23,8 +23,12 @@ export function whLabel(whById: WhMap, id: string, locale: Locale): string {
   return w ? warehouseName(w, locale) : tgr(locale, "grh.d.unknownWh");
 }
 
+/**
+ * Receipt money keeps cents (EQ-09): a 12.50 unit cost showed as "USD 13", so
+ * "USD 13 → USD 75" on a 6-unit line did not add up. Whole amounts stay whole.
+ */
 export function money(value: number, currency: "USD" | "EGP", locale: Locale): string {
-  return formatMoney(value, currency, locale);
+  return formatMoneyExact(value, currency, locale);
 }
 
 export function sourceHref(source: ReceiptSource): string {

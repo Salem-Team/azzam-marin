@@ -4,6 +4,8 @@ import {
   RELOAD_SIGNAL_KEY,
   WORKSPACE_FLAG_KEY,
   getBootWorkspace,
+  isWorkspaceScopedKey,
+  signalAllTabsReload,
 } from "@/lib/storage-workspace";
 import { parseCsvText } from "@/lib/cross-reference-csv";
 import { KNOWN_ERP_STORAGE_KEYS } from "@/lib/settings/known-storage-keys";
@@ -20,12 +22,13 @@ export interface BrowserBackupPayload {
 
 export type BackupValidationResult =
   | { ok: true; payload: BrowserBackupPayload; keyCount: number }
-  | { ok: false; error: BackupValidationError };
+  | { ok: false; error: BackupValidationError; badKeys?: string[] };
 
 export type BackupValidationError =
   | "invalid-json"
   | "wrong-format"
   | "missing-keys"
+  | "invalid-values"
   | "storage-unavailable";
 
 const CSV_HEADERS = ["type", "key", "value"] as const;
@@ -138,6 +141,13 @@ function validatePayloadShape(
   }
   const keyCount = Object.keys(candidate.keys).length;
   if (keyCount === 0) return { ok: false, error: "missing-keys" };
+  // F15 / AM-36: every ERP value is written as JSON, so a value that does not
+  // parse is damaged or hand-edited. Reject the whole file (nothing applied).
+  const badKeys = Object.entries(candidate.keys)
+    .filter(([key, value]) => isBackupKey(key) && !isStorableValue(value))
+    .map(([key]) => key)
+    .sort();
+  if (badKeys.length > 0) return { ok: false, error: "invalid-values", badKeys };
   const extraKeys = Array.isArray(candidate.extraKeys)
     ? candidate.extraKeys.filter((k): k is string => typeof k === "string")
     : Object.keys(candidate.keys).filter(
@@ -157,6 +167,17 @@ function validatePayloadShape(
     },
     keyCount,
   };
+}
+
+function isStorableValue(value: unknown): boolean {
+  if (value === null) return true;
+  if (typeof value !== "string") return false;
+  try {
+    JSON.parse(value);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function validateBrowserBackupJson(raw: string): BackupValidationResult {
@@ -227,18 +248,34 @@ export function validateBrowserBackup(raw: string): BackupValidationResult {
 }
 
 /**
- * Writes a validated backup into the REAL workspace. All-or-nothing: if any
- * write fails (e.g. quota), every key already written is put back to its
- * previous value, so "Import failed — no changes applied" stays true.
- * Refused in the demo workspace.
+ * Writes a validated backup into the REAL workspace, replacing its data:
+ * workspace keys the backup does not carry (created after it was taken) are
+ * removed (F13). Shared keys (preferences) are only overwritten, never removed.
+ *
+ * All-or-nothing: if any write fails (e.g. quota), every key already written
+ * or removed is put back to its previous value, so "Import failed — no
+ * changes applied" stays true. Refused in the demo workspace.
+ *
+ * On success every tab, this one included, is signalled to reload and this
+ * page gets no storage from then on (F14): its in-memory stores still hold the
+ * pre-restore data, and any save before the reload (an activity row, a
+ * debounced store write) would write rows from after the backup back over it.
+ * Record anything about the restore after the reload.
  */
 export function applyBrowserBackup(payload: BrowserBackupPayload): boolean {
   if (getBootWorkspace() !== "real") return false;
   const storage = getBrowserLocalStorage();
   if (!storage) return false;
-  const entries = Object.entries(payload.keys).filter(([key]) =>
-    isBackupKey(key),
-  );
+  const entries: Array<[string, string | null]> = Object.entries(
+    payload.keys,
+  ).filter(([key]) => isBackupKey(key));
+  const inBackup = new Set(entries.map(([key]) => key));
+  for (let i = 0; i < storage.length; i += 1) {
+    const key = storage.key(i);
+    if (key && isBackupKey(key) && isWorkspaceScopedKey(key) && !inBackup.has(key)) {
+      entries.push([key, null]);
+    }
+  }
   // Insertion order of `previous` is write order.
   const previous = new Map<string, string | null>();
   try {
@@ -247,11 +284,12 @@ export function applyBrowserBackup(payload: BrowserBackupPayload): boolean {
       if (value === null) storage.removeItem(key);
       else storage.setItem(key, value);
     }
-    return true;
   } catch {
     rollbackBackupWrites(storage, previous);
     return false;
   }
+  signalAllTabsReload({ holdThisTab: true });
+  return true;
 }
 
 /**

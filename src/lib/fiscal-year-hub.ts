@@ -7,18 +7,23 @@
  */
 
 import { todayIsoDate } from "@/lib/browser-entity-store";
-import type { DateRangeValue } from "@/lib/date-range";
+import { isoDateString, type DateRangeValue } from "@/lib/date-range";
 import {
   buildCashFlowSummaries,
   type CashFlowSummary,
   type Currency,
   type CurrencyPair,
 } from "@/lib/finance-hub";
+import { listExpenses } from "@/lib/expenses-store";
 import { listFiscalYears } from "@/lib/fiscal-years-store";
+import { importCostStatus, listImportCosts } from "@/lib/import-costs-store";
+import { listImportShipments } from "@/lib/import-shipments-store";
 import { buildProfitReport, profitReportTotals, type ProfitReportTotals } from "@/lib/profit-reports";
 import { listPurchaseInvoices, purchaseInvoiceTotal } from "@/lib/purchase-invoices-store";
+import { listPurchaseReturns } from "@/lib/purchase-returns-store";
 import { listReceiptsPayments } from "@/lib/receipts-payments-store";
 import { listSalesInvoices, salesInvoiceTotal } from "@/lib/sales-invoices-store";
+import { listSalesReturns } from "@/lib/sales-returns-store";
 import type { FiscalClosingSnapshot } from "@/types/fiscal-close";
 import type { FiscalYearRecord } from "@/types/fiscal-year";
 
@@ -39,6 +44,12 @@ export function fiscalYearPeriod(fy: Pick<FiscalYearRecord, "startDate" | "endDa
   const end = parseIso(fy.endDate);
   end.setHours(23, 59, 59, 999);
   return { start, end, preset: "custom" };
+}
+
+/** Local calendar day of an ISO timestamp (posting times are stored in UTC). */
+function localDay(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso.slice(0, 10) : isoDateString(d);
 }
 
 function inFy(iso: string, fy: Pick<FiscalYearRecord, "startDate" | "endDate">): boolean {
@@ -197,6 +208,9 @@ export type PreCloseCheckId =
   | "drafts-sales"
   | "drafts-purchases"
   | "drafts-vouchers"
+  | "drafts-expenses"
+  | "drafts-returns"
+  | "allocations-pending"
   | "year-not-ended"
   | "prior-open"
   | "cash-reconciled"
@@ -227,6 +241,35 @@ export function buildPreCloseChecks(
   checks.push({ id: "drafts-sales", severity: draftSales ? "warning" : "ok", count: draftSales, href: "/sales-invoices" });
   checks.push({ id: "drafts-purchases", severity: draftPurch ? "warning" : "ok", count: draftPurch, href: "/purchase-invoices" });
   checks.push({ id: "drafts-vouchers", severity: draftVouchers ? "warning" : "ok", count: draftVouchers, href: "/receipts-payments" });
+
+  // EQ-41 — TA2-FYC-03 step 1 also names unposted documents and incomplete
+  // allocations. Soft warnings only: what must happen to them is DEC-TA2-FY-CLOSE.
+  const draftExpenses = listExpenses().filter((e) => e.status === "draft" && inFy(e.documentDate, fy)).length;
+  checks.push({ id: "drafts-expenses", severity: draftExpenses ? "warning" : "ok", count: draftExpenses, href: "/expenses" });
+  const draftSalesReturns = listSalesReturns().filter((r) => r.status === "draft" && inFy(r.returnDate, fy)).length;
+  const draftPurchaseReturns = listPurchaseReturns().filter((r) => r.status === "draft" && inFy(r.returnDate, fy)).length;
+  const draftReturns = draftSalesReturns + draftPurchaseReturns;
+  checks.push({
+    id: "drafts-returns",
+    severity: draftReturns ? "warning" : "ok",
+    count: draftReturns,
+    href: draftSalesReturns || !draftPurchaseReturns ? "/sales-returns" : "/purchase-returns",
+  });
+  // Shipments received into stock in this year whose landed-cost worksheet is not approved.
+  const receivedInFy = new Set(
+    listImportShipments()
+      .filter((s) => s.stockPostedAt && inFy(localDay(s.stockPostedAt), fy))
+      .map((s) => s.id),
+  );
+  const pendingAllocations = listImportCosts().filter(
+    (c) => receivedInFy.has(c.shipmentId) && importCostStatus(c) !== "approved",
+  ).length;
+  checks.push({
+    id: "allocations-pending",
+    severity: pendingAllocations ? "warning" : "ok",
+    count: pendingAllocations,
+    href: "/import-costs",
+  });
 
   checks.push({ id: "year-not-ended", severity: today < fy.endDate ? "warning" : "ok" });
 

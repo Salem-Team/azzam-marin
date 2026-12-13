@@ -62,6 +62,7 @@ import { formatCount, formatDateTime, formatTime } from "@/lib/format";
 import { useItems } from "@/lib/items-store";
 import { auditEntryDetailsHref, auditLogHref } from "@/lib/record-routes";
 import { useAllSupplierAudit } from "@/lib/suppliers/supplier-audit";
+import { auditFieldLabel } from "@/lib/audit/audit-field-labels";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 
@@ -464,12 +465,12 @@ function AuditRecordInner({ eventId }: { eventId: string }) {
                 {recordHref ? (
                   <Link href={recordHref} className={BANNER_GHOST_BUTTON_CLASS}>
                     <ExternalLink className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tal(locale, "alx.d.openRecord")}</span>
+                    <span className="max-md:sr-only">{tal(locale, "alx.d.openRecord")}</span>
                   </Link>
                 ) : null}
                 <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setReviewOpen(true)}>
                   <ClipboardCheck className="size-3.5" aria-hidden />
-                  <span className="hidden sm:inline">{tal(locale, review ? "alx.d.reviewEdit" : "alx.d.reviewAdd")}</span>
+                  <span className="max-sm:sr-only">{tal(locale, review ? "alx.d.reviewEdit" : "alx.d.reviewAdd")}</span>
                 </button>
               </>
             }
@@ -529,8 +530,8 @@ function AuditRecordInner({ eventId }: { eventId: string }) {
                     <tbody>
                       {visibleDiff.map((d) => (
                         <tr key={d.field} className="border-t border-[var(--am-border-default)]">
-                          <td className="px-3 py-2.5 font-mono text-[12px] font-bold text-[var(--am-text-primary)]" dir="ltr">
-                            {d.field}
+                          <td className="px-3 py-2.5 text-[12px] font-bold text-[var(--am-text-primary)]" title={d.field}>
+                            {auditFieldLabel(d.field, locale)}
                           </td>
                           <td className="max-w-[320px] px-3 py-2.5">
                             <Value v={d.before} tone="before" />

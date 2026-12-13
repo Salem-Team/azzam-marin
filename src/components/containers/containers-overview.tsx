@@ -73,6 +73,7 @@ import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { ImportShipmentRecord, ImportShipmentStage } from "@/types/import-shipment";
 import type { SupplierRecord } from "@/types/supplier";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 type SupplierMap = Map<string, SupplierRecord>;
 
@@ -894,15 +895,15 @@ export function ContainersOverview() {
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tcn(locale, "cnt.import")}>
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tcn(locale, "cnt.import")}</span>
+                <span className="max-md:sr-only">{tcn(locale, "cnt.import")}</span>
               </button>
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={hub.rows.length === 0} aria-label={tcn(locale, "cnt.export")}>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={hub.rows.length === 0} title={(hub.rows.length === 0) ? nothingToExportTitle(locale) : undefined} aria-label={tcn(locale, "cnt.export")}>
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tcn(locale, "cnt.export")}</span>
+                <span className="max-md:sr-only">{tcn(locale, "cnt.export")}</span>
               </button>
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setCreateOpen(true)}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tcn(locale, "cnt.new")}</span>
+                <span className="max-sm:sr-only">{tcn(locale, "cnt.new")}</span>
               </button>
             </>
           }

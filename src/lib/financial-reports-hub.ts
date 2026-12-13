@@ -28,6 +28,7 @@ import { isoDateInRange, isoDateString, type DateRangeValue } from "@/lib/date-r
 import { getReceiptPaymentById } from "@/lib/receipts-payments-store";
 import { listSuppliers } from "@/lib/suppliers-store";
 import type { CashMovement } from "@/types/finance";
+import { movementDay } from "@/lib/treasury-movement-date";
 
 export type FinCurrency = "USD" | "EGP";
 export type TreasuryKind = "cash" | "bank";
@@ -174,15 +175,11 @@ export function listTreasuryAccounts(kind?: TreasuryKind): AccountSlice[] {
   return [...cash, ...bank];
 }
 
-function day(iso: string): string {
-  return iso.slice(0, 10);
-}
-
 /** Balance at start of `period.start` = live balance − movements on/after that day. */
 function accountOpening(acct: AccountSlice, period?: DateRangeValue): number {
   if (!period) return acct.balance - acct.movements.reduce((s, m) => s + m.amount, 0);
   const from = isoDateString(period.start);
-  return acct.balance - acct.movements.filter((m) => day(m.at) >= from).reduce((s, m) => s + m.amount, 0);
+  return acct.balance - acct.movements.filter((m) => movementDay(m) >= from).reduce((s, m) => s + m.amount, 0);
 }
 
 function summarizeAccount(acct: AccountSlice, period?: DateRangeValue): CashFlowAccountRow {
@@ -193,7 +190,7 @@ function summarizeAccount(acct: AccountSlice, period?: DateRangeValue): CashFlow
   let transferOut = 0;
   let movementCount = 0;
   for (const m of acct.movements) {
-    if (period && !isoDateInRange(m.at, period)) continue;
+    if (period && !isoDateInRange(movementDay(m), period)) continue;
     movementCount += 1;
     if (m.referenceType === "transfer") {
       if (m.amount >= 0) transferIn += m.amount;
@@ -294,7 +291,10 @@ export function buildCashFlowReport(
 
 export interface TreasuryLedgerRow {
   id: string;
+  /** Posting timestamp. */
   at: string;
+  /** Business date (document date, else posting day) — AM-41. */
+  date: string;
   accountId: string;
   kind: TreasuryKind;
   accountCode: string;
@@ -320,10 +320,11 @@ export function listTreasuryLedger(
   for (const acct of listTreasuryAccounts(kind)) {
     if (accountId && acct.id !== accountId) continue;
     for (const m of acct.movements) {
-      if (period && !isoDateInRange(m.at, period)) continue;
+      if (period && !isoDateInRange(movementDay(m), period)) continue;
       rows.push({
         id: `${acct.id}:${m.id}`,
         at: m.at,
+        date: movementDay(m),
         accountId: acct.id,
         kind: acct.kind,
         accountCode: acct.code,
@@ -340,7 +341,7 @@ export function listTreasuryLedger(
       });
     }
   }
-  return rows.sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
+  return rows.sort((a, b) => b.date.localeCompare(a.date) || b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
 }
 
 export function exportTreasuryLedgerCsv(rows: readonly TreasuryLedgerRow[]): string {

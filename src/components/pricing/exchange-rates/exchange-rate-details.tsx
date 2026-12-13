@@ -560,7 +560,7 @@ function DetailBody({ row, rows }: { row: RateRow; rows: RateRow[] }) {
             <>
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => editor.openEdit(row)}>
                 <Pencil className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tfx(locale, row.lockReason ? "fx.d.editNotes" : "fx.d.edit")}</span>
+                <span className="max-md:sr-only">{tfx(locale, row.lockReason ? "fx.d.editNotes" : "fx.d.edit")}</span>
               </button>
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={editor.openCreate}>
                 <Plus className="size-3.5" aria-hidden />

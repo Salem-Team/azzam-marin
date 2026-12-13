@@ -27,6 +27,7 @@ import { buildCustomerBalanceRows, buildSupplierBalanceRows } from "@/lib/financ
 import { listReceiptsPayments } from "@/lib/receipts-payments-store";
 import { getSupplierById } from "@/lib/suppliers-store";
 import type { CashMovement, ReceiptPaymentRecord } from "@/types/finance";
+import { movementDay, compareMovements } from "@/lib/treasury-movement-date";
 
 export type Currency = "USD" | "EGP";
 export type TreasuryKind = "cashbox" | "bank";
@@ -40,6 +41,9 @@ export type CashFlowCategory =
   | "collection"
   /** Supplier payments (posted payments, net of voids). */
   | "payment"
+  /** Operating expenses (TA3-EXP-05), net of voids. Was folded into "payment",
+   * so the account statement labelled every expense "Supplier payment" (EQ-08). */
+  | "expense"
   /** Partner capital contributions / withdrawals. */
   | "financing"
   /** Opening-balance or manual balance adjustments. */
@@ -77,7 +81,7 @@ export function classifyMovement(
   }
   if (m.referenceType === "expense") {
     // Operating expense (TA3-EXP-05): an outflow; its void (+) nets on the same side.
-    return { category: "payment", inflow: 0, outflow: -m.amount, voucher: undefined };
+    return { category: "expense", inflow: 0, outflow: -m.amount, voucher: undefined };
   }
   if (m.referenceType === "receipt-payment") {
     const voucher = vouchers.get(m.referenceId);
@@ -229,6 +233,8 @@ export interface CashFlowSummary {
   opening: number;
   collections: number;
   payments: number;
+  /** Operating expenses (net of voids). */
+  expenses: number;
   financingIn: number;
   financingOut: number;
   adjustmentsIn: number;
@@ -246,19 +252,15 @@ export interface CashFlowSummary {
   movementCount: number;
 }
 
-function day(iso: string): string {
-  return iso.slice(0, 10);
-}
-
 /** Balance of an account at the start of `fromDay` (before any movement that day). */
 export function balanceBefore(account: Pick<TreasuryAccount, "balance" | "movements">, fromDay: string): number {
-  const later = account.movements.filter((m) => day(m.at) >= fromDay).reduce((s, m) => s + m.amount, 0);
+  const later = account.movements.filter((m) => movementDay(m) >= fromDay).reduce((s, m) => s + m.amount, 0);
   return account.balance - later;
 }
 
 /** Balance of an account at the end of `toDay`. */
 export function balanceAtEnd(account: Pick<TreasuryAccount, "balance" | "movements">, toDay: string): number {
-  const later = account.movements.filter((m) => day(m.at) > toDay).reduce((s, m) => s + m.amount, 0);
+  const later = account.movements.filter((m) => movementDay(m) > toDay).reduce((s, m) => s + m.amount, 0);
   return account.balance - later;
 }
 
@@ -278,6 +280,7 @@ export function buildCashFlowSummaries(
     opening: 0,
     collections: 0,
     payments: 0,
+    expenses: 0,
     financingIn: 0,
     financingOut: 0,
     adjustmentsIn: 0,
@@ -301,7 +304,7 @@ export function buildCashFlowSummaries(
       : acct.balance - acct.movements.reduce((t, m) => t + m.amount, 0);
     s.heldAtEnd += to ? balanceAtEnd(acct, to) : acct.balance;
     for (const m of acct.movements) {
-      if (!inPeriod(m.at, period)) continue;
+      if (!inPeriod(movementDay(m), period)) continue;
       s.movementCount += 1;
       const c = classifyMovement(m, vouchers);
       switch (c.category) {
@@ -310,6 +313,9 @@ export function buildCashFlowSummaries(
           break;
         case "payment":
           s.payments += c.outflow;
+          break;
+        case "expense":
+          s.expenses += c.outflow;
           break;
         case "financing":
           s.financingIn += c.inflow;
@@ -329,7 +335,7 @@ export function buildCashFlowSummaries(
 
   for (const s of Object.values(out)) {
     s.inflows = s.collections + s.financingIn + s.adjustmentsIn;
-    s.outflows = s.payments + s.financingOut + s.adjustmentsOut;
+    s.outflows = s.payments + s.expenses + s.financingOut + s.adjustmentsOut;
     s.net = s.inflows - s.outflows;
     s.closing = s.opening + s.inflows - s.outflows;
     // Transfers only cancel out on the consolidated view; a one-sided transfer
@@ -384,10 +390,10 @@ export function buildCashFlowSeries(
   for (const acct of accounts) {
     if (acct.currency !== currency) continue;
     for (const m of acct.movements) {
-      if (!isoDateInRange(m.at, period)) continue;
+      if (!isoDateInRange(movementDay(m), period)) continue;
       const c = classifyMovement(m, vouchers);
       if (c.category === "transfer") continue;
-      const key = granularity === "day" ? day(m.at) : day(m.at).slice(0, 7);
+      const key = granularity === "day" ? movementDay(m) : movementDay(m).slice(0, 7);
       const point = map.get(key);
       if (!point) continue;
       point.inflows += c.inflow;
@@ -401,7 +407,10 @@ export function buildCashFlowSeries(
 
 export interface StatementLine {
   id: string;
+  /** Posting timestamp. */
   at: string;
+  /** Business date (document date, else posting day) — AM-41. */
+  date: string;
   category: CashFlowCategory;
   amount: number;
   debit: number;
@@ -443,8 +452,8 @@ export function buildAccountStatement(account: TreasuryAccount, period?: DateRan
     ? balanceBefore(account, from)
     : account.balance - account.movements.reduce((s, m) => s + m.amount, 0);
   const chronological = [...account.movements]
-    .filter((m) => inPeriod(m.at, period))
-    .sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
+    .filter((m) => inPeriod(movementDay(m), period))
+    .sort(compareMovements);
 
   let running = opening;
   let totalIn = 0;
@@ -464,6 +473,7 @@ export function buildAccountStatement(account: TreasuryAccount, period?: DateRan
     return {
       id: m.id,
       at: m.at,
+      date: movementDay(m),
       category: c.category,
       amount: m.amount,
       debit: m.amount > 0 ? m.amount : 0,
@@ -487,7 +497,8 @@ export function buildAccountStatement(account: TreasuryAccount, period?: DateRan
     transfersIn,
     transfersOut,
     lines,
-    derivedOpening: account.movements.length >= 500,
+    // AM-41 / D4: history is no longer capped, so the opening is exact.
+    derivedOpening: false,
   };
 }
 

@@ -20,7 +20,7 @@ import {
   getApprovalRequestById,
   rulesRequiringApproval,
 } from "@/lib/approvals-store";
-import { getLatestExchangeRate } from "@/lib/exchange-rates-store";
+import { getLatestExchangeRate, getRateAsOf } from "@/lib/exchange-rates-store";
 import { getItemById, listItems } from "@/lib/items-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import { appendPriceHistory } from "@/lib/price-history-store";
@@ -168,6 +168,26 @@ function round2(value: number): number {
 function currentFx(): number | null {
   const fx = getLatestExchangeRate()?.egpPerUsd ?? null;
   return fx != null && fx > 0 ? fx : null;
+}
+
+function localDayOf(iso: string): string | null {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/**
+ * The rate a line was priced under (TA-31 "old exchange rate"). Lines written
+ * before FX was stamped (seed / legacy) fall back to the approved rate on the
+ * day the line was last set, else its effective date — never today's rate,
+ * which made a reprice record old FX = new FX (EQ-43). Unknown stays null.
+ */
+function lineRecordedFx(line: PriceListItem): number | null {
+  if (line.fxEgpPerUsd != null && line.fxEgpPerUsd > 0) return line.fxEgpPerUsd;
+  const day = (line.updatedAt && localDayOf(line.updatedAt)) || line.effectiveFrom;
+  const rate = day ? getRateAsOf(day)?.egpPerUsd ?? null : null;
+  return rate != null && rate > 0 ? rate : null;
 }
 
 function parseMargin(value: string | undefined, fallback: number | null): number | null {
@@ -480,7 +500,7 @@ export function setPriceListItemPrice(
       effectiveTo: line.effectiveTo,
       source,
       sourceRef: options?.historySourceRef ?? null,
-      previousFxEgpPerUsd: existingLine?.fxEgpPerUsd ?? undefined,
+      previousFxEgpPerUsd: existingLine ? lineRecordedFx(existingLine) : undefined,
       newFxEgpPerUsd: line.fxEgpPerUsd ?? undefined,
       reason: options?.reason ?? null,
       summaryEn:
@@ -531,6 +551,8 @@ export function removePriceListItem(listId: string, itemId: string, reason?: str
       source: "price_list_manual",
       sourceRef: null,
       reason: reason?.trim() || null,
+      previousFxEgpPerUsd: lineRecordedFx(line),
+      newFxEgpPerUsd: lineRecordedFx(line),
       summaryEn: `Removed ${catalog.itemCode} from ${list.code}`,
       summaryAr: `إزالة ${catalog.itemCode} من ${list.code}`,
     });

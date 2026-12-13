@@ -63,10 +63,18 @@ export function computeProfitabilityMetrics(
  * FE estimate unit cost — prefers last landed when present, else catalog cost.
  * Not an approved WAC/FIFO/specific-ID engine (`DEC-TA2-COST-01` still open for Annex 02).
  */
-export function resolveUnitCostEstimate(item: {
-  costUsd?: number | null;
-  lastLandedCostUsd?: number | null;
-} | null | undefined): {
+export function resolveUnitCostEstimate(
+  item: {
+    costUsd?: number | null;
+    costEgp?: number | null;
+    lastLandedCostUsd?: number | null;
+  } | null | undefined,
+  /**
+   * NEW-B04: EGP per USD used to express an EGP-only catalog cost in USD.
+   * Omitted / non-positive → an EGP-only cost is unknown ("missing"), never 0.
+   */
+  egpPerUsd?: number | null,
+): {
   unitCost: number;
   basis: "last_landed" | "catalog_cost" | "missing";
 } {
@@ -78,6 +86,13 @@ export function resolveUnitCostEstimate(item: {
   const catalog = item.costUsd;
   if (catalog != null && Number.isFinite(catalog) && catalog > 0) {
     return { unitCost: catalog, basis: "catalog_cost" };
+  }
+  const egp = item.costEgp;
+  if (egp != null && Number.isFinite(egp) && egp > 0) {
+    if (egpPerUsd != null && Number.isFinite(egpPerUsd) && egpPerUsd > 0) {
+      return { unitCost: Math.round((egp / egpPerUsd) * 10000) / 10000, basis: "catalog_cost" };
+    }
+    return { unitCost: 0, basis: "missing" };
   }
   if (catalog != null && Number.isFinite(catalog)) {
     return { unitCost: catalog, basis: "catalog_cost" };

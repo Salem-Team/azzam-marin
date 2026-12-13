@@ -249,7 +249,7 @@ export function SalesCustomerReport({ customerId }: { customerId: string }) {
             <CurrencyToggle value={c} onChange={f.setCurrency} />
             <Link href={customerDetailsHref(customerId)} className={BANNER_LINK_CLASS}>
               <FileText className="size-3.5" aria-hidden />
-              <span className="hidden md:inline">{tsrh(locale, "srh.customer.file")}</span>
+              <span className="max-md:sr-only">{tsrh(locale, "srh.customer.file")}</span>
             </Link>
             <DocumentExportMenu getModel={getExportModel} disabled={!report || invoiceRows.length === 0} compact align="end" />
             {customer ? <EditCustomerButton customerId={customer.id} /> : null}

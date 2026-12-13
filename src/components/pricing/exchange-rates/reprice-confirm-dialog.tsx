@@ -16,7 +16,7 @@ import {
   listActiveFxLinkedRules,
 } from "@/lib/automatic-repricing-store";
 import { formatCount } from "@/lib/format";
-import { syncCatalogSellEgpFromApprovedFx } from "@/lib/items-store";
+import { countCatalogSellEgpFxChanges, syncCatalogSellEgpFromApprovedFx } from "@/lib/items-store";
 import { autoRepriceRuleDetailsHref } from "@/lib/record-routes";
 import { useLocale } from "@/providers/locale-provider";
 import type { ExchangeRateRecord } from "@/types/exchange-rate";
@@ -54,6 +54,8 @@ function RepriceConfirmSession({ pending, onClose }: { pending: PendingReprice; 
     }),
   );
   const { rate, previous } = pending;
+  // Confirming also rewrites catalog EGP sell prices — count them up front (EQ-44).
+  const [catalogChanges] = useState(() => countCatalogSellEgpFxChanges({ egpPerUsd: pending.rate.egpPerUsd }));
   const pct = previous && previous.egpPerUsd > 0 ? ((rate.egpPerUsd - previous.egpPerUsd) / previous.egpPerUsd) * 100 : null;
   const totalLines = preview.reduce((s, p) => s + p.changed, 0);
 
@@ -61,6 +63,9 @@ function RepriceConfirmSession({ pending, onClose }: { pending: PendingReprice; 
     if (busy) return;
     setBusy(true);
     try {
+      // Rules with catalog sync on update some catalog prices themselves, so count
+      // the catalog before and after the whole apply, not the last step only.
+      const catalogBefore = countCatalogSellEgpFxChanges({ egpPerUsd: rate.egpPerUsd });
       let lines = 0;
       for (const rule of listActiveFxLinkedRules()) {
         lines += applyAutoReprice(rule.id).length;
@@ -70,7 +75,12 @@ function RepriceConfirmSession({ pending, onClose }: { pending: PendingReprice; 
         reasonEn: "Catalog sell EGP synced after FX update confirmation",
         reasonAr: "مزامنة أسعار البيع بالجنيه بعد تأكيد تحديث سعر الصرف",
       });
-      toast.push(tfx(locale, "fx.reprice.done").replace("{n}", formatCount(lines, locale)));
+      const catalog = catalogBefore - countCatalogSellEgpFxChanges({ egpPerUsd: rate.egpPerUsd });
+      toast.push(
+        tfx(locale, "fx.reprice.done")
+          .replace("{n}", formatCount(lines, locale))
+          .replace("{c}", formatCount(catalog, locale)),
+      );
     } catch {
       toast.push(tfx(locale, "fx.toast.error"), "error");
     } finally {
@@ -144,7 +154,12 @@ function RepriceConfirmSession({ pending, onClose }: { pending: PendingReprice; 
         </div>
         <p className="flex items-start gap-2 text-[11.5px] font-medium text-[var(--am-text-secondary)]">
           <CircleAlert className="mt-px size-3.5 shrink-0 text-[var(--am-warning-600)]" aria-hidden />
-          {tfx(locale, "fx.reprice.catalog")}
+          <span>
+            <span className="font-bold tabular-nums text-[var(--am-text-primary)]">
+              {tfx(locale, "fx.reprice.catalogCount").replace("{n}", formatCount(catalogChanges, locale))}
+            </span>{" "}
+            {tfx(locale, "fx.reprice.catalog")}
+          </span>
         </p>
       </div>
     </ModalDialog>

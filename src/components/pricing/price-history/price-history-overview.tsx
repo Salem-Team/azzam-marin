@@ -94,6 +94,7 @@ import { useLocale } from "@/providers/locale-provider";
 import type { CatalogItem, SparePartRecord } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
 import type { PriceHistoryEntry, PriceHistorySource, PricingCurrency } from "@/types/pricing";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 type ItemMap = ReadonlyMap<string, CatalogItem>;
 type SpareMap = ReadonlyMap<string, SparePartRecord>;
@@ -1003,17 +1004,17 @@ export function PriceHistoryOverview() {
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tph(locale, "ph.import")}>
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tph(locale, "ph.import")}</span>
+                <span className="max-md:sr-only">{tph(locale, "ph.import")}</span>
               </button>
               <button
                 type="button"
                 className={BANNER_GHOST_BUTTON_CLASS}
                 onClick={exportCsv}
-                disabled={hub.rows.length === 0}
+                disabled={hub.rows.length === 0} title={(hub.rows.length === 0) ? nothingToExportTitle(locale) : undefined}
                 aria-label={tph(locale, "ph.export")}
               >
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tph(locale, "ph.export")}</span>
+                <span className="max-md:sr-only">{tph(locale, "ph.export")}</span>
               </button>
             </>
           }

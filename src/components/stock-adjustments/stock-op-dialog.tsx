@@ -43,6 +43,7 @@ import { stockMovementDetailsHref } from "@/lib/record-routes";
 import { createSubmitLock } from "@/lib/submit-lock";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
+import { useFieldLabel } from "@/components/ui/use-field-label";
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 type FieldKey = "warehouse" | "item" | "qty" | "counted";
@@ -72,9 +73,10 @@ function Field({
   className?: string;
   children: ReactNode;
 }) {
+  const { fieldRef, labelId } = useFieldLabel();
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">{label}</span>
+    <div ref={fieldRef} className={cn("flex min-w-0 flex-col gap-1.5", className)}>
+      <span id={labelId} className="text-[12px] font-semibold text-[var(--am-text-secondary)]">{label}</span>
       {children}
       {error ? (
         <span role="alert" className="flex items-center gap-1 text-[11.5px] font-semibold text-[var(--am-danger-600)]">

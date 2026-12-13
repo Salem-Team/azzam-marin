@@ -216,6 +216,7 @@ export function CashPositionCard({ summary, action }: { summary: CashFlowSummary
     { id: "collections", label: tfh(locale, "fh.pos.collections"), value: summary.collections, sign: "+" },
     { id: "payments", label: tfh(locale, "fh.pos.payments"), value: summary.payments, sign: "−" },
   ];
+  if (Math.abs(summary.expenses) > 0.004) rows.push({ id: "expenses", label: tfh(locale, "fh.pos.expenses"), value: summary.expenses, sign: "−" });
   if (Math.abs(financingNet) > 0.004) rows.push({ id: "financing", label: tfh(locale, "fh.pos.financing"), value: financingNet, sign: "±" });
   if (Math.abs(adjustmentsNet) > 0.004) rows.push({ id: "adjustments", label: tfh(locale, "fh.pos.adjustments"), value: adjustmentsNet, sign: "±" });
 

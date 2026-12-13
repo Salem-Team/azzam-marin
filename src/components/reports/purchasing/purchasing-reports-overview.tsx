@@ -69,6 +69,7 @@ import {
   type PurchasingMasks,
 } from "./purchasing-report-shared";
 import { itemColumns, periodColumns, poColumns, shipmentColumns, supplierColumns, supplierLabel } from "./purchasing-report-tables";
+import { draftsNotExportedTitle } from "@/i18n/ui-reasons";
 
 type DetailTab = "period" | "supplier" | "item" | "container" | "po" | "drafts";
 
@@ -372,7 +373,7 @@ export function PurchasingReportsOverview() {
             <FiscalYearSelect period={f.period} onPeriod={f.setPeriod} />
             <WarehouseSelect value={f.warehouseId} onChange={f.setWarehouse} />
             <CurrencyToggle value={c} onChange={f.setCurrency} />
-            <DocumentExportMenu getModel={getExportModel} disabled={!report || tabRows === 0 || tab === "drafts"} compact align="end" />
+            <DocumentExportMenu getModel={getExportModel} disabled={!report || tabRows === 0 || tab === "drafts"} disabledReason={tab === "drafts" ? draftsNotExportedTitle(locale) : undefined} compact align="end" />
             <NewPurchasingMenu />
           </>
         }

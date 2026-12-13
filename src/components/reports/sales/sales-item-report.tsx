@@ -241,7 +241,7 @@ export function SalesItemReport({ itemId }: { itemId: string }) {
             {item ? (
               <Link href={itemDetailsHref(item.itemCode)} className={BANNER_LINK_CLASS}>
                 <FileText className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tsrh(locale, "srh.item.file")}</span>
+                <span className="max-md:sr-only">{tsrh(locale, "srh.item.file")}</span>
               </Link>
             ) : null}
             <DocumentExportMenu getModel={getExportModel} disabled={!report || report.facts.length === 0} compact align="end" />

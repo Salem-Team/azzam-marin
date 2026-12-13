@@ -52,6 +52,7 @@ import { useItems } from "@/lib/items-store";
 import { customerDetailsHref, itemDetailsHref, salesInvoiceDetailsHref, salesReturnDetailsHref } from "@/lib/record-routes";
 import {
   buildSalesReturnsHub,
+  emptySalesReturnsHub,
   filterReturnRows,
   RETURN_CONDITIONS,
   RETURN_STATUSES,
@@ -66,6 +67,7 @@ import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { SalesReturnCondition } from "@/types/sales";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 const PAGE_SIZE = 12;
 const usd = (v: number, locale: Locale) => formatMoney(v, "USD", locale);
@@ -721,7 +723,7 @@ function SalesReturnsHubInner() {
   const from = isoDateString(period.start);
   const to = isoDateString(period.end);
   const hub = useMemo(
-    () => buildSalesReturnsHub({ from, to }),
+    () => (ready ? buildSalesReturnsHub({ from, to }) : emptySalesReturnsHub({ from, to })),
     // Store snapshots: recompute on any linked write.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [from, to, ready, returns, invoices, customers, items, rates],
@@ -785,15 +787,15 @@ function SalesReturnsHubInner() {
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tsr(locale, "srh.import")}>
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tsr(locale, "srh.import")}</span>
+                <span className="max-md:sr-only">{tsr(locale, "srh.import")}</span>
               </button>
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={visible.length === 0} aria-label={tsr(locale, "srh.export")}>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={visible.length === 0} title={(visible.length === 0) ? nothingToExportTitle(locale) : undefined} aria-label={tsr(locale, "srh.export")}>
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tsr(locale, "srh.export")}</span>
+                <span className="max-md:sr-only">{tsr(locale, "srh.export")}</span>
               </button>
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => openNew()} disabled={!canCreate}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tsr(locale, "srh.new")}</span>
+                <span className="max-sm:sr-only">{tsr(locale, "srh.new")}</span>
               </button>
             </>
           }

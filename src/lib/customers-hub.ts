@@ -23,8 +23,7 @@ import { convertEgpToUsd } from "@/lib/exchange-rates-store";
 import { getItemById } from "@/lib/items-store";
 import {
   computeProfitabilityMetrics,
-  resolveUnitCostEstimate,
-} from "@/lib/profitability-math";
+  } from "@/lib/profitability-math";
 import { listQuotations, quotationTotal } from "@/lib/quotations-store";
 import { listReceiptsPayments } from "@/lib/receipts-payments-store";
 import {
@@ -43,6 +42,8 @@ import type {
   SalesPaymentMethod,
   SalesReturnRecord,
 } from "@/types/sales";
+import { resolveItemUnitCost } from "@/lib/item-unit-cost";
+import { returnFxDate } from "@/lib/return-fx";
 
 export type Currency = "USD" | "EGP";
 export type Split = { USD: number; EGP: number };
@@ -126,7 +127,7 @@ function invoiceDiscount(inv: SalesInvoiceRecord): number {
 }
 
 function unitCost(itemId: string): { cost: number; missing: boolean } {
-  const resolved = resolveUnitCostEstimate(getItemById(itemId));
+  const resolved = resolveItemUnitCost(getItemById(itemId));
   return {
     cost: resolved.unitCost,
     missing: resolved.basis === "missing" || resolved.unitCost <= 0,
@@ -219,7 +220,7 @@ function computeProfitability(docs: CustomerDocs, period?: HubPeriod): CustomerP
 
   for (const { ret, inv, credit } of docs.returns) {
     if (!inPeriod(ret.returnDate, period)) continue;
-    const usd = toUsd(credit, inv.currency, ret.returnDate);
+    const usd = toUsd(credit, inv.currency, returnFxDate(ret, inv));
     if (usd == null) {
       fxMissing += 1;
       continue;
@@ -312,7 +313,7 @@ function buildTrend(docs: CustomerDocs[], period: HubPeriod): TrendPoint[] {
     }
     for (const { ret, inv, credit } of d.returns) {
       if (!inPeriod(ret.returnDate, period)) continue;
-      const usd = toUsd(credit, inv.currency, ret.returnDate);
+      const usd = toUsd(credit, inv.currency, returnFxDate(ret, inv));
       const p = map.get(keyOf(ret.returnDate));
       if (p && usd != null) p.sales -= usd;
     }

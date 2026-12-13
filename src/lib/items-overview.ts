@@ -54,10 +54,11 @@ export function itemListPricing(
   item: Pick<
     CatalogItem,
     "costUsd" | "lastLandedCostUsd" | "sellUsd" | "sellEgp" | "excludeFromFxReprice"
-  >,
+  > & { costEgp?: number | null },
   approvedEgpPerUsd: number | null,
 ): ItemListPricing {
-  const resolved = resolveUnitCostEstimate(item);
+  // NEW-B04: an EGP-only cost is expressed in USD at the approved rate, not read as 0.
+  const resolved = resolveUnitCostEstimate(item, approvedEgpPerUsd);
   // A zero/negative cost is not an approved cost — treat as missing (TA2-PFI-AC-04).
   const cost =
     resolved.basis !== "missing" && resolved.unitCost > 0

@@ -63,6 +63,7 @@ import { useSalesInvoices } from "@/lib/sales-invoices-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 import type { FiscalYearRecord } from "@/types/fiscal-year";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 /* ─────────────────────────── Fiscal calendar ─────────────────────────── */
 
@@ -377,7 +378,8 @@ function FiscalYearsInner() {
       tone: "purple",
       label: tfy(locale, "fy.kpi.years"),
       value: formatCount(years.length, locale),
-      footer: `${formatCount(openCount, locale)} · ${formatCount(closedCount, locale)} ${tfy(locale, "fy.kpi.openClosed")}`,
+      // Each count next to its own word (EQ-39): was "1 · 0 open · closed".
+      footer: `${formatCount(openCount, locale)} ${tfy(locale, "fy.status.open")} · ${formatCount(closedCount, locale)} ${tfy(locale, "fy.status.closed")}`,
       valueTone: "neutral",
     },
   ];
@@ -427,7 +429,7 @@ function FiscalYearsInner() {
         actions={
           <>
             <CurrencySwitch value={currency} onChange={setCurrencyPref} tone="onNavy" />
-            <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={!rows.length}>
+            <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={!rows.length} title={(!rows.length) ? nothingToExportTitle(locale) : undefined}>
               <Download className="size-4" aria-hidden />
               {tfy(locale, "fy.export")}
             </button>

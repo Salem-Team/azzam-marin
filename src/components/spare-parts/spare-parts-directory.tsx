@@ -440,11 +440,11 @@ function SparePartsHub() {
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" onClick={() => setImportOpen(true)} className={BANNER_GHOST_BUTTON_CLASS}>
                 <Upload className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tsp(locale, "sp.import")}</span>
+                <span className="max-sm:sr-only">{tsp(locale, "sp.import")}</span>
               </button>
               <button type="button" onClick={openAdd} className={BANNER_BUTTON_CLASS}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tsp(locale, "sp.add")}</span>
+                <span className="max-sm:sr-only">{tsp(locale, "sp.add")}</span>
               </button>
             </>
           }

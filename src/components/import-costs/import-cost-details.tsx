@@ -180,7 +180,8 @@ function StageTrack({ record, status }: { record: ImportCostRecord; status: Impo
               <span className={cn("block truncate text-[12.5px] font-bold", isDone || isCurrent ? "text-[var(--am-text-primary)]" : "text-[var(--am-text-muted)]")}>
                 {tic(locale, s.key)}
               </span>
-              <span className="block truncate text-[11px] tabular-nums text-[var(--am-text-muted)]">{at ? formatDateTime(at, locale) : "—"}</span>
+              {/* FE-18: wraps instead of truncating, so the full date and time stay visible. */}
+              <span className="block text-pretty break-words text-[11px] leading-snug tabular-nums text-[var(--am-text-muted)]">{at ? formatDateTime(at, locale) : "—"}</span>
             </span>
           </li>
         );
@@ -863,7 +864,7 @@ function WorksheetBody({ record, shipment }: { record: ImportCostRecord; shipmen
                 {shipment ? (
                   <Link href={importShipmentDetailsHref(shipment.id)} className={BANNER_GHOST_BUTTON_CLASS}>
                     <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
-                    <span className="hidden lg:inline">{tic(locale, "icx.d.openShipment")}</span>
+                    <span className="max-lg:sr-only">{tic(locale, "icx.d.openShipment")}</span>
                   </Link>
                 ) : null}
                 {status === "draft" ? (
@@ -873,11 +874,11 @@ function WorksheetBody({ record, shipment }: { record: ImportCostRecord; shipmen
                     </button>
                     <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setEditOpen(true)}>
                       <Pencil className="size-3.5" aria-hidden />
-                      <span className="hidden md:inline">{tic(locale, "icx.d.edit")}</span>
+                      <span className="max-md:sr-only">{tic(locale, "icx.d.edit")}</span>
                     </button>
                     <button type="button" className={BANNER_BUTTON_CLASS} onClick={submit} disabled={totalUsd <= 0}>
                       <Send className="size-3.5 rtl:-scale-x-100" aria-hidden />
-                      <span className="hidden sm:inline">{tic(locale, "icx.d.submit")}</span>
+                      <span className="max-sm:sr-only">{tic(locale, "icx.d.submit")}</span>
                     </button>
                   </>
                 ) : null}
@@ -885,11 +886,11 @@ function WorksheetBody({ record, shipment }: { record: ImportCostRecord; shipmen
                   <>
                     <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setDialog("return")}>
                       <CornerUpLeft className="size-3.5" aria-hidden />
-                      <span className="hidden md:inline">{tic(locale, "icx.d.return")}</span>
+                      <span className="max-md:sr-only">{tic(locale, "icx.d.return")}</span>
                     </button>
                     <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setDialog("approve")}>
                       <BadgeCheck className="size-4" aria-hidden />
-                      <span className="hidden sm:inline">{tic(locale, "icx.d.approve")}</span>
+                      <span className="max-sm:sr-only">{tic(locale, "icx.d.approve")}</span>
                     </button>
                   </>
                 ) : null}

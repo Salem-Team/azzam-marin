@@ -62,6 +62,7 @@ import { stockTransferDetailsHref } from "@/lib/record-routes";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useWarehouses, useWarehousesHydrated } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 const PAGE_SIZE = 12;
 type StatusTab = "all" | "paired" | "unpaired";
@@ -595,15 +596,15 @@ function StockTransfersHubInner() {
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tst(locale, "stx.import")}>
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tst(locale, "stx.import")}</span>
+                <span className="max-md:sr-only">{tst(locale, "stx.import")}</span>
               </button>
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={visible.length === 0} aria-label={tst(locale, "stx.export")}>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={visible.length === 0} title={(visible.length === 0) ? nothingToExportTitle(locale) : undefined} aria-label={tst(locale, "stx.export")}>
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tst(locale, "stx.export")}</span>
+                <span className="max-md:sr-only">{tst(locale, "stx.export")}</span>
               </button>
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setFormOpen(true)}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tst(locale, "stx.new")}</span>
+                <span className="max-sm:sr-only">{tst(locale, "stx.new")}</span>
               </button>
             </>
           }

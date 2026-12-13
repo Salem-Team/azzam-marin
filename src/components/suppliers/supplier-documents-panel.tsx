@@ -396,6 +396,9 @@ export function SupplierDocumentsPanel({
           id={inputId}
           type="file"
           className="sr-only"
+          // The visible button opens this picker; keep the hidden input out of tab order and the a11y tree.
+          tabIndex={-1}
+          aria-hidden
           accept={SUPPLIER_DOC_ACCEPT_ATTR}
           multiple
           onChange={(e) => {

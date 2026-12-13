@@ -692,7 +692,15 @@ export function setSpareCrossReferenceCodes(
     existing.typedReferences ?? [],
     existing.manufacturer,
   );
-  return setSpareTypedReferences(partId, typedReferences);
+  const saved = setSpareTypedReferences(partId, typedReferences);
+  logClientActivity({
+    entityType: "spare_part",
+    entityId: partId,
+    action: "update-references",
+    summaryEn: `Updated cross-reference codes on ${saved.partNumber}`,
+    summaryAr: `تم تعديل أرقام المراجع على ${saved.partNumber}`,
+  });
+  return saved;
 }
 
 /** Replace typed annex §32 reference numbers on a spare. */
@@ -834,6 +842,13 @@ export function updateSparePart(
     throw new Error(`persist-failed:${lastPersistError}`);
   }
   emit();
+  logClientActivity({
+    entityType: "spare_part",
+    entityId: id,
+    action: "update",
+    summaryEn: `Updated spare part ${next.partNumber}`,
+    summaryAr: `تم تعديل قطعة الغيار ${next.partNumber}`,
+  });
   return { part: next, item };
 }
 

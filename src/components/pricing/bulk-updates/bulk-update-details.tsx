@@ -833,15 +833,15 @@ function DetailBody({ job }: { job: BulkPriceUpdateJobRecord }) {
               <>
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setDialog("edit")}>
                   <Pencil className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tbx(locale, "bpx.d.edit")}</span>
+                  <span className="max-md:sr-only">{tbx(locale, "bpx.d.edit")}</span>
                 </button>
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={refresh}>
                   <RefreshCw className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tbx(locale, "bpx.d.refresh")}</span>
+                  <span className="max-md:sr-only">{tbx(locale, "bpx.d.refresh")}</span>
                 </button>
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setDialog("cancel")}>
                   <Ban className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tbx(locale, "bpx.d.cancelJob")}</span>
+                  <span className="max-md:sr-only">{tbx(locale, "bpx.d.cancelJob")}</span>
                 </button>
                 <button
                   type="button"
@@ -857,12 +857,12 @@ function DetailBody({ job }: { job: BulkPriceUpdateJobRecord }) {
               <>
                 <Link href={priceListDetailsHref(job.priceListId)} className={BANNER_GHOST_BUTTON_CLASS}>
                   <FileSpreadsheet className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tbx(locale, "bpx.d.openList")}</span>
+                  <span className="max-md:sr-only">{tbx(locale, "bpx.d.openList")}</span>
                 </Link>
                 {job.status === "applied" ? (
                   <Link href="/price-history" className={BANNER_GHOST_BUTTON_CLASS}>
                     <History className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tbx(locale, "bpx.d.history")}</span>
+                    <span className="max-md:sr-only">{tbx(locale, "bpx.d.history")}</span>
                   </Link>
                 ) : null}
               </>

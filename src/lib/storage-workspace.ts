@@ -192,16 +192,20 @@ export function workspaceDbName(base: string): string {
   return getBootWorkspace() === "demo" ? `${base}::demo-ws` : base;
 }
 
-/** Ask every open tab (including this one, via the caller) to reload. */
-export function signalAllTabsReload(): void {
+/**
+ * Ask every open tab (including this one, via the caller) to reload.
+ * By default this tab stays writable until it reloads; with `holdThisTab`
+ * it is blocked like every other tab (after a restore, F14).
+ */
+export function signalAllTabsReload(options: { holdThisTab?: boolean } = {}): void {
   try {
     const raw = getRawLocalStorage();
     if (!raw) return;
     getBootWorkspace();
     const value = String(Date.now());
     raw.setItem(RELOAD_SIGNAL_KEY, value);
-    // This tab issued the signal; it reloads itself and stays writable until then.
-    acceptedReloadSignal = value;
+    // This tab issued the signal; it reloads itself.
+    if (!options.holdThisTab) acceptedReloadSignal = value;
   } catch {
     /* ignore */
   }

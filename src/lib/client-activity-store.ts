@@ -66,6 +66,12 @@ const listeners = new Set<Listener>();
 let events: readonly ClientActivityEvent[] = [];
 let hydrated = false;
 let hydrateScheduled = false;
+/**
+ * AM-21: the last save error, or null. Events are never dropped to make room;
+ * when the browser refuses the write (e.g. storage full) the error is kept
+ * here so the shell can say so, and the next write retries the whole log.
+ */
+let persistError: string | null = null;
 
 function emit() {
   for (const l of listeners) l();
@@ -121,7 +127,8 @@ function normalize(raw: ClientActivityEvent): ClientActivityEvent {
 }
 
 function persist() {
-  saveJsonRecords(STORAGE_KEY, events, normalize);
+  const result = saveJsonRecords(STORAGE_KEY, events, normalize);
+  persistError = result.ok ? null : result.error;
 }
 
 function applyStored() {
@@ -165,6 +172,15 @@ export function useClientActivity(): readonly ClientActivityEvent[] {
   return useSyncExternalStore(subscribe, () => events, () => EMPTY_EVENTS);
 }
 
+/** AM-21: non-null while the activity log could not be saved in this browser. */
+export function useClientActivityPersistError(): string | null {
+  return useSyncExternalStore(subscribe, () => persistError, () => null);
+}
+
+export function getClientActivityPersistError(): string | null {
+  return persistError;
+}
+
 export function listClientActivity(): readonly ClientActivityEvent[] {
   ensureHydrated();
   return events;
@@ -191,7 +207,8 @@ export function recordClientActivity(
     ipAddress: null,
     ...stampFromActor(actor),
   });
-  events = [event, ...events].slice(0, 500);
+  // AM-21: no cap. Annex §34 sets no retention limit, so nothing is dropped.
+  events = [event, ...events];
   persist();
   emit();
   return event;
@@ -199,6 +216,7 @@ export function recordClientActivity(
 
 export function __resetClientActivityStoreForTests(): void {
   events = [];
+  persistError = null;
   hydrated = true;
   hydrateScheduled = true;
   if (canUseBrowserStorage()) {

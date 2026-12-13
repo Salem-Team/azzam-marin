@@ -27,11 +27,14 @@ import type { DocumentExportModel } from "@/lib/document-export-model";
 import { downloadDocumentExcel } from "@/lib/document-excel";
 import { openDocumentPdf, printDocument } from "@/lib/document-print";
 import { useLocale } from "@/providers/locale-provider";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 type DocumentExportMenuProps = {
   /** Lazy builder so heavy lookups run only on action. */
   getModel: () => DocumentExportModel | null;
   disabled?: boolean;
+  /** FE-04: why the menu is disabled; defaults to "nothing to export". */
+  disabledReason?: string;
   className?: string;
   /** Compact trigger for table row actions. */
   compact?: boolean;
@@ -85,6 +88,7 @@ function computePanelCoords(
 export function DocumentExportMenu({
   getModel,
   disabled = false,
+  disabledReason,
   className,
   compact = false,
   align = "end",
@@ -284,6 +288,7 @@ export function DocumentExportMenu({
         ref={triggerRef}
         type="button"
         disabled={disabled}
+        title={disabled ? (disabledReason ?? nothingToExportTitle(locale)) : undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -295,7 +300,7 @@ export function DocumentExportMenu({
         className={cn(
           "am-btn am-btn--secondary inline-flex items-center gap-1.5",
           compact && "h-8 px-2.5 text-[12px]",
-          disabled && "pointer-events-none opacity-50",
+          disabled && "cursor-not-allowed opacity-50",
         )}
       >
         <Download className="size-3.5" aria-hidden />

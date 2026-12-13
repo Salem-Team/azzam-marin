@@ -71,7 +71,8 @@ function seedItems(): { A: CatalogItem; B: CatalogItem; N: CatalogItem } {
   assert.ok(a && b && n, "seed catalog has items");
   const A: CatalogItem = { ...a, id: "A", itemCode: "A-1", costUsd: 100, lastLandedCostUsd: null, mainCategory: "electrical", manufacturer: "Volvo" };
   const B: CatalogItem = { ...b, id: "B", itemCode: "B-1", costUsd: 30, lastLandedCostUsd: 40, mainCategory: "hoses", manufacturer: "" };
-  const N: CatalogItem = { ...n, id: "N", itemCode: "N-1", costUsd: 0, lastLandedCostUsd: null, mainCategory: "electrical", manufacturer: "Volvo" };
+  // costEgp: null — "no cost" in both currencies (NEW-B04 counts an EGP-only cost).
+  const N: CatalogItem = { ...n, id: "N", itemCode: "N-1", costUsd: 0, costEgp: null, lastLandedCostUsd: null, mainCategory: "electrical", manufacturer: "Volvo" };
   __resetItemsStoreForTests([A, B, N]);
   return { A, B, N };
 }

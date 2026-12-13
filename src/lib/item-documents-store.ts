@@ -4,7 +4,11 @@
  */
 
 import { workspaceDbName } from "@/lib/storage-workspace";
-import { getBrowserLocalStorage } from "@/lib/browser-entity-store";
+import {
+  getBrowserLocalStorage,
+  loadJsonRecords,
+  saveJsonRecords,
+} from "@/lib/browser-entity-store";
 import { activityTimestampIso, currentActivityActor } from "@/lib/activity-actor";
 import type {
   ItemAttachmentDocumentCategory,
@@ -35,11 +39,6 @@ export type ItemDocValidationError =
   | "storage-unavailable"
   | "write-failed";
 
-type MetaPayload = {
-  version: 1;
-  records: ItemDocumentMeta[];
-};
-
 function getLocalStorage(): Storage | null {
   // Workspace-aware accessor (real vs demo) — see storage-workspace.ts.
   return getBrowserLocalStorage();
@@ -60,27 +59,16 @@ function isMeta(value: unknown): value is ItemDocumentMeta {
   );
 }
 
+// DI-N1: guarded load (an unreadable payload is kept aside, not overwritten).
 function loadMeta(): ItemDocumentMeta[] {
-  const storage = getLocalStorage();
-  if (!storage) return [];
-  try {
-    const raw = storage.getItem(ITEM_DOCS_META_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as MetaPayload;
-    if (parsed?.version !== 1 || !Array.isArray(parsed.records)) return [];
-    return parsed.records.filter(isMeta);
-  } catch {
-    return [];
-  }
+  return loadJsonRecords(ITEM_DOCS_META_KEY, isMeta, (r) => r) ?? [];
 }
 
 function saveMeta(records: readonly ItemDocumentMeta[]): boolean {
   const storage = getLocalStorage();
   if (!storage) return false;
   try {
-    const payload: MetaPayload = { version: 1, records: [...records] };
-    storage.setItem(ITEM_DOCS_META_KEY, JSON.stringify(payload));
-    return true;
+    return saveJsonRecords(ITEM_DOCS_META_KEY, records, (r) => r).ok;
   } catch {
     return false;
   }

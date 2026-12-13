@@ -944,11 +944,11 @@ export function AlertsOverview() {
             <>
               <button type="button" onClick={refresh} className={BANNER_GHOST_BUTTON_CLASS}>
                 <RefreshCw className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tsa(locale, "san.refresh")}</span>
+                <span className="max-sm:sr-only">{tsa(locale, "san.refresh")}</span>
               </button>
               <button type="button" onClick={() => setDialog({ kind: "rule" })} className={BANNER_BUTTON_CLASS}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tsa(locale, "san.newRule")}</span>
+                <span className="max-sm:sr-only">{tsa(locale, "san.newRule")}</span>
               </button>
             </>
           }
