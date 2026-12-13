@@ -283,6 +283,17 @@ html[data-theme="dark"] {
   color-scheme: dark;
 }
 
+/*
+ * Native dropdown lists: navy banner selects use `color-scheme: dark`, which makes
+ * Chrome on Windows paint the open list dark while options inherit dark text —
+ * unreadable (client report 2026-12-13). Pin option colours to the theme tokens.
+ */
+select option,
+select optgroup {
+  background-color: var(--am-surface-raised);
+  color: var(--am-text-primary);
+}
+
 /* Dark form controls — native select/option + autofill stay legible */
 html[data-theme="dark"] {
   color-scheme: dark;
