@@ -15,6 +15,7 @@ import { LocaleProvider, useLocale } from "@/providers/locale-provider";
 import { ShellProvider, useShell } from "@/providers/shell-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { CrossTabStoreBridge } from "@/providers/cross-tab-store-bridge";
+import { BarcodeScannerBridge } from "@/providers/barcode-scanner-bridge";
 
 function ShellFrame({ children }: { children: ReactNode }) {
   const { collapsed } = useShell();
@@ -96,6 +97,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <ShellProvider>
           <TransactionFeedbackProvider>
             <CrossTabStoreBridge />
+            <BarcodeScannerBridge />
             <ShellFrame>{children}</ShellFrame>
           </TransactionFeedbackProvider>
         </ShellProvider>

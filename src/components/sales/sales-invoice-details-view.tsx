@@ -237,13 +237,17 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
   const [editing, setEditing] = useState(false);
   // F9 in the invoice popup saves and lands here with ?receipt=1 (TA3-POS-03).
   const [receiptOpen, setReceiptOpen] = useState(false);
+  const [receiptAuto, setReceiptAuto] = useState(false);
   // ?edit=1 lands here from "edit posted" (DEC-TA3-D01) — open the draft form.
   useEffect(() => {
     const wantReceipt = searchParams.get("receipt") === "1";
     const wantEdit = searchParams.get("edit") === "1";
     if (!wantReceipt && !wantEdit) return;
     /* eslint-disable react-hooks/set-state-in-effect -- one-shot URL intent */
-    if (wantReceipt) setReceiptOpen(true);
+    if (wantReceipt) {
+      setReceiptAuto(true);
+      setReceiptOpen(true);
+    }
     if (wantEdit) setEditing(true);
     /* eslint-enable react-hooks/set-state-in-effect */
     router.replace(salesInvoiceDetailsHref(invoiceId), { scroll: false });
@@ -1100,7 +1104,16 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
 
       <SalesInvoiceFormDialog open={editing} editing={inv} onClose={() => setEditing(false)} />
       {actions.dialog}
-      {receiptOpen ? <ReceiptDialog invoice={inv} onClose={() => setReceiptOpen(false)} /> : null}
+      {receiptOpen ? (
+        <ReceiptDialog
+          invoice={inv}
+          autoPrint={receiptAuto}
+          onClose={() => {
+            setReceiptOpen(false);
+            setReceiptAuto(false);
+          }}
+        />
+      ) : null}
     </PageFrame>
   );
 }

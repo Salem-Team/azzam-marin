@@ -1342,7 +1342,7 @@ export function SalesInvoicesOverview() {
         }}
       />
       {actions.dialog}
-      <ReceiptDialog invoice={receiptInvoice} onClose={() => setReceiptInvoice(null)} />
+      <ReceiptDialog invoice={receiptInvoice} autoPrint onClose={() => setReceiptInvoice(null)} />
 
       <ModalDialog
         open={importOpen}

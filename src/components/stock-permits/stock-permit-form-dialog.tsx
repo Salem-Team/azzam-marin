@@ -14,7 +14,9 @@ import { cn } from "@/lib/cn";
 import { formatCount } from "@/lib/format";
 import { getStockQty, useWarehouseStock } from "@/lib/inventory-stock-store";
 import { useItems } from "@/lib/items-store";
-import { printHtml } from "@/lib/pos-print";
+import { findItemByScan, printHtml } from "@/lib/pos-print";
+import { useScanHandler } from "@/lib/hardware/scan-bus";
+import { thw } from "@/i18n/hardware";
 import { createStockPermit } from "@/lib/stock-permits-store";
 import { createSubmitLock } from "@/lib/submit-lock";
 import { useWarehouses } from "@/lib/warehouses-store";
@@ -69,6 +71,23 @@ function Body({ type, onClose, onSaved }: { type: StockPermitType; onClose: () =
   const filled = lines.filter((l) => l.itemId);
   const short = issue && warehouseId ? filled.filter((l) => Number(l.qty) > getStockQty(warehouseId, l.itemId)) : [];
   const valid = Boolean(warehouseId) && filled.length > 0 && filled.every((l) => Number(l.qty) > 0) && short.length === 0;
+
+  // CR-HW-01 — a hardware scan adds the item (repeat scan +1).
+  useScanHandler((code) => {
+    const item = findItemByScan(code, items);
+    if (!item) {
+      toast.push(thw(locale, "hw.scanNotFound"), "error");
+      return true;
+    }
+    setLines((prev) => {
+      const at = prev.findIndex((l) => l.itemId === item.id);
+      if (at >= 0) return prev.map((l, j) => (j === at ? { ...l, qty: String((Number(l.qty) || 0) + 1) } : l));
+      const blank = prev.findIndex((l) => !l.itemId);
+      if (blank >= 0) return prev.map((l, j) => (j === blank ? { ...l, itemId: item.id, qty: "1" } : l));
+      return [...prev, { ...BLANK, itemId: item.id, qty: "1" }];
+    });
+    return true;
+  });
 
   function setLine(i: number, patch: Partial<typeof BLANK>) {
     setLines((prev) => prev.map((l, j) => (j === i ? { ...l, ...patch } : l)));

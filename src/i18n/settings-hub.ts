@@ -284,11 +284,11 @@ const EN = {
   "sx.hw.kpi.tested": "Tested this session",
   "sx.hw.kpi.testedFoot": "browser checks",
   "sx.hw.kpi.connected": "Driver-connected",
-  "sx.hw.kpi.connectedFoot": "Needs local agent / server",
+  "sx.hw.kpi.connectedFoot": "Direct USB / COM devices found now",
   "sx.hw.dev.scanner": "Barcode scanner",
-  "sx.hw.dev.scanner.desc": "USB / Bluetooth scanner working as a keyboard",
+  "sx.hw.dev.scanner.desc": "USB / Bluetooth scanner as a keyboard, or a serial (COM) scanner",
   "sx.hw.dev.invoice": "Invoice printer",
-  "sx.hw.dev.invoice.desc": "Prints invoices through the browser print dialog",
+  "sx.hw.dev.invoice.desc": "Receipt printer — browser dialog or direct ESC/POS over USB / COM",
   "sx.hw.dev.label": "Barcode printer",
   "sx.hw.dev.label.desc": "Prints item barcode labels",
   "sx.hw.extras": "Optional devices (outside annex scope)",
@@ -321,7 +321,7 @@ const EN = {
   "sx.hw.printDone": "Print dialog opened",
   "sx.hw.testPage": "AZZAM MARINE — printer test page",
   "sx.hw.honesty":
-    "Settings are saved in this browser. The scanner test reads keyboard input and the print test uses the browser dialog; direct driver control, silent printing and label templates need a local agent or server and are not connected.",
+    "Settings are saved in this browser. Receipt printers can print directly over USB or a COM port (Chrome / Edge on a computer); the barcode / label printer still prints through the browser dialog. Network (Ethernet) printers need a local agent and are not connected.",
 
   /* Backup */
   "sx.bk.title": "Backup & Restore",
@@ -635,11 +635,11 @@ const AR: Record<SettingsHubKey, string> = {
   "sx.hw.kpi.tested": "تم اختبارها",
   "sx.hw.kpi.testedFoot": "فحوصات المتصفح",
   "sx.hw.kpi.connected": "متصلة ببرنامج تشغيل",
-  "sx.hw.kpi.connectedFoot": "تحتاج وكيلًا محليًا / خادمًا",
+  "sx.hw.kpi.connectedFoot": "أجهزة USB / COM مباشرة متصلة الآن",
   "sx.hw.dev.scanner": "قارئ الباركود",
-  "sx.hw.dev.scanner.desc": "قارئ USB / بلوتوث يعمل كلوحة مفاتيح",
+  "sx.hw.dev.scanner.desc": "قارئ USB / بلوتوث يعمل كلوحة مفاتيح، أو قارئ على منفذ COM",
   "sx.hw.dev.invoice": "طابعة الفواتير",
-  "sx.hw.dev.invoice.desc": "تطبع الفواتير عبر نافذة الطباعة في المتصفح",
+  "sx.hw.dev.invoice.desc": "طابعة الإيصالات — نافذة المتصفح أو طباعة مباشرة ESC/POS عبر USB / COM",
   "sx.hw.dev.label": "طابعة الباركود",
   "sx.hw.dev.label.desc": "تطبع ملصقات باركود الأصناف",
   "sx.hw.extras": "أجهزة اختيارية (خارج نطاق الملحق)",
@@ -672,7 +672,7 @@ const AR: Record<SettingsHubKey, string> = {
   "sx.hw.printDone": "تم فتح نافذة الطباعة",
   "sx.hw.testPage": "عزام مارين — صفحة اختبار الطابعة",
   "sx.hw.honesty":
-    "الإعدادات محفوظة في هذا المتصفح. اختبار القارئ يقرأ إدخال لوحة المفاتيح واختبار الطباعة يستخدم نافذة المتصفح؛ التحكم المباشر في برامج التشغيل والطباعة الصامتة وقوالب الملصقات تحتاج وكيلًا محليًا أو خادمًا وغير متصلة.",
+    "الإعدادات محفوظة في هذا المتصفح. طابعة الإيصالات تطبع مباشرة عبر USB أو منفذ COM (Chrome / Edge على الكمبيوتر)؛ طابعة الباركود والملصقات ما زالت تطبع عبر نافذة المتصفح. طابعات الشبكة (Ethernet) تحتاج وكيلًا محليًا وغير متصلة.",
 
   "sx.bk.title": "النسخ الاحتياطي والاستعادة",
   "sx.bk.tagline": "حماية واستعادة البيانات المحفوظة على هذا الجهاز",

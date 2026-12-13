@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { tpos, type PosKey } from "@/i18n/pos";
 import { applyScanToLines, findItemByScan, lastReceiptInvoiceId } from "@/lib/pos-print";
+import { useScanHandler } from "@/lib/hardware/scan-bus";
 import { ReceiptDialog } from "@/components/pos/receipt-dialog";
 
 import { SalespersonPicker } from "@/components/salespeople/salesperson-field";
@@ -117,7 +118,7 @@ export function SalesInvoiceFormDialog(props: SalesInvoiceFormDialogProps) {
           }}
         />
       ) : null}
-      {receiptInvoice ? <ReceiptDialog invoice={receiptInvoice} onClose={() => setReceiptInvoice(null)} /> : null}
+      {receiptInvoice ? <ReceiptDialog invoice={receiptInvoice} autoPrint onClose={() => setReceiptInvoice(null)} /> : null}
     </>
   );
 }
@@ -486,9 +487,15 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
     }
   }
 
+  // CR-HW-01 — a hardware scan anywhere in the popup goes through the scan field logic.
+  useScanHandler((code) => {
+    submitScan(code);
+    return true;
+  });
+
   /** TA3-POS-01 — barcode-first entry: Enter adds the item, a repeat scan adds 1. */
-  function submitScan() {
-    const code = scan.trim();
+  function submitScan(fromDevice?: string) {
+    const code = (fromDevice ?? scan).trim();
     if (!code) return;
     const item = findItemByScan(code, items);
     if (!item) {
@@ -634,7 +641,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
       bodyClassName="bg-[var(--am-surface-page)] sm:py-5"
       footer={footer}
     >
-      {receiptOpen ? <ReceiptDialog invoice={receiptOpen} onClose={() => setReceiptOpen(null)} /> : null}
+      {receiptOpen ? <ReceiptDialog invoice={receiptOpen} autoPrint onClose={() => setReceiptOpen(null)} /> : null}
       <form
         ref={formRef}
         noValidate

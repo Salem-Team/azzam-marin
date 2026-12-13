@@ -21,6 +21,9 @@ import {
 } from "lucide-react";
 
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
+import { DeviceStatus, PrinterSetupDialog, ScannerSetupDialog, testReceipt, useDeviceAvailable } from "@/components/settings/hardware-direct";
+import { thw, type HardwareKey } from "@/i18n/hardware";
+import { directReceiptConfigured, printReceiptDirect } from "@/lib/hardware/direct-print";
 import { KpiTile } from "@/components/dashboard/kpi-tile";
 import {
   Field,
@@ -35,12 +38,13 @@ import { tsx, type SettingsHubKey } from "@/i18n/settings-hub";
 import { useClientActivity } from "@/lib/client-activity-store";
 import { cn } from "@/lib/cn";
 import { formatCount, formatDateTime } from "@/lib/format";
-import { updateHardwareSettings, useHardwareSettings, type HardwareSettingsPatch } from "@/lib/settings/hardware-settings-store";
+import { updateHardwareSettings, useHardwareSettings } from "@/lib/settings/hardware-settings-store";
 import { settingsEvents } from "@/lib/settings/settings-hub";
 import { useLocale } from "@/providers/locale-provider";
 import type { HardwareIntegrationSettings } from "@/types/settings";
 
 type DeviceId = "scanner" | "invoice" | "label";
+type HardwareSettingsPatch = Pick<HardwareIntegrationSettings, "barcodeScannerModel" | "invoicePrinterName" | "labelPrinterHost" | "scaleComPort" | "cashDrawerEnabled" | "notes">;
 
 const DEVICES: { id: DeviceId; icon: typeof Printer; field: keyof HardwareSettingsPatch; fieldLabel: SettingsHubKey; test: "scan" | "print" }[] = [
   { id: "scanner", icon: ScanBarcode, field: "barcodeScannerModel", fieldLabel: "sx.hw.model", test: "scan" },
@@ -69,7 +73,17 @@ function HardwareInner() {
   const [testing, setTesting] = useState<DeviceId | null>(null);
   const history = useMemo(() => settingsEvents(activity, ["hardware_settings"], 6), [activity]);
 
-  const configured = DEVICES.filter((d) => String(settings[d.field] ?? "").trim()).length;
+  const printerDirect = settings.receiptTransport !== "browser" && settings.receiptDevice?.kind === settings.receiptTransport ? settings.receiptDevice : null;
+  const scannerSerial = settings.scannerTransport === "serial" && settings.scannerDevice?.kind === "serial" ? settings.scannerDevice : null;
+  const printerUp = useDeviceAvailable(printerDirect);
+  const scannerUp = useDeviceAvailable(scannerSerial);
+  const connected = (printerUp ? 1 : 0) + (scannerUp ? 1 : 0);
+  const cardValue = (d: (typeof DEVICES)[number]): string => {
+    if (d.id === "invoice" && printerDirect) return `${thw(locale, `hw.mode.${settings.receiptTransport}` as HardwareKey)} · ${settings.receiptPaper} mm`;
+    if (d.id === "scanner" && settings.scannerTransport === "serial") return thw(locale, "hw.mode.serial");
+    return String(settings[d.field] ?? "").trim();
+  };
+  const configured = DEVICES.filter((d) => cardValue(d)).length;
 
   function markTested(id: DeviceId) {
     setTested((t) => new Set(t).add(id));
@@ -92,14 +106,15 @@ function HardwareInner() {
           <KpiTile icon={Cable} tone="blue" label={tsx(locale, "sx.hw.kpi.devices")} value={formatCount(DEVICES.length, locale)} footer={tsx(locale, "sx.hw.kpi.devicesFoot")} />
           <KpiTile icon={Settings2} tone="green" label={tsx(locale, "sx.hw.kpi.configured")} value={`${configured}/${DEVICES.length}`} footer={tsx(locale, "sx.hw.kpi.configuredFoot")} />
           <KpiTile icon={FlaskConical} tone="purple" label={tsx(locale, "sx.hw.kpi.tested")} value={`${tested.size}/${DEVICES.length}`} footer={tsx(locale, "sx.hw.kpi.testedFoot")} />
-          <KpiTile icon={Unplug} tone="orange" valueTone="neutral" label={tsx(locale, "sx.hw.kpi.connected")} value="0" footer={tsx(locale, "sx.hw.kpi.connectedFoot")} />
+          <KpiTile icon={Unplug} tone="orange" valueTone="neutral" label={tsx(locale, "sx.hw.kpi.connected")} value={formatCount(connected, locale)} footer={tsx(locale, "sx.hw.kpi.connectedFoot")} />
         </>
       }
       honesty={tsx(locale, "sx.hw.honesty")}
     >
       <div className="am-ptr-mid-grid">
         {DEVICES.map((d) => {
-          const value = String(settings[d.field] ?? "").trim();
+          const value = cardValue(d);
+          const directDevice = d.id === "invoice" ? printerDirect : d.id === "scanner" ? scannerSerial : null;
           const state = tested.has(d.id) ? "tested" : value ? "set" : "notSet";
           const Icon = d.icon;
           return (
@@ -122,9 +137,14 @@ function HardwareInner() {
               </div>
               <dl className="rounded-[10px] bg-[var(--am-surface-page)] px-3 py-2">
                 <dt className="text-[11px] font-semibold text-[var(--am-text-muted)]">{tsx(locale, d.fieldLabel)}</dt>
-                <dd className={cn("mt-0.5 truncate text-[13px] font-bold", value ? "text-[var(--am-text-primary)]" : "text-[var(--am-text-muted)]")} dir={value ? "ltr" : undefined}>
+                <dd className={cn("mt-0.5 truncate text-[13px] font-bold", value ? "text-[var(--am-text-primary)]" : "text-[var(--am-text-muted)]")} dir={value && !directDevice ? "ltr" : undefined}>
                   {value || tsx(locale, "sx.hw.notSet")}
                 </dd>
+                {directDevice ? (
+                  <dd className="mt-1 text-[12px] font-semibold text-[var(--am-text-primary)]">
+                    <DeviceStatus device={directDevice} />
+                  </dd>
+                ) : null}
               </dl>
               <div className="mt-auto flex gap-2">
                 <button type="button" className="am-btn am-btn--secondary am-btn--sm am-focus-ring flex-1" onClick={() => setConfiguring(d.id)}>
@@ -171,7 +191,9 @@ function HardwareInner() {
         </div>
       </div>
 
-      {configuring ? (
+      {configuring === "invoice" ? <PrinterSetupDialog onClose={() => setConfiguring(null)} /> : null}
+      {configuring === "scanner" ? <ScannerSetupDialog onClose={() => setConfiguring(null)} /> : null}
+      {configuring && configuring !== "invoice" && configuring !== "scanner" ? (
         <ConfigureDialog device={configuring} settings={patchOf(settings)} onClose={() => setConfiguring(null)} onSave={save} />
       ) : null}
       {testing ? (
@@ -335,7 +357,13 @@ function TestDialog({ device, onClose, onPassed }: { device: DeviceId; onClose: 
     }
   }
 
-  function printTest() {
+  async function printTest() {
+    if (device === "invoice" && directReceiptConfigured()) {
+      const r = await printReceiptDirect(testReceipt(locale));
+      if (r.ok) onPassed();
+      toast.push(r.ok ? thw(locale, "hw.testSent") : thw(locale, `hw.err.${r.reason}` as HardwareKey), r.ok ? "success" : "error");
+      return;
+    }
     const frame = document.createElement("iframe");
     frame.setAttribute("aria-hidden", "true");
     frame.style.cssText = "position:fixed;width:0;height:0;border:0;inset-inline-start:-9999px";
@@ -383,7 +411,7 @@ function TestDialog({ device, onClose, onPassed }: { device: DeviceId; onClose: 
             {tsx(locale, "sx.close")}
           </button>
           {def.test === "print" ? (
-            <button type="button" className="am-btn am-btn--primary am-focus-ring" onClick={printTest}>
+            <button type="button" className="am-btn am-btn--primary am-focus-ring" onClick={() => void printTest()}>
               <Printer className="size-4" aria-hidden />
               {tsx(locale, "sx.hw.printOpen")}
             </button>
