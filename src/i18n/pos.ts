@@ -44,6 +44,13 @@ const EN = {
   "pos.key.add": "Add empty line",
   "pos.key.save": "Save invoice",
   "pos.key.close": "Close",
+  "pos.key.item": "Search item",
+  "pos.key.discount": "Line discount",
+  "pos.key.return": "Sales return",
+  "pos.key.lastReceipt": "Reprint last receipt",
+  "pos.key.deleteLine": "Delete line",
+  "pos.key.savePrint": "Save + print receipt",
+  "pos.cantSave": "Complete the invoice before saving.",
 };
 
 export type PosKey = keyof typeof EN;
@@ -91,6 +98,13 @@ const AR: Record<PosKey, string> = {
   "pos.key.add": "إضافة سطر فارغ",
   "pos.key.save": "حفظ الفاتورة",
   "pos.key.close": "إغلاق",
+  "pos.key.item": "بحث عن صنف",
+  "pos.key.discount": "خصم السطر",
+  "pos.key.return": "مرتجع مبيعات",
+  "pos.key.lastReceipt": "إعادة طباعة آخر إيصال",
+  "pos.key.deleteLine": "حذف سطر",
+  "pos.key.savePrint": "حفظ + طباعة إيصال",
+  "pos.cantSave": "أكمل بيانات الفاتورة قبل الحفظ.",
 };
 
 export function tpos(locale: Locale, key: PosKey, vars?: Record<string, string>): string {

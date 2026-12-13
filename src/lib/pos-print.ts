@@ -79,11 +79,15 @@ export interface ReceiptModel {
   customer: string;
   salesperson: string | null;
   payment: string;
-  currency: "USD" | "EGP";
+  currency: "USD" | "EGP" | "EUR" | "GBP" | "TRY";
+  /** Foreign-priced invoice: booked value line (DEC-TA3-D03). */
+  booked?: { label: string; value: string } | null;
   lines: { description: string; code: string; qty: number; unitPrice: string; total: string }[];
   gross: string;
   discount: string | null;
   total: string;
+  /** Credit sale with a paid-now part (DEC-TA3-D02). */
+  paid?: { paid: string; remaining: string } | null;
   printedBy: string;
   printedAt: string;
   footer: string;
@@ -99,6 +103,8 @@ export interface ReceiptModel {
     gross: string;
     discount: string;
     net: string;
+    paid?: string;
+    remaining?: string;
     printedBy: string;
   };
 }
@@ -147,6 +153,8 @@ ${row(m.labels.payment, m.payment)}
 <div class="tot">
 ${m.discount ? row(m.labels.gross, m.gross) + row(m.labels.discount, m.discount) : ""}
 <div class="kv grand"><span>${esc(m.labels.net)}</span><span dir="ltr">${esc(m.total)}</span></div>
+${m.paid ? row(m.labels.paid ?? "", m.paid.paid) + row(m.labels.remaining ?? "", m.paid.remaining) : ""}
+${m.booked ? row(m.booked.label, m.booked.value) : ""}
 </div>
 <div class="bc" dir="ltr">${buildCode128Svg(m.number, { height: 36, moduleWidth: 1.2 })}</div>
 <div class="f">${esc(m.labels.printedBy)}: ${esc(m.printedBy)} · <span dir="ltr">${esc(m.printedAt)}</span></div>

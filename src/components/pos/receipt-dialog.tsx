@@ -11,7 +11,15 @@ import { getCustomerById } from "@/lib/customers-store";
 import { formatDateTime, formatIsoDate, formatMoneyExact } from "@/lib/format";
 import { buildReceiptHtml, printHtml, rememberLastReceipt, type ReceiptModel } from "@/lib/pos-print";
 import { getSalespersonById, salespersonName } from "@/lib/salespeople-store";
-import { salesInvoiceDiscount, salesInvoiceGross, salesInvoiceLineNet, salesInvoiceTotal } from "@/lib/sales-invoices-store";
+import {
+  salesInvoiceDiscount,
+  salesInvoiceFxTotals,
+  salesInvoiceGross,
+  salesInvoiceLineNet,
+  salesInvoiceRemainingAtSale,
+  salesInvoiceSettlementAmount,
+  salesInvoiceTotal,
+} from "@/lib/sales-invoices-store";
 import { getCompanySettings } from "@/lib/settings/company-settings-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
@@ -23,8 +31,9 @@ export function invoiceReceiptModel(inv: SalesInvoiceRecord, locale: Locale): Re
   const co = getCompanySettings();
   const cus = getCustomerById(inv.customerId);
   const actor = currentActivityActor();
-  const m = (v: number) => formatMoneyExact(v, inv.currency, locale);
-  const discount = salesInvoiceDiscount(inv);
+  const fx = salesInvoiceFxTotals(inv);
+  const m = (v: number) => formatMoneyExact(v, fx?.currency ?? inv.currency, locale);
+  const discount = fx ? fx.discount : salesInvoiceDiscount(inv);
   const spRec = inv.salespersonId ? getSalespersonById(inv.salespersonId) : undefined;
   const sp = spRec ? salespersonName(spRec, ar ? "ar" : "en") : null;
   return {
@@ -39,17 +48,26 @@ export function invoiceReceiptModel(inv: SalesInvoiceRecord, locale: Locale): Re
     customer: cus ? (ar ? cus.nameAr || cus.nameEn : cus.nameEn || cus.nameAr) : inv.customerId,
     salesperson: sp || null,
     payment: tsih(locale, `sih.pay.${inv.paymentMethod}` as SalesInvoicesHubKey),
-    currency: inv.currency,
-    lines: inv.lines.map((l) => ({
+    currency: fx?.currency ?? inv.currency,
+    booked: fx
+      ? { label: `${tsih(locale, "sih.form.fxBooked")} (1 ${fx.currency} = ${fx.rate} USD)`, value: formatMoneyExact(salesInvoiceTotal(inv), inv.currency, locale) }
+      : null,
+    lines: inv.lines.map((l, i) => ({
       description: ar ? l.descriptionAr || l.descriptionEn : l.descriptionEn || l.descriptionAr,
       code: l.itemCode,
       qty: l.quantity,
-      unitPrice: m(l.unitPrice),
-      total: m(salesInvoiceLineNet(l)),
+      unitPrice: m(fx ? inv.fx!.lines[i]!.unitPrice : l.unitPrice),
+      total: m(fx ? fx.lineNet[i]! : salesInvoiceLineNet(l)),
     })),
-    gross: m(salesInvoiceGross(inv)),
+    gross: m(fx ? fx.gross : salesInvoiceGross(inv)),
     discount: discount > 0 ? m(discount) : null,
-    total: m(salesInvoiceTotal(inv)),
+    total: m(fx ? fx.total : salesInvoiceTotal(inv)),
+    paid:
+      inv.paymentMethod === "credit" && inv.paidAmount
+        ? fx
+          ? { paid: m(fx.paid ?? 0), remaining: m(Math.max(0, fx.total - (fx.paid ?? 0))) }
+          : { paid: m(salesInvoiceSettlementAmount(inv)), remaining: m(salesInvoiceRemainingAtSale(inv)) }
+        : null,
     printedBy: ar ? actor.nameAr || actor.nameEn : actor.nameEn || actor.nameAr,
     printedAt: formatDateTime(new Date().toISOString(), locale),
     footer: tpos(locale, "pos.footer"),
@@ -65,6 +83,8 @@ export function invoiceReceiptModel(inv: SalesInvoiceRecord, locale: Locale): Re
       gross: tpos(locale, "pos.l.gross"),
       discount: tpos(locale, "pos.l.discount"),
       net: tpos(locale, "pos.l.net"),
+      paid: tsih(locale, "sih.form.paidNow"),
+      remaining: tsih(locale, "sih.form.remaining"),
       printedBy: tpos(locale, "pos.l.printedBy"),
     },
   };

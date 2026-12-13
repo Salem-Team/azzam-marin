@@ -17,6 +17,7 @@ import {
   treasuryVoucherDetailsHref,
   chequeDetailsHref,
   treasuryTransferDetailsHref,
+  stockPermitDetailsHref,
   salespersonDetailsHref,
   netWorthSnapshotHref,
   customerDetailsHref,
@@ -103,6 +104,7 @@ const MODULE_BY_ENTITY: Record<string, AuditModule> = {
   "treasury-voucher": "finance",
   cheque: "finance",
   "treasury-transfer": "finance",
+  "stock-permit": "inventory",
   salesperson: "sales",
   "job-title": "sales",
   "net-worth-snapshot": "finance",
@@ -373,6 +375,8 @@ export function auditRecordHref(entityType: string, entityId: string, ctx: Audit
       return chequeDetailsHref(id);
     case "treasury-transfer":
       return treasuryTransferDetailsHref(id);
+    case "stock-permit":
+      return stockPermitDetailsHref(id);
     case "salesperson":
       return salespersonDetailsHref(id);
     case "job-title":

@@ -447,6 +447,7 @@ function fromForm(
     costEgp,
     sellUsd,
     sellEgp,
+    sellPrices: existing?.sellPrices ?? null,
     targetMarginPct: margin,
     exchangeRate: fx,
     exchangeRateSource: rateSource,
@@ -664,6 +665,53 @@ export function setItemImageSrc(
     assertPersistOk();
   }
   emit();
+  return next;
+}
+
+/** DEC-TA3-D03 — set the item's foreign list prices (EUR / GBP / TRY); empty clears one. */
+export function setItemForeignPrices(
+  id: string,
+  prices: Partial<Record<"EUR" | "GBP" | "TRY", number | null>>,
+): CatalogItem | undefined {
+  ensureHydrated();
+  const existing = items.find((i) => i.id === id);
+  if (!existing) return undefined;
+  const merged: Partial<Record<"EUR" | "GBP" | "TRY", number>> = {};
+  for (const code of ["EUR", "GBP", "TRY"] as const) {
+    const v = code in prices ? prices[code] : existing.sellPrices?.[code];
+    if (typeof v === "number" && Number.isFinite(v) && v > 0) merged[code] = Math.round(v * 100) / 100;
+  }
+  const summary = (["EUR", "GBP", "TRY"] as const).map((c) => `${c} ${merged[c] ?? "—"}`).join(" · ");
+  const next = cloneItem({
+    ...existing,
+    sellPrices: Object.keys(merged).length ? merged : null,
+    updatedAt: todayIso(),
+    activity: pushActivity(existing.activity ?? [], {
+      action: "update",
+      summaryEn: `Foreign list prices: ${summary}`,
+      summaryAr: `أسعار بعملات أخرى: ${summary}`,
+    }),
+  });
+  const previous = items;
+  items = items.map((i) => (i.id === id ? next : cloneItem(i)));
+  persist();
+  if (lastPersistError) {
+    items = previous;
+    emit();
+    assertPersistOk();
+  }
+  emit();
+  try {
+    logClientActivity({
+      entityType: "item",
+      entityId: id,
+      action: "update",
+      summaryEn: `${existing.itemCode} foreign list prices: ${summary}`,
+      summaryAr: `${existing.itemCode} أسعار بعملات أخرى: ${summary}`,
+    });
+  } catch {
+    /* best-effort */
+  }
   return next;
 }
 

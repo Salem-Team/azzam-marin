@@ -29,6 +29,7 @@ import {
   settlementDiscountDetailsHref,
   stockMovementDetailsHref,
   treasuryTransferDetailsHref,
+  stockPermitDetailsHref,
   treasuryVoucherDetailsHref,
 } from "@/lib/record-routes";
 import { getSalesInvoiceById, listSalesInvoices, salesInvoiceTotal } from "@/lib/sales-invoices-store";
@@ -36,6 +37,8 @@ import { listSalesReturns } from "@/lib/sales-returns-store";
 import { listSettlementDiscounts } from "@/lib/settlement-discounts-store";
 import { getSupplierById } from "@/lib/suppliers-store";
 import { listTreasuryTransfers, treasuryAccountInfo } from "@/lib/treasury-transfers-store";
+import { listStockPermits, stockPermitTotalQty } from "@/lib/stock-permits-store";
+import { getWarehouseById } from "@/lib/warehouses-store";
 import { listTreasuryVouchers } from "@/lib/treasury-vouchers-store";
 
 export type JournalDocType =
@@ -53,6 +56,8 @@ export type JournalDocType =
   | "transfer"
   | "cheque_received"
   | "cheque_issued"
+  | "permit_issue"
+  | "permit_receive"
   | "stock";
 
 export const JOURNAL_DOC_TYPES: readonly JournalDocType[] = [
@@ -70,6 +75,8 @@ export const JOURNAL_DOC_TYPES: readonly JournalDocType[] = [
   "transfer",
   "cheque_received",
   "cheque_issued",
+  "permit_issue",
+  "permit_receive",
   "stock",
 ];
 
@@ -108,7 +115,15 @@ export interface DailyJournal {
 }
 
 /** Stock movements already shown through their own document. */
-const DOC_BACKED_STOCK = new Set(["sales-invoice", "sales-invoice-cancel", "sales-return", "purchase-return", "purchase-return-void"]);
+const DOC_BACKED_STOCK = new Set([
+  "sales-invoice",
+  "sales-invoice-cancel",
+  "sales-return",
+  "purchase-return",
+  "purchase-return-void",
+  "stock-permit",
+  "stock-permit-void",
+]);
 const POST_ACTIONS = /post|approve|confirm|collect|clear|deposit|receive|issue/i;
 
 function actorIndex(events: readonly ClientActivityEvent[]): Map<string, { post?: ClientActivityEvent; create?: ClientActivityEvent }> {
@@ -200,6 +215,27 @@ export function buildDailyJournal(from: string, to: string, types?: ReadonlySet<
     if (c.status === "cancelled") continue;
     const p = party(c.direction === "received" ? "customer" : "supplier", c.partyId);
     push({ type: c.direction === "received" ? "cheque_received" : "cheque_issued", id: c.id, number: c.number, date: c.documentDate, amount: c.amount, currency: c.currency, qty: null, partyEn: p.en, partyAr: p.ar, href: chequeDetailsHref(c.id) }, null, c.createdAt);
+  }
+  for (const sp of listStockPermits()) {
+    if (sp.status !== "posted") continue;
+    const wh = getWarehouseById(sp.warehouseId);
+    const where = wh?.code ?? sp.warehouseId;
+    push(
+      {
+        type: sp.type === "issue" ? "permit_issue" : "permit_receive",
+        id: sp.id,
+        number: sp.number,
+        date: sp.documentDate,
+        amount: null,
+        currency: null,
+        qty: stockPermitTotalQty(sp),
+        partyEn: sp.party ? `${sp.party} · ${where}` : where,
+        partyAr: sp.party ? `${sp.party} · ${where}` : where,
+        href: stockPermitDetailsHref(sp.id),
+      },
+      sp.postedAt,
+      sp.createdAt,
+    );
   }
   for (const m of listStockMovements() as readonly StockMovement[]) {
     if (m.type === "transfer_in") continue; // the out leg represents the transfer

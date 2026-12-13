@@ -252,6 +252,8 @@ export type ImportFinanceKey =
   | "pi.err.nothing-to-invoice"
   | "pi.err.qty-exceeds-ordered"
   | "pi.err.generic"
+  | "pi.err.not-posted"
+  | "pi.err.revise-direct-only"
   | "pi.err.qty-below-received"
   | "pi.err.qty-exceeds-received"
   | "pi.err.received-line-removed"
@@ -711,6 +713,8 @@ const en: Record<ImportFinanceKey, string> = {
   "pi.err.qty-exceeds-ordered":
     "Invoice quantity cannot exceed the ordered quantity.",
   "pi.err.generic": "Could not save the purchase invoice.",
+  "pi.err.not-posted": "Only posted invoices can be edited this way.",
+  "pi.err.revise-direct-only": "Only direct purchase invoices can be edited after posting.",
   "pi.err.qty-below-received": "Quantity cannot be lower than what was already received.",
   "pi.err.qty-exceeds-received": "Quantity exceeds what was received and not yet invoiced.",
   "pi.err.received-line-removed": "An item that was already received cannot be removed.",
@@ -1179,6 +1183,8 @@ const ar: Record<ImportFinanceKey, string> = {
   "pi.err.qty-exceeds-ordered":
     "كمية الفاتورة لا يمكن أن تتجاوز الكمية المطلوبة في أمر الشراء.",
   "pi.err.generic": "تعذر حفظ فاتورة المشتريات.",
+  "pi.err.not-posted": "التعديل بهذه الطريقة للفواتير المرحّلة فقط.",
+  "pi.err.revise-direct-only": "يمكن تعديل فواتير الشراء المباشرة فقط بعد الترحيل.",
   "pi.err.qty-below-received": "لا يمكن أن تقل الكمية عن المستلم بالفعل.",
   "pi.err.qty-exceeds-received": "الكمية أكبر من المستلم غير المفوتر.",
   "pi.err.received-line-removed": "لا يمكن حذف صنف تم استلامه بالفعل.",

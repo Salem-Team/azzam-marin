@@ -124,6 +124,7 @@ const ENTITY_LABELS: Record<string, { en: string; ar: string }> = {
   "treasury-voucher": { en: "Deposit / withdrawal", ar: "توريد / صرف" },
   cheque: { en: "Cheque", ar: "شيك" },
   "treasury-transfer": { en: "Transfer / conversion", ar: "تحويل / تحويل عملة" },
+  "stock-permit": { en: "Issue / receipt permit", ar: "إذن صرف / استلام" },
   salesperson: { en: "Salesperson", ar: "مندوب" },
   "job-title": { en: "Job title", ar: "مسمى وظيفي" },
   "net-worth-snapshot": { en: "Net-worth snapshot", ar: "لقطة صافي الثروة" },

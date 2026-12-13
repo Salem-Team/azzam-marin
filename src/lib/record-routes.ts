@@ -410,3 +410,7 @@ export function salespersonDetailsHref(id: string): string {
 export function netWorthSnapshotHref(id: string): string {
   return `/net-worth/${encodeURIComponent(id)}`;
 }
+
+export function stockPermitDetailsHref(id: string): string {
+  return `/stock-permits/${encodeURIComponent(id)}`;
+}

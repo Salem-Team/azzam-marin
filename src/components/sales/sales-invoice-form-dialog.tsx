@@ -19,8 +19,9 @@ import {
   UserRound,
   Wallet,
 } from "lucide-react";
-import { tpos } from "@/i18n/pos";
-import { applyScanToLines, findItemByScan } from "@/lib/pos-print";
+import { tpos, type PosKey } from "@/i18n/pos";
+import { applyScanToLines, findItemByScan, lastReceiptInvoiceId } from "@/lib/pos-print";
+import { ReceiptDialog } from "@/components/pos/receipt-dialog";
 
 import { SalespersonPicker } from "@/components/salespeople/salesperson-field";
 import { EntitySelect } from "@/components/forms/entity-select";
@@ -35,6 +36,7 @@ import {
 } from "@/i18n/sales-invoices-hub";
 import { rulesRequiringApproval } from "@/lib/approvals-store";
 import { catalogSellUnitPriceString } from "@/lib/catalog-sell-price";
+import { FOREIGN_CURRENCIES, foreignListPrice, isForeignCurrency, rememberedFxRate, rememberFxRate, type ForeignCurrencyCode } from "@/lib/foreign-currency";
 import { cn } from "@/lib/cn";
 import { useCustomers } from "@/lib/customers-store";
 import { formatCount, formatMoneyExact, formatShare } from "@/lib/format";
@@ -88,7 +90,11 @@ export interface SalesInvoiceFormDialogProps {
   /** Prefill for a new invoice. */
   initial?: Partial<Pick<SalesInvoiceFormValues, "customerId" | "warehouseId" | "invoiceDate">>;
   onClose: () => void;
-  onSaved?: (invoice: SalesInvoiceRecord) => void;
+  /**
+   * Called after a save. `receipt` is true when the user saved with F9 (save + print receipt).
+   * Return true when the caller shows the receipt itself (e.g. by navigating to the invoice).
+   */
+  onSaved?: (invoice: SalesInvoiceRecord, opts: { receipt: boolean }) => boolean | void;
 }
 
 /**
@@ -97,8 +103,33 @@ export interface SalesInvoiceFormDialogProps {
  * apply at posting (Annex 02 TA2-APW). Saving never moves stock or money.
  */
 export function SalesInvoiceFormDialog(props: SalesInvoiceFormDialogProps) {
-  if (!props.open) return null;
-  return <FormBody {...props} />;
+  const [receiptInvoice, setReceiptInvoice] = useState<SalesInvoiceRecord | null>(null);
+  const { onSaved } = props;
+  return (
+    <>
+      {props.open ? (
+        <FormBody
+          {...props}
+          onSaved={(inv, opts) => {
+            const handled = onSaved?.(inv, opts);
+            if (opts.receipt && !handled) setReceiptInvoice(inv);
+            return true;
+          }}
+        />
+      ) : null}
+      {receiptInvoice ? <ReceiptDialog invoice={receiptInvoice} onClose={() => setReceiptInvoice(null)} /> : null}
+    </>
+  );
+}
+
+/** Catalog list price in the form's pricing currency (foreign → own price or USD ÷ rate). */
+function listPriceFor(item: ReturnType<typeof getItemById>, f: SalesInvoiceFormValues): string | null {
+  if (isForeignCurrency(f.fxCurrency)) {
+    const rate = Number(f.fxRate);
+    const p = foreignListPrice(item, f.fxCurrency, rate);
+    return p != null ? String(p) : null;
+  }
+  return catalogSellUnitPriceString(item, f.currency);
 }
 
 function initialForm(
@@ -199,6 +230,17 @@ function SummaryRow({ label, value, tone }: { label: ReactNode; value: ReactNode
   );
 }
 
+const SHORTCUTS: [string, PosKey][] = [
+  ["F1", "pos.key.close"],
+  ["F2", "pos.key.item"],
+  ["F3", "pos.key.discount"],
+  ["F4", "pos.key.return"],
+  ["F5", "pos.key.scan"],
+  ["F6", "pos.key.lastReceipt"],
+  ["F7", "pos.key.deleteLine"],
+  ["F9", "pos.key.savePrint"],
+];
+
 function Kbd({ children }: { children: ReactNode }) {
   return (
     <kbd className="rounded-[5px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-[var(--am-text-secondary)]">
@@ -221,6 +263,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
   const scanRef = useRef<HTMLInputElement>(null);
   const [scan, setScan] = useState("");
   const [scanMsg, setScanMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [receiptOpen, setReceiptOpen] = useState<SalesInvoiceRecord | null>(null);
 
   const activeCustomers = customers.filter((c) => c.status === "active");
   const activeWarehouses = warehouses.filter((w) => w.status === "active");
@@ -250,8 +293,12 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
     setFormState(next);
   }
 
-  const money = (v: number) => formatMoneyExact(v, form.currency, locale);
-  const canSave = isSalesInvoiceDraftValid(form);
+  // DEC-TA3-D03 — foreign pricing: amounts on the form are in the foreign currency.
+  const fxCode = isForeignCurrency(form.fxCurrency) ? form.fxCurrency : null;
+  const fxRate = fxCode ? Number(form.fxRate) : NaN;
+  const fxRateOk = !fxCode || (Number.isFinite(fxRate) && fxRate > 0);
+  const money = (v: number) => formatMoneyExact(v, fxCode ?? form.currency, locale);
+  const bookMoney = (v: number) => formatMoneyExact(v, form.currency, locale);
 
   const totals = useMemo(() => {
     let gross = 0;
@@ -269,6 +316,13 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
     const pct = gross > 0 ? Math.round((discount / gross) * 10000) / 100 : 0;
     return { gross, discount, net: gross - discount, pct, units, lines };
   }, [form.lines]);
+
+  // DEC-TA3-D02 — paid at invoice time (credit sale); the rest stays receivable.
+  const paidNow = form.paymentMethod === "credit" ? Math.max(0, num(form.paidAmount ?? "")) : 0;
+  const paidOver = paidNow > totals.net + 0.009;
+  const canSave = isSalesInvoiceDraftValid(form) && !paidOver && fxRateOk;
+  /** Booking-currency value of a form amount (USD when foreign-priced). */
+  const toBook = (v: number) => (fxCode && fxRateOk ? v * fxRate : v);
 
   const shortCount = form.warehouseId
     ? form.lines.filter((l) => l.itemId && num(l.quantity) > getStockQty(form.warehouseId, l.itemId)).length
@@ -306,7 +360,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
         if (i !== index) return l;
         const next = { ...l, ...patch };
         if (patch.itemId !== undefined) {
-          const price = catalogSellUnitPriceString(getItemById(patch.itemId), prev.currency);
+          const price = listPriceFor(getItemById(patch.itemId), prev);
           if (price != null) next.unitPrice = price;
         }
         return next;
@@ -314,38 +368,123 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
     }));
   }
 
-  function setCurrency(currency: "USD" | "EGP") {
-    setForm((prev) => ({
-      ...prev,
-      currency,
+  function setCurrency(currency: "USD" | "EGP" | ForeignCurrencyCode, rate?: string) {
+    setForm((prev) => {
+      const foreign = isForeignCurrency(currency);
+      const next: SalesInvoiceFormValues = {
+        ...prev,
+        currency: foreign ? "USD" : currency,
+        fxCurrency: foreign ? currency : "",
+        fxRate: foreign ? (rate ?? (prev.fxCurrency === currency ? prev.fxRate : rememberedFxRate(currency))) : "",
+      };
       // Re-price lines from the catalog in the new currency (manual edits are replaced).
-      lines: prev.lines.map((l) => {
-        if (!l.itemId) return l;
-        const price = catalogSellUnitPriceString(getItemById(l.itemId), currency);
-        return price != null ? { ...l, unitPrice: price } : l;
-      }),
-    }));
+      return {
+        ...next,
+        lines: prev.lines.map((l) => {
+          if (!l.itemId) return l;
+          const price = listPriceFor(getItemById(l.itemId), next);
+          return price != null ? { ...l, unitPrice: price } : l;
+        }),
+      };
+    });
   }
 
   function addLine() {
     setForm((prev) => ({ ...prev, lines: [...prev.lines, { ...BLANK_LINE }] }));
   }
 
-  // TA3-POS-02 — F2 / Alt+N work anywhere while the invoice popup is open.
+  // TA3-POS-02 — legacy F-key layout (F1–F9) plus Alt+N, live anywhere while the popup is open.
+  const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "F2") {
-        e.preventDefault();
-        scanRef.current?.focus();
-        scanRef.current?.select();
-      } else if (e.altKey && e.code === "KeyN") {
-        e.preventDefault();
-        setForm((prev) => ({ ...prev, lines: [...prev.lines, { ...BLANK_LINE }] }));
-      }
-    }
+    keyRef.current = handleShortcut;
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => keyRef.current(e);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  /** Index of the line holding focus, else the last line with an item (or the last line). */
+  function activeLineIndex(): number {
+    const el = document.activeElement?.closest<HTMLElement>("[data-line]");
+    if (el && formRef.current?.contains(el)) return Number(el.dataset.line);
+    for (let i = form.lines.length - 1; i >= 0; i--) if (form.lines[i]!.itemId) return i;
+    return form.lines.length - 1;
+  }
+
+  function focusLineField(index: number, field: "item" | "discount") {
+    requestAnimationFrame(() => {
+      const row = formRef.current?.querySelector<HTMLElement>(`[data-line="${index}"]`);
+      const host = row?.querySelector<HTMLElement>(`[data-field="${field}"]`);
+      if (!host) return;
+      if (field === "item") {
+        host.querySelector<HTMLElement>("button, input")?.click();
+      } else {
+        const input = host.querySelector<HTMLInputElement>("input");
+        input?.focus();
+        input?.select();
+      }
+    });
+  }
+
+  function removeLine(index: number) {
+    setForm((prev) =>
+      prev.lines.length <= 1
+        ? { ...prev, lines: [{ ...BLANK_LINE }] }
+        : { ...prev, lines: prev.lines.filter((_, i) => i !== index) },
+    );
+  }
+
+  function handleShortcut(e: KeyboardEvent) {
+    if (receiptOpen) return;
+    const key = e.key;
+    if (e.altKey && e.code === "KeyN") {
+      e.preventDefault();
+      addLine();
+      return;
+    }
+    if (!/^F[1-9]$/.test(key) || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    switch (key) {
+      case "F1":
+        if (requestClose()) onClose();
+        break;
+      case "F2": {
+        const blank = form.lines.findIndex((l) => !l.itemId);
+        if (blank >= 0) focusLineField(blank, "item");
+        else {
+          addLine();
+          focusLineField(form.lines.length, "item");
+        }
+        break;
+      }
+      case "F3":
+        focusLineField(activeLineIndex(), "discount");
+        break;
+      case "F4":
+        window.open("/sales-returns?new=1", "_blank", "noopener");
+        break;
+      case "F5":
+        scanRef.current?.focus();
+        scanRef.current?.select();
+        break;
+      case "F6": {
+        const id = lastReceiptInvoiceId();
+        const inv = id ? getSalesInvoiceById(id) : null;
+        if (inv) setReceiptOpen(inv);
+        else toast.push(tpos(locale, "pos.noLast"), "info");
+        break;
+      }
+      case "F7":
+        removeLine(activeLineIndex());
+        break;
+      case "F9":
+        save({ receipt: true });
+        break;
+      default:
+        break;
+    }
+  }
 
   /** TA3-POS-01 — barcode-first entry: Enter adds the item, a repeat scan adds 1. */
   function submitScan() {
@@ -358,7 +497,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
       return;
     }
     const name = locale === "ar" ? item.nameAr || item.nameEn : item.nameEn || item.nameAr;
-    const r = applyScanToLines(form.lines, item.id, catalogSellUnitPriceString(item, form.currency), { ...BLANK_LINE });
+    const r = applyScanToLines(form.lines, item.id, listPriceFor(item, form), { ...BLANK_LINE });
     setForm((prev) => ({ ...prev, lines: r.lines }));
     setScanMsg({
       text: r.incremented ? tpos(locale, "pos.scan.plus", { name, qty: r.lines[r.index]!.quantity }) : tpos(locale, "pos.scan.added", { name }),
@@ -392,8 +531,11 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
     return true;
   }
 
-  function save() {
-    if (!canSave) return;
+  function save(opts: { receipt: boolean } = { receipt: false }) {
+    if (!canSave) {
+      if (opts.receipt) toast.push(tpos(locale, "pos.cantSave"), "error");
+      return;
+    }
     if (isStaleForSave()) {
       const msg = tsih(locale, "sih.form.stale");
       setError(msg);
@@ -406,8 +548,9 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
     };
     try {
       const saved = current ? updateSalesInvoice(current.id, values) : createSalesInvoice(values);
+      if (fxCode && fxRateOk) rememberFxRate(fxCode, fxRate);
       toast.push(tsih(locale, current ? "sih.toast.updated" : "sih.toast.created"), "success");
-      onSaved?.(saved);
+      onSaved?.(saved, opts);
       onClose();
     } catch (err) {
       const msg = salesInvoiceHubErrorMessage(locale, err);
@@ -438,17 +581,15 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
           <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd>
           {tpos(locale, "pos.key.save")}
         </span>
-        <span className="inline-flex items-center gap-1">
-          <Kbd>F2</Kbd>
-          {tpos(locale, "pos.key.scan")}
-        </span>
+        {SHORTCUTS.map(([k, label]) => (
+          <span key={k} className="inline-flex items-center gap-1">
+            <Kbd>{k}</Kbd>
+            {tpos(locale, label)}
+          </span>
+        ))}
         <span className="inline-flex items-center gap-1">
           <Kbd>Alt</Kbd>+<Kbd>N</Kbd>
           {tpos(locale, "pos.key.add")}
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <Kbd>Esc</Kbd>
-          {tpos(locale, "pos.key.close")}
         </span>
       </span>
       <p className="text-[12px] text-[var(--am-text-secondary)] lg:hidden">
@@ -461,7 +602,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
         <button type="button" className="am-btn am-btn--secondary am-focus-ring" onClick={() => requestClose() && onClose()}>
           {tsih(locale, "sih.form.cancel")}
         </button>
-        <button type="button" className="am-btn am-btn--primary am-focus-ring" onClick={save} disabled={!canSave}>
+        <button type="button" className="am-btn am-btn--primary am-focus-ring" onClick={() => save()} disabled={!canSave}>
           <Check className="size-4" aria-hidden />
           {tsih(locale, "sih.form.save")}
         </button>
@@ -493,6 +634,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
       bodyClassName="bg-[var(--am-surface-page)] sm:py-5"
       footer={footer}
     >
+      {receiptOpen ? <ReceiptDialog invoice={receiptOpen} onClose={() => setReceiptOpen(null)} /> : null}
       <form
         ref={formRef}
         noValidate
@@ -648,25 +790,43 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
                 })}
               </div>
               <div role="radiogroup" aria-label={tsih(locale, "sih.form.currency")} className="flex flex-col gap-1">
-                <div className="inline-flex h-full min-h-[52px] items-stretch rounded-[10px] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] p-1">
-                  {(["USD", "EGP"] as const).map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      role="radio"
-                      aria-checked={form.currency === c}
-                      onClick={() => form.currency !== c && setCurrency(c)}
-                      className={cn(
-                        "am-focus-ring flex-1 rounded-[7px] px-4 text-[12.5px] font-bold am-transition-colors md:flex-none",
-                        form.currency === c
-                          ? "bg-[var(--am-surface-raised)] text-[var(--am-blue-700)] shadow-[var(--am-shadow-sm)]"
-                          : "text-[var(--am-text-secondary)] hover:text-[var(--am-text-primary)]",
-                      )}
-                    >
-                      {c}
-                    </button>
-                  ))}
+                <div className="inline-flex h-full min-h-[52px] flex-wrap items-stretch rounded-[10px] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] p-1">
+                  {(["USD", "EGP", ...FOREIGN_CURRENCIES] as const).map((c) => {
+                    const active = (fxCode ?? form.currency) === c;
+                    return (
+                      <button
+                        key={c}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => !active && setCurrency(c)}
+                        className={cn(
+                          "am-focus-ring flex-1 rounded-[7px] px-3 text-[12.5px] font-bold am-transition-colors md:flex-none",
+                          active
+                            ? "bg-[var(--am-surface-raised)] text-[var(--am-blue-700)] shadow-[var(--am-shadow-sm)]"
+                            : "text-[var(--am-text-secondary)] hover:text-[var(--am-text-primary)]",
+                        )}
+                      >
+                        {c}
+                      </button>
+                    );
+                  })}
                 </div>
+                {fxCode ? (
+                  <label className="mt-1 flex items-center gap-2 text-[12px] font-semibold text-[var(--am-text-secondary)]">
+                    <span className="shrink-0" dir="ltr">1 {fxCode} =</span>
+                    <input
+                      className={cn(INPUT, "h-9 w-28 px-2.5 text-end", !fxRateOk && "border-[var(--am-danger-600)]")}
+                      dir="ltr"
+                      inputMode="decimal"
+                      value={form.fxRate ?? ""}
+                      onChange={(e) => setCurrency(fxCode, e.target.value)}
+                      aria-label={tsih(locale, "sih.form.fxRate")}
+                      aria-invalid={!fxRateOk || undefined}
+                    />
+                    <span className="shrink-0">USD</span>
+                  </label>
+                ) : null}
               </div>
             </div>
           </SectionCard>
@@ -742,6 +902,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
                 return (
                   <li
                     key={index}
+                    data-line={index}
                     className={cn(
                       "grid gap-x-2 gap-y-2.5 px-4 py-3 @[860px]/lines:items-start",
                       LINE_GRID,
@@ -751,7 +912,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
                     <span className="hidden size-7 items-center justify-center rounded-full bg-[var(--am-surface-page)] text-[11px] font-extrabold tabular-nums text-[var(--am-text-secondary)] @[480px]/lines:mt-1.5 @[480px]/lines:inline-flex">
                       {formatCount(index + 1, locale)}
                     </span>
-                    <div className="col-span-6 min-w-0 @[480px]/lines:col-span-5 @[860px]/lines:col-span-1">
+                    <div data-field="item" className="col-span-6 min-w-0 @[480px]/lines:col-span-5 @[860px]/lines:col-span-1">
                       <EntitySelect
                         quickCreate="item"
                         className="w-full"
@@ -808,7 +969,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
                         aria-label={tsih(locale, "sih.form.price")}
                       />
                     </label>
-                    <label className="col-span-2 min-w-0 @[480px]/lines:col-span-1">
+                    <label data-field="discount" className="col-span-2 min-w-0 @[480px]/lines:col-span-1">
                       <span className={LINE_LABEL}>{tsih(locale, "sih.form.discount")}</span>
                       <input
                         className={cn(INPUT, "px-2.5 text-end")}
@@ -830,7 +991,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
                         type="button"
                         className="am-focus-ring inline-flex size-9 items-center justify-center rounded-[8px] text-[var(--am-text-secondary)] hover:bg-[color-mix(in_srgb,var(--am-danger-600)_10%,var(--am-surface-raised))] hover:text-[var(--am-danger-600)] disabled:opacity-35"
                         disabled={form.lines.length <= 1}
-                        onClick={() => setForm((prev) => ({ ...prev, lines: prev.lines.filter((_, i) => i !== index) }))}
+                        onClick={() => removeLine(index)}
                         aria-label={tsih(locale, "sih.form.removeLine")}
                       >
                         <Trash2 className="size-4" aria-hidden />
@@ -899,8 +1060,34 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
               <div className="mt-1 border-t border-[var(--am-border-default)] pt-2">
                 <SummaryRow label={tsih(locale, "sih.form.total")} value={money(totals.net)} tone="strong" />
               </div>
-              {form.paymentMethod === "credit" && form.customerId ? (
-                <SummaryRow label={tsih(locale, "sih.form.balanceAfter")} value={money(balance.amount + totals.net)} />
+              {fxCode && fxRateOk ? <SummaryRow label={tsih(locale, "sih.form.fxBooked")} value={bookMoney(toBook(totals.net))} /> : null}
+              {form.paymentMethod === "credit" ? (
+                <>
+                  <label className="flex items-center justify-between gap-3 pt-1">
+                    <span className="text-[12.5px] font-semibold text-[var(--am-text-secondary)]">{tsih(locale, "sih.form.paidNow")}</span>
+                    <input
+                      className={cn(INPUT, "h-9 w-32 px-2.5 text-end", paidOver && "border-[var(--am-danger-600)]")}
+                      dir="ltr"
+                      inputMode="decimal"
+                      placeholder="0"
+                      value={form.paidAmount ?? ""}
+                      onChange={(e) => setForm((prev) => ({ ...prev, paidAmount: e.target.value }))}
+                      aria-label={tsih(locale, "sih.form.paidNow")}
+                      aria-invalid={paidOver || undefined}
+                    />
+                  </label>
+                  <SummaryRow
+                    label={tsih(locale, "sih.form.remaining")}
+                    value={money(Math.max(0, totals.net - paidNow))}
+                    tone={paidOver ? "danger" : "strong"}
+                  />
+                  {form.customerId ? (
+                    <SummaryRow
+                      label={tsih(locale, "sih.form.balanceAfter")}
+                      value={bookMoney(balance.amount + toBook(Math.max(0, totals.net - paidNow)))}
+                    />
+                  ) : null}
+                </>
               ) : null}
             </dl>
             <div className="flex flex-col gap-2 border-t border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-4 py-3 text-[11.5px] font-medium">
@@ -908,7 +1095,9 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
                 <Wallet className="mt-0.5 size-3.5 shrink-0 text-[var(--am-blue-700)]" aria-hidden />
                 <span>
                   <span className="font-bold">{tsih(locale, "sih.form.effect")}:</span>{" "}
-                  {tsih(locale, `sih.form.pay.${form.paymentMethod}` as SalesInvoicesHubKey)}
+                  {form.paymentMethod === "credit" && paidNow > 0
+                    ? tsih(locale, "sih.form.pay.creditPartial")
+                    : tsih(locale, `sih.form.pay.${form.paymentMethod}` as SalesInvoicesHubKey)}
                 </span>
               </p>
               {totals.lines > 0 ? (

@@ -1335,8 +1335,10 @@ export function SalesInvoicesOverview() {
         editing={form?.editing ?? null}
         initial={form?.customerId ? { customerId: form.customerId } : undefined}
         onClose={() => setForm(null)}
-        onSaved={(inv) => {
-          if (!form?.editing) router.push(salesInvoiceDetailsHref(inv.id));
+        onSaved={(inv, { receipt }) => {
+          if (form?.editing) return false;
+          router.push(`${salesInvoiceDetailsHref(inv.id)}${receipt ? "?receipt=1" : ""}`);
+          return true;
         }}
       />
       {actions.dialog}

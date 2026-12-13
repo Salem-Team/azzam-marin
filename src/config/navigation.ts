@@ -142,6 +142,13 @@ export const NAVIGATION_GROUPS: readonly NavGroup[] = [
         permissionKey: "stock.adjustments.view",
       },
       {
+        id: "stock-permits",
+        href: "/stock-permits",
+        icon: ClipboardList,
+        labelKey: "nav.item.stock-permits",
+        permissionKey: "stock.permits.view",
+      },
+      {
         id: "stocktaking",
         href: "/stocktaking",
         icon: ClipboardCheck,

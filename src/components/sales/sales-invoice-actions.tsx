@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { Ban, Boxes, CircleAlert, Landmark, Lock, Send, ShieldCheck, UserRound, Wallet } from "lucide-react";
+import { Ban, Boxes, CircleAlert, Landmark, Lock, Pencil, Send, ShieldCheck, UserRound, Wallet } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { publishTransactionFeedback } from "@/components/ui/transaction-feedback";
@@ -13,6 +14,7 @@ import { salesInvoiceFinancials } from "@/lib/sales-invoices-hub";
 import {
   cancelSalesInvoice,
   postSalesInvoice,
+  reviseSalesInvoice,
   requestSalesInvoiceDiscountApproval,
   salesInvoiceCancelBlockers,
   salesInvoiceTotal,
@@ -26,6 +28,7 @@ import type { SalesInvoiceRecord } from "@/types/sales";
 type Pending =
   | { kind: "post"; invoice: SalesInvoiceRecord }
   | { kind: "cancel"; invoice: SalesInvoiceRecord }
+  | { kind: "revise"; invoice: SalesInvoiceRecord }
   | { kind: "approval"; invoice: SalesInvoiceRecord };
 
 function Effect({ icon: Icon, children, tone = "blue" }: { icon: typeof Boxes; children: ReactNode; tone?: "blue" | "red" | "muted" }) {
@@ -47,6 +50,7 @@ function Effect({ icon: Icon, children, tone = "blue" }: { icon: typeof Boxes; c
 export function useSalesInvoiceActions() {
   const { locale } = useLocale();
   const toast = useToast();
+  const router = useRouter();
   const lock = useRef(createSubmitLock());
   const [pending, setPending] = useState<Pending | null>(null);
   const [reason, setReason] = useState("");
@@ -136,6 +140,22 @@ export function useSalesInvoiceActions() {
     }
   }
 
+  function doRevise(inv: SalesInvoiceRecord) {
+    if (!lock.current.tryAcquire()) return;
+    try {
+      const draft = reviseSalesInvoice(inv.id);
+      toast.push(tsihf(locale, "sih.toast.revised", { number: draft.number }), "success");
+      setPending(null);
+      router.push(`${salesInvoiceDetailsHref(draft.id)}?edit=1`);
+    } catch (err) {
+      const msg = salesInvoiceHubErrorMessage(locale, err);
+      setError(msg);
+      toast.push(msg, "error");
+    } finally {
+      lock.current.release();
+    }
+  }
+
   function doRequestApproval(inv: SalesInvoiceRecord) {
     try {
       requestSalesInvoiceDiscountApproval(inv.id, reason);
@@ -196,6 +216,48 @@ export function useSalesInvoiceActions() {
                 {tsih(locale, "sih.confirm.post.locked")}
               </Effect>
             </ul>
+          </div>
+        </ModalDialog>
+      );
+    } else if (pending.kind === "revise") {
+      const blockers = salesInvoiceCancelBlockers(inv);
+      const blocked = blockers.returns.length + blockers.receipts.length > 0;
+      dialog = (
+        <ModalDialog
+          open
+          onClose={close}
+          title={`${tsih(locale, "sih.confirm.reviseTitle")} · ${inv.number}`}
+          size="md"
+          footer={
+            <div className="flex justify-end gap-2">
+              <button type="button" className="am-btn am-btn--secondary am-focus-ring" onClick={close}>
+                {tsih(locale, "sih.confirm.back")}
+              </button>
+              <button type="button" className="am-btn am-btn--primary am-focus-ring" onClick={() => doRevise(inv)} disabled={blocked}>
+                <Pencil className="size-4" aria-hidden />
+                {tsih(locale, "sih.act.editPosted")}
+              </button>
+            </div>
+          }
+        >
+          <div className="space-y-2.5">
+            {errorEl}
+            {blocked ? (
+              <div className="space-y-2">
+                <p className="text-[12.5px] font-semibold text-[var(--am-danger-600)]">{tsih(locale, "sih.confirm.cancel.blocked")}</p>
+                <ul className="flex flex-wrap gap-1.5">
+                  {[...blockers.returns, ...blockers.receipts].map((n) => (
+                    <li key={n} className="rounded-full bg-[var(--am-surface-page)] px-2.5 py-1 font-mono text-[11.5px] font-semibold" dir="ltr">
+                      {n}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <ul className="space-y-2">
+                <Effect icon={Pencil}>{tsih(locale, "sih.confirm.revise.body")}</Effect>
+              </ul>
+            )}
           </div>
         </ModalDialog>
       );
@@ -289,6 +351,7 @@ export function useSalesInvoiceActions() {
   return {
     requestPost: (invoice: SalesInvoiceRecord) => open({ kind: "post", invoice }),
     requestCancel: (invoice: SalesInvoiceRecord) => open({ kind: "cancel", invoice }),
+    requestRevise: (invoice: SalesInvoiceRecord) => open({ kind: "revise", invoice }),
     requestApproval: (invoice: SalesInvoiceRecord) => open({ kind: "approval", invoice }),
     dialog,
   };

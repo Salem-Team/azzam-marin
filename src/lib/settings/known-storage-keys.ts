@@ -35,6 +35,8 @@ export const KNOWN_ERP_STORAGE_KEYS: readonly string[] = [
   "azzam-marine:treasury-vouchers:v1",
   "azzam-marine:cheques:v1",
   "azzam-marine:treasury-transfers:v1",
+  "azzam-marine:stock-permits:v1",
+  "azzam-marine:fx-doc-rates:v1",
   "azzam-marine:salespeople:v1",
   "azzam-marine:job-titles:v1",
   "azzam-marine:net-worth-snapshots:v1",

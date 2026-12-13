@@ -38,6 +38,7 @@ import { useSalesInvoices } from "@/lib/sales-invoices-store";
 import { useSalesReturns } from "@/lib/sales-returns-store";
 import { useSettlementDiscounts } from "@/lib/settlement-discounts-store";
 import { useTreasuryTransfers } from "@/lib/treasury-transfers-store";
+import { useStockPermits } from "@/lib/stock-permits-store";
 import { useTreasuryVouchers } from "@/lib/treasury-vouchers-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
@@ -81,6 +82,7 @@ export function DailyJournalWorkspace() {
   useTreasuryVouchers();
   useSettlementDiscounts();
   useTreasuryTransfers();
+  useStockPermits();
   useCheques();
   useClientActivity();
   const [period, setPeriod] = useState<DateRangeValue>(() => resolveDatePreset("today"));

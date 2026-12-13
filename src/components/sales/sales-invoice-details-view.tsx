@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Printer,
@@ -74,6 +74,7 @@ import {
 import { buildSalesInvoiceRecordView, salesToUsd } from "@/lib/sales-invoices-hub";
 import {
   getSalesInvoiceById,
+  salesInvoiceFxTotals,
   salesInvoiceApprovalGate,
   salesInvoiceLineNet,
   useSalesInvoices,
@@ -234,7 +235,19 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
   const actions = useSalesInvoiceActions();
   const canSeeProfit = mounted ? canViewCostClass("profitability") : true;
   const [editing, setEditing] = useState(false);
+  // F9 in the invoice popup saves and lands here with ?receipt=1 (TA3-POS-03).
   const [receiptOpen, setReceiptOpen] = useState(false);
+  // ?edit=1 lands here from "edit posted" (DEC-TA3-D01) — open the draft form.
+  useEffect(() => {
+    const wantReceipt = searchParams.get("receipt") === "1";
+    const wantEdit = searchParams.get("edit") === "1";
+    if (!wantReceipt && !wantEdit) return;
+    /* eslint-disable react-hooks/set-state-in-effect -- one-shot URL intent */
+    if (wantReceipt) setReceiptOpen(true);
+    if (wantEdit) setEditing(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    router.replace(salesInvoiceDetailsHref(invoiceId), { scroll: false });
+  }, [searchParams, router, invoiceId]);
   const [tab, setTab] = useState<InvoiceTab>(() => {
     const raw = searchParams.get("tab");
     return isTab(raw) ? raw : "overview";
@@ -534,7 +547,30 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
                 )
               }
             />
-            <InfoRow icon={Wallet} label={tsih(locale, "sih.d.doc.payment")} value={`${tsih(locale, `sih.pay.${inv.paymentMethod}` as SalesInvoicesHubKey)} · ${inv.currency}`} />
+            <InfoRow icon={Wallet} label={tsih(locale, "sih.d.doc.payment")} value={`${tsih(locale, `sih.pay.${inv.paymentMethod}` as SalesInvoicesHubKey)} · ${inv.currency}${inv.paymentMethod === "credit" && inv.paidAmount ? ` · ${tsih(locale, "sih.form.paidNow")} ${money(inv.paidAmount)}` : ""}`} />
+            {inv.fx ? (
+              <InfoRow
+                icon={Wallet}
+                label={tsih(locale, "sih.form.currency")}
+                ltr
+                value={`${formatMoneyExact(salesInvoiceFxTotals(inv)!.total, inv.fx.currency, locale)} · 1 ${inv.fx.currency} = ${inv.fx.rate} USD`}
+              />
+            ) : null}
+            {inv.revisionOf || inv.revisedBy ? (
+              <InfoRow
+                icon={Pencil}
+                label={tsih(locale, inv.revisionOf ? "sih.d.revisionOf" : "sih.d.revisedBy")}
+                ltr
+                value={
+                  <Link
+                    className="text-[var(--am-blue-700)] hover:underline"
+                    href={salesInvoiceDetailsHref((inv.revisionOf || inv.revisedBy)!)}
+                  >
+                    {getSalesInvoiceById((inv.revisionOf || inv.revisedBy)!)?.number ?? (inv.revisionOf || inv.revisedBy)}
+                  </Link>
+                }
+              />
+            ) : null}
             <InfoRow icon={History} label={tsih(locale, "sih.d.doc.created")} value={formatDateTime(inv.createdAt, locale)} ltr />
             {inv.stockPostedAt ? <InfoRow icon={Send} label={tsih(locale, "sih.d.doc.posted")} value={formatDateTime(inv.stockPostedAt, locale)} ltr /> : null}
             {inv.stockReversedAt ? <InfoRow icon={Ban} label={tsih(locale, "sih.d.doc.reversed")} value={formatDateTime(inv.stockReversedAt, locale)} ltr /> : null}
@@ -916,6 +952,12 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setEditing(true)} aria-label={tsih(locale, "sih.act.edit")}>
                     <Pencil className="size-3.5" aria-hidden />
                     <span className="hidden md:inline">{tsih(locale, "sih.act.edit")}</span>
+                  </button>
+                ) : null}
+                {isPosted ? (
+                  <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => actions.requestRevise(inv)} aria-label={tsih(locale, "sih.act.editPosted")}>
+                    <Pencil className="size-3.5" aria-hidden />
+                    <span className="hidden md:inline">{tsih(locale, "sih.act.editPosted")}</span>
                   </button>
                 ) : null}
                 {isPosted && anyEligible ? (

@@ -41,8 +41,32 @@ export interface SalesInvoiceRecord {
   settlementReceiptId?: string | null;
   /** Optional salesperson (TA3-SLP-03); null = without salesperson. */
   salespersonId?: string | null;
+  /**
+   * Credit sale only — amount paid at invoice time (legacy "المدفوع", DEC-TA3-D02).
+   * Collected into a same-currency cashbox on post; the rest stays receivable.
+   */
+  paidAmount?: number | null;
+  /**
+   * DEC-TA3-D03 — invoice priced in a foreign currency. Books stay in `currency`
+   * (USD); these are the foreign figures as entered, for display and reprint.
+   */
+  fx?: SalesInvoiceFx | null;
+  /** DEC-TA3-D01 — set on the draft that replaces a posted invoice ("edit posted"). */
+  revisionOf?: string | null;
+  /** Set on the cancelled invoice that an edit replaced. */
+  revisedBy?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SalesInvoiceFx {
+  currency: "EUR" | "GBP" | "TRY";
+  /** USD per 1 foreign unit. */
+  rate: number;
+  /** Foreign unit price / discount per line, same order as `lines`. */
+  lines: Array<{ unitPrice: number; discount: number }>;
+  /** Foreign paid-now (credit sale). */
+  paid: number | null;
 }
 
 export interface SalesInvoiceFormValues {
@@ -54,6 +78,12 @@ export interface SalesInvoiceFormValues {
   paymentMethod: SalesPaymentMethod;
   currency: "USD" | "EGP";
   notes: string;
+  /** Credit sale only — paid now (DEC-TA3-D02); empty = nothing paid. */
+  paidAmount?: string;
+  /** DEC-TA3-D03 — foreign pricing currency; line prices and paid are then in it. */
+  fxCurrency?: "" | "EUR" | "GBP" | "TRY";
+  /** USD per 1 foreign unit. */
+  fxRate?: string;
   lines: Array<{
     itemId: string;
     quantity: string;
