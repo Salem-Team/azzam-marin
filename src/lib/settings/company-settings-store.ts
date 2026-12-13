@@ -50,7 +50,7 @@ function isCompanyRecord(v: unknown): v is CompanySettingsRecord {
 
 function normalize(raw: CompanySettingsRecord): CompanySettingsRecord {
   return {
-    nameEn: raw.nameEn.trim(),
+    nameEn: raw.nameEn.trim() || raw.nameAr.trim(),
     nameAr: raw.nameAr.trim(),
     addressEn: raw.addressEn.trim(),
     addressAr: raw.addressAr.trim(),

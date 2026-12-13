@@ -116,7 +116,7 @@ function normalize(raw: TreasuryVoucherRecord): TreasuryVoucherRecord {
           ? "other_deposit"
           : "other_withdrawal",
     amount: Math.max(0, Number(raw.amount) || 0),
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     cashboxId: raw.cashboxId?.trim() || null,
     bankAccountId: raw.bankAccountId?.trim() || null,
     counterparty: raw.counterparty?.trim() ?? "",

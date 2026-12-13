@@ -91,7 +91,7 @@ function lineView(ret: SalesReturnRecord, inv: SalesInvoiceRecord | null, line: 
 export function buildReturnRow(ret: SalesReturnRecord): ReturnRow {
   const invoice = getSalesInvoiceById(ret.invoiceId) ?? null;
   const customer = invoice ? getCustomerById(invoice.customerId) : undefined;
-  const currency: Currency = ret.financialCurrency ?? invoice?.currency ?? "USD";
+  const currency: Currency = ret.financialCurrency ?? invoice?.currency ?? "EGP";
   const credit =
     ret.status === "posted" && ret.financialCreditAmount != null
       ? ret.financialCreditAmount

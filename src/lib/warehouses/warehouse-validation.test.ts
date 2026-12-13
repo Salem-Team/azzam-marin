@@ -30,12 +30,12 @@ describe("warehouse-validation", () => {
     assert.equal(normalizeWarehouseCode(" wh main "), "WH-MAIN");
   });
 
-  it("requires bilingual names", () => {
+  it("requires the Arabic name; English is optional", () => {
     const errors = validateWarehouseForm(
       form({ nameEn: "", nameAr: "" }),
       "en",
     );
-    assert.ok(errors.nameEn);
+    assert.equal(errors.nameEn, undefined);
     assert.ok(errors.nameAr);
     assert.ok(hasWarehouseFieldErrors(errors));
   });
@@ -75,19 +75,19 @@ describe("warehouse-validation", () => {
 
   it("scopes wizard step validation", () => {
     const identity = validateWarehouseForm(
-      form({ nameEn: "", notes: "x".repeat(600) }),
+      form({ nameAr: "", notes: "x".repeat(600) }),
       "en",
       { scope: "identity" },
     );
-    assert.ok(identity.nameEn);
+    assert.ok(identity.nameAr);
     assert.equal(identity.notes, undefined);
 
     const notesOnly = validateWarehouseForm(
-      form({ nameEn: "", notes: "x".repeat(600) }),
+      form({ nameAr: "", notes: "x".repeat(600) }),
       "en",
       { scope: "statusNotes" },
     );
-    assert.equal(notesOnly.nameEn, undefined);
+    assert.equal(notesOnly.nameAr, undefined);
     assert.ok(notesOnly.notes);
   });
 });

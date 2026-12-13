@@ -139,7 +139,7 @@ export function useReportFilters(): ReportFilterState {
   const rawTo = params.get("to") ?? "";
   const warehouseId = params.get("wh") ?? "";
   const salespersonId = params.get("sp") ?? "";
-  const currency: ReportCurrency = params.get("cur") === "EGP" ? "EGP" : "USD";
+  const currency: ReportCurrency = params.get("cur") === "USD" ? "USD" : "EGP";
 
   const period = useMemo<DateRangeValue>(() => {
     if (ISO_RE.test(rawFrom) && ISO_RE.test(rawTo) && rawFrom <= rawTo) return rangeFrom(rawFrom, rawTo);
@@ -172,7 +172,7 @@ export function useReportFilters(): ReportFilterState {
     setPeriod: (next) => replace({ from: isoDateString(next.start), to: isoDateString(next.end) }),
     setWarehouse: (id) => replace({ wh: id || null }),
     setSalesperson: (id) => replace({ sp: id || null }),
-    setCurrency: (c) => replace({ cur: c === "USD" ? null : c }),
+    setCurrency: (c) => replace({ cur: c === "EGP" ? null : c }),
   };
 }
 

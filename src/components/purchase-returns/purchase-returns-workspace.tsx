@@ -58,7 +58,7 @@ function Inner() {
 
   const createFor = params.get("create");
   const [period, setPeriod] = useState<DateRangeValue>(() => resolveDatePreset("last30"));
-  const [currency, setCurrency] = useState<Currency>("USD");
+  const [currency, setCurrency] = useState<Currency>("EGP");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [query, setQuery] = useState("");
   const [formOpen, setFormOpen] = useState(false);

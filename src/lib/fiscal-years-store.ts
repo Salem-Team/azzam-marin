@@ -215,7 +215,7 @@ function fromForm(
         fiscalYears.map((y) => y.code),
         4,
       ),
-    nameEn: values.nameEn,
+    nameEn: values.nameEn.trim() || values.nameAr,
     nameAr: values.nameAr,
     startDate,
     endDate,
@@ -230,7 +230,7 @@ export function createFiscalYear(
   values: FiscalYearFormValues,
 ): FiscalYearRecord {
   ensureHydrated();
-  if (!values.nameEn.trim() || !values.nameAr.trim()) {
+  if (!values.nameAr.trim()) {
     throw new Error("required");
   }
   const record = fromForm(values);

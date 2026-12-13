@@ -139,9 +139,9 @@ export class BrandError extends Error {
 
 export function createBrand(values: BrandFormValues): BrandRecord {
   ensureHydrated();
-  const nameEn = values.nameEn.trim();
   const nameAr = values.nameAr.trim();
-  if (!nameEn || !nameAr) throw new BrandError("required");
+  const nameEn = values.nameEn.trim() || nameAr;
+  if (!nameAr) throw new BrandError("required");
   const dup = brands.some(
     (b) =>
       b.nameEn.toLowerCase() === nameEn.toLowerCase() ||

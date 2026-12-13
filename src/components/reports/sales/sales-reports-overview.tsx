@@ -88,7 +88,7 @@ export function salesKpis(
   canSeeProfit: boolean,
 ): FinKpi[] {
   const t = report?.totals;
-  const c = report?.filters.currency ?? "USD";
+  const c = report?.filters.currency ?? "EGP";
   const p = prev?.totals;
   const m = (v: number) => money(v, c, locale);
   const dash = "—";

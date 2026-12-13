@@ -32,7 +32,6 @@ import {
   Trash2,
   Truck,
   type LucideIcon,
-  Coins,
 } from "lucide-react";
 
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
@@ -59,7 +58,6 @@ import {
 } from "@/components/items/item-suppliers-panel";
 import { ItemStatusDialog } from "@/components/items/item-status-dialog";
 import { BarcodeLabelsDialog } from "@/components/pos/barcode-labels-dialog";
-import { ItemForeignPricesDialog } from "@/components/items/item-foreign-prices-dialog";
 import { tpos } from "@/i18n/pos";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 import { ToastProvider, useToast } from "@/components/ui/toast";
@@ -200,7 +198,6 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
   const [formKey, setFormKey] = useState(0);
   const [statusOpen, setStatusOpen] = useState(false);
   const [labelsOpen, setLabelsOpen] = useState(false);
-  const [fxPricesOpen, setFxPricesOpen] = useState(false);
   const [statusNext, setStatusNext] = useState<ItemStatusId | null>(null);
   const [statusSubmitting, setStatusSubmitting] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -400,10 +397,6 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
           }
           actions={
             <>
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setFxPricesOpen(true)} aria-label={locale === "ar" ? "الأسعار بعملات أخرى" : "Prices in other currencies"}>
-                <Coins className="size-3.5" aria-hidden />
-                <span className="hidden lg:inline" dir="ltr">EUR · GBP · TRY</span>
-              </button>
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setLabelsOpen(true)} aria-label={tpos(locale, "pos.labels")}>
                 <Barcode className="size-3.5" aria-hidden />
                 <span className="hidden lg:inline">{tpos(locale, "pos.labels")}</span>
@@ -587,7 +580,6 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
       />
 
       {labelsOpen ? <BarcodeLabelsDialog item={item} onClose={() => setLabelsOpen(false)} /> : null}
-      {fxPricesOpen ? <ItemForeignPricesDialog item={item} onClose={() => setFxPricesOpen(false)} /> : null}
       <ItemStatusDialog
         open={statusOpen}
         locale={locale}

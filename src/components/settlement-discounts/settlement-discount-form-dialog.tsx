@@ -83,7 +83,7 @@ function initialValues(editing: SettlementDiscountRecord | undefined, preset?: S
   return {
     kind: preset?.kind ?? "allowed",
     partyId: preset?.partyId ?? "",
-    currency: "USD",
+    currency: "EGP",
     documentDate: todayIsoDate(),
     amount: "",
     invoiceId: preset?.invoiceId ?? "",

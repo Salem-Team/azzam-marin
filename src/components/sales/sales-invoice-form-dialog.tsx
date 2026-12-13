@@ -149,7 +149,7 @@ function initialForm(
     warehouseId: initial?.warehouseId || fallback.warehouseId,
     invoiceDate: initial?.invoiceDate || iso,
     paymentMethod: "cash",
-    currency: "USD",
+    currency: "EGP",
     notes: "",
     lines: [{ ...BLANK_LINE }],
   };

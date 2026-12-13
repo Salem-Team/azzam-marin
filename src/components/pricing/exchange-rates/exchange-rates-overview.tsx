@@ -668,7 +668,7 @@ function RepricingLogCard({ runs }: { runs: RepricingRun[] }) {
 function ConverterCard({ current }: { current: RateRow | null }) {
   const { locale } = useLocale();
   const [amount, setAmount] = useState("100");
-  const [from, setFrom] = useState<"USD" | "EGP">("USD");
+  const [from, setFrom] = useState<"USD" | "EGP">("EGP");
   const n = Number(amount.replace(/,/g, "."));
   const valid = amount.trim() !== "" && Number.isFinite(n) && n >= 0;
   const rate = current?.rate.egpPerUsd ?? null;

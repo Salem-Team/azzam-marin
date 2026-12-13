@@ -53,8 +53,7 @@ export function validateUserForm(
   if (!email) e.email = "required";
   else if (!EMAIL_RE.test(email)) e.email = "email";
   else if (users.some((u) => u.id !== editingId && u.email === email)) e.email = "duplicate";
-  if (!values.nameEn.trim()) e.nameEn = "required";
-  else if (values.nameEn.trim().length > 80) e.nameEn = "tooLong";
+  if (values.nameEn.trim().length > 80) e.nameEn = "tooLong";
   if (!values.nameAr.trim()) e.nameAr = "required";
   else if (!ARABIC_RE.test(values.nameAr)) e.nameAr = "arabic";
   else if (values.nameAr.trim().length > 80) e.nameAr = "tooLong";
@@ -194,7 +193,6 @@ export function companyCompleteness(c: Pick<CompanySettingsRecord, CompanyField>
 
 export function validateCompany(c: Pick<CompanySettingsRecord, CompanyField>): Partial<Record<CompanyField, UserFieldError>> {
   const e: Partial<Record<CompanyField, UserFieldError>> = {};
-  if (!c.nameEn.trim()) e.nameEn = "required";
   if (!c.nameAr.trim()) e.nameAr = "required";
   else if (!ARABIC_RE.test(c.nameAr)) e.nameAr = "arabic";
   if (c.email.trim() && !EMAIL_RE.test(c.email.trim())) e.email = "email";

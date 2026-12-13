@@ -329,8 +329,8 @@ function fromForm(
   const rateSource = values.exchangeRateSource as ExchangeRateSourceId;
   const minStock = Math.max(0, Math.round(parseNum(values.minStock)));
   const itemCode = values.itemCode.trim().toUpperCase();
-  const nameEn = values.nameEn.trim();
   const nameAr = values.nameAr.trim();
+  const nameEn = values.nameEn.trim() || nameAr;
   const descriptionEn = values.descriptionEn.trim();
   const descriptionAr = values.descriptionAr.trim();
   const subCategoryEn = values.subCategoryEn.trim();

@@ -96,7 +96,7 @@ export function AgingReportView({ kind }: { kind: AgingKind }) {
   const { ready, token } = useFinanceData();
   const [asOfPick, setAsOf] = useState<string | null>(null);
   const asOf = asOfPick ?? (ready ? todayIsoDate() : "1970-01-01");
-  const [currency, setCurrency] = useState<FinCurrency>("USD");
+  const [currency, setCurrency] = useState<FinCurrency>("EGP");
   const [bucket, setBucket] = useState<"all" | AgingBucket>("all");
   const [query, setQuery] = useState("");
   const isAr = kind === "ar";

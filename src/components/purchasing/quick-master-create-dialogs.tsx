@@ -119,7 +119,7 @@ export function QuickPartnerCreateDialog({
   const [error, setError] = useState<string | null>(null);
 
   function save() {
-    if (!nameEn.trim() || !nameAr.trim()) {
+    if (!nameAr.trim()) {
       setError(to(locale, "po.quickAdd.required"));
       return;
     }
@@ -146,7 +146,7 @@ export function QuickPartnerCreateDialog({
       error={error}
     >
       <label className="block">
-        <FieldLabel>{tp(locale, "ptr.f.nameEn")} *</FieldLabel>
+        <FieldLabel>{tp(locale, "ptr.f.nameEn")}</FieldLabel>
         <input dir="ltr" className={inputClass} value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
       </label>
       <label className="block">
@@ -196,7 +196,6 @@ export function QuickSparePartCreateDialog({
     });
     const first =
       errors.partNumber ||
-      errors.nameEn ||
       errors.nameAr ||
       errors.manufacturer ||
       errors.countryCode ||
@@ -231,7 +230,7 @@ export function QuickSparePartCreateDialog({
         <input dir="ltr" className={inputClass} value={partNumber} onChange={(e) => setPartNumber(e.target.value)} />
       </label>
       <label className="block">
-        <FieldLabel>{tc(locale, "items.col.nameEn")} *</FieldLabel>
+        <FieldLabel>{tc(locale, "items.col.nameEn")}</FieldLabel>
         <input dir="ltr" className={inputClass} value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
       </label>
       <label className="block">
@@ -287,7 +286,7 @@ export function QuickPriceListCreateDialog({
   onClose,
   onCreated,
   initialName = "",
-  defaultCurrency = "USD",
+  defaultCurrency = "EGP",
 }: QuickDialogBaseProps<PriceList> & { defaultCurrency?: PricingCurrency }) {
   const { locale } = useLocale();
   const [code, setCode] = useState(() =>
@@ -299,7 +298,7 @@ export function QuickPriceListCreateDialog({
   const [error, setError] = useState<string | null>(null);
 
   function save() {
-    if (!code.trim() || !nameEn.trim() || !nameAr.trim()) {
+    if (!code.trim() || !nameAr.trim()) {
       setError(to(locale, "po.quickAdd.required"));
       return;
     }
@@ -331,7 +330,7 @@ export function QuickPriceListCreateDialog({
         <input dir="ltr" className={inputClass} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
       </label>
       <label className="block">
-        <FieldLabel>{tpl(locale, "pl.f.nameEn")} *</FieldLabel>
+        <FieldLabel>{tpl(locale, "pl.f.nameEn")}</FieldLabel>
         <input dir="ltr" className={inputClass} value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
       </label>
       <label className="block">

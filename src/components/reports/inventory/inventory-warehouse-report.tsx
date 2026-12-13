@@ -76,7 +76,7 @@ export function InventoryWarehouseReport({ warehouseId }: { warehouseId: string 
   const granularity = gState?.key === rangeKey ? gState.g : autoGranularity(f.from, f.to);
 
   const warehouse = warehouses.find((w) => w.id === warehouseId);
-  const currency = canSeeCost ? f.currency : "USD";
+  const currency = canSeeCost ? f.currency : "EGP";
   const report = useMemo(
     () => (ready ? buildInventoryHubReport({ from: f.from, to: f.to, currency, warehouseId, inactivityDays, fastMode }, undefined, readInventoryData()) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps

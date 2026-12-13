@@ -96,7 +96,7 @@ export function TreasuryMovementReportView({ kind }: { kind: TreasuryKind }) {
   const { ready, token } = useFinanceData();
   const cashVisible = useCashVisible();
   const [period, setPeriod] = useState<DateRangeValue>(() => resolveDatePreset("thisYear"));
-  const [currencyPick, setCurrency] = useState<FinCurrency>("USD");
+  const [currencyPick, setCurrency] = useState<FinCurrency>("EGP");
   const [direction, setDirection] = useState<Direction>("all");
   const [query, setQuery] = useState("");
   const report = kind === "cash" ? "cash-movement" : "bank-movement";

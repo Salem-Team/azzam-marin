@@ -95,7 +95,7 @@ function normalize(raw: SettlementDiscountRecord): SettlementDiscountRecord {
     number: raw.number.trim(),
     kind,
     partyId: raw.partyId.trim(),
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     documentDate: raw.documentDate || todayIsoDate(),
     amount: round2(Math.max(0, Number(raw.amount) || 0)),
     salesInvoiceId: kind === "allowed" ? raw.salesInvoiceId?.trim() || null : null,
@@ -240,7 +240,7 @@ function parse(values: SettlementDiscountFormValues): {
   if (kind === "earned" && !getSupplierById(partyId)) throw new SettlementDiscountError("party-not-found");
   const amount = Number(String(values.amount).trim());
   if (!Number.isFinite(amount) || amount <= 0) throw new SettlementDiscountError("invalid-amount");
-  let currency: "USD" | "EGP" = values.currency === "EGP" ? "EGP" : "USD";
+  let currency: "USD" | "EGP" = values.currency === "USD" ? "USD" : "EGP";
   const invoiceId = values.invoiceId.trim();
   let salesInvoiceId: string | null = null;
   let purchaseInvoiceId: string | null = null;

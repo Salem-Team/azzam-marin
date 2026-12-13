@@ -199,7 +199,7 @@ function ReturnFormSession({ record, initialInvoiceId, onClose, onSaved }: Retur
 
   const invoice = invoiceId ? getSalesInvoiceById(invoiceId) : undefined;
   const customer = invoice ? getCustomerById(invoice.customerId) : undefined;
-  const currency = invoice?.currency ?? "USD";
+  const currency = invoice?.currency ?? "EGP";
   const money = (v: number) => formatMoneyExact(v, currency, locale);
 
   const invoiceOptions = returnableInvoices().map((r) => ({

@@ -332,7 +332,7 @@ function ImpactSummary({
           </p>
           <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[15px] font-extrabold tabular-nums" dir="ltr">
             <DirIcon className="size-4" aria-hidden />
-            {valid ? changeText(locale, { ...config, currencyFilter: config.currency, currency: list?.currency ?? "USD" }) : "—"}
+            {valid ? changeText(locale, { ...config, currencyFilter: config.currency, currency: list?.currency ?? "EGP" }) : "—"}
           </p>
         </div>
         <div className="flex items-start gap-2 border-b border-[var(--am-border-default)] px-4 py-2.5">
@@ -586,7 +586,7 @@ function BulkUpdateFormSession({ editing, onClose, onSaved }: BulkUpdateFormDial
 
   const examplePrice = 100;
   const exampleNew = Number.isFinite(magnitude) && magnitude > 0 ? computeNewPrice(examplePrice, effective) : null;
-  const exampleCurrency: PricingCurrency = config.currency === "all" ? (list?.currency ?? "USD") : config.currency;
+  const exampleCurrency: PricingCurrency = config.currency === "all" ? (list?.currency ?? "EGP") : config.currency;
 
   /* ── Steps ── */
 
@@ -780,7 +780,7 @@ function BulkUpdateFormSession({ editing, onClose, onSaved }: BulkUpdateFormDial
           <SegmentedTabs
             value={config.mode}
             label={tbx(locale, "bpx.f.mode")}
-            onChange={(m) => patch({ mode: m, currency: m === "absolute" && config.currency === "all" ? (list?.currency ?? "USD") : config.currency })}
+            onChange={(m) => patch({ mode: m, currency: m === "absolute" && config.currency === "all" ? (list?.currency ?? "EGP") : config.currency })}
             options={[
               { id: "percent", label: tbx(locale, "bpx.f.mode.percent") },
               { id: "absolute", label: tbx(locale, "bpx.f.mode.absolute") },

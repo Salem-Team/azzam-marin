@@ -434,7 +434,7 @@ function CreateSession({ initialPoId, onClose, onPosted }: { initialPoId?: strin
     }
   }
 
-  const currency = po?.currency ?? "USD";
+  const currency = po?.currency ?? "EGP";
   const supplierName = supplier ? (locale === "ar" ? supplier.nameAr || supplier.nameEn : supplier.nameEn) : po?.supplierId;
 
   return (
@@ -882,7 +882,7 @@ function EditSession({ receiptId, onClose, onSaved }: { receiptId: string; onClo
   if (!receipt) return null;
   const po = lk.orderById.get(receipt.purchaseOrderId);
   const source = resolveReceiptSource(receipt.purchaseOrderId, lk.orderById, lk.invoiceById, lk.invoiceByOrder);
-  const currency = po?.currency ?? "USD";
+  const currency = po?.currency ?? "EGP";
   const wh = warehouses.find((w) => w.id === receipt.warehouseId);
 
   const dateError = !receiptDate ? tgr(locale, "grh.f.err.date") : receiptDate > today ? tgr(locale, "grh.f.err.futureDate") : undefined;

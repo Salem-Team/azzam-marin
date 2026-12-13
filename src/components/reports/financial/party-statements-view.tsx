@@ -78,7 +78,7 @@ function reportId(kind: PartyKind) {
 export function PartyStatementsIndexView({ kind }: { kind: PartyKind }) {
   const { locale } = useLocale();
   const { ready, token } = useFinanceData();
-  const [currency, setCurrency] = useState<FinCurrency>("USD");
+  const [currency, setCurrency] = useState<FinCurrency>("EGP");
   const [filter, setFilter] = useState<"balance" | "all">("balance");
   const [query, setQuery] = useState("");
   const isCustomer = kind === "customer";
@@ -303,7 +303,7 @@ export function PartyStatementView({ kind, partyId }: { kind: PartyKind; partyId
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ready, party, kind, partyId, token],
   );
-  const currency: FinCurrency = currencyPick ?? (probe && probe.currencies.length > 0 && !probe.currencies.includes("USD") ? probe.currencies[0]! : "USD");
+  const currency: FinCurrency = currencyPick ?? (probe && probe.currencies.length > 0 && !probe.currencies.includes("EGP") ? probe.currencies[0]! : "EGP");
   const from = isoDateString(period.start);
   const to = isoDateString(period.end);
 

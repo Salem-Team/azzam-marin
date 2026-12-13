@@ -292,7 +292,6 @@ function FiscalYearForm({ onClose, editing, years, today, onSaved }: DialogProps
   const gapDays = previous ? daysBetweenInclusive(previous.endDate, startDate) - 2 : 0;
 
   const errors: Partial<Record<FieldKey, string>> = {};
-  if (!values.nameEn.trim()) errors.nameEn = tfy(locale, "fy.err.required");
   if (!values.nameAr.trim()) errors.nameAr = tfy(locale, "fy.err.required");
   if (!ISO_RE.test(startDate)) errors.startDate = tfy(locale, "fy.err.required");
   if (!ISO_RE.test(endDate)) errors.endDate = tfy(locale, "fy.err.required");
@@ -336,7 +335,7 @@ function FiscalYearForm({ onClose, editing, years, today, onSaved }: DialogProps
       const payload: FiscalYearFormValues = {
         ...values,
         code: values.code.trim() || suggestedCode,
-        nameEn: values.nameEn.trim(),
+        nameEn: values.nameEn.trim() || values.nameAr.trim(),
         nameAr: values.nameAr.trim(),
       };
       const saved = editing ? updateFiscalYear(editing.id, payload) : createFiscalYear(payload);
@@ -579,7 +578,7 @@ function FiscalYearForm({ onClose, editing, years, today, onSaved }: DialogProps
           </SectionCard>
 
           <SectionCard step={2} total={2} icon={Languages} title={tfy(locale, "fy.form.section.identity")}>
-            <Field label={tfy(locale, "fy.form.nameEn")} htmlFor="fy-name-en" required error={show("nameEn")}>
+            <Field label={tfy(locale, "fy.form.nameEn")} htmlFor="fy-name-en" error={show("nameEn")}>
               <IconInput
                 id="fy-name-en"
                 icon={Languages}

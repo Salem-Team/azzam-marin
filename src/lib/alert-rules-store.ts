@@ -249,7 +249,7 @@ function normalizeRule(raw: SmartAlertRuleRecord): SmartAlertRuleRecord {
   return {
     id: raw.id,
     code: raw.code.trim().toUpperCase(),
-    nameEn: typeof raw.nameEn === "string" ? raw.nameEn.trim() : "",
+    nameEn: (typeof raw.nameEn === "string" ? raw.nameEn.trim() : "") || (typeof raw.nameAr === "string" ? raw.nameAr.trim() : ""),
     nameAr: typeof raw.nameAr === "string" ? raw.nameAr.trim() : "",
     type: raw.type,
     scope,
@@ -365,7 +365,7 @@ export function activeAlertRule(
 export function validateAlertRule(values: SmartAlertRuleFormValues, selfId?: string) {
   const fields = SMART_ALERT_TYPE_FIELDS[values.type];
   if (!fields) throw new AlertRuleError("invalid-type");
-  if (!values.nameEn.trim() && !values.nameAr.trim()) throw new AlertRuleError("name-required");
+  if (!values.nameAr.trim()) throw new AlertRuleError("name-required");
   if (!fields.scopes.includes(values.scope)) throw new AlertRuleError("invalid-scope");
   const days = [values.leadDays, values.graceDays, values.creditTermsDays, values.criticalDays ?? 0];
   if (days.some((d) => !Number.isInteger(d) || d < 0 || d > 3650)) throw new AlertRuleError("invalid-days");

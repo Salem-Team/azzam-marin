@@ -38,7 +38,7 @@ export function blankCharge(kind: ImportCostChargeKind): ChargeDraft {
     kind,
     description: "",
     reference: "",
-    currency: "USD",
+    currency: "EGP",
     amount: "",
     fxRate: "",
     method: "",

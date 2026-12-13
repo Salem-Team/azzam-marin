@@ -192,7 +192,7 @@ function Inner() {
   const [bankAccountId, setBankAccountId] = useState("");
   const [salesInvoiceId, setSalesInvoiceId] = useState("");
   const [purchaseInvoiceId, setPurchaseInvoiceId] = useState("");
-  const [currency, setCurrency] = useState<"USD" | "EGP">("USD");
+  const [currency, setCurrency] = useState<"USD" | "EGP">("EGP");
   const mounted = useClientMounted();
   const [typeFilter, setTypeFilter] = useState<"all" | "receipt" | "payment">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "draft" | "posted" | "void">("all");
@@ -279,7 +279,7 @@ function Inner() {
     let nextParty =
       linkedParty?.id || (parties.find((p) => p.status === "active")?.id ?? "");
     let nextFunding: "cashbox" | "bank" = "cashbox";
-    let nextCurrency: "USD" | "EGP" = "USD";
+    let nextCurrency: "USD" | "EGP" = "EGP";
     let nextAmount = "";
     let preferCashbox: string | null = null;
     let preferBank: string | null = null;
@@ -1156,7 +1156,7 @@ function Inner() {
             {funding === "cashbox" ? (
               <EntitySelect
                 quickCreate="cashbox"
-                quickCreateCurrency={currency === "EGP" ? "EGP" : "USD"}
+                quickCreateCurrency={currency === "USD" ? "USD" : "EGP"}
                 className="mt-1.5 w-full"
                 label={tif(locale, "pi.treasury")}
                 value={cashboxId}
@@ -1179,7 +1179,7 @@ function Inner() {
             ) : (
               <EntitySelect
                 quickCreate="bank"
-                quickCreateCurrency={currency === "EGP" ? "EGP" : "USD"}
+                quickCreateCurrency={currency === "USD" ? "USD" : "EGP"}
                 className="mt-1.5 w-full"
                 label={tif(locale, "pi.treasury")}
                 value={bankAccountId}

@@ -85,7 +85,7 @@ function normalize(raw: PurchaseOrderRecord): PurchaseOrderRecord {
     supplierId: raw.supplierId.trim(),
     orderDate: raw.orderDate || todayIsoDate(),
     expectedDeliveryDate: raw.expectedDeliveryDate || "",
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     status: raw.status || "draft",
     notes: raw.notes?.trim() ?? "",
     warehouseId: raw.warehouseId?.trim() ?? "",

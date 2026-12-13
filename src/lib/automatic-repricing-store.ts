@@ -136,7 +136,7 @@ function normalizeRule(raw: AutoRepriceRule | AutoRepriceRuleExt): AutoRepriceRu
     nameEn: (raw.nameEn ?? "").trim(),
     nameAr: (raw.nameAr ?? "").trim() || (raw.nameEn ?? "").trim(),
     marginPct: Number(raw.marginPct) || 0,
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     ruleType:
       raw.ruleType === "fx_linked" ? "fx_linked" : ("margin_on_cost" as AutoRepriceRuleType),
     active: Boolean(raw.active),
@@ -285,11 +285,9 @@ export type AutoRepriceFieldErrors = Partial<
 /** Inline validation shared by the rule dialog and the store. */
 export function validateAutoRepriceRuleForm(
   values: AutoRepriceRuleFormValues,
-  opts?: { requireArabic?: boolean },
 ): AutoRepriceFieldErrors {
   const errors: AutoRepriceFieldErrors = {};
-  if (!values.nameEn.trim()) errors.nameEn = "required";
-  if (opts?.requireArabic && !values.nameAr.trim()) errors.nameAr = "required";
+  if (!values.nameAr.trim()) errors.nameAr = "required";
   if (!values.priceListId) errors.priceListId = "required";
   else if (!getPriceListById(values.priceListId)) errors.priceListId = "list-not-found";
   if (values.ruleType === "margin_on_cost") {
@@ -315,7 +313,7 @@ function ruleFromForm(
 ): AutoRepriceRuleExt {
   return normalizeRule({
     ...base,
-    nameEn: values.nameEn.trim(),
+    nameEn: values.nameEn.trim() || values.nameAr.trim(),
     nameAr: values.nameAr.trim() || values.nameEn.trim(),
     priceListId: values.priceListId,
     ruleType: values.ruleType,
@@ -353,7 +351,7 @@ export function createAutoRepriceRule(
   values: AutoRepriceRuleFormValues,
 ): AutoRepriceRuleExt {
   ensureHydrated();
-  if (!values.nameEn.trim() || !values.priceListId) throw new Error("invalid-form");
+  if (!values.nameAr.trim() || !values.priceListId) throw new Error("invalid-form");
   if (!getPriceListById(values.priceListId)) throw new Error("list-not-found");
   const errors = validateAutoRepriceRuleForm(values);
   if (Object.keys(errors).length > 0) throw new Error("invalid-form");

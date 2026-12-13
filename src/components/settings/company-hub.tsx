@@ -94,7 +94,7 @@ function CompanyInner() {
     const id = `co-${f}`;
     const e = err(f);
     const Icon = opts.icon;
-    const required = f === "nameEn" || f === "nameAr";
+    const required = f === "nameAr";
     return (
       <Field id={id} label={tsx(locale, FIELD_LABEL[f])} required={required} error={e}>
         {opts.textarea ? (

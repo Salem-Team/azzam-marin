@@ -93,7 +93,7 @@ function normalizeUser(raw: SettingsUserRecord): SettingsUserRecord {
   return {
     id: raw.id,
     email: raw.email.trim().toLowerCase(),
-    nameEn: raw.nameEn.trim(),
+    nameEn: raw.nameEn.trim() || raw.nameAr.trim(),
     nameAr: raw.nameAr.trim(),
     role: raw.role,
     status: raw.status === "disabled" ? "disabled" : "active",
@@ -183,7 +183,7 @@ export function createSettingsUser(values: SettingsUserFormValues): SettingsUser
       users.map((u) => u.id),
     ),
     email,
-    nameEn: values.nameEn,
+    nameEn: values.nameEn.trim() || values.nameAr,
     nameAr: values.nameAr,
     role: values.role,
     status: values.status,

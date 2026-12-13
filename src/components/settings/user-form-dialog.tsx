@@ -203,7 +203,7 @@ export function UserFormDialog({ users, editing, onClose, onSaved }: Props) {
 
           <DialogSection n={1} title={tsx(locale, "sx.uf.identity")}>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field id="uf-name-en" label={tsx(locale, "sx.uf.nameEn")} required error={show("nameEn")}>
+              <Field id="uf-name-en" label={tsx(locale, "sx.uf.nameEn")} error={show("nameEn")}>
                 <input
                   id="uf-name-en"
                   dir="ltr"

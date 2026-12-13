@@ -337,7 +337,7 @@ describe("purchasing-reports-hub · routes", () => {
   it("encodes ids and carries scope", () => {
     assert.equal(
       purchasingReportSupplierHref("s 1", { from: "2026-01-01", to: "2026-12-31", currency: "EGP", warehouseId: "wh-1" }),
-      "/reports/purchasing-import/suppliers/s%201?from=2026-01-01&to=2026-12-31&wh=wh-1&cur=EGP",
+      "/reports/purchasing-import/suppliers/s%201?from=2026-01-01&to=2026-12-31&wh=wh-1",
     );
     assert.equal(purchasingReportPeriodHref("2026-W11", { from: "2026-01-01", to: "2026-12-31" }), "/reports/purchasing-import/periods/2026-W11");
     assert.equal(purchasingReportShipmentHref("SHP-1"), "/reports/purchasing-import/shipments/SHP-1");

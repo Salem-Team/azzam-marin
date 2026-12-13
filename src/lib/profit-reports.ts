@@ -146,7 +146,7 @@ export function buildProfitReport(period?: DateRangeValue): ProfitReportRow[] {
     .map((ret) => {
       const credit = salesReturnFinancialCredit(ret);
       const inv = getSalesInvoiceById(ret.invoiceId);
-      const creditCurrency = credit?.currency ?? inv?.currency ?? "USD";
+      const creditCurrency = credit?.currency ?? inv?.currency ?? "EGP";
       const rawRevenue = credit ? -Math.abs(credit.amount) : 0;
       const revenueUsd = amountToUsd(
         rawRevenue,

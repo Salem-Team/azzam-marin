@@ -111,7 +111,7 @@ function normalize(raw: PurchaseInvoiceRecord): PurchaseInvoiceRecord {
     supplierInvoiceNumber: raw.supplierInvoiceNumber?.trim() ?? "",
     invoiceDate: raw.invoiceDate || todayIsoDate(),
     dueDate: raw.dueDate || todayIsoDate(),
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     status,
     warehouseId: raw.warehouseId?.trim() ?? "",
     origin,
@@ -492,7 +492,7 @@ export function createPurchaseInvoice(
   const lines = parseLines(values, undefined, {
     requireReceived: options?.requireReceived !== false,
   });
-  const currency = values.currency === "EGP" ? "EGP" : "USD";
+  const currency = values.currency === "USD" ? "USD" : "EGP";
   // PO line prices are in the PO currency; billing them in another currency
   // has no approved conversion rule (CR-FX-MULTI-01) — AM-42.
   if (po.currency !== currency) throw new PurchaseInvoiceError("po-currency-mismatch");
@@ -640,7 +640,7 @@ export function convertPurchaseOrderToInvoice(
       supplierInvoiceNumber: options.supplierInvoiceNumber?.trim() || po.referenceNumber || "",
       invoiceDate: options.invoiceDate || todayIsoDate(),
       dueDate: options.dueDate || todayIsoDate(),
-      currency: po.currency === "EGP" ? "EGP" : "USD",
+      currency: po.currency === "USD" ? "USD" : "EGP",
       notes:
         options.notes?.trim() ||
         (po.notes?.trim()
@@ -689,7 +689,7 @@ export function createDirectPurchaseInvoice(
       throw new PurchaseInvoiceError("warehouse-required");
     }
     const lines = parseDirectLines(values);
-    const currency = values.currency === "EGP" ? "EGP" : "USD";
+    const currency = values.currency === "USD" ? "USD" : "EGP";
     const treasury = bindTreasury({
       paymentMethod: values.paymentMethod,
       cashboxId: values.cashboxId,
@@ -709,7 +709,7 @@ export function createDirectPurchaseInvoice(
         supplierId: values.supplierId.trim(),
         orderDate: values.invoiceDate || todayIsoDate(),
         expectedDeliveryDate: "",
-        currency: values.currency === "EGP" ? "EGP" : "USD",
+        currency: values.currency === "USD" ? "USD" : "EGP",
         notes: values.notes?.trim()
           ? values.notes
           : `Direct PI ${invoiceNumber}`,
@@ -827,7 +827,7 @@ export function updatePurchaseInvoiceDraft(
   const lines = parseLines(values, existing.id, {
     requireReceived: existing.origin !== "direct",
   });
-  const currency = values.currency === "EGP" ? "EGP" : "USD";
+  const currency = values.currency === "USD" ? "USD" : "EGP";
   if (existing.origin !== "direct" && po.currency !== currency) {
     throw new PurchaseInvoiceError("po-currency-mismatch"); // AM-42
   }
@@ -909,7 +909,7 @@ export function updateDirectPurchaseInvoiceDraft(
     throw new PurchaseInvoiceError("warehouse-required");
   }
   const lines = parseDirectLines(values);
-  const currency = values.currency === "EGP" ? "EGP" : "USD";
+  const currency = values.currency === "USD" ? "USD" : "EGP";
   const treasury = bindTreasury({
     paymentMethod: values.paymentMethod,
     cashboxId: values.cashboxId,

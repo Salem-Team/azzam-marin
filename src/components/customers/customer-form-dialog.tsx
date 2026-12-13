@@ -55,7 +55,6 @@ export function countryLabel(code: string, locale: Locale): string {
 
 function validate(values: CustomerFormValues, locale: Locale, exceptId?: string): Errors {
   const errors: Errors = {};
-  if (!values.nameEn.trim()) errors.nameEn = tcu(locale, "cu.err.name-en");
   if (!values.nameAr.trim()) errors.nameAr = tcu(locale, "cu.err.name-ar");
   if (values.email.trim() && !EMAIL_RE.test(values.email.trim())) errors.email = tcu(locale, "cu.err.bad-email");
   if (values.code.trim() && isCustomerCodeTaken(values.code, exceptId)) errors.code = tcu(locale, "cu.err.duplicate-code");
@@ -530,7 +529,7 @@ export function CustomerFormDialog({
           <MobileSummary values={values} code={displayCode} customerId={existing?.id} />
 
           <SectionCard step={1} icon={IdCard} title={tcu(locale, "cu.f.section.identity")}>
-            <Field label={tcu(locale, "cu.f.nameEn")} required error={show("nameEn")}>
+            <Field label={tcu(locale, "cu.f.nameEn")} error={show("nameEn")}>
               <IconInput
                 icon={Contact}
                 dir="ltr"

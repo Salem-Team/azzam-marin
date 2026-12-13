@@ -266,8 +266,6 @@ export const RECENT_ACTIVITIES = [
 
 export const EXCHANGE_RATES = [
   { code: "USD", rate: 50.25, changePct: 0.3 },
-  { code: "EUR", rate: 54.8, changePct: -0.15 },
-  { code: "GBP", rate: 64.25, changePct: -0.22 },
 ] as const;
 
 export const RECENT_OPERATIONS = [

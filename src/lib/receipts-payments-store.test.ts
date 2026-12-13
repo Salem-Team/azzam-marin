@@ -373,7 +373,9 @@ describe("financial dialogs — edit rules", () => {
     assert.equal(off.status, "inactive");
     assert.equal(off.code, "CB-EMPTY");
     assert.equal(off.currency, "EGP");
-    assert.throws(() => updateCashbox(box.id, { nameEn: "", nameAr: "x", status: "active" }));
+    assert.throws(() => updateCashbox(box.id, { nameEn: "x", nameAr: "", status: "active" }));
+    const arOnly = createCashbox({ code: "CB-AR", nameEn: "", nameAr: "خزينة", currency: "EGP", status: "active", openingBalance: "0" });
+    assert.equal(arOnly.nameEn, "خزينة"); // blank English falls back to the Arabic name
 
     const bank = createBankAccount({
       code: "BNK-EDIT", nameEn: "Ops", nameAr: "تشغيل", bankName: "A", accountNumber: "1",

@@ -337,7 +337,7 @@ function SupplierPaymentDialogInner({
           {funding === "cashbox" ? (
             <EntitySelect
               quickCreate="cashbox"
-              quickCreateCurrency={currency === "EGP" ? "EGP" : "USD"}
+              quickCreateCurrency={currency === "USD" ? "USD" : "EGP"}
               label={tif(locale, "pi.treasury")}
               value={cashboxId}
               disabled={settled}
@@ -355,7 +355,7 @@ function SupplierPaymentDialogInner({
           ) : (
             <EntitySelect
               quickCreate="bank"
-              quickCreateCurrency={currency === "EGP" ? "EGP" : "USD"}
+              quickCreateCurrency={currency === "USD" ? "USD" : "EGP"}
               label={tif(locale, "pi.treasury")}
               value={bankAccountId}
               disabled={settled}

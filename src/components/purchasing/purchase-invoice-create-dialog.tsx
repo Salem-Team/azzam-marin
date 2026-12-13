@@ -294,7 +294,7 @@ export function PurchaseInvoiceCreateDialog({
   );
   const [dueDate, setDueDate] = useState(editInvoice?.dueDate ?? todayIsoDate());
   const [currency, setCurrency] = useState<"USD" | "EGP">(
-    (editInvoice?.currency ?? seededPo?.currency) === "EGP" ? "EGP" : "USD",
+    (editInvoice?.currency ?? seededPo?.currency) === "USD" ? "USD" : "EGP",
   );
   const [paymentMethod, setPaymentMethod] = useState<PurchasePaymentMethod>(
     editInvoice?.paymentMethod ?? "credit",
@@ -783,7 +783,7 @@ export function PurchaseInvoiceCreateDialog({
                 onChange={(id) => {
                   setPurchaseOrderId(id);
                   const order = getPurchaseOrderById(id);
-                  if (order) setCurrency(order.currency === "EGP" ? "EGP" : "USD");
+                  if (order) setCurrency(order.currency === "USD" ? "USD" : "EGP");
                 }}
                 options={(editMatched && po ? [po] : eligiblePos).map((o) => ({
                   id: o.id,

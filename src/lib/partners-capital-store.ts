@@ -124,7 +124,7 @@ function normalizePartner(raw: PartnerRecord): PartnerRecord {
   return {
     ...raw,
     code: raw.code.trim().toUpperCase(),
-    nameEn: raw.nameEn.trim(),
+    nameEn: raw.nameEn.trim() || raw.nameAr.trim(),
     nameAr: raw.nameAr.trim(),
     phone: raw.phone?.trim() ?? "",
     email: raw.email?.trim() ?? "",
@@ -367,7 +367,7 @@ export const EMPTY_PARTNER_FORM: PartnerFormValues = {
 
 export function createPartner(values: PartnerFormValues): PartnerRecord {
   ensureHydrated();
-  if (!values.nameEn.trim() || !values.nameAr.trim()) throw new Error("required");
+  if (!values.nameAr.trim()) throw new Error("required");
   // Codes are always system-assigned — ignore any client-supplied code.
   const code = peekNextPartnerCode();
   const stamp = nowIso();
@@ -1094,7 +1094,7 @@ export function updatePartner(id: string, values: PartnerFormValues): PartnerRec
   ensureHydrated();
   const existing = getPartnerById(id);
   if (!existing) throw new Error("partner-not-found");
-  if (!values.nameEn.trim() || !values.nameAr.trim()) throw new Error("required");
+  if (!values.nameAr.trim()) throw new Error("required");
   const next = normalizePartner({
     ...existing,
     ...values,

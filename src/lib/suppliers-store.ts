@@ -190,7 +190,7 @@ function fromForm(
     id,
     code,
     origin: existing?.origin ?? "user",
-    nameEn: values.nameEn.trim(),
+    nameEn: values.nameEn.trim() || values.nameAr.trim(),
     nameAr: values.nameAr.trim() || values.nameEn.trim(),
     countryCode: values.countryCode,
     category: values.category,

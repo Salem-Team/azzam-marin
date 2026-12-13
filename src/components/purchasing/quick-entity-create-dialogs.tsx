@@ -111,7 +111,7 @@ export function QuickSupplierCreateDialog({
       ...EMPTY_SUPPLIER_FORM,
       code: code.trim() || generateSupplierCode(),
       nameEn: nameEn.trim(),
-      nameAr: nameAr.trim() || nameEn.trim(),
+      nameAr: nameAr.trim(),
       countryCode,
       phone: phone.trim(),
       email: email.trim(),
@@ -122,7 +122,7 @@ export function QuickSupplierCreateDialog({
     });
     if (Object.keys(fieldErrors).length > 0) {
       setError(
-        fieldErrors.nameEn ||
+        fieldErrors.nameAr ||
           fieldErrors.phone ||
           fieldErrors.email ||
           fieldErrors.code ||
@@ -188,7 +188,7 @@ export function QuickSupplierCreateDialog({
         </label>
         <label className="block">
           <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-            {ts(locale, "suppliers.form.nameEn")} *
+            {ts(locale, "suppliers.form.nameEn")}
           </span>
           <input
             className={inputClass}
@@ -282,7 +282,7 @@ export function QuickWarehouseCreateDialog({
   }
 
   function save() {
-    if (!nameEn.trim() || !nameAr.trim()) {
+    if (!nameAr.trim()) {
       setError(to(locale, "po.quickAdd.required"));
       return;
     }
@@ -348,7 +348,7 @@ export function QuickWarehouseCreateDialog({
         </label>
         <label className="block">
           <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-            {to(locale, "po.quickAdd.nameEn")} *
+            {to(locale, "po.quickAdd.nameEn")}
           </span>
           <input
             className={inputClass}
@@ -387,7 +387,7 @@ export function QuickCashboxCreateDialog({
   open,
   onClose,
   onCreated,
-  defaultCurrency = "USD",
+  defaultCurrency = "EGP",
   initialName = "",
 }: QuickCashboxCreateDialogProps) {
   const { locale } = useLocale();
@@ -411,7 +411,7 @@ export function QuickCashboxCreateDialog({
   }
 
   function save() {
-    if (!code.trim() || !nameEn.trim() || !nameAr.trim()) {
+    if (!code.trim() || !nameAr.trim()) {
       setError(to(locale, "po.quickAdd.required"));
       return;
     }
@@ -475,7 +475,7 @@ export function QuickCashboxCreateDialog({
         </label>
         <label className="block">
           <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-            {to(locale, "po.quickAdd.nameEn")} *
+            {to(locale, "po.quickAdd.nameEn")}
           </span>
           <input
             className={inputClass}
@@ -501,7 +501,7 @@ export function QuickCashboxCreateDialog({
             label={to(locale, "po.currency")}
             value={currency}
             onChange={(id) =>
-              setCurrency(id === "EGP" ? "EGP" : "USD")
+              setCurrency(id === "USD" ? "USD" : "EGP")
             }
             options={[
               { id: "USD", label: "USD" },
@@ -555,7 +555,7 @@ export function QuickBrandCreateDialog({
   }
 
   function save() {
-    if (!nameEn.trim() || !nameAr.trim()) {
+    if (!nameAr.trim()) {
       setError(to(locale, "po.quickAdd.required"));
       return;
     }
@@ -604,7 +604,7 @@ export function QuickBrandCreateDialog({
       <div className="grid gap-3">
         <label className="block">
           <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-            {to(locale, "po.quickAdd.nameEn")} *
+            {to(locale, "po.quickAdd.nameEn")}
           </span>
           <input
             className={cn(inputClass)}
@@ -657,7 +657,7 @@ export function QuickExpenseTypeCreateDialog({
   }
 
   function save() {
-    if (!nameEn.trim() || !nameAr.trim()) {
+    if (!nameAr.trim()) {
       setError(to(locale, "po.quickAdd.required"));
       return;
     }
@@ -703,7 +703,7 @@ export function QuickExpenseTypeCreateDialog({
       <div className="grid gap-3">
         <label className="block">
           <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-            {tex(locale, "ex.types.nameEn")} *
+            {tex(locale, "ex.types.nameEn")}
           </span>
           <input
             dir="ltr"
@@ -746,7 +746,7 @@ export function QuickItemCreateDialog(props: QuickItemCreateDialogProps) {
   if (!props.open) return null;
   return (
     <QuickItemCreateDialogSession
-      key={`item-${props.defaultManufacturer ?? ""}-${props.defaultCurrency ?? "USD"}`}
+      key={`item-${props.defaultManufacturer ?? ""}-${props.defaultCurrency ?? "EGP"}`}
       {...props}
     />
   );
@@ -756,7 +756,7 @@ function QuickItemCreateDialogSession({
   onClose,
   onCreated,
   defaultManufacturer = "",
-  defaultCurrency = "USD",
+  defaultCurrency = "EGP",
   initialName = "",
 }: QuickItemCreateDialogProps) {
   const { locale } = useLocale();
@@ -793,8 +793,7 @@ function QuickItemCreateDialogSession({
     });
     if (Object.keys(fieldErrors).length > 0) {
       setError(
-        fieldErrors.nameEn ||
-          fieldErrors.nameAr ||
+        fieldErrors.nameAr ||
           fieldErrors.manufacturer ||
           fieldErrors.countryCode ||
           fieldErrors.itemCode ||
@@ -851,7 +850,7 @@ function QuickItemCreateDialogSession({
         </label>
         <label className="block">
           <span className="mb-1 block text-[11.5px] font-semibold text-[var(--am-text-secondary)]">
-            {tc(locale, "items.col.nameEn")} *
+            {tc(locale, "items.col.nameEn")}
           </span>
           <input
             className={inputClass}
@@ -1019,7 +1018,7 @@ export function QuickCustomerCreateDialog({
   const [error, setError] = useState<string | null>(null);
 
   function save() {
-    if (!nameEn.trim() || !nameAr.trim()) {
+    if (!nameAr.trim()) {
       setError(to(locale, "po.quickAdd.required"));
       return;
     }
@@ -1051,7 +1050,7 @@ export function QuickCustomerCreateDialog({
       footer={<QuickDialogFooter onCancel={onClose} onSave={save} />}
     >
       <div className="grid gap-3">
-        <QuickField label={to(locale, "po.quickAdd.nameEn")} required>
+        <QuickField label={to(locale, "po.quickAdd.nameEn")}>
           <input
             className={inputClass}
             value={nameEn}
@@ -1094,7 +1093,7 @@ interface QuickBankAccountCreateDialogProps {
 export function QuickBankAccountCreateDialog({
   open,
   initialName = "",
-  defaultCurrency = "USD",
+  defaultCurrency = "EGP",
   onClose,
   onCreated,
 }: QuickBankAccountCreateDialogProps) {
@@ -1108,7 +1107,7 @@ export function QuickBankAccountCreateDialog({
   const [error, setError] = useState<string | null>(null);
 
   function save() {
-    if (!code.trim() || !nameEn.trim() || !nameAr.trim()) {
+    if (!code.trim() || !nameAr.trim()) {
       setError(to(locale, "po.quickAdd.required"));
       return;
     }
@@ -1151,7 +1150,7 @@ export function QuickBankAccountCreateDialog({
             onChange={(e) => setCode(e.target.value)}
           />
         </QuickField>
-        <QuickField label={to(locale, "po.quickAdd.nameEn")} required>
+        <QuickField label={to(locale, "po.quickAdd.nameEn")}>
           <input
             className={inputClass}
             value={nameEn}
@@ -1189,7 +1188,7 @@ export function QuickBankAccountCreateDialog({
           <SearchableEntitySelect
             label={tif(locale, "cb.currency")}
             value={currency}
-            onChange={(id) => setCurrency(id === "EGP" ? "EGP" : "USD")}
+            onChange={(id) => setCurrency(id === "USD" ? "USD" : "EGP")}
             options={[
               { id: "USD", label: "USD" },
               { id: "EGP", label: "EGP" },

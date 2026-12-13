@@ -91,7 +91,7 @@ export function purchasingKpis(
   m: PurchasingMasks,
 ): FinKpi[] {
   const t = report?.totals;
-  const c = report?.filters.currency ?? "USD";
+  const c = report?.filters.currency ?? "EGP";
   const p = prev?.totals;
   const mm = (v: number | null) => maskedMoney(v, c, locale, m.values);
   const dash = "—";

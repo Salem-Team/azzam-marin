@@ -99,7 +99,7 @@ export function formatUnitPrice(value: number | null | undefined, currency: "USD
     maximumFractionDigits: 2,
     numberingSystem: "latn",
   }).format(value);
-  return `${currency === "EGP" ? "EGP" : "USD"} ${formatted}`;
+  return `${currency === "USD" ? "USD" : "EGP"} ${formatted}`;
 }
 
 export function formatSignedPct(value: number | null | undefined, locale: Locale): string {

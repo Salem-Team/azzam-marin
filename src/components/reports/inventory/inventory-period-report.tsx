@@ -72,7 +72,7 @@ export function InventoryPeriodReport({ periodKey }: { periodKey: string }) {
   const prevKey = range ? shiftPeriodKey(range.key, -1) : null;
   const nextKey = range ? shiftPeriodKey(range.key, 1) : null;
   const warehouseId = f.warehouseId || undefined;
-  const currency = canSeeCost ? f.currency : "USD";
+  const currency = canSeeCost ? f.currency : "EGP";
   const scope: InventoryReportQuery = { warehouseId, currency };
 
   const report = useMemo(

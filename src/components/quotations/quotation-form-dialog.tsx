@@ -118,7 +118,7 @@ function QuotationFormSession({ record, duplicate, initialCustomerId, onClose, o
     return "";
   });
   const [salespersonId, setSalespersonId] = useState(record?.salespersonId ?? "");
-  const [currency, setCurrency] = useState<Currency>(record?.currency ?? "USD");
+  const [currency, setCurrency] = useState<Currency>(record?.currency ?? "EGP");
   const [quoteDate, setQuoteDate] = useState(editing ? record!.quoteDate : today);
   const [validUntil, setValidUntil] = useState(() => {
     if (editing) return record!.validUntil;

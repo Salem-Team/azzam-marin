@@ -106,7 +106,7 @@ function normalize(raw: BankAccountRecord): BankAccountRecord {
     nameAr: raw.nameAr.trim(),
     bankName: raw.bankName?.trim() ?? "",
     accountNumber: raw.accountNumber?.trim() ?? "",
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     balance: Number(raw.balance) || 0,
     status,
     movements: (raw.movements ?? []).map(normalizeMovement),
@@ -214,7 +214,7 @@ export function createBankAccount(
 ): BankAccountRecord {
   ensureHydrated();
   const code = values.code.trim().toUpperCase();
-  if (!code || !values.nameEn.trim() || !values.nameAr.trim()) {
+  if (!code || !values.nameAr.trim()) {
     throw new BankAccountError("required");
   }
   if (accounts.some((a) => a.code === code)) {
@@ -241,7 +241,7 @@ export function createBankAccount(
   const record = normalize({
     id,
     code,
-    nameEn: values.nameEn,
+    nameEn: values.nameEn.trim() || values.nameAr,
     nameAr: values.nameAr,
     bankName: values.bankName,
     accountNumber: values.accountNumber,
@@ -280,7 +280,7 @@ export function updateBankAccount(
   ensureHydrated();
   const acct = getBankAccountById(id);
   if (!acct) throw new BankAccountError("not-found");
-  if (!values.nameEn.trim() || !values.nameAr.trim()) {
+  if (!values.nameAr.trim()) {
     throw new BankAccountError("required");
   }
   // Same rule as cash boxes (NEW-BLB-02): no deactivation while funded.
@@ -289,7 +289,7 @@ export function updateBankAccount(
   }
   const updated = normalize({
     ...acct,
-    nameEn: values.nameEn,
+    nameEn: values.nameEn.trim() || values.nameAr,
     nameAr: values.nameAr,
     bankName: values.bankName,
     accountNumber: values.accountNumber,

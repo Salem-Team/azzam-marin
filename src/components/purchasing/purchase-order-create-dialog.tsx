@@ -78,7 +78,7 @@ function emptyForm(): PurchaseOrderFormValues {
     supplierId: "",
     orderDate: todayIsoDate(),
     expectedDeliveryDate: "",
-    currency: "USD",
+    currency: "EGP",
     notes: "",
     warehouseId: "",
     cashboxId: "",

@@ -94,7 +94,7 @@ function freshForm(): FormState {
     code: suggestPriceListCode(listPriceLists().map((l) => l.code)),
     nameEn: "",
     nameAr: "",
-    currency: "USD",
+    currency: "EGP",
     status: "active",
     basis: "manual",
     defaultMarginPct: "",
@@ -109,7 +109,6 @@ function validate(values: FormState, editingId: string | undefined): Partial<Rec
   if (!code) e.code = "pl.e.required";
   else if (!PRICE_LIST_CODE_RE.test(code)) e.code = "pl.e.code";
   else if (isPriceListCodeTaken(code, editingId)) e.code = "pl.e.codeTaken";
-  if (!values.nameEn.trim()) e.nameEn = "pl.e.required";
   if (!values.nameAr.trim()) e.nameAr = "pl.e.required";
   const m = values.defaultMarginPct.trim();
   if (m) {
@@ -400,7 +399,7 @@ function PriceListFormSession({ editing, onClose, onSaved, onOpenRecord }: Price
           <ErrorBanner message={saveError} />
 
           <SectionCard step={1} total={total} icon={IdCard} title={tpl(locale, "pl.f.section.identity")}>
-            <Field label={tpl(locale, "pl.f.nameEn")} required error={show("nameEn")}>
+            <Field label={tpl(locale, "pl.f.nameEn")} error={show("nameEn")}>
               <IconInput
                 icon={Tags}
                 name="nameEn"

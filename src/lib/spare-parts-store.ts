@@ -342,7 +342,7 @@ function toItemFormValues(
 
   return {
     itemCode: values.itemCode.trim(),
-    nameEn: values.nameEn.trim(),
+    nameEn: values.nameEn.trim() || values.nameAr.trim(),
     nameAr: values.nameAr.trim(),
     descriptionEn: values.descriptionEn.trim(),
     descriptionAr: values.descriptionAr.trim(),

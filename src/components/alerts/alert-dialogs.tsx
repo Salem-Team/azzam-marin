@@ -320,7 +320,7 @@ function RuleDialog({ ruleId, presetType, onClose }: { ruleId?: string; presetTy
 
           <Section title={tsa(locale, "san.f.section.rule")}>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label={tsa(locale, "san.f.nameEn")} required>
+              <Field label={tsa(locale, "san.f.nameEn")}>
                 <input className={FIELD_CLASS} dir="ltr" value={form.nameEn} onChange={(e) => set("nameEn", e.target.value)} />
               </Field>
               <Field label={tsa(locale, "san.f.nameAr")} required>

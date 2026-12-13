@@ -229,7 +229,7 @@ export function buildReceiptDocument(receipt: GoodsReceiptRecord, lk: HubLookups
     supplierNameEn: supplier?.nameEn ?? order?.supplierId ?? "",
     supplierNameAr: supplier?.nameAr || supplier?.nameEn || order?.supplierId || "",
     supplierCode: supplier?.code ?? "",
-    currency: order?.currency ?? "USD",
+    currency: order?.currency ?? "EGP",
     source,
     deliveryNoteRef: receipt.deliveryNoteRef,
     notes: receipt.notes,

@@ -67,7 +67,6 @@ export function validateItemForm(
   const required = tc(locale, "items.form.required");
 
   if (scope === "all" || scope === "basic") {
-    if (!values.nameEn.trim()) errors.nameEn = required;
     if (!values.nameAr.trim()) errors.nameAr = required;
     if (!values.manufacturer.trim()) errors.manufacturer = required;
     if (!values.countryCode.trim()) errors.countryCode = required;

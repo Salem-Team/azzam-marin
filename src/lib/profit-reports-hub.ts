@@ -757,7 +757,7 @@ function search(q?: ProfitReportQuery, withRange = true): string {
   if (withRange && q.to) p.set("to", q.to);
   if (q.warehouseId) p.set("wh", q.warehouseId);
   if (q.salespersonId) p.set("sp", q.salespersonId);
-  if (q.currency && q.currency !== "USD") p.set("cur", q.currency);
+  if (q.currency && q.currency !== "EGP") p.set("cur", q.currency);
   const s = p.toString();
   return s ? `?${s}` : "";
 }

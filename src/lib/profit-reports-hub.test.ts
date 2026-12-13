@@ -247,7 +247,9 @@ describe("profit-reports-hub (TA-11-03, TA2-PFI)", () => {
   });
 
   it("builds stable drill-down hrefs", () => {
-    assert.equal(profitItemHref("A/1", { from: "2026-01-01", to: "2026-12-31", currency: "EGP" }), "/reports/profit/items/A%2F1?from=2026-01-01&to=2026-12-31&cur=EGP");
+    assert.equal(profitItemHref("A/1", { from: "2026-01-01", to: "2026-12-31", currency: "EGP" }), "/reports/profit/items/A%2F1?from=2026-01-01&to=2026-12-31");
+    // EGP is the default and stays out of the URL; USD must be carried.
+    assert.equal(profitItemHref("A/1", { from: "2026-01-01", to: "2026-12-31", currency: "USD" }), "/reports/profit/items/A%2F1?from=2026-01-01&to=2026-12-31&cur=USD");
     assert.equal(profitPeriodHref("2026-W11", { from: "2026-01-01", warehouseId: "wh-1" }), "/reports/profit/periods/2026-W11?wh=wh-1");
   });
 });

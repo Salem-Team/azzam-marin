@@ -532,7 +532,7 @@ function WarehouseFormSession({ editing, stock, onClose, onSaved, onOpenRecord }
           <MobileSummary values={values} code={displayCode} />
 
           <SectionCard step={1} icon={IdCard} title={twx(locale, "whx.f.section.identity")}>
-            <Field label={twx(locale, "whx.f.nameEn")} required error={show("nameEn")}>
+            <Field label={twx(locale, "whx.f.nameEn")} error={show("nameEn")}>
               <IconInput
                 icon={Warehouse}
                 name="nameEn"

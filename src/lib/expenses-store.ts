@@ -94,7 +94,7 @@ function isType(value: unknown): value is ExpenseTypeRecord {
 }
 
 function normalizeCurrency(value: unknown): ExpenseCurrency {
-  return value === "EGP" ? "EGP" : "USD";
+  return value === "USD" ? "USD" : "EGP";
 }
 
 function normalizeExpense(raw: ExpenseRecord): ExpenseRecord {
@@ -243,7 +243,7 @@ function log(entityType: string, entityId: string, action: string, summaryEn: st
 function validateTypeValues(values: ExpenseTypeFormValues, selfId?: string) {
   const en = values.nameEn.trim();
   const ar = values.nameAr.trim();
-  if (!en || !ar) throw new ExpenseError("type-name-required");
+  if (!ar) throw new ExpenseError("type-name-required");
   const clash = types.some(
     (t) =>
       t.id !== selfId &&
@@ -259,7 +259,7 @@ export function createExpenseType(values: ExpenseTypeFormValues): ExpenseTypeRec
   const record = normalizeType({
     id: generatePrefixedId("ext", types.map((t) => t.id)),
     code: generatePrefixedId("EXT", types.map((t) => t.code), 4),
-    nameEn: values.nameEn,
+    nameEn: values.nameEn.trim() || values.nameAr,
     nameAr: values.nameAr,
     active: values.active,
     createdAt: now,
@@ -282,7 +282,7 @@ export function updateExpenseType(id: string, values: ExpenseTypeFormValues): Ex
   validateTypeValues(values, id);
   const updated = normalizeType({
     ...found,
-    nameEn: values.nameEn,
+    nameEn: values.nameEn.trim() || values.nameAr,
     nameAr: values.nameAr,
     active: values.active,
     updatedAt: nowIso(),

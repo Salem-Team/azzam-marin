@@ -160,7 +160,7 @@ describe("price lists workflow (§27 / §31 / TA2-APW)", () => {
 
   it("copies lines into a new list converting currency at the approved FX", () => {
     const fx = getLatestExchangeRate()!.egpPerUsd;
-    const created = createPriceList({ code: "pl-copy", nameEn: "Copy", nameAr: "", currency: "EGP", status: "active", copyFromListId: "pl-001" });
+    const created = createPriceList({ code: "pl-copy", nameEn: "Copy", nameAr: "نسخة", currency: "EGP", status: "active", copyFromListId: "pl-001" });
     assert.equal(created.code, "PL-COPY");
     assert.equal(created.items.length, 2);
     const line = created.items.find((i) => i.itemId === "item-001")!;
@@ -171,14 +171,14 @@ describe("price lists workflow (§27 / §31 / TA2-APW)", () => {
 
   it("blocks deleting a priced list but allows deleting an empty one", () => {
     assert.throws(() => deletePriceList("pl-001"), reqErr("has-lines"));
-    const empty = createPriceList({ code: "PL-EMPTY", nameEn: "Empty", nameAr: "", currency: "USD", status: "active" });
+    const empty = createPriceList({ code: "PL-EMPTY", nameEn: "Empty", nameAr: "فارغة", currency: "USD", status: "active" });
     deletePriceList(empty.id);
     assert.equal(getPriceListById(empty.id), undefined);
   });
 
   it("validates the default margin", () => {
     assert.throws(
-      () => createPriceList({ code: "PL-M", nameEn: "M", nameAr: "", currency: "USD", status: "active", basis: "margin_on_cost", defaultMarginPct: "-4" }),
+      () => createPriceList({ code: "PL-M", nameEn: "M", nameAr: "م", currency: "USD", status: "active", basis: "margin_on_cost", defaultMarginPct: "-4" }),
       reqErr("invalid-margin"),
     );
   });

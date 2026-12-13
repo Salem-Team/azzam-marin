@@ -155,7 +155,7 @@ function Body({
     }
   }
 
-  const m = (x: number) => formatMoneyExact(x, invoice?.currency ?? "USD", locale);
+  const m = (x: number) => formatMoneyExact(x, invoice?.currency ?? "EGP", locale);
 
   return (
     <ModalDialog

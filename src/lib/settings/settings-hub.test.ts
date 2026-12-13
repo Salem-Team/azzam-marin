@@ -60,7 +60,8 @@ describe("users", () => {
     assert.equal(e.phone, "phone");
     assert.deepEqual(validateUserForm({ ...base, email: "b@x.test", nameAr: "بي", phone: "+20 100 111 2222" }, users, "u2"), {});
     assert.equal(validateUserForm({ ...base, email: "nope" }, users).email, "email");
-    assert.equal(validateUserForm({ ...base, nameEn: " " }, users).nameEn, "required");
+    assert.equal(validateUserForm({ ...base, nameEn: " " }, users).nameEn, undefined);
+    assert.equal(validateUserForm({ ...base, nameAr: " " }, users).nameAr, "required");
   });
 
   it("maps role access from the sidebar permission keys", () => {

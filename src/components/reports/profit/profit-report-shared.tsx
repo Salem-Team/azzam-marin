@@ -207,7 +207,7 @@ export function profitKpis(
 ): FinKpi[] {
   const t = report?.totals;
   const p = prev?.totals;
-  const c = report?.filters.currency ?? "USD";
+  const c = report?.filters.currency ?? "EGP";
   const m = (v: number) => money(v, c, locale);
   const dash = "—";
   const hasSales = Boolean(t && (t.invoiceCount > 0 || t.returns > 0));
@@ -741,7 +741,7 @@ export function MarginByCard({
   const { locale } = useLocale();
   const [dimState, setDim] = useState<MarginDimension>(dimensions[0] ?? "category");
   const dim = dimensions.includes(dimState) ? dimState : (dimensions[0] ?? "category");
-  const c = report?.filters.currency ?? "USD";
+  const c = report?.filters.currency ?? "EGP";
   const toRow = (r: ProfitRowBase, label: string, href: string): MarginRow => ({
     id: r.id,
     label,

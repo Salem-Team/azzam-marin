@@ -133,10 +133,10 @@ describe("smart-alerts", () => {
 
   it("rejects a second active rule for the same type/scope", () => {
     assert.throws(
-      () => createAlertRule({ ...EMPTY_ALERT_RULE_FORM, nameEn: "Dup", type: "low_stock", scope: "all" }),
+      () => createAlertRule({ ...EMPTY_ALERT_RULE_FORM, nameEn: "Dup", nameAr: "مكرر", type: "low_stock", scope: "all" }),
       /duplicate-active/,
     );
-    const inactive = createAlertRule({ ...EMPTY_ALERT_RULE_FORM, nameEn: "Spare", type: "low_stock", scope: "all", status: "inactive" });
+    const inactive = createAlertRule({ ...EMPTY_ALERT_RULE_FORM, nameEn: "Spare", nameAr: "احتياطي", type: "low_stock", scope: "all", status: "inactive" });
     assert.equal(inactive.status, "inactive");
   });
 

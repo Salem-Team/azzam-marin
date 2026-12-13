@@ -100,7 +100,7 @@ function normalize(raw: CashboxRecord): CashboxRecord {
     code: raw.code.trim().toUpperCase(),
     nameEn: raw.nameEn.trim(),
     nameAr: raw.nameAr.trim(),
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     balance: Number(raw.balance) || 0,
     status,
     movements: (raw.movements ?? []).map(normalizeMovement),
@@ -210,7 +210,7 @@ export class CashboxError extends Error {
 export function createCashbox(values: CashboxFormValues): CashboxRecord {
   ensureHydrated();
   const code = values.code.trim().toUpperCase();
-  if (!code || !values.nameEn.trim() || !values.nameAr.trim()) {
+  if (!code || !values.nameAr.trim()) {
     throw new CashboxError("required");
   }
   if (cashboxes.some((c) => c.code === code)) {
@@ -237,7 +237,7 @@ export function createCashbox(values: CashboxFormValues): CashboxRecord {
   const record = normalize({
     id,
     code,
-    nameEn: values.nameEn,
+    nameEn: values.nameEn.trim() || values.nameAr,
     nameAr: values.nameAr,
     currency: values.currency,
     balance: opening,
@@ -275,7 +275,7 @@ export function updateCashbox(
   ensureHydrated();
   const box = getCashboxById(id);
   if (!box) throw new CashboxError("not-found");
-  if (!values.nameEn.trim() || !values.nameAr.trim()) {
+  if (!values.nameAr.trim()) {
     throw new CashboxError("required");
   }
   // Inactive boxes drop out of liquidity and the fiscal snapshot — refuse while
@@ -285,7 +285,7 @@ export function updateCashbox(
   }
   const updated = normalize({
     ...box,
-    nameEn: values.nameEn,
+    nameEn: values.nameEn.trim() || values.nameAr,
     nameAr: values.nameAr,
     status: values.status,
     updatedAt: nowIso(),

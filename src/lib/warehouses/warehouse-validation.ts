@@ -77,13 +77,7 @@ export function validateWarehouseForm(
   if (checkIdentity) {
     const nameEn = values.nameEn.trim();
     const nameAr = values.nameAr.trim();
-    if (!nameEn) {
-      errors.nameEn = msg(
-        locale,
-        "English name is required.",
-        "الاسم الإنجليزي مطلوب.",
-      );
-    } else if (nameEn.length > 120) {
+    if (nameEn.length > 120) {
       errors.nameEn = msg(
         locale,
         "English name is too long (max 120).",
@@ -174,7 +168,7 @@ export function sanitizeWarehouseForm(
 ): WarehouseFormValues {
   return {
     code: normalizeWarehouseCode(values.code),
-    nameEn: values.nameEn.trim(),
+    nameEn: values.nameEn.trim() || values.nameAr.trim(),
     nameAr: values.nameAr.trim(),
     kind: values.kind,
     status: values.status === "inactive" ? "inactive" : "active",

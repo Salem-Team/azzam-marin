@@ -64,7 +64,7 @@ function isTransfer(value: unknown): value is TreasuryTransferRecord {
   return typeof r.id === "string" && typeof r.number === "string";
 }
 
-const cur = (c: unknown): TreasuryTransferCurrency => (c === "EGP" ? "EGP" : "USD");
+const cur = (c: unknown): TreasuryTransferCurrency => (c === "USD" ? "USD" : "EGP");
 const kind = (k: unknown): TreasuryAccountKind => (k === "bank" ? "bank" : "cashbox");
 const round2 = (n: number) => Math.round(n * 100) / 100;
 

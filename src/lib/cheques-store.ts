@@ -91,7 +91,7 @@ function normalize(raw: ChequeRecord): ChequeRecord {
     drawerBank: raw.drawerBank?.trim() ?? "",
     bankAccountId: raw.bankAccountId?.trim() || null,
     amount: Math.max(0, Number(raw.amount) || 0),
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     issueDate: raw.issueDate || today,
     dueDate: raw.dueDate || raw.issueDate || today,
     documentDate: raw.documentDate || today,

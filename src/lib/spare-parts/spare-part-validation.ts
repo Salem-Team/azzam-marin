@@ -65,7 +65,6 @@ export function validateSparePartForm(
   const required = tc(locale, "items.form.required");
 
   if (scope === "all" || scope === "identity") {
-    if (!values.nameEn.trim()) errors.nameEn = required;
     if (!values.nameAr.trim()) errors.nameAr = required;
     if (!values.partNumber.trim()) errors.partNumber = required;
 

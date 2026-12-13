@@ -80,7 +80,7 @@ export function inventoryKpis(
 ): FinKpi[] {
   const t = report?.totals;
   const p = prev?.totals;
-  const c = report?.filters.currency ?? "USD";
+  const c = report?.filters.currency ?? "EGP";
   const dash = "—";
   const noCost = t ? t.unpricedLines : 0;
   return [
@@ -255,7 +255,7 @@ export function InventoryReportsOverview() {
   const granularity = gState?.key === rangeKey ? gState.g : autoGranularity(f.from, f.to);
 
   const warehouseId = f.warehouseId || undefined;
-  const currency = canSeeCost ? f.currency : "USD";
+  const currency = canSeeCost ? f.currency : "EGP";
   const report = useMemo(
     () => (ready ? buildInventoryHubReport({ from: f.from, to: f.to, currency, warehouseId, inactivityDays, fastMode }, undefined, readInventoryData()) : null),
     // Store snapshots: recompute whenever any linked document changes.

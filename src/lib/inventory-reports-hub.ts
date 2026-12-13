@@ -99,7 +99,7 @@ function search(q?: InventoryReportQuery, opts: { range?: boolean; warehouse?: b
     if (opts.range !== false && q.from) p.set("from", q.from);
     if (opts.range !== false && q.to) p.set("to", q.to);
     if (opts.warehouse !== false && q.warehouseId) p.set("wh", q.warehouseId);
-    if (q.currency && q.currency !== "USD") p.set("cur", q.currency);
+    if (q.currency && q.currency !== "EGP") p.set("cur", q.currency);
   }
   for (const [k, v] of Object.entries(opts.extra ?? {})) if (v) p.set(k, v);
   const s = p.toString();

@@ -186,7 +186,7 @@ function fromForm(
     code:
       values.code.trim() ||
       generatePrefixedId("WH", warehouses.map((w) => w.code), 3),
-    nameEn: values.nameEn,
+    nameEn: values.nameEn.trim() || values.nameAr,
     nameAr: values.nameAr,
     kind: values.kind,
     status: values.status,
@@ -214,7 +214,7 @@ function logWarehouse(w: WarehouseRecord, action: string, en: string, ar: string
 
 export function createWarehouse(values: WarehouseFormValues): WarehouseRecord {
   ensureHydrated();
-  if (!values.nameEn.trim() || !values.nameAr.trim()) {
+  if (!values.nameAr.trim()) {
     throw new Error("required");
   }
   if (values.code.trim() && isWarehouseCodeTaken(values.code)) {
@@ -241,7 +241,7 @@ export function updateWarehouse(
   ensureHydrated();
   const existing = warehouses.find((w) => w.id === id);
   if (!existing) return undefined;
-  if (!values.nameEn.trim() || !values.nameAr.trim()) {
+  if (!values.nameAr.trim()) {
     throw new Error("required");
   }
   if (values.code.trim() && isWarehouseCodeTaken(values.code, id)) {

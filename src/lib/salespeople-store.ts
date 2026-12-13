@@ -181,7 +181,7 @@ function log(entityType: string, entityId: string, action: string, en: string, a
 function checkTitle(values: JobTitleFormValues, exceptId?: string) {
   const en = values.nameEn.trim();
   const ar = values.nameAr.trim();
-  if (!en && !ar) throw new SalespersonError("name-required");
+  if (!ar) throw new SalespersonError("name-required");
   const clash = titles.some(
     (t) => t.id !== exceptId && ((en && t.nameEn.toLowerCase() === en.toLowerCase()) || (ar && t.nameAr === ar)),
   );
@@ -192,7 +192,7 @@ export function createJobTitle(values: JobTitleFormValues): JobTitleRecord {
   ensureHydrated();
   checkTitle(values);
   const now = nowIso();
-  const rec = normTitle({ id: generatePrefixedId("jbt", titles.map((t) => t.id)), nameEn: values.nameEn, nameAr: values.nameAr, status: values.status, createdAt: now, updatedAt: now });
+  const rec = normTitle({ id: generatePrefixedId("jbt", titles.map((t) => t.id)), nameEn: values.nameEn.trim() || values.nameAr, nameAr: values.nameAr, status: values.status, createdAt: now, updatedAt: now });
   const before = titles;
   titles = [...titles, rec];
   if (!persist()) {
@@ -209,7 +209,7 @@ export function updateJobTitle(id: string, values: JobTitleFormValues): JobTitle
   const found = getJobTitleById(id);
   if (!found) throw new SalespersonError("not-found");
   checkTitle(values, id);
-  const rec = normTitle({ ...found, nameEn: values.nameEn, nameAr: values.nameAr, status: values.status, updatedAt: nowIso() });
+  const rec = normTitle({ ...found, nameEn: values.nameEn.trim() || values.nameAr, nameAr: values.nameAr, status: values.status, updatedAt: nowIso() });
   const before = titles;
   titles = titles.map((t) => (t.id === id ? rec : t));
   if (!persist()) {
@@ -242,7 +242,7 @@ export function deleteJobTitle(id: string): void {
 function checkPerson(values: SalespersonFormValues, exceptId?: string) {
   const en = values.nameEn.trim();
   const ar = values.nameAr.trim();
-  if (!en && !ar) throw new SalespersonError("name-required");
+  if (!ar) throw new SalespersonError("name-required");
   if (values.jobTitleId && !getJobTitleById(values.jobTitleId)) throw new SalespersonError("title-not-found");
   const clash = people.some(
     (p) => p.id !== exceptId && ((en && p.nameEn.toLowerCase() === en.toLowerCase()) || (ar && p.nameAr === ar)),
@@ -257,7 +257,7 @@ export function createSalesperson(values: SalespersonFormValues): SalespersonRec
   const rec = normPerson({
     id: generatePrefixedId("slp", people.map((p) => p.id)),
     code: generatePrefixedId("SLP", people.map((p) => p.code), 4),
-    nameEn: values.nameEn,
+    nameEn: values.nameEn.trim() || values.nameAr,
     nameAr: values.nameAr,
     jobTitleId: values.jobTitleId || null,
     phone: values.phone,
@@ -282,7 +282,7 @@ export function updateSalesperson(id: string, values: SalespersonFormValues): Sa
   const found = getSalespersonById(id);
   if (!found) throw new SalespersonError("not-found");
   checkPerson(values, found.id);
-  const rec = normPerson({ ...found, nameEn: values.nameEn, nameAr: values.nameAr, jobTitleId: values.jobTitleId || null, phone: values.phone, status: values.status, notes: values.notes, updatedAt: nowIso() });
+  const rec = normPerson({ ...found, nameEn: values.nameEn.trim() || values.nameAr, nameAr: values.nameAr, jobTitleId: values.jobTitleId || null, phone: values.phone, status: values.status, notes: values.notes, updatedAt: nowIso() });
   const before = people;
   people = people.map((p) => (p.id === found.id ? rec : p));
   if (!persist()) {

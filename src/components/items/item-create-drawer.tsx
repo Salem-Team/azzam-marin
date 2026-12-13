@@ -739,7 +739,7 @@ function ItemWizardBody({
                 />
               </Field>
               <Field
-                label={`${tc(locale, "items.col.nameEn")} *`}
+                label={`${tc(locale, "items.col.nameEn")}`}
                 error={errors.nameEn}
               >
                 <input

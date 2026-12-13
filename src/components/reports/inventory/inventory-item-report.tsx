@@ -79,7 +79,7 @@ export function InventoryItemReport({ itemId }: { itemId: string }) {
   const [tab, setTab] = useState<Tab>("ledger");
 
   const warehouseId = f.warehouseId || undefined;
-  const currency = canSeeCost ? f.currency : "USD";
+  const currency = canSeeCost ? f.currency : "EGP";
   const report = useMemo(
     () => (ready ? buildInventoryItemReport(itemId, { from: f.from, to: f.to, currency, warehouseId }, undefined, readInventoryData()) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps

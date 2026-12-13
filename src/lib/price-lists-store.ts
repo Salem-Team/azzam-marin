@@ -119,7 +119,7 @@ function normalizeItem(raw: PriceListItem): PriceListItem {
   return {
     itemId: raw.itemId,
     price: Number(raw.price) || 0,
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     effectiveFrom: raw.effectiveFrom || todayIsoDate(),
     effectiveTo: raw.effectiveTo?.trim() || null,
     fxEgpPerUsd: finiteOrNull(raw.fxEgpPerUsd),
@@ -132,7 +132,7 @@ function normalizePending(raw: PendingPriceChange): PendingPriceChange {
     requestId: raw.requestId,
     itemId: raw.itemId,
     price: Number(raw.price) || 0,
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     previousPrice: finiteOrNull(raw.previousPrice),
     changePct: finiteOrNull(raw.changePct),
     effectiveFrom: raw.effectiveFrom || todayIsoDate(),
@@ -149,7 +149,7 @@ function normalizeList(raw: PriceList): PriceList {
     code: raw.code.trim().toUpperCase(),
     nameEn: raw.nameEn.trim(),
     nameAr: raw.nameAr.trim() || raw.nameEn.trim(),
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     status: raw.status === "inactive" ? "inactive" : "active",
     basis: raw.basis && BASES.includes(raw.basis) ? raw.basis : "manual",
     defaultMarginPct: margin,
@@ -297,7 +297,7 @@ function stampActivity(
 export function createPriceList(values: PriceListFormValues): PriceList {
   ensureHydrated();
   const code = values.code.trim().toUpperCase();
-  if (!code || !values.nameEn.trim()) {
+  if (!code || !values.nameAr.trim()) {
     throw new PriceListError("invalid-form");
   }
   if (isPriceListCodeTaken(code)) throw new PriceListError("duplicate-code");
@@ -338,7 +338,7 @@ export function createPriceList(values: PriceListFormValues): PriceList {
       lists.map((l) => l.id),
     ),
     code,
-    nameEn: values.nameEn.trim(),
+    nameEn: values.nameEn.trim() || values.nameAr.trim(),
     nameAr: values.nameAr.trim() || values.nameEn.trim(),
     currency: values.currency,
     status: values.status,
@@ -397,13 +397,13 @@ export function updatePriceList(
   if (values.code && isPriceListCodeTaken(code, id)) {
     throw new PriceListError("duplicate-code");
   }
-  if (values.nameEn !== undefined && !values.nameEn.trim()) {
+  if (values.nameAr !== undefined && !values.nameAr.trim()) {
     throw new PriceListError("invalid-form");
   }
   const updated = normalizeList({
     ...existing,
     code,
-    nameEn: values.nameEn?.trim() ?? existing.nameEn,
+    nameEn: values.nameEn?.trim() || values.nameAr?.trim() || existing.nameEn,
     nameAr: values.nameAr?.trim() ?? existing.nameAr,
     currency: values.currency ?? existing.currency,
     status: values.status ?? existing.status,

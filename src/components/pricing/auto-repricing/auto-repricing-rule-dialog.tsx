@@ -421,7 +421,7 @@ function RuleFormSession({ editing, defaultListId, onClose, onSaved }: RuleDialo
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [sampleId, setSampleId] = useState("");
 
-  const errors = validateAutoRepriceRuleForm(values, { requireArabic: true });
+  const errors = validateAutoRepriceRuleForm(values);
   const errText = (k: FieldKey) => {
     const code = submitted || touched[k] ? errors[k] : undefined;
     return code ? tarh(locale, `arh.err.${code}` as AutomaticRepricingKey) : undefined;
@@ -566,7 +566,7 @@ function RuleFormSession({ editing, defaultListId, onClose, onSaved }: RuleDialo
           ) : null}
 
           <SectionCard step={1} icon={IdCard} title={tarh(locale, "arh.f.section.identity")}>
-            <Field label={tarh(locale, "arh.f.nameEn")} required error={errText("nameEn")}>
+            <Field label={tarh(locale, "arh.f.nameEn")} error={errText("nameEn")}>
               <IconInput
                 icon={Tags}
                 name="nameEn"

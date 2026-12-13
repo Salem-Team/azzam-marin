@@ -126,7 +126,7 @@ function CreateAccountDialog({ kind, open, onClose }: { kind: TreasuryKind; open
     }
   }
 
-  const canSave = code.trim() && nameEn.trim() && nameAr.trim() && (kind === "cashbox" || bankName.trim());
+  const canSave = code.trim() && nameAr.trim() && (kind === "cashbox" || bankName.trim());
 
   return (
     <ModalDialog
@@ -168,7 +168,7 @@ function CreateAccountDialog({ kind, open, onClose }: { kind: TreasuryKind; open
             <CurrencySwitch value={currency} onChange={setCurrency} />
           </div>
         </Field>
-        <Field label={`${tfh(locale, "fh.form.nameEn")} *`} htmlFor="fh-name-en">
+        <Field label={`${tfh(locale, "fh.form.nameEn")}`} htmlFor="fh-name-en">
           <input id="fh-name-en" className={HUB_INPUT} value={nameEn} onChange={(e) => setNameEn(e.target.value)} dir="ltr" />
         </Field>
         <Field label={`${tfh(locale, "fh.form.nameAr")} *`} htmlFor="fh-name-ar">

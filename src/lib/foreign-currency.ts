@@ -15,7 +15,8 @@ import type { ForeignCurrencyCode } from "@/lib/format";
 
 export type { ForeignCurrencyCode } from "@/lib/format";
 
-export const FOREIGN_CURRENCIES: readonly ForeignCurrencyCode[] = ["EUR", "GBP", "TRY"];
+// Client decision 2026-12-13: only EGP + USD are offered; stored EUR/GBP/TRY invoices still render.
+export const FOREIGN_CURRENCIES: readonly ForeignCurrencyCode[] = [];
 
 export function isForeignCurrency(v: unknown): v is ForeignCurrencyCode {
   return v === "EUR" || v === "GBP" || v === "TRY";

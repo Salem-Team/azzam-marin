@@ -109,7 +109,7 @@ function normalize(raw: PurchaseReturnRecord): PurchaseReturnRecord {
     number: raw.number.trim(),
     invoiceId: raw.invoiceId.trim(),
     supplierId: raw.supplierId?.trim() ?? "",
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     warehouseId: raw.warehouseId?.trim() ?? "",
     returnDate: raw.returnDate || todayIsoDate(),
     reason: raw.reason?.trim() ?? "",

@@ -100,7 +100,7 @@ function normalize(raw: ReceiptPaymentRecord): ReceiptPaymentRecord {
     cashboxId: raw.cashboxId?.trim() || null,
     bankAccountId: raw.bankAccountId?.trim() || null,
     amount: Math.max(0, Number(raw.amount) || 0),
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     status,
     documentDate: raw.documentDate || todayIsoDate(),
     notes: raw.notes?.trim() ?? "",

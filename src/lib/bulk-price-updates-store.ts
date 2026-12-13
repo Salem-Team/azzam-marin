@@ -183,7 +183,7 @@ function normalizeExcluded(raw: unknown): BulkExcludedLine[] {
       itemId: l.itemId,
       itemCode: l.itemCode ?? l.itemId,
       price: Number(l.price) || 0,
-      currency: l.currency === "EGP" ? "EGP" : "USD",
+      currency: l.currency === "USD" ? "USD" : "EGP",
       reason: EXCLUDE_REASONS.includes(l.reason) ? l.reason : "manual",
     }));
 }
@@ -192,7 +192,7 @@ function normalizeJob(input: BulkPriceUpdateJob | BulkPriceUpdateJobRecord): Bul
   const raw = input as Partial<BulkPriceUpdateJobRecord> & BulkPriceUpdateJob;
   const value = Number(raw.value) || 0;
   const mode: BulkUpdateMode = raw.mode === "absolute" ? "absolute" : "percent";
-  const currency: PricingCurrency = raw.currency === "EGP" ? "EGP" : "USD";
+  const currency: PricingCurrency = raw.currency === "USD" ? "USD" : "EGP";
   const direction: BulkDirection =
     raw.direction === "raise" || raw.direction === "lower" ? raw.direction : value < 0 ? "lower" : "raise";
   const magnitude = raw.magnitude != null && Number.isFinite(Number(raw.magnitude)) ? Math.abs(Number(raw.magnitude)) : Math.abs(value);
@@ -217,7 +217,7 @@ function normalizeJob(input: BulkPriceUpdateJob | BulkPriceUpdateJobRecord): Bul
       itemCode: l.itemCode ?? l.itemId,
       previousPrice: Number(l.previousPrice) || 0,
       newPrice: Number(l.newPrice) || 0,
-      currency: l.currency === "EGP" ? "EGP" : "USD",
+      currency: l.currency === "USD" ? "USD" : "EGP",
     })),
     direction,
     magnitude,

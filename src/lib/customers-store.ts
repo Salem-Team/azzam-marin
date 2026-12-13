@@ -216,7 +216,7 @@ function fromForm(
         customers.map((c) => c.code),
         3,
       ),
-    nameEn: values.nameEn,
+    nameEn: values.nameEn.trim() || values.nameAr,
     nameAr: values.nameAr,
     countryCode: values.countryCode,
     phone: values.phone,
@@ -241,7 +241,7 @@ export function createCustomer(values: CustomerFormValues): CustomerRecord {
   if (values.code.trim() && isCustomerCodeTaken(values.code)) {
     throw new Error("duplicate-code");
   }
-  if (!values.nameEn.trim() || !values.nameAr.trim()) {
+  if (!values.nameAr.trim()) {
     throw new Error("required");
   }
   const record = fromForm(values);

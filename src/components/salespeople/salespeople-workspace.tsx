@@ -59,7 +59,7 @@ function Inner() {
   useSalesInvoices();
 
   const [period, setPeriod] = useState<DateRangeValue>(() => resolveDatePreset("thisYear"));
-  const [currency, setCurrency] = useState<Currency>("USD");
+  const [currency, setCurrency] = useState<Currency>("EGP");
   const [tab, setTab] = useState<Tab>("people");
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);

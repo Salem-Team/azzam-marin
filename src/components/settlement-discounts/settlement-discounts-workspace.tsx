@@ -71,7 +71,7 @@ function Inner() {
   const purchaseInvoices = usePurchaseInvoices();
 
   const [period, setPeriod] = useState<DateRangeValue>(() => resolveDatePreset("thisMonth"));
-  const [currency, setCurrency] = useState<Currency>("USD");
+  const [currency, setCurrency] = useState<Currency>("EGP");
   const [kind, setKind] = useState<KindFilter>("all");
   const [query, setQuery] = useState("");
   const [formOpen, setFormOpen] = useState(false);

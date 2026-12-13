@@ -279,7 +279,7 @@ function VoucherDialog({
     existing?.partyId ?? state.partyId ?? "",
   );
   const [currency, setCurrency] = useState<FinCurrency>(
-    existing?.currency ?? "USD",
+    existing?.currency ?? "EGP",
   );
   const [funding, setFunding] = useState<"cashbox" | "bank">(
     existing?.bankAccountId ? "bank" : "cashbox",
@@ -820,7 +820,7 @@ function AccountDialog({
   const [nameEn, setNameEn] = useState(existing?.nameEn ?? "");
   const [nameAr, setNameAr] = useState(existing?.nameAr ?? "");
   const [currency, setCurrency] = useState<FinCurrency>(
-    existing?.currency ?? "USD",
+    existing?.currency ?? "EGP",
   );
   const [bankName, setBankName] = useState(bankExisting?.bankName ?? "");
   const [accountNumber, setAccountNumber] = useState(
@@ -833,7 +833,7 @@ function AccountDialog({
   const [error, setError] = useState("");
 
   const canSave = Boolean(
-    (editing || code.trim()) && nameEn.trim() && nameAr.trim(),
+    (editing || code.trim()) && nameAr.trim(),
   );
 
   function submit() {
@@ -940,7 +940,7 @@ function AccountDialog({
             ]}
           />
         </Field>
-        <Field label={tfr(locale, "fr.d.nameEn")} required>
+        <Field label={tfr(locale, "fr.d.nameEn")}>
           <input
             className={fieldClass}
             value={nameEn}

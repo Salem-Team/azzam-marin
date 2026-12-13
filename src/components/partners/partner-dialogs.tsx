@@ -268,7 +268,7 @@ function PartnerProfileDialog({
   const [touched, setTouched] = useState(false);
   const nextCode = useMemo(() => existing?.code ?? peekNextPartnerCode(), [existing]);
   const set = (patch: Partial<PartnerFormValues>) => setForm((f) => ({ ...f, ...patch }));
-  const missing = !form.nameEn.trim() || !form.nameAr.trim() || !form.phone.trim() || !form.entryDate;
+  const missing = !form.nameAr.trim() || !form.phone.trim() || !form.entryDate;
 
   function submit() {
     setTouched(true);
@@ -314,7 +314,7 @@ function PartnerProfileDialog({
             onChange={(e) => set({ entryDate: e.target.value })}
           />
         </Field>
-        <Field label={tp(locale, "ptr.f.nameEn")} required>
+        <Field label={tp(locale, "ptr.f.nameEn")}>
           <input
             className={cn(fieldClass, invalid(form.nameEn) && "border-[var(--am-danger-600)]")}
             dir="ltr"

@@ -236,7 +236,7 @@ export function CashFlowReportView() {
   const { ready, token } = useFinanceData();
   const cashVisible = useCashVisible();
   const [period, setPeriod] = useState<DateRangeValue>(() => resolveDatePreset("thisYear"));
-  const [currency, setCurrency] = useState<FinCurrency>("USD");
+  const [currency, setCurrency] = useState<FinCurrency>("EGP");
   const [granularity, setGranularity] = useState<CashFlowGranularity>("monthly");
   const [direction, setDirection] = useState<Direction>("all");
   const [accountId, setAccountId] = useState("");

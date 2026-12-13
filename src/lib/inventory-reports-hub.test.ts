@@ -201,9 +201,9 @@ describe("inventory-reports-hub · item report", () => {
 describe("inventory-reports-hub · routes", () => {
   it("carries filters and drops the range on period links", () => {
     const q = { from: "2026-01-01", to: "2026-03-31", warehouseId: "wh-a", currency: "EGP" as const };
-    assert.equal(inventoryReportItemHref("item 1", q), "/reports/inventory/items/item%201?from=2026-01-01&to=2026-03-31&wh=wh-a&cur=EGP");
-    assert.equal(inventoryReportWarehouseHref("wh-a", q), "/reports/inventory/warehouses/wh-a?from=2026-01-01&to=2026-03-31&cur=EGP");
-    assert.equal(inventoryReportPeriodHref("2026-W05", q), "/reports/inventory/periods/2026-W05?wh=wh-a&cur=EGP");
+    assert.equal(inventoryReportItemHref("item 1", q), "/reports/inventory/items/item%201?from=2026-01-01&to=2026-03-31&wh=wh-a");
+    assert.equal(inventoryReportWarehouseHref("wh-a", q), "/reports/inventory/warehouses/wh-a?from=2026-01-01&to=2026-03-31");
+    assert.equal(inventoryReportPeriodHref("2026-W05", q), "/reports/inventory/periods/2026-W05?wh=wh-a");
   });
 });
 

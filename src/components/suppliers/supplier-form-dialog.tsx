@@ -540,7 +540,7 @@ export function SupplierFormDialog({
   const sections: SectionState[] = [
     {
       id: "identity",
-      done: Boolean(values.nameEn.trim() && values.nameAr.trim() && values.countryCode),
+      done: Boolean(values.nameAr.trim() && values.countryCode),
       invalid: submitted && SECTION_FIELDS.identity.some((k) => errors[k]),
     },
     {
@@ -768,7 +768,7 @@ export function SupplierFormDialog({
             title={tsh(locale, "sh.form.sec.identity")}
             invalid={sections[0].invalid}
           >
-            <Field label={ts(locale, "suppliers.form.nameEn")} required error={show("nameEn")}>
+            <Field label={ts(locale, "suppliers.form.nameEn")} error={show("nameEn")}>
               <IconInput
                 icon={Building2}
                 dir="ltr"
@@ -780,7 +780,7 @@ export function SupplierFormDialog({
                 autoFocus={!existing}
               />
             </Field>
-            <Field label={ts(locale, "suppliers.form.nameAr")}>
+            <Field label={ts(locale, "suppliers.form.nameAr")} required error={show("nameAr")}>
               <IconInput icon={Building2} dir="rtl" value={values.nameAr} onChange={(e) => set("nameAr", e.target.value)} />
             </Field>
             <Field label={ts(locale, "suppliers.form.code")} error={errors.code} hint={existing ? undefined : tsh(locale, "sh.form.codeAuto")}>
