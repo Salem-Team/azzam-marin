@@ -1097,18 +1097,6 @@ export function CustomersOverview() {
         </p>
       ) : null}
 
-      <div className="am-ptr-mid-grid relative z-[1]">
-        <div className="min-h-0 min-w-0 [&_>_*]:h-full" dir={dir}>
-          <TrendCard hub={hub} />
-        </div>
-        <div className="min-h-0 min-w-0 [&_>_*]:h-full" dir={dir}>
-          <AgingCard hub={hub} />
-        </div>
-        <div className="min-h-0 min-w-0 [&_>_*]:h-full" dir={dir}>
-          <OperationsCard onAdd={() => setDialog({ kind: "create" })} />
-        </div>
-      </div>
-
       <div className="am-ptr-bottom-grid relative z-[1]">
         <div className="min-h-0 min-w-0">
           <CustomersTableCard
@@ -1126,6 +1114,18 @@ export function CustomersOverview() {
         <div className="flex min-h-0 min-w-0 flex-col gap-3">
           <TopCustomersCard hub={hub} />
           <PaymentMixCard hub={hub} />
+        </div>
+      </div>
+
+      <div className="am-ptr-mid-grid relative z-[1]">
+        <div className="min-h-0 min-w-0 [&_>_*]:h-full" dir={dir}>
+          <TrendCard hub={hub} />
+        </div>
+        <div className="min-h-0 min-w-0 [&_>_*]:h-full" dir={dir}>
+          <AgingCard hub={hub} />
+        </div>
+        <div className="min-h-0 min-w-0 [&_>_*]:h-full" dir={dir}>
+          <OperationsCard onAdd={() => setDialog({ kind: "create" })} />
         </div>
       </div>
 
