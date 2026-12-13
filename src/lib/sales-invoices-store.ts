@@ -40,15 +40,18 @@ import {
   listApprovalRequests,
   rulesRequiringApproval,
 } from "@/lib/approvals-store";
+import { isForeignCurrency, toBase } from "@/lib/foreign-currency";
 import type {
   ApprovalRequestRecord,
   ApprovalRuleRecord,
 } from "@/types/approval-workflow";
 // Function-level use only (sales-returns-store imports this module).
 import { listSalesReturns } from "@/lib/sales-returns-store";
+import { postedDiscountsForSalesInvoice } from "@/lib/settlement-discounts-store";
 import { getWarehouseById } from "@/lib/warehouses-store";
 import type {
   SalesInvoiceFormValues,
+  SalesInvoiceFx,
   SalesInvoiceLine,
   SalesInvoiceRecord,
   SalesInvoiceStatus,
@@ -97,6 +100,30 @@ function normalizeLine(line: SalesInvoiceLine): SalesInvoiceLine {
   };
 }
 
+function normalizeFx(fx: SalesInvoiceFx | null | undefined, lineCount: number): SalesInvoiceFx | null {
+  if (!fx || !isForeignCurrency(fx.currency) || !(Number(fx.rate) > 0)) return null;
+  const lines = (fx.lines ?? []).map((l) => ({ unitPrice: Number(l.unitPrice) || 0, discount: Number(l.discount) || 0 }));
+  if (lines.length !== lineCount) return null;
+  return { currency: fx.currency, rate: Number(fx.rate), lines, paid: Number(fx.paid) > 0 ? Number(fx.paid) : null };
+}
+
+/** Foreign figures of an fx invoice (DEC-TA3-D03): gross, discount, total, paid. */
+export function salesInvoiceFxTotals(inv: SalesInvoiceRecord): { currency: "EUR" | "GBP" | "TRY"; rate: number; gross: number; discount: number; total: number; lineNet: number[]; paid: number | null } | null {
+  if (!inv.fx) return null;
+  let gross = 0;
+  let discount = 0;
+  const lineNet = inv.lines.map((l, i) => {
+    const f = inv.fx!.lines[i]!;
+    const g = l.quantity * f.unitPrice;
+    const d = Math.min(Math.max(0, f.discount), g);
+    gross += g;
+    discount += d;
+    return Math.round((g - d) * 100) / 100;
+  });
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  return { currency: inv.fx.currency, rate: inv.fx.rate, gross: r2(gross), discount: r2(discount), total: r2(gross - discount), lineNet, paid: inv.fx.paid };
+}
+
 function normalize(raw: SalesInvoiceRecord): SalesInvoiceRecord {
   const payment: SalesPaymentMethod =
     raw.paymentMethod === "credit" || raw.paymentMethod === "bank_transfer"
@@ -118,6 +145,12 @@ function normalize(raw: SalesInvoiceRecord): SalesInvoiceRecord {
     notes: raw.notes?.trim() ?? "",
     lines: (raw.lines ?? []).map(normalizeLine),
     settlementReceiptId: raw.settlementReceiptId ?? null,
+    salespersonId: raw.salespersonId?.trim() || null,
+    fx: normalizeFx(raw.fx, (raw.lines ?? []).length),
+    revisionOf: raw.revisionOf ?? null,
+    revisedBy: raw.revisedBy ?? null,
+    paidAmount:
+      payment === "credit" && Number(raw.paidAmount) > 0 ? Math.round(Number(raw.paidAmount) * 100) / 100 : null,
     createdAt: raw.createdAt || nowIso(),
     updatedAt: raw.updatedAt || nowIso(),
   };
@@ -375,6 +408,33 @@ function parseLines(
   return lines;
 }
 
+/**
+ * DEC-TA3-D03 — a foreign-priced draft: line prices / discounts / paid are in
+ * the foreign currency; convert them to USD at the entered rate for the books
+ * and keep the foreign figures on the invoice.
+ */
+function resolveFx(values: SalesInvoiceFormValues): { base: SalesInvoiceFormValues; fx: SalesInvoiceFx | null } {
+  const code = values.fxCurrency;
+  if (!isForeignCurrency(code)) return { base: values, fx: null };
+  const rate = Number(values.fxRate);
+  if (!Number.isFinite(rate) || rate <= 0) throw new SalesInvoiceError("fx-rate-required");
+  const filled = values.lines.filter((l) => l.itemId.trim());
+  const fxLines = filled.map((l) => ({ unitPrice: Number(l.unitPrice) || 0, discount: Number(l.discount || 0) || 0 }));
+  const paidRaw = (values.paidAmount ?? "").trim();
+  const paid = paidRaw ? Number(paidRaw) : null;
+  const base: SalesInvoiceFormValues = {
+    ...values,
+    currency: "USD",
+    lines: filled.map((l, i) => ({
+      ...l,
+      unitPrice: String(toBase(fxLines[i]!.unitPrice, rate)),
+      discount: String(toBase(fxLines[i]!.discount, rate)),
+    })),
+    paidAmount: paid != null && Number.isFinite(paid) ? String(Math.round(paid * rate * 100) / 100) : paidRaw,
+  };
+  return { base, fx: { currency: code, rate, lines: fxLines, paid: paid != null && Number.isFinite(paid) && paid > 0 ? paid : null } };
+}
+
 function validateDraftInput(values: SalesInvoiceFormValues) {
   if (!getCustomerById(values.customerId)) {
     throw new SalesInvoiceError("customer-not-found");
@@ -385,10 +445,34 @@ function validateDraftInput(values: SalesInvoiceFormValues) {
   return parseLines(values);
 }
 
+/** Paid-at-invoice for a credit sale (DEC-TA3-D02): 0 ≤ paid ≤ total. */
+function parsePaidAmount(values: SalesInvoiceFormValues, lines: SalesInvoiceLine[]): number | null {
+  if (values.paymentMethod !== "credit") return null;
+  const raw = (values.paidAmount ?? "").trim();
+  if (!raw) return null;
+  const paid = Number(raw);
+  if (!Number.isFinite(paid) || paid < 0) throw new SalesInvoiceError("paid-invalid");
+  const total = lines.reduce((s, l) => s + Math.max(0, l.quantity * l.unitPrice - Math.min(l.discount, l.quantity * l.unitPrice)), 0);
+  if (paid > total + 0.009) throw new SalesInvoiceError("paid-over-total");
+  return paid > 0 ? Math.round(paid * 100) / 100 : null;
+}
+
+/** Amount collected on post: full total for cash / bank, paid-now for credit. */
+export function salesInvoiceSettlementAmount(inv: SalesInvoiceRecord): number {
+  if (inv.paymentMethod === "credit") return Math.min(inv.paidAmount ?? 0, salesInvoiceTotal(inv));
+  return salesInvoiceTotal(inv);
+}
+
+/** Remaining receivable at invoice time (total − paid now). */
+export function salesInvoiceRemainingAtSale(inv: SalesInvoiceRecord): number {
+  return Math.max(0, Math.round((salesInvoiceTotal(inv) - salesInvoiceSettlementAmount(inv)) * 100) / 100);
+}
+
 export function createSalesInvoice(
-  values: SalesInvoiceFormValues,
+  input: SalesInvoiceFormValues,
 ): SalesInvoiceRecord {
   ensureHydrated();
+  const { base: values, fx } = resolveFx(input);
   const lines = validateDraftInput(values);
   const now = nowIso();
   const record: SalesInvoiceRecord = {
@@ -401,6 +485,9 @@ export function createSalesInvoice(
     status: "draft",
     currency: values.currency === "EGP" ? "EGP" : "USD",
     notes: values.notes?.trim() ?? "",
+    salespersonId: values.salespersonId?.trim() || null,
+    paidAmount: parsePaidAmount(values, lines),
+    fx,
     lines,
     createdAt: now,
     updatedAt: now,
@@ -427,18 +514,27 @@ export function salesInvoiceToForm(
 ): SalesInvoiceFormValues {
   return {
     customerId: inv.customerId,
+    salespersonId: inv.salespersonId ?? "",
     warehouseId: inv.warehouseId,
     invoiceDate: inv.invoiceDate,
     paymentMethod: inv.paymentMethod,
     currency: inv.currency,
     notes: inv.notes,
-    lines: inv.lines.map((l) => ({
+    paidAmount: inv.fx ? (inv.fx.paid ? String(inv.fx.paid) : "") : inv.paidAmount ? String(inv.paidAmount) : "",
+    fxCurrency: inv.fx?.currency ?? "",
+    fxRate: inv.fx ? String(inv.fx.rate) : "",
+    lines: inv.lines.map((l, i) => ({
       itemId: l.itemId,
       quantity: String(l.quantity),
-      unitPrice: String(l.unitPrice),
-      discount: String(l.discount),
+      unitPrice: String(inv.fx?.lines[i]?.unitPrice ?? l.unitPrice),
+      discount: String(inv.fx?.lines[i]?.discount ?? l.discount),
     })),
   };
+}
+
+/** Credit sales collect their paid-now part in cash (legacy treasury on the invoice). */
+function settlementMethod(inv: SalesInvoiceRecord): SalesPaymentMethod {
+  return inv.paymentMethod === "credit" ? "cash" : inv.paymentMethod;
 }
 
 function resolveSettlementFunding(
@@ -486,7 +582,8 @@ export function __clearSalesInvoiceSettlementReceipt(
 }
 
 function settlePostedInvoice(invoice: SalesInvoiceRecord): string | null {
-  if (invoice.paymentMethod === "credit") return null;
+  const amount = salesInvoiceSettlementAmount(invoice);
+  if (amount <= 0.009) return null;
   if (invoice.settlementReceiptId) {
     const existingVoucher = getReceiptPaymentById(invoice.settlementReceiptId);
     if (existingVoucher && existingVoucher.status !== "void") {
@@ -495,10 +592,7 @@ function settlePostedInvoice(invoice: SalesInvoiceRecord): string | null {
     // Stale / voided settlement — allow re-settle
   }
 
-  const funding = resolveSettlementFunding(
-    invoice.paymentMethod,
-    invoice.currency,
-  );
+  const funding = resolveSettlementFunding(settlementMethod(invoice), invoice.currency);
   if (!funding) {
     throw new SalesInvoiceError("settlement-funding-missing");
   }
@@ -510,10 +604,13 @@ function settlePostedInvoice(invoice: SalesInvoiceRecord): string | null {
     funding: funding.funding,
     cashboxId: funding.cashboxId,
     bankAccountId: funding.bankAccountId,
-    amount: String(salesInvoiceTotal(invoice)),
+    amount: String(amount),
     currency: invoice.currency,
     documentDate: invoice.invoiceDate,
-    notes: `Settlement for sales invoice ${invoice.number}`,
+    notes:
+      invoice.paymentMethod === "credit"
+        ? `Paid at sale — sales invoice ${invoice.number}`
+        : `Settlement for sales invoice ${invoice.number}`,
     /** Bind to this invoice so FIFO AR aging does not steal from open credit invoices. */
     salesInvoiceId: invoice.id,
   }, { invoiceSettlement: true });
@@ -528,8 +625,9 @@ function settlePostedInvoice(invoice: SalesInvoiceRecord): string | null {
 
 export function updateSalesInvoice(
   id: string,
-  values: SalesInvoiceFormValues,
+  input: SalesInvoiceFormValues,
 ): SalesInvoiceRecord {
+  const { base: values, fx } = resolveFx(input);
   ensureHydrated();
   const existing = getSalesInvoiceById(id);
   if (!existing) throw new SalesInvoiceError("not-found");
@@ -545,6 +643,9 @@ export function updateSalesInvoice(
     paymentMethod: values.paymentMethod,
     currency: values.currency === "EGP" ? "EGP" : "USD",
     notes: values.notes?.trim() ?? "",
+    salespersonId: values.salespersonId?.trim() || null,
+    paidAmount: parsePaidAmount(values, lines),
+    fx,
     lines,
     updatedAt: nowIso(),
   };
@@ -580,9 +681,7 @@ export function postSalesInvoice(id: string): SalesInvoiceRecord {
     }
     if (existing.lines.length === 0) throw new SalesInvoiceError("no-lines");
   
-    const needsSettlement =
-      existing.paymentMethod === "cash" ||
-      existing.paymentMethod === "bank_transfer";
+    const needsSettlement = salesInvoiceSettlementAmount(existing) > 0.009;
   
     /**
      * Resume path: already posted but cash/bank settlement missing after an
@@ -594,7 +693,7 @@ export function postSalesInvoice(id: string): SalesInvoiceRecord {
       needsSettlement &&
       !existing.settlementReceiptId
     ) {
-      if (!resolveSettlementFunding(existing.paymentMethod, existing.currency)) {
+      if (!resolveSettlementFunding(settlementMethod(existing), existing.currency)) {
         throw new SalesInvoiceError("settlement-funding-missing");
       }
       const settlementReceiptId = settlePostedInvoice(existing);
@@ -626,7 +725,7 @@ export function postSalesInvoice(id: string): SalesInvoiceRecord {
   
     if (
       needsSettlement &&
-      !resolveSettlementFunding(existing.paymentMethod, existing.currency)
+      !resolveSettlementFunding(settlementMethod(existing), existing.currency)
     ) {
       throw new SalesInvoiceError("settlement-funding-missing");
     }
@@ -693,10 +792,14 @@ export function postSalesInvoice(id: string): SalesInvoiceRecord {
         entityId: posted.id,
         action: "post",
         summaryEn: settlementReceiptId
-          ? `Posted sales invoice ${posted.number} — stock issued + settlement receipt`
+          ? posted.paymentMethod === "credit"
+            ? `Posted sales invoice ${posted.number} — stock issued + paid at sale ${salesInvoiceSettlementAmount(posted)}`
+            : `Posted sales invoice ${posted.number} — stock issued + settlement receipt`
           : `Posted sales invoice ${posted.number} — stock issued (credit)`,
         summaryAr: settlementReceiptId
-          ? `ترحيل فاتورة بيع ${posted.number} — صرف مخزون + سند قبض`
+          ? posted.paymentMethod === "credit"
+            ? `ترحيل فاتورة بيع ${posted.number} — صرف مخزون + مدفوع ${salesInvoiceSettlementAmount(posted)}`
+            : `ترحيل فاتورة بيع ${posted.number} — صرف مخزون + سند قبض`
           : `ترحيل فاتورة بيع ${posted.number} — صرف مخزون (آجل)`,
       });
     } catch {
@@ -763,6 +866,9 @@ export function cancelSalesInvoice(id: string): SalesInvoiceRecord {
     }
     if (blocked.receipts.length > 0) {
       throw new SalesInvoiceError("cancel-has-receipts");
+    }
+    if (postedDiscountsForSalesInvoice(existing.id).length > 0) {
+      throw new SalesInvoiceError("cancel-has-discounts");
     }
   
     // posted → reverse settlement first (fail closed), then stock.
@@ -866,3 +972,38 @@ export function __resetSalesInvoicesStoreForTests(
 }
 
 registerStorageReloader(SALES_INVOICES_STORAGE_KEY, reloadSalesInvoicesFromStorage); // AM-52
+
+/**
+ * DEC-TA3-D01 — "edit" a posted invoice the legacy way while keeping the audit
+ * trail: cancel it (stock back, settlement voided) and open a draft copy with
+ * the same values. Refused while returns / receipts depend on it.
+ */
+export function reviseSalesInvoice(id: string): SalesInvoiceRecord {
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = getSalesInvoiceById(id);
+    if (!existing) throw new SalesInvoiceError("not-found");
+    if (existing.status !== "posted") throw new SalesInvoiceError("not-posted");
+    cancelSalesInvoice(existing.id);
+    const values = salesInvoiceToForm(existing);
+    const draft = createSalesInvoice(values);
+    const linked: SalesInvoiceRecord = { ...draft, revisionOf: existing.id, updatedAt: nowIso() };
+    invoices = invoices.map((i) =>
+      i.id === draft.id ? linked : i.id === existing.id ? { ...i, revisedBy: draft.id, updatedAt: nowIso() } : i,
+    );
+    persist();
+    emit();
+    try {
+      logClientActivity({
+        entityType: "sales-invoice",
+        entityId: draft.id,
+        action: "update",
+        summaryEn: `Edit of posted ${existing.number}: cancelled and reopened as draft ${draft.number}`,
+        summaryAr: `تعديل الفاتورة المرحّلة ${existing.number}: أُلغيت وفُتحت كمسودة ${draft.number}`,
+      });
+    } catch {
+      /* ignore */
+    }
+    return linked;
+  });
+}

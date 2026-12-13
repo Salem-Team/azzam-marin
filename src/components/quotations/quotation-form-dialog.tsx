@@ -6,6 +6,7 @@ import { useRef, useState, type ComponentType, type ReactNode } from "react";
 import { Boxes, CalendarRange, Check, CircleAlert, FileText, NotebookPen, Plus, ShieldAlert, Trash2, UserRound } from "lucide-react";
 
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SalespersonPicker } from "@/components/salespeople/salesperson-field";
 import { EntitySelect } from "@/components/forms/entity-select";
 import { ItemThumb } from "@/components/warehouses/warehouses-shared";
 import { quotationErrorMessage } from "@/i18n/quotations";
@@ -116,6 +117,7 @@ function QuotationFormSession({ record, duplicate, initialCustomerId, onClose, o
     if (initialCustomerId && activeCustomers.some((c) => c.id === initialCustomerId)) return initialCustomerId;
     return "";
   });
+  const [salespersonId, setSalespersonId] = useState(record?.salespersonId ?? "");
   const [currency, setCurrency] = useState<Currency>(record?.currency ?? "USD");
   const [quoteDate, setQuoteDate] = useState(editing ? record!.quoteDate : today);
   const [validUntil, setValidUntil] = useState(() => {
@@ -242,6 +244,7 @@ function QuotationFormSession({ record, duplicate, initialCustomerId, onClose, o
     setSubmitting(true);
     const values = {
       customerId,
+      salespersonId,
       quoteDate,
       validUntil,
       currency,
@@ -365,7 +368,7 @@ function QuotationFormSession({ record, duplicate, initialCustomerId, onClose, o
           ) : null}
 
           <SectionCard step={1} icon={CalendarRange} title={tqh(locale, "qth.f.s.customer")} bodyClassName="grid gap-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1 sm:col-span-2">
+            <label className="flex flex-col gap-1">
               <Label required>{tqh(locale, "qth.f.customer")}</Label>
               <EntitySelect
                 quickCreate="customer"
@@ -383,6 +386,17 @@ function QuotationFormSession({ record, duplicate, initialCustomerId, onClose, o
               />
               <FieldError message={show(errors.customer)} />
             </label>
+            <div className="flex flex-col gap-1">
+              <Label>{tqh(locale, "qth.f.salesperson")}</Label>
+              <SalespersonPicker
+                className="w-full"
+                value={salespersonId}
+                onChange={(id) => {
+                  touch();
+                  setSalespersonId(id);
+                }}
+              />
+            </div>
             <label className="flex flex-col gap-1">
               <Label required>{tqh(locale, "qth.f.quoteDate")}</Label>
               <input

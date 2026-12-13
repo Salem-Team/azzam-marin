@@ -62,6 +62,7 @@ import { useSalesInvoices, useSalesInvoicesHydrated } from "@/lib/sales-invoices
 import { useSalesReturns } from "@/lib/sales-returns-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useWarehouses } from "@/lib/warehouses-store";
+import { salespersonName, useSalespeople } from "@/lib/salespeople-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { SalesPaymentMethod } from "@/types/sales";
@@ -116,10 +117,13 @@ export interface ReportFilterState {
   from: string;
   to: string;
   warehouseId: string;
+  /** TA3-SLP-04 — salesperson id, "none" for without salesperson, "" for all. */
+  salespersonId: string;
   currency: ReportCurrency;
   query: SalesReportQuery;
   setPeriod: (next: DateRangeValue) => void;
   setWarehouse: (id: string) => void;
+  setSalesperson: (id: string) => void;
   setCurrency: (c: ReportCurrency) => void;
 }
 
@@ -134,6 +138,7 @@ export function useReportFilters(): ReportFilterState {
   const rawFrom = params.get("from") ?? "";
   const rawTo = params.get("to") ?? "";
   const warehouseId = params.get("wh") ?? "";
+  const salespersonId = params.get("sp") ?? "";
   const currency: ReportCurrency = params.get("cur") === "EGP" ? "EGP" : "USD";
 
   const period = useMemo<DateRangeValue>(() => {
@@ -161,10 +166,12 @@ export function useReportFilters(): ReportFilterState {
     from,
     to,
     warehouseId,
+    salespersonId,
     currency,
-    query: { from, to, warehouseId: warehouseId || undefined, currency },
+    query: { from, to, warehouseId: warehouseId || undefined, salespersonId: salespersonId || undefined, currency },
     setPeriod: (next) => replace({ from: isoDateString(next.start), to: isoDateString(next.end) }),
     setWarehouse: (id) => replace({ wh: id || null }),
+    setSalesperson: (id) => replace({ sp: id || null }),
     setCurrency: (c) => replace({ cur: c === "USD" ? null : c }),
   };
 }
@@ -326,6 +333,40 @@ export function WarehouseSelect({ value, onChange }: { value: string; onChange: 
           ? warehouses.map((w) => (
               <option key={w.id} value={w.id} className="text-[var(--am-text-primary)]">
                 {locale === "ar" ? w.nameAr || w.nameEn : w.nameEn || w.nameAr}
+              </option>
+            ))
+          : null}
+      </select>
+      <ChevronDown className="pointer-events-none absolute end-2 top-1/2 size-3.5 -translate-y-1/2 text-white/80" aria-hidden />
+    </label>
+  );
+}
+
+/** TA3-SLP-04 — salesperson filter on the navy banner (all / without / one person). */
+export function SalespersonSelect({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  const { locale } = useLocale();
+  const mounted = useClientMounted();
+  const people = useSalespeople();
+  if (mounted && people.length === 0 && !value) return null;
+  return (
+    <label className="relative inline-flex">
+      <span className="sr-only">{tsrh(locale, "srh.salesperson")}</span>
+      <select
+        value={mounted ? value : ""}
+        onChange={(e) => onChange(e.target.value)}
+        className={cn(NAVY_FIELD, "max-w-[11rem] appearance-none ps-2.5 pe-7")}
+        title={tsrh(locale, "srh.salesperson")}
+      >
+        <option value="" className="text-[var(--am-text-primary)]">
+          {tsrh(locale, "srh.allSalespeople")}
+        </option>
+        <option value="none" className="text-[var(--am-text-primary)]">
+          {tsrh(locale, "srh.noSalesperson")}
+        </option>
+        {mounted
+          ? people.map((p) => (
+              <option key={p.id} value={p.id} className="text-[var(--am-text-primary)]">
+                {salespersonName(p, locale)}
               </option>
             ))
           : null}

@@ -14,6 +14,7 @@ import {
   YAxis,
 } from "recharts";
 import {
+  Printer,
   BarChart3,
   Ban,
   CircleAlert,
@@ -55,6 +56,9 @@ import {
 import { StatusBadge, type StatusTone } from "@/components/dashboard/status-badge";
 import { SalesInvoiceFormDialog } from "@/components/sales/sales-invoice-form-dialog";
 import { useSalesInvoiceActions } from "@/components/sales/sales-invoice-actions";
+import { ReceiptDialog } from "@/components/pos/receipt-dialog";
+import { tpos } from "@/i18n/pos";
+import { lastReceiptInvoiceId } from "@/lib/pos-print";
 import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { PaginationBar } from "@/components/ui/pagination-bar";
@@ -1109,6 +1113,16 @@ export function SalesInvoicesOverview() {
   const [filters, setFilters] = useState<InvoiceFilters>(DEFAULT_FILTERS);
   const [form, setForm] = useState<{ editing: SalesInvoiceRecord | null; customerId?: string } | null>(null);
   const [importOpen, setImportOpen] = useState(false);
+  const [receiptInvoice, setReceiptInvoice] = useState<SalesInvoiceRecord | null>(null);
+  function reprintLast() {
+    const id = lastReceiptInvoiceId();
+    const inv = id ? getSalesInvoiceById(id) : undefined;
+    if (!inv) {
+      toast.push(tpos(locale, "pos.noLast"), "error");
+      return;
+    }
+    setReceiptInvoice(inv);
+  }
 
   const from = isoDateString(period.start);
   const to = isoDateString(period.end);
@@ -1249,6 +1263,10 @@ export function SalesInvoicesOverview() {
             <>
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <TransactionFeedbackHistoryButton />
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={reprintLast} aria-label={tpos(locale, "pos.reprint")} title={tpos(locale, "pos.reprint")}>
+                <Printer className="size-3.5" aria-hidden />
+                <span className="hidden xl:inline">{tpos(locale, "pos.reprint")}</span>
+              </button>
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tsih(locale, "sih.import")}>
                 <Upload className="size-3.5" aria-hidden />
                 <span className="max-md:sr-only">{tsih(locale, "sih.import")}</span>
@@ -1318,11 +1336,14 @@ export function SalesInvoicesOverview() {
         editing={form?.editing ?? null}
         initial={form?.customerId ? { customerId: form.customerId } : undefined}
         onClose={() => setForm(null)}
-        onSaved={(inv) => {
-          if (!form?.editing) router.push(salesInvoiceDetailsHref(inv.id));
+        onSaved={(inv, { receipt }) => {
+          if (form?.editing) return false;
+          router.push(`${salesInvoiceDetailsHref(inv.id)}${receipt ? "?receipt=1" : ""}`);
+          return true;
         }}
       />
       {actions.dialog}
+      <ReceiptDialog invoice={receiptInvoice} autoPrint onClose={() => setReceiptInvoice(null)} />
 
       <ModalDialog
         open={importOpen}

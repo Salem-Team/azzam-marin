@@ -33,6 +33,8 @@ import {
   salesInvoiceTotal,
 } from "@/lib/sales-invoices-store";
 import { listSalesReturns } from "@/lib/sales-returns-store";
+import { chequesForParty } from "@/lib/cheques-store";
+import { postedSettlementDiscounts } from "@/lib/settlement-discounts-store";
 import type { ApAgingBucket } from "@/lib/accounts-payable";
 import type { CustomerRecord, CustomerStatus } from "@/types/customer";
 import type { ReceiptPaymentRecord } from "@/types/finance";
@@ -642,7 +644,7 @@ export interface PurchasedItemRow {
 export interface StatementEntry {
   id: string;
   date: string;
-  kind: "invoice" | "return" | "receipt";
+  kind: "invoice" | "return" | "receipt" | "discount" | "cheque" | "chequeBounced";
   number: string;
   currency: Currency;
   debit: number;
@@ -931,7 +933,27 @@ export function buildCustomerStatement(customerId: string, period: HubPeriod): C
       refNumber: v.salesInvoiceId ? (getSalesInvoiceById(v.salesInvoiceId)?.number ?? null) : null,
     });
   }
-  const kindOrder = { invoice: 0, return: 1, receipt: 2 } as const;
+  // TA3-SDS-01 — posted discounts allowed reduce the balance like a credit.
+  for (const d of postedSettlementDiscounts({ kind: "allowed", partyId: customerId })) {
+    raw.push({
+      id: d.id,
+      date: d.documentDate,
+      kind: "discount",
+      number: d.number,
+      currency: d.currency,
+      debit: 0,
+      credit: round2(d.amount),
+      refNumber: d.salesInvoiceId ? (getSalesInvoiceById(d.salesInvoiceId)?.number ?? null) : null,
+    });
+  }
+  // TA3-CHQ-02 — received cheques credit on receipt; a bounce debits them back.
+  for (const c of chequesForParty("received", customerId)) {
+    raw.push({ id: c.id, date: c.documentDate, kind: "cheque", number: c.number, currency: c.currency, debit: 0, credit: round2(c.amount), refNumber: c.chequeNumber });
+    if (c.status === "bounced" && c.closedOn) {
+      raw.push({ id: c.id, date: c.closedOn, kind: "chequeBounced", number: c.number, currency: c.currency, debit: round2(c.amount), credit: 0, refNumber: c.chequeNumber });
+    }
+  }
+  const kindOrder = { invoice: 0, return: 1, receipt: 2, discount: 3, cheque: 4, chequeBounced: 5 } as const;
   raw.sort(
     (a, b) =>
       a.date.localeCompare(b.date) || kindOrder[a.kind] - kindOrder[b.kind] || a.number.localeCompare(b.number),

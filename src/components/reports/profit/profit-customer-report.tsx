@@ -17,6 +17,7 @@ import {
   ReportHero,
   SalesReportPage,
   SegmentedControl,
+  SalespersonSelect,
   WarehouseSelect,
   money,
   useCanSeeProfit,
@@ -94,7 +95,7 @@ export function ProfitCustomerReport({ customerId }: { customerId: string }) {
   const [tab, setTab] = useState<Tab>("items");
 
   const customer = ready ? customers.find((x) => x.id === customerId) : undefined;
-  const scope = { currency: f.currency, warehouseId: f.warehouseId || undefined, customerId };
+  const scope = { currency: f.currency, warehouseId: f.warehouseId || undefined, salespersonId: f.salespersonId || undefined, customerId };
   const report = useMemo(
     () => (ready && canSeeProfit ? buildProfitReport({ from: f.from, to: f.to, ...scope }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -225,6 +226,7 @@ export function ProfitCustomerReport({ customerId }: { customerId: string }) {
           <DateRangeFilter value={f.period} onChange={f.setPeriod} tone="onNavy" />
           <FiscalYearSelect period={f.period} onPeriod={f.setPeriod} />
           <WarehouseSelect value={f.warehouseId} onChange={f.setWarehouse} />
+          <SalespersonSelect value={f.salespersonId} onChange={f.setSalesperson} />
           <CurrencyToggle value={c} onChange={f.setCurrency} />
           <Link href={customerDetailsHref(customerId)} className={BANNER_LINK_CLASS}>
             <FileText className="size-3.5" aria-hidden />

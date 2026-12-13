@@ -72,6 +72,7 @@ export type SalesKey =
   | "si.err.generic"
   | "si.err.cancel-has-returns"
   | "si.err.cancel-has-receipts"
+  | "si.err.cancel-has-discounts"
   | "sr.title"
   | "sr.create"
   | "sr.import"
@@ -206,6 +207,8 @@ const en: Record<SalesKey, string> = {
     "Cannot cancel: this invoice has posted returns. Cancelling would restock and credit the returned goods twice.",
   "si.err.cancel-has-receipts":
     "Cannot cancel: customer receipts are applied to this invoice. Void those receipts first.",
+  "si.err.cancel-has-discounts":
+    "Cannot cancel: a settlement discount is applied to this invoice. Void it first.",
   "sr.title": "Sales returns",
   "sr.create": "Create return",
   "sr.import": "Import",
@@ -344,6 +347,8 @@ const ar: Record<SalesKey, string> = {
     "لا يمكن الإلغاء: على هذه الفاتورة مرتجعات مُرحّلة، والإلغاء سيعيد المخزون ويضيف رصيد المرتجع مرتين.",
   "si.err.cancel-has-receipts":
     "لا يمكن الإلغاء: توجد مقبوضات من العميل مرتبطة بهذه الفاتورة. ألغِ هذه المقبوضات أولًا.",
+  "si.err.cancel-has-discounts":
+    "لا يمكن الإلغاء: على هذه الفاتورة خصم سداد مرحّل. ألغِه أولًا.",
   "sr.title": "مرتجعات البيع",
   "sr.create": "إنشاء مرتجع",
   "sr.import": "استيراد",

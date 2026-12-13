@@ -10,7 +10,14 @@ import {
 } from "@/lib/purchase-invoices-store";
 import { postedPurchaseReturnCredits } from "@/lib/purchase-returns-store";
 import { listReceiptsPayments } from "@/lib/receipts-payments-store";
-import { purchaseInvoiceDetailsHref, purchaseReturnDetailsHref } from "@/lib/record-routes";
+import {
+  purchaseInvoiceDetailsHref,
+  purchaseReturnDetailsHref,
+  chequeDetailsHref,
+  settlementDiscountDetailsHref,
+} from "@/lib/record-routes";
+import { chequeCredits, chequesForParty } from "@/lib/cheques-store";
+import { postedSettlementDiscounts } from "@/lib/settlement-discounts-store";
 import { getSupplierById, listSuppliers } from "@/lib/suppliers-store";
 import type { PurchaseInvoiceRecord } from "@/types/purchase-invoice";
 
@@ -131,12 +138,41 @@ export function listApAgingRows(asOfDate = todayIsoDate()): ApAgingRow[] {
     }
   }
 
-  // 2) FIFO unallocated payments + leftover return credits per supplier + currency (on/before asOf)
+  // 1c) Discounts earned (TA3-SDS-02): linked ones reduce their invoice; the
+  //     rest (unlinked or beyond it) join the FIFO pool like a payment.
+  const discountPool: typeof returnExcess = [];
+  for (const d of postedSettlementDiscounts({ kind: "earned", asOf: asOfDate })) {
+    let left = d.amount;
+    const row = d.purchaseInvoiceId
+      ? working.find((w) => w.invoiceId === d.purchaseInvoiceId && w.currency === d.currency)
+      : undefined;
+    if (row) {
+      const apply = Math.min(row.remaining, left);
+      row.remaining = Math.max(0, row.remaining - apply);
+      left -= apply;
+    }
+    if (left > 0.009) {
+      discountPool.push({ partyId: d.partyId, currency: d.currency, amount: left, documentDate: d.documentDate, id: d.id });
+    }
+  }
+
+  // 1d) Issued cheques not cancelled as of the date (TA3-CHQ-03) settle like a payment.
+  const chequePool: typeof returnExcess = chequeCredits({ direction: "issued", asOf: asOfDate }).map((c) => ({
+    partyId: c.partyId,
+    currency: c.currency,
+    amount: c.amount,
+    documentDate: c.documentDate,
+    id: c.id,
+  }));
+
+  // 2) FIFO unallocated payments + leftover return credits + unlinked discounts + cheques per supplier + currency (on/before asOf)
   const unallocated = [
     ...payments
       .filter((v) => !v.purchaseInvoiceId && v.documentDate <= asOfDate)
       .map((v) => ({ partyId: v.partyId, currency: v.currency, amount: v.amount, documentDate: v.documentDate, id: v.id })),
     ...returnExcess,
+    ...discountPool,
+    ...chequePool,
   ].sort(
       (a, b) =>
         a.documentDate.localeCompare(b.documentDate) ||
@@ -256,7 +292,58 @@ export function buildSupplierDerivedStatement(
     });
   }
 
+  for (const d of postedSettlementDiscounts({ kind: "earned", partyId: supplierId })) {
+    if (currency && d.currency !== currency) continue;
+    lines.push({
+      id: d.id,
+      date: d.documentDate,
+      kind: "credit",
+      labelEn: `Discount earned ${d.number}`,
+      labelAr: `خصم مكتسب ${d.number}`,
+      debit: 0,
+      credit: d.amount,
+      currency: d.currency,
+      href: settlementDiscountDetailsHref(d.id),
+    });
+  }
+
+  // TA3-CHQ-03 — an issued cheque settles on issue; a cancellation reinstates it.
+  for (const c of chequesForParty("issued", supplierId)) {
+    if (currency && c.currency !== currency) continue;
+    lines.push({
+      id: c.id,
+      date: c.documentDate,
+      kind: "payment",
+      labelEn: `Cheque issued ${c.chequeNumber} (${c.number})`,
+      labelAr: `شيك صادر ${c.chequeNumber} (${c.number})`,
+      debit: 0,
+      credit: c.amount,
+      currency: c.currency,
+      href: chequeDetailsHref(c.id),
+    });
+    if (c.status === "cancelled" && c.closedOn) {
+      lines.push({
+        id: `${c.id}:cancel`,
+        date: c.closedOn,
+        kind: "credit",
+        labelEn: `Cheque cancelled ${c.chequeNumber} (${c.number})`,
+        labelAr: `شيك ملغى ${c.chequeNumber} (${c.number})`,
+        debit: c.amount,
+        credit: 0,
+        currency: c.currency,
+        href: chequeDetailsHref(c.id),
+      });
+    }
+  }
+
   return lines.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** Posted discounts earned from a supplier, per currency (TA3-SDS-02). */
+export function postedDiscountsEarnedByCurrency(supplierId: string): { USD: number; EGP: number } {
+  const out = { USD: 0, EGP: 0 };
+  for (const d of postedSettlementDiscounts({ kind: "earned", partyId: supplierId })) out[d.currency] += d.amount;
+  return out;
 }
 
 /** Posted purchase-return credits for a supplier, per currency (TA3-PRT-04). */

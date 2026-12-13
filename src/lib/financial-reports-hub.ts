@@ -27,6 +27,7 @@ import { listCustomers } from "@/lib/customers-store";
 import { isoDateInRange, isoDateString, type DateRangeValue } from "@/lib/date-range";
 import { getReceiptPaymentById } from "@/lib/receipts-payments-store";
 import { listSuppliers } from "@/lib/suppliers-store";
+import { getTreasuryVoucherById, treasuryVoucherClassification } from "@/lib/treasury-vouchers-store";
 import type { CashMovement } from "@/types/finance";
 import { movementDay } from "@/lib/treasury-movement-date";
 
@@ -51,6 +52,9 @@ export type CashFlowClass =
   | "other_payment"
   /** Operating expense voucher (Annex 03 TA3-EXP-05). */
   | "operating_expense"
+  /** Loan money in / out via a general treasury voucher (TA3-GTM-03). */
+  | "loan_proceeds"
+  | "loan_repayment"
   | "partner_contribution"
   | "partner_withdrawal"
   | "opening_adjustment"
@@ -60,6 +64,7 @@ export type CashFlowClass =
 export const INFLOW_CLASSES: readonly CashFlowClass[] = [
   "customer_collection",
   "other_receipt",
+  "loan_proceeds",
   "partner_contribution",
   "opening_adjustment",
 ];
@@ -67,6 +72,7 @@ export const OUTFLOW_CLASSES: readonly CashFlowClass[] = [
   "supplier_payment",
   "other_payment",
   "operating_expense",
+  "loan_repayment",
   "partner_withdrawal",
   "opening_adjustment",
 ];
@@ -78,6 +84,13 @@ export function classifyMovement(m: Pick<CashMovement, "referenceType" | "refere
   }
   if (m.referenceType === "adjustment") return "opening_adjustment";
   if (m.referenceType === "expense") return "operating_expense";
+  if (m.referenceType === "cheque") return m.amount >= 0 ? "customer_collection" : "supplier_payment";
+  if (m.referenceType === "treasury-voucher") {
+    // TA3-GTM-03 — class fixed by the voucher's classification.
+    const tv = getTreasuryVoucherById(m.referenceId);
+    const cls = tv ? treasuryVoucherClassification(tv.classification)?.flowClass : undefined;
+    return cls ?? (m.amount >= 0 ? "other_receipt" : "other_payment");
+  }
   const voucher = m.referenceId ? getReceiptPaymentById(m.referenceId) : undefined;
   if (m.amount >= 0) {
     return voucher && voucher.type === "receipt" && voucher.partyType === "customer"

@@ -29,12 +29,16 @@ export interface QuotationRecord {
   lines: QuotationLine[];
   /** Set when an accepted quotation is converted to a sales invoice (once). */
   convertToInvoiceId?: string;
+  /** Optional salesperson (TA3-SLP-03); null = without salesperson. */
+  salespersonId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface QuotationFormValues {
   customerId: string;
+  /** Optional salesperson (TA3-SLP-03). */
+  salespersonId?: string;
   quoteDate: string;
   validUntil: string;
   currency: "USD" | "EGP";

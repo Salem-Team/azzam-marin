@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   Ban,
@@ -96,6 +97,7 @@ import {
   PurchaseInvoiceError,
   usePurchaseInvoices,
   voidPurchaseInvoice,
+  revisePurchaseInvoice,
 } from "@/lib/purchase-invoices-store";
 import { usePurchaseOrders } from "@/lib/purchase-orders-store";
 import { useReceiptsPayments } from "@/lib/receipts-payments-store";
@@ -104,6 +106,7 @@ import {
   cashboxDetailsHref,
   goodsReceiptsHref,
   itemDetailsHref,
+  purchaseInvoiceDetailsHref,
   receiptPaymentDetailsHref,
   supplierDetailsHref,
 } from "@/lib/record-routes";
@@ -279,6 +282,16 @@ function DetailsInner({ id }: { id: string }) {
   const [payOpen, setPayOpen] = useState(false);
   const [voidOpen, setVoidOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [reviseOpen, setReviseOpen] = useState(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  // ?edit=1 lands here from "edit posted" (DEC-TA3-D01) — open the draft form.
+  useEffect(() => {
+    if (searchParams.get("edit") !== "1") return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot URL intent
+    setEditOpen(true);
+    router.replace(purchaseInvoiceDetailsHref(id), { scroll: false });
+  }, [searchParams, router, id]);
   const suppliersAll = useSuppliers();
   const itemsAll = useItems();
   const warehousesAll = useWarehouses();
@@ -398,6 +411,17 @@ function DetailsInner({ id }: { id: string }) {
       voidPurchaseInvoice(inv.id);
       toast.push(tpi(locale, "pih.d.void.done"), "success");
       setVoidOpen(false);
+    } catch (e) {
+      toast.push(errorText(e), "error", { persistent: true });
+    }
+  }
+
+  function confirmRevise() {
+    try {
+      const draft = revisePurchaseInvoice(inv.id);
+      toast.push(tpi(locale, "pih.d.revise.done", { number: draft.number }), "success");
+      setReviseOpen(false);
+      router.push(`${purchaseInvoiceDetailsHref(draft.id)}?edit=1`);
     } catch (e) {
       toast.push(errorText(e), "error", { persistent: true });
     }
@@ -550,6 +574,12 @@ function DetailsInner({ id }: { id: string }) {
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setEditOpen(true)} aria-label={tpi(locale, "pih.row.edit")}>
                     <FilePenLine className="size-3.5" aria-hidden />
                     <span className="max-sm:sr-only">{tpi(locale, "pih.d.edit")}</span>
+                  </button>
+                ) : null}
+                {inv.status === "posted" && inv.origin === "direct" ? (
+                  <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setReviseOpen(true)} aria-label={tpi(locale, "pih.d.revise")}>
+                    <FilePenLine className="size-3.5" aria-hidden />
+                    <span className="hidden sm:inline">{tpi(locale, "pih.d.revise")}</span>
                   </button>
                 ) : null}
                 {inv.status === "posted" ? (
@@ -711,6 +741,17 @@ function DetailsInner({ id }: { id: string }) {
                       label={tpi(locale, "pih.d.f.origin")}
                       value={tif(locale, inv.origin === "direct" ? "pi.origin.direct" : "pi.origin.matched")}
                     />
+                    {inv.revisionOf || inv.revisedBy ? (
+                      <InfoRow
+                        icon={FilePenLine}
+                        label={tpi(locale, inv.revisionOf ? "pih.d.revisionOf" : "pih.d.revisedBy")}
+                        value={
+                          <Link href={purchaseInvoiceDetailsHref((inv.revisionOf || inv.revisedBy)!)} className={linkClass()} dir="ltr">
+                            {getPurchaseInvoiceById((inv.revisionOf || inv.revisedBy)!)?.number ?? (inv.revisionOf || inv.revisedBy)}
+                          </Link>
+                        }
+                      />
+                    ) : null}
                     <InfoRow
                       icon={Warehouse}
                       label={tpi(locale, "pih.d.f.warehouse")}
@@ -1089,6 +1130,25 @@ function DetailsInner({ id }: { id: string }) {
         }
       >
         <p className="text-[13px] text-[var(--am-text-primary)]">{tpi(locale, "pih.d.void.body", { number: inv.number })}</p>
+      </ModalDialog>
+
+      <ModalDialog
+        open={reviseOpen}
+        onClose={() => setReviseOpen(false)}
+        title={tpi(locale, "pih.d.revise.title")}
+        footer={
+          <>
+            <button type="button" className="am-btn am-btn--secondary am-focus-ring" onClick={() => setReviseOpen(false)}>
+              {tpi(locale, "pih.cancel")}
+            </button>
+            <button type="button" className="am-btn am-btn--primary am-focus-ring" onClick={confirmRevise}>
+              <FilePenLine className="size-3.5" aria-hidden />
+              {tpi(locale, "pih.d.revise")}
+            </button>
+          </>
+        }
+      >
+        <p className="text-[13px] text-[var(--am-text-primary)]">{tpi(locale, "pih.d.revise.body", { number: inv.number })}</p>
       </ModalDialog>
 
       <ModalDialog

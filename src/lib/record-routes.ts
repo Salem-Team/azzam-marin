@@ -244,6 +244,19 @@ export function receiptPaymentDetailsHref(id: string): string {
 }
 
 /** Purchase return to supplier (Annex 03 TA3-PRT-06). */
+/** Settlement discount record (TA3-SDS). */
+export function chequeDetailsHref(id: string): string {
+  return `/cheques/${encodeURIComponent(id)}`;
+}
+
+export function treasuryVoucherDetailsHref(id: string): string {
+  return `/treasury-vouchers/${encodeURIComponent(id)}`;
+}
+
+export function settlementDiscountDetailsHref(id: string): string {
+  return `/settlement-discounts/${encodeURIComponent(id)}`;
+}
+
 export function purchaseReturnDetailsHref(id: string): string {
   return `/purchase-returns/${encodeURIComponent(id)}`;
 }
@@ -278,6 +291,7 @@ export interface SalesReportQuery {
   from?: string;
   to?: string;
   warehouseId?: string;
+  salespersonId?: string;
   currency?: "USD" | "EGP";
 }
 
@@ -287,6 +301,7 @@ function salesReportSearch(q?: SalesReportQuery, withRange = true): string {
   if (withRange && q.from) p.set("from", q.from);
   if (withRange && q.to) p.set("to", q.to);
   if (q.warehouseId) p.set("wh", q.warehouseId);
+  if (q.salespersonId) p.set("sp", q.salespersonId);
   if (q.currency && q.currency !== "USD") p.set("cur", q.currency);
   const s = p.toString();
   return s ? `?${s}` : "";
@@ -379,4 +394,23 @@ export function alertDetailsHref(key: string): string {
 /** Smart alert rule record page (TA2-SAN-02-05). */
 export function alertRuleDetailsHref(id: string): string {
   return `/alerts/rules/${encodeURIComponent(id)}`;
+}
+
+/** Treasury transfer / currency conversion record (TA3-TFX). */
+export function treasuryTransferDetailsHref(id: string): string {
+  return `/treasury-transfers/${encodeURIComponent(id)}`;
+}
+
+/** Salesperson record (TA3-SLP). */
+export function salespersonDetailsHref(id: string): string {
+  return `/salespeople/${encodeURIComponent(id)}`;
+}
+
+/** Saved net-worth snapshot (TA3-NWS). */
+export function netWorthSnapshotHref(id: string): string {
+  return `/net-worth/${encodeURIComponent(id)}`;
+}
+
+export function stockPermitDetailsHref(id: string): string {
+  return `/stock-permits/${encodeURIComponent(id)}`;
 }

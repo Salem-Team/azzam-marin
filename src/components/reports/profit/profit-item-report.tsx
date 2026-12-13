@@ -17,6 +17,7 @@ import {
   ReportHero,
   SalesReportPage,
   SegmentedControl,
+  SalespersonSelect,
   WarehouseSelect,
   money,
   useCanSeeProfit,
@@ -88,7 +89,7 @@ export function ProfitItemReport({ itemId }: { itemId: string }) {
 
   // From the live list so a saved cost refreshes the page immediately.
   const item = ready ? items.find((i) => i.id === itemId) : undefined;
-  const scope = { currency: f.currency, warehouseId: f.warehouseId || undefined, itemId };
+  const scope = { currency: f.currency, warehouseId: f.warehouseId || undefined, salespersonId: f.salespersonId || undefined, itemId };
   const report = useMemo(
     () => (ready && canSeeProfit ? buildProfitReport({ from: f.from, to: f.to, ...scope }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -229,6 +230,7 @@ export function ProfitItemReport({ itemId }: { itemId: string }) {
           <DateRangeFilter value={f.period} onChange={f.setPeriod} tone="onNavy" />
           <FiscalYearSelect period={f.period} onPeriod={f.setPeriod} />
           <WarehouseSelect value={f.warehouseId} onChange={f.setWarehouse} />
+          <SalespersonSelect value={f.salespersonId} onChange={f.setSalesperson} />
           <CurrencyToggle value={c} onChange={f.setCurrency} />
           {item ? (
             <Link href={itemDetailsHref(item.itemCode)} className={BANNER_LINK_CLASS}>

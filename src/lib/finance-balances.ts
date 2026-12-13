@@ -4,12 +4,15 @@
  */
 
 import {
+  postedDiscountsEarnedByCurrency,
   postedPurchaseInvoiceOutstandingByCurrency,
   postedPurchaseReturnCreditsByCurrency,
 } from "@/lib/accounts-payable";
 import { listBankAccounts } from "@/lib/bank-accounts-store";
 import { listCashboxes } from "@/lib/cashboxes-store";
+import { chequeCreditByCurrency } from "@/lib/cheques-store";
 import {
+  postedDiscountsAllowedByCurrency,
   postedSalesReturnCreditsForCustomer,
   postedSalesReturnCreditsForCustomerByCurrency,
 } from "@/lib/customer-ar";
@@ -40,6 +43,12 @@ export interface CustomerBalanceRow {
   receiptsUsd: number;
   receiptsEgp: number;
   receiptsOnRecord: number;
+  /** Posted discounts allowed (TA3-SDS-01) — reduce AR, no cash. */
+  discountsUsd: number;
+  discountsEgp: number;
+  /** Received cheques not bounced (TA3-CHQ-02). */
+  chequesUsd: number;
+  chequesEgp: number;
   /** USD outstanding (primary balance column for KPI continuity). */
   balance: number;
   outstandingUsd: number;
@@ -76,6 +85,12 @@ export interface SupplierBalanceRow {
   /** Posted purchase-return credits (TA3-PRT-04). */
   returnCreditsUsd: number;
   returnCreditsEgp: number;
+  /** Posted discounts earned (TA3-SDS-02) — reduce AP, no cash. */
+  discountsEarnedUsd: number;
+  discountsEarnedEgp: number;
+  /** Issued cheques not cancelled (TA3-CHQ-03). */
+  chequesUsd: number;
+  chequesEgp: number;
   /**
    * AP outstanding = sum of posted invoice outstanding (USD+EGP shown separately;
    * `balance` remains USD-biased for KPI continuity: outstandingUsd).
@@ -170,8 +185,10 @@ export function buildCustomerBalanceRows(): CustomerBalanceRow[] {
     const receiptsOnRecord = c.totalReceipts;
     const returnedUsd = returnedByCur.USD;
     const returnedEgp = returnedByCur.EGP;
-    const netUsd = invoicedUsd - returnedUsd - receiptsByCur.USD;
-    const netEgp = invoicedEgp - returnedEgp - receiptsByCur.EGP;
+    const discountsBy = postedDiscountsAllowedByCurrency(c.id);
+    const chequesBy = chequeCreditByCurrency("received", c.id);
+    const netUsd = invoicedUsd - returnedUsd - receiptsByCur.USD - discountsBy.USD - chequesBy.USD;
+    const netEgp = invoicedEgp - returnedEgp - receiptsByCur.EGP - discountsBy.EGP - chequesBy.EGP;
     const outstandingUsd = Math.max(0, netUsd);
     const outstandingEgp = Math.max(0, netEgp);
     const creditSurplusUsd = Math.max(0, -netUsd);
@@ -192,15 +209,19 @@ export function buildCustomerBalanceRows(): CustomerBalanceRow[] {
       receiptsUsd: receiptsByCur.USD,
       receiptsEgp: receiptsByCur.EGP,
       receiptsOnRecord,
+      discountsUsd: discountsBy.USD,
+      discountsEgp: discountsBy.EGP,
+      chequesUsd: chequesBy.USD,
+      chequesEgp: chequesBy.EGP,
       balance,
       outstandingUsd,
       outstandingEgp,
       creditSurplusUsd,
       creditSurplusEgp,
       methodNoteEn:
-        "AR outstanding = max(0, posted invoices − return credits − receipts). Credit surplus (if any) is shown separately — cash refund of surplus is not in Annex §10.3 scope (frontend-local).",
+        "AR outstanding = max(0, posted invoices − return credits − receipts − discounts allowed − received cheques not bounced). Credit surplus (if any) is shown separately — cash refund of surplus is not in Annex §10.3 scope (frontend-local).",
       methodNoteAr:
-        "المستحق = max(0، فواتير − ائتمان مرتجعات − مقبوضات). فائض الائتمان (إن وُجد) يُعرض منفصلاً — رد نقدي للفائض خارج نطاق الملحق §10.3 (محلي).",
+        "المستحق = max(0، فواتير − ائتمان مرتجعات − مقبوضات − خصم مسموح به − شيكات مستلمة غير مرتدة). فائض الائتمان (إن وُجد) يُعرض منفصلاً — رد نقدي للفائض خارج نطاق الملحق §10.3 (محلي).",
     };
   });
 }
@@ -236,6 +257,8 @@ export function buildSupplierBalanceRows(): SupplierBalanceRow[] {
     const paymentsFromVouchers = postedSupplierPayments(s.id);
     const paymentsOnRecord = s.totalPayments;
     const returnCredits = postedPurchaseReturnCreditsByCurrency(s.id);
+    const discountsEarned = postedDiscountsEarnedByCurrency(s.id);
+    const chequesIssued = chequeCreditByCurrency("issued", s.id);
     return {
       supplierId: s.id,
       code: s.code,
@@ -254,6 +277,10 @@ export function buildSupplierBalanceRows(): SupplierBalanceRow[] {
       paymentsOnRecord,
       returnCreditsUsd: returnCredits.USD,
       returnCreditsEgp: returnCredits.EGP,
+      discountsEarnedUsd: discountsEarned.USD,
+      discountsEarnedEgp: discountsEarned.EGP,
+      chequesUsd: chequesIssued.USD,
+      chequesEgp: chequesIssued.EGP,
       balance: outstandingUsd,
       methodNoteEn:
         "Balance = AP aging (invoice total − linked payments − FIFO unallocated same-currency payments). Invoice “linked outstanding” ignores unallocated FIFO. PO totals are commitments only — not payables.",

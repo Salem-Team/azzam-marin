@@ -4,9 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentType, ReactNode } from "react";
 import {
+  BookOpenText,
+  Scale,
+  Repeat,
   ArrowLeft,
   ArrowRight,
   CalendarRange,
+  ArrowLeftRight,
+  FileText,
+  BadgePercent,
   HandCoins,
   Handshake,
   Landmark,
@@ -150,6 +156,12 @@ const SECTIONS: { href: string; key: FinanceHubKey; icon: ComponentType<{ classN
   { href: "/bank-accounts", key: "fh.nav.banks", icon: Landmark },
   { href: "/receipts-payments", key: "fh.nav.vouchers", icon: Receipt },
   { href: "/expenses", key: "fh.nav.expenses", icon: HandCoins },
+  { href: "/settlement-discounts", key: "fh.nav.discounts", icon: BadgePercent },
+  { href: "/treasury-vouchers", key: "fh.nav.general", icon: ArrowLeftRight },
+  { href: "/cheques", key: "fh.nav.cheques", icon: FileText },
+  { href: "/treasury-transfers", key: "fh.nav.transfers", icon: Repeat },
+  { href: "/net-worth", key: "fh.nav.netWorth", icon: Scale },
+  { href: "/daily-journal", key: "fh.nav.journal", icon: BookOpenText },
   { href: "/customer-balances", key: "fh.nav.customers", icon: UserRoundCheck },
   { href: "/supplier-balances", key: "fh.nav.suppliers", icon: Handshake },
   { href: "/fiscal-years", key: "fh.nav.fiscal", icon: CalendarRange },

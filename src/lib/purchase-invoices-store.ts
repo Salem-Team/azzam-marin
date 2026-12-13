@@ -52,6 +52,7 @@ import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-tr
 // Cycle is safe: only called inside functions, never at module evaluation.
 import { postedPurchaseReturnsForInvoice } from "@/lib/purchase-returns-store";
 import { purchaseInvoiceApprovalAllowsPost } from "@/lib/purchase-invoice-approval";
+import { postedDiscountsForPurchaseInvoice } from "@/lib/settlement-discounts-store";
 
 export const PURCHASE_INVOICES_STORAGE_KEY =
   "azzam-marine:purchase-invoices:v1";
@@ -125,6 +126,8 @@ function normalize(raw: PurchaseInvoiceRecord): PurchaseInvoiceRecord {
     outstandingAmount: Math.max(0, Number(raw.outstandingAmount) || 0),
     postedAt: raw.postedAt ?? null,
     voidedAt: raw.voidedAt ?? null,
+    revisionOf: raw.revisionOf ?? null,
+    revisedBy: raw.revisedBy ?? null,
     createdAt: raw.createdAt || nowIso(),
     updatedAt: raw.updatedAt || nowIso(),
   };
@@ -1174,6 +1177,9 @@ export function voidPurchaseInvoice(id: string): PurchaseInvoiceRecord {
     if (postedPurchaseReturnsForInvoice(existing.id).length > 0) {
       throw new PurchaseInvoiceError("has-returns");
     }
+    if (postedDiscountsForPurchaseInvoice(existing.id).length > 0) {
+      throw new PurchaseInvoiceError("has-discounts");
+    }
     if (purchaseInvoiceActiveGoodsReceiptIds(existing).length > 0) {
       throw new PurchaseInvoiceError("goods-received");
     }
@@ -1313,3 +1319,53 @@ export function __resetPurchaseInvoicesStoreForTests(
 }
 
 registerStorageReloader(PURCHASE_INVOICES_STORAGE_KEY, reloadPurchaseInvoicesFromStorage); // AM-52
+
+/**
+ * DEC-TA3-D01 — "edit" a posted direct purchase invoice the legacy way while
+ * keeping the audit trail: void it (settlement reversed, AP reversed) and open
+ * a draft copy. Refused while goods receipts, returns, discounts or other
+ * payments depend on it — the void rules apply unchanged.
+ */
+export function revisePurchaseInvoice(id: string): PurchaseInvoiceRecord {
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = getPurchaseInvoiceById(id);
+    if (!existing) throw new PurchaseInvoiceError("not-found");
+    if (existing.status !== "posted") throw new PurchaseInvoiceError("not-posted");
+    if (existing.origin !== "direct") throw new PurchaseInvoiceError("revise-direct-only");
+    voidPurchaseInvoice(existing.id);
+    const draft = createDirectPurchaseInvoice({
+      supplierId: existing.supplierId,
+      warehouseId: existing.warehouseId,
+      supplierInvoiceNumber: existing.supplierInvoiceNumber,
+      invoiceDate: existing.invoiceDate,
+      dueDate: existing.dueDate,
+      currency: existing.currency,
+      notes: existing.notes,
+      paymentMethod: existing.paymentMethod,
+      cashboxId: existing.cashboxId ?? "",
+      bankAccountId: existing.bankAccountId ?? "",
+      settlementAmount: existing.settlementAmount != null ? String(existing.settlementAmount) : "",
+      lines: existing.lines.map((l) => ({ itemId: l.itemId, quantity: String(l.quantity), unitPrice: String(l.unitPrice) })),
+    });
+    const now = nowIso();
+    const linked = normalize({ ...draft, revisionOf: existing.id, updatedAt: now });
+    invoices = invoices.map((i) =>
+      i.id === draft.id ? linked : i.id === existing.id ? normalize({ ...i, revisedBy: draft.id, updatedAt: now }) : i,
+    );
+    persist();
+    emit();
+    try {
+      logClientActivity({
+        entityType: "purchase-invoice",
+        entityId: draft.id,
+        action: "update",
+        summaryEn: `Edit of posted ${existing.number}: voided and reopened as draft ${draft.number}`,
+        summaryAr: `تعديل فاتورة الشراء المرحّلة ${existing.number}: أُبطلت وفُتحت كمسودة ${draft.number}`,
+      });
+    } catch {
+      /* ignore */
+    }
+    return linked;
+  });
+}

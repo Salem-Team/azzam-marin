@@ -54,6 +54,7 @@ import {
   SalesReportPage,
   SalesTrendCard,
   SegmentedControl,
+  SalespersonSelect,
   WarehouseSelect,
   money,
   moneyCompact,
@@ -170,7 +171,7 @@ export function SalesReportsOverview() {
   const [search, setSearch] = useState("");
 
   const report = useMemo(
-    () => (ready ? buildSalesReport({ from: f.from, to: f.to, currency: f.currency, warehouseId: f.warehouseId || undefined }) : null),
+    () => (ready ? buildSalesReport({ from: f.from, to: f.to, currency: f.currency, warehouseId: f.warehouseId || undefined, salespersonId: f.salespersonId || undefined }) : null),
     // Store snapshots: recompute whenever any linked document changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ready, f.from, f.to, f.currency, f.warehouseId, token],
@@ -178,7 +179,7 @@ export function SalesReportsOverview() {
   const prev = useMemo(() => {
     if (!ready) return null;
     const r = previousRange(f.from, f.to);
-    return buildSalesReport({ ...r, currency: f.currency, warehouseId: f.warehouseId || undefined });
+    return buildSalesReport({ ...r, currency: f.currency, warehouseId: f.warehouseId || undefined, salespersonId: f.salespersonId || undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, f.from, f.to, f.currency, f.warehouseId, token]);
   const series = useMemo(() => (report ? salesSeriesFor(report, granularity) : []), [report, granularity]);
@@ -375,6 +376,7 @@ export function SalesReportsOverview() {
             <DateRangeFilter value={f.period} onChange={f.setPeriod} tone="onNavy" />
             <FiscalYearSelect period={f.period} onPeriod={f.setPeriod} />
             <WarehouseSelect value={f.warehouseId} onChange={f.setWarehouse} />
+          <SalespersonSelect value={f.salespersonId} onChange={f.setSalesperson} />
             <CurrencyToggle value={c} onChange={f.setCurrency} />
             <DocumentExportMenu getModel={getExportModel} disabled={!report || tabRowsCount === 0 || tab === "drafts"} disabledReason={tab === "drafts" ? draftsNotExportedTitle(locale) : undefined} compact align="end" />
             <NewOperationsMenu invoiceInitial={f.warehouseId ? { warehouseId: f.warehouseId } : undefined} />

@@ -35,6 +35,7 @@ import {
   salesInvoiceTotal,
 } from "@/lib/sales-invoices-store";
 import { listSalesReturns } from "@/lib/sales-returns-store";
+import { postedDiscountsForSalesInvoice } from "@/lib/settlement-discounts-store";
 import type { ReceiptPaymentRecord } from "@/types/finance";
 import type {
   SalesInvoiceRecord,
@@ -103,7 +104,9 @@ export interface InvoiceFinancials {
    * (oldest invoice first) — the rule AR aging, statements and the receipt cap use.
    */
   onAccountApplied: number;
-  /** total − returns − collected − onAccountApplied, floored at 0 (posted only). */
+  /** Posted discounts allowed linked to the invoice (TA3-SDS-01) — no cash. */
+  settlementDiscount: number;
+  /** total − returns − collected − settlement discounts − onAccountApplied, floored at 0 (posted only). */
   outstanding: number;
   settlement: InvoiceSettlementState;
   /** Days since invoice date (no due-date field on sales invoices). */
@@ -164,6 +167,7 @@ function financialsWith(
       returnsCredit: 0,
       collected: 0,
       onAccountApplied: 0,
+      settlementDiscount: 0,
       outstanding: 0,
       settlement: inv.status === "draft" ? "draft" : "cancelled",
     };
@@ -178,18 +182,20 @@ function financialsWith(
       .filter((v) => v.status === "posted")
       .reduce((s, v) => s + v.amount, 0),
   );
-  const linked = round2(Math.max(0, total - returnsCredit - collected));
+  const settlementDiscount = round2(postedDiscountsForSalesInvoice(inv.id).reduce((s, d) => s + d.amount, 0));
+  const linked = round2(Math.max(0, total - returnsCredit - collected - settlementDiscount));
   // EQ-14: unlinked receipts settle the oldest invoices first. Without this the
   // invoice showed more due than aging and the receipt form would accept.
+  // The FIFO figure already nets settlement discounts (TA3-SDS-01).
   const outstanding = round2(Math.min(linked, salesInvoiceEffectiveOutstanding(inv.id)));
   const onAccountApplied = round2(linked - outstanding);
   const settlement: InvoiceSettlementState =
     outstanding <= EPS
       ? "settled"
-      : collected > EPS || onAccountApplied > EPS
+      : collected + settlementDiscount > EPS || onAccountApplied > EPS
         ? "partial"
         : "unpaid";
-  return { ...base, returnsCredit, collected, onAccountApplied, outstanding, settlement };
+  return { ...base, returnsCredit, collected, settlementDiscount, onAccountApplied, outstanding, settlement };
 }
 
 export function salesInvoiceFinancials(

@@ -166,6 +166,8 @@ export interface CatalogItem {
   lastLandedImportCostId?: string | null;
   sellUsd: number;
   sellEgp: number;
+  /** DEC-TA3-D03 — optional list prices in foreign currencies (EUR / GBP / TRY). */
+  sellPrices?: Partial<Record<"EUR" | "GBP" | "TRY", number>> | null;
   targetMarginPct: number;
   exchangeRate: number;
   exchangeRateSource: ExchangeRateSourceId;

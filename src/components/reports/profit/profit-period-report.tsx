@@ -17,6 +17,7 @@ import {
   ReportHero,
   SalesReportPage,
   SegmentedControl,
+  SalespersonSelect,
   WarehouseSelect,
   periodLabel,
   periodSpan,
@@ -95,20 +96,20 @@ export function ProfitPeriodReport({ periodKey }: { periodKey: string }) {
   const prevKey = range ? shiftPeriodKey(range.key, -1) : null;
   const nextKey = range ? shiftPeriodKey(range.key, 1) : null;
   // Scope (warehouse, currency) carries over; the period itself comes from the key.
-  const scopeQuery = { warehouseId: f.warehouseId || undefined, currency: f.currency };
+  const scopeQuery = { warehouseId: f.warehouseId || undefined, salespersonId: f.salespersonId || undefined, currency: f.currency };
   const rangeQuery = range ? { ...scopeQuery, from: range.from, to: range.to } : scopeQuery;
 
   const report = useMemo(
     () =>
       ready && canSeeProfit && range
-        ? buildProfitReport({ from: range.from, to: range.to, currency: f.currency, warehouseId: f.warehouseId || undefined }, child ?? "day")
+        ? buildProfitReport({ from: range.from, to: range.to, currency: f.currency, warehouseId: f.warehouseId || undefined, salespersonId: f.salespersonId || undefined }, child ?? "day")
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ready, canSeeProfit, periodKey, f.currency, f.warehouseId, token],
   );
   const prev = useMemo(() => {
     const pr = prevKey ? parsePeriodKey(prevKey) : null;
-    return ready && canSeeProfit && pr ? buildProfitReport({ from: pr.from, to: pr.to, currency: f.currency, warehouseId: f.warehouseId || undefined }) : null;
+    return ready && canSeeProfit && pr ? buildProfitReport({ from: pr.from, to: pr.to, currency: f.currency, warehouseId: f.warehouseId || undefined, salespersonId: f.salespersonId || undefined }) : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, canSeeProfit, prevKey, f.currency, f.warehouseId, token]);
 
@@ -194,6 +195,7 @@ export function ProfitPeriodReport({ periodKey }: { periodKey: string }) {
             ) : null}
           </div>
           <WarehouseSelect value={f.warehouseId} onChange={f.setWarehouse} />
+          <SalespersonSelect value={f.salespersonId} onChange={f.setSalesperson} />
           <CurrencyToggle value={c} onChange={f.setCurrency} />
           <Link href={salesReportPeriodHref(range.key, scopeQuery)} className={cn(BANNER_LINK_CLASS, "hidden lg:inline-flex")}>
             <BarChart3 className="size-3.5" aria-hidden />

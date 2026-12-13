@@ -64,6 +64,10 @@ export interface PurchaseInvoiceRecord {
   outstandingAmount: number;
   postedAt: string | null;
   voidedAt: string | null;
+  /** DEC-TA3-D01 — draft that replaces a posted invoice ("edit posted"). */
+  revisionOf?: string | null;
+  /** Set on the voided invoice that an edit replaced. */
+  revisedBy?: string | null;
   createdAt: string;
   updatedAt: string;
 }

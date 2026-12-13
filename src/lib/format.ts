@@ -90,13 +90,24 @@ export function formatShare(value: number, locale: Locale = "en"): string {
   return `${formatted}%`;
 }
 
+/** Document-level foreign currencies (DEC-TA3-D03); books stay in USD / EGP. */
+export type ForeignCurrencyCode = "EUR" | "GBP" | "TRY";
+const FOREIGN_AR: Record<ForeignCurrencyCode, string> = { EUR: "يورو", GBP: "جنيه إسترليني", TRY: "ليرة" };
+
+function foreignLabel(formatted: string, currency: ForeignCurrencyCode, locale: Locale): string {
+  return locale === "ar" ? `${formatted} ${FOREIGN_AR[currency]}` : `${currency} ${formatted}`;
+}
+
 /** Format an amount in a named ISO currency (no silent cross-currency math). */
 export function formatMoney(
   value: number,
-  currency: "USD" | "EGP",
+  currency: "USD" | "EGP" | ForeignCurrencyCode,
   locale: Locale = "en",
 ): string {
   if (currency === "EGP") return formatEgp(value, locale);
+  if (currency !== "USD") {
+    return foreignLabel(new Intl.NumberFormat(localeTag(locale), { maximumFractionDigits: 0, numberingSystem: "latn" }).format(value), currency, locale);
+  }
   const formatted = new Intl.NumberFormat(localeTag(locale), {
     maximumFractionDigits: 0,
     numberingSystem: "latn",
@@ -112,7 +123,7 @@ export function formatMoney(
  */
 export function formatMoneyExact(
   value: number,
-  currency: "USD" | "EGP",
+  currency: "USD" | "EGP" | ForeignCurrencyCode,
   locale: Locale = "en",
 ): string {
   const cents = Math.round(value * 100);
@@ -123,6 +134,7 @@ export function formatMoneyExact(
     numberingSystem: "latn",
   }).format(cents / 100);
   if (currency === "EGP") return locale === "ar" ? `${formatted} ج.م` : `EGP ${formatted}`;
+  if (currency !== "USD") return foreignLabel(formatted, currency, locale);
   return `USD ${formatted}`;
 }
 

@@ -66,6 +66,8 @@ import { customerDetailsHref, itemDetailsHref, quotationDetailsHref, salesInvoic
 import { useSalesInvoices } from "@/lib/sales-invoices-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useWarehouses } from "@/lib/warehouses-store";
+import { salespersonName, useSalespeople } from "@/lib/salespeople-store";
+import { tsp } from "@/i18n/salespeople";
 import { useLocale } from "@/providers/locale-provider";
 import type { SalesPaymentMethod } from "@/types/sales";
 
@@ -457,6 +459,7 @@ function ConvertDialog({ row, open, onClose, onDone }: { row: QuotationRow; open
 
 function QuotationRecordInner({ quotationId }: { quotationId: string }) {
   const { locale } = useLocale();
+  const salespeopleList = useSalespeople();
   const toast = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -716,6 +719,12 @@ function QuotationRecordInner({ quotationId }: { quotationId: string }) {
                 {formatIsoDate(record.validUntil, locale)} <span className="text-[11px] font-medium text-[var(--am-text-muted)]">· {validityText(row, locale)}</span>
               </DetailRow>
               <DetailRow label={tqh(locale, "qth.d.currency")}>{record.currency}</DetailRow>
+              <DetailRow label={tqh(locale, "qth.f.salesperson")}>
+                {(() => {
+                  const sp = record.salespersonId ? salespeopleList.find((p) => p.id === record.salespersonId) : undefined;
+                  return sp ? salespersonName(sp, locale) : tsp(locale, "sp.none");
+                })()}
+              </DetailRow>
               {record.notes ? <DetailRow label={tqh(locale, "qth.d.notes")}>{record.notes}</DetailRow> : null}
               <DetailRow label={tqh(locale, "qth.d.createdAt")}>{formatDateTime(record.createdAt, locale)}</DetailRow>
               <DetailRow label={tqh(locale, "qth.d.updatedAt")}>{formatDateTime(record.updatedAt, locale)}</DetailRow>

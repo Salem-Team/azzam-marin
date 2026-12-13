@@ -1,6 +1,6 @@
 "use client";
 
-import { BellRing, Boxes, Container, Receipt, ShieldAlert, Wallet } from "lucide-react";
+import { Banknote, BellRing, Boxes, Container, Receipt, ShieldAlert, Wallet } from "lucide-react";
 
 import { StatusBadge, type StatusTone } from "@/components/dashboard/status-badge";
 import { AM_CHART_PALETTE } from "@/config/chart-palette";
@@ -26,6 +26,7 @@ export const TYPE_ICON: Record<SmartAlertType, typeof Boxes> = {
   overdue_ar: Wallet,
   due_invoice: Receipt,
   container_arrival: Container,
+  cheque_due: Banknote,
 };
 
 export const SEVERITY_COLOR: Record<SmartAlertSeverity, string> = {

@@ -13,6 +13,13 @@ import {
   cashboxDetailsHref,
   expenseDetailsHref,
   purchaseReturnDetailsHref,
+  settlementDiscountDetailsHref,
+  treasuryVoucherDetailsHref,
+  chequeDetailsHref,
+  treasuryTransferDetailsHref,
+  stockPermitDetailsHref,
+  salespersonDetailsHref,
+  netWorthSnapshotHref,
   customerDetailsHref,
   fiscalYearDetailsHref,
   goodsReceiptsHref,
@@ -94,6 +101,14 @@ const MODULE_BY_ENTITY: Record<string, AuditModule> = {
   cashbox: "finance",
   expense: "finance",
   "expense-type": "finance",
+  "settlement-discount": "finance",
+  "treasury-voucher": "finance",
+  cheque: "finance",
+  "treasury-transfer": "finance",
+  "stock-permit": "inventory",
+  salesperson: "sales",
+  "job-title": "sales",
+  "net-worth-snapshot": "finance",
   "bank-account": "finance",
   fiscal_year: "finance",
   fiscal_close: "finance",
@@ -354,6 +369,22 @@ export function auditRecordHref(entityType: string, entityId: string, ctx: Audit
       return expenseDetailsHref(id);
     case "purchase-return":
       return purchaseReturnDetailsHref(id);
+    case "settlement-discount":
+      return settlementDiscountDetailsHref(id);
+    case "treasury-voucher":
+      return treasuryVoucherDetailsHref(id);
+    case "cheque":
+      return chequeDetailsHref(id);
+    case "treasury-transfer":
+      return treasuryTransferDetailsHref(id);
+    case "stock-permit":
+      return stockPermitDetailsHref(id);
+    case "salesperson":
+      return salespersonDetailsHref(id);
+    case "job-title":
+      return "/salespeople";
+    case "net-worth-snapshot":
+      return netWorthSnapshotHref(id);
     case "bank-account":
       return bankAccountDetailsHref(id);
     case "fiscal_year":

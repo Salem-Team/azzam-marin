@@ -1,7 +1,7 @@
 # CR-HW-01 — Hardware Integrations
 
-> **Status:** PENDING APPROVAL — **do not implement without explicit sign-off**  
-> **Date:** 2026-12-06  
+> **Status:** PARTIALLY APPROVED — client asked on 2026-12-13 for direct receipt-printer and scanner connection ("اكمل ده: الطباعة … مفيش ربط مباشر بطابعة الإيصالات أو قارئ الباركود"). Browser-direct scope (§4a) implemented FE; bridge agent / network printers / label-printer drivers still pending sign-off.  
+> **Date:** 2026-12-06 · updated 2026-12-13  
 > **Blocks Annex 100%:** Yes (UI BLOCKED hardware IDs + TA-01-15 PARTIAL + QA-14)
 
 ---
@@ -51,6 +51,17 @@ ERP Web UI
 | Barcode scanner | HID keyboard wedge → focused input | Serial via bridge agent |
 | Invoice printer | Network ESC/POS (Ethernet) | USB via bridge |
 | Barcode/label printer | Network ZPL (Zebra-class) | USB SDK via bridge |
+
+## 4a. Browser-direct mode (implemented 2026-12-13, no agent)
+
+| Device | Path | Code |
+|--------|------|------|
+| Receipt printer (ESC/POS) | WebUSB or Web Serial; receipt drawn on a canvas (browser shapes Arabic / RTL) → 1-bit raster `GS v 0` + native CODE128 + cut | `src/lib/hardware/escpos.ts`, `receipt-raster.ts`, `device-transport.ts`, `direct-print.ts` |
+| Cash drawer | `ESC p` pulse through the receipt printer on cash / paid-now receipts + manual "open drawer" | `direct-print.ts` |
+| Barcode scanner | Keyboard wedge: fast burst + Enter outside text fields → scan bus; serial scanners via Web Serial | `scan-detector.ts`, `scan-bus.ts`, `providers/barcode-scanner-bridge.tsx` |
+| Setup | Settings → Hardware: mode, pair device, paper 58/80, cut, baud, live connected status, direct test receipt | `components/settings/hardware-direct.tsx`, `hardware-hub.tsx` |
+
+Limits (honest): Chrome / Edge desktop over HTTPS only; on Windows a USB printer must use the WinUSB driver for WebUSB (or use its virtual COM port with Web Serial); no network (Ethernet) printing, no print queue / health probe, no server device registry; barcode / label printer still prints through the browser dialog. Not tested against a physical printer or scanner in this repo — `hardware.test.ts` covers command bytes and scan detection only.
 
 ## 5. Components and services
 

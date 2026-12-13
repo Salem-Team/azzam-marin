@@ -124,7 +124,8 @@ describe("smart-alerts", () => {
 
   it("seeds one interim default rule per type/scope", () => {
     const rules = listAlertRules();
-    assert.equal(rules.length, 5);
+    assert.equal(rules.length, 6);
+    assert.ok(rules.some((r) => r.type === "cheque_due"), "TA3-CHQ-04 default rule");
     assert.ok(rules.every((r) => r.status === "active"));
     const apDue = rules.find((r) => r.type === "due_invoice" && r.scope === "purchase")!;
     assert.equal(apDue.leadDays, SMART_ALERT_INTERIM_THRESHOLDS.daysBeforeDue);

@@ -642,6 +642,13 @@ export function ProfitBridgeCard({
       sign: "−",
       color: "var(--am-chart-negative)",
     },
+    // TA3-SDS-04 — settlement discounts, shown only when the period has any.
+    ...(net.available && net.discountsAllowed > 0
+      ? [{ id: "dsa", label: tprh(locale, "prh.bridge.discAllowed"), value: net.discountsAllowed, sign: "−" as const, color: "var(--am-chart-negative)" }]
+      : []),
+    ...(net.available && net.discountsEarned > 0
+      ? [{ id: "dse", label: tprh(locale, "prh.bridge.discEarned"), value: net.discountsEarned, sign: "+" as const, color: "var(--am-chart-positive)" }]
+      : []),
     {
       id: "np",
       label: tprh(locale, "prh.bridge.netProfit"),

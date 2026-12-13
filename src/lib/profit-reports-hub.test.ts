@@ -161,7 +161,7 @@ describe("profit-reports-hub (TA-11-03, TA2-PFI)", () => {
       ],
     });
     // Gross profit 140 − 100 = 40; only the posted in-period 15 counts.
-    assert.deepEqual(buildProfitReport(YEAR).net, { available: true, expenses: 15, expenseCount: 1, netProfit: 25 });
+    assert.deepEqual(buildProfitReport(YEAR).net, { available: true, expenses: 15, expenseCount: 1, discountsAllowed: 0, discountsEarned: 0, netProfit: 25 });
     // Scoped views never subtract company expenses.
     assert.deepEqual(buildProfitReport({ ...YEAR, customerId: "c-1" }).net, { available: false, reason: "scoped", expenses: null });
     assert.deepEqual(buildProfitReport({ ...YEAR, categoryId: "electrical" }).net, { available: false, reason: "scoped", expenses: null });

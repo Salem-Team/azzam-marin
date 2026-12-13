@@ -253,6 +253,8 @@ export type ImportFinanceKey =
   | "pi.err.qty-exceeds-ordered"
   | "pi.err.generic"
   | "pi.err.approval-required"
+  | "pi.err.not-posted"
+  | "pi.err.revise-direct-only"
   | "pi.err.qty-below-received"
   | "pi.err.qty-exceeds-received"
   | "pi.err.received-line-removed"
@@ -261,6 +263,7 @@ export type ImportFinanceKey =
   | "pi.err.not-direct"
   | "pi.err.goods-received"
   | "pi.err.has-returns"
+  | "pi.err.has-discounts"
   | "pi.err.po-currency-mismatch"
   | "pi.err.not-commitment"
   | "ar.agingTitle"
@@ -716,6 +719,8 @@ const en: Record<ImportFinanceKey, string> = {
     "Invoice quantity cannot exceed the ordered quantity.",
   "pi.err.generic": "Could not save the purchase invoice.",
   "pi.err.approval-required": "This invoice needs approval for its current amount before it can be posted.",
+  "pi.err.not-posted": "Only posted invoices can be edited this way.",
+  "pi.err.revise-direct-only": "Only direct purchase invoices can be edited after posting.",
   "pi.err.qty-below-received": "Quantity cannot be lower than what was already received.",
   "pi.err.qty-exceeds-received": "Quantity exceeds what was received and not yet invoiced.",
   "pi.err.received-line-removed": "An item that was already received cannot be removed.",
@@ -724,6 +729,7 @@ const en: Record<ImportFinanceKey, string> = {
   "pi.err.not-direct": "Only direct invoices can be edited this way.",
   "pi.err.goods-received": "Goods were already received against this invoice. Reverse its goods receipts first, then void the invoice.",
   "pi.err.has-returns": "This invoice has posted purchase returns. Void them first.",
+  "pi.err.has-discounts": "A settlement discount is applied to this invoice. Void it first.",
   "pi.err.po-currency-mismatch": "The invoice currency must match the purchase order currency.",
   "pi.err.not-commitment": "The linked order is not a direct-invoice order.",
   "ar.agingTitle": "AR aging",
@@ -1188,6 +1194,8 @@ const ar: Record<ImportFinanceKey, string> = {
     "كمية الفاتورة لا يمكن أن تتجاوز الكمية المطلوبة في أمر الشراء.",
   "pi.err.generic": "تعذر حفظ فاتورة المشتريات.",
   "pi.err.approval-required": "تحتاج هذه الفاتورة إلى موافقة على قيمتها الحالية قبل الترحيل.",
+  "pi.err.not-posted": "التعديل بهذه الطريقة للفواتير المرحّلة فقط.",
+  "pi.err.revise-direct-only": "يمكن تعديل فواتير الشراء المباشرة فقط بعد الترحيل.",
   "pi.err.qty-below-received": "لا يمكن أن تقل الكمية عن المستلم بالفعل.",
   "pi.err.qty-exceeds-received": "الكمية أكبر من المستلم غير المفوتر.",
   "pi.err.received-line-removed": "لا يمكن حذف صنف تم استلامه بالفعل.",
@@ -1196,6 +1204,7 @@ const ar: Record<ImportFinanceKey, string> = {
   "pi.err.not-direct": "هذا التعديل متاح للفواتير المباشرة فقط.",
   "pi.err.goods-received": "تم استلام بضاعة على هذه الفاتورة. اعكس أذونات الاستلام أولاً ثم ألغِ الفاتورة.",
   "pi.err.has-returns": "على هذه الفاتورة مرتجعات مشتريات مرحّلة. ألغِها أولاً.",
+  "pi.err.has-discounts": "على هذه الفاتورة خصم سداد مرحّل. ألغِه أولاً.",
   "pi.err.po-currency-mismatch": "يجب أن تطابق عملة الفاتورة عملة أمر الشراء.",
   "pi.err.not-commitment": "الأمر المرتبط ليس أمر فاتورة مباشرة.",
   "ar.agingTitle": "أعمار ذمم العملاء",

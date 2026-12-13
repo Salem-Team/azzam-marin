@@ -107,7 +107,7 @@ export function NotificationsMenu() {
           ? "alert"
           : a.type === "container_arrival"
             ? "shipping"
-            : a.type === "overdue_ar" || a.type === "due_invoice"
+            : a.type === "overdue_ar" || a.type === "due_invoice" || a.type === "cheque_due"
               ? "finance"
               : "alert";
       return {
