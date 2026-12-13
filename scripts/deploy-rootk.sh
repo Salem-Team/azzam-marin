@@ -21,6 +21,7 @@ rsync -az --delete \
   --exclude '.next/' \
   --exclude '.local-dev/' \
   --exclude '.cursor/' \
+  --exclude '.claude/' \
   --exclude '.env' \
   --exclude '.env.local' \
   --exclude '.env.production' \
