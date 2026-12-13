@@ -312,7 +312,7 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
                   aria-label={tp(locale, "ptr.crud.edit")}
                 >
                   <Pencil className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tp(locale, "ptr.crud.edit")}</span>
+                  <span className="max-md:sr-only">{tp(locale, "ptr.crud.edit")}</span>
                 </button>
                 <button
                   type="button"
@@ -321,19 +321,19 @@ function PartnerDetailsInner({ partnerId }: { partnerId: string }) {
                   aria-label={tp(locale, "ptr.crud.delete")}
                 >
                   <Trash2 className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tp(locale, "ptr.crud.delete")}</span>
+                  <span className="max-md:sr-only">{tp(locale, "ptr.crud.delete")}</span>
                 </button>
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={toggleStatus}>
                   <Power className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tp(locale, active ? "ptr.d.deactivate" : "ptr.d.activate")}</span>
+                  <span className="max-md:sr-only">{tp(locale, active ? "ptr.d.deactivate" : "ptr.d.activate")}</span>
                 </button>
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setDialog("withdrawal")}>
                   <ArrowUpFromLine className="size-3.5" aria-hidden />
-                  <span className="hidden sm:inline">{tp(locale, "ptr.d.withdraw")}</span>
+                  <span className="max-sm:sr-only">{tp(locale, "ptr.d.withdraw")}</span>
                 </button>
                 <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setDialog("contribution")} disabled={!active}>
                   <ArrowDownToLine className="size-3.5" aria-hidden />
-                  <span className="hidden sm:inline">{tp(locale, "ptr.d.contribute")}</span>
+                  <span className="max-sm:sr-only">{tp(locale, "ptr.d.contribute")}</span>
                 </button>
               </>
             }

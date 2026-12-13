@@ -117,6 +117,13 @@ import { publishTransactionFeedback } from "@/components/ui/transaction-feedback
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { PurchaseInvoiceRecord } from "@/types/purchase-invoice";
+import { parseApprovedValue } from "@/lib/purchase-invoice-approval";
+
+/** D13: the value a stale approval request was raised for, formatted. */
+function approvedValueLabel(value: string, locale: "en" | "ar"): string {
+  const parsed = parseApprovedValue(value);
+  return parsed?.currency ? formatMoneyExact(parsed.amount, parsed.currency, locale) : value;
+}
 
 type Tab = "overview" | "lines" | "payments" | "receiving" | "activity";
 
@@ -299,6 +306,7 @@ function DetailsInner({ id }: { id: string }) {
   const derived = useMemo(() => {
     if (!invoice) return null;
     void receiptsAll;
+    void vouchers;
     void purchaseOrders;
     void approvalRules;
     void approvalRequests;
@@ -321,7 +329,7 @@ function DetailsInner({ id }: { id: string }) {
       match: evaluateInvoiceMatch(invoice),
       egp: toEgpAmount(purchaseInvoiceTotal(invoice), invoice.currency, invoice.invoiceDate),
     };
-  }, [invoice, receiptsAll, purchaseOrders, approvalRules, approvalRequests, purchaseReturns]);
+  }, [invoice, receiptsAll, purchaseOrders, approvalRules, approvalRequests, purchaseReturns, vouchers]);
 
   const breakdown = useMemo(() => {
     void vouchers;
@@ -565,7 +573,7 @@ function DetailsInner({ id }: { id: string }) {
                 {inv.status === "draft" ? (
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setEditOpen(true)} aria-label={tpi(locale, "pih.row.edit")}>
                     <FilePenLine className="size-3.5" aria-hidden />
-                    <span className="hidden sm:inline">{tpi(locale, "pih.d.edit")}</span>
+                    <span className="max-sm:sr-only">{tpi(locale, "pih.d.edit")}</span>
                   </button>
                 ) : null}
                 {inv.status === "posted" && inv.origin === "direct" ? (
@@ -577,7 +585,7 @@ function DetailsInner({ id }: { id: string }) {
                 {inv.status === "posted" ? (
                   <Link href={`/purchase-returns?create=${encodeURIComponent(inv.id)}`} className={BANNER_GHOST_BUTTON_CLASS} aria-label={tprt(locale, "prt.pi.returnGoods")}>
                     <PackageMinus className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tprt(locale, "prt.pi.returnGoods")}</span>
+                    <span className="max-md:sr-only">{tprt(locale, "prt.pi.returnGoods")}</span>
                   </Link>
                 ) : null}
                 {inv.status !== "void" &&
@@ -585,13 +593,13 @@ function DetailsInner({ id }: { id: string }) {
                 linkedReturns.length === 0 ? (
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setVoidOpen(true)} aria-label={tpi(locale, "pih.d.void")}>
                     <Ban className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tpi(locale, "pih.d.void")}</span>
+                    <span className="max-md:sr-only">{tpi(locale, "pih.d.void")}</span>
                   </button>
                 ) : null}
                 {d.canReceive ? (
                   <Link href={goodsReceiptsHref({ po: inv.purchaseOrderId })} className={BANNER_GHOST_BUTTON_CLASS}>
                     <PackageCheck className="size-3.5" aria-hidden />
-                    <span className="hidden sm:inline">{tpi(locale, "pih.d.receive")}</span>
+                    <span className="max-sm:sr-only">{tpi(locale, "pih.d.receive")}</span>
                   </Link>
                 ) : null}
                 {inv.status === "draft" && d.canPost ? (
@@ -612,7 +620,7 @@ function DetailsInner({ id }: { id: string }) {
                     {tpi(locale, "pih.d.awaitingApproval")}
                   </button>
                 ) : null}
-                {inv.status === "posted" && inv.outstandingAmount > 0.009 ? (
+                {inv.status === "posted" && d.remaining > 0.009 ? (
                   <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setPayOpen(true)}>
                     <Banknote className="size-3.5" aria-hidden />
                     {tpi(locale, "pih.d.pay")}
@@ -650,7 +658,13 @@ function DetailsInner({ id }: { id: string }) {
               <span className="min-w-0 text-[12.5px] text-[var(--am-text-primary)]">
                 <span className="font-bold">{tpi(locale, "pih.d.approval.title")}</span>
                 {" — "}
-                {approvalState === "pending"
+                {d.approval.staleApproval && d.approval.request
+                  ? tpi(
+                      locale,
+                      d.approval.request.status === "approved" ? "pih.d.approval.staleBody" : "pih.d.approval.stalePendingBody",
+                      { id: d.approval.request.id, value: approvedValueLabel(d.approval.request.proposedValue, locale) },
+                    )
+                  : approvalState === "pending"
                   ? tpi(locale, "pih.d.approval.pendingBody", { id: d.approval.request?.id ?? "" })
                   : approvalState === "rejected"
                     ? tpi(locale, "pih.d.approval.rejectedBody")
@@ -920,7 +934,7 @@ function DetailsInner({ id }: { id: string }) {
               className="h-auto"
               bodyClassName="flex flex-col p-0"
               action={
-                inv.status === "posted" && inv.outstandingAmount > 0.009 ? (
+                inv.status === "posted" && d.remaining > 0.009 ? (
                   <button type="button" className="am-btn am-btn--primary am-btn--sm am-focus-ring" onClick={() => setPayOpen(true)}>
                     <Banknote className="size-3.5" aria-hidden />
                     {tpi(locale, "pih.d.pay")}

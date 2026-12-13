@@ -671,7 +671,7 @@ function ShipmentBody({ shipment }: { shipment: ImportShipmentRecord }) {
                     aria-label={tis(locale, "shp.d.costing")}
                   >
                     <Scale className="size-3.5" aria-hidden />
-                    <span className="hidden lg:inline">{tis(locale, "shp.d.costing")}</span>
+                    <span className="max-lg:sr-only">{tis(locale, "shp.d.costing")}</span>
                   </Link>
                 ) : null}
                 {canCancel ? (
@@ -691,13 +691,13 @@ function ShipmentBody({ shipment }: { shipment: ImportShipmentRecord }) {
                 {!terminal ? (
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setEditOpen(true)}>
                     <Pencil className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tis(locale, "shp.d.edit")}</span>
+                    <span className="max-md:sr-only">{tis(locale, "shp.d.edit")}</span>
                   </button>
                 ) : null}
                 {!terminal && options.length > 0 ? (
                   <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => openStage(recommendedOption && !recommendedOption.blocked ? recommendedOption.stage : undefined)}>
                     <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
-                    <span className="hidden sm:inline">{tis(locale, "shp.d.advance")}</span>
+                    <span className="max-sm:sr-only">{tis(locale, "shp.d.advance")}</span>
                   </button>
                 ) : null}
               </>

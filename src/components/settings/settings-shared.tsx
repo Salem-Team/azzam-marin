@@ -289,12 +289,15 @@ export function Switch({
   onChange,
   label,
   disabled,
+  disabledReason,
   size = "md",
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   label: string;
   disabled?: boolean;
+  /** FE-04: why the switch is disabled (tooltip + accessible description). */
+  disabledReason?: string;
   size?: "sm" | "md";
 }) {
   const sm = size === "sm";
@@ -305,6 +308,7 @@ export function Switch({
       aria-checked={checked}
       aria-label={label}
       disabled={disabled}
+      title={disabled && disabledReason ? disabledReason : undefined}
       onClick={() => onChange(!checked)}
       className={cn(
         "am-focus-ring relative inline-flex shrink-0 items-center rounded-full am-transition-colors disabled:cursor-not-allowed disabled:opacity-60",

@@ -180,7 +180,7 @@ export function NewOperationsMenu({ invoiceInitial, customerId }: { invoiceIniti
     <>
       <button ref={triggerRef} type="button" className={BANNER_BUTTON_CLASS} aria-haspopup="menu" aria-expanded={open} onClick={toggle}>
         <Plus className="size-4" aria-hidden />
-        <span className="hidden sm:inline">{tsrh(locale, "srh.new")}</span>
+        <span className="max-sm:sr-only">{tsrh(locale, "srh.new")}</span>
         <ChevronDown className={cn("size-3.5 am-transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {coords
@@ -221,7 +221,7 @@ export function BannerEditButton({ label, onClick }: { label: string; onClick: (
   return (
     <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={onClick} aria-label={label} title={label}>
       <Pencil className="size-3.5" aria-hidden />
-      <span className="hidden md:inline">{label}</span>
+      <span className="max-md:sr-only">{label}</span>
     </button>
   );
 }

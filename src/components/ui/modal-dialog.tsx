@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/cn";
+import { useLocale } from "@/providers/locale-provider";
 
 const subscribeNoop = () => () => {};
 const getClientMounted = () => true;
@@ -95,6 +96,9 @@ export function ModalDialog({
 }: ModalDialogProps) {
   const titleId = useId();
   const instanceId = useId();
+  // A11Y-01: the header X is the dialog's only visible close control; name it in the UI language.
+  const { locale } = useLocale();
+  const closeLabel = locale === "ar" ? "إغلاق" : "Close";
   const panelRef = useRef<HTMLDivElement>(null);
   const mounted = useSyncExternalStore(
     subscribeNoop,
@@ -222,7 +226,8 @@ export function ModalDialog({
       <button
         type="button"
         className="absolute inset-0 bg-[color-mix(in_srgb,var(--am-navy-950)_40%,transparent)] backdrop-blur-[1px] am-transition-colors"
-        aria-label="Close"
+        aria-hidden
+        tabIndex={-1}
         onClick={requestClose}
       />
       <div
@@ -263,6 +268,8 @@ export function ModalDialog({
               type="button"
               onClick={requestClose}
               className="am-touch-target am-focus-ring absolute end-3 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-[var(--am-radius-md)] text-white/85 hover:bg-white/12 hover:text-white sm:end-4"
+              aria-label={closeLabel}
+              title={closeLabel}
             >
               <X className="size-4" aria-hidden />
             </button>
@@ -279,6 +286,8 @@ export function ModalDialog({
               type="button"
               onClick={requestClose}
               className="am-touch-target am-focus-ring absolute end-3 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-[var(--am-radius-md)] text-[var(--am-text-secondary)] hover:bg-[var(--am-surface-page)] sm:end-4"
+              aria-label={closeLabel}
+              title={closeLabel}
             >
               <X className="size-4" aria-hidden />
             </button>

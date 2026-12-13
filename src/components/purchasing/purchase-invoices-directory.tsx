@@ -112,6 +112,7 @@ import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { PurchaseInvoiceRecord } from "@/types/purchase-invoice";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 /* ─────────────────────────── Shared helpers ─────────────────────────── */
 
@@ -1307,21 +1308,21 @@ function Inner() {
                 <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tpi(locale, "pih.import")}>
                   <Upload className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tpi(locale, "pih.import")}</span>
+                  <span className="max-md:sr-only">{tpi(locale, "pih.import")}</span>
                 </button>
                 <button
                   type="button"
                   className={BANNER_GHOST_BUTTON_CLASS}
                   onClick={exportCsv}
-                  disabled={filtered.length === 0}
+                  disabled={filtered.length === 0} title={(filtered.length === 0) ? nothingToExportTitle(locale) : undefined}
                   aria-label={tpi(locale, "pih.export")}
                 >
                   <Download className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tpi(locale, "pih.export")}</span>
+                  <span className="max-md:sr-only">{tpi(locale, "pih.export")}</span>
                 </button>
                 <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => openCreate("direct")}>
                   <Plus className="size-4" aria-hidden />
-                  <span className="hidden sm:inline">{tpi(locale, "pih.add")}</span>
+                  <span className="max-sm:sr-only">{tpi(locale, "pih.add")}</span>
                 </button>
               </>
             }

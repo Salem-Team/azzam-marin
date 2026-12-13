@@ -66,6 +66,7 @@ import {
 } from "./sales-report-shared";
 import { DraftInvoicesTable, NewOperationsMenu } from "./sales-report-actions";
 import { customerColumns, customerLabel, itemColumns, ShareCell } from "./sales-report-tables";
+import { draftsNotExportedTitle } from "@/i18n/ui-reasons";
 
 type DetailTab = "period" | "customer" | "item" | "warehouse" | "drafts";
 
@@ -377,7 +378,7 @@ export function SalesReportsOverview() {
             <WarehouseSelect value={f.warehouseId} onChange={f.setWarehouse} />
           <SalespersonSelect value={f.salespersonId} onChange={f.setSalesperson} />
             <CurrencyToggle value={c} onChange={f.setCurrency} />
-            <DocumentExportMenu getModel={getExportModel} disabled={!report || tabRowsCount === 0 || tab === "drafts"} compact align="end" />
+            <DocumentExportMenu getModel={getExportModel} disabled={!report || tabRowsCount === 0 || tab === "drafts"} disabledReason={tab === "drafts" ? draftsNotExportedTitle(locale) : undefined} compact align="end" />
             <NewOperationsMenu invoiceInitial={f.warehouseId ? { warehouseId: f.warehouseId } : undefined} />
           </>
         }

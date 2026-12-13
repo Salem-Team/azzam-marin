@@ -7,8 +7,10 @@ import {
   generatePrefixedId,
   getBrowserLocalStorage,
   loadJsonRecords,
+  loadStoredObject,
   nowIso,
   saveJsonRecords,
+  saveStoredObject,
 } from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import type {
@@ -105,24 +107,15 @@ function normalizeUser(raw: SettingsUserRecord): SettingsUserRecord {
 
 function persist() {
   saveJsonRecords(STORAGE_KEY, users, normalizeUser);
-  try {
-    getBrowserLocalStorage()?.setItem(META_KEY, JSON.stringify(syncMeta));
-  } catch {
-    /* ignore */
-  }
+  saveStoredObject(META_KEY, syncMeta);
 }
 
 function loadMeta() {
-  const storage = getBrowserLocalStorage();
-  if (!storage) return;
-  try {
-    const raw = storage.getItem(META_KEY);
-    if (!raw) return;
-    const parsed = JSON.parse(raw) as UserSyncMetadata;
-    if (parsed?.schemaVersion === 1) syncMeta = parsed;
-  } catch {
-    /* ignore */
-  }
+  // DI-N1: guarded load (an unreadable payload is kept aside, not overwritten).
+  const meta = loadStoredObject(META_KEY, (v): UserSyncMetadata | null =>
+    (v as UserSyncMetadata | null)?.schemaVersion === 1 ? (v as UserSyncMetadata) : null,
+  );
+  if (meta) syncMeta = meta;
 }
 
 export function hydrateUsersSettings(): void {

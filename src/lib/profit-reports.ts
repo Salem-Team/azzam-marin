@@ -28,6 +28,7 @@ import {
   listSalesReturns,
   salesReturnFinancialCredit,
 } from "@/lib/sales-returns-store";
+import { returnFxDate } from "@/lib/return-fx";
 
 /**
  * COGS estimates are USD. Normalize document amounts to USD so mixed-currency
@@ -150,7 +151,7 @@ export function buildProfitReport(period?: DateRangeValue): ProfitReportRow[] {
       const revenueUsd = amountToUsd(
         rawRevenue,
         creditCurrency,
-        ret.returnDate,
+        returnFxDate(ret, inv),
       );
       let estimatedCost = 0;
       let basis: ProfitCostBasis = "missing";

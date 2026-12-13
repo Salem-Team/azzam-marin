@@ -422,12 +422,25 @@ export function postSalesReturn(id: string): SalesReturnRecord {
         credit != null
           ? `${credit.amount} ${credit.currency}`
           : "0";
+      // EQ-27: say what actually moved; damaged / quarantine lines are not restocked.
+      const restocked = posted.lines
+        .filter((l) => l.condition === "sellable")
+        .reduce((s, l) => s + l.quantity, 0);
+      const notRestocked = posted.lines.reduce((s, l) => s + l.quantity, 0) - restocked;
+      const stockEn =
+        restocked > 0
+          ? `${restocked} sellable restocked${notRestocked > 0 ? `, ${notRestocked} not restocked` : ""}`
+          : `nothing restocked (${notRestocked} damaged / quarantine)`;
+      const stockAr =
+        restocked > 0
+          ? `إعادة تخزين ${restocked} قابلة للبيع${notRestocked > 0 ? `، و${notRestocked} لم تُعد للمخزون` : ""}`
+          : `لم يُعد شيء للمخزون (${notRestocked} تالف / حجر)`;
       logClientActivity({
         entityType: "sales-return",
         entityId: posted.id,
         action: "post",
-        summaryEn: `Posted sales return ${posted.number} — sellable restocked; AR credit ${creditLabel}`,
-        summaryAr: `ترحيل مرتجع بيع ${posted.number} — إعادة تخزين القابل للبيع؛ أثر مالي ${creditLabel}`,
+        summaryEn: `Posted sales return ${posted.number} — ${stockEn}; AR credit ${creditLabel}`,
+        summaryAr: `ترحيل مرتجع بيع ${posted.number} — ${stockAr}؛ أثر مالي ${creditLabel}`,
         detailAfter: JSON.stringify({
           financialCreditAmount: posted.financialCreditAmount,
           financialCurrency: posted.financialCurrency,

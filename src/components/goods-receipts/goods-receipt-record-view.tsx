@@ -90,7 +90,8 @@ function FlowNode({ icon: Icon, label, title, sub, href, linkLabel, tone }: { ic
         </span>
         <div className="min-w-0 flex-1">
           <div className="truncate text-[13px] font-bold text-[var(--am-text-primary)]">{title}</div>
-          {sub ? <div className="truncate text-[11px] text-[var(--am-text-muted)]">{sub}</div> : null}
+          {/* FE-18: the sub line carries a date, so it wraps instead of truncating. */}
+          {sub ? <div className="text-pretty break-words text-[11px] leading-snug text-[var(--am-text-muted)]">{sub}</div> : null}
         </div>
       </div>
       {href && linkLabel ? (
@@ -566,28 +567,28 @@ function GoodsReceiptRecordInner({ receiptId }: { receiptId: string }) {
             <>
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={copyNumber} aria-label={tgr(locale, "grh.d.copy")}>
                 <Copy className="size-3.5" aria-hidden />
-                <span className="hidden lg:inline">{tgr(locale, "grh.d.copy")}</span>
+                <span className="max-lg:sr-only">{tgr(locale, "grh.d.copy")}</span>
               </button>
               {!reversed ? (
                 <>
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setEditOpen(true)} aria-label={tgr(locale, "grh.d.edit")}>
                     <PencilLine className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tgr(locale, "grh.d.edit")}</span>
+                    <span className="max-md:sr-only">{tgr(locale, "grh.d.edit")}</span>
                   </button>
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setReverseOpen(true)} aria-label={tgr(locale, "grh.d.reverse")}>
                     <RotateCcw className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tgr(locale, "grh.d.reverse")}</span>
+                    <span className="max-md:sr-only">{tgr(locale, "grh.d.reverse")}</span>
                   </button>
                 </>
               ) : null}
               <Link href={invoiceHref} className={BANNER_GHOST_BUTTON_CLASS}>
                 <ReceiptText className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tgr(locale, doc.source.kind === "invoice" ? "grh.d.openInvoice" : "grh.d.createInvoice")}</span>
+                <span className="max-md:sr-only">{tgr(locale, doc.source.kind === "invoice" ? "grh.d.openInvoice" : "grh.d.createInvoice")}</span>
               </Link>
               {canReceiveMore ? (
                 <Link href={`/goods-receipts?po=${encodeURIComponent(receipt.purchaseOrderId)}`} className={BANNER_BUTTON_CLASS}>
                   <PackageCheck className="size-4" aria-hidden />
-                  <span className="hidden sm:inline">{tgr(locale, "grh.d.receiveMore")}</span>
+                  <span className="max-sm:sr-only">{tgr(locale, "grh.d.receiveMore")}</span>
                 </Link>
               ) : null}
             </>

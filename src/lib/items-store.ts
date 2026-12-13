@@ -519,6 +519,29 @@ export function appendItemActivityEntry(
   return next;
 }
 
+/**
+ * Item fields whose old / new values go into the audit log. Cost, landed cost
+ * and target margin are left out: cost is hidden from some roles (cost
+ * visibility, AM-23), and the audit log is not filtered by role.
+ */
+const AUDITED_ITEM_FIELDS = [
+  "itemCode", "nameEn", "nameAr", "descriptionEn", "descriptionAr", "itemType",
+  "mainCategory", "subCategoryEn", "subCategoryAr", "manufacturer", "countryCode",
+  "oemNumber", "partNumber", "relatedEngineType", "unitOfMeasure", "barcode",
+  "serialTracked", "sellUsd", "sellEgp", "exchangeRate", "excludeFromFxReprice",
+  "status", "minStock",
+] as const satisfies readonly (keyof CatalogItem)[];
+
+type AuditedItemField = (typeof AUDITED_ITEM_FIELDS)[number];
+
+function changedAuditFields(before: CatalogItem, after: CatalogItem): AuditedItemField[] {
+  return AUDITED_ITEM_FIELDS.filter((f) => (before[f] ?? null) !== (after[f] ?? null));
+}
+
+function auditSnapshot(item: CatalogItem, fields: readonly AuditedItemField[]): string {
+  return JSON.stringify(Object.fromEntries(fields.map((f) => [f, item[f] ?? null])));
+}
+
 export function updateItem(
   id: string,
   values: ItemFormValues,
@@ -539,6 +562,17 @@ export function updateItem(
     assertPersistOk();
   }
   emit();
+  // F16: Annex §34 "add or edit item", with old / new values of the fields that changed.
+  const changed = changedAuditFields(existing, next);
+  logClientActivity({
+    entityType: "item",
+    entityId: id,
+    action: "update",
+    summaryEn: `Updated item ${next.itemCode}`,
+    summaryAr: `تم تعديل الصنف ${next.itemCode}`,
+    detailBefore: changed.length ? auditSnapshot(existing, changed) : null,
+    detailAfter: changed.length ? auditSnapshot(next, changed) : null,
+  });
   for (const hook of afterItemUpdateHooks) {
     try {
       hook(next);
@@ -816,6 +850,8 @@ export function applyItemLandedCostFromImport(input: {
   itemId: string;
   landedUnitCostUsd: number;
   shipmentId: string;
+  /** Human shipment number (SHP-…) for history/activity text; falls back to the id. */
+  shipmentNumber?: string;
   importCostId: string;
   originalUnitCostUsd: number;
 }): CatalogItem {
@@ -823,6 +859,9 @@ export function applyItemLandedCostFromImport(input: {
   const existing = getItemById(input.itemId);
   if (!existing) throw new Error("item-not-found");
   const landed = Math.max(0, Number(input.landedUnitCostUsd) || 0);
+  // EQ-35/36: users read "7.6667 USD … SHP-0001", not "7.666666666666666 … ish-0001".
+  const landedText = landed.toFixed(4);
+  const shipmentLabel = input.shipmentNumber?.trim() || input.shipmentId;
   const today = activityTimestampIso();
   const entry: ItemPriceHistoryEntry = {
     id: `ph-landed-${Date.now().toString(36)}`,
@@ -834,8 +873,8 @@ export function applyItemLandedCostFromImport(input: {
     targetMarginPct: existing.targetMarginPct,
     exchangeRate: existing.exchangeRate,
     exchangeRateSource: existing.exchangeRateSource,
-    reasonEn: `Import landed cost ${landed.toFixed(4)} USD (purchase ${input.originalUnitCostUsd}; shipment ${input.shipmentId})`,
-    reasonAr: `تكلفة استيراد نهائية ${landed.toFixed(4)} USD (شراء ${input.originalUnitCostUsd}؛ شحنة ${input.shipmentId})`,
+    reasonEn: `Import landed cost ${landedText} USD (purchase ${input.originalUnitCostUsd}; shipment ${shipmentLabel})`,
+    reasonAr: `تكلفة استيراد نهائية ${landedText} USD (شراء ${input.originalUnitCostUsd}؛ شحنة ${shipmentLabel})`,
   };
   const next = normalizeCatalogItem({
     ...existing,
@@ -846,8 +885,8 @@ export function applyItemLandedCostFromImport(input: {
     priceHistory: [entry, ...(existing.priceHistory ?? [])].slice(0, 50),
     activity: pushActivity(existing.activity ?? [], {
       action: "price",
-      summaryEn: `Landed cost recorded from import (${landed} USD)`,
-      summaryAr: `تسجيل تكلفة الاستيراد النهائية (${landed} دولار)`,
+      summaryEn: `Landed cost recorded from import ${shipmentLabel} (${landedText} USD)`,
+      summaryAr: `تسجيل تكلفة الاستيراد النهائية من ${shipmentLabel} (${landedText} دولار)`,
     }),
     updatedAt: today,
   });
@@ -862,6 +901,43 @@ export function applyItemLandedCostFromImport(input: {
     }
   }
   return next;
+}
+
+/**
+ * The catalog EGP sell price an FX sync would write for `item`, or null when the
+ * sync leaves it alone. One rule for the sync and its preview (EQ-44).
+ */
+function fxSyncedSellEgp(
+  item: CatalogItem,
+  fx: number,
+  idFilter: ReadonlySet<string> | null,
+): number | null {
+  if (item.excludeFromFxReprice) return null;
+  if (idFilter && !idFilter.has(item.id)) return null;
+  if (item.status !== "active") return null;
+  // EGP-only items (no USD sell) keep their own EGP price — USD 0 × FX wiped it (NEW-BLA-02).
+  if (!(item.sellUsd > 0)) return null;
+  const sellEgp = Math.round(item.sellUsd * fx * 100) / 100;
+  if (item.sellEgp === sellEgp && item.exchangeRate === fx && item.exchangeRateSource === "manual") {
+    return null;
+  }
+  return sellEgp;
+}
+
+/**
+ * Dry run of `syncCatalogSellEgpFromApprovedFx`: how many catalog EGP sell
+ * prices it would change. The FX confirm dialog showed only price-list lines
+ * ("1 will change") while confirming also rewrote every catalog EGP price (EQ-44).
+ */
+export function countCatalogSellEgpFxChanges(input: {
+  itemIds?: readonly string[];
+  egpPerUsd: number;
+}): number {
+  ensureHydrated();
+  const fx = Number(input.egpPerUsd);
+  if (!Number.isFinite(fx) || fx <= 0) return 0;
+  const idFilter = input.itemIds?.length ? new Set(input.itemIds) : null;
+  return items.filter((item) => fxSyncedSellEgp(item, fx, idFilter) != null).length;
 }
 
 /**
@@ -883,19 +959,8 @@ export function syncCatalogSellEgpFromApprovedFx(input: {
   let changed = 0;
   const previous = items;
   items = items.map((item) => {
-    if (item.excludeFromFxReprice) return cloneItem(item);
-    if (idFilter && !idFilter.has(item.id)) return cloneItem(item);
-    if (item.status !== "active") return cloneItem(item);
-    // EGP-only items (no USD sell) keep their own EGP price — USD 0 × FX wiped it (NEW-BLA-02).
-    if (!(item.sellUsd > 0)) return cloneItem(item);
-    const sellEgp = Math.round(item.sellUsd * fx * 100) / 100;
-    if (
-      item.sellEgp === sellEgp &&
-      item.exchangeRate === fx &&
-      item.exchangeRateSource === "manual"
-    ) {
-      return cloneItem(item);
-    }
+    const sellEgp = fxSyncedSellEgp(item, fx, idFilter);
+    if (sellEgp == null) return cloneItem(item);
     changed += 1;
     const entry: ItemPriceHistoryEntry = {
       id: `ph-fx-${Date.now().toString(36)}-${changed}`,

@@ -6,35 +6,33 @@
 import { apAgingBucket, type ApAgingBucket } from "@/lib/accounts-payable";
 import {
   createApprovalRequest,
-  listApprovalRequests,
   rulesRequiringApproval,
 } from "@/lib/approvals-store";
 import { todayIsoDate } from "@/lib/browser-entity-store";
-import { convertUsdToEgp } from "@/lib/exchange-rates-store";
+import {
+  purchaseInvoiceApprovalAllowsPost,
+  resolvePurchaseInvoiceApproval,
+  toEgpAmount,
+  type PurchaseInvoiceApproval,
+} from "@/lib/purchase-invoice-approval";
 import { listGoodsReceipts } from "@/lib/goods-receipts-store";
 import { getPurchaseOrderById } from "@/lib/purchase-orders-store";
 import { postedPurchaseReturnsForInvoice } from "@/lib/purchase-returns-store";
 import {
+  getPurchaseInvoiceById,
   purchaseInvoiceOutstandingReceiveQty,
   purchaseInvoiceTotal,
 } from "@/lib/purchase-invoices-store";
+import { purchaseInvoiceEffectiveOutstanding } from "@/lib/receipts-payments-store";
 import { getSupplierById } from "@/lib/suppliers-store";
-import type {
-  ApprovalRequestRecord,
-  ApprovalRuleRecord,
-} from "@/types/approval-workflow";
+import type { ApprovalRequestRecord } from "@/types/approval-workflow";
 import type { PurchaseInvoiceRecord } from "@/types/purchase-invoice";
 
 const EPS = 0.009;
 
 export type PiPaymentState = "draft" | "unpaid" | "partial" | "paid" | "void";
 export type PiReceiveState = "na" | "pending" | "partial" | "done";
-export type PiApprovalState =
-  | "not_required"
-  | "required"
-  | "pending"
-  | "approved"
-  | "rejected";
+export type { PiApprovalState, PurchaseInvoiceApproval } from "@/lib/purchase-invoice-approval";
 
 export const PI_PAYMENT_STATES: readonly PiPaymentState[] = [
   "draft",
@@ -74,11 +72,25 @@ export function purchaseInvoicePaidAmount(inv: PurchaseInvoiceRecord): number {
   return round2(Math.max(0, purchaseInvoiceTotal(inv) - inv.outstandingAmount - purchaseInvoiceReturnCredit(inv)));
 }
 
-/** Remaining payable: posted → live outstanding; draft → full total; void → 0. */
+/**
+ * EQ-17: what is still payable on a posted invoice — linked outstanding less its
+ * FIFO share of the supplier's unlinked payments (TA-10-04-02), the figure AP
+ * aging, supplier balances and the payment cap already use.
+ */
+function postedRemaining(inv: PurchaseInvoiceRecord): number {
+  const linked = Math.max(0, inv.outstandingAmount);
+  if (linked <= EPS) return 0;
+  // FIFO needs the supplier's posted invoices from the store; a record the store
+  // does not hold as posted has no FIFO context, so its linked figure stands.
+  if (getPurchaseInvoiceById(inv.id)?.status !== "posted") return round2(linked);
+  return round2(Math.min(linked, purchaseInvoiceEffectiveOutstanding(inv.id)));
+}
+
+/** Remaining payable: posted → FIFO-aware outstanding; draft → full total; void → 0. */
 export function purchaseInvoiceRemaining(inv: PurchaseInvoiceRecord): number {
   if (inv.status === "void") return 0;
   if (inv.status === "draft") return purchaseInvoiceTotal(inv);
-  return round2(Math.max(0, inv.outstandingAmount));
+  return postedRemaining(inv);
 }
 
 export function purchaseInvoicePaymentState(
@@ -87,8 +99,9 @@ export function purchaseInvoicePaymentState(
   if (inv.status === "void") return "void";
   if (inv.status === "draft") return "draft";
   const total = purchaseInvoiceTotal(inv);
-  if (inv.outstandingAmount <= EPS) return "paid";
-  if (inv.outstandingAmount + EPS < total) return "partial";
+  const remaining = postedRemaining(inv);
+  if (remaining <= EPS) return "paid";
+  if (remaining + EPS < total) return "partial";
   return "unpaid";
 }
 
@@ -129,19 +142,12 @@ export function purchaseInvoiceOverdueDays(
   inv: PurchaseInvoiceRecord,
   asOf = todayIsoDate(),
 ): number | null {
-  if (inv.status !== "posted" || inv.outstandingAmount <= EPS) return null;
+  if (inv.status !== "posted" || postedRemaining(inv) <= EPS) return null;
   if (!inv.dueDate) return null;
   return daysBetween(inv.dueDate, asOf);
 }
 
-export function toEgpAmount(
-  amount: number,
-  currency: "USD" | "EGP",
-  asOf?: string,
-): number | null {
-  if (currency === "EGP") return amount;
-  return convertUsdToEgp(amount, asOf);
-}
+export { toEgpAmount };
 
 export function goodsReceiptsForInvoice(inv: PurchaseInvoiceRecord) {
   return listGoodsReceipts()
@@ -155,63 +161,14 @@ export function goodsReceiptsForInvoice(inv: PurchaseInvoiceRecord) {
 
 /* ─────────────────────────── Approval (TA2-APW) ─────────────────────────── */
 
-export interface PurchaseInvoiceApproval {
-  state: PiApprovalState;
-  rule: ApprovalRuleRecord | null;
-  request: ApprovalRequestRecord | null;
-  amountEgp: number | null;
+/** TA2-APW state for an invoice; logic lives in `purchase-invoice-approval.ts` (shared with the store). */
+export function purchaseInvoiceApproval(inv: PurchaseInvoiceRecord): PurchaseInvoiceApproval {
+  return resolvePurchaseInvoiceApproval(inv, purchaseInvoiceTotal(inv));
 }
 
-/**
- * Active `purchase_invoice_above_threshold` rules gate posting of a draft
- * (Annex 02 §8 example: purchase invoice above 100,000 EGP → owner approval).
- * Thresholds are in EGP; a USD invoice without a dated FX rate is treated as
- * requiring approval when any thresholded rule is active.
- */
-export function purchaseInvoiceApproval(
-  inv: PurchaseInvoiceRecord,
-): PurchaseInvoiceApproval {
-  const total = purchaseInvoiceTotal(inv);
-  const amountEgp = toEgpAmount(total, inv.currency, inv.invoiceDate);
-  const request =
-    [...listApprovalRequests()]
-      .filter((r) => r.entityType === "purchase-invoice" && r.entityId === inv.id)
-      .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))[0] ?? null;
-
-  const rules =
-    amountEgp == null
-      ? rulesRequiringApproval("purchase_invoice_above_threshold", {})
-      : rulesRequiringApproval("purchase_invoice_above_threshold", {
-          proposedNumeric: amountEgp,
-        });
-  const rule =
-    [...rules].sort((a, b) => (b.threshold ?? 0) - (a.threshold ?? 0))[0] ??
-    null;
-
-  if (inv.status !== "draft") {
-    return {
-      state: request?.status === "approved" ? "approved" : "not_required",
-      rule,
-      request,
-      amountEgp,
-    };
-  }
-  if (!rule) return { state: "not_required", rule: null, request, amountEgp };
-  if (!request || request.status === "cancelled") {
-    return { state: "required", rule, request, amountEgp };
-  }
-  if (request.status === "approved") return { state: "approved", rule, request, amountEgp };
-  if (request.status === "rejected" || request.status === "returned_for_modification") {
-    return { state: "rejected", rule, request, amountEgp };
-  }
-  return { state: "pending", rule, request, amountEgp };
-}
-
-/** Posting is allowed for drafts that need no approval or are approved. */
+/** Posting is allowed for drafts that need no approval or are approved (for their current value). */
 export function purchaseInvoiceCanPost(inv: PurchaseInvoiceRecord): boolean {
-  if (inv.status !== "draft") return false;
-  const { state } = purchaseInvoiceApproval(inv);
-  return state === "not_required" || state === "approved";
+  return purchaseInvoiceApprovalAllowsPost(inv, purchaseInvoiceTotal(inv));
 }
 
 export function submitPurchaseInvoiceForApproval(
@@ -398,8 +355,9 @@ export function buildPurchaseInvoicesDashboard(
   let overdueCount = 0;
   let dueSoonCount = 0;
   for (const inv of invoices) {
-    if (inv.status !== "posted" || inv.outstandingAmount <= EPS) continue;
-    const remaining = inv.outstandingAmount;
+    if (inv.status !== "posted") continue;
+    const remaining = postedRemaining(inv);
+    if (remaining <= EPS) continue;
     const remainingEgp = egp(remaining, inv, asOf);
     outstandingEgp += remainingEgp;
     const b = aging.get(apAgingBucket(inv.dueDate, asOf))!;

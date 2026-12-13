@@ -80,7 +80,7 @@ import { cn } from "@/lib/cn";
 import { canViewCostClass } from "@/lib/cost-visibility";
 import type { DocumentExportModel } from "@/lib/document-export-model";
 import { useExchangeRates } from "@/lib/exchange-rates-store";
-import { formatCount, formatIsoDate, formatMoney, maskAccountNumber } from "@/lib/format";
+import { formatCount, formatIsoDate, formatMoneyExact, maskAccountNumber } from "@/lib/format";
 import { useItemSupplierLinks } from "@/lib/item-suppliers-store";
 import { useItems } from "@/lib/items-store";
 import { usePurchaseInvoices } from "@/lib/purchase-invoices-store";
@@ -446,7 +446,7 @@ function RecentCard({ profile }: { profile: SupplierProfile }) {
                   </span>
                   <span className="shrink-0 text-[12.5px] font-extrabold tabular-nums" style={{ color: t.color }} dir="ltr">
                     {t.sign}
-                    {formatMoney(r.amount, r.currency, locale)}
+                    {formatMoneyExact(r.amount, r.currency, locale)}
                   </span>
                 </Link>
               </li>
@@ -482,7 +482,7 @@ function OpenOrdersCard({ profile }: { profile: SupplierProfile }) {
                     </span>
                   </span>
                   <span className="shrink-0 text-[12px] font-extrabold tabular-nums text-[var(--am-blue-700)]" dir="ltr">
-                    {formatMoney(o.openValue, o.currency, locale)}
+                    {formatMoneyExact(o.openValue, o.currency, locale)}
                   </span>
                 </span>
                 <span className="mt-1.5 flex items-center gap-2">
@@ -748,13 +748,13 @@ function InvoicesTab({ profile, active }: { profile: SupplierProfile; active: bo
                       {formatIsoDate(i.dueDate, locale)}
                     </td>
                     <td className={cn(NUM, "font-semibold", posted && "text-[var(--am-text-primary)]")} dir="ltr">
-                      {formatMoney(i.total, i.currency, locale)}
+                      {formatMoneyExact(i.total, i.currency, locale)}
                     </td>
                     <td className={cn(NUM, posted ? "text-[var(--am-success-600)]" : "")} dir="ltr">
-                      {posted && i.paid > 0 ? formatMoney(i.paid, i.currency, locale) : "—"}
+                      {posted && i.paid > 0 ? formatMoneyExact(i.paid, i.currency, locale) : "—"}
                     </td>
                     <td className={cn(NUM, "font-bold", i.outstanding > 0 ? "text-[var(--am-blue-700)]" : "text-[var(--am-text-muted)]")} dir="ltr">
-                      {posted ? formatMoney(i.outstanding, i.currency, locale) : "—"}
+                      {posted ? formatMoneyExact(i.outstanding, i.currency, locale) : "—"}
                     </td>
                     <td className={TD}>
                       <InvoiceStatusCell i={i} />
@@ -830,7 +830,7 @@ function PaymentsTab({ profile, supplierId }: { profile: SupplierProfile; suppli
                   </span>
                 </td>
                 <td className={cn(NUM, "font-bold text-[var(--am-success-600)]")} dir="ltr">
-                  {formatMoney(v.amount, v.currency, locale)}
+                  {formatMoneyExact(v.amount, v.currency, locale)}
                 </td>
               </tr>
             ))}
@@ -903,7 +903,7 @@ function StatementTab({
             ref: "",
             purchases: "",
             payments: "",
-            balance: formatMoney(s.opening, s.currency, locale),
+            balance: formatMoneyExact(s.opening, s.currency, locale),
           },
         },
         ...s.entries.map((e) => ({
@@ -911,9 +911,9 @@ function StatementTab({
             date: formatIsoDate(e.date, locale),
             doc: `${tsh(locale, `sh.kind.${e.kind}` as SuppliersHubKey)} ${e.number}`,
             ref: e.refNumber ?? "",
-            purchases: e.purchases ? formatMoney(e.purchases, s.currency, locale) : "",
-            payments: e.payments ? formatMoney(e.payments, s.currency, locale) : "",
-            balance: formatMoney(e.balance, s.currency, locale),
+            purchases: e.purchases ? formatMoneyExact(e.purchases, s.currency, locale) : "",
+            payments: e.payments ? formatMoneyExact(e.payments, s.currency, locale) : "",
+            balance: formatMoneyExact(e.balance, s.currency, locale),
           },
         })),
         {
@@ -921,13 +921,13 @@ function StatementTab({
             date: "",
             doc: `${tsh(locale, "sh.d.stmt.closing")} (${s.currency})`,
             ref: "",
-            purchases: formatMoney(s.purchases, s.currency, locale),
-            payments: formatMoney(s.payments, s.currency, locale),
-            balance: formatMoney(s.closing, s.currency, locale),
+            purchases: formatMoneyExact(s.purchases, s.currency, locale),
+            payments: formatMoneyExact(s.payments, s.currency, locale),
+            balance: formatMoneyExact(s.closing, s.currency, locale),
           },
         },
       ]),
-      totals: statements.map((s) => ({ label: `${tsh(locale, "sh.d.stmt.closing")} ${s.currency}`, value: formatMoney(s.closing, s.currency, locale) })),
+      totals: statements.map((s) => ({ label: `${tsh(locale, "sh.d.stmt.closing")} ${s.currency}`, value: formatMoneyExact(s.closing, s.currency, locale) })),
       fileStem: `supplier-statement-${supplier.code}-${to}`,
     };
   }
@@ -966,7 +966,7 @@ function StatementTab({
                         {tsh(locale, k)} · {s.currency}
                       </p>
                       <p className={cn("text-[15px] font-extrabold tabular-nums", cls || "text-[var(--am-text-primary)]")} dir="ltr">
-                        {formatMoney(v, s.currency, locale)}
+                        {formatMoneyExact(v, s.currency, locale)}
                       </p>
                     </div>
                   ))}
@@ -989,7 +989,7 @@ function StatementTab({
                         {tsh(locale, "sh.d.stmt.opening")}
                       </td>
                       <td className={NUM} dir="ltr">
-                        {formatMoney(s.opening, s.currency, locale)}
+                        {formatMoneyExact(s.opening, s.currency, locale)}
                       </td>
                     </tr>
                     {s.entries.length === 0 ? (
@@ -1026,13 +1026,13 @@ function StatementTab({
                             {e.refNumber ?? (e.kind === "payment" ? tsh(locale, "sh.d.unallocated") : "—")}
                           </td>
                           <td className={NUM} dir="ltr">
-                            {e.purchases ? formatMoney(e.purchases, s.currency, locale) : "—"}
+                            {e.purchases ? formatMoneyExact(e.purchases, s.currency, locale) : "—"}
                           </td>
                           <td className={cn(NUM, "text-[var(--am-success-600)]")} dir="ltr">
-                            {e.payments ? formatMoney(e.payments, s.currency, locale) : "—"}
+                            {e.payments ? formatMoneyExact(e.payments, s.currency, locale) : "—"}
                           </td>
                           <td className={cn(NUM, "font-bold")} dir="ltr">
-                            {formatMoney(e.balance, s.currency, locale)}
+                            {formatMoneyExact(e.balance, s.currency, locale)}
                           </td>
                         </tr>
                       ))
@@ -1047,13 +1047,13 @@ function StatementTab({
                         {tsh(locale, "sh.d.stmt.closing")}
                       </td>
                       <td className={NUM} dir="ltr">
-                        {formatMoney(s.purchases, s.currency, locale)}
+                        {formatMoneyExact(s.purchases, s.currency, locale)}
                       </td>
                       <td className={NUM} dir="ltr">
-                        {formatMoney(s.payments, s.currency, locale)}
+                        {formatMoneyExact(s.payments, s.currency, locale)}
                       </td>
                       <td className={cn(NUM, tone)} dir="ltr">
-                        {formatMoney(s.closing, s.currency, locale)}
+                        {formatMoneyExact(s.closing, s.currency, locale)}
                       </td>
                     </tr>
                   </tfoot>
@@ -1119,7 +1119,7 @@ function AgingTab({ profile }: { profile: SupplierProfile }) {
                     {i.daysOverdue > 0 ? formatCount(i.daysOverdue, locale) : "—"}
                   </td>
                   <td className={cn(NUM, "font-bold text-[var(--am-blue-700)]")} dir="ltr">
-                    {formatMoney(i.outstanding, i.currency, locale)}
+                    {formatMoneyExact(i.outstanding, i.currency, locale)}
                   </td>
                   <td className={TD}>
                     <ApAgingBadge bucket={i.bucket} />
@@ -1167,7 +1167,7 @@ function PricesTab({ rows, canSee }: { rows: SupplierPriceHistoryRow[]; canSee: 
   const visible = itemId === "all" ? rows : rows.filter((r) => r.itemId === itemId);
   const stats = summarizeSupplierPriceHistory(visible);
   const money = (v: number | null, currency: "USD" | "EGP" | "mixed") =>
-    v == null ? "—" : currency === "mixed" ? "—" : formatMoney(v, currency, locale);
+    v == null ? "—" : currency === "mixed" ? "—" : formatMoneyExact(v, currency, locale);
 
   return (
     <TableCard
@@ -1197,7 +1197,7 @@ function PricesTab({ rows, canSee }: { rows: SupplierPriceHistoryRow[]; canSee: 
           <div className="grid grid-cols-2 gap-2 border-b border-[var(--am-border-default)] p-3 sm:grid-cols-5">
             {(
               [
-                ["sh.d.prices.last", stats.last ? formatMoney(stats.last.unitPrice, stats.last.currency, locale) : "—"],
+                ["sh.d.prices.last", stats.last ? formatMoneyExact(stats.last.unitPrice, stats.last.currency, locale) : "—"],
                 ["sh.d.prices.min", money(stats.min, stats.currency)],
                 ["sh.d.prices.max", money(stats.max, stats.currency)],
                 ["sh.d.prices.avg", money(stats.avg, stats.currency)],
@@ -1249,7 +1249,7 @@ function PricesTab({ rows, canSee }: { rows: SupplierPriceHistoryRow[]; canSee: 
                     {formatCount(r.quantity, locale)}
                   </td>
                   <td className={cn(NUM, "font-bold text-[var(--am-blue-700)]")} dir="ltr">
-                    {formatMoney(r.unitPrice, r.currency, locale)}
+                    {formatMoneyExact(r.unitPrice, r.currency, locale)}
                   </td>
                 </tr>
               ))}
@@ -1301,10 +1301,10 @@ function ItemsTab({ profile, supplierId, canSee }: { profile: SupplierProfile; s
                     {formatCount(i.quantity, locale)}
                   </td>
                   <td className={cn(NUM, "font-bold text-[var(--am-blue-700)]")} dir="ltr">
-                    {formatMoney(i.value, "USD", locale)}
+                    {formatMoneyExact(i.value, "USD", locale)}
                   </td>
                   <td className={NUM} dir="ltr">
-                    {canSee ? formatMoney(i.lastUnitPrice, i.lastCurrency, locale) : tsh(locale, "sh.masked")}
+                    {canSee ? formatMoneyExact(i.lastUnitPrice, i.lastCurrency, locale) : tsh(locale, "sh.masked")}
                   </td>
                   <td className={cn(TD, "text-center tabular-nums")}>{formatCount(i.invoiceCount, locale)}</td>
                   <td className={cn(TD, "whitespace-nowrap")} dir="ltr">
@@ -1523,7 +1523,7 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
               <>
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setDialog("edit")} aria-label={tsh(locale, "sh.d.edit")}>
                   <Pencil className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tsh(locale, "sh.d.edit")}</span>
+                  <span className="max-md:sr-only">{tsh(locale, "sh.d.edit")}</span>
                 </button>
                 <button
                   type="button"
@@ -1532,11 +1532,11 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
                   aria-label={tsh(locale, active ? "sh.d.deactivate" : "sh.d.activate")}
                 >
                   <Power className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tsh(locale, active ? "sh.d.deactivate" : "sh.d.activate")}</span>
+                  <span className="max-md:sr-only">{tsh(locale, active ? "sh.d.deactivate" : "sh.d.activate")}</span>
                 </button>
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setDialog("remove")} aria-label={tsh(locale, "sh.d.delete")}>
                   <Trash2 className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tsh(locale, "sh.d.delete")}</span>
+                  <span className="max-md:sr-only">{tsh(locale, "sh.d.delete")}</span>
                 </button>
                 <Link
                   href={`/receipts-payments?create=payment&party=${encodeURIComponent(supplier.id)}`}
@@ -1544,12 +1544,12 @@ function SupplierDetailsInner({ supplierId }: { supplierId: string }) {
                   aria-label={tsh(locale, "sh.d.pay")}
                 >
                   <Wallet className="size-3.5" aria-hidden />
-                  <span className="hidden sm:inline">{tsh(locale, "sh.d.pay")}</span>
+                  <span className="max-sm:sr-only">{tsh(locale, "sh.d.pay")}</span>
                 </Link>
                 {active ? (
                   <Link href={purchaseInvoicesHref({ create: true })} className={BANNER_BUTTON_CLASS} aria-label={tsh(locale, "sh.d.newInvoice")}>
                     <ReceiptText className="size-3.5" aria-hidden />
-                    <span className="hidden sm:inline">{tsh(locale, "sh.d.newInvoice")}</span>
+                    <span className="max-sm:sr-only">{tsh(locale, "sh.d.newInvoice")}</span>
                   </Link>
                 ) : null}
               </>

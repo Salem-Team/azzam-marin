@@ -17,6 +17,7 @@ import { getSalesInvoiceById, listSalesInvoices, salesInvoiceLineNet, salesInvoi
 import { eligibleReturnQty, listSalesReturns, postedReturnedQtyForInvoiceItem } from "@/lib/sales-returns-store";
 import { trendKeys, type HubPeriod } from "@/lib/warehouses/warehouses-hub";
 import type { SalesInvoiceRecord, SalesReturnCondition, SalesReturnRecord, SalesReturnStatus } from "@/types/sales";
+import { returnFxDate } from "@/lib/return-fx";
 
 type Currency = "USD" | "EGP";
 
@@ -99,7 +100,7 @@ export function buildReturnRow(ret: SalesReturnRecord): ReturnRow {
         : 0;
   const unitsByCondition: Record<SalesReturnCondition, number> = { sellable: 0, damaged: 0, quarantine: 0 };
   for (const l of ret.lines) unitsByCondition[l.condition] += l.quantity;
-  const usd = salesToUsd(credit, currency, ret.returnDate);
+  const usd = salesToUsd(credit, currency, returnFxDate(ret, invoice));
   return {
     record: ret,
     invoice,
@@ -200,6 +201,38 @@ export function returnableInvoices(): ReturnableInvoice[] {
     out.push({ invoice: inv, customerNameEn: c?.nameEn ?? inv.customerId, customerNameAr: c?.nameAr ?? inv.customerId, eligibleUnits });
   }
   return out.sort((a, b) => b.invoice.invoiceDate.localeCompare(a.invoice.invoiceDate));
+}
+
+/**
+ * The hub before browser data is read (server render and first client render).
+ * `buildSalesReturnsHub` reads the stores itself, so calling it during
+ * hydration renders stored figures over the server's empty ones (EQ-26).
+ */
+export function emptySalesReturnsHub(period: HubPeriod): SalesReturnsHub {
+  const { bucket, keys } = trendKeys(period.from, period.to);
+  return {
+    rows: [],
+    totals: {
+      documents: 0,
+      byStatus: { draft: 0, posted: 0, rejected: 0, cancelled: 0 },
+      postedUnits: 0,
+      restockedUnits: 0,
+      notRestockedUnits: 0,
+      creditUsd: 0,
+      creditByCurrency: { USD: 0, EGP: 0 },
+      noRate: 0,
+      pendingCreditUsd: 0,
+      returnRatePct: null,
+      customers: 0,
+    },
+    trendBucket: bucket,
+    trend: keys.map((k) => ({ key: k, creditUsd: 0, units: 0, documents: 0 })),
+    conditionUnits: { sellable: 0, damaged: 0, quarantine: 0 },
+    reasons: [],
+    topItems: [],
+    topCustomers: [],
+    returnable: [],
+  };
 }
 
 export function buildSalesReturnsHub(period: HubPeriod): SalesReturnsHub {

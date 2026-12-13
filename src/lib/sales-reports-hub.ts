@@ -28,12 +28,14 @@
 import { getCustomerById } from "@/lib/customers-store";
 import { convertEgpToUsd, convertUsdToEgp } from "@/lib/exchange-rates-store";
 import { getItemById } from "@/lib/items-store";
-import { computeProfitabilityMetrics, resolveUnitCostEstimate } from "@/lib/profitability-math";
+import { computeProfitabilityMetrics } from "@/lib/profitability-math";
 import { listReceiptsPayments, salesInvoiceEffectiveOutstanding } from "@/lib/receipts-payments-store";
 import { returnCreditFor } from "@/lib/sales-invoices-hub";
 import { listSalesInvoices, salesInvoiceLineNet, salesInvoiceTotal } from "@/lib/sales-invoices-store";
 import { listSalesReturns } from "@/lib/sales-returns-store";
 import type { SalesInvoiceRecord, SalesPaymentMethod, SalesReturnCondition } from "@/types/sales";
+import { resolveItemUnitCost } from "@/lib/item-unit-cost";
+import { returnFxDate } from "@/lib/return-fx";
 
 export type ReportCurrency = "USD" | "EGP";
 export type SalesGranularity = "day" | "week" | "month" | "year";
@@ -77,7 +79,7 @@ export function toReportCurrency(
 }
 
 function unitCostUsd(itemId: string): number | null {
-  const r = resolveUnitCostEstimate(getItemById(itemId));
+  const r = resolveItemUnitCost(getItemById(itemId));
   return r.basis === "missing" || r.unitCost <= 0 ? null : r.unitCost;
 }
 
@@ -338,7 +340,9 @@ function collectFacts(f: SalesReportFilters): FactSet {
     if (!inv || inv.status !== "posted") continue;
     if (f.warehouseId && ret.warehouseId !== f.warehouseId) continue;
     if (f.customerId && inv.customerId !== f.customerId) continue;
-    if (toReportCurrency(1, inv.currency, ret.returnDate, cur) == null) {
+    // NEW-B03 / REM-CD-05: convert at the original invoice rate.
+    const fxDate = returnFxDate(ret, inv);
+    if (toReportCurrency(1, inv.currency, fxDate, cur) == null) {
       fxMissing += 1;
       continue;
     }
@@ -367,13 +371,13 @@ function collectFacts(f: SalesReportFilters): FactSet {
         condition: line.condition,
         gross: 0,
         discount: 0,
-        net: -(toReportCurrency(credit, inv.currency, ret.returnDate, cur) ?? 0),
+        net: -(toReportCurrency(credit, inv.currency, fxDate, cur) ?? 0),
         // Damaged / quarantined returns do not restore saleable stock → COGS stays.
         cogs: !sellable
           ? 0
           : unit == null
             ? null
-            : -(toReportCurrency(unit * line.quantity, "USD", ret.returnDate, cur) ?? 0),
+            : -(toReportCurrency(unit * line.quantity, "USD", fxDate, cur) ?? 0),
       });
     });
   }

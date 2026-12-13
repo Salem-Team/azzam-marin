@@ -80,6 +80,7 @@ import {
   formatDateTime,
   formatIsoDate,
   formatMoney,
+  formatMoneyExact,
 } from "@/lib/format";
 import {
   removeLinksForItem,
@@ -123,7 +124,9 @@ import {
   useItemsHydrated,
 } from "@/lib/items-store";
 import { deleteItemChecked, itemDeleteBlocker } from "@/lib/item-delete";
+import { useImportShipments } from "@/lib/import-shipments-store";
 import {
+  importShipmentDetailsHref,
   marineEngineDetailsHref,
   sparePartDetailsHref,
   warehouseDetailsHref,
@@ -408,13 +411,13 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
               {relatedSpare ? (
                 <Link href={sparePartDetailsHref(relatedSpare.id)} className={BANNER_GHOST_BUTTON_CLASS}>
                   <Cog className="size-3.5" aria-hidden />
-                  <span className="hidden lg:inline">{tc(locale, "items.relatedSpare")}</span>
+                  <span className="max-lg:sr-only">{tc(locale, "items.relatedSpare")}</span>
                 </Link>
               ) : null}
               {relatedEngine ? (
                 <Link href={marineEngineDetailsHref(relatedEngine.id)} className={BANNER_GHOST_BUTTON_CLASS}>
                   <Ship className="size-3.5" aria-hidden />
-                  <span className="hidden lg:inline">{tc(locale, "items.relatedEngine")}</span>
+                  <span className="max-lg:sr-only">{tc(locale, "items.relatedEngine")}</span>
                 </Link>
               ) : null}
               {item.status !== "discontinued" ? (
@@ -431,7 +434,7 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
                   ) : (
                     <ShieldOff className="size-3.5" aria-hidden />
                   )}
-                  <span className="hidden md:inline">
+                  <span className="max-md:sr-only">
                     {tc(locale, statusAction === "active" ? "items.activate" : "items.deactivate")}
                   </span>
                 </button>
@@ -454,7 +457,7 @@ function ItemDetailsInner({ itemCode }: { itemCode: string }) {
                 }}
               >
                 <Pencil className="size-3.5" aria-hidden />
-                <span className="hidden sm:inline">{tc(locale, "items.edit")}</span>
+                <span className="max-sm:sr-only">{tc(locale, "items.edit")}</span>
               </button>
             </>
           }
@@ -846,7 +849,8 @@ function BasicPanel({ item, locale }: { item: CatalogItem; locale: Locale }) {
     },
     {
       label: tc(locale, "items.col.costUsd"),
-      value: formatMoney(item.costUsd, "USD", locale),
+      // Unit costs keep cents — whole-dollar rounding showed 3.20 as "USD 3" (EQ-35).
+      value: formatMoneyExact(item.costUsd, "USD", locale),
       mono: true,
     },
     {
@@ -928,10 +932,15 @@ function IdentityPanel({
 
 function PricingPanel({ item, locale }: { item: CatalogItem; locale: Locale }) {
   const history = item.priceHistory ?? [];
+  const shipments = useImportShipments();
+  const landedShipment = item.lastLandedShipmentId
+    ? shipments.find((s) => s.id === item.lastLandedShipmentId)
+    : undefined;
   const rows = [
     {
       label: tc(locale, "items.col.costUsd"),
-      value: formatMoney(item.costUsd, "USD", locale),
+      // Per-unit amounts keep cents (EQ-35): landed 7.6667 showed as "USD 8".
+      value: formatMoneyExact(item.costUsd, "USD", locale),
     },
     {
       label: tc(locale, "items.col.costEgp"),
@@ -944,7 +953,7 @@ function PricingPanel({ item, locale }: { item: CatalogItem; locale: Locale }) {
       label: tc(locale, "items.col.landedUsd"),
       value:
         item.lastLandedCostUsd != null
-          ? formatMoney(item.lastLandedCostUsd, "USD", locale)
+          ? formatMoneyExact(item.lastLandedCostUsd, "USD", locale)
           : "—",
     },
     {
@@ -955,11 +964,21 @@ function PricingPanel({ item, locale }: { item: CatalogItem; locale: Locale }) {
     },
     {
       label: tc(locale, "items.col.landedShipment"),
-      value: item.lastLandedShipmentId ?? "—",
+      // Shipment number + link, not the internal store id (EQ-36).
+      value: landedShipment ? (
+        <Link
+          href={importShipmentDetailsHref(landedShipment.id)}
+          className="font-semibold text-[var(--am-text-link)] hover:underline"
+        >
+          {landedShipment.number}
+        </Link>
+      ) : (
+        item.lastLandedShipmentId ?? "—"
+      ),
     },
     {
       label: tc(locale, "items.col.sellUsd"),
-      value: formatMoney(item.sellUsd, "USD", locale),
+      value: formatMoneyExact(item.sellUsd, "USD", locale),
     },
     {
       label: tc(locale, "items.col.sellEgp"),

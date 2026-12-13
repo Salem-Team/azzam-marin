@@ -44,6 +44,23 @@ export function registerStorageReloader(storageKey: string, reload: Reloader): v
   set.add(reload);
 }
 
+/**
+ * AM-11: re-read every store registered for `storageKey` from storage (used
+ * when another tab wrote the key). Returns false when no store is registered.
+ */
+export function reloadRegisteredStores(storageKey: string): boolean {
+  const set = reloaders.get(storageKey);
+  if (!set || set.size === 0) return false;
+  for (const reload of set) {
+    try {
+      reload();
+    } catch {
+      /* a bad payload is quarantined by the store's own loader */
+    }
+  }
+  return true;
+}
+
 /** Test support: keys with a registered reloader. */
 export function __registeredReloaderKeys(): string[] {
   return [...reloaders.keys()];

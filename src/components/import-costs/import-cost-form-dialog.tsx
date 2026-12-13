@@ -69,6 +69,7 @@ import { useItems } from "@/lib/items-store";
 import { useSuppliers } from "@/lib/suppliers-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { ImportCostAllocationMethod, ImportCostChargeCurrency, ImportCostChargeKind, ImportCostRecord } from "@/types/import-cost";
+import { DisabledReason } from "@/components/ui/disabled-reason";
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
@@ -261,6 +262,16 @@ function FormBody({ editing, initialShipmentId, onClose, onSaved }: ImportCostFo
   ];
   const canSave = Boolean(shipment) && amountsValid && fxValid;
   const canSubmit = checks.every((c) => c.ok);
+  // FE-04: first missing check, worded as the action. Save needs the first
+  // three (shipment, amounts, FX); Submit needs all four.
+  const WHY: Record<string, ImportCostsKey> = {
+    "icx.form.check.shipment": "icx.why.shipment",
+    "icx.form.check.charges": "icx.why.charges",
+    "icx.form.check.fx": "icx.why.fx",
+    "icx.form.check.allocation": "icx.why.allocation",
+  };
+  const firstMissing = checks.find((c) => !c.ok);
+  const submitBlockedReason = canSubmit || !firstMissing ? null : tic(locale, WHY[firstMissing.key]!);
 
   const topLines = live.preview
     ? [...live.preview.lines].sort((a, b) => b.shareTotal - a.shareTotal).slice(0, 3)
@@ -422,11 +433,24 @@ function FormBody({ editing, initialShipmentId, onClose, onSaved }: ImportCostFo
         <button type="button" className="am-btn am-btn--secondary am-focus-ring justify-center" onClick={() => requestClose() && onClose()}>
           {tic(locale, "icx.cancel")}
         </button>
-        <button type="button" className="am-btn am-btn--secondary am-focus-ring justify-center" onClick={() => persist(false)} disabled={!canSave}>
+        <DisabledReason id="icx-submit-why" reason={submitBlockedReason} className="col-span-2 sm:col-span-1" />
+        <button
+          type="button"
+          className="am-btn am-btn--secondary am-focus-ring justify-center"
+          onClick={() => persist(false)}
+          disabled={!canSave}
+          aria-describedby={!canSave && submitBlockedReason ? "icx-submit-why" : undefined}
+        >
           <Save className="size-4" aria-hidden />
           {tic(locale, "icx.form.saveDraft")}
         </button>
-        <button type="button" className="am-btn am-btn--primary am-focus-ring col-span-2 justify-center" onClick={() => persist(true)} disabled={!canSubmit}>
+        <button
+          type="button"
+          className="am-btn am-btn--primary am-focus-ring col-span-2 justify-center"
+          onClick={() => persist(true)}
+          disabled={!canSubmit}
+          aria-describedby={submitBlockedReason ? "icx-submit-why" : undefined}
+        >
           <Send className="size-4 rtl:-scale-x-100" aria-hidden />
           {tic(locale, "icx.form.saveSubmit")}
         </button>

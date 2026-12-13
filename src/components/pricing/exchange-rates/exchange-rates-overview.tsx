@@ -92,6 +92,7 @@ import { usePriceLists } from "@/lib/price-lists-store";
 import { exchangeRateDetailsHref, priceListDetailsHref } from "@/lib/record-routes";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 type StatusTab = RateStatus | "all";
 
@@ -918,11 +919,11 @@ export function ExchangeRatesOverview() {
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tfx(locale, "fx.import")}>
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tfx(locale, "fx.import")}</span>
+                <span className="max-md:sr-only">{tfx(locale, "fx.import")}</span>
               </button>
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={exportCount === 0} aria-label={tfx(locale, "fx.export")}>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={exportCount === 0} title={(exportCount === 0) ? nothingToExportTitle(locale) : undefined} aria-label={tfx(locale, "fx.export")}>
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tfx(locale, "fx.export")}</span>
+                <span className="max-md:sr-only">{tfx(locale, "fx.export")}</span>
               </button>
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={editor.openCreate}>
                 <Plus className="size-3.5" aria-hidden />

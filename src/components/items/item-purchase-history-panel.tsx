@@ -7,7 +7,7 @@ import { StatusBadge, type StatusTone } from "@/components/dashboard/status-badg
 import { tc } from "@/i18n/catalog";
 import { to, type OpsKey } from "@/i18n/ops";
 import { tpo } from "@/i18n/purchase-orders-hub";
-import { formatIsoDate, formatMoney } from "@/lib/format";
+import { formatIsoDate, formatMoneyExact } from "@/lib/format";
 import { purchaseDocumentRef } from "@/lib/purchase-document-ref";
 import { listItemPurchaseHistory } from "@/lib/purchasing-cross-module";
 import {
@@ -112,7 +112,7 @@ export function ItemPurchaseHistoryPanel({
                   {row.currency}
                 </td>
                 <td className="px-3 py-2 text-end tabular-nums" dir="ltr">
-                  {formatMoney(row.unitPrice, row.currency, locale)}
+                  {formatMoneyExact(row.unitPrice, row.currency, locale)}
                 </td>
                 <td className="px-3 py-2 text-end tabular-nums" dir="ltr">
                   {row.orderedQty}
@@ -180,7 +180,7 @@ export function ItemPurchaseHistoryPanel({
                 </td>
                 <td className="px-3 py-2 text-end tabular-nums" dir="ltr">
                   {row.lastLandedCostUsd != null
-                    ? formatMoney(row.lastLandedCostUsd, "USD", locale)
+                    ? formatMoneyExact(row.lastLandedCostUsd, "USD", locale)
                     : "—"}
                 </td>
               </tr>

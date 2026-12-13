@@ -183,7 +183,7 @@ export function ProfitabilityDashboard() {
           <CurrencyToggle value={c} onChange={f.setCurrency} />
           <Link href={profitReportsHref(q)} className={BANNER_LINK_CLASS}>
             <PercentCircle className="size-3.5" aria-hidden />
-            <span className="hidden md:inline">{tprh(locale, "prh.open.reports")}</span>
+            <span className="max-md:sr-only">{tprh(locale, "prh.open.reports")}</span>
           </Link>
           {canSeeProfit ? <DocumentExportMenu getModel={getExportModel} disabled={!report} compact align="end" /> : null}
           <NewOperationsMenu invoiceInitial={f.warehouseId ? { warehouseId: f.warehouseId } : undefined} />

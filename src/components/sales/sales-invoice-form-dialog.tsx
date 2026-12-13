@@ -60,6 +60,8 @@ import type {
   SalesInvoiceRecord,
   SalesPaymentMethod,
 } from "@/types/sales";
+import { DisabledReason } from "@/components/ui/disabled-reason";
+import { useFieldLabel } from "@/components/ui/use-field-label";
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
@@ -201,11 +203,12 @@ function Field({
   className?: string;
   children: ReactNode;
 }) {
+  const { fieldRef, labelId } = useFieldLabel();
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
+    <div ref={fieldRef} className={cn("flex min-w-0 flex-col gap-1.5", className)}>
+      <span id={labelId} className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
         {label}
-        <span className="ms-0.5 text-[var(--am-danger-600)]">*</span>
+        <span className="ms-0.5 text-[var(--am-danger-600)]" aria-hidden>*</span>
       </span>
       {children}
       {hint}
@@ -337,7 +340,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
 
   const balance = form.customerId
     ? customerOpenInvoiceBalance(form.customerId, form.currency, current?.id)
-    : { count: 0, amount: 0 };
+    : { count: 0, amount: 0, unappliedCredit: 0 };
 
   const filled = form.lines.filter((l) => l.itemId.trim());
   const checks: { key: SalesInvoicesHubKey; ok: boolean }[] = [
@@ -350,6 +353,15 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
         filled.every((l) => num(l.quantity) > 0 && num(l.unitPrice) > 0 && num(l.discount || "0") >= 0),
     },
   ];
+
+  // FE-04: first missing check, worded as the action that unblocks Save.
+  const WHY: Record<string, SalesInvoicesHubKey> = {
+    "sih.form.check.customer": "sih.why.customer",
+    "sih.form.check.lines": "sih.why.lines",
+    "sih.form.check.values": "sih.why.values",
+  };
+  const firstMissing = checks.find((c) => !c.ok);
+  const saveBlockedReason = canSave ? null : tsih(locale, firstMissing ? WHY[firstMissing.key]! : "sih.why.values");
 
   const customer = customers.find((c) => c.id === form.customerId);
   const customerName = customer ? (locale === "ar" ? customer.nameAr : customer.nameEn) : "";
@@ -611,11 +623,18 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
           {money(totals.net)}
         </span>
       </p>
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <DisabledReason id="sih-save-why" reason={saveBlockedReason} />
         <button type="button" className="am-btn am-btn--secondary am-focus-ring" onClick={() => requestClose() && onClose()}>
           {tsih(locale, "sih.form.cancel")}
         </button>
-        <button type="button" className="am-btn am-btn--primary am-focus-ring" onClick={() => save()} disabled={!canSave}>
+        <button
+          type="button"
+          className="am-btn am-btn--primary am-focus-ring"
+          onClick={() => save()}
+          disabled={!canSave}
+          aria-describedby={saveBlockedReason ? "sih-save-why" : undefined}
+        >
           <Check className="size-4" aria-hidden />
           {tsih(locale, "sih.form.save")}
         </button>
@@ -1021,6 +1040,7 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
                         disabled={form.lines.length <= 1}
                         onClick={() => removeLine(index)}
                         aria-label={tsih(locale, "sih.form.removeLine")}
+                        title={form.lines.length <= 1 ? tsih(locale, "sih.why.lastLine") : undefined}
                       >
                         <Trash2 className="size-4" aria-hidden />
                       </button>
@@ -1121,7 +1141,8 @@ function FormBody({ editing, initial, onClose, onSaved }: SalesInvoiceFormDialog
                   {form.customerId ? (
                     <SummaryRow
                       label={tsih(locale, "sih.form.balanceAfter")}
-                      value={bookMoney(balance.amount + toBook(Math.max(0, totals.net - paidNow)))}
+                      // EQ-14: unapplied receipts already reduce what the customer owes.
+                      value={bookMoney(Math.max(0, balance.amount + toBook(Math.max(0, totals.net - paidNow)) - balance.unappliedCredit))}
                     />
                   ) : null}
                 </>

@@ -64,6 +64,7 @@ import { formatCount, formatIsoDate, formatMoney } from "@/lib/format";
 import { useReceiptsPayments } from "@/lib/receipts-payments-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 /* ─────────────────────────── Create dialog ─────────────────────────── */
 
@@ -678,21 +679,21 @@ function Workspace({ kind }: { kind: TreasuryKind }) {
               <CurrencySwitch value={currency} onChange={setCurrencyChoice} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)}>
                 <Upload className="size-4" aria-hidden />
-                <span className="hidden xl:inline">{tfh(locale, "fh.import")}</span>
+                <span className="max-xl:sr-only">{tfh(locale, "fh.import")}</span>
               </button>
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={rows.length === 0}>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={rows.length === 0} title={(rows.length === 0) ? nothingToExportTitle(locale) : undefined}>
                 <Download className="size-4" aria-hidden />
-                <span className="hidden xl:inline">{tfh(locale, "fh.export")}</span>
+                <span className="max-xl:sr-only">{tfh(locale, "fh.export")}</span>
               </button>
               {!isCash ? (
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setTransferOpen(true)}>
                   <ArrowLeftRight className="size-4" aria-hidden />
-                  <span className="hidden sm:inline">{tfh(locale, "fh.xfer.title")}</span>
+                  <span className="max-sm:sr-only">{tfh(locale, "fh.xfer.title")}</span>
                 </button>
               ) : null}
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setCreateOpen(true)}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tfh(locale, isCash ? "fh.tr.addCashbox" : "fh.tr.addBank")}</span>
+                <span className="max-sm:sr-only">{tfh(locale, isCash ? "fh.tr.addCashbox" : "fh.tr.addBank")}</span>
               </button>
             </>
           }

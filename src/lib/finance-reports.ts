@@ -15,6 +15,7 @@ import { listCustomers } from "@/lib/customers-store";
 import { isoDateInRange, type DateRangeValue } from "@/lib/date-range";
 import { listSuppliers } from "@/lib/suppliers-store";
 import type { CashMovement } from "@/types/finance";
+import { movementDay } from "@/lib/treasury-movement-date";
 
 export type FinanceReportTab =
   | "snapshot"
@@ -49,7 +50,7 @@ export function listCashMovementRows(
   const rows: TreasuryMovementRow[] = [];
   for (const box of listCashboxes()) {
     for (const m of box.movements) {
-      if (!movementInPeriod(m.at, period)) continue;
+      if (!movementInPeriod(movementDay(m), period)) continue;
       rows.push({
         accountId: box.id,
         accountCode: box.code,
@@ -69,7 +70,7 @@ export function listBankMovementRows(
   const rows: TreasuryMovementRow[] = [];
   for (const acct of listBankAccounts()) {
     for (const m of acct.movements) {
-      if (!movementInPeriod(m.at, period)) continue;
+      if (!movementInPeriod(movementDay(m), period)) continue;
       rows.push({
         accountId: acct.id,
         accountCode: acct.code,

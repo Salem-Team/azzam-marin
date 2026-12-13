@@ -75,6 +75,7 @@ import { useLocale } from "@/providers/locale-provider";
 import type { CatalogItem, ItemCategoryId, ItemTypeId } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
 import type { PriceList, PricingCurrency } from "@/types/pricing";
+import { useFieldLabel } from "@/components/ui/use-field-label";
 
 type Step = 0 | 1 | 2 | 3 | 4;
 const STEPS: { key: BulkPriceUpdatesHubKey; icon: typeof Layers }[] = [
@@ -115,12 +116,13 @@ function Field({
   trailing?: ReactNode;
   children: ReactNode;
 }) {
+  const { fieldRef, labelId } = useFieldLabel();
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
+    <div ref={fieldRef} className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
+        <span id={labelId} className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
           {label}
-          {required ? <span className="ms-0.5 text-[var(--am-danger-600)]">*</span> : null}
+          {required ? <span className="ms-0.5 text-[var(--am-danger-600)]" aria-hidden>*</span> : null}
         </span>
         {trailing}
       </div>

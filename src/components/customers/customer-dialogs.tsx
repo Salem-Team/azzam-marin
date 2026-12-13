@@ -190,6 +190,9 @@ function ImportCustomersDialog({ onClose }: { onClose: () => void }) {
             type="file"
             accept=".csv,text/csv"
             className="sr-only"
+            // The visible button opens this picker; keep the hidden input out of tab order and the a11y tree.
+            tabIndex={-1}
+            aria-hidden
             onChange={(e) => void onFile(e.target.files?.[0])}
           />
           <button type="button" className="am-btn am-btn--primary am-focus-ring" onClick={() => inputRef.current?.click()}>

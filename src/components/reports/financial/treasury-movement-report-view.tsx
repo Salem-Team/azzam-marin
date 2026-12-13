@@ -60,6 +60,7 @@ import {
   useFinanceData,
   type FinKpi,
 } from "./fin-shared";
+import { hiddenForRoleTitle } from "@/i18n/ui-reasons";
 
 type Direction = "all" | "in" | "out" | "transfer";
 
@@ -216,7 +217,7 @@ export function TreasuryMovementReportView({ kind }: { kind: TreasuryKind }) {
       <FiscalYearSelect period={period} onPeriod={setPeriod} />
       <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
       <NewOperationMenu items={pickMenu(kind === "bank" ? ["receipt", "payment", "transfer", "bank"] : ["receipt", "payment", "cashbox"])} />
-      <DocumentExportMenu getModel={getExportModel} disabled={!ready || !cashVisible} compact align="end" />
+      <DocumentExportMenu getModel={getExportModel} disabled={!ready || !cashVisible} disabledReason={ready && !cashVisible ? hiddenForRoleTitle(locale) : undefined} compact align="end" />
     </>
   );
 

@@ -258,7 +258,7 @@ export function PurchasingSupplierReport({ supplierId }: { supplierId: string })
             <CurrencyToggle value={c} onChange={f.setCurrency} />
             <Link href={supplierDetailsHref(sid)} className={BANNER_LINK_CLASS}>
               <FileText className="size-3.5" aria-hidden />
-              <span className="hidden md:inline">{tprh(locale, "prh.supplier.file")}</span>
+              <span className="max-md:sr-only">{tprh(locale, "prh.supplier.file")}</span>
             </Link>
             <DocumentExportMenu getModel={getExportModel} disabled={!report || invoiceRows.length === 0} compact align="end" />
             {supplier ? <EditSupplierButton supplierId={supplier.id} /> : null}

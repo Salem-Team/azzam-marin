@@ -64,6 +64,7 @@ import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { OwnershipMethod, PartnerCapitalSummaryRow, PartnersCapitalDashboard } from "@/types/partner-capital";
+import { hiddenForRoleTitle } from "@/i18n/ui-reasons";
 
 const SLICE_COLORS = [
   AM_CHART_PALETTE.primary,
@@ -130,7 +131,7 @@ function PartnersBanner({
           <DateRangeFilter value={period} onChange={onPeriod} tone="onNavy" />
           <button type="button" onClick={onAdd} className={BANNER_BUTTON_CLASS}>
             <Plus className="size-4" aria-hidden />
-            <span className="hidden sm:inline">{tp(locale, "ptr.addPartner")}</span>
+            <span className="max-sm:sr-only">{tp(locale, "ptr.addPartner")}</span>
           </button>
         </>
       }
@@ -635,7 +636,7 @@ function PartnersTableCard({
           </button>
         ))}
       </div>
-      <DocumentExportMenu getModel={getExportModel} disabled={!canSee || rows.length === 0} compact align="end" />
+      <DocumentExportMenu getModel={getExportModel} disabled={!canSee || rows.length === 0} disabledReason={!canSee ? hiddenForRoleTitle(locale) : undefined} compact align="end" />
     </div>
   );
 

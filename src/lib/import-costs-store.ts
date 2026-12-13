@@ -754,6 +754,7 @@ export function applyImportCostsToCatalog(
       itemId: line.itemId,
       landedUnitCostUsd: line.allocatedUnitCost,
       shipmentId: shipment.id,
+      shipmentNumber: shipment.number,
       importCostId: cost.id,
       originalUnitCostUsd: line.unitCost,
     });

@@ -16,6 +16,7 @@ import {
   buildFinanceOverviewKpis,
   buildSupplierBalanceRows,
 } from "@/lib/finance-balances";
+import { balanceAtEnd, listTreasuryAccounts } from "@/lib/finance-hub";
 import {
   getFiscalYearById,
   listFiscalYears,
@@ -173,9 +174,34 @@ export function stockBalancesAsOf(
 }
 
 /**
- * Operational closing snapshot. With `asOfDate`, stock quantities and value are
- * taken as of that day (USD cost at that day's stored rate); cash, bank, AR and
- * AP are the balances at the moment of capture.
+ * Cash and bank per currency at the end of `asOfDate`: each active account's
+ * balance with later movements rolled back (same accounts as the finance KPIs).
+ * EQ-40: a back-dated close used today's balances, so FY2025 froze cash that
+ * only arrived in 2026 and carried it into the FY2026 opening.
+ */
+export function treasuryBalancesAsOf(asOfDate: string): {
+  cash: { usd: number; egp: number };
+  bank: { usd: number; egp: number };
+} {
+  const out = { cash: { usd: 0, egp: 0 }, bank: { usd: 0, egp: 0 } };
+  for (const acct of listTreasuryAccounts()) {
+    if (acct.status !== "active") continue;
+    const bucket = acct.kind === "bank" ? out.bank : out.cash;
+    const value = balanceAtEnd(acct, asOfDate);
+    if (acct.currency === "EGP") bucket.egp += value;
+    else bucket.usd += value;
+  }
+  const r = (n: number) => Math.round(n * 100) / 100;
+  return {
+    cash: { usd: r(out.cash.usd), egp: r(out.cash.egp) },
+    bank: { usd: r(out.bank.usd), egp: r(out.bank.egp) },
+  };
+}
+
+/**
+ * Operational closing snapshot. With `asOfDate`, stock, cash and bank are taken
+ * as of that day (USD cost at that day's stored rate); AR and AP are the
+ * balances at the moment of capture (no as-of ledger for them yet).
  */
 export function gatherClosingSnapshot(asOfDate?: string): FiscalClosingSnapshot {
   const kpi = buildFinanceOverviewKpis();
@@ -219,6 +245,7 @@ export function gatherClosingSnapshot(asOfDate?: string): FiscalClosingSnapshot 
   const round2 = (n: number | null) => (n == null ? null : Math.round(n * 100) / 100);
   const summary = { totalValueEgp: round2(egp), totalValueUsd: round2(usd) };
   const backDated = asOf < localIsoDate(capturedAt);
+  const treasury = treasuryBalancesAsOf(asOf);
 
   const inventoryIncomplete =
     (summary.totalValueEgp == null && summary.totalValueUsd == null) ||
@@ -245,8 +272,8 @@ export function gatherClosingSnapshot(asOfDate?: string): FiscalClosingSnapshot 
       valuationNoteAr:
         "تقدير تكلفة × كمية من الكتالوج — ليس إقفال مخزون محاسبي رسمي.",
     },
-    cash: { usd: kpi.cashUsd, egp: kpi.cashEgp },
-    bank: { usd: kpi.bankUsd, egp: kpi.bankEgp },
+    cash: treasury.cash,
+    bank: treasury.bank,
     receivables: {
       usd: kpi.accountsReceivableUsd,
       egp: kpi.accountsReceivableEgp,
@@ -262,7 +289,7 @@ export function gatherClosingSnapshot(asOfDate?: string): FiscalClosingSnapshot 
       "Operational snapshot only — no double-entry year-end GL close (DEC-TA2-GL-01).",
     profitLossNoteAr:
       "لقطة تشغيلية فقط — بدون إقفال دفتر أستاذ مزدوج (DEC-TA2-GL-01).",
-    // Back-dated closes record money balances at capture time, not as of the date.
+    // Back-dated closes still record AR / AP at capture time, not as of the date.
     reconciliationStatus: inventoryIncomplete || backDated ? "partial" : "captured",
   };
 }

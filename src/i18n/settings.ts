@@ -76,6 +76,7 @@ export type SettingsKey =
   | "set.backup.importSuccess"
   | "set.backup.importFailed"
   | "set.backup.invalidFile"
+  | "set.backup.invalidValues"
   | "set.backup.keyCount"
   | "set.demo.title"
   | "set.demo.body"
@@ -105,6 +106,10 @@ export type SettingsKey =
   | "set.demo.failed"
   | "set.quarantine.title"
   | "set.quarantine.body"
+  | "set.quarantine.here"
+  | "set.quarantine.blocked"
+  | "set.quarantine.review"
+  | "set.activity.unsaved"
   | "set.demo.backupDisabled"
   | "set.demo.rec.salesInvoices"
   | "set.demo.rec.salesReturns"
@@ -195,10 +200,11 @@ const en: Record<SettingsKey, string> = {
   "set.backup.exported": "Browser backup spreadsheet downloaded.",
   "set.backup.importConfirm": "Restore browser data?",
   "set.backup.importConfirmBody":
-    "This overwrites matching localStorage keys in this browser. Continue?",
+    "This replaces the data saved in this browser with the file: records added after the backup are removed. Continue?",
   "set.backup.importSuccess": "Browser backup restored — reload recommended.",
   "set.backup.importFailed": "Import failed — no changes applied.",
   "set.backup.invalidFile": "Invalid backup file.",
+  "set.backup.invalidValues": "Invalid backup file: {n} data sets are damaged ({keys}). Nothing was restored.",
   "set.backup.keyCount": "Keys in file",
   "set.demo.title":
     "Demo data",
@@ -255,6 +261,11 @@ const en: Record<SettingsKey, string> = {
   "set.quarantine.title": "Unreadable saved data was kept aside",
   "set.quarantine.body":
     "These saved lists could not be read in full. A copy of the original was kept in this browser and is included in Export. Do not clear browser data until it has been reviewed.",
+  "set.quarantine.here": "Some saved data for this page could not be read. The original was kept aside and nothing was overwritten.",
+  "set.quarantine.blocked": "Some saved data for this page could not be read or kept aside, so saving it is paused.",
+  "set.quarantine.review": "Review in Backup",
+  "set.activity.unsaved":
+    "The activity log could not be saved in this browser. Entries added since will be lost on reload until storage is freed.",
   "set.demo.backupDisabled":
     "Backup and restore are unavailable in the demo workspace.",
   "set.demo.rec.salesInvoices":
@@ -351,10 +362,11 @@ const ar: Record<SettingsKey, string> = {
   "set.backup.exported": "تم تنزيل شيت النسخة الاحتياطية للمتصفح.",
   "set.backup.importConfirm": "استعادة بيانات المتصفح؟",
   "set.backup.importConfirmBody":
-    "سيستبدل مفاتيح localStorage المطابقة في هذا المتصفح. متابعة؟",
+    "سيستبدل البيانات المحفوظة في هذا المتصفح بمحتوى الملف، وتُحذف السجلات المضافة بعد النسخة. متابعة؟",
   "set.backup.importSuccess": "تمت الاستعادة — يُفضّل إعادة تحميل الصفحة.",
   "set.backup.importFailed": "فشل الاستيراد — لم يُجرَ أي تغيير.",
   "set.backup.invalidFile": "ملف نسخ احتياطي غير صالح.",
+  "set.backup.invalidValues": "ملف نسخ احتياطي غير صالح: {n} من مجموعات البيانات تالفة ({keys}). لم تتم استعادة أي شيء.",
   "set.backup.keyCount": "مفاتيح في الملف",
   "set.demo.title":
     "بيانات العرض التجريبي",
@@ -411,6 +423,11 @@ const ar: Record<SettingsKey, string> = {
   "set.quarantine.title": "تم الاحتفاظ ببيانات محفوظة تعذّرت قراءتها",
   "set.quarantine.body":
     "تعذّرت قراءة هذه القوائم المحفوظة بالكامل. احتُفظ بنسخة من الأصل في هذا المتصفح وهي مضمّنة في التصدير. لا تمسح بيانات المتصفح قبل مراجعتها.",
+  "set.quarantine.here": "تعذّرت قراءة بعض البيانات المحفوظة لهذه الصفحة. احتُفظ بالأصل جانبًا ولم يُستبدل شيء.",
+  "set.quarantine.blocked": "تعذّرت قراءة بعض البيانات المحفوظة لهذه الصفحة أو الاحتفاظ بها، لذا أُوقف حفظها مؤقتًا.",
+  "set.quarantine.review": "مراجعة في النسخ الاحتياطي",
+  "set.activity.unsaved":
+    "تعذّر حفظ سجل العمليات في هذا المتصفح. ستُفقد الإدخالات المضافة منذ ذلك عند إعادة التحميل حتى تُفرَّغ مساحة التخزين.",
   "set.demo.backupDisabled":
     "النسخ الاحتياطي والاستعادة غير متاحين في مساحة العرض.",
   "set.demo.rec.salesInvoices":

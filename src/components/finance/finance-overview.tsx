@@ -388,6 +388,7 @@ function Overview() {
     opening: 0,
     collections: 0,
     payments: 0,
+    expenses: 0,
     financingIn: 0,
     financingOut: 0,
     adjustmentsIn: 0,
@@ -418,15 +419,15 @@ function Overview() {
               <CurrencySwitch value={currency} onChange={setCurrencyChoice} tone="onNavy" />
               <Link href="/bank-accounts?transfer=1" className={BANNER_GHOST_BUTTON_CLASS}>
                 <ArrowLeftRight className="size-4" aria-hidden />
-                <span className="hidden lg:inline">{tfh(locale, "fh.ov.transfer")}</span>
+                <span className="max-lg:sr-only">{tfh(locale, "fh.ov.transfer")}</span>
               </Link>
               <Link href="/receipts-payments?create=payment" className={BANNER_GHOST_BUTTON_CLASS}>
                 <ArrowUpFromLine className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tfh(locale, "fh.ov.newPayment")}</span>
+                <span className="max-sm:sr-only">{tfh(locale, "fh.ov.newPayment")}</span>
               </Link>
               <Link href="/receipts-payments?create=receipt" className={BANNER_BUTTON_CLASS}>
                 <ArrowDownToLine className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tfh(locale, "fh.ov.newReceipt")}</span>
+                <span className="max-sm:sr-only">{tfh(locale, "fh.ov.newReceipt")}</span>
               </Link>
             </>
           }

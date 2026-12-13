@@ -498,6 +498,33 @@ html {
   letter-spacing: 0.01em;
 }
 
+/* FE-09 — page content stays in place but hidden until the browser data is read. */
+[data-am-loading] > :not(.am-page-loading) {
+  visibility: hidden;
+}
+
+/*
+ * UI-N02 — KPI value size follows its length and the tile width, so a long
+ * amount shrinks instead of being cut off. `--am-kpi-chars` is set inline by
+ * KpiTile. Space left for the value: the tile minus the icon well and gap
+ * (wide layout) or the full tile (narrow layout, value on its own row).
+ * 0.56em per character is a safe upper bound for the extrabold tabular face.
+ */
+.am-kpi-value {
+  --am-kpi-max: 17px;
+  font-size: min(var(--am-kpi-max), max(11px, calc((100cqw - 3.5rem) / (var(--am-kpi-chars, 9) * 0.56))));
+}
+@media (min-width: 80rem) {
+  .am-kpi-value {
+    --am-kpi-max: 19px;
+  }
+}
+@container kpi (max-width: 170px) {
+  .am-kpi-value {
+    font-size: min(clamp(12px, 11.5cqw, 18px), max(11px, calc(100cqw / (var(--am-kpi-chars, 9) * 0.56))));
+  }
+}
+
 .am-transition-colors {
   transition-property: color, background-color, border-color, fill, stroke;
   transition-duration: var(--am-duration-fast);

@@ -109,6 +109,7 @@ import {
 import { useLocale } from "@/providers/locale-provider";
 import type { ItemTypeId } from "@/types/catalog";
 import type { WarehouseRecord } from "@/types/warehouse";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 const TABS = [
   { id: "overview", icon: Warehouse },
@@ -655,7 +656,7 @@ function StockTab({ warehouse, profile, canSeeValue }: { warehouse: WarehouseRec
               </option>
             ))}
           </select>
-          <button type="button" className="am-btn am-btn--secondary am-btn--sm am-focus-ring" disabled={filtered.length === 0} onClick={() => exportCsv(filtered)}>
+          <button type="button" className="am-btn am-btn--secondary am-btn--sm am-focus-ring" disabled={filtered.length === 0} title={(filtered.length === 0) ? nothingToExportTitle(locale) : undefined} onClick={() => exportCsv(filtered)}>
             <Download className="size-3.5" aria-hidden />
             {twx(locale, "whx.export")}
           </button>
@@ -1272,7 +1273,7 @@ function NewOperationMenu({ warehouseId, disabled }: { warehouseId: string; disa
         onClick={() => setOpen((o) => !o)}
       >
         <Boxes className="size-3.5" aria-hidden />
-        <span className="hidden sm:inline">{twx(locale, "whx.ops.new")}</span>
+        <span className="max-sm:sr-only">{twx(locale, "whx.ops.new")}</span>
         <ChevronDown className="size-3.5" aria-hidden />
       </button>
       {open ? (
@@ -1477,7 +1478,7 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
               <>
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setDialog({ type: "edit", warehouse })} aria-label={twx(locale, "whx.d.edit")}>
                   <Pencil className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{twx(locale, "whx.d.edit")}</span>
+                  <span className="max-md:sr-only">{twx(locale, "whx.d.edit")}</span>
                 </button>
                 <button
                   type="button"
@@ -1486,11 +1487,11 @@ function WarehouseDetailsInner({ warehouseId }: { warehouseId: string }) {
                   aria-label={twx(locale, active ? "whx.d.deactivate" : "whx.d.activate")}
                 >
                   <Power className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{twx(locale, active ? "whx.d.deactivate" : "whx.d.activate")}</span>
+                  <span className="max-md:sr-only">{twx(locale, active ? "whx.d.deactivate" : "whx.d.activate")}</span>
                 </button>
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setDialog({ type: "delete", warehouse })} aria-label={twx(locale, "whx.d.delete")}>
                   <Trash2 className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{twx(locale, "whx.d.delete")}</span>
+                  <span className="max-md:sr-only">{twx(locale, "whx.d.delete")}</span>
                 </button>
                 <NewOperationMenu warehouseId={warehouse.id} disabled={!active} />
               </>

@@ -395,7 +395,7 @@ function PartRecord({ partId }: { partId: string }) {
                   title={txh(locale, "xh.rec.addNumber")}
                 >
                   <Tags className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{txh(locale, "xh.rec.addNumber")}</span>
+                  <span className="max-md:sr-only">{txh(locale, "xh.rec.addNumber")}</span>
                 </button>
                 <button
                   type="button"
@@ -405,7 +405,7 @@ function PartRecord({ partId }: { partId: string }) {
                   title={txh(locale, "xh.rec.addAlt")}
                 >
                   <Plus className="size-3.5" aria-hidden />
-                  <span className="hidden sm:inline">{txh(locale, "xh.rec.addAlt")}</span>
+                  <span className="max-sm:sr-only">{txh(locale, "xh.rec.addAlt")}</span>
                 </button>
                 <div ref={actionsRef} className="relative">
                   <button

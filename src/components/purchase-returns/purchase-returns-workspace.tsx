@@ -130,15 +130,15 @@ function Inner() {
                 <CurrencySwitch value={currency} onChange={setCurrency} tone="onNavy" />
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tprt(locale, "prt.import")}>
                   <Upload className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tprt(locale, "prt.import")}</span>
+                  <span className="max-md:sr-only">{tprt(locale, "prt.import")}</span>
                 </button>
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={rows.length === 0} aria-label={tprt(locale, "prt.export")}>
                   <Download className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tprt(locale, "prt.export")}</span>
+                  <span className="max-md:sr-only">{tprt(locale, "prt.export")}</span>
                 </button>
                 <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setFormOpen(true)}>
                   <Plus className="size-4" aria-hidden />
-                  <span className="hidden sm:inline">{tprt(locale, "prt.add")}</span>
+                  <span className="max-sm:sr-only">{tprt(locale, "prt.add")}</span>
                 </button>
               </>
             }

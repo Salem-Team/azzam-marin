@@ -55,11 +55,19 @@ import {
   type BrowserStorageStat,
 } from "@/lib/settings/browser-backup";
 import { settingsEvents } from "@/lib/settings/settings-hub";
-import { signalAllTabsReload } from "@/lib/storage-workspace";
+import { activityTimestampIso, currentActivityActor, type ActivityActorSnapshot } from "@/lib/activity-actor";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 
 const EXIT_REPORT_KEY = "azzam-marine:demo-exit-report";
+/** sessionStorage: the restore is logged after the reload, never before it (F14). */
+const RESTORE_REPORT_KEY = "azzam-marine:restore-report";
+
+interface RestoreReport {
+  keyCount: number;
+  createdAt: string;
+  actor: ActivityActorSnapshot;
+}
 
 const RECORD_LABELS = ["salesInvoices", "salesReturns", "receiptsPayments", "importShipments", "purchaseOrders", "purchaseInvoices"] as const;
 
@@ -74,6 +82,18 @@ function storeLabel(key: string): string {
     .replace(/^azzam-marine:/, "")
     .replace(/:v\d+$/, "")
     .replace(/[:_]/g, " · ");
+}
+
+function invalidBackupMessage(
+  locale: Locale,
+  result: { error: string; badKeys?: string[] },
+): string {
+  if (result.error !== "invalid-values" || !result.badKeys?.length) {
+    return ts(locale, "set.backup.invalidFile");
+  }
+  return ts(locale, "set.backup.invalidValues")
+    .replace("{n}", formatCount(result.badKeys.length, locale))
+    .replace("{keys}", result.badKeys.map(storeLabel).join(locale === "ar" ? "، " : ", "));
 }
 
 function BackupInner() {
@@ -123,6 +143,33 @@ function BackupInner() {
       /* ignore malformed report */
     }
   }, [locale]);
+
+  // One-time activity row for a restore (page reloaded since, so the log
+  // written here is the restored one, not this page's pre-restore copy).
+  useEffect(() => {
+    let raw: string | null = null;
+    try {
+      raw = sessionStorage.getItem(RESTORE_REPORT_KEY);
+      sessionStorage.removeItem(RESTORE_REPORT_KEY);
+    } catch {
+      raw = null;
+    }
+    if (!raw) return;
+    try {
+      const report = JSON.parse(raw) as RestoreReport;
+      logClientActivity({
+        entityType: "browser_backup",
+        entityId: "import",
+        action: "import",
+        actor: report.actor,
+        createdAt: report.createdAt,
+        summaryEn: `Restored browser data from backup (${report.keyCount} data sets)`,
+        summaryAr: `استعادة بيانات المتصفح من نسخة احتياطية (${report.keyCount} مجموعة بيانات)`,
+      });
+    } catch {
+      /* ignore malformed report */
+    }
+  }, []);
 
   function handleEnterDemo() {
     setEnterOpen(false);
@@ -232,7 +279,7 @@ function BackupInner() {
       const raw = typeof reader.result === "string" ? reader.result : "";
       const result = validateBrowserBackup(raw);
       if (!result.ok) {
-        toast.push(ts(locale, "set.backup.invalidFile"), "error");
+        toast.push(invalidBackupMessage(locale, result), "error");
         return;
       }
       setRestore({ raw, keyCount: result.keyCount, fileName: file.name });
@@ -244,26 +291,28 @@ function BackupInner() {
     if (!restore) return;
     const result = validateBrowserBackup(restore.raw);
     if (!result.ok) {
-      toast.push(ts(locale, "set.backup.invalidFile"), "error");
+      toast.push(invalidBackupMessage(locale, result), "error");
       setRestore(null);
       return;
     }
+    const report: RestoreReport = {
+      keyCount: result.keyCount,
+      createdAt: activityTimestampIso(),
+      actor: currentActivityActor(),
+    };
+    // On success applyBrowserBackup signals every tab and blocks this page's
+    // storage until it reloads (F14 / AM-09); the restore is logged after.
     const ok = applyBrowserBackup(result.payload);
     setRestore(null);
     if (!ok) {
       toast.push(ts(locale, "set.backup.importFailed"), "error");
       return;
     }
-    logClientActivity({
-      entityType: "browser_backup",
-      entityId: "import",
-      action: "import",
-      summaryEn: `Restored browser data from backup (${result.keyCount} data sets)`,
-      summaryAr: `استعادة بيانات المتصفح من نسخة احتياطية (${result.keyCount} مجموعة بيانات)`,
-    });
-    // In-memory stores still hold pre-restore data; reload every tab so the
-    // next save cannot write the old state back over the restore (AM-09).
-    signalAllTabsReload();
+    try {
+      sessionStorage.setItem(RESTORE_REPORT_KEY, JSON.stringify(report));
+    } catch {
+      /* the activity row is optional; the restore itself is done */
+    }
     window.location.reload();
   }
 

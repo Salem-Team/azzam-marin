@@ -396,12 +396,12 @@ function TransferRecordInner({ documentId }: { documentId: string }) {
             <>
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={copyId} aria-label={tst(locale, "stx.d.copy")}>
                 <Copy className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tst(locale, "stx.d.copy")}</span>
+                <span className="max-md:sr-only">{tst(locale, "stx.d.copy")}</span>
               </button>
               {canRepeat ? (
                 <Link href={againHref} className={BANNER_BUTTON_CLASS}>
                   <Repeat className="size-4" aria-hidden />
-                  <span className="hidden sm:inline">{tst(locale, "stx.d.again")}</span>
+                  <span className="max-sm:sr-only">{tst(locale, "stx.d.again")}</span>
                 </Link>
               ) : null}
             </>

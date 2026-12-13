@@ -72,6 +72,7 @@ import type {
   ItemFormValues,
 } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
+import { useFieldLabel } from "@/components/ui/use-field-label";
 
 const STEPS = [1, 2, 3, 4, 5] as const;
 type Step = (typeof STEPS)[number];
@@ -447,6 +448,7 @@ function ItemWizardBody({
   const livePricing = itemListPricing(
     {
       costUsd: num(values.costUsd),
+      costEgp: num(values.costEgp) > 0 ? num(values.costEgp) : null,
       lastLandedCostUsd: item?.lastLandedCostUsd ?? null,
       sellUsd: num(values.sellUsd),
       sellEgp: num(values.sellEgp),
@@ -817,12 +819,13 @@ function ItemWizardBody({
               </Field>
 
               <div className="flex items-center justify-between rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-3 py-2.5 sm:col-span-2">
-                <span className="text-[13px] font-semibold text-[var(--am-text-primary)]">
+                <span id="item-create-active-label" className="text-[13px] font-semibold text-[var(--am-text-primary)]">
                   {tc(locale, "items.form.activeToggle")}
                 </span>
                 <button
                   type="button"
                   role="switch"
+                  aria-labelledby="item-create-active-label"
                   aria-checked={values.status === "active"}
                   onClick={() =>
                     setField(
@@ -1341,9 +1344,10 @@ function Field({
   error?: string;
   hint?: string;
 }) {
-  const labelId = useId();
+  // A11Y-03: name the control itself; a group label alone left the inputs unnamed.
+  const { fieldRef, labelId } = useFieldLabel();
   return (
-    <div role="group" aria-labelledby={labelId} className={cn("block min-w-0", className)}>
+    <div ref={fieldRef} className={cn("block min-w-0", className)}>
       <span id={labelId} className={labelClass}>{label}</span>
       {children}
       {error ? (

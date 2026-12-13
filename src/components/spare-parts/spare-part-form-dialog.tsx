@@ -78,6 +78,7 @@ import type {
   SparePartRecord,
 } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
+import { useFieldLabel } from "@/components/ui/use-field-label";
 
 const CATEGORIES = PART_CATEGORIES;
 
@@ -1360,9 +1361,10 @@ function Field({
   hint?: string;
   children: ReactNode;
 }) {
+  const { fieldRef, labelId } = useFieldLabel();
   return (
-    <div className="block min-w-0">
-      <span className={labelClass}>{label}</span>
+    <div ref={fieldRef} className="block min-w-0">
+      <span id={labelId} className={labelClass}>{label}</span>
       {children}
       {hint ? (
         <span className="mt-1 block text-[11px] text-[var(--am-text-secondary)]">

@@ -69,6 +69,7 @@ import { useSuppliers } from "@/lib/suppliers-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 import type { ApAgingBucket } from "@/lib/accounts-payable";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 const BUCKET_TONE: Record<ApAgingBucket, "approved" | "inTransit" | "pending" | "purchase" | "out"> = {
   not_due: "approved",
@@ -244,18 +245,18 @@ function Workspace({ kind }: { kind: PartyKind }) {
               <CurrencySwitch value={currency} onChange={setCurrencyChoice} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)}>
                 <Upload className="size-4" aria-hidden />
-                <span className="hidden xl:inline">{tfh(locale, "fh.import")}</span>
+                <span className="max-xl:sr-only">{tfh(locale, "fh.import")}</span>
               </button>
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={rows.length === 0}>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={rows.length === 0} title={(rows.length === 0) ? nothingToExportTitle(locale) : undefined}>
                 <Download className="size-4" aria-hidden />
-                <span className="hidden xl:inline">{tfh(locale, "fh.export")}</span>
+                <span className="max-xl:sr-only">{tfh(locale, "fh.export")}</span>
               </button>
               <Link
                 href={isCustomers ? "/receipts-payments?create=receipt" : "/receipts-payments?create=payment"}
                 className={BANNER_BUTTON_CLASS}
               >
                 <BadgeDollarSign className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tfh(locale, isCustomers ? "fh.ov.newReceipt" : "fh.ov.newPayment")}</span>
+                <span className="max-sm:sr-only">{tfh(locale, isCustomers ? "fh.ov.newReceipt" : "fh.ov.newPayment")}</span>
               </Link>
             </>
           }

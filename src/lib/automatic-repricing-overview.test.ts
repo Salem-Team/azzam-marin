@@ -108,6 +108,18 @@ describe("automatic repricing overview", () => {
     assert.equal(computeFxDrift([LIST], ITEMS, null, []).checked, 0);
   });
 
+  it("does not report an EGP-only item as drifted to an expected price of 0", () => {
+    const egpOnly: PriceList = {
+      ...LIST,
+      items: [...LIST.items, { itemId: "i4", price: 300, currency: "EGP", effectiveFrom: "2026-01-01", effectiveTo: null }],
+    };
+    const items = new Map([...ITEMS, ["i4", { itemCode: "I-4", sellUsd: 0 }]]);
+    const drift = computeFxDrift([egpOnly], items, 50, []);
+    assert.equal(drift.lines.some((l) => l.itemId === "i4"), false, "no drift line with expected 0");
+    assert.equal(drift.drifted, 0);
+    assert.equal(drift.excluded, 2);
+  });
+
   it("buckets runs by day for short windows and month for long ones", () => {
     const runs = groupRepriceRuns([entry({ id: "a", at: "2026-03-01T10:00:00.000Z", newPrice: 110 })]);
     const daily = buildRunTrend(runs, { from: "2026-03-01", to: "2026-03-07" });

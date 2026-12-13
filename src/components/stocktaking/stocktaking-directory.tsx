@@ -61,6 +61,7 @@ import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { StocktakingKind, StocktakingSession, StocktakingStatus } from "@/types/stocktaking";
 import type { WarehouseRecord } from "@/types/warehouse";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 const PAGE_SIZE = 12;
 const NO_SESSIONS: readonly StocktakingSession[] = [];
@@ -703,15 +704,15 @@ function StocktakingHubInner() {
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tst(locale, "stk.import")}>
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tst(locale, "stk.import")}</span>
+                <span className="max-md:sr-only">{tst(locale, "stk.import")}</span>
               </button>
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportSessions} disabled={hub.rows.length === 0} aria-label={tst(locale, "stk.export")}>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportSessions} disabled={hub.rows.length === 0} title={(hub.rows.length === 0) ? nothingToExportTitle(locale) : undefined} aria-label={tst(locale, "stk.export")}>
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tst(locale, "stk.export")}</span>
+                <span className="max-md:sr-only">{tst(locale, "stk.export")}</span>
               </button>
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setCreateOpen(true)}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tst(locale, "stk.create")}</span>
+                <span className="max-sm:sr-only">{tst(locale, "stk.create")}</span>
               </button>
             </>
           }

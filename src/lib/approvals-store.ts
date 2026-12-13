@@ -270,24 +270,14 @@ function normalizeRequest(raw: ApprovalRequestRecord): ApprovalRequestRecord {
   };
 }
 
+// DI-N1: requests use the guarded path, so an unreadable or newer payload is
+// kept aside instead of being replaced by the next request.
 function loadRequests(): ApprovalRequestRecord[] {
-  const storage = getBrowserLocalStorage();
-  if (!storage) return [];
-  try {
-    const raw = storage.getItem(REQUESTS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as { version?: number; records?: unknown };
-    if (parsed?.version !== 1 || !Array.isArray(parsed.records)) return [];
-    return parsed.records.filter(isRequest).map(normalizeRequest);
-  } catch {
-    return [];
-  }
+  return loadJsonRecords(REQUESTS_KEY, isRequest, normalizeRequest) ?? [];
 }
 
 function saveRequests(): void {
-  const storage = getBrowserLocalStorage();
-  if (!storage) return;
-  storage.setItem(REQUESTS_KEY, JSON.stringify({ version: 1, records: requests }));
+  saveJsonRecords(REQUESTS_KEY, requests, (r) => r);
 }
 
 function applyStored() {

@@ -27,7 +27,6 @@ import { kindLabel } from "@/components/warehouses/warehouses-shared";
 import { twx, type WarehousesHubKey } from "@/i18n/warehouses-hub";
 import { cn } from "@/lib/cn";
 import { formatCount, formatIsoDate } from "@/lib/format";
-import { logClientActivity } from "@/lib/log-client-activity";
 import {
   createWarehouse,
   EMPTY_WAREHOUSE_FORM,
@@ -45,6 +44,7 @@ import {
 } from "@/lib/warehouses/warehouse-validation";
 import { useLocale } from "@/providers/locale-provider";
 import type { WarehouseFormValues, WarehouseKind, WarehouseRecord } from "@/types/warehouse";
+import { useFieldLabel } from "@/components/ui/use-field-label";
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 type FieldKey = keyof WarehouseFormValues;
@@ -109,12 +109,13 @@ function Field({
   trailing?: ReactNode;
   children: ReactNode;
 }) {
+  const { fieldRef, labelId } = useFieldLabel();
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
+    <div ref={fieldRef} className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
+        <span id={labelId} className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
           {label}
-          {required ? <span className="ms-0.5 text-[var(--am-danger-600)]">*</span> : null}
+          {required ? <span className="ms-0.5 text-[var(--am-danger-600)]" aria-hidden>*</span> : null}
         </span>
         {trailing}
       </div>
@@ -385,20 +386,6 @@ function WarehouseFormSession({ editing, stock, onClose, onSaved, onOpenRecord }
     return true;
   }
 
-  function log(record: WarehouseRecord, mode: "create" | "update") {
-    try {
-      logClientActivity({
-        entityType: "warehouse",
-        entityId: record.id,
-        action: mode,
-        summaryEn: `${mode === "create" ? "Created" : "Updated"} warehouse ${record.code}`,
-        summaryAr: `${mode === "create" ? "إنشاء" : "تحديث"} المخزن ${record.code}`,
-      });
-    } catch {
-      /* activity must never abort the save */
-    }
-  }
-
   function save(addAnother: boolean) {
     if (submitting) return;
     setSubmitted(true);
@@ -417,13 +404,11 @@ function WarehouseFormSession({ editing, stock, onClose, onSaved, onOpenRecord }
       if (editing) {
         const updated = updateWarehouse(editing.id, sanitized);
         if (!updated) throw new Error("not-found");
-        log(updated, "update");
         onSaved(updated, "update");
         onClose();
         return;
       }
       const created = createWarehouse(sanitized);
-      log(created, "create");
       onSaved(created, "create");
       if (addAnother) {
         const next = freshForm();

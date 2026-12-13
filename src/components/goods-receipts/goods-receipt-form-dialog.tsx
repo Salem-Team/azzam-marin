@@ -678,7 +678,7 @@ function CreateSession({ initialPoId, onClose, onPosted }: { initialPoId?: strin
                     onClick={fillAll}
                   >
                     <ListChecks className="size-3.5" aria-hidden />
-                    <span className="hidden sm:inline">{tgr(locale, "grh.f.fillAll")}</span>
+                    <span className="max-sm:sr-only">{tgr(locale, "grh.f.fillAll")}</span>
                   </button>
                   <button
                     type="button"
@@ -687,7 +687,7 @@ function CreateSession({ initialPoId, onClose, onPosted }: { initialPoId?: strin
                     aria-label={tgr(locale, "grh.f.clear")}
                   >
                     <Eraser className="size-3.5" aria-hidden />
-                    <span className="hidden sm:inline">{tgr(locale, "grh.f.clear")}</span>
+                    <span className="max-sm:sr-only">{tgr(locale, "grh.f.clear")}</span>
                   </button>
                 </div>
               ) : null

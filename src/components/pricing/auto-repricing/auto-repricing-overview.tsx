@@ -78,6 +78,7 @@ import { usePriceLists } from "@/lib/price-lists-store";
 import { autoRepriceRuleDetailsHref, priceListDetailsHref } from "@/lib/record-routes";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 /* ─────────────────────────── KPI strip ─────────────────────────── */
 
@@ -735,21 +736,21 @@ export function AutoRepricingOverview() {
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tarh(locale, "arh.import")}>
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tarh(locale, "arh.import")}</span>
+                <span className="max-md:sr-only">{tarh(locale, "arh.import")}</span>
               </button>
               <button
                 type="button"
                 className={BANNER_GHOST_BUTTON_CLASS}
                 onClick={exportCsv}
-                disabled={rows.length === 0}
+                disabled={rows.length === 0} title={(rows.length === 0) ? nothingToExportTitle(locale) : undefined}
                 aria-label={tarh(locale, "arh.export")}
               >
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tarh(locale, "arh.export")}</span>
+                <span className="max-md:sr-only">{tarh(locale, "arh.export")}</span>
               </button>
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setCreateOpen(true)}>
                 <Plus className="size-3.5" aria-hidden />
-                <span className="hidden sm:inline">{tarh(locale, "arh.newRule")}</span>
+                <span className="max-sm:sr-only">{tarh(locale, "arh.newRule")}</span>
               </button>
             </>
           }

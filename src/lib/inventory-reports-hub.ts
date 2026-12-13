@@ -780,6 +780,16 @@ export function buildInventoryHubReport(
     if (!balances.some((b) => b.itemId === r.itemId)) continue;
     health[r.status] += 1;
   }
+  if (!wh) {
+    // EQ-22: company view counts never-stocked items with a minimum as out of stock
+    // (zero on hand), the same rule as listLowStockRows, the low-stock table's
+    // company rows and the dashboard shortages KPI.
+    const stocked = new Set(balances.map((b) => b.itemId));
+    for (const item of data.items) {
+      if (item.status !== "active" || item.minStock <= 0 || stocked.has(item.id)) continue;
+      health.out += 1;
+    }
+  }
 
   /* Warehouses */
   const warehouseIds = wh ? [wh] : data.warehouses.map((w) => w.id);

@@ -10,7 +10,6 @@ import { WarehouseStatusDialog } from "@/components/warehouses/warehouse-status-
 import { twx } from "@/i18n/warehouses-hub";
 import { summarizeWarehouseStock } from "@/lib/inventory-overview";
 import { useStockMovements, useWarehouseStock } from "@/lib/inventory-stock-store";
-import { logClientActivity } from "@/lib/log-client-activity";
 import { warehouseDetailsHref } from "@/lib/record-routes";
 import { deleteWarehouse, setWarehouseStatus } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
@@ -26,7 +25,7 @@ export type WarehouseDialogState =
 /**
  * Warehouse master mutations (Annex 01 §5 multi-warehouse management).
  * Delete is guarded by ledger stock / movements; deactivation is the safe path.
- * Every mutation stamps the session actor via `logClientActivity`.
+ * Every mutation is logged with the session actor by `warehouses-store` (F16).
  */
 export function WarehouseDialogs({
   state,
@@ -54,26 +53,12 @@ export function WarehouseDialogs({
   const hasMovements = target ? movements.some((m) => m.warehouseId === target.id || m.toWarehouseId === target.id) : false;
   const close = () => onChange(null);
 
-  function log(w: WarehouseRecord, action: string, summaryEn: string, summaryAr: string) {
-    try {
-      logClientActivity({ entityType: "warehouse", entityId: w.id, action, summaryEn, summaryAr });
-    } catch {
-      /* activity must never abort the mutation */
-    }
-  }
-
   function confirmStatus() {
     if (!target) return;
     const next = target.status === "active" ? "inactive" : "active";
     setSubmitting(true);
     try {
       setWarehouseStatus(target.id, next);
-      log(
-        target,
-        "status",
-        `${next === "active" ? "Activated" : "Deactivated"} warehouse ${target.code}`,
-        `${next === "active" ? "تفعيل" : "إيقاف"} المخزن ${target.code}`,
-      );
       toast.push(twx(locale, next === "active" ? "whx.toast.activated" : "whx.toast.deactivated"));
       close();
     } catch {
@@ -92,7 +77,6 @@ export function WarehouseDialogs({
     setSubmitting(true);
     try {
       deleteWarehouse(target.id);
-      log(target, "delete", `Deleted warehouse ${target.code}`, `حذف المخزن ${target.code}`);
       toast.push(twx(locale, "whx.toast.deleted"));
       close();
       onDeleted?.();

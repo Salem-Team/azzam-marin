@@ -14,6 +14,7 @@ import { createPortal } from "react-dom";
 import { CheckCircle2, CircleAlert, X } from "lucide-react";
 
 import { cn } from "@/lib/cn";
+import { useLocale } from "@/providers/locale-provider";
 
 type ToastTone = "success" | "error" | "info";
 
@@ -56,6 +57,8 @@ const getServerMounted = () => false;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
+  const { locale } = useLocale();
+  const dismissLabel = locale === "ar" ? "إخفاء الإشعار" : "Dismiss";
   const mounted = useSyncExternalStore(
     subscribeNoop,
     getClientMounted,
@@ -126,7 +129,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                     onClick={() =>
                       setItems((prev) => prev.filter((t) => t.id !== item.id))
                     }
-                    aria-label="Dismiss"
+                    aria-label={dismissLabel}
                   >
                     <X className="size-3.5" aria-hidden />
                   </button>

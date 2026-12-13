@@ -24,6 +24,7 @@ import {
 } from "@/components/finance/finance-hub-ui";
 import { RecordCardLink, RecordTableRow, StretchedRecordLink } from "@/components/ui/record-row";
 import { journalTypeLabel, tdj } from "@/i18n/daily-journal";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 import { useCheques } from "@/lib/cheques-store";
 import { useClientActivity } from "@/lib/client-activity-store";
 import { cn } from "@/lib/cn";
@@ -131,7 +132,7 @@ export function DailyJournalWorkspace() {
           actions={
             <>
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
-              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={rows.length === 0} aria-label={tdj(locale, "dj.export")}>
+              <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={rows.length === 0} title={rows.length === 0 ? nothingToExportTitle(locale) : undefined} aria-label={tdj(locale, "dj.export")}>
                 <Download className="size-3.5" aria-hidden />
                 <span className="hidden md:inline">{tdj(locale, "dj.export")}</span>
               </button>

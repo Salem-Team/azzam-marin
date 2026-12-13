@@ -29,7 +29,6 @@ import { formatDateRangeLabel } from "@/lib/date-range";
 import type { DocumentExportModel } from "@/lib/document-export-model";
 import { formatCount, formatIsoDate } from "@/lib/format";
 import { useItems } from "@/lib/items-store";
-import { resolveUnitCostEstimate } from "@/lib/profitability-math";
 import {
   buildProfitReport,
   changePts,
@@ -68,6 +67,7 @@ import {
   useWarehouseName,
 } from "./profit-report-shared";
 import { customerProfitColumns, exportTable, factProfitColumns, totalsExport } from "./profit-report-tables";
+import { resolveItemUnitCost } from "@/lib/item-unit-cost";
 
 type Tab = "customers" | "lines" | "returns" | "loss";
 
@@ -112,7 +112,7 @@ export function ProfitItemReport({ itemId }: { itemId: string }) {
   const p = prev?.totals;
   const code = item?.itemCode ?? report?.facts[0]?.itemCode ?? itemId;
   const name = item ? (locale === "ar" ? item.nameAr || item.nameEn : item.nameEn || item.nameAr) : code;
-  const resolved = resolveUnitCostEstimate(item);
+  const resolved = resolveItemUnitCost(item);
   const basis = resolved.basis === "missing" || resolved.unitCost <= 0 ? "missing" : resolved.basis;
   const unitCost = basis === "missing" ? null : (report?.facts.find((x) => x.kind === "sale" && x.cogs != null && x.quantity > 0) ?? null);
   // Unit cost in report currency: derived from a costed line (document-date FX), else the USD estimate.
@@ -235,12 +235,12 @@ export function ProfitItemReport({ itemId }: { itemId: string }) {
           {item ? (
             <Link href={itemDetailsHref(item.itemCode)} className={BANNER_LINK_CLASS}>
               <FileText className="size-3.5" aria-hidden />
-              <span className="hidden md:inline">{tprh(locale, "prh.item.file")}</span>
+              <span className="max-md:sr-only">{tprh(locale, "prh.item.file")}</span>
             </Link>
           ) : null}
           <Link href={salesReportItemHref(itemId, f.query)} className={BANNER_LINK_CLASS}>
             <BarChart3 className="size-3.5" aria-hidden />
-            <span className="hidden md:inline">{tprh(locale, "prh.open.sales")}</span>
+            <span className="max-md:sr-only">{tprh(locale, "prh.open.sales")}</span>
           </Link>
           {canSeeProfit ? <DocumentExportMenu getModel={getExportModel} disabled={!report || facts.length === 0} compact align="end" /> : null}
           {item && canSeeCost ? <EditItemButton item={item} /> : null}

@@ -163,7 +163,7 @@ function Details({ id }: { id: string }) {
               <StatusBadge tone={STATUS_TONE[v.status]} label={ttv(locale, `tv.status.${v.status}`)} />
               {v.status === "draft" ? (
                 <>
-                  <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setConfirm("delete")}>
+                  <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setConfirm("delete")} aria-label={ttv(locale, "tv.d.delete")}>
                     <Trash2 className="size-4" aria-hidden />
                     <span className="hidden sm:inline">{ttv(locale, "tv.d.delete")}</span>
                   </button>

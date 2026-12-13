@@ -22,6 +22,7 @@ import type {
   FinanceAccountStatus,
 } from "@/types/finance";
 import { registerStorageReloader } from "@/lib/storage-transaction";
+import { normalizeDocumentDate } from "@/lib/treasury-movement-date";
 
 const STORAGE_KEY = "azzam-marine:cashboxes:v1";
 
@@ -87,6 +88,7 @@ function normalizeMovement(m: CashMovement): CashMovement {
     noteAr: m.noteAr?.trim() ?? "",
     amount: Number(m.amount) || 0,
     balanceAfter: Number(m.balanceAfter) || 0,
+    documentDate: normalizeDocumentDate(m.documentDate),
   };
 }
 
@@ -312,6 +314,8 @@ export function __applyCashboxMovement(
   noteEn: string,
   noteAr: string,
   referenceType: CashMovement["referenceType"] = "receipt-payment",
+  /** AM-41: source document date (YYYY-MM-DD); omit for "today". */
+  documentDate?: string | null,
 ): CashboxRecord {
   ensureHydrated();
   const box = getCashboxById(cashboxId);
@@ -324,6 +328,7 @@ export function __applyCashboxMovement(
   const movement = normalizeMovement({
     id: generatePrefixedId("cbm", box.movements.map((m) => m.id)),
     at: nowIso(),
+    documentDate: normalizeDocumentDate(documentDate),
     amount,
     balanceAfter: nextBalance,
     referenceType,
@@ -334,7 +339,8 @@ export function __applyCashboxMovement(
   const updated = normalize({
     ...box,
     balance: nextBalance,
-    movements: [movement, ...box.movements].slice(0, 500),
+    // AM-41 / D4: full history is kept (the 500-row cap lost statement lines).
+    movements: [movement, ...box.movements],
     updatedAt: nowIso(),
   });
   cashboxes = cashboxes.map((c) => (c.id === box.id ? updated : c));

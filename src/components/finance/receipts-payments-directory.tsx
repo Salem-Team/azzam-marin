@@ -107,6 +107,7 @@ import { resolveVoucherAllocationDisplay } from "@/lib/voucher-allocation-displa
 import { useLocale } from "@/providers/locale-provider";
 import { cn } from "@/lib/cn";
 import { downloadCsvFile } from "@/lib/download-blob";
+import { DisabledReason } from "@/components/ui/disabled-reason";
 
 const voucherFieldClass =
   "am-focus-ring mt-1.5 w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3 py-2.5 text-[length:var(--am-text-xs)] font-medium text-[var(--am-text-primary)] outline-none";
@@ -516,6 +517,20 @@ function Inner() {
     Boolean(partyId) &&
     (Number(amount) || 0) > 0 &&
     (funding === "cashbox" ? Boolean(cashboxId) : Boolean(bankAccountId));
+  // FE-04: the first reason Save is disabled, in form order.
+  const saveBlockedReason: string | null = canSaveDraft
+    ? null
+    : saving
+      ? tif(locale, "rp.why.saving")
+      : !partyId
+        ? tif(locale, "rp.why.party")
+        : funding === "cashbox" && !cashboxId
+          ? tif(locale, "rp.err.cashbox-required")
+          : funding !== "cashbox" && !bankAccountId
+            ? tif(locale, "rp.err.bank-required")
+            : !((Number(amount) || 0) > 0)
+              ? tif(locale, "rp.why.amount")
+              : tif(locale, "rp.why.fix-above");
 
   useEffect(() => {
     if (!highlightId) return;
@@ -606,7 +621,7 @@ function Inner() {
               <CurrencySwitch value={kpiCurrency} onChange={setKpiCurrency} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)}>
                 <Upload className="size-4" aria-hidden />
-                <span className="hidden xl:inline">{tif(locale, "rp.import")}</span>
+                <span className="max-xl:sr-only">{tif(locale, "rp.import")}</span>
               </button>
               <button
                 type="button"
@@ -619,15 +634,15 @@ function Inner() {
                 }}
               >
                 <Download className="size-4" aria-hidden />
-                <span className="hidden xl:inline">{tif(locale, "rp.export")}</span>
+                <span className="max-xl:sr-only">{tif(locale, "rp.export")}</span>
               </button>
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => openCreate("payment")}>
                 <ArrowUpFromLine className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tfh(locale, "fh.ov.newPayment")}</span>
+                <span className="max-sm:sr-only">{tfh(locale, "fh.ov.newPayment")}</span>
               </button>
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => openCreate("receipt")}>
                 <ArrowDownToLine className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tfh(locale, "fh.ov.newReceipt")}</span>
+                <span className="max-sm:sr-only">{tfh(locale, "fh.ov.newReceipt")}</span>
               </button>
             </>
           }
@@ -968,14 +983,18 @@ function Inner() {
         title={tif(locale, "rp.add")}
         size="md"
         footer={
-          <button
-            type="button"
-            className="am-btn am-btn--primary min-w-[7.5rem] px-6"
-            onClick={saveDraft}
-            disabled={!canSaveDraft}
-          >
-            {to(locale, "ops.save")}
-          </button>
+          <div className="flex w-full min-w-0 flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:justify-end">
+            <DisabledReason id="rp-save-why" reason={saveBlockedReason} className="sm:me-auto" />
+            <button
+              type="button"
+              className="am-btn am-btn--primary min-w-[7.5rem] px-6"
+              onClick={saveDraft}
+              disabled={!canSaveDraft}
+              aria-describedby={saveBlockedReason ? "rp-save-why" : undefined}
+            >
+              {to(locale, "ops.save")}
+            </button>
+          </div>
         }
       >
         <div className="flex flex-col gap-4">

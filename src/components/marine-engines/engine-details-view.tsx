@@ -522,7 +522,7 @@ function EngineRecord({ engineId }: { engineId: string }) {
                   title={teh(locale, "eh.rec.linkParts")}
                 >
                   <Link2 className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{teh(locale, "eh.rec.linkParts")}</span>
+                  <span className="max-md:sr-only">{teh(locale, "eh.rec.linkParts")}</span>
                 </button>
                 <button
                   type="button"
@@ -532,7 +532,7 @@ function EngineRecord({ engineId }: { engineId: string }) {
                   title={teh(locale, "eh.rec.edit")}
                 >
                   <Pencil className="size-3.5" aria-hidden />
-                  <span className="hidden sm:inline">{teh(locale, "eh.rec.edit")}</span>
+                  <span className="max-sm:sr-only">{teh(locale, "eh.rec.edit")}</span>
                 </button>
                 <div ref={actionsRef} className="relative">
                   <button

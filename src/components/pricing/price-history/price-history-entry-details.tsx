@@ -688,18 +688,18 @@ export function PriceHistoryEntryDetails({ entryId }: { entryId: string }) {
               <>
                 <Link href={priceListDetailsHref(e.priceListId, { item: e.itemId })} className={BANNER_GHOST_BUTTON_CLASS}>
                   <Tags className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tph(locale, "ph.d.openList")}</span>
+                  <span className="max-md:sr-only">{tph(locale, "ph.d.openList")}</span>
                 </Link>
                 {ref.href ? (
                   <Link href={ref.href} className={BANNER_GHOST_BUTTON_CLASS}>
                     {ref.spare ? <Wrench className="size-3.5" aria-hidden /> : <Boxes className="size-3.5" aria-hidden />}
-                    <span className="hidden md:inline">{tph(locale, "ph.d.openItem")}</span>
+                    <span className="max-md:sr-only">{tph(locale, "ph.d.openItem")}</span>
                   </Link>
                 ) : null}
                 {source.href ? (
                   <Link href={source.href} className={BANNER_GHOST_BUTTON_CLASS}>
                     <source.icon className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tph(locale, "ph.d.openJob")}</span>
+                    <span className="max-md:sr-only">{tph(locale, "ph.d.openJob")}</span>
                   </Link>
                 ) : null}
               </>

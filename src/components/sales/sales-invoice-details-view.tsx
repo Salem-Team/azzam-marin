@@ -463,6 +463,9 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
                   ? ([
                       ["sih.d.sum.returns", -fin.returnsCredit, "text-[var(--am-warning-600)]"],
                       ["sih.d.sum.collected", -fin.collected, "text-[var(--am-success-600)]"],
+                      ...(fin.onAccountApplied > 0.004
+                        ? ([["sih.d.sum.onAccount", -fin.onAccountApplied, "text-[var(--am-success-600)]"]] as const)
+                        : []),
                     ] as const)
                   : []),
               ] as const
@@ -486,7 +489,7 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
               <span className="mt-2 block h-2 overflow-hidden rounded-full bg-[var(--am-surface-raised)]" aria-hidden>
                 <span
                   className="block h-full rounded-full bg-[var(--am-success-600)]"
-                  style={{ width: `${fin.total > 0 ? Math.min(100, ((fin.collected + fin.returnsCredit) / fin.total) * 100) : 0}%` }}
+                  style={{ width: `${fin.total > 0 ? Math.min(100, ((fin.collected + fin.onAccountApplied + fin.returnsCredit) / fin.total) * 100) : 0}%` }}
                 />
               </span>
               {open ? (
@@ -956,7 +959,7 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
                 {isDraft ? (
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setEditing(true)} aria-label={tsih(locale, "sih.act.edit")}>
                     <Pencil className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tsih(locale, "sih.act.edit")}</span>
+                    <span className="max-md:sr-only">{tsih(locale, "sih.act.edit")}</span>
                   </button>
                 ) : null}
                 {isPosted ? (
@@ -968,32 +971,32 @@ function SalesInvoiceDetailsInner({ invoiceId }: { invoiceId: string }) {
                 {isPosted && anyEligible ? (
                   <Link href={salesReturnsHref({ invoiceId: inv.id })} className={BANNER_GHOST_BUTTON_CLASS} aria-label={tsih(locale, "sih.act.return")}>
                     <Undo2 className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tsih(locale, "sih.act.return")}</span>
+                    <span className="max-md:sr-only">{tsih(locale, "sih.act.return")}</span>
                   </Link>
                 ) : null}
                 {inv.status !== "cancelled" ? (
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => actions.requestCancel(inv)} aria-label={tsih(locale, "sih.act.cancel")}>
                     <Ban className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tsih(locale, "sih.act.cancel")}</span>
+                    <span className="max-md:sr-only">{tsih(locale, "sih.act.cancel")}</span>
                   </button>
                 ) : null}
                 {isDraft ? (
                   gate?.status === "pending" ? (
                     <Link href="/approvals" className={BANNER_BUTTON_CLASS}>
                       <ShieldCheck className="size-4" aria-hidden />
-                      <span className="hidden sm:inline">{tsih(locale, "sih.d.approval.open")}</span>
+                      <span className="max-sm:sr-only">{tsih(locale, "sih.d.approval.open")}</span>
                     </Link>
                   ) : (
                     <button type="button" className={BANNER_BUTTON_CLASS} onClick={onPost}>
                       {approvalBlocks ? <ShieldCheck className="size-4" aria-hidden /> : <Send className="size-4 rtl:-scale-x-100" aria-hidden />}
-                      <span className="hidden sm:inline">{tsih(locale, approvalBlocks ? "sih.act.requestApproval" : "sih.act.post")}</span>
+                      <span className="max-sm:sr-only">{tsih(locale, approvalBlocks ? "sih.act.requestApproval" : "sih.act.post")}</span>
                     </button>
                   )
                 ) : null}
                 {open ? (
                   <Link href={receiptsPaymentsHref({ create: "receipt", salesInvoiceId: inv.id })} className={BANNER_BUTTON_CLASS}>
                     <HandCoins className="size-4" aria-hidden />
-                    <span className="hidden sm:inline">{tsih(locale, "sih.act.receive")}</span>
+                    <span className="max-sm:sr-only">{tsih(locale, "sih.act.receive")}</span>
                   </Link>
                 ) : null}
               </>

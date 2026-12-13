@@ -823,16 +823,16 @@ function DetailBody({ rule }: { rule: AutoRepriceRuleExt }) {
               {list ? (
                 <Link href={priceListDetailsHref(list.id)} className={BANNER_GHOST_BUTTON_CLASS}>
                   <Layers className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tarh(locale, "arh.d.openList")}</span>
+                  <span className="max-md:sr-only">{tarh(locale, "arh.d.openList")}</span>
                 </Link>
               ) : null}
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={toggleActive}>
                 <Power className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tarh(locale, rule.active ? "arh.d.deactivate" : "arh.d.activate")}</span>
+                <span className="max-md:sr-only">{tarh(locale, rule.active ? "arh.d.deactivate" : "arh.d.activate")}</span>
               </button>
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setEditOpen(true)}>
                 <Pencil className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tarh(locale, "arh.d.edit")}</span>
+                <span className="max-md:sr-only">{tarh(locale, "arh.d.edit")}</span>
               </button>
             </>
           }

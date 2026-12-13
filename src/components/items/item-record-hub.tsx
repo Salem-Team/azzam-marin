@@ -33,7 +33,14 @@ import { KpiTile } from "@/components/dashboard/kpi-tile";
 import { AM_CHART_PALETTE } from "@/config/chart-palette";
 import { ti, type ItemsHubKey } from "@/i18n/items-hub";
 import { cn } from "@/lib/cn";
-import { formatCount, formatEgpCompact, formatIsoDate, formatMoney, formatShare } from "@/lib/format";
+import {
+  formatCount,
+  formatEgpCompact,
+  formatIsoDate,
+  formatMoney,
+  formatMoneyExact,
+  formatShare,
+} from "@/lib/format";
 import { balancesForCatalogItem } from "@/lib/inventory-cross-module";
 import { useWarehouseStock } from "@/lib/inventory-stock-store";
 import { resolveItemOnHand } from "@/lib/item-on-hand";
@@ -105,7 +112,7 @@ export function ItemRecordKpiRow({
       tone: "blue" as const,
       label: ti(locale, "ih.kpi.sellEgp"),
       value: formatMoney(item.sellEgp, "EGP", locale),
-      footer: `${ti(locale, "ih.kpi.sellUsdFoot")}: ${formatMoney(item.sellUsd, "USD", locale)}`,
+      footer: `${ti(locale, "ih.kpi.sellUsdFoot")}: ${formatMoneyExact(item.sellUsd, "USD", locale)}`,
       href: "?tab=pricing",
     },
     {
@@ -117,7 +124,8 @@ export function ItemRecordKpiRow({
         ? masked
         : pricing.unitCostUsd == null
           ? "—"
-          : formatMoney(pricing.unitCostUsd, "USD", locale),
+          : // Unit cost keeps cents — landed 7.6667 showed as "USD 8" (EQ-35).
+            formatMoneyExact(pricing.unitCostUsd, "USD", locale),
       footer: ti(locale, `ih.kpi.costBasis.${pricing.costBasis}` as ItemsHubKey),
     },
     {
@@ -199,7 +207,7 @@ export function ItemPricingCard({
     >
       <div className="flex flex-wrap items-center justify-center gap-2 rounded-[10px] bg-[color-mix(in_srgb,var(--am-blue-700)_6%,var(--am-surface-raised))] px-3 py-3 text-center tabular-nums" dir="ltr">
         <span className="text-[15px] font-extrabold text-[var(--am-text-primary)]">
-          {formatMoney(item.sellUsd, "USD", locale)}
+          {formatMoneyExact(item.sellUsd, "USD", locale)}
         </span>
         <span className="text-[13px] font-bold text-[var(--am-text-muted)]">×</span>
         <span className="text-[15px] font-extrabold text-[var(--am-text-primary)]">

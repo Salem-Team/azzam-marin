@@ -252,6 +252,7 @@ export type ImportFinanceKey =
   | "pi.err.nothing-to-invoice"
   | "pi.err.qty-exceeds-ordered"
   | "pi.err.generic"
+  | "pi.err.approval-required"
   | "pi.err.not-posted"
   | "pi.err.revise-direct-only"
   | "pi.err.qty-below-received"
@@ -442,6 +443,10 @@ export type ImportFinanceKey =
   | "rp.err.invoice-link-invalid"
   | "rp.err.unsupported-party"
   | "rp.err.generic"
+  | "rp.why.party"
+  | "rp.why.amount"
+  | "rp.why.saving"
+  | "rp.why.fix-above"
   | "rp.funding"
   | "rp.funding.balance"
   | "rp.funding.shortfall"
@@ -713,6 +718,7 @@ const en: Record<ImportFinanceKey, string> = {
   "pi.err.qty-exceeds-ordered":
     "Invoice quantity cannot exceed the ordered quantity.",
   "pi.err.generic": "Could not save the purchase invoice.",
+  "pi.err.approval-required": "This invoice needs approval for its current amount before it can be posted.",
   "pi.err.not-posted": "Only posted invoices can be edited this way.",
   "pi.err.revise-direct-only": "Only direct purchase invoices can be edited after posting.",
   "pi.err.qty-below-received": "Quantity cannot be lower than what was already received.",
@@ -912,6 +918,10 @@ const en: Record<ImportFinanceKey, string> = {
   "rp.err.invoice-link-invalid": "Invoice link is not valid for this voucher type.",
   "rp.err.unsupported-party": "Receipts are from customers and payments are to suppliers. Refunds are not supported yet.",
   "rp.err.generic": "Could not save the voucher.",
+  "rp.why.party": "Choose the party first.",
+  "rp.why.amount": "Enter an amount above 0.",
+  "rp.why.saving": "Saving…",
+  "rp.why.fix-above": "Fix the amount shown above.",
   "rp.funding": "Funding source",
   "rp.funding.balance": "Available",
   "rp.funding.shortfall": "Shortfall",
@@ -1183,6 +1193,7 @@ const ar: Record<ImportFinanceKey, string> = {
   "pi.err.qty-exceeds-ordered":
     "كمية الفاتورة لا يمكن أن تتجاوز الكمية المطلوبة في أمر الشراء.",
   "pi.err.generic": "تعذر حفظ فاتورة المشتريات.",
+  "pi.err.approval-required": "تحتاج هذه الفاتورة إلى موافقة على قيمتها الحالية قبل الترحيل.",
   "pi.err.not-posted": "التعديل بهذه الطريقة للفواتير المرحّلة فقط.",
   "pi.err.revise-direct-only": "يمكن تعديل فواتير الشراء المباشرة فقط بعد الترحيل.",
   "pi.err.qty-below-received": "لا يمكن أن تقل الكمية عن المستلم بالفعل.",
@@ -1382,6 +1393,10 @@ const ar: Record<ImportFinanceKey, string> = {
   "rp.err.invoice-link-invalid": "ربط الفاتورة غير صالح لهذا النوع من السند.",
   "rp.err.unsupported-party": "السندات: القبض من العملاء والصرف للموردين. المرتجعات النقدية غير مدعومة حاليًا.",
   "rp.err.generic": "تعذر حفظ السند.",
+  "rp.why.party": "اختر الطرف أولاً.",
+  "rp.why.amount": "أدخل مبلغاً أكبر من 0.",
+  "rp.why.saving": "جارٍ الحفظ…",
+  "rp.why.fix-above": "صحّح المبلغ الموضح أعلاه.",
   "rp.funding": "مصدر التمويل",
   "rp.funding.balance": "المتاح",
   "rp.funding.shortfall": "العجز",

@@ -8,8 +8,10 @@ import {
   generatePrefixedId,
   getBrowserLocalStorage,
   loadJsonRecords,
+  loadStoredObject,
   nowIso,
   saveJsonRecords,
+  saveStoredObject,
   todayIsoDate,
   retirePrefixedId,
 } from "@/lib/browser-entity-store";
@@ -94,27 +96,16 @@ function canUseBrowserStorage() {
   return Boolean(getBrowserLocalStorage());
 }
 
+// DI-N1: guarded load / save (quarantine instead of silent overwrite).
 function loadSimple<T>(
   key: string,
   guard: (v: unknown) => v is T,
 ): T[] {
-  const storage = getBrowserLocalStorage();
-  if (!storage) return [];
-  try {
-    const raw = storage.getItem(key);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as { version?: number; records?: unknown };
-    if (parsed?.version !== 1 || !Array.isArray(parsed.records)) return [];
-    return parsed.records.filter(guard);
-  } catch {
-    return [];
-  }
+  return loadJsonRecords(key, guard, (r) => r) ?? [];
 }
 
 function saveSimple<T>(key: string, records: readonly T[]): void {
-  const storage = getBrowserLocalStorage();
-  if (!storage) return;
-  storage.setItem(key, JSON.stringify({ version: 1, records }));
+  saveJsonRecords(key, records, (r) => r);
 }
 
 function isPartner(value: unknown): value is PartnerRecord {
@@ -169,28 +160,15 @@ function applyStored() {
     Boolean(v && typeof v === "object" && typeof (v as ProfitDistributionRecord).id === "string"),
   );
 
-  try {
-    const meta = getBrowserLocalStorage()?.getItem(META_KEY);
-    if (meta) {
-      const parsed = JSON.parse(meta) as { ownershipMethod?: OwnershipMethod };
-      if (parsed.ownershipMethod === "manual_schedule") {
-        ownershipMethod = "manual_schedule";
-      } else if (parsed.ownershipMethod === "capital_pro_rata") {
-        ownershipMethod = "capital_pro_rata";
-      }
-    }
-  } catch {
-    /* ignore */
-  }
+  const method = loadStoredObject(META_KEY, (v): OwnershipMethod | null => {
+    const m = (v as { ownershipMethod?: unknown } | null)?.ownershipMethod;
+    return m === "manual_schedule" || m === "capital_pro_rata" ? m : null;
+  });
+  if (method) ownershipMethod = method;
 }
 
 function persistMeta(): void {
-  const storage = getBrowserLocalStorage();
-  if (!storage) return;
-  storage.setItem(
-    META_KEY,
-    JSON.stringify({ ownershipMethod, version: 1 }),
-  );
+  saveStoredObject(META_KEY, { ownershipMethod, version: 1 });
 }
 
 function applyTreasuryInflow(input: {
@@ -202,6 +180,8 @@ function applyTreasuryInflow(input: {
   noteEn: string;
   noteAr: string;
   signedAmount: number;
+  /** AM-41: contribution / withdrawal date (YYYY-MM-DD). */
+  documentDate?: string | null;
 }): void {
   const cashboxId = input.cashboxId?.trim() || null;
   const bankAccountId = input.bankAccountId?.trim() || null;
@@ -220,6 +200,7 @@ function applyTreasuryInflow(input: {
       input.noteEn,
       input.noteAr,
       "partner-capital",
+      input.documentDate,
     );
     return;
   }
@@ -235,6 +216,7 @@ function applyTreasuryInflow(input: {
       input.noteEn,
       input.noteAr,
       "partner-capital",
+      input.documentDate,
     );
   }
 }
@@ -479,6 +461,7 @@ export function appendContribution(input: {
       cashboxId: record.cashboxId,
       bankAccountId: record.bankAccountId,
       signedAmount: amount,
+      documentDate: record.contributionDate,
       noteEn: `Partner capital ${partner.code} +${amount} ${currency}`,
       noteAr: `رأس مال شريك ${partner.code} +${amount} ${currency}`,
     });
@@ -809,6 +792,7 @@ export function recordPartnerWithdrawal(input: {
         cashboxId: record.cashboxId,
         bankAccountId: record.bankAccountId,
         signedAmount: -amount,
+        documentDate: record.withdrawalDate,
         noteEn: `Partner draw ${partner.code} −${amount} ${currency} (${input.classification})`,
         noteAr: `سحب شريك ${partner.code} −${amount} ${currency}`,
       });

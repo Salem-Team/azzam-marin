@@ -293,6 +293,13 @@ export function rejectEngineCompatibility(
   persist();
   emit();
   if (wasVerified) syncVerifiedSparesForEngine(next.engineId);
+  logClientActivity({
+    entityType: "engine-compatibility",
+    entityId: next.id,
+    action: "reject",
+    summaryEn: `Rejected compatibility ${next.engineId} ↔ ${next.sparePartId}`,
+    summaryAr: `رفض توافق ${next.engineId} ↔ ${next.sparePartId}`,
+  });
   return next;
 }
 

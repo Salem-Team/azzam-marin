@@ -57,6 +57,7 @@ import { getItemById, useItems } from "@/lib/items-store";
 import { listPriceLists, usePriceLists } from "@/lib/price-lists-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { AutoRepriceRuleType, PricingCurrency } from "@/types/pricing";
+import { useFieldLabel } from "@/components/ui/use-field-label";
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 type FormValues = Required<AutoRepriceRuleFormValues>;
@@ -101,12 +102,13 @@ function Field({
   trailing?: ReactNode;
   children: ReactNode;
 }) {
+  const { fieldRef, labelId } = useFieldLabel();
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
+    <div ref={fieldRef} className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
+        <span id={labelId} className="text-[12px] font-semibold text-[var(--am-text-secondary)]">
           {label}
-          {required ? <span className="ms-0.5 text-[var(--am-danger-600)]">*</span> : null}
+          {required ? <span className="ms-0.5 text-[var(--am-danger-600)]" aria-hidden>*</span> : null}
         </span>
         {trailing}
       </div>

@@ -363,13 +363,13 @@ export function PurchasingShipmentReport({ shipmentId }: { shipmentId: string })
             {s ? (
               <Link href={importShipmentDetailsHref(s.id)} className={BANNER_LINK_CLASS}>
                 <FileText className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tprh(locale, "prh.shipment.record")}</span>
+                <span className="max-md:sr-only">{tprh(locale, "prh.shipment.record")}</span>
               </Link>
             ) : null}
             {r?.importCostId ? (
               <Link href={importCostDetailsHref(r.importCostId)} className={BANNER_LINK_CLASS}>
                 <Receipt className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tprh(locale, "prh.shipment.costSheet")}</span>
+                <span className="max-md:sr-only">{tprh(locale, "prh.shipment.costSheet")}</span>
               </Link>
             ) : null}
             <DocumentExportMenu getModel={getExportModel} disabled={!detail} compact align="end" />

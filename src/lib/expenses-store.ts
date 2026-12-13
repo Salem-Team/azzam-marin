@@ -448,12 +448,24 @@ function assertTreasury(e: ExpenseRecord) {
   }
 }
 
-function applyTreasury(e: ExpenseRecord, delta: number, noteEn: string, noteAr: string) {
+/**
+ * `documentDate`: AM-41 business day of the movement. Posting (and its
+ * rollback) carries the expense's document date, as vouchers do; a void is
+ * dated the day it happens. Without it a back-dated expense landed in today's
+ * cash flow.
+ */
+function applyTreasury(
+  e: ExpenseRecord,
+  delta: number,
+  noteEn: string,
+  noteAr: string,
+  documentDate?: string | null,
+) {
   try {
     if (e.cashboxId) {
-      __applyCashboxMovement(e.cashboxId, delta, e.id, noteEn, noteAr, "expense");
+      __applyCashboxMovement(e.cashboxId, delta, e.id, noteEn, noteAr, "expense", documentDate);
     } else if (e.bankAccountId) {
-      __applyBankMovement(e.bankAccountId, delta, e.id, noteEn, noteAr, "expense");
+      __applyBankMovement(e.bankAccountId, delta, e.id, noteEn, noteAr, "expense", documentDate);
     } else {
       throw new ExpenseError("no-funding");
     }
@@ -480,7 +492,7 @@ export function postExpense(id: string): ExpenseRecord {
   assertTreasury(found);
   if (expenseFundingShortfall(found) > 0.009) throw new ExpenseError("insufficient-funds");
 
-  applyTreasury(found, -found.amount, `Expense ${found.number} · ${type.nameEn}`, `مصروف ${found.number} · ${type.nameAr}`);
+  applyTreasury(found, -found.amount, `Expense ${found.number} · ${type.nameEn}`, `مصروف ${found.number} · ${type.nameAr}`, found.documentDate);
   const now = nowIso();
   const posted = normalizeExpense({ ...found, status: "posted", postedAt: now, updatedAt: now });
   expenses = expenses.map((e) => (e.id === id ? posted : e));
@@ -488,7 +500,7 @@ export function postExpense(id: string): ExpenseRecord {
     // Compensate the treasury so money never moves without a posted voucher.
     expenses = expenses.map((e) => (e.id === id ? found : e));
     try {
-      applyTreasury(found, found.amount, `Rollback expense ${found.number}`, `تراجع مصروف ${found.number}`);
+      applyTreasury(found, found.amount, `Rollback expense ${found.number}`, `تراجع مصروف ${found.number}`, found.documentDate);
     } catch {
       /* best-effort FE compensation */
     }

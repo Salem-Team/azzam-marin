@@ -710,6 +710,8 @@ export function postReceiptPayment(
         : `مدفوع ${voucher.number}`;
   
     function applyTreasury(movementDelta: number, labelEn: string, labelAr: string) {
+      // AM-41: the movement carries the voucher's document date (statements,
+      // daily cash); `at` stays the posting time.
       if (voucher.cashboxId) {
         __applyCashboxMovement(
           voucher.cashboxId,
@@ -717,6 +719,8 @@ export function postReceiptPayment(
           voucher.id,
           labelEn,
           labelAr,
+          "receipt-payment",
+          voucher.documentDate,
         );
       } else if (voucher.bankAccountId) {
         __applyBankMovement(
@@ -725,6 +729,8 @@ export function postReceiptPayment(
           voucher.id,
           labelEn,
           labelAr,
+          "receipt-payment",
+          voucher.documentDate,
         );
       } else {
         throw new ReceiptPaymentError("no-funding");

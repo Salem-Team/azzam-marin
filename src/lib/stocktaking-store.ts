@@ -951,13 +951,15 @@ export function setStocktakingLineReviewNote(
   if (!lines.some((l) => l.id === lineId)) {
     throw new StocktakingError("line-not-found");
   }
-  return replaceSession(
+  const saved = replaceSession(
     normalizeSession({
       ...session,
       updatedAt: nowIso(),
       lines,
     }),
   );
+  logStk(saved, "review-note", `Review note on a count line of ${saved.number}`, `ملاحظة مراجعة على بند جرد في ${saved.number}`);
+  return saved;
 }
 
 /**

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType, CSSProperties, ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 import { useLocale } from "@/providers/locale-provider";
@@ -100,10 +100,13 @@ export function KpiTile({
         </p>
         <p
           className={cn(
-            "am-text-financial self-start truncate text-start text-[17px] font-extrabold leading-none tracking-tight xl:text-[19px]",
-            "@max-[170px]/kpi:col-span-2 @max-[170px]/kpi:mt-0.5 @max-[170px]/kpi:text-[clamp(12px,11.5cqw,18px)]",
+            // UI-N02: `am-kpi-value` sizes the text to fit; truncate stays only
+            // as a last resort below the 11px floor (title keeps the full value).
+            "am-text-financial am-kpi-value self-start truncate text-start font-extrabold leading-none tracking-tight",
+            "@max-[170px]/kpi:col-span-2 @max-[170px]/kpi:mt-0.5",
             VALUE_TONES[valueTone ?? tone],
           )}
+          style={{ "--am-kpi-chars": Math.max(value.length, 9) } as CSSProperties}
           title={value}
         >
           <span dir="ltr">{value}</span>

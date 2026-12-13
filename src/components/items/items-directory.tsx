@@ -526,15 +526,15 @@ function ItemsDirectoryInner() {
                 onClick={() => setIoNote("import")}
               >
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{ti(locale, "ih.import")}</span>
+                <span className="max-md:sr-only">{ti(locale, "ih.import")}</span>
               </button>
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={handleExportCsv}>
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{ti(locale, "ih.export")}</span>
+                <span className="max-md:sr-only">{ti(locale, "ih.export")}</span>
               </button>
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={openCreate}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tc(locale, "items.add")}</span>
+                <span className="max-sm:sr-only">{tc(locale, "items.add")}</span>
               </button>
             </>
           }

@@ -6,6 +6,7 @@ import { ArrowRightLeft, CircleAlert, Info } from "lucide-react";
 import { HUB_INPUT } from "@/components/finance/finance-hub-ui";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
+import { useFieldLabel } from "@/components/ui/use-field-label";
 import { useToast } from "@/components/ui/toast";
 import { treasuryTransferErrorMessage, ttt } from "@/i18n/treasury-transfers";
 import { useBankAccounts } from "@/lib/bank-accounts-store";
@@ -20,11 +21,13 @@ import { useLocale } from "@/providers/locale-provider";
 import type { TreasuryAccountKind, TreasuryTransferRecord } from "@/types/treasury-transfer";
 
 function Field({ label, required, hint, className, children }: { label: string; required?: boolean; hint?: ReactNode; className?: string; children: ReactNode }) {
+  // A11Y-03: the caption names the field's control.
+  const { fieldRef, labelId } = useFieldLabel();
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <span className="text-[12px] font-bold text-[var(--am-text-secondary)]">
+    <div ref={fieldRef} className={cn("flex min-w-0 flex-col gap-1.5", className)}>
+      <span id={labelId} className="text-[12px] font-bold text-[var(--am-text-secondary)]">
         {label}
-        {required ? <span className="ms-0.5 text-[var(--am-danger-600)]">*</span> : null}
+        {required ? <span className="ms-0.5 text-[var(--am-danger-600)]" aria-hidden>*</span> : null}
       </span>
       {children}
       {hint ? <span className="text-[11px] text-[var(--am-text-muted)]">{hint}</span> : null}

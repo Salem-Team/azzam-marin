@@ -92,6 +92,7 @@ const ENTITY_LABELS: Record<string, { en: string; ar: string }> = {
   marine_engine: { en: "Marine engine", ar: "محرك بحري" },
   brand: { en: "Brand", ar: "علامة تجارية" },
   "engine-compatibility": { en: "Engine compatibility", ar: "توافق المحركات" },
+  item_supplier_link: { en: "Supplier link", ar: "ربط مورد" },
   warehouse: { en: "Warehouse", ar: "مخزن" },
   stock: { en: "Stock", ar: "مخزون" },
   "stock-movement": { en: "Stock movement", ar: "حركة مخزون" },

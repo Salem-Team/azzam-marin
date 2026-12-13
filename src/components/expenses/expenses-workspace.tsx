@@ -199,7 +199,7 @@ function ExpensesInner() {
                 title={tex(locale, "ex.types")}
               >
                 <Tags className="size-4" aria-hidden />
-                <span className="hidden xl:inline">{tex(locale, "ex.types")}</span>
+                <span className="max-xl:sr-only">{tex(locale, "ex.types")}</span>
               </button>
               <button
                 type="button"
@@ -210,7 +210,7 @@ function ExpensesInner() {
                 title={tex(locale, "ex.export")}
               >
                 <Download className="size-4" aria-hidden />
-                <span className="hidden xl:inline">{tex(locale, "ex.export")}</span>
+                <span className="max-xl:sr-only">{tex(locale, "ex.export")}</span>
               </button>
               <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setFormOpen(true)}>
                 <Plus className="size-4" aria-hidden />

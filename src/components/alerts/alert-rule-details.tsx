@@ -210,15 +210,15 @@ function RuleDetailsInner({ ruleId }: { ruleId: string }) {
               <>
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setDialog({ kind: "deleteRule", ruleId: rule.id })} aria-label={tsa(locale, "san.act.delete")}>
                   <Trash2 className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tsa(locale, "san.act.delete")}</span>
+                  <span className="max-md:sr-only">{tsa(locale, "san.act.delete")}</span>
                 </button>
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={toggle}>
                   <Power className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tsa(locale, active ? "san.act.deactivate" : "san.act.activate")}</span>
+                  <span className="max-md:sr-only">{tsa(locale, active ? "san.act.deactivate" : "san.act.activate")}</span>
                 </button>
                 <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setDialog({ kind: "rule", ruleId: rule.id })}>
                   <Pencil className="size-3.5" aria-hidden />
-                  <span className="hidden sm:inline">{tsa(locale, "san.act.edit")}</span>
+                  <span className="max-sm:sr-only">{tsa(locale, "san.act.edit")}</span>
                 </button>
               </>
             }

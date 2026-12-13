@@ -113,7 +113,8 @@ const EN = {
   "fx.reprice.never": "Nothing changes without your confirmation.",
   "fx.reprice.later": "Later",
   "fx.reprice.apply": "Apply repricing",
-  "fx.reprice.done": "Repricing applied ({n} lines)",
+  "fx.reprice.catalogCount": "{n} catalog EGP prices will change.",
+  "fx.reprice.done": "Repricing applied: {n} price-list lines · {c} catalog prices",
 
   "fx.f.title.create": "Update exchange rate",
   "fx.f.title.edit": "Edit exchange rate",
@@ -307,7 +308,8 @@ const AR: Record<ExchangeRatesHubKey, string> = {
   "fx.reprice.never": "لن يتغير شيء دون تأكيدك.",
   "fx.reprice.later": "لاحقًا",
   "fx.reprice.apply": "تطبيق إعادة التسعير",
-  "fx.reprice.done": "تم تطبيق إعادة التسعير ({n} سطر)",
+  "fx.reprice.catalogCount": "سيتغير {n} سعر بيع بالجنيه في الكتالوج.",
+  "fx.reprice.done": "تم تطبيق إعادة التسعير: {n} سطر في قوائم الأسعار · {c} سعر في الكتالوج",
 
   "fx.f.title.create": "تحديث سعر الصرف",
   "fx.f.title.edit": "تعديل سعر الصرف",

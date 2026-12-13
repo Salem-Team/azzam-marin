@@ -48,7 +48,7 @@ export function CalendarMonth({
             type="button"
             onClick={onPrevMonth}
             className="am-topbar-control inline-flex size-8 items-center justify-center rounded-[8px] text-[var(--am-text-secondary)] outline-none hover:bg-[var(--am-surface-page)] hover:text-[var(--am-blue-700)] focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)]"
-            aria-label="Previous month"
+            aria-label={locale === "ar" ? "الشهر السابق" : "Previous month"}
           >
             <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
           </button>
@@ -63,7 +63,7 @@ export function CalendarMonth({
             type="button"
             onClick={onNextMonth}
             className="am-topbar-control inline-flex size-8 items-center justify-center rounded-[8px] text-[var(--am-text-secondary)] outline-none hover:bg-[var(--am-surface-page)] hover:text-[var(--am-blue-700)] focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)]"
-            aria-label="Next month"
+            aria-label={locale === "ar" ? "الشهر التالي" : "Next month"}
           >
             <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
           </button>

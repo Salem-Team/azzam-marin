@@ -1112,11 +1112,11 @@ export function SuppliersOverview() {
                 aria-label={tsh(locale, "sh.import")}
               >
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tsh(locale, "sh.import")}</span>
+                <span className="max-md:sr-only">{tsh(locale, "sh.import")}</span>
               </button>
               <button type="button" onClick={() => setDialog({ kind: "create" })} className={BANNER_BUTTON_CLASS}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tsh(locale, "sh.add")}</span>
+                <span className="max-sm:sr-only">{tsh(locale, "sh.add")}</span>
               </button>
             </>
           }

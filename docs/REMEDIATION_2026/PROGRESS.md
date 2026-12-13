@@ -188,8 +188,234 @@ UI-N03 did not reproduce.
 - `eslint`: 0 errors, 5 warnings (4 pre-existing, 1 from the concurrent work).
 - Isolated `next build`: EXIT=0, run twice (before and after the `autoFocus` fix).
 
+## Phase A leftovers, batch 6
+
+**Fixed:** AM-41 / D3 / D4 (treasury dating and history cap) and NEW-B04 (EGP-only catalog cost). The register gives the details.
+
+**Blocked:** NEW-B03, logged as REM-CD-05. The question for the client: should a sales return convert at the original invoice's rate (a full return then nets to zero in EGP) or at the return date's rate (today's behaviour)? It falls under `DEC-TA2-PFI-RET`, which is OPEN.
+
+**Tests:** `treasury-dating-am41.test.ts` (3) and `egp-cost-new-b04.test.ts` (2). 4 of the 5 fail on the old code, checked by swapping the old files in and restoring them. The fifth checks the new day helper directly.
+
+**Existing tests changed:** three fixtures, and no assertions. The fixtures copied a seed catalog row with `costEgp` set and changed only `costUsd` to mean "no cost". That only worked because of NEW-B04. They now say `costEgp: null`, which is what the tests mean.
+
+**Shared history:** commit `c9035f8` "Release 0.7.40" (18:19, under the shared "Salem Team" identity, already on `origin/phase-0-hardening`) contains all remediation work up to batch 5 together with the expenses module. This work didn't create it. It is recorded here so the history is clear; nothing was reverted. Batch 6 is uncommitted.
+
+**Gates after batch 6**
+- `npm test`: 1027 / 1027.
+- `tsc`: clean.
+- `eslint`: 0 errors, 4 warnings.
+- Isolated `next build`: EXIT=0.
+
+## NEW-B03, batch 7
+
+**Decision:** REM-CD-05. The user decided in chat (2026-12-12) that a sales return converts at the original invoice's rate. `DEC-TA2-PFI-RET` (COGS treatment of returns) stays OPEN, and the decision register is not edited here.
+
+**Fix:** a single helper, `returnFxDate`, used by every sales-return conversion (9 sites in 6 modules). Each return stays in the period of its return date.
+
+**Tests:** `return-fx-new-b03.test.ts` (3). All 3 fail on the old code with the assessment's figures (−300 EGP, +6 USD) and pass on the fix. No existing test changed.
+
+**Gates after batch 7**
+- `npm test`: 1030 / 1030.
+- `tsc`: clean.
+- `eslint`: 0 errors, 4 warnings.
+- Isolated `next build`: EXIT=0.
+
+**Browser:** smoke test only. The clean workspace has no sales, so the money check rests on the unit tests.
+
+## Phase F rest, batch 8
+
+**Fixed**
+- **FE-04.** Disabled actions say why: a reason line on voucher, sales invoice and import-cost Save; tooltips on Remove line, the cost-visibility switches and every Export disabled on an empty view (the shared menu plus 27 hand-built buttons). A menu disabled for the role or the Drafts tab names that reason.
+- **FE-09.** Until the browser data is read, the shell hides page content in place and shows a skeleton. Before this, every page's server HTML showed zeros and "No records" messages.
+- **FE-10.** A page that reads an unreadable stored list shows a banner with the key names and a link to Backup. It uses the existing AM-09 quarantine.
+- **UI-N02.** KPI values shrink with their length and the tile width instead of being cut off. The shared tile is used on every KPI strip.
+- **FE-18.** Dates on the import-cost approval steps and the goods-receipt flow wrap instead of truncating. The PO part no longer applies (CR-PI-03 redirect).
+
+**Tests**
+- `disabled-reasons-fe04.test.ts` (4) and `phase-f-states-fe09-fe10.test.ts` (6).
+- Both are mostly structural (they read the source), because the behaviour is in the rendered page.
+- Every defect's checks fail on the old code; this was checked in the scratch copy, not in the working tree.
+- No existing test changed.
+
+**Gates**
+- `npm test`: 1040 / 1040.
+- `tsc`: clean.
+- `eslint`: 0 errors, 4 warnings (the same 4 as before).
+- Isolated `next build`: EXIT=0.
+
+**Browser (isolated build, EN + AR)**
+- FE-09: server HTML gate on 4 routes; skeleton in a script-blocked frame.
+- UI-N02: stress values at 1024, 1280 (AR) and 1440.
+- FE-10: corrupted sales-invoices key; the test data was removed afterwards.
+- FE-04: voucher, sales invoice (1280 and 375) and empty-list Export.
+- FE-18: not browser-checked; the test workspace has no goods receipts or import costs.
+
+**Not changed**
+- `purchase-returns-workspace.tsx` Export has no reason yet. It is another developer's new module, exempted in the test with a note.
+
+## Phase D, D12 / D13, batch 9
+
+**Scope check**
+- Annex 02 is not commercially adopted (CR-ANNEX-02), and the operation catalog is open (`DEC-TA2-APW-OPS`).
+- The PI amount gate already exists and is claimed as IMPLEMENTED_FE. These fixes make that existing local gate hold; they add no Annex 02 scope.
+- None of this is server security (TA2-APW-04, CR-AUTH-01).
+
+**Fix**
+- Shared `purchase-invoice-approval.ts`.
+- The store refuses to post an unapproved draft (D12).
+- An approval counts only for the value it was granted for (D13), and the record page explains a stale approval in EN and AR.
+- One interpretation is recorded as REM-CD-06: a lower total also needs re-approval (fail-closed).
+
+**Tests**
+- `pi-approval-gate-d12-d13.test.ts` (5).
+- 4 fail on the old code (an unapproved post gives "ok"; 125k → 500k stays "approved"). The fifth guards against regressions.
+- No existing test changed.
+
+**Gates**
+- `npm test`: 1045 / 1045.
+- `tsc`: clean.
+- `eslint`: 0 errors, 4 warnings (unchanged).
+- Isolated `next build`: EXIT=0.
+
+**Browser (AR + EN, isolated build)**
+- Full UI flow: rule → 125k draft → submit → approve → edit to 500k → approval no longer counts.
+- Storage was restored to its earlier snapshot afterwards.
+
+**Still open in Phase D**
+- AM-21 (audit log cap, demo actor) and AM-22 / AM-23 (self-approval, cost in exports): blocked by CVP-AUTH / APW-OPS / CR-AUTH-01.
+
+## AM-21 audit log cap, batch 10
+
+**Fix**
+- `client-activity-store` no longer drops events past 500 (Annex §34 sets no retention limit).
+- A refused save is recorded and shown on every page (`ActivityLogSaveBanner`, EN/AR, links to Backup). The next write saves the whole log again.
+
+**Not changed**
+- The actor stays the demo session user (CR-AUTH-01).
+- F16 (69 mutating functions without a log row) is still open.
+
+**Tests**
+- `audit-log-cap-am21.test.ts` (2). Both fail on the old code.
+- No existing test changed.
+
+**Gates**
+- `npm test`: 1047 / 1047.
+- `tsc`: clean.
+- `eslint`: 0 errors, 4 warnings (unchanged).
+- Isolated `next build`: EXIT=0.
+
+**Browser (AR + EN, isolated build, mobile-width pane)**
+- 600 seeded events plus UI actions: 604 stored, the oldest kept.
+- Storage filled: the warning appeared. Space freed: it cleared and the missed entry was saved (607).
+- Storage was restored to its earlier snapshot afterwards.
+
+## F16 audit coverage, batch 11
+
+**Triage**
+- Each of the 69 flagged functions was classified: 13 real gaps, 27 already logged (helper or screen), 14 internal steps, 4 non-mutations, 11 outside Annex §34.
+- The full list is in the register row 11b.
+- One assessment claim was not reproduced: `createAnnexExampleRules` does log.
+
+**Fix**
+- Store-level rows for the 13 gaps: item edit, item-supplier links, engine compatibility reject, purchase invoice void, spare part edit and cross-reference codes, stocktaking review note, warehouse create/edit/status/delete.
+- Warehouse logging moved from the screens into the store, so quick-add is covered with no duplicates.
+- New entity type `item_supplier_link` mapped in the audit taxonomy (module Purchasing, label "Supplier link" / "ربط مورد").
+
+**Tests**
+- `audit-coverage-f16.test.ts` (7). All fail on the old code.
+- No existing test changed.
+
+**Gates**
+- `npm test`: 1054 / 1054.
+- `tsc`: clean.
+- `eslint`: 0 errors, 4 warnings (unchanged).
+- Isolated `next build`: EXIT=0.
+
+**Browser (AR + EN, isolated build)**
+- Warehouse deactivation and a supplier link through the real screens: one row each, shown correctly in the Audit Log.
+- Storage was restored to its earlier snapshot afterwards.
+
+**Not done**
+- Old/new values for item edits.
+- The actor stays the demo session user (CR-AUTH-01).
+
+## Item edit old/new values, batch 12
+
+**Fix**
+- `updateItem` records the old and new values of the fields that changed.
+- Cost, landed cost and target margin are excluded (cost visibility, AM-23).
+
+**Tests**
+- 2 new tests in `audit-coverage-f16.test.ts`. One fails on the previous code; the other guards against cost leaking.
+- No existing test changed.
+
+**Gates**
+- `npm test`: 1056 / 1056.
+- `tsc`: clean.
+- `eslint`: 0 errors, 4 warnings (unchanged).
+- Isolated `next build`: EXIT=0.
+
+**Browser (AR + EN, isolated build)**
+- A name edit through the item form shows only that field, old → new.
+- Storage was restored to its earlier snapshot afterwards.
+
+**Noticed, not changed**
+- On the item page at phone width, the edit (pencil) and deactivate icon buttons have no accessible name.
+
+## Audit field labels, batch 13
+
+**Fix**
+- New `src/lib/audit/audit-field-labels.ts`: EN/AR labels for the keys stores write into audit old/new values.
+- Unknown keys are never hidden: they show as words in EN and as the raw key in AR.
+- The audit record page uses these labels; the raw key stays in the cell's tooltip.
+
+**Tests**
+- `audit-field-labels.test.ts` (4). On the old code the module does not exist and the record page renders the raw key.
+- `npm test`: 1060 / 1060.
+- `tsc`: clean.
+- `eslint`: clean on the touched folders.
+
+**Browser (AR + EN, isolated build, 2026-12-13)**
+- An item-edit record page shows "الاسم بالإنجليزية" / "Name (English)" and "الحد الأدنى للمخزون" / "Minimum stock"; the raw key is in the tooltip.
+- An unknown key shows as the raw key in AR and as words in EN, as designed.
+- Storage was restored to its snapshot afterwards.
+
+## DI-N1 residual, batch 14
+
+**Fix**
+- New `loadStoredObject` / `saveStoredObject` in `browser-entity-store.ts`: the guarded path for payloads that are not record lists.
+- Eight hand-written loaders now use the guarded path: approval requests; partner contributions, ownership, withdrawals, distributions and meta; transaction feedback; item and supplier document metadata; users sync-meta.
+- An unreadable payload is kept in quarantine, not overwritten by the next save.
+- The unreadable-data banner also covers item and supplier document metadata.
+
+**Tests**
+- `storage-quarantine-di-n1-residual.test.ts` (8). All 8 fail on the old code.
+- `npm test`: 1068 / 1068.
+- `tsc`: clean.
+- `eslint`: clean.
+
+## AM-11 cross-tab lost update, batch 15
+
+**Fix**
+- `CrossTabStoreBridge` now also reloads every store in the AM-52 reloader registry (36 stores), not just the 9 hand-wired ones.
+- Not covered: stores without a registered reloader. Two tabs editing the same record is still last-writer-wins.
+
+**Tests**
+- `cross-tab-lost-update-am11.test.ts` (2). With the reload step removed, tab B's customer is overwritten, which is the assessment's behaviour.
+- `npm test`: 1070 / 1070.
+- `tsc`: clean.
+- `eslint`: clean.
+- Isolated `next build`: EXIT=0.
+
+**Browser (isolated build)**
+1. Two tabs open on /customers.
+2. Tab B created CUS-003.
+3. Tab A showed it without a reload and numbered its own customer CUS-004.
+4. Storage held both, and tab B listed tab A's customer.
+5. Storage was restored to its snapshot afterwards.
+
 ## Next
 
-1. Phase A leftovers: NEW-B03 / NEW-B04 (FX at return date, EGP-only COGS), AM-41 / D3 / D4 treasury dating.
-2. Phase F rest: FE-04 disabled reasons, FE-09 / FE-10 states, FE-18, UI-N02.
-3. Phase D: D12 / D13 PI approval gate (Annex 02, check DEC status first).
+1. Phase F leftovers: FE-11 KPI currency (business decision), AM-32 residual REM-CD-04.
+2. Item page: give the icon-only edit and deactivate buttons an accessible name at phone width.
+3. Small follow-ups in another developer's modules: `expenses-store` passes the expense date to the treasury movement; `purchase-returns-workspace` Export reason (FE-04).

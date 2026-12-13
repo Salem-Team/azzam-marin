@@ -97,6 +97,7 @@ import { CROSS_REFERENCE_NUMBER_TYPES } from "@/lib/spare-parts/cross-reference-
 import { removeSpareAlternativeLink } from "@/lib/spare-parts-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { CatalogItem, CompatibilityDegreeId, CrossReferenceNumberTypeId, SparePartRecord } from "@/types/catalog";
+import { useFieldLabel } from "@/components/ui/use-field-label";
 
 /* ─────────────────────────── constants ─────────────────────────── */
 
@@ -296,7 +297,7 @@ function Hub() {
                 aria-label={txh(locale, "xh.import")}
               >
                 <Upload className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{txh(locale, "xh.import")}</span>
+                <span className="max-sm:sr-only">{txh(locale, "xh.import")}</span>
               </button>
               <button
                 type="button"
@@ -307,11 +308,11 @@ function Hub() {
                 title={txh(locale, "xh.exportCsv")}
               >
                 <Download className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{txh(locale, "xh.export")}</span>
+                <span className="max-sm:sr-only">{txh(locale, "xh.export")}</span>
               </button>
               <button type="button" onClick={() => openCreate()} className={BANNER_BUTTON_CLASS} aria-label={txh(locale, "xh.add")}>
                 <Plus className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{txh(locale, "xh.add")}</span>
+                <span className="max-sm:sr-only">{txh(locale, "xh.add")}</span>
               </button>
             </>
           }
@@ -1068,9 +1069,10 @@ function RegistryCard({
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
+  const { fieldRef, labelId } = useFieldLabel();
   return (
-    <div className="grid min-w-0 gap-1 text-[11.5px]">
-      <span className="font-semibold text-[var(--am-text-secondary)]">{label}</span>
+    <div ref={fieldRef} className="grid min-w-0 gap-1 text-[11.5px]">
+      <span id={labelId} className="font-semibold text-[var(--am-text-secondary)]">{label}</span>
       {children}
     </div>
   );

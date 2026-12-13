@@ -137,7 +137,7 @@ function CostVisibilityInner() {
                 </select>
                 <button type="button" className="am-btn am-btn--secondary am-btn--sm am-focus-ring whitespace-nowrap" onClick={resetAll}>
                   <RotateCcw className="size-3.5" aria-hidden />
-                  <span className="hidden sm:inline">{tsx(locale, "sx.cv.reset")}</span>
+                  <span className="max-sm:sr-only">{tsx(locale, "sx.cv.reset")}</span>
                 </button>
               </span>
             }
@@ -188,6 +188,7 @@ function CostVisibilityInner() {
                                   size="sm"
                                   checked={v}
                                   disabled={locked}
+                                  disabledReason={tsx(locale, "sx.cv.locked")}
                                   onChange={(next) => setCell(r, c, next)}
                                   label={`${tsRole(locale, r)} · ${classLabel(locale, c)}`}
                                 />
@@ -241,7 +242,7 @@ function CostVisibilityInner() {
                       {COST_VISIBILITY_CLASSES.map((c) => (
                         <li key={c} className="flex items-center justify-between gap-2 text-[12px] text-[var(--am-text-secondary)]">
                           <span className="min-w-0 truncate">{classLabel(locale, c)}</span>
-                          <Switch size="sm" checked={matrix[r][c]} disabled={locked} onChange={(next) => setCell(r, c, next)} label={`${tsRole(locale, r)} · ${classLabel(locale, c)}`} />
+                          <Switch size="sm" checked={matrix[r][c]} disabled={locked} disabledReason={tsx(locale, "sx.cv.locked")} onChange={(next) => setCell(r, c, next)} label={`${tsRole(locale, r)} · ${classLabel(locale, c)}`} />
                         </li>
                       ))}
                     </ul>

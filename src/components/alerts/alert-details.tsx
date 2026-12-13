@@ -336,22 +336,22 @@ function AlertDetailsInner({ alertKey }: { alertKey: string }) {
                   <>
                     <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setDialog({ kind: "dismiss", key: row.key, label })}>
                       <XCircle className="size-3.5" aria-hidden />
-                      <span className="hidden md:inline">{tsa(locale, "san.act.dismiss")}</span>
+                      <span className="max-md:sr-only">{tsa(locale, "san.act.dismiss")}</span>
                     </button>
                     <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setDialog({ kind: "ack", key: row.key, label })}>
                       <CheckCheck className="size-3.5" aria-hidden />
-                      <span className="hidden md:inline">{tsa(locale, "san.act.ack")}</span>
+                      <span className="max-md:sr-only">{tsa(locale, "san.act.ack")}</span>
                     </button>
                   </>
                 ) : row.status !== "resolved" ? (
                   <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setDialog({ kind: "reopen", key: row.key, label })}>
                     <RotateCcw className="size-3.5" aria-hidden />
-                    <span className="hidden md:inline">{tsa(locale, "san.act.reopen")}</span>
+                    <span className="max-md:sr-only">{tsa(locale, "san.act.reopen")}</span>
                   </button>
                 ) : null}
                 <Link href={row.href} className={BANNER_BUTTON_CLASS}>
                   <ExternalLink className="size-3.5 rtl:-scale-x-100" aria-hidden />
-                  <span className="hidden sm:inline">{tsa(locale, "san.act.openRecord")}</span>
+                  <span className="max-sm:sr-only">{tsa(locale, "san.act.openRecord")}</span>
                 </Link>
               </>
             }

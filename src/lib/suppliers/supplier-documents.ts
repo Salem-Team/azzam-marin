@@ -4,7 +4,11 @@
  */
 
 import { workspaceDbName } from "@/lib/storage-workspace";
-import { getBrowserLocalStorage } from "@/lib/browser-entity-store";
+import {
+  getBrowserLocalStorage,
+  loadJsonRecords,
+  saveJsonRecords,
+} from "@/lib/browser-entity-store";
 import type { SupplierDocumentCategory, SupplierDocumentMeta } from "@/types/supplier";
 
 export const SUPPLIER_DOCS_META_KEY = "azzam-marine:supplier-docs-meta:v1";
@@ -32,11 +36,6 @@ export type SupplierDocValidationError =
   | "storage-unavailable"
   | "write-failed";
 
-type MetaPayload = {
-  version: 1;
-  records: SupplierDocumentMeta[];
-};
-
 function getLocalStorage(): Storage | null {
   // Workspace-aware accessor (real vs demo) — see storage-workspace.ts.
   return getBrowserLocalStorage();
@@ -57,27 +56,16 @@ function isMeta(value: unknown): value is SupplierDocumentMeta {
   );
 }
 
+// DI-N1: guarded load (an unreadable payload is kept aside, not overwritten).
 function loadMeta(): SupplierDocumentMeta[] {
-  const storage = getLocalStorage();
-  if (!storage) return [];
-  try {
-    const raw = storage.getItem(SUPPLIER_DOCS_META_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as MetaPayload;
-    if (parsed?.version !== 1 || !Array.isArray(parsed.records)) return [];
-    return parsed.records.filter(isMeta);
-  } catch {
-    return [];
-  }
+  return loadJsonRecords(SUPPLIER_DOCS_META_KEY, isMeta, (r) => r) ?? [];
 }
 
 function saveMeta(records: readonly SupplierDocumentMeta[]): boolean {
   const storage = getLocalStorage();
   if (!storage) return false;
   try {
-    const payload: MetaPayload = { version: 1, records: [...records] };
-    storage.setItem(SUPPLIER_DOCS_META_KEY, JSON.stringify(payload));
-    return true;
+    return saveJsonRecords(SUPPLIER_DOCS_META_KEY, records, (r) => r).ok;
   } catch {
     return false;
   }

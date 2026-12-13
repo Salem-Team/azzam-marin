@@ -52,6 +52,7 @@ import { useClientMounted } from "@/lib/use-client-mounted";
 import { useWarehouses, useWarehousesHydrated } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { StatusTone } from "@/components/dashboard/status-badge";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 const PAGE_SIZE = 12;
 const UNASSIGNED = "__none__";
@@ -696,17 +697,17 @@ function LowStockHubInner() {
               <DateRangeFilter value={period} onChange={setPeriod} tone="onNavy" />
               <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tls(locale, "ls.import")}>
                 <Upload className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tls(locale, "ls.import")}</span>
+                <span className="max-md:sr-only">{tls(locale, "ls.import")}</span>
               </button>
               <button
                 type="button"
                 className={BANNER_GHOST_BUTTON_CLASS}
                 onClick={() => exportCsv(hub.rows)}
-                disabled={hub.rows.length === 0}
+                disabled={hub.rows.length === 0} title={(hub.rows.length === 0) ? nothingToExportTitle(locale) : undefined}
                 aria-label={tls(locale, "ls.export")}
               >
                 <Download className="size-3.5" aria-hidden />
-                <span className="hidden md:inline">{tls(locale, "ls.export")}</span>
+                <span className="max-md:sr-only">{tls(locale, "ls.export")}</span>
               </button>
             </>
           }

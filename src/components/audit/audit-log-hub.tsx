@@ -91,6 +91,7 @@ import { auditEntryDetailsHref } from "@/lib/record-routes";
 import { useAllSupplierAudit } from "@/lib/suppliers/supplier-audit";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
+import { nothingToExportTitle } from "@/i18n/ui-reasons";
 
 const PAGE = 20;
 type SensFilter = AuditSensitivity | "all";
@@ -936,11 +937,11 @@ function AuditLogHubInner() {
                 />
                 <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setImportOpen(true)} aria-label={tal(locale, "alx.import")}>
                   <Upload className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tal(locale, "alx.import")}</span>
+                  <span className="max-md:sr-only">{tal(locale, "alx.import")}</span>
                 </button>
-                <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={rows.length === 0} aria-label={tal(locale, "alx.export")}>
+                <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={exportCsv} disabled={rows.length === 0} title={(rows.length === 0) ? nothingToExportTitle(locale) : undefined} aria-label={tal(locale, "alx.export")}>
                   <Download className="size-3.5" aria-hidden />
-                  <span className="hidden md:inline">{tal(locale, "alx.export")}</span>
+                  <span className="max-md:sr-only">{tal(locale, "alx.export")}</span>
                 </button>
               </>
             }

@@ -22,6 +22,7 @@ import type {
   WarehouseRecord,
   WarehouseStatus,
 } from "@/types/warehouse";
+import { logClientActivity } from "@/lib/log-client-activity";
 import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:warehouses:v1";
@@ -197,6 +198,20 @@ function fromForm(
   });
 }
 
+/**
+ * F16: warehouse changes are logged here, so every path (form, status and
+ * delete dialogs, quick-add from a picker) writes one row.
+ */
+function logWarehouse(w: WarehouseRecord, action: string, en: string, ar: string) {
+  logClientActivity({
+    entityType: "warehouse",
+    entityId: w.id,
+    action,
+    summaryEn: `${en} warehouse ${w.code}`,
+    summaryAr: `${ar} المخزن ${w.code}`,
+  });
+}
+
 export function createWarehouse(values: WarehouseFormValues): WarehouseRecord {
   ensureHydrated();
   if (!values.nameEn.trim() || !values.nameAr.trim()) {
@@ -215,6 +230,7 @@ export function createWarehouse(values: WarehouseFormValues): WarehouseRecord {
     throw new Error(lastPersistError);
   }
   emit();
+  logWarehouse(record, "create", "Created", "إنشاء");
   return record;
 }
 
@@ -241,6 +257,7 @@ export function updateWarehouse(
     throw new Error(lastPersistError);
   }
   emit();
+  logWarehouse(next, "update", "Updated", "تحديث");
   return next;
 }
 
@@ -266,6 +283,12 @@ export function setWarehouseStatus(
     throw new Error(lastPersistError);
   }
   emit();
+  logWarehouse(
+    next,
+    "status",
+    status === "active" ? "Activated" : "Deactivated",
+    status === "active" ? "تفعيل" : "إيقاف",
+  );
   return next;
 }
 
@@ -295,6 +318,7 @@ export function deleteWarehouse(id: string): void {
     throw new Error(lastPersistError);
   }
   emit();
+  logWarehouse(existing, "delete", "Deleted", "حذف");
 }
 
 export function __resetWarehousesStoreForTests(

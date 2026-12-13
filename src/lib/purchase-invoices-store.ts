@@ -51,6 +51,7 @@ import type {
 import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 // Cycle is safe: only called inside functions, never at module evaluation.
 import { postedPurchaseReturnsForInvoice } from "@/lib/purchase-returns-store";
+import { purchaseInvoiceApprovalAllowsPost } from "@/lib/purchase-invoice-approval";
 import { postedDiscountsForPurchaseInvoice } from "@/lib/settlement-discounts-store";
 
 export const PURCHASE_INVOICES_STORAGE_KEY =
@@ -1091,6 +1092,11 @@ export function postPurchaseInvoice(id: string): PurchaseInvoiceRecord {
     if (existing.status === "posted") return existing;
   
     const total = purchaseInvoiceTotal(existing);
+    // D12: the TA2-APW gate is enforced here too, not only in the UI
+    // (local workflow — browser data is not tamper-proof, TA2-APW-04).
+    if (!purchaseInvoiceApprovalAllowsPost(existing, total)) {
+      throw new PurchaseInvoiceError("approval-required");
+    }
     if (needsSettlement) {
       assertImmediateFunds(existing, purchaseInvoiceSettlementAmount(existing));
     }
@@ -1224,6 +1230,14 @@ export function voidPurchaseInvoice(id: string): PurchaseInvoiceRecord {
     invoices = invoices.map((i) => (i.id === existing.id ? voided : i));
     persist();
     emit();
+    // F16: Annex §34 "cancel invoice". Inside the transaction, so a rollback drops it too.
+    logClientActivity({
+      entityType: "purchase-invoice",
+      entityId: voided.id,
+      action: "void",
+      summaryEn: `Voided purchase invoice ${voided.number}`,
+      summaryAr: `تم إلغاء فاتورة الشراء ${voided.number}`,
+    });
     return voided;
   });
 }

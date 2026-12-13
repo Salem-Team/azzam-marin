@@ -133,7 +133,9 @@ function receipt(overrides: Partial<ReceiptPaymentRecord> = {}): ReceiptPaymentR
 
 function seedItem(costUsd: number) {
   const base = CATALOG_ITEMS[0]!;
-  __resetItemsStoreForTests([{ ...base, id: ITEM_ID, costUsd, lastLandedCostUsd: null }]);
+  // costEgp: null — the seed row carries an EGP cost; NEW-B04 now counts it, and
+  // these cases control cost through costUsd only.
+  __resetItemsStoreForTests([{ ...base, id: ITEM_ID, costUsd, costEgp: null, lastLandedCostUsd: null }]);
 }
 
 describe("sales-invoices-hub", () => {
@@ -248,7 +250,12 @@ describe("sales-invoices-hub", () => {
     assert.equal(view.returns.length, 1);
     assert.equal(view.returnLines[0]!.eligible, 8);
     assert.equal(view.customerOpenCount, 1);
-    assert.equal(view.customerOpenAmount, 420);
+    // EQ-14: the unlinked 300 (rp-x) applies FIFO to this, the customer's only
+    // open invoice: 900 − 180 returns − 300 linked − 300 on account = 120. The old
+    // 420 ignored rp-x and disagreed with AR aging and the customer balance.
+    assert.equal(view.customerOpenAmount, 120);
+    assert.equal(view.fin.onAccountApplied, 300);
+    assert.equal(view.fin.collected, 300);
   });
 });
 

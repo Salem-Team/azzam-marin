@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { getBrowserLocalStorage, scheduleStoreEmit } from "@/lib/browser-entity-store";
 
 import { getItemById } from "@/lib/items-store";
+import { logClientActivity } from "@/lib/log-client-activity";
 import {
   loadItemSupplierLinksFromStorage,
   normalizeItemSupplierLink,
@@ -270,6 +271,21 @@ function buildLinkFromForm(
   });
 }
 
+/** F16: one audit row per link change. No price in the text (cost is role-restricted). */
+function logLink(link: ItemSupplierLink, action: "create" | "update" | "delete") {
+  const item = getItemById(link.itemId)?.itemCode ?? link.itemId;
+  const supplier = listSuppliers().find((s) => s.id === link.supplierId)?.code ?? link.supplierId;
+  const en = { create: "Linked supplier", update: "Updated supplier link", delete: "Removed supplier link" }[action];
+  const ar = { create: "ربط المورد", update: "تعديل ربط المورد", delete: "إزالة ربط المورد" }[action];
+  logClientActivity({
+    entityType: "item_supplier_link",
+    entityId: link.id,
+    action,
+    summaryEn: `${en} ${supplier} — item ${item}`,
+    summaryAr: `${ar} ${supplier} — الصنف ${item}`,
+  });
+}
+
 export function createItemSupplierLink(
   itemId: string,
   values: ItemSupplierLinkFormValues,
@@ -305,6 +321,7 @@ export function createItemSupplierLink(
     throw new ItemSupplierLinkError("persist-failed");
   }
   emit();
+  logLink(record, "create");
   return record;
 }
 
@@ -354,6 +371,7 @@ export function updateItemSupplierLink(
     throw new ItemSupplierLinkError("persist-failed");
   }
   emit();
+  logLink(next, "update");
   return next;
 }
 
@@ -370,6 +388,7 @@ export function removeItemSupplierLink(linkId: string): boolean {
     throw new ItemSupplierLinkError("persist-failed");
   }
   emit();
+  logLink(existing, "delete");
   return true;
 }
 
