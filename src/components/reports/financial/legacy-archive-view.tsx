@@ -6,14 +6,17 @@ import { useEffect, useState } from "react";
 import {
   Archive,
   ArrowDownLeft,
+  ArrowLeftRight,
   ArrowUpRight,
   CalendarRange,
   FileText,
   Hash,
   Layers,
+  Package,
   Receipt,
   Scale,
   ShoppingCart,
+  TrendingUp,
   Truck,
   UserRound,
   Users,
@@ -39,11 +42,15 @@ import {
   type LegacyDocLine,
   type LegacyExpenseRow,
   type LegacyLedgerRow,
+  type LegacyMoveRow,
+  type LegacyNetWorthRow,
   type LegacyPage,
   type LegacyParty,
   type LegacyPartyKind,
   type LegacySummary,
+  type LegacyTransferRow,
 } from "@/lib/legacy-archive";
+import { cn } from "@/lib/cn";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 
@@ -157,8 +164,10 @@ const day = (iso: string | null, locale: Locale) => (iso ? formatIsoDate(iso, lo
 
 /* ───────────────────────────── index ───────────────────────────── */
 
-type Tab = "docs" | "customers" | "suppliers" | "cash" | "expenses";
-const TABS: readonly Tab[] = ["docs", "customers", "suppliers", "cash", "expenses"];
+type Tab = "docs" | "customers" | "suppliers" | "moves" | "cash" | "transfers" | "expenses" | "networth";
+const TABS: readonly Tab[] = ["docs", "customers", "suppliers", "moves", "cash", "transfers", "expenses", "networth"];
+/** Tabs that reveal cash positions — hidden from roles that may not see cash. */
+const CASH_TABS: readonly Tab[] = ["cash", "transfers", "networth"];
 
 /** Whole archive by default — the history starts long before this year. */
 function allTime(): DateRangeValue {
@@ -172,12 +181,13 @@ export function LegacyArchiveView() {
   const pathname = usePathname();
   const params = useSearchParams();
   const cashVisible = useCashVisible();
-  const tabs = TABS.filter((t) => t !== "cash" || cashVisible);
+  const tabs = TABS.filter((t) => cashVisible || !CASH_TABS.includes(t));
   const requested = params.get("tab") as Tab | null;
   const tab: Tab = requested && tabs.includes(requested) ? requested : "docs";
   const [period, setPeriod] = useState<DateRangeValue>(allTime);
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<"" | LegacyDocKind>("");
+  const [transferKind, setTransferKind] = useState<"" | "cashbox" | "partner">("");
   const summary = useArchive<LegacySummary>(archiveUrl({ view: "summary" }));
 
   const setTab = (next: Tab) => {
@@ -202,7 +212,7 @@ export function LegacyArchiveView() {
       ]
     : undefined;
 
-  const dated = tab === "docs" || tab === "cash" || tab === "expenses";
+  const dated = tab !== "customers" && tab !== "suppliers";
   const from = isoDateString(period.start);
   const to = isoDateString(period.end);
 
@@ -246,12 +256,27 @@ export function LegacyArchiveView() {
                   className="w-[10.5rem]"
                 />
               ) : null}
-              <SearchField
-                value={query}
-                onChange={setQuery}
-                placeholder={tla(locale, tab === "customers" || tab === "suppliers" ? "la.search.parties" : `la.search.${tab}`)}
-                className="basis-full sm:basis-auto"
-              />
+              {tab === "transfers" ? (
+                <SelectField
+                  value={transferKind}
+                  onChange={(v) => setTransferKind(v as "" | "cashbox" | "partner")}
+                  label={tla(locale, "la.col.type")}
+                  options={[
+                    { id: "", label: tla(locale, "la.transfer.all") },
+                    { id: "cashbox", label: tla(locale, "la.transfer.cashbox") },
+                    { id: "partner", label: tla(locale, "la.transfer.partner") },
+                  ]}
+                  className="w-[10.5rem]"
+                />
+              ) : null}
+              {tab !== "networth" ? (
+                <SearchField
+                  value={query}
+                  onChange={setQuery}
+                  placeholder={tla(locale, tab === "customers" || tab === "suppliers" ? "la.search.parties" : `la.search.${tab}`)}
+                  className="basis-full sm:basis-auto"
+                />
+              ) : null}
             </div>
           }
         >
@@ -260,6 +285,9 @@ export function LegacyArchiveView() {
           {tab === "suppliers" ? <PartiesTable partyKind="supplier" q={query} /> : null}
           {tab === "cash" ? <CashTable q={query} from={from} to={to} /> : null}
           {tab === "expenses" ? <ExpensesTable q={query} from={from} to={to} /> : null}
+          {tab === "moves" ? <MovesTable q={query} from={from} to={to} /> : null}
+          {tab === "transfers" ? <TransfersTable q={query} kind={transferKind} from={from} to={to} /> : null}
+          {tab === "networth" ? <NetWorthTable from={from} to={to} /> : null}
         </DashboardCard>
       )}
     </FinReportFrame>
@@ -342,7 +370,7 @@ function PartiesTable({ partyKind, q }: { partyKind: LegacyPartyKind; q: string 
             mobile: "title",
             render: (r) => (
               <span className="min-w-0">
-                <span className="block truncate font-bold text-[var(--am-text-primary)]" dir="auto">
+                <span className="block truncate font-bold text-[var(--am-text-primary)] ltr:text-left rtl:text-right" dir="auto">
                   {r.partyName}
                 </span>
                 <span className="block text-[11px] text-[var(--am-text-muted)] rtl:text-right" dir="ltr">
@@ -460,6 +488,120 @@ function ExpensesTable({ q, from, to }: { q: string; from: string; to: string })
   );
 }
 
+function MovesTable({ q, from, to }: { q: string; from: string; to: string }) {
+  const { locale } = useLocale();
+  const dq = useDebounced(q);
+  const { load, more, busy } = useArchivePages<LegacyMoveRow>(archiveUrl({ view: "moves", q: dq, from, to, limit: PAGE }));
+  if (load.status !== "ready") return <LoadState load={load} icon={Package} />;
+  const { rows, total, sums } = load.data;
+  return (
+    <>
+      <FinTable<LegacyMoveRow>
+        rows={rows}
+        rowKey={(r) => String(r.id)}
+        pageSize={rows.length}
+        minWidth={900}
+        empty={<FinEmpty icon={Package} message={tfr(locale, "fr.noMatch")} />}
+        footer={{
+          label: `${tla(locale, "la.sum.qty")} (${formatCount(total, locale)})`,
+          cells: { qty: <span dir="ltr">{formatCount(sums.qty ?? 0, locale)}</span> },
+        }}
+        columns={[
+          { id: "date", header: tla(locale, "la.col.date"), mobile: "subtitle", render: (r) => day(r.date, locale) },
+          {
+            id: "item",
+            header: tla(locale, "la.col.item"),
+            mobile: "title",
+            render: (r) => (
+              <span className="min-w-0">
+                <span className="block truncate font-bold text-[var(--am-text-primary)] ltr:text-left rtl:text-right" dir="auto">
+                  {dash(r.itemName)}
+                </span>
+                <span className="block text-[11px] text-[var(--am-text-muted)] rtl:text-right" dir="ltr">
+                  {dash(r.itemCode)}
+                </span>
+              </span>
+            ),
+          },
+          { id: "type", header: tla(locale, "la.col.type"), render: (r) => <span dir="auto">{dash(r.type)}</span> },
+          { id: "ref", header: tla(locale, "la.col.ref"), render: (r) => <RefCell type={r.type} docRef={r.ref} /> },
+          { id: "warehouse", header: tla(locale, "la.col.warehouse"), mobile: "hidden", render: (r) => <span dir="auto">{dash(r.warehouse)}</span> },
+          { id: "party", header: tla(locale, "la.col.party"), mobile: "hidden", render: (r) => <span dir="auto">{dash(r.party)}</span> },
+          {
+            id: "qty",
+            header: tla(locale, "la.col.qty"),
+            align: "end",
+            mobile: "value",
+            render: (r) => (
+              <span dir="ltr" className={cn("font-bold tabular-nums", r.qty < 0 ? "text-[var(--am-danger-600)]" : "text-[var(--am-success-600)]")}>
+                {r.qty > 0 ? "+" : ""}
+                {formatCount(r.qty, locale)}
+              </span>
+            ),
+          },
+        ]}
+      />
+      <LoadMore shown={rows.length} total={total} busy={busy} onMore={more} />
+    </>
+  );
+}
+
+function TransfersTable({ q, kind, from, to }: { q: string; kind: string; from: string; to: string }) {
+  const { locale } = useLocale();
+  const dq = useDebounced(q);
+  const { load, more, busy } = useArchivePages<LegacyTransferRow>(archiveUrl({ view: "transfers", q: dq, kind, from, to, limit: PAGE }));
+  if (load.status !== "ready") return <LoadState load={load} icon={ArrowLeftRight} />;
+  const { rows, total, sums } = load.data;
+  return (
+    <>
+      <FinTable<LegacyTransferRow>
+        rows={rows}
+        rowKey={(r) => String(r.id)}
+        pageSize={rows.length}
+        minWidth={820}
+        empty={<FinEmpty icon={ArrowLeftRight} message={tfr(locale, "fr.noMatch")} />}
+        footer={{ label: `${tla(locale, "la.sum.matching")} (${formatCount(total, locale)})`, cells: { amount: <Money value={sums.amount ?? 0} currency={EGP} /> } }}
+        columns={[
+          { id: "date", header: tla(locale, "la.col.date"), mobile: "subtitle", render: (r) => `${day(r.date, locale)}${r.time ? ` · ${r.time}` : ""}` },
+          { id: "type", header: tla(locale, "la.col.type"), mobile: "title", render: (r) => tla(locale, r.kind === "partner" ? "la.transfer.partner" : "la.transfer.cashbox") },
+          { id: "from", header: tla(locale, "la.col.from"), render: (r) => <span dir="auto">{dash(r.source)}</span> },
+          { id: "to", header: tla(locale, "la.col.to"), render: (r) => <span dir="auto">{dash(r.target)}</span> },
+          { id: "note", header: tla(locale, "la.col.note"), mobile: "hidden", render: (r) => <span dir="auto">{dash(r.note)}</span> },
+          { id: "amount", header: tla(locale, "la.col.amount"), align: "end", mobile: "value", render: (r) => <Money value={r.amount} currency={EGP} /> },
+        ]}
+      />
+      <LoadMore shown={rows.length} total={total} busy={busy} onMore={more} />
+    </>
+  );
+}
+
+function NetWorthTable({ from, to }: { from: string; to: string }) {
+  const { locale } = useLocale();
+  const { load, more, busy } = useArchivePages<LegacyNetWorthRow>(archiveUrl({ view: "networth", from, to, limit: PAGE }));
+  if (load.status !== "ready") return <LoadState load={load} icon={TrendingUp} />;
+  const { rows, total } = load.data;
+  return (
+    <>
+      <FinTable<LegacyNetWorthRow>
+        rows={rows}
+        rowKey={(r) => String(r.id)}
+        pageSize={rows.length}
+        minWidth={820}
+        empty={<FinEmpty icon={TrendingUp} message={tfr(locale, "fr.noMatch")} />}
+        columns={[
+          { id: "date", header: tla(locale, "la.col.date"), mobile: "title", render: (r) => day(r.date, locale) },
+          { id: "stock", header: tla(locale, "la.col.stock"), align: "end", render: (r) => <Money value={r.stock} currency={EGP} /> },
+          { id: "cash", header: tla(locale, "la.col.cashbox"), align: "end", render: (r) => <Money value={r.cash} currency={EGP} /> },
+          { id: "receivables", header: tla(locale, "la.col.receivables"), align: "end", render: (r) => <Money value={r.receivables} currency={EGP} /> },
+          { id: "payables", header: tla(locale, "la.col.payables"), align: "end", render: (r) => <Money value={r.payables} currency={EGP} className="text-[var(--am-danger-600)]" /> },
+          { id: "total", header: tla(locale, "la.col.netWorth"), align: "end", mobile: "value", render: (r) => <Money value={r.total} currency={EGP} className="font-bold" /> },
+        ]}
+      />
+      <LoadMore shown={rows.length} total={total} busy={busy} onMore={more} />
+    </>
+  );
+}
+
 /* ───────────────────────────── document ───────────────────────────── */
 
 export function LegacyDocView({ kind, number }: { kind: string; number: string }) {
@@ -500,7 +642,7 @@ export function LegacyDocView({ kind, number }: { kind: string; number: string }
     { label: tla(locale, "la.col.payment"), value: dash(doc.payment) },
     { label: tla(locale, "la.doc.seller"), value: dash(doc.seller) },
     { label: tla(locale, "la.doc.user"), value: dash(doc.user) },
-    ...(doc.subtype ? [{ label: tla(locale, "la.doc.subtype"), value: doc.subtype }] : []),
+    ...(doc.subtype ? [{ label: tla(locale, doc.kind === "stock_transfer" ? "la.doc.toWarehouse" : "la.doc.subtype"), value: doc.subtype }] : []),
   ];
 
   function exportModel(): DocumentExportModel {
@@ -572,7 +714,7 @@ export function LegacyDocView({ kind, number }: { kind: string; number: string }
               mobile: "title",
               render: (l) => (
                 <span className="min-w-0">
-                  <span className="block truncate font-bold text-[var(--am-text-primary)]" dir="auto">
+                  <span className="block truncate font-bold text-[var(--am-text-primary)] ltr:text-left rtl:text-right" dir="auto">
                     {dash(l.itemName)}
                   </span>
                   <span className="block text-[11px] text-[var(--am-text-muted)] rtl:text-right" dir="ltr">

@@ -7,7 +7,10 @@ import {
   listLegacyCash,
   listLegacyDocs,
   listLegacyExpenses,
+  listLegacyMoves,
+  listLegacyNetWorth,
   listLegacyParties,
+  listLegacyTransfers,
   openLegacyArchive,
   type LegacyQuery,
 } from "@/lib/server/legacy-archive";
@@ -16,7 +19,7 @@ import {
  * Read-only Quick Systems history archive (CR-LEGACY-ARCHIVE-01).
  * 404 unless the on-premise database is on and `legacy-archive.db` is installed.
  *
- *   ?view=summary | docs | doc | parties | statement | cash | expenses
+ *   ?view=summary | docs | doc | parties | statement | cash | expenses | moves | transfers | networth
  */
 export async function GET(request: Request) {
   await connection();
@@ -56,6 +59,15 @@ export async function GET(request: Request) {
       break;
     case "expenses":
       body = listLegacyExpenses(db, query);
+      break;
+    case "moves":
+      body = listLegacyMoves(db, query);
+      break;
+    case "transfers":
+      body = listLegacyTransfers(db, query);
+      break;
+    case "networth":
+      body = listLegacyNetWorth(db, query);
       break;
     default:
       return NextResponse.json({ error: "bad-request" }, { status: 400 });

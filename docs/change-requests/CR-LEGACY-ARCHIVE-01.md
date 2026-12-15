@@ -22,7 +22,7 @@ History is an **archive for reading, not live data**. The opening balances alrea
 
 | Part | File |
 |------|------|
-| Archive build from the parsed export: invoices, returns, stock adjustments, quotes with lines; customer/supplier ledgers; cash-box movements; expenses | `src/lib/server/legacy-archive.ts` (`buildLegacyArchive`), `scripts/legacy/build-archive.ts` |
+| Archive build from the parsed export: invoices, returns, stock adjustments, stock transfers between warehouses, quotes with lines; customer/supplier ledgers; cash-box movements; expenses; item movements; cash-box and partner transfers; net-worth snapshots | `src/lib/server/legacy-archive.ts` (`buildLegacyArchive`), `scripts/legacy/build-archive.ts` |
 | Read-only queries: paged + filtered lists with totals over all matches, document with lines, statement with running balance | `src/lib/server/legacy-archive.ts` |
 | API | `src/app/api/legacy-archive/route.ts` |
 | UI (EN/AR, RTL, mobile cards, date range, search, export of document / statement) | `src/components/reports/financial/legacy-archive-view.tsx`, `src/i18n/legacy-archive.ts`, `src/app/(erp)/reports/financial/legacy-archive/**` |
@@ -33,16 +33,27 @@ Quick Systems reuses ledger/cash ids, so archived rows are numbered in export or
 
 ## 4. Verification (2026-12-15, final export)
 
-- Archive: 14,428 documents, 45,367 lines, 13,164 ledger entries, 13,904 cash movements, 787 expenses.
+- Archive: 14,913 documents (485 stock transfers among them), 48,222 lines, 13,164 ledger entries, 13,904 cash movements, 787 expenses, 51,329 item movements, 322 transfers (292 cash box, 30 partner), 563 net-worth snapshots.
 - It reconciles exactly with the imported opening balances:
   - customers owe EGP 180,334.13
   - owed to suppliers EGP 83,506
   - cash in − out EGP 2,731,126.71
 - Invoice 109740 has 8 lines and totals 9,650.
-- `src/lib/server/legacy-archive.test.ts` (5 tests); full suite 1196/1196; typecheck clean; no lint errors in `src`/`scripts`.
+- `src/lib/server/legacy-archive.test.ts` (6 tests); full suite 1197/1197; typecheck clean; no lint errors in `src`/`scripts`.
 - The packaged server was started outside the repo on a copy of the client's database. The archive list, document, statement, cash tab and hub card were checked in AR/EN, desktop and mobile.
 
-## 5. Gaps
+## 5. Users and banks (live data, add-only)
 
-- Item movement history (`harka`), treasury transfers, partner transfers / equity and bank tables are not archived. They can be rebuilt from the archived documents if ever needed.
+These two go into the **live** system, not the archive, because they are master data.
+- `scripts/legacy/add-users-banks.ts` is bundled for the client's `node.exe` and run by a one-time `update.bat`.
+- It stops the server, writes a `VACUUM INTO` backup, loads the live data, and creates only what is missing through the app's own store functions. It writes back only the keys that changed. Re-running it adds nothing.
+- Users: المدير and المطرية become `admin` (all 95 legacy permissions); السويس becomes `sales` (32/95 legacy permissions; the role can be edited).
+  - Legacy passwords are not read (they are plain text) and are not needed: the offline install has no login.
+  - Emails are placeholders `qs-<legacy id>@azzammarine.local`.
+- Banks: 7 accounts `BNK-01…07`, EGP, zero balance. Quick Systems kept bank names only.
+- Verified on a copy of the live database: exactly 4 keys changed (users, users sync meta, bank accounts, activity log), none removed, and a second run writes nothing.
+
+## 6. Gaps
+
 - There are no links from live customers or items into their archive history.
+- Legacy permission flags (95 per user) are not mapped one-to-one onto annex roles.

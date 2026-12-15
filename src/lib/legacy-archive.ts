@@ -13,6 +13,7 @@ export const LEGACY_DOC_KINDS = [
   "purchase_return",
   "stock_adjustment",
   "quote",
+  "stock_transfer",
 ] as const;
 
 export type LegacyDocKind = (typeof LEGACY_DOC_KINDS)[number];
@@ -96,6 +97,42 @@ export interface LegacyExpenseRow {
   amount: number;
 }
 
+export interface LegacyMoveRow {
+  id: number;
+  date: string | null;
+  type: string | null;
+  ref: string | null;
+  itemCode: string | null;
+  itemName: string | null;
+  warehouse: string | null;
+  party: string | null;
+  /** Signed: positive into the warehouse, negative out. */
+  qty: number;
+  price: number;
+}
+
+export interface LegacyTransferRow {
+  id: number;
+  kind: "cashbox" | "partner";
+  date: string | null;
+  time: string | null;
+  source: string | null;
+  target: string | null;
+  amount: number;
+  note: string | null;
+}
+
+/** Quick Systems net-worth snapshot: stock + cash + receivables − payables. */
+export interface LegacyNetWorthRow {
+  id: number;
+  date: string | null;
+  stock: number;
+  cash: number;
+  receivables: number;
+  payables: number;
+  total: number;
+}
+
 export interface LegacyPage<T> {
   rows: T[];
   total: number;
@@ -141,6 +178,12 @@ export function legacyKindForMovement(type: string | null): LegacyDocKind | null
       return "purchase";
     case "مرتجع مشتريات":
       return "purchase_return";
+    case "تسوية زيادة":
+    case "تسوية عجز":
+      return "stock_adjustment";
+    case "محول منه":
+    case "محول اليه":
+      return "stock_transfer";
     default:
       return null;
   }

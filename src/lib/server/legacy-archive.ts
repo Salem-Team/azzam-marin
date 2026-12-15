@@ -10,10 +10,13 @@ import {
   type LegacyDocLine,
   type LegacyExpenseRow,
   type LegacyLedgerRow,
+  type LegacyMoveRow,
+  type LegacyNetWorthRow,
   type LegacyPage,
   type LegacyParty,
   type LegacyPartyKind,
   type LegacySummary,
+  type LegacyTransferRow,
 } from "@/lib/legacy-archive";
 import { isLocalDbEnabled, localDbPath } from "@/lib/server/local-db";
 
@@ -55,6 +58,22 @@ const SCHEMA = `
   CREATE TABLE expenses (
     id INTEGER PRIMARY KEY, category TEXT, description TEXT, date TEXT, cashbox TEXT, amount REAL NOT NULL
   );
+  CREATE TABLE moves (
+    id INTEGER PRIMARY KEY, date TEXT, type TEXT, ref TEXT, item_code TEXT, item_name TEXT,
+    warehouse TEXT, party TEXT, qty REAL NOT NULL, price REAL NOT NULL
+  );
+  CREATE TABLE transfers (
+    id INTEGER PRIMARY KEY, kind TEXT NOT NULL, date TEXT, time TEXT, source TEXT, target TEXT,
+    amount REAL NOT NULL, note TEXT
+  );
+  CREATE TABLE networth (
+    id INTEGER PRIMARY KEY, date TEXT, stock REAL NOT NULL, cash REAL NOT NULL,
+    receivables REAL NOT NULL, payables REAL NOT NULL, total REAL NOT NULL
+  );
+  CREATE INDEX moves_item ON moves (item_code, date, id);
+  CREATE INDEX moves_date ON moves (date);
+  CREATE INDEX transfers_date ON transfers (date);
+  CREATE INDEX networth_date ON networth (date);
   CREATE INDEX docs_date ON docs (date);
   CREATE INDEX docs_party ON docs (party_kind, party_id);
   CREATE INDEX lines_doc ON lines (kind, number);
@@ -99,6 +118,7 @@ const DOC_SOURCES: readonly {
   { kind: "purchase_return", head: "buyback_1", lines: "buyback_2", party: "supplier" },
   { kind: "stock_adjustment", head: "Settlement_1", lines: "Settlement_2", party: null },
   { kind: "quote", head: "Quote_1", lines: "Quote_2", party: "customer" },
+  { kind: "stock_transfer", head: "Conversion_1", lines: "Conversion_2", party: null },
 ];
 
 /** Writes a fresh archive into an empty database. Returns row counts per table. */
@@ -130,11 +150,12 @@ export function buildLegacyArchive(db: DatabaseSync, tables: LegacyTables, sourc
           n,
           legacyDate(h.date_entry),
           legacyTime(h.time_entry),
-          src.kind === "stock_adjustment" ? legacyText(h.noa) : null,
+          src.kind === "stock_adjustment" ? legacyText(h.noa) : src.kind === "stock_transfer" ? legacyText(h.name_storg) : null,
           src.party,
           partyId,
           partyName,
-          legacyText(h.name_storg),
+          // A stock transfer goes from name_storg_me to name_storg.
+          src.kind === "stock_transfer" ? legacyText(h.name_storg_me) : legacyText(h.name_storg),
           legacyText(h.name_safe),
           legacyText(h.name_seller),
           legacyText(h.name_user),
@@ -208,6 +229,40 @@ export function buildLegacyArchive(db: DatabaseSync, tables: LegacyTables, sourc
       insExp.run(i + 1, legacyText(r.name_g), legacyText(r.showing), legacyDate(r.date), legacyText(r.safe), num(r.price));
     });
 
+    const insMove = db.prepare("INSERT INTO moves VALUES (?,?,?,?,?,?,?,?,?,?)");
+    t("harka").forEach((r, i) => {
+      insMove.run(
+        i + 1,
+        legacyDate(r.date),
+        legacyText(r.noa),
+        legacyText(r.azn),
+        legacyText(r.id_s),
+        legacyText(r.name_s),
+        legacyText(r.name_m),
+        legacyText(r.name_c),
+        num(r.kem),
+        num(r.price),
+      );
+    });
+
+    const insTransfer = db.prepare("INSERT INTO transfers VALUES (?,?,?,?,?,?,?,?)");
+    let tid = 0;
+    for (const r of t("safe_transfer")) {
+      insTransfer.run(++tid, "cashbox", legacyDate(r.date_entry), legacyTime(r.time_entry), legacyText(r.safe_1), legacyText(r.safe_2), num(r.total_in_egypt ?? r.price), legacyText(r.mol));
+    }
+    for (const r of t("partner_transfer")) {
+      // Positive = paid into the cash box by the partner, negative = withdrawn by the partner.
+      const amount = num(r.total_in_egypt ?? r.price);
+      const partner = legacyText(r.name_partner);
+      const cashbox = legacyText(r.safe);
+      insTransfer.run(++tid, "partner", legacyDate(r.date_entry), legacyTime(r.time_entry), amount >= 0 ? partner : cashbox, amount >= 0 ? cashbox : partner, Math.abs(amount), null);
+    }
+
+    const insNet = db.prepare("INSERT INTO networth VALUES (?,?,?,?,?,?,?)");
+    t("equity_capital").forEach((r, i) => {
+      insNet.run(i + 1, legacyDate(r.date), num(r.sum_master), num(r.sum_safe), num(r.sum_cust), num(r.sum_importer), num(r.total));
+    });
+
     const insMeta = db.prepare("INSERT INTO meta VALUES (?,?)");
     insMeta.run("sourceDate", sourceDate);
     insMeta.run("builtAt", new Date().toISOString());
@@ -217,7 +272,7 @@ export function buildLegacyArchive(db: DatabaseSync, tables: LegacyTables, sourc
     throw error;
   }
   const counts: Record<string, number> = {};
-  for (const table of ["docs", "lines", "ledger", "cash", "expenses"]) {
+  for (const table of ["docs", "lines", "ledger", "cash", "expenses", "moves", "transfers", "networth"]) {
     counts[table] = Number((db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n);
   }
   return counts;
@@ -315,7 +370,7 @@ export function legacySummary(db: DatabaseSync): LegacySummary {
   for (const r of db.prepare("SELECT kind, COUNT(*) AS n FROM docs GROUP BY kind").all() as { kind: string; n: number }[]) {
     counts[r.kind] = Number(r.n);
   }
-  for (const table of ["ledger", "cash", "expenses"]) {
+  for (const table of ["ledger", "cash", "expenses", "moves", "transfers", "networth"]) {
     counts[table] = Number((db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n);
   }
   const range = db.prepare("SELECT MIN(date) AS a, MAX(date) AS b FROM docs").get() as { a: string | null; b: string | null };
@@ -522,5 +577,92 @@ export function listLegacyExpenses(db: DatabaseSync, query: LegacyQuery): Legacy
     })),
     total: Number(agg.n),
     sums: { amount: Number(agg.a) },
+  };
+}
+
+export function listLegacyMoves(db: DatabaseSync, query: LegacyQuery): LegacyPage<LegacyMoveRow> {
+  const clauses: string[] = [];
+  const params: SqlValue[] = [];
+  dateClauses("date", query, clauses, params);
+  const q = query.q?.trim();
+  if (q) {
+    clauses.push("(item_code = ? OR item_name LIKE ? ESCAPE '\\' OR ref = ?)");
+    params.push(q, like(q), q);
+  }
+  const w = where(clauses);
+  const { limit, offset } = paging(query);
+  const agg = db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(qty), 0) AS qty FROM moves ${w}`).get(...params) as { n: number; qty: number };
+  const rows = db.prepare(`SELECT * FROM moves ${w} ORDER BY date DESC, id DESC LIMIT ? OFFSET ?`).all(...params, limit, offset) as Row[];
+  return {
+    rows: rows.map((r) => ({
+      id: Number(r.id),
+      date: (r.date as string) ?? null,
+      type: (r.type as string) ?? null,
+      ref: (r.ref as string) ?? null,
+      itemCode: (r.item_code as string) ?? null,
+      itemName: (r.item_name as string) ?? null,
+      warehouse: (r.warehouse as string) ?? null,
+      party: (r.party as string) ?? null,
+      qty: Number(r.qty),
+      price: Number(r.price),
+    })),
+    total: Number(agg.n),
+    sums: { qty: Number(agg.qty) },
+  };
+}
+
+export function listLegacyTransfers(db: DatabaseSync, query: LegacyQuery): LegacyPage<LegacyTransferRow> {
+  const clauses: string[] = [];
+  const params: SqlValue[] = [];
+  if (query.kind === "cashbox" || query.kind === "partner") {
+    clauses.push("kind = ?");
+    params.push(query.kind);
+  }
+  dateClauses("date", query, clauses, params);
+  const q = query.q?.trim();
+  if (q) {
+    clauses.push("(source LIKE ? ESCAPE '\\' OR target LIKE ? ESCAPE '\\' OR note LIKE ? ESCAPE '\\')");
+    params.push(like(q), like(q), like(q));
+  }
+  const w = where(clauses);
+  const { limit, offset } = paging(query);
+  const agg = db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS a FROM transfers ${w}`).get(...params) as { n: number; a: number };
+  const rows = db.prepare(`SELECT * FROM transfers ${w} ORDER BY date DESC, id DESC LIMIT ? OFFSET ?`).all(...params, limit, offset) as Row[];
+  return {
+    rows: rows.map((r) => ({
+      id: Number(r.id),
+      kind: r.kind as LegacyTransferRow["kind"],
+      date: (r.date as string) ?? null,
+      time: (r.time as string) ?? null,
+      source: (r.source as string) ?? null,
+      target: (r.target as string) ?? null,
+      amount: Number(r.amount),
+      note: (r.note as string) ?? null,
+    })),
+    total: Number(agg.n),
+    sums: { amount: Number(agg.a) },
+  };
+}
+
+export function listLegacyNetWorth(db: DatabaseSync, query: LegacyQuery): LegacyPage<LegacyNetWorthRow> {
+  const clauses: string[] = [];
+  const params: SqlValue[] = [];
+  dateClauses("date", query, clauses, params);
+  const w = where(clauses);
+  const { limit, offset } = paging(query);
+  const agg = db.prepare(`SELECT COUNT(*) AS n FROM networth ${w}`).get(...params) as { n: number };
+  const rows = db.prepare(`SELECT * FROM networth ${w} ORDER BY date DESC, id DESC LIMIT ? OFFSET ?`).all(...params, limit, offset) as Row[];
+  return {
+    rows: rows.map((r) => ({
+      id: Number(r.id),
+      date: (r.date as string) ?? null,
+      stock: Number(r.stock),
+      cash: Number(r.cash),
+      receivables: Number(r.receivables),
+      payables: Number(r.payables),
+      total: Number(r.total),
+    })),
+    total: Number(agg.n),
+    sums: {},
   };
 }
