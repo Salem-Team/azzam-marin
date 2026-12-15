@@ -712,7 +712,7 @@ export function LegacyDocView({ kind, number }: { kind: string; number: string }
         <FinTable<LegacyDocLine>
           rows={lines}
           rowKey={(l) => String(l.seq)}
-          pageSize={Math.max(lines.length, 1)}
+          pageSize={100}
           minWidth={760}
           empty={<FinEmpty icon={Hash} message={tfr(locale, "fr.empty")} />}
           footer={{ label: tla(locale, "la.col.total"), cells: { total: <Money value={doc.total} currency={EGP} /> } }}
