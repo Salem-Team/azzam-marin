@@ -4,6 +4,7 @@ import { FinDialogProvider } from "@/components/reports/financial/fin-dialogs";
 import Link from "next/link";
 import { useMemo, useState, type ComponentType, type ReactNode } from "react";
 import {
+  Archive,
   ArrowDownLeft,
   ArrowLeft,
   ArrowLeftRight,
@@ -84,7 +85,8 @@ export type FinReportId =
   | "ar-aging"
   | "ap-aging"
   | "customer-statements"
-  | "supplier-statements";
+  | "supplier-statements"
+  | "legacy-archive";
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
@@ -114,6 +116,8 @@ export const FIN_REPORTS: readonly {
     label: "fr.r.supplierStatements",
     short: "fr.r.supplierStatements.short",
   },
+  /* CR-LEGACY-ARCHIVE-01 — read-only Quick Systems history (on-premise install). */
+  { id: "legacy-archive", href: "/reports/financial/legacy-archive", icon: Archive, label: "fr.r.legacyArchive", short: "fr.r.legacyArchive.short" },
 ];
 
 export function finReport(id: FinReportId) {

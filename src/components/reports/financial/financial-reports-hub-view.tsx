@@ -423,6 +423,10 @@ function ReportsCatalogCard({ o, cashVisible }: { o: FinancialHubOverview; cashV
       value: formatCount(o.ap.parties.length, locale),
       foot: tfr(locale, "fr.st.withBalance"),
     },
+    "legacy-archive": {
+      value: tfr(locale, "fr.r.legacyArchive.foot"),
+      foot: "",
+    },
   };
 
   return (
@@ -438,8 +442,10 @@ function ReportsCatalogCard({ o, cashVisible }: { o: FinancialHubOverview; cashV
           const Icon = r.icon;
           const s = stats[r.id];
           const featured = i === 0;
+          // The archive closes the grid on its own full row (no orphaned half-width card).
+          const wide = featured || r.id === "legacy-archive";
           return (
-            <li key={r.id} className={cn("min-w-0", featured && "am-fin-catalog__featured")}>
+            <li key={r.id} className={cn("min-w-0", wide && "am-fin-catalog__featured")}>
               <Link
                 href={r.href}
                 className={cn(

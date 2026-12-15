@@ -127,7 +127,7 @@ export function DashboardCard({
               aria-label={navLabel}
               className={cn(
                 "flex min-w-0 items-center gap-2 outline-none",
-                tab ? cn(TAB_CLASS, "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70") : "flex-1 rounded-md",
+                tab ? cn(TAB_CLASS, "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70") : "flex-[1_1_auto] rounded-md",
                 navy
                   ? "focus-visible:ring-2 focus-visible:ring-white/70"
                   : !tab && "focus-visible:ring-2 focus-visible:ring-[var(--am-blue-700)]",
@@ -139,7 +139,7 @@ export function DashboardCard({
             <div
               className={cn(
                 "flex min-w-0 items-center gap-2",
-                tab ? TAB_CLASS : "flex-1",
+                tab ? TAB_CLASS : "flex-[1_1_auto]",
               )}
             >
               {headingContent}

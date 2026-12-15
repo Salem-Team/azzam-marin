@@ -70,6 +70,9 @@ const EN = {
   "fr.r.apAging.short": "AP aging",
   "fr.r.customerStatements.short": "Customers",
   "fr.r.supplierStatements.short": "Suppliers",
+  "fr.r.legacyArchive": "Quick Systems archive",
+  "fr.r.legacyArchive.short": "Archive",
+  "fr.r.legacyArchive.foot": "Read-only history",
 
   /* Cash flow */
   "fr.cf.opening": "Opening balance",
@@ -330,6 +333,9 @@ const AR: Record<FinancialReportsKey, string> = {
   "fr.r.apAging.short": "أعمار الموردين",
   "fr.r.customerStatements.short": "العملاء",
   "fr.r.supplierStatements.short": "الموردين",
+  "fr.r.legacyArchive": "أرشيف Quick Systems",
+  "fr.r.legacyArchive.short": "الأرشيف",
+  "fr.r.legacyArchive.foot": "سجل للاطلاع فقط",
 
   "fr.cf.opening": "الرصيد الافتتاحي",
   "fr.cf.inflows": "المقبوضات",
