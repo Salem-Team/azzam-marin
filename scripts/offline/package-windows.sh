@@ -8,7 +8,7 @@ NODE_EXE=${1:?path to Windows node.exe (node-v22.x-win-x64)}
 DB=${2:?seeded azzam.db}
 OUT=dist/AzzamMarine
 
-rm -rf .next/standalone "$OUT"
+rm -rf .next/standalone dist  # old packages must not be traced into the new one
 AZZAM_STANDALONE=1 npm run build
 mkdir -p "$OUT/node" "$OUT/data"
 cp -R .next/standalone "$OUT/app"
