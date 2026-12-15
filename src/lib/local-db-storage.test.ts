@@ -51,3 +51,18 @@ test("local DB server: batches apply atomically", async () => {
   assert.deepEqual(readAll(), { b: "2" });
   assert.equal(isValidOps({ ops: [{ k: "a", v: 3 }] }), false);
 });
+
+test("local DB server: one backup per day, newest 30 kept", async () => {
+  const { backupIfDue, backupDir } = await import("@/lib/server/local-db");
+  const { readdirSync } = await import("node:fs");
+  const { DatabaseSync } = await import("node:sqlite");
+  const day = new Date(Date.UTC(2099, 0, 1));
+  const first = backupIfDue(day);
+  assert.ok(first, "a new day writes a backup");
+  assert.equal(backupIfDue(day), null, "second call the same day writes nothing");
+  const copy = new DatabaseSync(first);
+  assert.deepEqual(copy.prepare("SELECT key, value FROM kv").all().map((r) => ({ ...r })), [{ key: "b", value: "2" }]);
+  copy.close();
+  for (let d = 1; d <= 35; d += 1) backupIfDue(new Date(Date.UTC(2020, 0, d)));
+  assert.equal(readdirSync(backupDir()).length, 30);
+});

@@ -4,6 +4,12 @@
  */
 
 import { isPageStorageStale, workspaceDbName } from "@/lib/storage-workspace";
+import {
+  localDbDeleteBlob,
+  localDbGetBlob,
+  localDbPutBlob,
+  usesLocalDbBlobs,
+} from "@/lib/local-db-storage";
 
 export const ITEM_IMAGE_MARKER = "idb:item-image";
 export const ITEM_IMAGES_DB = "azzam-marine-item-images";
@@ -45,6 +51,7 @@ function openDb(): Promise<IDBDatabase> {
 }
 
 async function idbPut(itemId: string, blob: Blob): Promise<void> {
+  if (usesLocalDbBlobs()) return localDbPutBlob(workspaceDbName(ITEM_IMAGES_DB), itemId, blob);
   const db = await openDb();
   try {
     await new Promise<void>((resolve, reject) => {
@@ -59,6 +66,7 @@ async function idbPut(itemId: string, blob: Blob): Promise<void> {
 }
 
 async function idbGet(itemId: string): Promise<Blob | null> {
+  if (usesLocalDbBlobs()) return localDbGetBlob(workspaceDbName(ITEM_IMAGES_DB), itemId);
   const db = await openDb();
   try {
     return await new Promise<Blob | null>((resolve, reject) => {
@@ -76,6 +84,7 @@ async function idbGet(itemId: string): Promise<Blob | null> {
 }
 
 async function idbDelete(itemId: string): Promise<void> {
+  if (usesLocalDbBlobs()) return localDbDeleteBlob(workspaceDbName(ITEM_IMAGES_DB), itemId);
   const db = await openDb();
   try {
     await new Promise<void>((resolve, reject) => {

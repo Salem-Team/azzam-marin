@@ -58,3 +58,4 @@ public/dev-build.json
 
 # Legacy Quick Systems DB backups (client financial data — never commit)
 /data/legacy/
+/dist/

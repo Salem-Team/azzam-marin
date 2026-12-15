@@ -138,3 +138,34 @@ export function __resetLocalDbForTests(): void {
   channel?.close();
   channel = null;
 }
+
+/* ───────────── binary files on the offline install ───────────── */
+
+/** True when files (images, documents) go to the local database, not IndexedDB. */
+export function usesLocalDbBlobs(): boolean {
+  return mirror !== null;
+}
+
+const blobUrl = (bucket: string, id: string) =>
+  `/api/blob?bucket=${encodeURIComponent(bucket)}&id=${encodeURIComponent(id)}`;
+
+export async function localDbPutBlob(bucket: string, id: string, blob: Blob): Promise<void> {
+  const res = await fetch(blobUrl(bucket, id), {
+    method: "PUT",
+    headers: { "Content-Type": blob.type || "application/octet-stream" },
+    body: blob,
+  });
+  if (!res.ok) throw new Error(`blob-put-failed-${res.status}`);
+}
+
+export async function localDbGetBlob(bucket: string, id: string): Promise<Blob | null> {
+  const res = await fetch(blobUrl(bucket, id), { cache: "no-store" });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`blob-get-failed-${res.status}`);
+  return res.blob();
+}
+
+export async function localDbDeleteBlob(bucket: string, id: string): Promise<void> {
+  const res = await fetch(blobUrl(bucket, id), { method: "DELETE" });
+  if (!res.ok) throw new Error(`blob-delete-failed-${res.status}`);
+}

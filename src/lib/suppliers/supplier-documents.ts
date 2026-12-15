@@ -5,6 +5,12 @@
 
 import { workspaceDbName } from "@/lib/storage-workspace";
 import {
+  localDbDeleteBlob,
+  localDbGetBlob,
+  localDbPutBlob,
+  usesLocalDbBlobs,
+} from "@/lib/local-db-storage";
+import {
   getBrowserLocalStorage,
   loadJsonRecords,
   saveJsonRecords,
@@ -90,6 +96,7 @@ function openDb(): Promise<IDBDatabase> {
 }
 
 async function idbPut(id: string, blob: Blob): Promise<void> {
+  if (usesLocalDbBlobs()) return localDbPutBlob(workspaceDbName(SUPPLIER_DOCS_DB), id, blob);
   const db = await openDb();
   try {
     await new Promise<void>((resolve, reject) => {
@@ -104,6 +111,7 @@ async function idbPut(id: string, blob: Blob): Promise<void> {
 }
 
 async function idbGet(id: string): Promise<Blob | null> {
+  if (usesLocalDbBlobs()) return localDbGetBlob(workspaceDbName(SUPPLIER_DOCS_DB), id);
   const db = await openDb();
   try {
     return await new Promise<Blob | null>((resolve, reject) => {
@@ -121,6 +129,7 @@ async function idbGet(id: string): Promise<Blob | null> {
 }
 
 async function idbDelete(id: string): Promise<void> {
+  if (usesLocalDbBlobs()) return localDbDeleteBlob(workspaceDbName(SUPPLIER_DOCS_DB), id);
   const db = await openDb();
   try {
     await new Promise<void>((resolve, reject) => {
