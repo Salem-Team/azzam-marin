@@ -1,5 +1,6 @@
 "use client";
 
+import { isPartyOpeningId } from "@/lib/party-openings-store";
 import { NewOperationMenu, pickMenu } from "@/components/reports/financial/fin-dialogs";
 import { useMemo, useState } from "react";
 import { CircleAlert, Clock, FileWarning, Hourglass, PieChart as PieIcon, Sigma, Timer, Users } from "lucide-react";
@@ -139,6 +140,7 @@ export function AgingReportView({ kind }: { kind: AgingKind }) {
   ];
 
   function invoiceHref(id: string) {
+    if (isPartyOpeningId(id)) return null;
     return isAr ? salesInvoicesHref({ highlight: id }) : purchaseInvoiceDetailsHref(id);
   }
 

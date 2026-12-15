@@ -2,8 +2,8 @@
  * Builds the on-premise database (CR-LOCAL-DB-01) from a parsed Quick Systems
  * export, through the app's own store functions so the same rules apply as in
  * the UI. Master data + current position only: warehouses, items with prices
- * and cost, stock on hand per warehouse, customers, suppliers, cashboxes with
- * their balance, salespeople. The full transaction history stays in the JSON.
+ * and cost, stock on hand per warehouse, customers and suppliers with their
+ * opening balances, cashboxes with their balance, salespeople. The full transaction history stays in the JSON.
  *
  *   npx tsx scripts/legacy/import-to-local-db.ts data/legacy/export-2026-12-15/json data/azzam.db
  *
@@ -20,6 +20,7 @@ import { __resetCustomersStoreForTests, createCustomer } from "@/lib/customers-s
 import { __resetInventoryStockStoreForTests, postOpeningBalance } from "@/lib/inventory-stock-store";
 import { EMPTY_ITEM_FORM } from "@/lib/items/item-validation";
 import { __resetItemsStoreForTests, createItem } from "@/lib/items-store";
+import { setPartyOpening } from "@/lib/party-openings-store";
 import { applyOps, readAll } from "@/lib/server/local-db";
 import { __resetSalespeopleStoreForTests, createSalesperson } from "@/lib/salespeople-store";
 import { __resetSuppliersStoreForTests, createSupplier } from "@/lib/suppliers-store";
@@ -131,8 +132,9 @@ const ledger = (t: string, key: string) => {
   for (const r of rows(t)) out.set(str(r[key]), (out.get(str(r[key])) ?? 0) + num(r.price_in) - num(r.price_out));
   return out;
 };
-const balanceNote = (bal: number, plus: string, minus: string) =>
-  Math.abs(bal) < 0.005 ? "" : `رصيد النظام القديم: ${money(Math.abs(bal))} ج.م ${bal > 0 ? plus : minus}`;
+/** Balances carry over as dated opening balances (party-openings-store). */
+const asOfDate = new Date().toISOString().slice(0, 10);
+const openingNote = "Quick Systems balance";
 
 const custBal = ledger("bill_cust", "id_cust");
 const customerBalances: { code: string; nameAr: string; legacyId: string; balanceEgp: number }[] = [];
@@ -150,9 +152,12 @@ for (const c of rows("cust")) {
     taxId: "",
     addressEn: "",
     addressAr: "",
-    notes: [`Quick Systems #${id}`, balanceNote(bal, "مدين (عليه)", "دائن (له)")].filter(Boolean).join(" — "),
+    notes: `Quick Systems #${id}`,
     status: "active",
   });
+  if (bal !== 0) {
+    setPartyOpening({ partyType: "customer", partyId: rec.id, currency: "EGP", direction: bal > 0 ? "owed_to_us" : "owed_by_us", amount: Math.abs(bal), asOfDate, notes: openingNote });
+  }
   if (bal !== 0) customerBalances.push({ code: rec.code, nameAr: rec.nameAr, legacyId: id, balanceEgp: bal });
 }
 report.customers = rows("cust").length;
@@ -162,7 +167,7 @@ const supplierBalances: { code: string; nameAr: string; legacyId: string; balanc
 for (const s of rows("importer")) {
   const id = str(s.id_importer);
   const bal = r2(suppBal.get(id) ?? 0);
-  const note = [`Quick Systems #${id}`, balanceNote(bal, "دائن (له)", "مدين (عليه)")].filter(Boolean).join(" — ");
+  const note = `Quick Systems #${id}`;
   const rec = createSupplier({
     code: "",
     nameEn: "",
@@ -186,6 +191,9 @@ for (const s of rows("importer")) {
     swift: "",
     status: "active",
   });
+  if (bal !== 0) {
+    setPartyOpening({ partyType: "supplier", partyId: rec.id, currency: "EGP", direction: bal > 0 ? "owed_by_us" : "owed_to_us", amount: Math.abs(bal), asOfDate, notes: openingNote });
+  }
   if (bal !== 0) supplierBalances.push({ code: rec.code, nameAr: rec.nameAr, legacyId: id, balanceEgp: bal });
 }
 report.suppliers = rows("importer").length;

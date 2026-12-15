@@ -18,6 +18,7 @@ import {
 } from "@/lib/record-routes";
 import { chequeCredits, chequesForParty } from "@/lib/cheques-store";
 import { postedSettlementDiscounts } from "@/lib/settlement-discounts-store";
+import { listPartyOpenings } from "@/lib/party-openings-store";
 import { getSupplierById, listSuppliers } from "@/lib/suppliers-store";
 import type { PurchaseInvoiceRecord } from "@/types/purchase-invoice";
 
@@ -90,6 +91,18 @@ export function listApAgingRows(asOfDate = todayIsoDate()): ApAgingRow[] {
   };
 
   const working: Working[] = [];
+  const openings = listPartyOpenings({ partyType: "supplier", asOf: asOfDate });
+  for (const ob of openings) {
+    if (ob.direction !== "owed_by_us") continue;
+    working.push({
+      invoiceId: ob.id,
+      invoiceNumber: ob.number,
+      supplierId: ob.partyId,
+      currency: ob.currency,
+      dueDate: ob.asOfDate,
+      remaining: ob.amount,
+    });
+  }
   for (const inv of listPurchaseInvoices()) {
     if (inv.status !== "posted") continue;
     if (inv.invoiceDate > asOfDate) continue;
@@ -173,6 +186,10 @@ export function listApAgingRows(asOfDate = todayIsoDate()): ApAgingRow[] {
     ...returnExcess,
     ...discountPool,
     ...chequePool,
+    // Opening advances (the supplier owed us) settle later invoices.
+    ...openings
+      .filter((ob) => ob.direction === "owed_to_us")
+      .map((ob) => ({ partyId: ob.partyId, currency: ob.currency, amount: ob.amount, documentDate: ob.asOfDate, id: ob.id })),
   ].sort(
       (a, b) =>
         a.documentDate.localeCompare(b.documentDate) ||
@@ -241,6 +258,22 @@ export function buildSupplierDerivedStatement(
   currency?: "USD" | "EGP",
 ): SupplierStatementDerivedLine[] {
   const lines: SupplierStatementDerivedLine[] = [];
+
+  for (const ob of listPartyOpenings({ partyType: "supplier", partyId: supplierId })) {
+    if (currency && ob.currency !== currency) continue;
+    const weOwe = ob.direction === "owed_by_us";
+    lines.push({
+      id: ob.id,
+      date: ob.asOfDate,
+      kind: weOwe ? "invoice" : "credit",
+      labelEn: `Opening balance ${ob.number}`,
+      labelAr: `رصيد افتتاحي ${ob.number}`,
+      debit: weOwe ? ob.amount : 0,
+      credit: weOwe ? 0 : ob.amount,
+      currency: ob.currency,
+      href: null,
+    });
+  }
 
   for (const inv of listPurchaseInvoices()) {
     if (inv.supplierId !== supplierId || inv.status !== "posted") continue;

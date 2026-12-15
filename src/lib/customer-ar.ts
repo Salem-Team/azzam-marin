@@ -15,6 +15,7 @@ import {
 import { listSalesReturns } from "@/lib/sales-returns-store";
 import { chequeCreditByCurrency, chequeCredits, chequesForParty } from "@/lib/cheques-store";
 import { postedSettlementDiscounts } from "@/lib/settlement-discounts-store";
+import { listPartyOpenings, partyOpeningNetByCurrency } from "@/lib/party-openings-store";
 import {
   customerDetailsHref,
   salesInvoicesHref,
@@ -60,6 +61,9 @@ export interface CustomerHistorySummary {
   chequesEgp: number;
   outstandingUsd: number;
   outstandingEgp: number;
+  /** Opening balance (legacy migration): + customer owes us, − we owe them. */
+  openingUsd: number;
+  openingEgp: number;
 }
 
 function postedReturnCreditForInvoice(
@@ -158,8 +162,9 @@ export function buildCustomerHistorySummary(
   const receiptsTotal = receiptsUsd + receiptsEgp;
   const discountsBy = postedDiscountsAllowedByCurrency(customerId);
   const chequesBy = chequeCreditByCurrency("received", customerId);
-  const outstandingUsd = Math.max(0, invoicedUsd - returnedBy.USD - receiptsUsd - discountsBy.USD - chequesBy.USD);
-  const outstandingEgp = Math.max(0, invoicedEgp - returnedBy.EGP - receiptsEgp - discountsBy.EGP - chequesBy.EGP);
+  const opening = partyOpeningNetByCurrency("customer", customerId);
+  const outstandingUsd = Math.max(0, opening.USD + invoicedUsd - returnedBy.USD - receiptsUsd - discountsBy.USD - chequesBy.USD);
+  const outstandingEgp = Math.max(0, opening.EGP + invoicedEgp - returnedBy.EGP - receiptsEgp - discountsBy.EGP - chequesBy.EGP);
 
   return {
     invoiceCount: invoices.length,
@@ -181,6 +186,8 @@ export function buildCustomerHistorySummary(
     chequesEgp: chequesBy.EGP,
     outstandingUsd,
     outstandingEgp,
+    openingUsd: opening.USD,
+    openingEgp: opening.EGP,
   };
 }
 
@@ -188,6 +195,21 @@ export function buildCustomerDerivedStatement(
   customerId: string,
 ): CustomerStatementLine[] {
   const lines: CustomerStatementLine[] = [];
+
+  for (const ob of listPartyOpenings({ partyType: "customer", partyId: customerId })) {
+    const owes = ob.direction === "owed_to_us";
+    lines.push({
+      id: ob.id,
+      date: ob.asOfDate,
+      kind: owes ? "invoice" : "credit",
+      labelEn: `Opening balance ${ob.number}`,
+      labelAr: `رصيد افتتاحي ${ob.number}`,
+      debit: owes ? ob.amount : 0,
+      credit: owes ? 0 : ob.amount,
+      currency: ob.currency,
+      href: null,
+    });
+  }
 
   for (const inv of listSalesInvoices()) {
     if (inv.customerId !== customerId || inv.status !== "posted") continue;
@@ -332,6 +354,18 @@ export function listArAgingRows(asOfDate = todayIsoDate()): ArAgingRow[] {
   };
 
   const working: Working[] = [];
+  const openings = listPartyOpenings({ partyType: "customer", asOf: asOfDate });
+  for (const ob of openings) {
+    if (ob.direction !== "owed_to_us") continue;
+    working.push({
+      invoiceId: ob.id,
+      invoiceNumber: ob.number,
+      customerId: ob.partyId,
+      currency: ob.currency,
+      invoiceDate: ob.asOfDate,
+      remaining: ob.amount,
+    });
+  }
   for (const inv of listSalesInvoices()) {
     if (inv.status !== "posted") continue;
     // Cash/bank sales normally net to 0 via their linked settlement receipt; if
@@ -400,6 +434,10 @@ export function listArAgingRows(asOfDate = todayIsoDate()): ArAgingRow[] {
       amount: c.amount,
       documentDate: c.documentDate,
     })),
+    // Opening credits (we owed the customer) settle their later invoices.
+    ...openings
+      .filter((ob) => ob.direction === "owed_by_us")
+      .map((ob) => ({ id: ob.id, partyId: ob.partyId, currency: ob.currency, amount: ob.amount, documentDate: ob.asOfDate })),
   ]
     .sort(
       (a, b) =>

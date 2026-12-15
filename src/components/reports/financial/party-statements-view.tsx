@@ -1,5 +1,6 @@
 "use client";
 
+import { isPartyOpeningId } from "@/lib/party-openings-store";
 import { DraftVouchersCard } from "@/components/reports/financial/fin-drafts-card";
 import { NewOperationMenu, pickMenu } from "@/components/reports/financial/fin-dialogs";
 import Link from "next/link";
@@ -534,7 +535,11 @@ export function PartyStatementView({ kind, partyId }: { kind: PartyKind; partyId
                   {aging.invoices.slice(0, 6).map((inv) => (
                     <li key={inv.invoiceId}>
                       <Link
-                        href={isCustomer ? salesInvoicesHref({ highlight: inv.invoiceId }) : purchaseInvoiceDetailsHref(inv.invoiceId)}
+                        href={
+                          isPartyOpeningId(inv.invoiceId)
+                            ? isCustomer ? customerDetailsHref(partyId) : supplierDetailsHref(partyId)
+                            : isCustomer ? salesInvoicesHref({ highlight: inv.invoiceId }) : purchaseInvoiceDetailsHref(inv.invoiceId)
+                        }
                         className="am-record-row flex items-center justify-between gap-2 px-3 py-2 text-[12px] outline-none am-transition-colors hover:bg-[var(--am-surface-page)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--am-blue-700)]"
                       >
                         <span className="min-w-0">

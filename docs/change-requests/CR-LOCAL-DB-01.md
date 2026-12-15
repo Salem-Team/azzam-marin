@@ -38,9 +38,11 @@ Env: `AZZAM_LOCAL_DB=1`, optional `AZZAM_DB_PATH` (default `data/azzam.db`). Bin
 
 **Verification (2026-12-15):** 61/61 tables row-count equal to SQL Server; full suite 1188/1188; blob PUT/GET/DELETE round trip; backup written on first open; packaged server started from `dist/azzam-offline` served dashboard/items/customers from the imported DB (cash EGP 2,729,927, inventory EGP 3,676,271).
 
+**Party opening balances (2026-12-15):** `src/lib/party-openings-store.ts` — one dated opening per customer/supplier + currency (TA3 D-05 "رصيد افتتاحي"), included in AR/AP balances (`customer-ar.ts`, `accounts-payable.ts`), statements and aging (paid first by later receipts/payments). The import posts the legacy balances there (34 customers owe EGP 175,884.13; EGP 83,506 owed to 15 suppliers). Test: `party-openings-store.test.ts`.
+
 ## 4. Not covered / known limits
 
-- **Customer/supplier opening balances are not posted.** The ERP has no party opening-balance document (AR/AP derive only from posted invoices/receipts). Legacy balances (34 customers owe EGP 175,884.13; EGP 83,506 owed to 15 suppliers) are written in each party's notes and in `legacy-opening-balances.json` next to the DB. Needs a product decision (opening-balance feature).
+- Customer/supplier opening balances are entered by the legacy import only; there is no screen to edit them yet.
 - Transaction history (35k invoice lines, 13.9k cash movements, expenses, returns) stays in the JSON export; it is not loaded as ERP documents.
 - Legacy user accounts are not imported (the legacy table stores passwords in plain text).
 - Single PC, single user. Not multi-user; no server-side validation or authz (CR-AUTH-01, CR-SCALE-01 still apply).
