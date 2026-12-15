@@ -6,7 +6,7 @@ cd /d "%~dp0"
 set AZZAM_LOCAL_DB=1
 set AZZAM_DB_PATH=%~dp0data\azzam.db
 set NODE_ENV=production
-rem 127.0.0.1 only: the local API has no login, so it must never be reachable from the network.
+rem 127.0.0.1 only: single-PC install; sign-in protects the screens, not network exposure.
 set HOSTNAME=127.0.0.1
 set PORT=3456
 if not exist logs mkdir logs

@@ -5,6 +5,8 @@
  */
 
 import { MOCK_USER } from "@/config/mock-shell";
+import { tsRole } from "@/i18n/settings";
+import { getSessionUser } from "@/lib/session-user";
 import type { Locale } from "@/types/i18n";
 
 /** Stable demo session id — replace with auth subject when backend exists. */
@@ -21,6 +23,17 @@ export interface ActivityActorSnapshot {
 
 /** Current signed-in (demo) user for activity stamps. */
 export function currentActivityActor(): ActivityActorSnapshot {
+  const signedIn = getSessionUser();
+  if (signedIn) {
+    return {
+      userId: signedIn.id,
+      nameEn: signedIn.nameEn || signedIn.nameAr,
+      nameAr: signedIn.nameAr || signedIn.nameEn,
+      roleEn: tsRole("en", signedIn.role),
+      roleAr: tsRole("ar", signedIn.role),
+      email: "",
+    };
+  }
   return {
     userId: DEMO_SESSION_USER_ID,
     nameEn: MOCK_USER.name,

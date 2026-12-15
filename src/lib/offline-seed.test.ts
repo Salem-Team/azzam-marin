@@ -60,6 +60,11 @@ test("offline install: untouched demo rows are removed, client and used rows sta
   assert.deepEqual(listExchangeRates().map((r) => r.id).sort(), ["fx-001", "fx-client"]);
   assert.deepEqual(listMarineEngines().map((e) => e.id), [edited.id]);
 
+  // EQ-11: no saved numbering → real documents start at 0001, not after the demo ones.
+  const { allocateDocumentNumber } = await import("@/lib/settings/document-numbering-store");
+  assert.match(allocateDocumentNumber("purchase_order"), /^PO-0001\b/);
+  assert.match(allocateDocumentNumber("purchase_order"), /^PO-0002\b/);
+
   const { __resetLocalDbForTests } = await import("@/lib/local-db-storage");
   __resetLocalDbForTests();
 });

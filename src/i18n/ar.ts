@@ -40,6 +40,7 @@ export const ar: Record<TranslationKey, string> = {
   "shell.user.settings": "التفضيلات",
   "shell.user.signOut": "تسجيل الخروج",
   "shell.user.mockNote": "جلسة تجريبية — واجهة فقط",
+  "shell.user.signedIn": "مسجّل الدخول على هذا الجهاز",
   "shell.user.accountMenu": "قائمة الحساب",
   "shell.breadcrumbs.home": "الرئيسية",
   "shell.module.comingSoon": "مساحة عمل الوحدة",

@@ -115,6 +115,7 @@ export type TranslationKey =
   | "shell.user.settings"
   | "shell.user.signOut"
   | "shell.user.mockNote"
+  | "shell.user.signedIn"
   | "shell.user.accountMenu"
   | "shell.breadcrumbs.home"
   | "shell.module.comingSoon"

@@ -392,9 +392,9 @@
 
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
-| TA-BK-01 | النسخ الاحتياطي | Automatic daily backups | Backup | NOT_IMPLEMENTED | Settings hub 2026-12-12 | `/settings/backup` | Page states requirement as pending server; needs backend/hosting |
-| TA-BK-02 | النسخ الاحتياطي | Suitable backup storage | Backup | NOT_IMPLEMENTED | Repo inspection | — | Missing |
-| TA-BK-03 | النسخ الاحتياطي | Data restore capability | Backup | PARTIALLY_IMPLEMENTED | Settings hub 2026-12-12 | `backup-hub.tsx`, `browser-backup.ts` | Browser restore from CSV with validation, confirm and all-tab reload; server restore BLOCKED |
+| TA-BK-01 | النسخ الاحتياطي | Automatic daily backups | Backup | IMPLEMENTED_UNVERIFIED (offline install only) | Unit test `local-db-backup.test.ts` 2026-12-15 | `src/lib/server/local-db.ts` (`backupIfDue`), `/api/backups`, `offline-backup-card.tsx` | CR-LOCAL-DB-01: daily `VACUUM INTO` copy, last 30 kept, status on `/settings/backup`. Hosted/browser mode still has no server backup. Not yet observed on the client PC across days |
+| TA-BK-02 | النسخ الاحتياطي | Suitable backup storage | Backup | PARTIALLY_IMPLEMENTED (offline install) | Unit test `local-db-backup.test.ts` 2026-12-15 | `backupMirrorDirs` in `local-db.ts`, `data/backup-mirror.txt` | Each daily copy is also written to a second folder (default `C:\AzzamMarine-backups` when data is on another drive; a USB or cloud-synced folder via `backup-mirror.txt`). Default is the same physical PC: an off-site destination needs a client decision (USB disk / cloud folder) |
+| TA-BK-03 | النسخ الاحتياطي | Data restore capability | Backup | PARTIALLY_IMPLEMENTED | Script test on a client-backup copy 2026-12-15 | `backup-hub.tsx`, `browser-backup.ts`, `scripts/offline/windows/restore-backup.{bat,js}` | Browser restore from CSV. Offline install: `restore-backup.bat` stops the system, checks the chosen copy's integrity, keeps the current DB as `before-restore-*.db`, restores and restarts. Not run on the client PC |
 | TA-BK-04 | النسخ الاحتياطي | Backup protection per hosting settings | Backup | NOT_IMPLEMENTED | Repo inspection | — | Missing |
 | TA-BK-05 | النسخ الاحتياطي | Cloud/hosting fees independent unless contract says otherwise | Commercial | NOT_INSPECTED | Contractual note | annex text | Commercial clause; not a UI feature |
 
@@ -426,7 +426,7 @@
 
 | ID | Annex Section | Requirement | Module | Current Status | Verification | Related Files | Notes |
 |----|---------------|-------------|--------|----------------|--------------|---------------|-------|
-| TA-SEC-01 | الأمان وإدارة الوصول | Authentication | Auth | NOT_IMPLEMENTED | Repo inspection | no login/middleware | Demo session only |
+| TA-SEC-01 | الأمان وإدارة الوصول | Authentication | Auth | IMPLEMENTED_UNVERIFIED (offline install only) | Unit test `local-auth.test.ts` 2026-12-15 | `src/proxy.ts`, `src/app/login/page.tsx`, `src/app/api/auth/*`, `src/lib/server/local-auth.ts`, `local-session.ts`, `user-password-dialog.tsx`, `reset-passwords.bat` | Offline install: every page and API needs sign-in (scrypt passwords in SQLite, HMAC session cookie, 12 h idle). First sign-in sets the administrator password; admins set other users' passwords; activity log stamps the signed-in user. Hosted demo unchanged (demo session). Role enforcement (TA-SEC-02/03) still not done |
 | TA-SEC-02 | الأمان وإدارة الوصول | Role-Based Access Control | Authz | NOT_IMPLEMENTED | Repo inspection | `permissions.ts` | Stub; not enforcement |
 | TA-SEC-03 | الأمان وإدارة الوصول | User Permissions | Authz | NOT_IMPLEMENTED | Repo inspection | — | Missing |
 | TA-SEC-04 | الأمان وإدارة الوصول | Role Permissions | Authz | NOT_IMPLEMENTED | Repo inspection | — | Missing |

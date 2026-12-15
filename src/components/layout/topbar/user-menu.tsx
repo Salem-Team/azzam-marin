@@ -20,8 +20,9 @@ import {
 import { createPortal } from "react-dom";
 
 import { DropdownBackdrop } from "@/components/ui/dropdown-panel";
-import { MOCK_USER } from "@/config/mock-shell";
 import { cn } from "@/lib/cn";
+import { shellIdentity, signOut } from "@/lib/session-user";
+import { useSessionUser } from "@/lib/use-session-user";
 import { useLocale } from "@/providers/locale-provider";
 
 const PANEL_WIDTH = 300;
@@ -63,8 +64,9 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  const name = locale === "ar" ? MOCK_USER.nameAr : MOCK_USER.name;
-  const role = locale === "ar" ? MOCK_USER.roleAr : MOCK_USER.role;
+  const identity = shellIdentity(useSessionUser(), locale);
+  const name = identity.name;
+  const role = identity.role;
 
   const close = useCallback(() => setOpen(false), []);
 
@@ -150,7 +152,7 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
             />
             <div className="relative flex items-start gap-3">
               <span className="relative inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,var(--am-blue-600)_0%,var(--am-navy-900)_100%)] text-[13px] font-bold tracking-wide text-white shadow-[0_6px_16px_color-mix(in_srgb,var(--am-navy-900)_22%,transparent)] ring-[3px] ring-[color-mix(in_srgb,var(--am-blue-700)_18%,var(--am-surface-raised))]">
-                {MOCK_USER.initials}
+                {identity.initials}
                 <span
                   className="absolute end-0 top-0 size-2.5 rounded-full bg-[var(--am-success-600)] ring-2 ring-[var(--am-surface-raised)]"
                   aria-hidden
@@ -163,9 +165,11 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
                 <p className="mt-0.5 truncate text-[12px] font-medium text-[var(--am-blue-700)]">
                   {role}
                 </p>
-                <p className="mt-1 truncate text-[11.5px] text-[var(--am-text-secondary)]">
-                  {MOCK_USER.email}
-                </p>
+                {identity.email ? (
+                  <p className="mt-1 truncate text-[11.5px] text-[var(--am-text-secondary)]">
+                    {identity.email}
+                  </p>
+                ) : null}
               </div>
             </div>
             <div className="relative mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--am-blue-700)_18%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-blue-700)_6%,var(--am-surface-raised))] px-2.5 py-1 text-[10.5px] font-semibold text-[var(--am-text-primary)]">
@@ -173,7 +177,9 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
                 className="size-3 shrink-0 text-[var(--am-blue-700)]"
                 aria-hidden
               />
-              <span className="truncate">{t("shell.user.mockNote")}</span>
+              <span className="truncate">
+                {identity.signedIn ? t("shell.user.signedIn") : t("shell.user.mockNote")}
+              </span>
             </div>
           </div>
 
@@ -226,7 +232,10 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
             <button
               type="button"
               role="menuitem"
-              onClick={close}
+              onClick={() => {
+                close();
+                if (identity.signedIn) void signOut();
+              }}
               className={cn(
                 "am-user-menu-item group flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2.5 outline-none",
                 "text-[13px] font-semibold text-[var(--am-state-danger)]",
@@ -281,7 +290,7 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
               "scale-105 ring-[color-mix(in_srgb,var(--am-blue-700)_40%,transparent)]",
           )}
         >
-          {MOCK_USER.initials}
+          {identity.initials}
         </span>
         {!compact ? (
           <>

@@ -40,6 +40,7 @@ export const en: Record<TranslationKey, string> = {
   "shell.user.settings": "Preferences",
   "shell.user.signOut": "Sign out",
   "shell.user.mockNote": "Demo session — frontend only",
+  "shell.user.signedIn": "Signed in on this PC",
   "shell.user.accountMenu": "Account menu",
   "shell.breadcrumbs.home": "Home",
   "shell.module.comingSoon": "Module workspace",

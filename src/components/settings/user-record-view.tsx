@@ -40,6 +40,7 @@ import {
   StatusPill,
 } from "@/components/settings/settings-shared";
 import { UserFormDialog } from "@/components/settings/user-form-dialog";
+import { UserPasswordDialog } from "@/components/settings/user-password-dialog";
 import { ProfileRow, TableCard } from "@/components/stock-movements/movements-shared";
 import { RecordCardLink, RecordTableRow, StretchedRecordLink } from "@/components/ui/record-row";
 import { ToastProvider, useToast } from "@/components/ui/toast";
@@ -51,6 +52,8 @@ import { useClientActivity } from "@/lib/client-activity-store";
 import { cn } from "@/lib/cn";
 import { COST_VISIBILITY_CLASSES, useCostVisibilityPrefs } from "@/lib/cost-visibility";
 import { formatCount, formatDateTime } from "@/lib/format";
+import { isOfflineInstall } from "@/lib/offline-seed";
+import { useSessionUser } from "@/lib/use-session-user";
 import { auditEntryDetailsHref, auditLogHref } from "@/lib/record-routes";
 import { rolePermissionKeys, setDemoPersona, useDemoPersona } from "@/lib/settings/demo-persona-store";
 import { buildRoleAccess, resolveCostMatrix } from "@/lib/settings/settings-hub";
@@ -68,6 +71,8 @@ function UserRecordInner({ userId }: { userId: string }) {
   const prefs = useCostVisibilityPrefs();
   const persona = useDemoPersona();
   const [editing, setEditing] = useState(false);
+  const [settingPassword, setSettingPassword] = useState(false);
+  const sessionUser = useSessionUser();
   const user = users.find((u) => u.id === userId) ?? null;
 
   const access = useMemo(() => (user ? buildRoleAccess(rolePermissionKeys(user.role)) : null), [user]);
@@ -97,7 +102,9 @@ function UserRecordInner({ userId }: { userId: string }) {
   }
 
   const name = locale === "ar" ? user.nameAr || user.nameEn : user.nameEn || user.nameAr;
-  const isSelf = user.id === DEMO_SESSION_USER_ID;
+  const isSelf = user.id === (sessionUser?.id ?? DEMO_SESSION_USER_ID);
+  // Sign-in passwords exist only on the offline install; only an administrator sets them.
+  const canSetPassword = isOfflineInstall() && sessionUser?.role === "admin" && user.status === "active";
   const RoleIcon = ROLE_ICONS[user.role];
   const visibleClasses = COST_VISIBILITY_CLASSES.filter((c) => cost[c]).length;
 
@@ -141,6 +148,12 @@ function UserRecordInner({ userId }: { userId: string }) {
             {user.status === "active" ? <PowerOff className="size-4" aria-hidden /> : <Power className="size-4" aria-hidden />}
             {tsx(locale, user.status === "active" ? "sx.users.disable" : "sx.users.enable")}
           </button>
+          {canSetPassword ? (
+            <button type="button" className={BANNER_GHOST_BUTTON_CLASS} onClick={() => setSettingPassword(true)}>
+              <KeyRound className="size-4" aria-hidden />
+              {locale === "ar" ? "كلمة السر" : "Password"}
+            </button>
+          ) : null}
           <button type="button" className={BANNER_BUTTON_CLASS} onClick={() => setEditing(true)}>
             <Pencil className="size-4" aria-hidden />
             {tsx(locale, "sx.edit")}
@@ -338,6 +351,12 @@ function UserRecordInner({ userId }: { userId: string }) {
           onSaved={() => toast.push(tsx(locale, "sx.uf.updated"))}
         />
       ) : null}
+      <UserPasswordDialog
+        open={settingPassword}
+        onClose={() => setSettingPassword(false)}
+        user={user}
+        onSaved={(message) => toast.push(message)}
+      />
     </SettingsPage>
   );
 }

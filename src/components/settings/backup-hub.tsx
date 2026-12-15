@@ -26,6 +26,7 @@ import {
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { KpiTile } from "@/components/dashboard/kpi-tile";
 import { BANNER_BUTTON_CLASS, BANNER_GHOST_BUTTON_CLASS } from "@/components/dashboard/module-banner";
+import { OfflineBackupCard } from "@/components/settings/offline-backup-card";
 import { SettingsHistoryCard, SettingsPage } from "@/components/settings/settings-shared";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ToastProvider, useToast } from "@/components/ui/toast";
@@ -46,6 +47,7 @@ import {
 } from "@/lib/demo-data";
 import { formatCount, formatDateTime } from "@/lib/format";
 import { logClientActivity } from "@/lib/log-client-activity";
+import { isOfflineInstall } from "@/lib/offline-seed";
 import {
   applyBrowserBackup,
   browserBackupToCsv,
@@ -348,7 +350,11 @@ function BackupInner() {
             value={lastExport ? formatDateTime(lastExport.createdAt, locale) : tsx(locale, "sx.bk.kpi.lastNone")}
             footer={tsx(locale, "sx.bk.kpi.lastFoot")}
           />
-          <KpiTile icon={CalendarSync} tone="orange" valueTone="orange" label={tsx(locale, "sx.bk.kpi.auto")} value={tsx(locale, "sx.bk.kpi.autoValue")} footer={tsx(locale, "sx.bk.kpi.autoFoot")} />
+          {isOfflineInstall() ? (
+            <KpiTile icon={CalendarSync} tone="green" valueTone="neutral" label={tsx(locale, "sx.bk.kpi.auto")} value={locale === "ar" ? "يعمل" : "On"} footer={locale === "ar" ? "قاعدة البيانات · آخر 30 يوم" : "Database · last 30 days"} />
+          ) : (
+            <KpiTile icon={CalendarSync} tone="orange" valueTone="orange" label={tsx(locale, "sx.bk.kpi.auto")} value={tsx(locale, "sx.bk.kpi.autoValue")} footer={tsx(locale, "sx.bk.kpi.autoFoot")} />
+          )}
           <KpiTile icon={ShieldAlert} tone="red" valueTone={quarantined.length ? "red" : "neutral"} label={tsx(locale, "sx.bk.kpi.quarantine")} value={formatCount(quarantined.length, locale)} footer={tsx(locale, "sx.bk.kpi.quarantineFoot")} />
         </>
       }
@@ -395,6 +401,7 @@ function BackupInner() {
         </DashboardCard>
 
         {/* Automatic backups (annex) */}
+        {isOfflineInstall() ? <OfflineBackupCard /> : (
         <DashboardCard title={tsx(locale, "sx.bk.auto")} icon={<ServerCog className="size-3.5" aria-hidden />} headerTone="tab" className="min-h-0" bodyClassName="flex min-h-0 flex-1 flex-col gap-2.5 p-3">
           <p className="text-[11.5px] leading-snug text-[var(--am-text-secondary)]">{tsx(locale, "sx.bk.autoBody")}</p>
           <ol className="flex flex-col gap-1.5">
@@ -414,6 +421,7 @@ function BackupInner() {
             ))}
           </ol>
         </DashboardCard>
+        )}
 
         {/* What is stored */}
         <DashboardCard

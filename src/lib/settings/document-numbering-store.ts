@@ -9,6 +9,7 @@ import {
   saveJsonRecords,
 } from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
+import { isOfflineInstall } from "@/lib/offline-seed";
 import type {
   DocumentNumberKind,
   DocumentNumberingSettings,
@@ -82,6 +83,10 @@ export function hydrateDocumentNumbering(): void {
   if (hydrated) return;
   const stored = loadJsonRecords(STORAGE_KEY, isSettings, normalize);
   if (stored?.[0]) numbering = stored[0];
+  // EQ-11: the defaults continue the demo documents; a real (offline) workspace starts at 1.
+  else if (isOfflineInstall()) {
+    numbering = { ...numbering, sequences: numbering.sequences.map((s) => ({ ...s, nextSequence: 1 })) };
+  }
   hydrated = true;
   emit();
 }
