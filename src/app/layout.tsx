@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Cairo } from "next/font/google";
 
 import { DevAutoReload } from "@/components/dev/dev-auto-reload";
+import { LocalDbGate } from "@/providers/local-db-gate";
 import { PreferencesHydrator } from "@/providers/preferences-hydrator";
 import { getPreferencesBootScript } from "@/lib/preferences";
 import { getRequestDocumentPreferences } from "@/lib/request-preferences";
@@ -65,7 +66,7 @@ export default async function RootLayout({
       </head>
       <body className={`${cairo.className} min-h-full am-transition-colors`}>
         <PreferencesHydrator initial={doc.preferences}>
-          {children}
+          <LocalDbGate enabled={process.env.AZZAM_LOCAL_DB === "1"}>{children}</LocalDbGate>
           <DevAutoReload />
         </PreferencesHydrator>
       </body>

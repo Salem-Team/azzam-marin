@@ -20,6 +20,8 @@
  * localStorage directly.
  */
 
+import { getLocalDbStorage } from "@/lib/local-db-storage";
+
 export type StorageWorkspace = "real" | "demo";
 
 /** Raw key holding the active workspace. Absent = real. */
@@ -39,6 +41,9 @@ const SHARED_KEYS = new Set<string>([
 ]);
 
 export function getRawLocalStorage(): Storage | null {
+  // On-premise mode: the SQLite-backed mirror replaces localStorage (CR-LOCAL-DB-01).
+  const localDb = getLocalDbStorage();
+  if (localDb) return localDb;
   try {
     if (typeof globalThis === "undefined") return null;
     return (globalThis as { localStorage?: Storage }).localStorage ?? null;
@@ -209,6 +214,12 @@ export function signalAllTabsReload(options: { holdThisTab?: boolean } = {}): vo
   } catch {
     /* ignore */
   }
+}
+
+/** Re-capture the boot workspace from the current storage (after LocalDbGate installs the DB mirror). */
+export function rebaseBootWorkspace(): void {
+  __resetStorageWorkspaceForTests();
+  getBootWorkspace();
 }
 
 export function __resetStorageWorkspaceForTests(): void {

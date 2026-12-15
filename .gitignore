@@ -55,3 +55,6 @@ next-env.d.ts
 # Live local rebuild stamp
 public/dev-build.json
 .local-dev/
+
+# Legacy Quick Systems DB backups (client financial data — never commit)
+/data/legacy/

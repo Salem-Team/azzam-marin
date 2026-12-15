@@ -12,8 +12,13 @@ import { describe, it } from "node:test";
  * Allowed raw access — reviewed, not business records:
  * - storage-workspace.ts: the accessor itself (raw handle + demo view).
  * - preferences.ts: global UI preferences, shared by both workspaces by design.
+ * - local-db-storage.ts: one-time copy of raw keys (prefixes kept) into an empty on-premise DB.
  */
-const RAW_ALLOWED = new Set(["src/lib/storage-workspace.ts", "src/lib/preferences.ts"]);
+const RAW_ALLOWED = new Set([
+  "src/lib/storage-workspace.ts",
+  "src/lib/preferences.ts",
+  "src/lib/local-db-storage.ts",
+]);
 
 const RAW_PATTERNS = [
   /globalThis\.localStorage/,
