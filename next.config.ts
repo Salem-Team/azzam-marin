@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
         images: { unoptimized: true },
         // The DB path is resolved at runtime; keep the client's data and repo files out of the bundle.
         outputFileTracingExcludes: {
-          "/*": ["./data/**/*", "./docs/**/*", "./src/**/*", "./scripts/**/*", "./prisma/**/*", "./*.md", "./*.json", "./*.mjs", "./*.ts", "./*.tsbuildinfo"],
+          "/*": ["./data/**/*", "./dist/**/*", "./.claude/**/*", "./docs/**/*", "./src/**/*", "./scripts/**/*", "./prisma/**/*", "./*.md", "./*.json", "./*.mjs", "./*.ts", "./*.tsbuildinfo"],
         },
       }
     : {}),
