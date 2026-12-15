@@ -55,6 +55,7 @@ export default async function RootLayout({
   return (
     <html
       lang={doc.lang}
+      translate="no"
       dir={doc.dir}
       data-theme={doc.resolvedTheme}
       data-sidebar-collapsed={doc.preferences.sidebarCollapsed ? "1" : "0"}
