@@ -13,6 +13,7 @@ import {
   nowIso,
 } from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
+import { dropUntouchedSeeds, isOfflineInstall } from "@/lib/offline-seed";
 import {
   loadMarineEnginesFromStorage,
   normalizeMarineEngine,
@@ -61,7 +62,16 @@ function applyStored() {
   if (hydrated || !canUseBrowserStorage()) return;
   hydrated = true;
   const stored = loadMarineEnginesFromStorage();
-  if (stored !== null) {
+  if (isOfflineInstall()) {
+    const seedUpdated = new Map(SERVER_ENGINES.map((e) => [e.id, e.updatedAt]));
+    const cleaned = dropUntouchedSeeds(
+      (stored ?? []).map(normalizeMarineEngine),
+      [...seedUpdated.keys()],
+      (r) => r.updatedAt === seedUpdated.get(r.id),
+    );
+    engines = cleaned.rows;
+    if (cleaned.changed) persist();
+  } else if (stored !== null) {
     engines = stored.map(normalizeMarineEngine);
   } else {
     engines = MARINE_ENGINES.map(normalizeMarineEngine);

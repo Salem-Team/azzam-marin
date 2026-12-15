@@ -11,6 +11,7 @@ import {
   saveJsonRecords,
 } from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
+import { dropUntouchedSeeds, isOfflineInstall } from "@/lib/offline-seed";
 import {
   withDemoOpening,
   withoutDemoOpening,
@@ -145,7 +146,15 @@ function applyStored() {
   if (hydrated || !canUseBrowserStorage()) return;
   hydrated = true;
   const stored = loadJsonRecords(STORAGE_KEY, isCashbox, normalize);
-  if (stored?.length) {
+  if (isOfflineInstall()) {
+    const cleaned = dropUntouchedSeeds(
+      stored ?? [],
+      SEED.map((s) => s.id),
+      (r) => r.balance === 0 && (r.movements?.length ?? 0) === 0,
+    );
+    cashboxes = cleaned.rows;
+    if (cleaned.changed) persist();
+  } else if (stored?.length) {
     const ensured = ensureCanonicalSeeds(stored);
     cashboxes = ensured.rows;
     if (ensured.changed) persist();

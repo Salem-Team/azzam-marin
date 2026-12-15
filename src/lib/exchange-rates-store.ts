@@ -13,6 +13,7 @@ import {
   todayIsoDate,
 } from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
+import { dropUntouchedSeeds, isOfflineInstall } from "@/lib/offline-seed";
 import type {
   ExchangeRateFormValues,
   ExchangeRateRecord,
@@ -105,7 +106,16 @@ function applyStored() {
   if (hydrated || !canUseBrowserStorage()) return;
   hydrated = true;
   const stored = loadJsonRecords(STORAGE_KEY, isRate, normalize);
-  if (stored?.length) {
+  if (isOfflineInstall()) {
+    // Seed rates are demo values, not market data: only rates the client entered stay.
+    const cleaned = dropUntouchedSeeds(
+      stored ?? [],
+      SEED.map((s) => s.id),
+      (r) => r.updatedAt == null,
+    );
+    rates = cleaned.rows;
+    if (cleaned.changed) persist();
+  } else if (stored?.length) {
     // Sessions created before the history seed: add missing seed rows only.
     const seedIds = new Set(SEED.map((r) => r.id));
     const onlySeed = stored.every((r) => seedIds.has(r.id));
