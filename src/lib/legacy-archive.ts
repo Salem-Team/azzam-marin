@@ -14,6 +14,8 @@ export const LEGACY_DOC_KINDS = [
   "stock_adjustment",
   "quote",
   "stock_transfer",
+  "opening_stock",
+  "stock_count",
 ] as const;
 
 export type LegacyDocKind = (typeof LEGACY_DOC_KINDS)[number];
@@ -36,6 +38,8 @@ export interface LegacyDoc {
   payment: string | null;
   total: number;
   lines: number;
+  /** Cost of goods (sales invoices and returns only), from Quick Systems' profit table. */
+  cost: number | null;
 }
 
 export interface LegacyDocLine {
@@ -181,6 +185,8 @@ export function legacyKindForMovement(type: string | null): LegacyDocKind | null
     case "تسوية زيادة":
     case "تسوية عجز":
       return "stock_adjustment";
+    case "رصيد افتتاحى":
+      return "opening_stock";
     case "محول منه":
     case "محول اليه":
       return "stock_transfer";

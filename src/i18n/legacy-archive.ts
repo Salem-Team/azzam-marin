@@ -39,6 +39,8 @@ const EN = {
   "la.col.netWorth": "Net worth",
   "la.sum.qty": "Net quantity",
   "la.doc.toWarehouse": "To warehouse",
+  "la.doc.profit": "Profit",
+  "la.doc.cost": "Cost",
 
   "la.kind.all": "All documents",
 
@@ -132,6 +134,8 @@ const AR: Record<LegacyArchiveKey, string> = {
   "la.col.netWorth": "صافي الثروة",
   "la.sum.qty": "صافي الكمية",
   "la.doc.toWarehouse": "إلى المخزن",
+  "la.doc.profit": "الربح",
+  "la.doc.cost": "التكلفة",
 
   "la.kind.all": "كل المستندات",
 
@@ -200,6 +204,8 @@ const KIND_LABEL: Record<LegacyDocKind, { en: string; ar: string }> = {
   stock_adjustment: { en: "Stock adjustment", ar: "تسوية مخزون" },
   quote: { en: "Price quote", ar: "عرض سعر" },
   stock_transfer: { en: "Stock transfer", ar: "تحويل مخزني" },
+  opening_stock: { en: "Opening stock", ar: "رصيد افتتاحي" },
+  stock_count: { en: "Stock count", ar: "جرد" },
 };
 
 export function legacyKindLabel(kind: LegacyDocKind, locale: Locale): string {

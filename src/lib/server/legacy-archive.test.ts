@@ -124,3 +124,32 @@ test("legacy archive: stock transfers, item movements, transfers and net worth",
     [["المطرية", "شريك 1", 500], ["شريك 1", "المطرية", 200]].sort(),
   );
 });
+
+test("legacy archive: invoice cost from the profit table, stock counts, partner capital", () => {
+  const db = new DatabaseSync(":memory:");
+  buildLegacyArchive(
+    db,
+    {
+      sale_1: [{ azn: 7, id_cust: "C1", name_cust: "أحمد", date_entry: "2026-01-05" }],
+      sale_2: [{ azn1: 7, id_s: "P-1", kem: 2, sale: 100, total_last: 200 }],
+      bill: [
+        { noa: "مبيعات", azn: "7", total_b: 120 },
+        { noa: "توريدات اخرى", azn: "7", total_b: 999 },
+      ],
+      inventory: [
+        { azn: 100001, date: "2023-01-03", name_m: "المطرية", id_s: "P-1", kem: 3, buy: 20, egm_b: 60 },
+        { azn: 100001, date: "2023-01-03", name_m: "السويس", id_s: "P-2", kem: 1, buy: 5, egm_b: 5 },
+        { azn: null, name_m: "المطرية", id_s: "P-1", kem: 9, egm_b: 180 },
+      ],
+      partner_transfer_c: [{ name_partner: "شريك 1", safe: "المطرية", total_in_egypt: 400000, mol: "احمد" }],
+    },
+    "2026-12-15",
+  );
+  assert.equal(getLegacyDoc(db, "sale", 7)!.doc.cost, 120);
+  const count = getLegacyDoc(db, "stock_count", 100001)!;
+  assert.equal(count.doc.total, 65);
+  assert.equal(count.doc.warehouse, "المطرية / السويس");
+  assert.equal(listLegacyDocs(db, { kind: "stock_count" }).total, 1, "the unnumbered working sheet is skipped");
+  const capital = listLegacyTransfers(db, { kind: "partner" }).rows[0];
+  assert.deepEqual([capital.source, capital.target, capital.amount, capital.note], ["شريك 1", "المطرية", 400000, "رأس مال — احمد"]);
+});

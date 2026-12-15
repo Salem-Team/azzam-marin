@@ -38,7 +38,7 @@ const SCHEMA = `
   CREATE TABLE docs (
     kind TEXT NOT NULL, number INTEGER NOT NULL, date TEXT, time TEXT, subtype TEXT,
     party_kind TEXT, party_id TEXT, party_name TEXT, warehouse TEXT, cashbox TEXT,
-    seller TEXT, user TEXT, payment TEXT, total REAL NOT NULL, lines INTEGER NOT NULL,
+    seller TEXT, user TEXT, payment TEXT, total REAL NOT NULL, lines INTEGER NOT NULL, cost REAL,
     PRIMARY KEY (kind, number)
   );
   CREATE TABLE lines (
@@ -119,7 +119,21 @@ const DOC_SOURCES: readonly {
   { kind: "stock_adjustment", head: "Settlement_1", lines: "Settlement_2", party: null },
   { kind: "quote", head: "Quote_1", lines: "Quote_2", party: "customer" },
   { kind: "stock_transfer", head: "Conversion_1", lines: "Conversion_2", party: null },
+  { kind: "opening_stock", head: "open_master1", lines: "open_master2", party: null },
 ];
+
+/** Cost of goods per sales invoice / return, from Quick Systems' `bill` profit table. */
+function costByDoc(bill: readonly Row[]): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const r of bill) {
+    const kind = r.noa === "مبيعات" ? "sale" : r.noa === "مرتجع مبيعات" ? "sale_return" : null;
+    if (!kind) continue;
+    const key = `${kind}:${num(r.azn)}`;
+    // Quick Systems signs return rows negative; keep cost positive like the document total.
+    out.set(key, (out.get(key) ?? 0) + (kind === "sale_return" ? -num(r.total_b) : num(r.total_b)));
+  }
+  return out;
+}
 
 /** Writes a fresh archive into an empty database. Returns row counts per table. */
 export function buildLegacyArchive(db: DatabaseSync, tables: LegacyTables, sourceDate: string): Record<string, number> {
@@ -128,9 +142,10 @@ export function buildLegacyArchive(db: DatabaseSync, tables: LegacyTables, sourc
   try {
     db.exec(SCHEMA);
     const insDoc = db.prepare(
-      "INSERT INTO docs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+      "INSERT INTO docs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
     );
     const insLine = db.prepare("INSERT INTO lines VALUES (?,?,?,?,?,?,?,?,?,?,?)");
+    const costs = costByDoc(t("bill"));
     for (const src of DOC_SOURCES) {
       const byDoc = new Map<number, Row[]>();
       for (const l of t(src.lines)) {
@@ -162,6 +177,7 @@ export function buildLegacyArchive(db: DatabaseSync, tables: LegacyTables, sourc
           legacyText(lines[0]?.money),
           Math.round(total * 100) / 100,
           lines.length,
+          costs.has(`${src.kind}:${n}`) ? Math.round(costs.get(`${src.kind}:${n}`)! * 100) / 100 : null,
         );
         lines.forEach((l, i) =>
           insLine.run(
@@ -179,6 +195,23 @@ export function buildLegacyArchive(db: DatabaseSync, tables: LegacyTables, sourc
           ),
         );
       }
+    }
+
+    // Stock counts: one document per count number; lines valued at cost.
+    const counts = new Map<number, Row[]>();
+    for (const r of t("inventory")) {
+      if (r.azn == null) continue; // unnumbered rows are the open working sheet, i.e. today's stock
+      const list = counts.get(num(r.azn)) ?? [];
+      list.push(r);
+      counts.set(num(r.azn), list);
+    }
+    for (const [n, rows] of counts) {
+      const value = rows.reduce((s, r) => s + num(r.egm_b), 0);
+      const warehouses = [...new Set(rows.map((r) => legacyText(r.name_m)).filter(Boolean))].join(" / ");
+      insDoc.run("stock_count", n, legacyDate(rows[0].date), null, null, null, null, null, warehouses || null, null, null, null, null, Math.round(value * 100) / 100, rows.length, null);
+      rows.forEach((r, i) =>
+        insLine.run("stock_count", n, i + 1, legacyText(r.id_s), legacyText(r.name_s), legacyText(r.name_g), legacyText(r.unit), num(r.kem), num(r.buy), 0, num(r.egm_b)),
+      );
     }
 
     const insLedger = db.prepare("INSERT INTO ledger VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)");
@@ -256,6 +289,15 @@ export function buildLegacyArchive(db: DatabaseSync, tables: LegacyTables, sourc
       const partner = legacyText(r.name_partner);
       const cashbox = legacyText(r.safe);
       insTransfer.run(++tid, "partner", legacyDate(r.date_entry), legacyTime(r.time_entry), amount >= 0 ? partner : cashbox, amount >= 0 ? cashbox : partner, Math.abs(amount), null);
+    }
+    for (const r of t("partner_transfer_c")) {
+      // Partner capital paid into the cash box.
+      const note = ["رأس مال", legacyText(r.mol)].filter(Boolean).join(" — ");
+      insTransfer.run(++tid, "partner", legacyDate(r.date_entry), legacyTime(r.time_entry), legacyText(r.name_partner), legacyText(r.safe), num(r.total_in_egypt ?? r.price), note);
+    }
+    for (const r of t("tawred")) {
+      // Cash deposited into a cash box for goods of a warehouse ("توريد").
+      insTransfer.run(++tid, "cashbox", legacyDate(r.date_entry), legacyTime(r.time_entry), legacyText(r.name_m), legacyText(r.safe), num(r.total_in_egypt ?? r.price), "توريد");
     }
 
     const insNet = db.prepare("INSERT INTO networth VALUES (?,?,?,?,?,?,?)");
@@ -359,6 +401,7 @@ function toDoc(r: Row): LegacyDoc {
     payment: (r.payment as string) ?? null,
     total: Number(r.total),
     lines: Number(r.lines),
+    cost: r.cost == null ? null : Number(r.cost),
   };
 }
 

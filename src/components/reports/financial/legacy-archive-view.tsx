@@ -623,7 +623,16 @@ export function LegacyDocView({ kind, number }: { kind: string; number: string }
   const title = `${legacyKindLabel(doc.kind, locale)} #${doc.number}`;
   const kpis: FinKpi[] = [
     { id: "total", icon: Scale, tone: "blue", label: tla(locale, "la.col.total"), value: money(doc.total, EGP, locale) },
-    { id: "lines", icon: Layers, tone: "purple", label: tla(locale, "la.doc.lines"), value: formatCount(doc.lines, locale) },
+    doc.cost == null
+      ? { id: "lines", icon: Layers, tone: "purple", label: tla(locale, "la.doc.lines"), value: formatCount(doc.lines, locale) }
+      : {
+          id: "profit",
+          icon: TrendingUp,
+          tone: "purple",
+          label: tla(locale, "la.doc.profit"),
+          value: money(doc.total - doc.cost, EGP, locale),
+          footer: `${tla(locale, "la.doc.cost")}: ${money(doc.cost, EGP, locale)}`,
+        },
     { id: "date", icon: CalendarRange, tone: "green", label: tla(locale, "la.col.date"), value: day(doc.date, locale), footer: doc.time ?? undefined },
     {
       id: "party",

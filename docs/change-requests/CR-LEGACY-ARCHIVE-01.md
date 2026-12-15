@@ -33,7 +33,7 @@ Quick Systems reuses ledger/cash ids, so archived rows are numbered in export or
 
 ## 4. Verification (2026-12-15, final export)
 
-- Archive: 14,913 documents (485 stock transfers among them), 48,222 lines, 13,164 ledger entries, 13,904 cash movements, 787 expenses, 51,329 item movements, 322 transfers (292 cash box, 30 partner), 563 net-worth snapshots.
+- Archive: 15,148 documents (485 stock transfers, 223 opening-stock entries, 12 stock counts among them), 70,395 lines, 13,164 ledger entries, 13,904 cash movements, 787 expenses, 51,329 item movements, 325 transfers (292 cash box + 1 deposit, 30 partner + 2 partner capital), 563 net-worth snapshots.
 - It reconciles exactly with the imported opening balances:
   - customers owe EGP 180,334.13
   - owed to suppliers EGP 83,506
@@ -41,6 +41,15 @@ Quick Systems reuses ledger/cash ids, so archived rows are numbered in export or
 - Invoice 109740 has 8 lines and totals 9,650.
 - `src/lib/server/legacy-archive.test.ts` (6 tests); full suite 1197/1197; typecheck clean; no lint errors in `src`/`scripts`.
 - The packaged server was started outside the repo on a copy of the client's database. The archive list, document, statement, cash tab and hub card were checked in AR/EN, desktop and mobile.
+
+- Sales invoices and returns carry their cost of goods from Quick Systems' profit table (`bill`, 35,280 rows, one per sales line); the document page shows profit. Total sales cost is EGP 23,888,638 against sales of 30,614,299.
+
+Not archived, on purpose:
+- lookup lists whose values are already inside the archived rows: units, colours, sizes, item groups, expense groups, discounts, payment methods, job titles, document types, the partner name.
+- `currency` / `currency_date`: exchange rates last set in 2023 (EUR 24, USD 35). Stale, and the live system keeps its own rates.
+- `wardeyia`: the user shift log, which has no business data.
+- The unnumbered rows of `inventory` (the open working count sheet, i.e. today's stock, already live).
+- Empty tables.
 
 ## 5. Users and banks (live data, add-only)
 
