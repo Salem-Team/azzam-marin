@@ -32,7 +32,7 @@ Env: `AZZAM_LOCAL_DB=1`, optional `AZZAM_DB_PATH` (default `data/azzam.db`). Bin
 | Read-only export from the client's SQL Server (bcp, UTF-16) | `scripts/legacy/export-qs.bat` |
 | Export → JSON; row count checked against SQL Server for all 61 tables | `scripts/legacy/parse-export.mjs` |
 | Import through the app's own store functions into a fresh DB (refuses a non-empty DB) | `scripts/legacy/import-to-local-db.ts` |
-| Windows bundle: standalone server + portable `node.exe` + `Azzam.bat` / `install.bat` (autostart at sign-in, desktop shortcut), bound to 127.0.0.1:3456 | `scripts/offline/package-windows.sh`, `scripts/offline/windows/*`, `next.config.ts` (`AZZAM_STANDALONE=1`) |
+| Windows bundle: standalone server + portable `node.exe` + `Azzam.vbs` / `install.bat` (server + watchdog autostart at sign-in, silent app-window launcher, desktop + Start menu shortcut), bound to 127.0.0.1:3456 | `scripts/offline/package-windows.sh`, `scripts/offline/windows/*`, `next.config.ts` (`AZZAM_STANDALONE=1`) |
 
 **Legacy import (export of 2026-12-15):** 3 warehouses; 3,214 items (code `ITM-<legacy serial>`, legacy code as part number, group as sub-category/manufacturer, EGP sell price, legacy average cost); 820 opening-stock lines worth EGP 3,675,950.87; 328 customers; 87 suppliers; 2 cashboxes (Matariya EGP 2,729,926.71, same method that reproduces the legacy equity snapshot of 2026-04-10 exactly); 5 salespeople.
 

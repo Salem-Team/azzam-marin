@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the offline Windows install folder (CR-LOCAL-DB-01):
-#   dist/AzzamMarine/{app, node, data/azzam.db, Azzam.bat, install.bat, ...}
+#   dist/AzzamMarine/{app, node, data/azzam.db, Azzam.vbs, install.bat, ...}
 # usage: scripts/offline/package-windows.sh <path-to-win-x64 node.exe> <seeded azzam.db>
 set -euo pipefail
 cd "$(dirname "$0")/../.."
