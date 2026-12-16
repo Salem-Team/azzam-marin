@@ -22,6 +22,7 @@ import type { PriceChangeKind } from "@/lib/price-history-overview";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { PriceHistoryEntry, PriceHistorySource } from "@/types/pricing";
+import { numberFormat } from "@/lib/intl-cache";
 
 export const PH_SOURCE_COLORS: Record<PriceHistorySource, string> = {
   price_list_manual: AM_CHART_PALETTE.primary,
@@ -74,7 +75,7 @@ export function phSummary(locale: Locale, e: Pick<PriceHistoryEntry, "summaryEn"
 /** EGP per USD — always 2–4 decimals, Latin digits. */
 export function formatFx(value: number | null | undefined, locale: Locale): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat(localeTag(locale), {
+  return numberFormat(localeTag(locale), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 4,
     numberingSystem: "latn",

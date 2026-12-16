@@ -1,4 +1,5 @@
 import type { Locale } from "@/types/i18n";
+import { numberFormat, dateTimeFormat } from "@/lib/intl-cache";
 
 export {
   hasNonLatinDigits,
@@ -53,7 +54,7 @@ function parseInstant(value: string | Date): Date | null {
 }
 
 export function formatEgp(value: number, locale: Locale = "en"): string {
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     maximumFractionDigits: 0,
     numberingSystem: "latn",
   }).format(value);
@@ -74,7 +75,7 @@ export function formatEgpCompact(value: number, locale: Locale = "en"): string {
 
 export function formatPercent(value: number, locale: Locale = "en"): string {
   const sign = value > 0 ? "+" : "";
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     maximumFractionDigits: 2,
     numberingSystem: "latn",
   }).format(value);
@@ -83,7 +84,7 @@ export function formatPercent(value: number, locale: Locale = "en"): string {
 
 /** Unsigned share / ownership percentage (no "+" — not a change rate). */
 export function formatShare(value: number, locale: Locale = "en"): string {
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     maximumFractionDigits: 2,
     numberingSystem: "latn",
   }).format(value);
@@ -106,9 +107,9 @@ export function formatMoney(
 ): string {
   if (currency === "EGP") return formatEgp(value, locale);
   if (currency !== "USD") {
-    return foreignLabel(new Intl.NumberFormat(localeTag(locale), { maximumFractionDigits: 0, numberingSystem: "latn" }).format(value), currency, locale);
+    return foreignLabel(numberFormat(localeTag(locale), { maximumFractionDigits: 0, numberingSystem: "latn" }).format(value), currency, locale);
   }
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     maximumFractionDigits: 0,
     numberingSystem: "latn",
   }).format(value);
@@ -128,7 +129,7 @@ export function formatMoneyExact(
 ): string {
   const cents = Math.round(value * 100);
   const hasCents = cents % 100 !== 0;
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     minimumFractionDigits: hasCents ? 2 : 0,
     maximumFractionDigits: hasCents ? 2 : 0,
     numberingSystem: "latn",
@@ -155,7 +156,7 @@ export function formatIsoDate(iso: string, locale: Locale = "en"): string {
   }
   if (Number.isNaN(d.getTime())) return iso;
   return isolateRtl(
-    new Intl.DateTimeFormat(localeTag(locale), {
+    dateTimeFormat(localeTag(locale), {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -177,7 +178,7 @@ export function formatDisplayDate(
   const d = parseInstant(value);
   if (!d) return typeof value === "string" ? value : "";
   return isolateRtl(
-    new Intl.DateTimeFormat(localeTag(locale), {
+    dateTimeFormat(localeTag(locale), {
       weekday: "long",
       year: "numeric",
       month: "long",
@@ -200,7 +201,7 @@ export function formatTime(
   const d = parseInstant(value);
   if (!d) return typeof value === "string" ? value : "";
   return isolateRtl(
-    new Intl.DateTimeFormat(localeTag(locale), {
+    dateTimeFormat(localeTag(locale), {
       hour: "numeric",
       minute: "2-digit",
       hour12: true,
@@ -222,7 +223,7 @@ export function formatDateTime(
 ): string {
   const d = parseInstant(value);
   if (!d) return typeof value === "string" ? value : "";
-  const fmt = new Intl.DateTimeFormat(localeTag(locale), {
+  const fmt = dateTimeFormat(localeTag(locale), {
     ...(options?.weekday ? { weekday: "short" as const } : {}),
     year: "numeric",
     month: "short",
@@ -248,7 +249,7 @@ export function formatDateTime(
  * (Eastern Arabic `٠` is easy to mistake for an empty/missing value).
  */
 export function formatCount(value: number, locale: Locale = "en"): string {
-  return new Intl.NumberFormat(localeTag(locale), {
+  return numberFormat(localeTag(locale), {
     numberingSystem: "latn",
   }).format(value);
 }

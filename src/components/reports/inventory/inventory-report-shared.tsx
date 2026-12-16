@@ -47,6 +47,7 @@ import { useClientMounted } from "@/lib/use-client-mounted";
 import { useWarehouses, useWarehousesHydrated } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
+import { numberFormat } from "@/lib/intl-cache";
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
@@ -93,7 +94,7 @@ export function qty(value: number, locale: Locale): string {
 
 /** Unit cost keeps cents (USD formatMoney rounds to whole units). */
 export function unitMoney(value: number, currency: ReportCurrency, locale: Locale): string {
-  const n = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", {
+  const n = numberFormat(locale === "ar" ? "ar-EG" : "en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
     numberingSystem: "latn",

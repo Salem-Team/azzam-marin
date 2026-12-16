@@ -113,6 +113,7 @@ import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { PurchaseInvoiceRecord } from "@/types/purchase-invoice";
 import { nothingToExportTitle } from "@/i18n/ui-reasons";
+import { dateTimeFormat } from "@/lib/intl-cache";
 
 /* ─────────────────────────── Shared helpers ─────────────────────────── */
 
@@ -263,12 +264,12 @@ function TrendCard({ dash }: { dash: PurchaseInvoicesDashboard }) {
         ...p,
         label:
           dash.trendGranularity === "day"
-            ? new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+            ? dateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
                 day: "numeric",
                 month: "short",
                 numberingSystem: "latn",
               }).format(new Date(`${p.key}T12:00:00Z`))
-            : new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+            : dateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
                 month: "short",
                 year: "2-digit",
                 numberingSystem: "latn",

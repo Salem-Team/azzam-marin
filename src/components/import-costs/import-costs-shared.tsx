@@ -24,6 +24,7 @@ import { localeTag } from "@/lib/format";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { ImportCostAllocationMethod, ImportCostChargeKind, ImportCostStatus } from "@/types/import-cost";
+import { numberFormat } from "@/lib/intl-cache";
 
 export const TH =
   "whitespace-nowrap px-3 py-2.5 text-start text-[11px] font-bold uppercase tracking-[0.02em] text-[var(--am-text-secondary)]";
@@ -98,7 +99,7 @@ export function ImportCostStatusBadge({ status, className }: { status: ImportCos
 
 /** USD with configurable decimals (unit costs need cents). */
 export function formatUsd(value: number, locale: Locale, digits = 2): string {
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
     numberingSystem: "latn",
@@ -108,7 +109,7 @@ export function formatUsd(value: number, locale: Locale, digits = 2): string {
 
 export function formatPct(value: number | null, locale: Locale): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     maximumFractionDigits: 1,
     numberingSystem: "latn",
   }).format(value);

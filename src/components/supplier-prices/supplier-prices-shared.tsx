@@ -30,6 +30,7 @@ import type { PriceMovement } from "@/lib/supplier-prices-overview";
 import { useLocale } from "@/providers/locale-provider";
 import type { CatalogItem, SparePartRecord } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
+import { numberFormat } from "@/lib/intl-cache";
 
 export const TH =
   "whitespace-nowrap px-3 py-2.5 text-start text-[11px] font-bold uppercase tracking-[0.02em] text-[var(--am-text-secondary)]";
@@ -94,7 +95,7 @@ export function sourceDocumentHref(row: Pick<SupplierPriceHistoryRow, "source" |
 /** Unit prices need decimals — `formatMoney` rounds USD to whole units. */
 export function formatUnitPrice(value: number | null | undefined, currency: "USD" | "EGP", locale: Locale): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
     numberingSystem: "latn",
@@ -104,7 +105,7 @@ export function formatUnitPrice(value: number | null | undefined, currency: "USD
 
 export function formatSignedPct(value: number | null | undefined, locale: Locale): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     maximumFractionDigits: 1,
     minimumFractionDigits: Math.abs(value) < 10 ? 1 : 0,
     numberingSystem: "latn",

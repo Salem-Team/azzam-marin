@@ -128,6 +128,7 @@ import type {
   StockLevelFilterId,
 } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
+import { dateTimeFormat } from "@/lib/intl-cache";
 
 /* ─────────────────────────── constants ─────────────────────────── */
 
@@ -175,7 +176,7 @@ function partName(part: SparePartRecord, item: CatalogItem | undefined, locale: 
 
 function monthLabel(month: string, locale: Locale) {
   const [y, m] = month.split("-").map(Number);
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-US", {
+  return dateTimeFormat(locale === "ar" ? "ar-EG" : "en-US", {
     month: "short",
     numberingSystem: "latn",
   }).format(new Date(y!, (m ?? 1) - 1, 1));

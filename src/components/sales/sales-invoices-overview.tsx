@@ -101,6 +101,7 @@ import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { SalesInvoiceRecord, SalesInvoiceStatus, SalesPaymentMethod } from "@/types/sales";
 import { nothingToExportTitle } from "@/i18n/ui-reasons";
+import { dateTimeFormat } from "@/lib/intl-cache";
 
 /* ─────────────────────────── Shared helpers ─────────────────────────── */
 
@@ -156,7 +157,7 @@ function usdCompact(v: number, locale: Locale) {
 
 function trendLabel(key: string, granularity: "day" | "month", locale: Locale) {
   const d = new Date(`${granularity === "day" ? key : `${key}-01`}T12:00:00Z`);
-  return new Intl.DateTimeFormat(localeTag(locale), {
+  return dateTimeFormat(localeTag(locale), {
     ...(granularity === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "2-digit" }),
     numberingSystem: "latn",
     timeZone: "UTC",

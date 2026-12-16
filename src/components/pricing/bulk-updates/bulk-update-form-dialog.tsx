@@ -76,6 +76,7 @@ import type { CatalogItem, ItemCategoryId, ItemTypeId } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
 import type { PriceList, PricingCurrency } from "@/types/pricing";
 import { useFieldLabel } from "@/components/ui/use-field-label";
+import { numberFormat } from "@/lib/intl-cache";
 
 type Step = 0 | 1 | 2 | 3 | 4;
 const STEPS: { key: BulkPriceUpdatesHubKey; icon: typeof Layers }[] = [
@@ -1156,7 +1157,7 @@ export function MarginCell({ margin }: { margin: number | null }) {
   return (
     <span className={cn("inline-flex items-center gap-1 text-[12px] font-bold tabular-nums", below ? "text-[var(--am-danger-600)]" : "text-[var(--am-text-primary)]")} dir="ltr">
       {below ? <CircleAlert className="size-3.5" aria-label={tbx(locale, "bpx.l.belowCost")} /> : null}
-      {new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 1, numberingSystem: "latn" }).format(margin)}%
+      {numberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 1, numberingSystem: "latn" }).format(margin)}%
     </span>
   );
 }

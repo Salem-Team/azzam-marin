@@ -47,6 +47,7 @@ import {
 import { useLocale } from "@/providers/locale-provider";
 import type { CatalogItem } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
+import { dateTimeFormat } from "@/lib/intl-cache";
 
 const TOOLTIP_STYLE = {
   borderRadius: 8,
@@ -194,7 +195,7 @@ export function SalesProfitTab({
       .map(([m, v]) => {
         const [y, mo] = m.split("-").map(Number);
         return {
-          label: new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-US", {
+          label: dateTimeFormat(locale === "ar" ? "ar-EG" : "en-US", {
             month: "short",
             year: "2-digit",
             numberingSystem: "latn",

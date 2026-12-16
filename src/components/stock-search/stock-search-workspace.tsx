@@ -51,6 +51,7 @@ import { useClientMounted } from "@/lib/use-client-mounted";
 import { useWarehouses } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { ItemCategoryId, StockCostKind } from "@/types/catalog";
+import { numberFormat } from "@/lib/intl-cache";
 
 const CATEGORIES: readonly ItemCategoryId[] = [
   "oils_supplies",
@@ -70,9 +71,9 @@ const CATEGORIES: readonly ItemCategoryId[] = [
 const PAGE_SIZE = 100;
 
 const num = (v: number) =>
-  new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+  numberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
 const qtyFmt = (v: number) =>
-  new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 3 }).format(v);
+  numberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 3 }).format(v);
 
 function isTypingTarget(el: EventTarget | null): boolean {
   if (!(el instanceof HTMLElement)) return false;

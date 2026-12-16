@@ -37,6 +37,7 @@ import type {
 import { formatCount, formatEgpCompact, formatIsoDate, formatMoney, formatShare } from "@/lib/format";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
+import { dateTimeFormat } from "@/lib/intl-cache";
 
 export const ACCOUNT_COLORS = [
   AM_CHART_PALETTE.primary,
@@ -58,14 +59,14 @@ export function compactMoney(value: number, currency: Currency, locale: Locale):
 function bucketLabel(key: string, granularity: CashFlowGranularity, locale: Locale): string {
   if (granularity === "day") {
     const d = new Date(`${key}T12:00:00`);
-    return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+    return dateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
       day: "numeric",
       month: "short",
       numberingSystem: "latn",
     }).format(d);
   }
   const d = new Date(`${key}-01T12:00:00`);
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+  return dateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
     month: "short",
     year: "2-digit",
     numberingSystem: "latn",

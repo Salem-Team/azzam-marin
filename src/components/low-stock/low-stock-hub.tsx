@@ -53,6 +53,7 @@ import { useWarehouses, useWarehousesHydrated } from "@/lib/warehouses-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { StatusTone } from "@/components/dashboard/status-badge";
 import { nothingToExportTitle } from "@/i18n/ui-reasons";
+import { numberFormat } from "@/lib/intl-cache";
 
 const PAGE_SIZE = 12;
 const UNASSIGNED = "__none__";
@@ -84,12 +85,12 @@ function thumbSrc(src: string | null) {
 }
 
 function pct(v: number, locale: string) {
-  return `${new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 0, numberingSystem: "latn" }).format(v * 100)}%`;
+  return `${numberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 0, numberingSystem: "latn" }).format(v * 100)}%`;
 }
 
 function coverDays(v: number | null, locale: string) {
   if (v == null) return "—";
-  return `${new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: v < 10 ? 1 : 0, numberingSystem: "latn" }).format(v)} ${tls(locale as "en", "ls.table.days")}`;
+  return `${numberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: v < 10 ? 1 : 0, numberingSystem: "latn" }).format(v)} ${tls(locale as "en", "ls.table.days")}`;
 }
 
 /** Severity-tinted qty ÷ min meter (100% = at minimum). */

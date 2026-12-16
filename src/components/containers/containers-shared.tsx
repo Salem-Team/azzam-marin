@@ -25,6 +25,7 @@ import { IMPORT_SHIPMENT_STAGES, stageIndex } from "@/lib/import-shipment-stages
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { ImportShipmentRecord, ImportShipmentStage, ImportShipmentStatusHistoryEntry } from "@/types/import-shipment";
+import { numberFormat } from "@/lib/intl-cache";
 
 export type IconType = typeof Ship;
 
@@ -63,7 +64,7 @@ export function personName(locale: Locale, en?: string | null, ar?: string | nul
 }
 
 export function formatUsd(value: number, locale: Locale, digits = 0): string {
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
     numberingSystem: "latn",
@@ -73,11 +74,11 @@ export function formatUsd(value: number, locale: Locale, digits = 0): string {
 
 export function formatPct(value: number | null, locale: Locale): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  return `${new Intl.NumberFormat(localeTag(locale), { maximumFractionDigits: 0, numberingSystem: "latn" }).format(value)}%`;
+  return `${numberFormat(localeTag(locale), { maximumFractionDigits: 0, numberingSystem: "latn" }).format(value)}%`;
 }
 
 export function formatQty(value: number, locale: Locale, digits = 0): string {
-  return new Intl.NumberFormat(localeTag(locale), { maximumFractionDigits: digits, numberingSystem: "latn" }).format(value);
+  return numberFormat(localeTag(locale), { maximumFractionDigits: digits, numberingSystem: "latn" }).format(value);
 }
 
 /** Stage pill (soft tinted well with the stage color). */

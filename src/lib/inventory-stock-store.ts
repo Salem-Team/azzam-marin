@@ -266,12 +266,31 @@ export function listStockMovements(): readonly StockMovement[] {
   return movements;
 }
 
-export function getStockQty(warehouseId: string, itemId: string): number {
+// Per-item indexes, rebuilt when `balances` / `movements` is replaced (they are
+// never mutated in place). Item lists call these once per row: without the
+// index each call scanned every balance — O(items × balances) per render.
+let balancesIndexFor: readonly WarehouseStockBalance[] | null = null;
+let balancesByItem = new Map<string, WarehouseStockBalance[]>();
+let movementsIndexFor: readonly StockMovement[] | null = null;
+let itemsWithMovements = new Set<string>();
+
+function itemBalances(itemId: string): readonly WarehouseStockBalance[] | undefined {
   ensureHydrated();
+  if (balancesIndexFor !== balances) {
+    balancesByItem = new Map();
+    for (const b of balances) {
+      const rows = balancesByItem.get(b.itemId);
+      if (rows) rows.push(b);
+      else balancesByItem.set(b.itemId, [b]);
+    }
+    balancesIndexFor = balances;
+  }
+  return balancesByItem.get(itemId);
+}
+
+export function getStockQty(warehouseId: string, itemId: string): number {
   return (
-    balances.find(
-      (b) => b.warehouseId === warehouseId && b.itemId === itemId,
-    )?.qty ?? 0
+    itemBalances(itemId)?.find((b) => b.warehouseId === warehouseId)?.qty ?? 0
   );
 }
 
@@ -280,22 +299,24 @@ export function getStockQty(warehouseId: string, itemId: string): number {
  * Callers must treat null as operational zero, not as CatalogItem.qtyOnHand.
  */
 export function sumStockQtyForItem(itemId: string): number | null {
-  ensureHydrated();
-  const rows = balances.filter((b) => b.itemId === itemId);
-  if (rows.length === 0) return null;
+  const rows = itemBalances(itemId);
+  if (!rows) return null;
   return rows.reduce((sum, b) => sum + b.qty, 0);
 }
 
 /** True when the item has any balance row (including qty 0). */
 export function itemHasStockBalanceRows(itemId: string): boolean {
-  ensureHydrated();
-  return balances.some((b) => b.itemId === itemId);
+  return itemBalances(itemId) !== undefined;
 }
 
 /** True when the item appears on any stock movement in the ledger. */
 export function itemHasStockMovements(itemId: string): boolean {
   ensureHydrated();
-  return movements.some((m) => m.itemId === itemId);
+  if (movementsIndexFor !== movements) {
+    itemsWithMovements = new Set(movements.map((m) => m.itemId));
+    movementsIndexFor = movements;
+  }
+  return itemsWithMovements.has(itemId);
 }
 
 /**

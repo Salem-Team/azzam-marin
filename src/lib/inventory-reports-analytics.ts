@@ -21,6 +21,7 @@ import type {
   WarehouseRecord,
   WarehouseStockBalance,
 } from "@/types/warehouse";
+import { dateTimeFormat } from "@/lib/intl-cache";
 
 export type InventoryTrendGranularity = "daily" | "weekly" | "monthly";
 
@@ -128,7 +129,7 @@ export function pickInventoryTrendGranularity(
 
 function formatDayLabel(iso: string, locale: Locale): string {
   const d = parseIsoDay(iso);
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+  return dateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
     month: "short",
     day: "numeric",
     numberingSystem: "latn",

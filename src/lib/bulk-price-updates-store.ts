@@ -44,9 +44,10 @@ import type {
   PricingCurrency,
 } from "@/types/pricing";
 import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
+import { numberFormat } from "@/lib/intl-cache";
 
 function fmtSummaryNumber(value: number, locale: "en" | "ar", digits: number): string {
-  return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", {
+  return numberFormat(locale === "ar" ? "ar-EG" : "en-US", {
     minimumFractionDigits: 0,
     maximumFractionDigits: digits,
     numberingSystem: "latn",

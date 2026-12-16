@@ -12,6 +12,7 @@ import type { LineStatus, PendingState } from "@/lib/price-lists-overview";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { PriceHistorySource, PriceListBasis, PriceListStatus, PricingCurrency } from "@/types/pricing";
+import { numberFormat } from "@/lib/intl-cache";
 
 export {
   EmptyState,
@@ -64,7 +65,7 @@ export function listName(locale: Locale, list: { nameEn: string; nameAr: string 
 
 export function formatFx(value: number | null | undefined, locale: Locale): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat(localeTag(locale), {
+  return numberFormat(localeTag(locale), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 4,
     numberingSystem: "latn",
@@ -73,7 +74,7 @@ export function formatFx(value: number | null | undefined, locale: Locale): stri
 
 export function formatPct(value: number | null | undefined, locale: Locale): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  return `${new Intl.NumberFormat(localeTag(locale), { maximumFractionDigits: 1, numberingSystem: "latn" }).format(value)}%`;
+  return `${numberFormat(localeTag(locale), { maximumFractionDigits: 1, numberingSystem: "latn" }).format(value)}%`;
 }
 
 /* ───────────── Pills ───────────── */
@@ -181,7 +182,7 @@ export function DeltaBadge({ pct, className }: { pct: number | null; className?:
       : pct < 0
         ? "bg-[color-mix(in_srgb,var(--am-warning-600)_14%,var(--am-surface-raised))] text-[var(--am-warning-600)]"
         : "bg-[var(--am-surface-page)] text-[var(--am-text-muted)]";
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     maximumFractionDigits: 1,
     minimumFractionDigits: Math.abs(pct) < 10 ? 1 : 0,
     numberingSystem: "latn",

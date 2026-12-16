@@ -12,6 +12,7 @@ import { useLocale } from "@/providers/locale-provider";
 import type { ExchangeRateRecord } from "@/types/exchange-rate";
 import type { Locale } from "@/types/i18n";
 import type { PriceHistorySource } from "@/types/pricing";
+import { numberFormat } from "@/lib/intl-cache";
 
 /** EGP per USD up = pound weaker = costs rise (red); down = green. */
 export const RATE_MOVEMENT_COLORS: Record<RateMovement, string> = {
@@ -61,7 +62,7 @@ export function personName(locale: Locale, en?: string | null, ar?: string | nul
 /** EGP per USD — 2 to 4 decimals, Latin digits. */
 export function formatRate(value: number | null | undefined, locale: Locale): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat(localeTag(locale), {
+  return numberFormat(localeTag(locale), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 4,
     numberingSystem: "latn",
@@ -70,7 +71,7 @@ export function formatRate(value: number | null | undefined, locale: Locale): st
 
 export function formatSignedRate(value: number | null | undefined, locale: Locale): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat(localeTag(locale), {
+  return numberFormat(localeTag(locale), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 4,
     numberingSystem: "latn",
@@ -80,7 +81,7 @@ export function formatSignedRate(value: number | null | undefined, locale: Local
 
 export function formatSignedPct(value: number | null | undefined, locale: Locale): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     maximumFractionDigits: 2,
     minimumFractionDigits: Math.abs(value) < 10 ? 2 : 1,
     numberingSystem: "latn",
@@ -91,7 +92,7 @@ export function formatSignedPct(value: number | null | undefined, locale: Locale
 
 export function formatMoney2(value: number | null | undefined, currency: "USD" | "EGP", locale: Locale): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
     numberingSystem: "latn",

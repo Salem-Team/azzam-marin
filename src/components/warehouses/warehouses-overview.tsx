@@ -106,6 +106,7 @@ import type { CatalogItem } from "@/types/catalog";
 import type { WarehouseRecord, WarehouseStockBalance } from "@/types/warehouse";
 import type { StockMovement } from "@/lib/inventory-stock-store";
 import { nothingToExportTitle } from "@/i18n/ui-reasons";
+import { numberFormat } from "@/lib/intl-cache";
 
 const NO_WAREHOUSES: readonly WarehouseRecord[] = [];
 const NO_BALANCES: readonly WarehouseStockBalance[] = [];
@@ -246,7 +247,7 @@ function StockShareCard({ hub, canSeeValue }: { hub: WarehousesHubReport; canSee
             color: s.color,
             value: (
               <span dir="ltr" className="tabular-nums">
-                {new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 1, numberingSystem: "latn" }).format(
+                {numberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 1, numberingSystem: "latn" }).format(
                   (s.value / total) * 100,
                 )}
                 %
@@ -440,7 +441,7 @@ function ShareBar({ share }: { share: number }) {
         <span className="block h-full rounded-full bg-[var(--am-blue-700)]" style={{ width: `${Math.min(100, share * 100)}%` }} />
       </span>
       <span dir="ltr" className="tabular-nums">
-        {new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 0, numberingSystem: "latn" }).format(share * 100)}%
+        {numberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 0, numberingSystem: "latn" }).format(share * 100)}%
       </span>
     </span>
   );

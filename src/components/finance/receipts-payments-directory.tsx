@@ -92,6 +92,8 @@ import {
   usePurchaseInvoices,
 } from "@/lib/purchase-invoices-store";
 import { createSubmitLock } from "@/lib/submit-lock";
+import { runStorageTransaction } from "@/lib/storage-transaction";
+import { buildCustomerBalanceRows } from "@/lib/finance-balances";
 import {
   getSalesInvoiceById,
   useSalesInvoices,
@@ -224,6 +226,31 @@ function Inner() {
   void salesInvoices;
   void salesReturns;
   void purchaseInvoices;
+  // Signed customer balance in the form currency: + owes us, − credit.
+  const partyBalance = useMemo(() => {
+    void [vouchers, salesInvoices, salesReturns];
+    if (!open || type !== "receipt" || !partyId) return null;
+    const row = buildCustomerBalanceRows().find(
+      (r) => r.customerId === partyId,
+    );
+    if (!row) return null;
+    return currency === "EGP"
+      ? row.outstandingEgp - row.creditSurplusEgp
+      : row.outstandingUsd - row.creditSurplusUsd;
+  }, [open, type, partyId, currency, vouchers, salesInvoices, salesReturns]);
+  const balanceLabel = (n: number) => (
+    <span className="font-medium text-[var(--am-text-primary)]">
+      <span dir="ltr">{formatMoneyExact(Math.abs(n), currency, locale)}</span>{" "}
+      {tif(
+        locale,
+        n > 0.009
+          ? "rp.balance.debit"
+          : n < -0.009
+            ? "rp.balance.credit"
+            : "rp.balance.settled",
+      )}
+    </span>
+  );
   const allocatableSales =
     type === "receipt" && partyId
       ? listAllocatableSalesInvoices(partyId).filter(
@@ -438,24 +465,31 @@ function Inner() {
     }
     setSaving(true);
     try {
-      createReceiptPayment({
-        type,
-        partyType: type === "receipt" ? "customer" : "supplier",
-        partyId,
-        funding,
-        cashboxId,
-        bankAccountId,
-        amount,
-        currency,
-        documentDate: todayIsoDate(),
-        notes: "",
-        salesInvoiceId: salesInvoiceId || undefined,
-        purchaseInvoiceId: purchaseInvoiceId || undefined,
+      // Customer receipts post on save (legacy "سداد قسط عميل"); a failed post rolls the draft back.
+      runStorageTransaction(() => {
+        const created = createReceiptPayment({
+          type,
+          partyType: type === "receipt" ? "customer" : "supplier",
+          partyId,
+          funding,
+          cashboxId,
+          bankAccountId,
+          amount,
+          currency,
+          documentDate: todayIsoDate(),
+          notes: "",
+          salesInvoiceId: salesInvoiceId || undefined,
+          purchaseInvoiceId: purchaseInvoiceId || undefined,
+        });
+        if (created.type === "receipt") postReceiptPayment(created.id);
       });
-      toast.push(to(locale, "ops.saveSuccess"), "success", {
-        persistent: false,
-        durationMs: 2200,
-      });
+      toast.push(
+        type === "receipt"
+          ? tif(locale, "rp.savedPosted")
+          : to(locale, "ops.saveSuccess"),
+        "success",
+        { persistent: false, durationMs: 2200 },
+      );
       setOpen(false);
     } catch (e) {
       toast.push(
@@ -1031,7 +1065,20 @@ function Inner() {
             />
           </VoucherField>
 
-          <VoucherField label={tif(locale, "rp.party")}>
+          <VoucherField
+            label={tif(locale, "rp.party")}
+            hint={
+              partyBalance != null ? (
+                <p className={voucherHintClass}>
+                  {tif(locale, "rp.partyBalance")}:{" "}
+                  {balanceLabel(partyBalance)}
+                  {" · "}
+                  {tif(locale, "rp.balanceAfter")}:{" "}
+                  {balanceLabel(partyBalance - (Number(amount) || 0))}
+                </p>
+              ) : null
+            }
+          >
             <EntitySelect
               quickCreate={type === "receipt" ? "customer" : "supplier"}
               className="mt-1.5 w-full"

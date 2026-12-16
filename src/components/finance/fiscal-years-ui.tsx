@@ -16,6 +16,7 @@ import { formatIsoDate, formatMoney } from "@/lib/format";
 import { useLocale } from "@/providers/locale-provider";
 import type { FiscalYearRecord } from "@/types/fiscal-year";
 import type { Locale } from "@/types/i18n";
+import { dateTimeFormat } from "@/lib/intl-cache";
 
 export function fyName(fy: Pick<FiscalYearRecord, "nameEn" | "nameAr" | "code">, locale: Locale): string {
   return (locale === "ar" ? fy.nameAr || fy.nameEn : fy.nameEn || fy.nameAr) || fy.code;
@@ -41,7 +42,7 @@ export function FiscalStatusBadge({ fy, phase }: { fy: Pick<FiscalYearRecord, "s
 }
 
 function monthLabel(key: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+  return dateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
     month: "short",
     year: "2-digit",
     numberingSystem: "latn",

@@ -14,6 +14,8 @@ import {
   getStockQty,
   hasOpeningBalance,
   issueStock,
+  itemHasStockBalanceRows,
+  itemHasStockMovements,
   listStockBalances,
   listStockMovements,
   postOpeningBalance,
@@ -138,6 +140,26 @@ describe("inventory-stock-store", () => {
         (e) => e.entityType === "stock" && e.action === "receive",
       ),
     );
+  });
+
+  it("per-item lookups follow every change (indexed reads stay fresh)", () => {
+    const item = createItem(itemForm());
+    const other = createItem(itemForm({ itemCode: "ITM-STOCK-2", nameEn: "Other Part", nameAr: "قطعة أخرى" }));
+    const wh = createWarehouse(whForm());
+    assert.equal(sumStockQtyForItem(item.id), null);
+    assert.equal(itemHasStockMovements(item.id), false);
+    receiveStock({ warehouseId: wh.id, itemId: item.id, qty: 4 });
+    assert.equal(sumStockQtyForItem(item.id), 4);
+    assert.equal(itemHasStockBalanceRows(item.id), true);
+    assert.equal(itemHasStockMovements(item.id), true);
+    assert.equal(sumStockQtyForItem(other.id), null);
+    issueStock({ warehouseId: wh.id, itemId: item.id, qty: 1 });
+    assert.equal(getStockQty(wh.id, item.id), 3);
+    assert.equal(sumStockQtyForItem(item.id), 3);
+    restoreInventoryStockState({ balances: [], movements: [] });
+    assert.equal(sumStockQtyForItem(item.id), null);
+    assert.equal(getStockQty(wh.id, item.id), 0);
+    assert.equal(itemHasStockMovements(item.id), false);
   });
 
   it("issue stock decreases the correct warehouse balance", () => {

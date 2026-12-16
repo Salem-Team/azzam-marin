@@ -11,6 +11,7 @@ import { formatCount, formatMoney, localeTag } from "@/lib/format";
 import type { Split } from "@/lib/suppliers-hub";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
+import { numberFormat, dateTimeFormat } from "@/lib/intl-cache";
 
 const AVATAR_COLORS = [
   AM_CHART_PALETTE.primary,
@@ -50,7 +51,7 @@ export function avatarColor(seed: string) {
 }
 
 export function usdCompact(value: number, locale: Locale): string {
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     notation: "compact",
     maximumFractionDigits: 1,
     numberingSystem: "latn",
@@ -59,7 +60,7 @@ export function usdCompact(value: number, locale: Locale): string {
 }
 
 export function monthLabel(key: string, locale: Locale, withYear = true): string {
-  return new Intl.DateTimeFormat(localeTag(locale), {
+  return dateTimeFormat(localeTag(locale), {
     month: "short",
     ...(withYear ? { year: "2-digit" as const } : {}),
     timeZone: "UTC",

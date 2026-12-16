@@ -453,6 +453,12 @@ export type ImportFinanceKey =
   | "rp.funding.fundHint"
   | "rp.post.blockedFunds"
   | "rp.outstanding"
+  | "rp.partyBalance"
+  | "rp.balanceAfter"
+  | "rp.balance.debit"
+  | "rp.balance.credit"
+  | "rp.balance.settled"
+  | "rp.savedPosted"
   | "rp.save.blockedOverpay"
   | "rp.save.blockedSettled";
 
@@ -928,6 +934,12 @@ const en: Record<ImportFinanceKey, string> = {
   "rp.funding.fundHint": "Open Cashboxes to add an opening balance, then retry Post.",
   "rp.post.blockedFunds": "Cannot post — insufficient funds",
   "rp.outstanding": "Outstanding",
+  "rp.partyBalance": "Customer balance",
+  "rp.balanceAfter": "After this receipt",
+  "rp.balance.debit": "owes",
+  "rp.balance.credit": "credit",
+  "rp.balance.settled": "settled",
+  "rp.savedPosted": "Receipt saved and posted",
   "rp.save.blockedOverpay": "Reduce the amount to the invoice outstanding.",
   "rp.save.blockedSettled": "Invoice is fully settled — nothing left to collect.",
 };
@@ -1403,6 +1415,12 @@ const ar: Record<ImportFinanceKey, string> = {
   "rp.funding.fundHint": "افتح الصناديق لإضافة رصيد افتتاحي ثم أعد الترحيل.",
   "rp.post.blockedFunds": "تعذر الترحيل — الرصيد غير كافٍ",
   "rp.outstanding": "المتبقي",
+  "rp.partyBalance": "رصيد العميل",
+  "rp.balanceAfter": "بعد السداد",
+  "rp.balance.debit": "مدين",
+  "rp.balance.credit": "دائن",
+  "rp.balance.settled": "خالص",
+  "rp.savedPosted": "تم حفظ وترحيل السداد",
   "rp.save.blockedOverpay": "خفّض المبلغ إلى المتبقي على الفاتورة.",
   "rp.save.blockedSettled": "الفاتورة مسددة بالكامل — لا يوجد مبلغ للتحصيل.",
 };

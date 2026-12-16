@@ -53,6 +53,8 @@ import { DocumentExportMenu } from "@/components/ui/document-export-menu";
 import { RecordCardLink, RecordTableRow, StretchedRecordLink } from "@/components/ui/record-row";
 import { AM_CHART_PALETTE } from "@/config/chart-palette";
 import { tcu, type CustomersKey } from "@/i18n/customers";
+import { ts, tsCount } from "@/i18n/suppliers";
+import { PaginationBar } from "@/components/ui/pagination-bar";
 import { cn } from "@/lib/cn";
 import { canViewCostClass } from "@/lib/cost-visibility";
 import {
@@ -78,6 +80,7 @@ import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 import type { ApAgingBucket } from "@/lib/accounts-payable";
 import type { Locale } from "@/types/i18n";
+import { numberFormat, dateTimeFormat } from "@/lib/intl-cache";
 
 const AVATAR_COLORS = [
   AM_CHART_PALETTE.primary,
@@ -117,7 +120,7 @@ export function avatarColor(seed: string) {
 }
 
 export function usdCompact(value: number, locale: Locale): string {
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     notation: "compact",
     maximumFractionDigits: 1,
     numberingSystem: "latn",
@@ -303,7 +306,7 @@ function TrendCard({ hub }: { hub: CustomersHub }) {
         const iso = daily ? p.key : `${p.key}-01`;
         const label = daily
           ? formatIsoDate(iso, locale)
-          : new Intl.DateTimeFormat(localeTag(locale), { month: "short", year: "2-digit", timeZone: "UTC", numberingSystem: "latn" }).format(
+          : dateTimeFormat(localeTag(locale), { month: "short", year: "2-digit", timeZone: "UTC", numberingSystem: "latn" }).format(
               new Date(`${iso}T12:00:00Z`),
             );
         return { ...p, label };
@@ -560,6 +563,8 @@ function RowActions({ name, onEdit, onDelete }: { name: string; onEdit: () => vo
   );
 }
 
+const PAGE_SIZES = [10, 25, 50] as const;
+
 function CustomersTableCard({
   hub,
   rows,
@@ -581,8 +586,14 @@ function CustomersTableCard({
   onAdd: () => void;
   onRowAction: (kind: "edit" | "delete", id: string) => void;
 }) {
-  const { locale } = useLocale();
+  const { locale, dir } = useLocale();
   const usd = (v: number) => formatMoney(v, "USD", locale);
+  // Paged like suppliers: rendering every customer at once froze slow PCs.
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(PAGE_SIZES[0]);
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+  const safePage = Math.min(page, pageCount);
+  const pageRows = rows.slice((safePage - 1) * pageSize, safePage * pageSize);
   const totals = rows.reduce(
     (t, r) => ({
       sales: t.sales + r.periodNetSales,
@@ -603,7 +614,10 @@ function CustomersTableCard({
         <input
           type="search"
           value={query}
-          onChange={(e) => onQuery(e.target.value)}
+          onChange={(e) => {
+            onQuery(e.target.value);
+            setPage(1);
+          }}
           placeholder={tcu(locale, "cu.table.search")}
           aria-label={tcu(locale, "cu.table.search")}
           className="am-focus-ring h-8 w-full rounded-[7px] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] ps-7 pe-2 text-[12px] sm:w-[14rem]"
@@ -620,7 +634,10 @@ function CustomersTableCard({
             type="button"
             role="radio"
             aria-checked={filter === f}
-            onClick={() => onFilter(f)}
+            onClick={() => {
+              onFilter(f);
+              setPage(1);
+            }}
             className={cn(
               "am-focus-ring h-full shrink-0 whitespace-nowrap rounded-[5px] px-2 text-[11.5px] font-bold am-transition-colors",
               filter === f
@@ -682,7 +699,7 @@ function CustomersTableCard({
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => {
+                {pageRows.map((r) => {
                   const name = customerName(r, locale);
                   const due = hasBalance(r);
                   const surplus = r.creditSurplus.USD > 0.009 || r.creditSurplus.EGP > 0.009;
@@ -771,7 +788,7 @@ function CustomersTableCard({
           </div>
 
           <ul className="divide-y divide-[var(--am-border-default)] md:hidden">
-            {rows.map((r) => {
+            {pageRows.map((r) => {
               const name = customerName(r, locale);
               return (
                 <li key={r.customerId} className="relative">
@@ -836,6 +853,32 @@ function CustomersTableCard({
               );
             })}
           </ul>
+          {rows.length > PAGE_SIZES[0] ? (
+            <PaginationBar
+              page={safePage}
+              pageCount={pageCount}
+              pageSize={pageSize}
+              pageSizeOptions={PAGE_SIZES}
+              onPageChange={setPage}
+              onPageSizeChange={(n) => {
+                setPageSize(n);
+                setPage(1);
+              }}
+              label={tsCount(locale, "suppliers.showingRange", {
+                from: (safePage - 1) * pageSize + 1,
+                to: Math.min(safePage * pageSize, rows.length),
+                count: rows.length,
+              })}
+              pageSizeLabel={ts(locale, "suppliers.pageSize")}
+              firstLabel={ts(locale, "suppliers.pagination.first")}
+              prevLabel={ts(locale, "suppliers.pagination.prev")}
+              nextLabel={ts(locale, "suppliers.pagination.next")}
+              lastLabel={ts(locale, "suppliers.pagination.last")}
+              dir={dir}
+              className="mt-auto shrink-0 border-t border-[var(--am-border-default)]"
+              showPageNumbers
+            />
+          ) : null}
         </>
       )}
     </DashboardCard>

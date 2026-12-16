@@ -28,6 +28,7 @@ import type { MovementKindGroup } from "@/lib/warehouses/warehouses-hub";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { WarehouseKind, WarehouseRecord } from "@/types/warehouse";
+import { numberFormat } from "@/lib/intl-cache";
 
 export const TH =
   "whitespace-nowrap px-3 py-2.5 text-start text-[11px] font-bold uppercase tracking-[0.02em] text-[var(--am-text-secondary)]";
@@ -304,7 +305,7 @@ export function CoverageMeter({ coverage, status }: { coverage: number | null; s
         <span className="absolute inset-y-0 start-1/2 w-px bg-[var(--am-border-strong,var(--am-border-default))]" />
       </span>
       <span className="text-[11.5px] font-bold tabular-nums text-[var(--am-text-primary)]" dir="ltr">
-        {new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 0, numberingSystem: "latn" }).format(pct)}%
+        {numberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 0, numberingSystem: "latn" }).format(pct)}%
       </span>
     </span>
   );

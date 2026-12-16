@@ -99,6 +99,7 @@ import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 import type { CustomerRecord } from "@/types/customer";
 import type { Locale } from "@/types/i18n";
+import { dateTimeFormat } from "@/lib/intl-cache";
 
 const TABS = [
   { id: "overview", icon: UserRound },
@@ -324,7 +325,7 @@ function TrendCard({ profile }: { profile: CustomerProfile }) {
   const { locale } = useLocale();
   const data = profile.trend.map((p) => ({
     ...p,
-    label: new Intl.DateTimeFormat(localeTag(locale), { month: "short", timeZone: "UTC", numberingSystem: "latn" }).format(new Date(`${p.key}-01T12:00:00Z`)),
+    label: dateTimeFormat(localeTag(locale), { month: "short", timeZone: "UTC", numberingSystem: "latn" }).format(new Date(`${p.key}-01T12:00:00Z`)),
   }));
   const empty = data.every((p) => p.sales === 0 && p.collections === 0);
   return (

@@ -49,6 +49,7 @@ import { warehouseDetailsHref } from "@/lib/record-routes";
 import { useWarehouses } from "@/lib/warehouses-store";
 import type { CatalogItem } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
+import { numberFormat } from "@/lib/intl-cache";
 
 const TOOLTIP_STYLE = {
   borderRadius: 8,
@@ -60,7 +61,7 @@ const TOOLTIP_STYLE = {
 } as const;
 
 function formatRate(value: number) {
-  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 }).format(value);
+  return numberFormat("en-US", { maximumFractionDigits: 4 }).format(value);
 }
 
 function pct(value: number | null, locale: Locale) {

@@ -31,6 +31,7 @@ import { localeTag } from "@/lib/format";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { BulkPriceUpdateStatus, PricingCurrency } from "@/types/pricing";
+import { numberFormat } from "@/lib/intl-cache";
 
 export {
   EmptyState,
@@ -135,7 +136,7 @@ export function scopeText(locale: Locale, scope: BulkJobScope): string {
 }
 
 function formatNumber(value: number, locale: Locale, digits = 2): string {
-  return new Intl.NumberFormat(localeTag(locale), {
+  return numberFormat(localeTag(locale), {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
     numberingSystem: "latn",
@@ -156,7 +157,7 @@ export function changeText(
 ): string {
   const sign = job.direction === "lower" ? "−" : "+";
   if (job.mode === "percent") {
-    return `${sign}${new Intl.NumberFormat(localeTag(locale), { maximumFractionDigits: 2, numberingSystem: "latn" }).format(job.magnitude)}%`;
+    return `${sign}${numberFormat(localeTag(locale), { maximumFractionDigits: 2, numberingSystem: "latn" }).format(job.magnitude)}%`;
   }
   const cur = job.currencyFilter === "all" ? job.currency : job.currencyFilter;
   return `${sign}${cur} ${formatNumber(job.magnitude, locale)}`;
@@ -198,7 +199,7 @@ export function PctBadge({ pct, className, size = "sm" }: { pct: number | null; 
   const text =
     pct == null
       ? "—"
-      : `${new Intl.NumberFormat(localeTag(locale), {
+      : `${numberFormat(localeTag(locale), {
           maximumFractionDigits: 1,
           minimumFractionDigits: Math.abs(pct) < 10 ? 1 : 0,
           numberingSystem: "latn",

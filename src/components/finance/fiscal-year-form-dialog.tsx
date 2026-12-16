@@ -25,6 +25,7 @@ import { formatCount, formatIsoDate } from "@/lib/format";
 import { useLocale } from "@/providers/locale-provider";
 import type { FiscalYearFormValues, FiscalYearRecord } from "@/types/fiscal-year";
 import type { Locale } from "@/types/i18n";
+import { dateTimeFormat } from "@/lib/intl-cache";
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
@@ -91,7 +92,7 @@ function monthKeys(start: string, end: string): string[] {
 }
 
 function monthShort(key: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { month: "short", numberingSystem: "latn" }).format(
+  return dateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { month: "short", numberingSystem: "latn" }).format(
     new Date(`${key}-01T12:00:00`),
   );
 }

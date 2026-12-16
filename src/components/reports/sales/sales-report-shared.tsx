@@ -66,6 +66,7 @@ import { salespersonName, useSalespeople } from "@/lib/salespeople-store";
 import { useLocale } from "@/providers/locale-provider";
 import type { Locale } from "@/types/i18n";
 import type { SalesPaymentMethod } from "@/types/sales";
+import { dateTimeFormat } from "@/lib/intl-cache";
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
@@ -212,7 +213,7 @@ export function paymentLabel(locale: Locale, m: SalesPaymentMethod): string {
 }
 
 function dateFmt(locale: Locale, opts: Intl.DateTimeFormatOptions, iso: string): string {
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+  return dateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
     ...opts,
     numberingSystem: "latn",
     timeZone: "UTC",

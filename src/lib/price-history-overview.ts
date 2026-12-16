@@ -7,6 +7,7 @@
 import { PRODUCT_DISPLAY_TIMEZONE } from "@/lib/format";
 import type { ExchangeRateRecord } from "@/types/exchange-rate";
 import type { PriceHistoryEntry, PriceHistorySource, PricingCurrency } from "@/types/pricing";
+import { dateTimeFormat } from "@/lib/intl-cache";
 
 export const PRICE_HISTORY_SOURCES: readonly PriceHistorySource[] = [
   "price_list_manual",
@@ -34,7 +35,7 @@ const FX_EPSILON = 0.00005;
 export function productDay(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
-  return new Intl.DateTimeFormat("en-CA", {
+  return dateTimeFormat("en-CA", {
     timeZone: PRODUCT_DISPLAY_TIMEZONE,
     year: "numeric",
     month: "2-digit",

@@ -29,6 +29,7 @@ import {
 } from "@/lib/suppliers/supplier-live-ledger";
 import type { Locale } from "@/types/i18n";
 import type { SupplierDocumentCategory, SupplierRecord } from "@/types/supplier";
+import { dateTimeFormat } from "@/lib/intl-cache";
 
 /** Known frontend demo actor ids (resolved at display time). */
 export type SupplierActivityActorId =
@@ -382,7 +383,7 @@ export function formatActivityDate(
 ): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+  return dateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
     weekday: "short",
     year: "numeric",
     month: "short",
