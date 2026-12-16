@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Boxes, ClipboardList, Coins, Download, Package, PencilLine, SearchCheck, Upload, Wallet } from "lucide-react";
+import { Boxes, ChevronLeft, ChevronRight, ClipboardList, Coins, Download, Package, PencilLine, SearchCheck, Upload, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
@@ -29,6 +29,7 @@ import { ModalDialog } from "@/components/ui/modal-dialog";
 import { RecordCardLink, RecordTableRow, StretchedRecordLink } from "@/components/ui/record-row";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { tc, type CatalogKey } from "@/i18n/catalog";
+import { tls } from "@/i18n/low-stock-hub";
 import { tssr } from "@/i18n/stock-search";
 import { todayIsoDate } from "@/lib/browser-entity-store";
 import { cn } from "@/lib/cn";
@@ -64,6 +65,9 @@ const CATEGORIES: readonly ItemCategoryId[] = [
   "other",
   "uncategorized",
 ];
+
+// Rendering every item at once froze slow PCs with the full catalog (3k+ rows).
+const PAGE_SIZE = 100;
 
 const num = (v: number) =>
   new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
@@ -127,10 +131,17 @@ function Inner() {
   const selectedIndex = rows.findIndex((r) => r.key === selectedKey);
   const selected = selectedIndex >= 0 ? rows[selectedIndex]! : null;
   const withStock = rows.filter((r) => r.qty !== 0).length;
+  // Any filter change starts again at page 1.
+  const filterSig = [currency, field, query, warehouseId, category, showZero, includeInactive].join("|");
+  const [paging, setPaging] = useState({ sig: filterSig, page: 0 });
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const page = paging.sig === filterSig ? Math.min(paging.page, pages - 1) : 0;
+  const setPage = (p: number) => setPaging({ sig: filterSig, page: p });
+  const pageRows = rows.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
 
-  const latest = useRef({ rows, selectedIndex, selected, canSeeCost });
+  const latest = useRef({ rows, selectedIndex, selected, canSeeCost, setPage });
   useEffect(() => {
-    latest.current = { rows, selectedIndex, selected, canSeeCost };
+    latest.current = { rows, selectedIndex, selected, canSeeCost, setPage };
   });
 
   function openEdit(kind: StockCostKind, row: StockSearchRow | null) {
@@ -149,7 +160,7 @@ function Inner() {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (modalIsOpen()) return;
-      const { rows: list, selectedIndex: idx, selected: sel } = latest.current;
+      const { rows: list, selectedIndex: idx, selected: sel, setPage: goTo } = latest.current;
       if (e.key === "F1" || e.key === "F2") {
         e.preventDefault();
         openEdit(e.key === "F1" ? "avg" : "last", sel);
@@ -161,7 +172,11 @@ function Inner() {
         e.preventDefault();
         const next = idx < 0 ? 0 : Math.min(list.length - 1, Math.max(0, idx + (e.key === "ArrowDown" ? 1 : -1)));
         setSelectedKey(list[next]!.key);
-        document.getElementById(`ssr-row-${list[next]!.key}`)?.scrollIntoView({ block: "nearest" });
+        goTo(Math.floor(next / PAGE_SIZE));
+        // The row may be on a page that renders on the next frame.
+        requestAnimationFrame(() =>
+          document.getElementById(`ssr-row-${list[next]!.key}`)?.scrollIntoView({ block: "nearest" }),
+        );
       } else if (e.key === "Enter" && sel) {
         e.preventDefault();
         router.push(itemDetailsHref(sel.itemCode));
@@ -368,7 +383,7 @@ function Inner() {
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((r) => {
+                    {pageRows.map((r) => {
                       const active = r.key === selectedKey;
                       return (
                         <RecordTableRow key={r.key} className={cn(active && "bg-[color-mix(in_srgb,var(--am-blue-700)_9%,transparent)]")}>
@@ -410,7 +425,7 @@ function Inner() {
                 </table>
               </div>
               <ul className="flex flex-col divide-y divide-[var(--am-border-default)] md:hidden">
-                {rows.map((r) => (
+                {pageRows.map((r) => (
                   <li key={r.key}>
                     <RecordCardLink href={itemDetailsHref(r.itemCode)} label={r.itemCode} className="flex flex-col gap-1 px-3.5 py-3">
                       <div className="flex items-center justify-between gap-2">
@@ -447,6 +462,33 @@ function Inner() {
                   </span>
                 </li>
               </ul>
+              {pages > 1 ? (
+                <div className="flex items-center justify-between gap-2 border-t border-[var(--am-border-default)] px-3 py-2 text-[12px] text-[var(--am-text-secondary)]">
+                  <span>
+                    {tls(locale, "ls.table.page")} {formatCount(page + 1, locale)} {tls(locale, "ls.table.of")} {formatCount(pages, locale)}
+                  </span>
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      className="am-btn am-btn--secondary am-btn--sm am-focus-ring"
+                      disabled={page === 0}
+                      onClick={() => setPage(page - 1)}
+                      aria-label={tls(locale, "ls.table.prev")}
+                    >
+                      <ChevronLeft className="size-3.5 rtl:rotate-180" aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      className="am-btn am-btn--secondary am-btn--sm am-focus-ring"
+                      disabled={page >= pages - 1}
+                      onClick={() => setPage(page + 1)}
+                      aria-label={tls(locale, "ls.table.next")}
+                    >
+                      <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden />
+                    </button>
+                  </div>
+                </div>
+              ) : null}
             </>
           )}
           <div className="hidden border-t border-[var(--am-border-default)] bg-[var(--am-surface-page)] px-3 py-1.5 text-[11px] font-bold text-[var(--am-text-secondary)] md:block">
