@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { LogIn } from "lucide-react";
+import { Eye, EyeOff, LogIn } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 
 import { tsRole } from "@/i18n/settings";
@@ -31,6 +31,8 @@ const COPY = {
     password: "Password",
     confirm: "Confirm password",
     submit: "Sign in",
+    show: "Show password",
+    hide: "Hide password",
     busy: "Signing in…",
     mismatch: "The passwords do not match.",
     loadFailed: "The system is not responding. Reload the page.",
@@ -50,6 +52,8 @@ const COPY = {
     password: "كلمة السر",
     confirm: "تأكيد كلمة السر",
     submit: "دخول",
+    show: "إظهار كلمة السر",
+    hide: "إخفاء كلمة السر",
     busy: "جارٍ الدخول…",
     mismatch: "كلمتا السر غير متطابقتين.",
     loadFailed: "النظام لا يستجيب. أعد تحميل الصفحة.",
@@ -84,6 +88,7 @@ export default function LoginPage() {
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     fetch("/api/auth/users", { cache: "no-store" })
@@ -165,23 +170,35 @@ export default function LoginPage() {
 
         <label className="block space-y-1.5">
           <span className="text-[12.5px] font-semibold text-[var(--am-text-secondary)]">{c.password}</span>
-          <input
-            type="password"
-            className={FIELD}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete={setup ? "new-password" : "current-password"}
-            autoFocus
-            required
-            disabled={busy}
-          />
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              className={`${FIELD} pe-10`}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete={setup ? "new-password" : "current-password"}
+              autoFocus
+              required
+              disabled={busy}
+            />
+            <button
+              type="button"
+              className="absolute inset-y-0 end-0 flex w-10 items-center justify-center text-[var(--am-text-secondary)] hover:text-[var(--am-text-primary)]"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? c.hide : c.show}
+              aria-pressed={showPassword}
+              title={showPassword ? c.hide : c.show}
+            >
+              {showPassword ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+            </button>
+          </div>
         </label>
 
         {setup ? (
           <label className="block space-y-1.5">
             <span className="text-[12.5px] font-semibold text-[var(--am-text-secondary)]">{c.confirm}</span>
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               className={FIELD}
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
