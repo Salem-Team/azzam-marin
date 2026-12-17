@@ -8,6 +8,7 @@ import {
   updateBankAccount,
 } from "@/lib/bank-accounts-store";
 import {
+  __applyCashboxMovement,
   __resetCashboxesStoreForTests,
   createCashbox,
   getCashboxById,
@@ -23,7 +24,9 @@ import {
   createSupplier,
 } from "@/lib/suppliers-store";
 import {
+  amendPostedReceipt,
   createReceiptPayment,
+  getReceiptPaymentById,
   paymentFundingShortfall,
   pickFundedTreasuryAccount,
   postReceiptPayment,
@@ -309,6 +312,71 @@ describe("receipts-payments-store posting", () => {
     );
   });
 });
+describe("amendPostedReceipt (legacy تعديل سداد العملاء)", () => {
+  beforeEach(() => {
+    ensureLocalStorage();
+    __resetCashboxesStoreForTests();
+    __resetBankAccountsStoreForTests();
+    __resetCustomersStoreForTests([customer]);
+    __resetReceiptsPaymentsStoreForTests();
+  });
+
+  const receipt = (amount: string) => ({
+    type: "receipt" as const,
+    partyType: "customer" as const,
+    partyId: customer.id,
+    funding: "cashbox" as const,
+    cashboxId: "cb-main",
+    bankAccountId: "",
+    amount,
+    currency: "USD" as const,
+    documentDate: "2026-05-01",
+    notes: "",
+  });
+
+  it("voids the original, posts the correction and moves balances by the difference only", () => {
+    const cashBefore = listCashboxes()[0]!.balance;
+    const first = postReceiptPayment(createReceiptPayment(receipt("250")).id);
+
+    const fixed = amendPostedReceipt(first.id, receipt("200"));
+
+    assert.equal(fixed.status, "posted");
+    assert.equal(fixed.amount, 200);
+    assert.equal(fixed.amendsId, first.id);
+    const old = getReceiptPaymentById(first.id)!;
+    assert.equal(old.status, "void");
+    assert.equal(old.amendedById, fixed.id);
+    assert.equal(listCashboxes()[0]!.balance, cashBefore + 200);
+    const c = getCustomerById(customer.id);
+    assert.equal(c?.totalReceipts, 200);
+    assert.equal(c?.balance, 1000 - 200);
+  });
+
+  it("works when the cashbox was spent below the original amount", () => {
+    const first = postReceiptPayment(createReceiptPayment(receipt("250")).id);
+    const box = listCashboxes()[0]!;
+    // Leave less in the box than the original receipt: voiding first would fail.
+    __applyCashboxMovement(box.id, -(box.balance - 100), "test-spend", "spend", "صرف");
+    const fixed = amendPostedReceipt(first.id, receipt("260"));
+    assert.equal(fixed.amount, 260);
+    assert.equal(listCashboxes()[0]!.balance, 100 + 10);
+  });
+
+  it("refuses drafts and leaves everything unchanged on failure", () => {
+    const draft = createReceiptPayment(receipt("250"));
+    assert.throws(
+      () => amendPostedReceipt(draft.id, receipt("200")),
+      (e: unknown) => e instanceof ReceiptPaymentError && e.code === "not-posted",
+    );
+    const first = postReceiptPayment(createReceiptPayment(receipt("250")).id);
+    const cash = listCashboxes()[0]!.balance;
+    assert.throws(() => amendPostedReceipt(first.id, receipt("0")));
+    assert.equal(getReceiptPaymentById(first.id)!.status, "posted");
+    assert.equal(listCashboxes()[0]!.balance, cash);
+    assert.equal(getCustomerById(customer.id)?.totalReceipts, 250);
+  });
+});
+
 describe("financial dialogs — edit rules", () => {
   beforeEach(() => {
     ensureLocalStorage();

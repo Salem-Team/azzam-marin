@@ -109,6 +109,8 @@ function normalize(raw: ReceiptPaymentRecord): ReceiptPaymentRecord {
     postedAt: raw.postedAt ?? null,
     voidedAt: raw.voidedAt ?? null,
     partyBalanceApplied: Boolean(raw.partyBalanceApplied),
+    amendsId: raw.amendsId?.trim() || null,
+    amendedById: raw.amendedById?.trim() || null,
     createdAt: raw.createdAt || nowIso(),
     updatedAt: raw.updatedAt || nowIso(),
   };
@@ -876,6 +878,62 @@ export function __discardUnpostedSettlementDraft(id: string): boolean {
   persist();
   emit();
   return true;
+}
+
+/**
+ * Correct a posted customer receipt (legacy "تعديل سداد العملاء"). Posted vouchers stay
+ * append-only: the original is voided and a corrected receipt is posted in one
+ * transaction, each pointing at the other, so the history keeps both.
+ */
+export function amendPostedReceipt(
+  id: string,
+  values: ReceiptPaymentFormValues,
+): ReceiptPaymentRecord {
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const original = getReceiptPaymentById(id);
+    if (!original) throw new ReceiptPaymentError("not-found");
+    if (original.status !== "posted") throw new ReceiptPaymentError("not-posted");
+    if (original.type !== "receipt" || original.partyType !== "customer") {
+      throw new ReceiptPaymentError("unsupported-party");
+    }
+    if (values.type !== "receipt" || values.partyType !== "customer") {
+      throw new ReceiptPaymentError("type-locked");
+    }
+    const correctedValues: ReceiptPaymentFormValues = {
+      ...values,
+      documentDate: values.documentDate || original.documentDate,
+    };
+    // An invoice-linked receipt must free the invoice first, or the correction
+    // would look like an overpayment. Otherwise post first, so voiding the old
+    // receipt never fails on a cashbox that has since been spent from.
+    const voidFirst = Boolean(original.salesInvoiceId);
+    if (voidFirst) voidReceiptPayment(original.id);
+    const draft = createReceiptPayment(correctedValues);
+    vouchers = vouchers.map((v) =>
+      v.id === draft.id ? normalize({ ...v, amendsId: original.id }) : v,
+    );
+    persistOrThrow();
+    const posted = postReceiptPayment(draft.id);
+    if (!voidFirst) voidReceiptPayment(original.id);
+    vouchers = vouchers.map((v) =>
+      v.id === original.id ? normalize({ ...v, amendedById: posted.id }) : v,
+    );
+    persistOrThrow();
+    emit();
+    try {
+      logClientActivity({
+        entityType: "receipt-payment",
+        entityId: posted.id,
+        action: "amend",
+        summaryEn: `Corrected receipt ${original.number} → ${posted.number} (${original.amount} → ${posted.amount} ${posted.currency})`,
+        summaryAr: `تعديل سداد ${original.number} ← ${posted.number} (${original.amount} ← ${posted.amount} ${posted.currency})`,
+      });
+    } catch {
+      /* ignore */
+    }
+    return getReceiptPaymentById(posted.id) ?? posted;
+  });
 }
 
 export function voidReceiptPayment(id: string): ReceiptPaymentRecord {

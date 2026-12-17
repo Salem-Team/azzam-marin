@@ -106,6 +106,10 @@ export interface ReceiptPaymentRecord {
   voidedAt: string | null;
   /** Guards party/cash balance reversal on void. */
   partyBalanceApplied: boolean;
+  /** Set on a correction: the posted receipt it replaced (now void). */
+  amendsId?: string | null;
+  /** Set on a receipt that was corrected: the receipt that replaced it. */
+  amendedById?: string | null;
   createdAt: string;
   updatedAt: string;
 }

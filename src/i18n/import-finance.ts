@@ -459,6 +459,11 @@ export type ImportFinanceKey =
   | "rp.balance.credit"
   | "rp.balance.settled"
   | "rp.savedPosted"
+  | "rp.amend"
+  | "rp.amend.title"
+  | "rp.amended"
+  | "rp.amendsLabel"
+  | "rp.amendedByLabel"
   | "rp.save.blockedOverpay"
   | "rp.save.blockedSettled";
 
@@ -940,6 +945,11 @@ const en: Record<ImportFinanceKey, string> = {
   "rp.balance.credit": "credit",
   "rp.balance.settled": "settled",
   "rp.savedPosted": "Receipt saved and posted",
+  "rp.amend": "Edit",
+  "rp.amend.title": "Edit receipt",
+  "rp.amended": "Receipt corrected — the old one is kept as void",
+  "rp.amendsLabel": "Corrects",
+  "rp.amendedByLabel": "Corrected by",
   "rp.save.blockedOverpay": "Reduce the amount to the invoice outstanding.",
   "rp.save.blockedSettled": "Invoice is fully settled — nothing left to collect.",
 };
@@ -1421,6 +1431,11 @@ const ar: Record<ImportFinanceKey, string> = {
   "rp.balance.credit": "دائن",
   "rp.balance.settled": "خالص",
   "rp.savedPosted": "تم حفظ وترحيل السداد",
+  "rp.amend": "تعديل",
+  "rp.amend.title": "تعديل سداد",
+  "rp.amended": "تم تعديل السداد — والقديم محفوظ كملغي",
+  "rp.amendsLabel": "تعديل لـ",
+  "rp.amendedByLabel": "عُدّل بـ",
   "rp.save.blockedOverpay": "خفّض المبلغ إلى المتبقي على الفاتورة.",
   "rp.save.blockedSettled": "الفاتورة مسددة بالكامل — لا يوجد مبلغ للتحصيل.",
 };

@@ -250,7 +250,7 @@ function readRetiredIds(): Record<string, number> {
   }
 }
 
-function splitPrefixedId(id: string): { prefix: string; n: number } | null {
+export function splitPrefixedId(id: string): { prefix: string; n: number } | null {
   const m = /^(.*)-(\d+)$/.exec(id);
   return m ? { prefix: m[1]!, n: Number(m[2]) } : null;
 }
