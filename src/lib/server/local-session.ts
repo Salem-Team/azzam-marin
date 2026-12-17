@@ -10,8 +10,11 @@ import path from "node:path";
  */
 
 export const SESSION_COOKIE = "azzam_session";
-/** Idle limit: each request renews the session, so it ends 12 hours after the last use. */
-export const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+/**
+ * Each request renews the session, so the PC stays signed in (client asked, 2026-12-17)
+ * and only signs out after 30 days unused or on Sign out.
+ */
+export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 export function isSignInRequired(): boolean {
   return process.env.AZZAM_LOCAL_DB === "1";
