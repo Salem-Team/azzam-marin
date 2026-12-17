@@ -13,6 +13,11 @@ if not exist logs mkdir logs
 del "%TEMP%\azzam-stop.flag" >nul 2>&1
 :loop
 if exist "%TEMP%\azzam-stop.flag" exit /b 0
-curl -s -o nul http://127.0.0.1:3456/api/health || "%~dp0node\node.exe" --disable-warning=ExperimentalWarning "%~dp0app\server.js" >> "%~dp0logs\server.log" 2>&1
+curl -s -o nul http://127.0.0.1:3456/api/health && goto next
+rem Times in the log show when the server starts and stops (it once died of low memory unseen).
+>> "%~dp0logs\server.log" echo [%date% %time%] starting server
+"%~dp0node\node.exe" --disable-warning=ExperimentalWarning "%~dp0app\server.js" >> "%~dp0logs\server.log" 2>&1
+>> "%~dp0logs\server.log" echo [%date% %time%] server stopped, exit code %errorlevel%
+:next
 ping -n 6 127.0.0.1 >nul
 goto loop
