@@ -73,10 +73,12 @@ import { buildPurchaseInvoiceDocument } from "@/lib/build-document-models";
 import { useCashboxes } from "@/lib/cashboxes-store";
 import { cn } from "@/lib/cn";
 import { isoDateString, resolveDatePreset, type DateRangeValue } from "@/lib/date-range";
+import { downloadCsvFile } from "@/lib/download-blob";
 import type { DocumentExportModel } from "@/lib/document-export-model";
 import { formatCount, formatEgp, formatEgpCompact, formatIsoDate, formatMoney } from "@/lib/format";
 import { useGoodsReceipts } from "@/lib/goods-receipts-store";
 import { useItems } from "@/lib/items-store";
+import { getPurchaseInvoiceLinesCsvTemplate } from "@/lib/purchase-invoice-lines-csv";
 import {
   buildPurchaseInvoicesDashboard,
   purchaseInvoiceApproval,
@@ -1386,7 +1388,30 @@ function Inner() {
       </div>
 
       <ModalDialog open={importOpen} onClose={() => setImportOpen(false)} title={tpi(locale, "pih.import")}>
-        <p className="text-[13px]">{tpi(locale, "pih.importUnavailable")}</p>
+        <p className="text-[13px] leading-relaxed">{tpi(locale, "pih.importHow")}</p>
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
+          <button
+            type="button"
+            className="am-btn am-btn--secondary am-focus-ring"
+            onClick={() =>
+              downloadCsvFile(getPurchaseInvoiceLinesCsvTemplate(), "purchase-invoice-lines-template.csv")
+            }
+          >
+            <Download className="size-4" aria-hidden />
+            {tpi(locale, "pih.importTemplate")}
+          </button>
+          <button
+            type="button"
+            className="am-btn am-btn--primary am-focus-ring"
+            onClick={() => {
+              setImportOpen(false);
+              openCreate("direct");
+            }}
+          >
+            <Plus className="size-4" aria-hidden />
+            {tpi(locale, "pih.add")}
+          </button>
+        </div>
       </ModalDialog>
 
       {createOpen ? (

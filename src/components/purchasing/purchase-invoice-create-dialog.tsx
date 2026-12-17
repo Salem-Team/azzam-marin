@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
   Banknote,
+  Download,
   CalendarClock,
   ClipboardList,
   CreditCard,
@@ -18,6 +19,7 @@ import {
   Plus,
   ShieldCheck,
   Trash2,
+  Upload,
   Warehouse,
 } from "lucide-react";
 
@@ -46,9 +48,15 @@ import { useBankAccounts } from "@/lib/bank-accounts-store";
 import { todayIsoDate } from "@/lib/browser-entity-store";
 import { useCashboxes } from "@/lib/cashboxes-store";
 import { cn } from "@/lib/cn";
+import { downloadCsvFile } from "@/lib/download-blob";
 import { formatIsoDate, formatMoneyExact } from "@/lib/format";
 import { listGoodsReceipts } from "@/lib/goods-receipts-store";
 import { useItems } from "@/lib/items-store";
+import {
+  getPurchaseInvoiceLinesCsvTemplate,
+  importPurchaseInvoiceLinesCsv,
+  type PiLinesImportResult,
+} from "@/lib/purchase-invoice-lines-csv";
 import { buildPurchaseMatchLines } from "@/lib/purchase-invoice-matching";
 import { previewPurchaseInvoiceApproval } from "@/lib/purchase-invoices-hub";
 import {
@@ -102,6 +110,8 @@ const SEG_OFF =
   "border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-text-primary)] hover:border-[color-mix(in_srgb,var(--am-blue-700)_35%,var(--am-border-default))]";
 const BTN_GHOST =
   "am-focus-ring inline-flex h-9 items-center justify-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-3.5 text-[12.5px] font-semibold text-[var(--am-text-primary)] hover:bg-[var(--am-surface-page)]";
+const LINE_ACTION =
+  "am-focus-ring inline-flex h-8 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12px] font-semibold text-[var(--am-blue-700)] hover:bg-[var(--am-surface-page)]";
 const BTN_PRIMARY =
   "am-focus-ring inline-flex h-9 items-center justify-center gap-1.5 rounded-[var(--am-radius-md)] bg-[linear-gradient(90deg,var(--am-navy-900),var(--am-blue-700))] px-4 text-[12.5px] font-semibold text-white shadow-[var(--am-shadow-card)] hover:brightness-110 disabled:opacity-60";
 
@@ -328,6 +338,10 @@ export function PurchaseInvoiceCreateDialog({
   const [cashboxCreateOpen, setCashboxCreateOpen] = useState(false);
   const [itemCreateOpen, setItemCreateOpen] = useState(false);
   const [itemCreateLineIndex, setItemCreateLineIndex] = useState(0);
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const [importReport, setImportReport] = useState<
+    PiLinesImportResult | { error: string } | null
+  >(null);
 
   const ar = locale === "ar";
   const editMatched = editing && mode === "matched";
@@ -529,6 +543,22 @@ export function PurchaseInvoiceCreateDialog({
 
   function addLine() {
     setLines((prev) => [...prev, { itemId: "", quantity: "1", unitPrice: "" }]);
+  }
+
+  async function importLinesFile(file: File) {
+    if (!/\.csv$/i.test(file.name)) {
+      setImportReport({ error: tpi(locale, "pih.f.import.badFile") });
+      return;
+    }
+    const result = importPurchaseInvoiceLinesCsv(await file.text(), catalogItems, lines);
+    if (result.missingColumns.length) {
+      setImportReport({
+        error: tpi(locale, "pih.f.import.missing", { cols: result.missingColumns.join(", ") }),
+      });
+      return;
+    }
+    if (result.lines.length) setLines(result.lines);
+    setImportReport(result);
   }
 
   function removeLine(index: number) {
@@ -1074,16 +1104,93 @@ export function PurchaseInvoiceCreateDialog({
     <FormCard
       title={tpi(locale, "pih.f.lines")}
       action={
-        <button
-          type="button"
-          className="am-focus-ring inline-flex h-8 items-center gap-1.5 rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] px-2.5 text-[12px] font-semibold text-[var(--am-blue-700)] hover:bg-[var(--am-surface-page)]"
-          onClick={addLine}
-        >
-          <Plus className="size-3.5" aria-hidden />
-          {tpi(locale, "pih.f.addLine")}
-        </button>
+        <div className="flex items-center gap-1.5">
+          <input
+            ref={importInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) void importLinesFile(file);
+            }}
+          />
+          <button
+            type="button"
+            className={LINE_ACTION}
+            aria-label={tpi(locale, "pih.importTemplate")}
+            title={tpi(locale, "pih.importTemplate")}
+            onClick={() =>
+              downloadCsvFile(getPurchaseInvoiceLinesCsvTemplate(), "purchase-invoice-lines-template.csv")
+            }
+          >
+            <Download className="size-3.5" aria-hidden />
+          </button>
+          <button
+            type="button"
+            className={LINE_ACTION}
+            aria-label={tpi(locale, "pih.f.importLines")}
+            onClick={() => importInputRef.current?.click()}
+          >
+            <Upload className="size-3.5" aria-hidden />
+            <span className="max-sm:sr-only">{tpi(locale, "pih.f.importLines")}</span>
+          </button>
+          <button type="button" className={LINE_ACTION} onClick={addLine}>
+            <Plus className="size-3.5" aria-hidden />
+            {tpi(locale, "pih.f.addLine")}
+          </button>
+        </div>
       }
     >
+      {importReport ? (
+        <div
+          role="status"
+          className={cn(
+            "rounded-[var(--am-radius-md)] border px-3 py-2 text-[12.5px]",
+            "error" in importReport || importReport.skipped.length
+              ? "border-[color-mix(in_srgb,var(--am-warning-600)_40%,var(--am-border-default))] bg-[color-mix(in_srgb,var(--am-warning-600)_8%,var(--am-surface-raised))]"
+              : "border-[var(--am-border-default)] bg-[var(--am-surface-page)]",
+          )}
+        >
+          {"error" in importReport ? (
+            <p>{importReport.error}</p>
+          ) : (
+            <>
+              <p className="font-semibold">
+                {tpi(locale, "pih.f.import.done", {
+                  rows: importReport.importedRows,
+                  lines: importReport.lines.length,
+                })}
+              </p>
+              {importReport.merged.length ? (
+                <p className="text-[var(--am-text-secondary)]">
+                  {tpi(locale, "pih.f.import.merged", { n: importReport.merged.length })}{" "}
+                  <span dir="ltr">{importReport.merged.map((m) => m.partNumber).join(", ")}</span>
+                </p>
+              ) : null}
+              {importReport.skipped.length ? (
+                <details className="mt-1">
+                  <summary className="cursor-pointer font-semibold">
+                    {tpi(locale, "pih.f.import.skipped", { n: importReport.skipped.length })}
+                  </summary>
+                  <ul className="mt-1 max-h-40 space-y-0.5 overflow-y-auto">
+                    {importReport.skipped.map((s) => (
+                      <li key={s.line}>
+                        {tpi(locale, "pih.f.import.line", { n: s.line })} ·{" "}
+                        <span dir="ltr">{s.partNumber || "—"}</span> ·{" "}
+                        {tpi(locale, `pih.f.import.${s.reason}`)}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ) : null}
+            </>
+          )}
+        </div>
+      ) : null}
       <div className="hidden grid-cols-[1.5rem_minmax(0,1fr)_4.75rem_6.5rem_6.75rem_2rem] gap-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--am-text-secondary)] lg:grid">
         <span>#</span>
         <span>{tif(locale, "pi.col.item")}</span>
