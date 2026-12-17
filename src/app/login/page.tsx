@@ -33,6 +33,7 @@ const COPY = {
     submit: "Sign in",
     show: "Show password",
     hide: "Hide password",
+    arabicKeys: "The password has Arabic letters. If you meant English, switch the keyboard (Alt + Shift) and type it again.",
     busy: "Signing in…",
     mismatch: "The passwords do not match.",
     loadFailed: "The system is not responding. Reload the page.",
@@ -54,6 +55,7 @@ const COPY = {
     submit: "دخول",
     show: "إظهار كلمة السر",
     hide: "إخفاء كلمة السر",
+    arabicKeys: "كلمة السر فيها حروف عربية. لو قصدك إنجليزي، غيّر لغة الكيبورد (Alt + Shift) واكتبها تاني.",
     busy: "جارٍ الدخول…",
     mismatch: "كلمتا السر غير متطابقتين.",
     loadFailed: "النظام لا يستجيب. أعد تحميل الصفحة.",
@@ -89,6 +91,8 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  // A password typed with the keyboard left on Arabic is saved in Arabic letters and later "never works".
+  const arabicKeys = /[\u0600-\u06FF]/.test(password + confirm);
 
   useEffect(() => {
     fetch("/api/auth/users", { cache: "no-store" })
@@ -207,6 +211,15 @@ export default function LoginPage() {
               disabled={busy}
             />
           </label>
+        ) : null}
+
+        {arabicKeys ? (
+          <p
+            role="status"
+            className="rounded-[var(--am-radius-md)] border border-[var(--am-state-warning)] bg-[color-mix(in_srgb,var(--am-state-warning)_12%,var(--am-surface-raised))] px-3 py-2 text-[12.5px] font-semibold text-[var(--am-text-primary)]"
+          >
+            {c.arabicKeys}
+          </p>
         ) : null}
 
         {error ? (
