@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 
-/** Frontend-only — no server session to destroy. */
+import { SESSION_COOKIE, isSignInRequired } from "@/lib/server/local-session";
+
 export async function POST() {
-  return NextResponse.json(
-    {
-      error: "frontend-only",
-      message: "No server session. Clear browser preferences locally if needed.",
-    },
-    { status: 501 },
-  );
+  if (!isSignInRequired()) {
+    return NextResponse.json({ error: "frontend-only" }, { status: 501 });
+  }
+  const res = NextResponse.json({ ok: true });
+  res.cookies.set({ name: SESSION_COOKIE, value: "", path: "/", maxAge: 0 });
+  return res;
 }

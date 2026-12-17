@@ -1,0 +1,9 @@
+PASS [TA-08-02.a] name required (blank EN/AR refused) :: expected="throw:required" actual="throw:required"
+PASS [TA-08-02.b/c] phone and address stored :: expected=["+20 100 000 0000","Port Said","بورسعيد"] actual=["+20 100 000 0000","Port Said","بورسعيد"]
+PASS [TA-08-02.d] tax number optional (blank accepted) and stored when given :: expected=["","123-456"] actual=["","123-456"]
+PASS [TA-08-02.e] code auto-assigned + other fields kept :: expected=true actual=true
+INFO [TA-08-02.e] seed scalars on first mock customer :: {"totalSales":12500,"totalReceipts":8000,"balance":4500}
+PASS [TA-08-02.e/DI-N2] derived AR for seeded customer with no documents = 0 :: expected=0 actual=0
+PASS [TA-08-02.e/DI-N2] profile outstanding = 0 (scalars not shown) :: expected={"USD":0,"EGP":0} actual={"USD":0,"EGP":0}
+
+SUMMARY: 6/6 pass, 0 fail

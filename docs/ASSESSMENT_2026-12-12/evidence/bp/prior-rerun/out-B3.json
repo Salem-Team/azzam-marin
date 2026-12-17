@@ -1,0 +1,459 @@
+{
+  "name": "B3",
+  "passed": 60,
+  "total": 62,
+  "results": [
+    {
+      "id": "S1",
+      "step": "convert non-accepted (draft) quotation refused",
+      "expected": "throw not-accepted",
+      "actual": "throw not-accepted",
+      "pass": true
+    },
+    {
+      "id": "S2",
+      "step": "quotation has no stock effect (K1 30)",
+      "expected": 30,
+      "actual": 30,
+      "pass": true
+    },
+    {
+      "id": "S3",
+      "step": "double convert returns same invoice",
+      "expected": "si-0001",
+      "actual": "si-0001",
+      "pass": true
+    },
+    {
+      "id": "S4",
+      "step": "converted invoice is draft",
+      "expected": "draft",
+      "actual": "draft",
+      "pass": true
+    },
+    {
+      "id": "S5",
+      "step": "converted invoice currency USD",
+      "expected": "USD",
+      "actual": "USD",
+      "pass": true
+    },
+    {
+      "id": "S6",
+      "step": "converted invoice date = conversion day",
+      "expected": "2026-11-03",
+      "actual": "2026-11-03",
+      "pass": true
+    },
+    {
+      "id": "S7",
+      "step": "draft invoice no stock effect",
+      "expected": 30,
+      "actual": 30,
+      "pass": true
+    },
+    {
+      "id": "S8",
+      "step": "post SI1: K1 30−4 = 26",
+      "expected": 26,
+      "actual": 26,
+      "pass": true
+    },
+    {
+      "id": "S9",
+      "step": "post SI1: K2 10−2 = 8",
+      "expected": 8,
+      "actual": 8,
+      "pass": true
+    },
+    {
+      "id": "S10",
+      "step": "double post SI1 idempotent (K1 26)",
+      "expected": 26,
+      "actual": 26,
+      "pass": true
+    },
+    {
+      "id": "S11",
+      "step": "SI1 receivable outstanding 290",
+      "expected": 290,
+      "actual": 290,
+      "pass": true
+    },
+    {
+      "id": "S12",
+      "step": "EGP receipt on USD invoice refused",
+      "expected": "throw invoice-currency-mismatch",
+      "actual": "throw invoice-currency-mismatch",
+      "pass": true
+    },
+    {
+      "id": "S13",
+      "step": "receipt over outstanding (300 > 290) refused",
+      "expected": "throw overpayment",
+      "actual": "throw overpayment",
+      "pass": true
+    },
+    {
+      "id": "S14",
+      "step": "partial receipt: outstanding 190",
+      "expected": 190,
+      "actual": 190,
+      "pass": true
+    },
+    {
+      "id": "S15",
+      "step": "partial receipt: cashbox USD +100",
+      "expected": 100,
+      "actual": 100,
+      "pass": true
+    },
+    {
+      "id": "S16",
+      "step": "post SI2 (EGP): K1 24",
+      "expected": 24,
+      "actual": 24,
+      "pass": true
+    },
+    {
+      "id": "S17",
+      "step": "SI2 settled outstanding 0",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S18",
+      "step": "bank EGP +3000",
+      "expected": 3000,
+      "actual": 3000,
+      "pass": true
+    },
+    {
+      "id": "S19",
+      "step": "receipt on settled invoice refused",
+      "expected": "throw invoice-already-settled",
+      "actual": "throw invoice-already-settled",
+      "pass": true
+    },
+    {
+      "id": "S20",
+      "step": "cash sale: settlement receipt created",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "S21",
+      "step": "cash sale: cashbox USD 200",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "id": "S22",
+      "step": "cash sale: K2 7",
+      "expected": 7,
+      "actual": 7,
+      "pass": true
+    },
+    {
+      "id": "S23",
+      "step": "oversell 100 > 7 refused",
+      "expected": "throw insufficient-stock",
+      "actual": "throw insufficient-stock",
+      "pass": true
+    },
+    {
+      "id": "S24",
+      "step": "oversell leaves K2 7 and SI4 draft",
+      "expected": "7/draft",
+      "actual": "7/draft",
+      "pass": true
+    },
+    {
+      "id": "S25",
+      "step": "EGP cash sale settles into an EGP cashbox",
+      "expected": "EGP",
+      "actual": "EGP",
+      "pass": true
+    },
+    {
+      "id": "S26",
+      "step": "EGP cash sale auto-picked cashbox (no user choice)",
+      "expected": "(info)",
+      "actual": "MAIN-EGP",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S27",
+      "step": "cancel EGP cash sale restores K1 24",
+      "expected": 24,
+      "actual": 24,
+      "pass": true
+    },
+    {
+      "id": "S28",
+      "step": "EGP cash sale with only USD cashbox active: refused; stock & USD cash unchanged",
+      "expected": "refused/24/200",
+      "actual": "refused/24/200",
+      "pass": true
+    },
+    {
+      "id": "S29",
+      "step": "refusal code",
+      "expected": "(info)",
+      "actual": "refused currency-mismatch",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S30",
+      "step": "failed cash-sale post leaves no orphan draft settlement voucher",
+      "expected": 0,
+      "actual": 1,
+      "pass": false,
+      "note": "sales-invoices-store settlePostedInvoice: createReceiptPayment draft is left when postReceiptPayment throws"
+    },
+    {
+      "id": "S31",
+      "step": "cancel SI1 with partial receipt refused",
+      "expected": "throw cancel-has-receipts",
+      "actual": "throw cancel-has-receipts",
+      "pass": true
+    },
+    {
+      "id": "S32",
+      "step": "cancel cash sale: K2 restored to 8",
+      "expected": 8,
+      "actual": 8,
+      "pass": true
+    },
+    {
+      "id": "S33",
+      "step": "cancel cash sale: settlement voided, cashbox back to 100",
+      "expected": 100,
+      "actual": 100,
+      "pass": true
+    },
+    {
+      "id": "S34",
+      "step": "cancel cash sale: voucher void",
+      "expected": "void",
+      "actual": "void",
+      "pass": true
+    },
+    {
+      "id": "S35",
+      "step": "post cancelled invoice refused",
+      "expected": "throw cancelled",
+      "actual": "throw cancelled",
+      "pass": true
+    },
+    {
+      "id": "S36",
+      "step": "AR summary outstandingUsd 190",
+      "expected": 190,
+      "actual": 190,
+      "pass": true
+    },
+    {
+      "id": "S37",
+      "step": "AR summary outstandingEgp 0",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S38",
+      "step": "customer balance rows USD/EGP outstanding 190/0",
+      "expected": "190/0",
+      "actual": "190/0",
+      "pass": true
+    },
+    {
+      "id": "S39",
+      "step": "statement USD debits 290",
+      "expected": 290,
+      "actual": 290,
+      "pass": true
+    },
+    {
+      "id": "S40",
+      "step": "statement USD credits 100",
+      "expected": 100,
+      "actual": 100,
+      "pass": true
+    },
+    {
+      "id": "S41",
+      "step": "statement USD closing 190",
+      "expected": 190,
+      "actual": 190,
+      "pass": true
+    },
+    {
+      "id": "S42",
+      "step": "statement EGP closing 0 (3000−3000)",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S43",
+      "step": "customers-hub statement USD closing 190",
+      "expected": 190,
+      "actual": 190,
+      "pass": true
+    },
+    {
+      "id": "S44",
+      "step": "statement period opening 290 (before 11-04)",
+      "expected": 290,
+      "actual": 290,
+      "pass": true
+    },
+    {
+      "id": "S45",
+      "step": "AR aging: one USD row 190",
+      "expected": "USD:190",
+      "actual": "USD:190",
+      "pass": true
+    },
+    {
+      "id": "S46",
+      "step": "AR aging report USD total includes 190",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "S47",
+      "step": "sales report invoiceNet (USD view) 290 + 3000/50 = 350",
+      "expected": 350,
+      "actual": 350,
+      "pass": true
+    },
+    {
+      "id": "S48",
+      "step": "sales report gross 300 + 60 = 360",
+      "expected": 360,
+      "actual": 360,
+      "pass": true
+    },
+    {
+      "id": "S49",
+      "step": "sales report discounts 10",
+      "expected": 10,
+      "actual": 10,
+      "pass": true
+    },
+    {
+      "id": "S50",
+      "step": "sales report netSales 350",
+      "expected": 350,
+      "actual": 350,
+      "pass": true
+    },
+    {
+      "id": "S51",
+      "step": "sales report unitsSold 8",
+      "expected": 8,
+      "actual": 8,
+      "pass": true
+    },
+    {
+      "id": "S52",
+      "step": "sales report invoiceCount 2",
+      "expected": 2,
+      "actual": 2,
+      "pass": true
+    },
+    {
+      "id": "S53",
+      "step": "sales report cogs (catalog cost) 4×10+2×40+2×10 = 140",
+      "expected": 140,
+      "actual": 140,
+      "pass": true
+    },
+    {
+      "id": "S54",
+      "step": "sales report grossProfit 210",
+      "expected": 210,
+      "actual": 210,
+      "pass": true
+    },
+    {
+      "id": "S55",
+      "step": "sales report cancelledCount 3 (SI3, SI5, SI6)",
+      "expected": 3,
+      "actual": 3,
+      "pass": true
+    },
+    {
+      "id": "S56",
+      "step": "sales report draftCount 1 (SI4)",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "id": "S57",
+      "step": "sales report (EGP view) netSales 290×50 + 3000 = 17500",
+      "expected": 17500,
+      "actual": 17500,
+      "pass": true
+    },
+    {
+      "id": "S58",
+      "step": "sales-reports-hub customerReceivable USD outstanding 190",
+      "expected": 190,
+      "actual": 190,
+      "pass": true
+    },
+    {
+      "id": "S59",
+      "step": "sales-reports-hub collectedInPeriod USD view 100 + 3000/50 = 160",
+      "expected": 160,
+      "actual": 160,
+      "pass": true
+    },
+    {
+      "id": "S60",
+      "step": "dashboard total-sales (EGP) 17500",
+      "expected": 17500,
+      "actual": 17500,
+      "pass": true
+    },
+    {
+      "id": "S61",
+      "step": "dashboard gross-profit (EGP) 17500 − 140×50 = 10500",
+      "expected": 10500,
+      "actual": 10500,
+      "pass": true
+    },
+    {
+      "id": "S62",
+      "step": "dashboard liquidity (EGP) = 100×50 + 3000 = 8000",
+      "expected": 8000,
+      "actual": 8000,
+      "pass": true
+    },
+    {
+      "id": "S63",
+      "step": "dashboard shortages counts only items the user created (0 short)",
+      "expected": 0,
+      "actual": 17,
+      "pass": false,
+      "note": "seed catalog items counted: 17"
+    },
+    {
+      "id": "S64",
+      "step": "dashboard inventory-value (EGP) = (K1×10 + K2×40)×50",
+      "expected": 28000,
+      "actual": 28000,
+      "pass": true
+    }
+  ]
+}

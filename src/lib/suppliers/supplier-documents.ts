@@ -3,6 +3,18 @@
  * Frontend development adapter — not a multi-user DMS.
  */
 
+import { workspaceDbName } from "@/lib/storage-workspace";
+import {
+  localDbDeleteBlob,
+  localDbGetBlob,
+  localDbPutBlob,
+  usesLocalDbBlobs,
+} from "@/lib/local-db-storage";
+import {
+  getBrowserLocalStorage,
+  loadJsonRecords,
+  saveJsonRecords,
+} from "@/lib/browser-entity-store";
 import type { SupplierDocumentCategory, SupplierDocumentMeta } from "@/types/supplier";
 
 export const SUPPLIER_DOCS_META_KEY = "azzam-marine:supplier-docs-meta:v1";
@@ -30,18 +42,9 @@ export type SupplierDocValidationError =
   | "storage-unavailable"
   | "write-failed";
 
-type MetaPayload = {
-  version: 1;
-  records: SupplierDocumentMeta[];
-};
-
 function getLocalStorage(): Storage | null {
-  try {
-    if (typeof globalThis === "undefined") return null;
-    return (globalThis as { localStorage?: Storage }).localStorage ?? null;
-  } catch {
-    return null;
-  }
+  // Workspace-aware accessor (real vs demo) — see storage-workspace.ts.
+  return getBrowserLocalStorage();
 }
 
 function isMeta(value: unknown): value is SupplierDocumentMeta {
@@ -59,27 +62,16 @@ function isMeta(value: unknown): value is SupplierDocumentMeta {
   );
 }
 
+// DI-N1: guarded load (an unreadable payload is kept aside, not overwritten).
 function loadMeta(): SupplierDocumentMeta[] {
-  const storage = getLocalStorage();
-  if (!storage) return [];
-  try {
-    const raw = storage.getItem(SUPPLIER_DOCS_META_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as MetaPayload;
-    if (parsed?.version !== 1 || !Array.isArray(parsed.records)) return [];
-    return parsed.records.filter(isMeta);
-  } catch {
-    return [];
-  }
+  return loadJsonRecords(SUPPLIER_DOCS_META_KEY, isMeta, (r) => r) ?? [];
 }
 
 function saveMeta(records: readonly SupplierDocumentMeta[]): boolean {
   const storage = getLocalStorage();
   if (!storage) return false;
   try {
-    const payload: MetaPayload = { version: 1, records: [...records] };
-    storage.setItem(SUPPLIER_DOCS_META_KEY, JSON.stringify(payload));
-    return true;
+    return saveJsonRecords(SUPPLIER_DOCS_META_KEY, records, (r) => r).ok;
   } catch {
     return false;
   }
@@ -91,7 +83,7 @@ function openDb(): Promise<IDBDatabase> {
       reject(new Error("indexeddb-unavailable"));
       return;
     }
-    const req = indexedDB.open(SUPPLIER_DOCS_DB, 1);
+    const req = indexedDB.open(workspaceDbName(SUPPLIER_DOCS_DB), 1);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(SUPPLIER_DOCS_STORE)) {
@@ -104,6 +96,7 @@ function openDb(): Promise<IDBDatabase> {
 }
 
 async function idbPut(id: string, blob: Blob): Promise<void> {
+  if (usesLocalDbBlobs()) return localDbPutBlob(workspaceDbName(SUPPLIER_DOCS_DB), id, blob);
   const db = await openDb();
   try {
     await new Promise<void>((resolve, reject) => {
@@ -118,6 +111,7 @@ async function idbPut(id: string, blob: Blob): Promise<void> {
 }
 
 async function idbGet(id: string): Promise<Blob | null> {
+  if (usesLocalDbBlobs()) return localDbGetBlob(workspaceDbName(SUPPLIER_DOCS_DB), id);
   const db = await openDb();
   try {
     return await new Promise<Blob | null>((resolve, reject) => {
@@ -135,6 +129,7 @@ async function idbGet(id: string): Promise<Blob | null> {
 }
 
 async function idbDelete(id: string): Promise<void> {
+  if (usesLocalDbBlobs()) return localDbDeleteBlob(workspaceDbName(SUPPLIER_DOCS_DB), id);
   const db = await openDb();
   try {
     await new Promise<void>((resolve, reject) => {

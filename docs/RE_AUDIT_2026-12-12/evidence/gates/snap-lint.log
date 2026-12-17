@@ -1,0 +1,41 @@
+
+/private/tmp/claude-501/s/427329593722/scratchpad/snap/src/components/finance/receipts-payments-directory.tsx
+  224:9  warning  The 'allocatableSales' conditional could make the dependencies of useMemo Hook (at line 497) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'allocatableSales' in its own useMemo() Hook          react-hooks/exhaustive-deps
+  230:9  warning  The 'allocatablePurchases' conditional could make the dependencies of useMemo Hook (at line 506) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'allocatablePurchases' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+/private/tmp/claude-501/s/427329593722/scratchpad/snap/src/components/goods-receipts/goods-receipt-form-dialog.tsx
+  238:126  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/private/tmp/claude-501/s/427329593722/scratchpad/snap/src/components/goods-receipts/goods-receipt-form-dialog.tsx:238:126
+  236 |   const { locale } = useLocale();
+  237 |   const formRef = useRef<HTMLFormElement>(null);
+> 238 |   const requestId = useRef<string>(typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `gr-req-${Date.now()}`);
+      |                                                                                                                              ^^^^^^^^^^ Cannot call impure function
+  239 |   const orders = usePurchaseOrders();
+  240 |   const invoices = usePurchaseInvoices();
+  241 |   const suppliers = useSuppliers();  react-hooks/purity
+  428:117  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/private/tmp/claude-501/s/427329593722/scratchpad/snap/src/components/goods-receipts/goods-receipt-form-dialog.tsx:428:117
+  426 |     } catch (err) {
+  427 |       setSaveError(errorMessage(err));
+> 428 |       requestId.current = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `gr-req-${Date.now()}`;
+      |                                                                                                                     ^^^^^^^^^^ Cannot call impure function
+  429 |     } finally {
+  430 |       setSubmitting(false);
+  431 |     }                                                                                                               react-hooks/purity
+
+/private/tmp/claude-501/s/427329593722/scratchpad/snap/src/components/import-shipments/shipment-form-dialog.tsx
+  165:60  warning  '_k' is defined but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/claude-501/s/427329593722/scratchpad/snap/src/components/pricing/bulk-price-updates-directory.tsx
+  31:9  warning  'searchPh' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  32:9  warning  'emptyPh' is assigned a value but never used   @typescript-eslint/no-unused-vars
+
+✖ 7 problems (2 errors, 5 warnings)
+
+EXIT 1

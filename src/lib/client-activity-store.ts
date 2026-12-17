@@ -9,13 +9,22 @@ import {
 } from "@/lib/activity-actor";
 import {
   scheduleStoreEmit,
-  generatePrefixedId,
   getBrowserLocalStorage,
   loadJsonRecords,
   saveJsonRecords,
+  splitPrefixedId,
 } from "@/lib/browser-entity-store";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:client-activity:v1";
+/**
+ * The log never drops events (AM-21), so it is kept in chunks: STORAGE_KEY holds
+ * the newest events and is the only key rewritten per action; older events move
+ * to `…:archive:<n>` keys that are written once. Saving an action then costs the
+ * same at 100 events or 100,000.
+ */
+const ARCHIVE_PREFIX = `${STORAGE_KEY}:archive:`;
+const ARCHIVE_CHUNK = 500;
 
 export interface ClientActivityEvent {
   id: string;
@@ -63,8 +72,18 @@ type Listener = () => void;
 const listeners = new Set<Listener>();
 
 let events: readonly ClientActivityEvent[] = [];
+/** The first `recentCount` events (newest first) live in STORAGE_KEY; the rest are archived. */
+let recentCount = 0;
+let nextArchiveSeq = 1;
+let lastActNumber = 0;
 let hydrated = false;
 let hydrateScheduled = false;
+/**
+ * AM-21: the last save error, or null. Events are never dropped to make room;
+ * when the browser refuses the write (e.g. storage full) the error is kept
+ * here so the shell can say so, and the next write retries the whole log.
+ */
+let persistError: string | null = null;
 
 function emit() {
   for (const l of listeners) l();
@@ -120,13 +139,57 @@ function normalize(raw: ClientActivityEvent): ClientActivityEvent {
 }
 
 function persist() {
-  saveJsonRecords(STORAGE_KEY, events, normalize);
+  // Archive is written before the recent key shrinks, so a failed write never loses events.
+  if (recentCount >= ARCHIVE_CHUNK * 2) {
+    const archived = saveJsonRecords(
+      `${ARCHIVE_PREFIX}${nextArchiveSeq}`,
+      events.slice(ARCHIVE_CHUNK, recentCount),
+      normalize,
+    );
+    if (archived.ok) {
+      nextArchiveSeq += 1;
+      recentCount = ARCHIVE_CHUNK;
+    }
+  }
+  const result = saveJsonRecords(STORAGE_KEY, events.slice(0, recentCount), normalize);
+  persistError = result.ok ? null : result.error;
+}
+
+function archiveKeysNewestFirst(storage: Storage): { key: string; seq: number }[] {
+  const out: { key: string; seq: number }[] = [];
+  for (let i = 0; i < storage.length; i += 1) {
+    const key = storage.key(i);
+    if (!key?.startsWith(ARCHIVE_PREFIX)) continue;
+    const seq = Number(key.slice(ARCHIVE_PREFIX.length));
+    if (Number.isInteger(seq) && seq > 0) out.push({ key, seq });
+  }
+  return out.sort((a, b) => b.seq - a.seq);
 }
 
 function applyStored() {
   if (hydrated || !canUseBrowserStorage()) return;
   hydrated = true;
-  events = loadJsonRecords(STORAGE_KEY, isEvent, normalize) ?? [];
+  const storage = getBrowserLocalStorage()!;
+  const recent = loadJsonRecords(STORAGE_KEY, isEvent, normalize) ?? [];
+  const archives = archiveKeysNewestFirst(storage);
+  const seen = new Set<string>();
+  const all: ClientActivityEvent[] = [];
+  // Duplicates are skipped so a half-finished archive move can never show an event twice.
+  for (const list of [recent, ...archives.map((a) => loadJsonRecords(a.key, isEvent, normalize) ?? [])]) {
+    for (const e of list) {
+      if (seen.has(e.id)) continue;
+      seen.add(e.id);
+      all.push(e);
+    }
+  }
+  events = all;
+  recentCount = Math.min(recent.length, all.length);
+  nextArchiveSeq = (archives[0]?.seq ?? 0) + 1;
+  lastActNumber = all.length;
+  for (const e of all) {
+    const parts = splitPrefixedId(e.id);
+    if (parts && parts.prefix === "act" && parts.n > lastActNumber) lastActNumber = parts.n;
+  }
 }
 
 function scheduleHydrate() {
@@ -164,6 +227,15 @@ export function useClientActivity(): readonly ClientActivityEvent[] {
   return useSyncExternalStore(subscribe, () => events, () => EMPTY_EVENTS);
 }
 
+/** AM-21: non-null while the activity log could not be saved in this browser. */
+export function useClientActivityPersistError(): string | null {
+  return useSyncExternalStore(subscribe, () => persistError, () => null);
+}
+
+export function getClientActivityPersistError(): string | null {
+  return persistError;
+}
+
 export function listClientActivity(): readonly ClientActivityEvent[] {
   ensureHydrated();
   return events;
@@ -174,11 +246,9 @@ export function recordClientActivity(
 ): ClientActivityEvent {
   ensureHydrated();
   const actor = input.actor ?? currentActivityActor();
+  lastActNumber += 1;
   const event = normalize({
-    id: generatePrefixedId(
-      "act",
-      events.map((e) => e.id),
-    ),
+    id: `act-${String(lastActNumber).padStart(4, "0")}`,
     entityType: input.entityType.trim(),
     entityId: input.entityId.trim(),
     action: input.action.trim(),
@@ -190,7 +260,9 @@ export function recordClientActivity(
     ipAddress: null,
     ...stampFromActor(actor),
   });
-  events = [event, ...events].slice(0, 500);
+  // AM-21: no cap. Annex §34 sets no retention limit, so nothing is dropped.
+  events = [event, ...events];
+  recentCount += 1;
   persist();
   emit();
   return event;
@@ -198,11 +270,17 @@ export function recordClientActivity(
 
 export function __resetClientActivityStoreForTests(): void {
   events = [];
+  recentCount = 0;
+  nextArchiveSeq = 1;
+  lastActNumber = 0;
+  persistError = null;
   hydrated = true;
   hydrateScheduled = true;
   if (canUseBrowserStorage()) {
     try {
-      getBrowserLocalStorage()?.removeItem(STORAGE_KEY);
+      const storage = getBrowserLocalStorage();
+      for (const { key } of storage ? archiveKeysNewestFirst(storage) : []) storage?.removeItem(key);
+      storage?.removeItem(STORAGE_KEY);
     } catch {
       /* ignore */
     }
@@ -210,3 +288,11 @@ export function __resetClientActivityStoreForTests(): void {
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

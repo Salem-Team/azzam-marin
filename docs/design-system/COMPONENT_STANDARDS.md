@@ -66,6 +66,7 @@
 - Clear label or aria-label  
 - Focus ring via `--am-focus-ring`  
 - Search shortcut Ctrl/Cmd+K for navigation search only (not fake DB search)
+- **Master-data reference fields** (supplier, customer, warehouse, cashbox, bank, item, brand, expense type, partner, spare part, price list) in entry forms use `EntitySelect` (`src/components/forms/entity-select.tsx`) with `quickCreate` — search + side **+** button + in-menu "Add …" that opens the quick-create dialog and selects the new record. List filters, status/enum pickers, and document pickers (PO, invoice, shipment) stay plain `SearchableEntitySelect` without +.
 
 ## Navigation items
 - Height 40px · icon 15–18px · stroke **2** (project Lucide default)  

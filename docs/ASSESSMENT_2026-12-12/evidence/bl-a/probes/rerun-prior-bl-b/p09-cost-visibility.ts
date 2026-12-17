@@ -1,0 +1,27 @@
+// AM-23: masked persona (sales) still receives cost/profit in exports and dashboard; can self-grant
+import "@/lib/test-support/install-local-storage";
+import { setDemoPersona } from "@/lib/settings/demo-persona-store";
+import { canViewCostClass, setRoleCostVisibility, __resetCostVisibilityPrefsForTests } from "@/lib/cost-visibility";
+import { exportItemsCsv } from "@/lib/catalog-query";
+import { __resetItemsStoreForTests, listItems } from "@/lib/items-store";
+import { exportStocktakingVarianceCsv } from "@/lib/stocktaking-csv";
+import { buildDashboardKpis } from "@/lib/dashboard-metrics";
+import * as S from "@/lib/inventory-stock-store";
+import { __resetWarehousesStoreForTests } from "@/lib/warehouses-store";
+import { INITIAL_WAREHOUSES } from "@/config/mock-warehouses";
+import * as T from "@/lib/stocktaking-store";
+__resetItemsStoreForTests(); __resetWarehousesStoreForTests(INITIAL_WAREHOUSES); S.__resetInventoryStockStoreForTests(); __resetCostVisibilityPrefsForTests(); T.__resetStocktakingStoreForTests();
+setDemoPersona("sales" as any);
+console.log("persona sales: item_cost", canViewCostClass("item_cost"), "profitability", canViewCostClass("profitability"), "cash_detail", canViewCostClass("cash_detail"));
+const csv = exportItemsCsv(listItems().slice(0, 2), "en");
+console.log("items CSV header:", csv.split("\n")[0]);
+console.log("items CSV row1:", csv.split("\n")[1]);
+S.receiveStock({ warehouseId: "wh-main", itemId: "item-001", qty: 10 });
+const s = T.createStocktakingSession({ kind: "periodic", warehouseId: "wh-main", scopeMode: "ledger_all" } as any);
+T.setStocktakingLineCount(s.id, s.lines[0]!.id, 7);
+const v = exportStocktakingVarianceCsv([T.getStocktakingSession(s.id)!], "en", () => "WH");
+console.log("stocktaking variance CSV header has estimatedVarianceUsd:", v.split("\n")[0].includes("estimatedVarianceUsd"), "| row:", v.split("\n")[1]);
+const k = buildDashboardKpis();
+console.log("dashboard KPI lib returns (no mask, component does not consult cost-visibility): inventory-value", k.find((x) => x.id === "inventory-value")!.value, "gross-profit", k.find((x) => x.id === "gross-profit")!.value, "liquidity", k.find((x) => x.id === "liquidity")!.value);
+setRoleCostVisibility("sales" as any, { item_cost: true, profitability: true });
+console.log("after sales persona calls setRoleCostVisibility (no guard): item_cost", canViewCostClass("item_cost"), "profitability", canViewCostClass("profitability"));

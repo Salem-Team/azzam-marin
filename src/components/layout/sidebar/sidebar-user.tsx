@@ -2,8 +2,9 @@
 
 import { LogOut } from "lucide-react";
 
-import { MOCK_USER } from "@/config/mock-shell";
 import { cn } from "@/lib/cn";
+import { shellIdentity, signOut } from "@/lib/session-user";
+import { useSessionUser } from "@/lib/use-session-user";
 import { useLocale } from "@/providers/locale-provider";
 import { useShell } from "@/providers/shell-provider";
 import { useToast } from "@/components/ui/toast";
@@ -18,8 +19,9 @@ export function SidebarUser({ forceExpanded = false }: SidebarUserProps) {
   const { collapsed } = useShell();
   const { push } = useToast();
   const isCompact = collapsed && !forceExpanded;
-  const displayName = locale === "ar" ? MOCK_USER.nameAr : MOCK_USER.name;
-  const displayRole = locale === "ar" ? MOCK_USER.roleAr : MOCK_USER.role;
+  const identity = shellIdentity(useSessionUser(), locale);
+  const displayName = identity.name;
+  const displayRole = identity.role;
 
   return (
     <div className="relative z-[1] shrink-0 space-y-1.5 border-t border-white/10 p-2">
@@ -33,7 +35,7 @@ export function SidebarUser({ forceExpanded = false }: SidebarUserProps) {
           className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--am-blue-700)] text-[12px] font-bold tracking-wide text-white shadow-[0_4px_12px_rgba(8,117,225,0.45)]"
           aria-hidden
         >
-          {MOCK_USER.initials}
+          {identity.initials}
         </span>
         {!isCompact ? (
           <div className="min-w-0 flex-1">
@@ -53,7 +55,7 @@ export function SidebarUser({ forceExpanded = false }: SidebarUserProps) {
 
       <button
         type="button"
-        onClick={() => push(t("shell.user.mockNote"), "info")}
+        onClick={() => (identity.signedIn ? void signOut() : push(t("shell.user.mockNote"), "info"))}
         className={cn(
           "flex w-full items-center rounded-[10px] outline-none am-transition-colors",
           "text-[var(--am-brand-accent)] hover:bg-[rgba(214,47,59,0.14)]",

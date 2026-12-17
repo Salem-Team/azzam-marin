@@ -1,0 +1,5 @@
+draft: created SHP-0001 status=draft
+in_transit: created SHP-0002 status=in_transit
+AM-49 create directly as closed: created SHP-0003 status=closed
+AM-49 actual arrival before ETA by a year / no arrival but 'cleared': created SHP-0004 status=cleared
+AM-62 dashboard 'upcoming shipments' KPI: 2 | /import-shipments inTransit card: 1 | upcoming list: 2

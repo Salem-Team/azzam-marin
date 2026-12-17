@@ -1,0 +1,166 @@
+{
+  "name": "J8",
+  "passed": 17,
+  "total": 19,
+  "blocked": 2,
+  "results": [
+    {
+      "id": "S1",
+      "step": "overlapping fiscal year refused",
+      "expected": "throw overlap",
+      "actual": "throw overlap",
+      "pass": true
+    },
+    {
+      "id": "S2",
+      "step": "duplicate fiscal-year code refused (AM-27)",
+      "expected": "throw code-taken",
+      "actual": "throw code-taken",
+      "pass": true
+    },
+    {
+      "id": "S3",
+      "step": "pre-close checks: no blockers for open year",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S4",
+      "step": "closing date outside year refused",
+      "expected": "throw closing-date-outside-year",
+      "actual": "throw closing-date-outside-year",
+      "pass": true
+    },
+    {
+      "id": "S5",
+      "step": "closing date in the future refused",
+      "expected": "throw closing-date-future",
+      "actual": "throw closing-date-future",
+      "pass": true
+    },
+    {
+      "id": "S6",
+      "step": "close recorded, year closed, closing date 2026-10-31",
+      "expected": "closed/closed/2026-10-31",
+      "actual": "closed/closed/2026-10-31",
+      "pass": true
+    },
+    {
+      "id": "S7",
+      "step": "snapshot actor stamped",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "S8",
+      "step": "snapshot inventory as of 10-31: qty 15",
+      "expected": 15,
+      "actual": 15,
+      "pass": true
+    },
+    {
+      "id": "S9",
+      "step": "snapshot inventory value as of 10-31: 150 USD",
+      "expected": 150,
+      "actual": 150,
+      "pass": true
+    },
+    {
+      "id": "S10",
+      "step": "snapshot cash USD as of 10-31: 1000 (100 receipt on 11-05 excluded)",
+      "expected": 1000,
+      "actual": 1100,
+      "pass": false,
+      "note": "gatherClosingSnapshot uses live finance KPIs at capture time for money; only inventory is rolled back to the closing date"
+    },
+    {
+      "id": "S11",
+      "step": "snapshot AR USD as of 10-31: 500",
+      "expected": 500,
+      "actual": 400,
+      "pass": false
+    },
+    {
+      "id": "S12",
+      "step": "snapshot AP EGP as of 10-31: 10000",
+      "expected": 10000,
+      "actual": 10000,
+      "pass": true
+    },
+    {
+      "id": "S13",
+      "step": "snapshot reconciliationStatus (back-dated close)",
+      "expected": "(info)",
+      "actual": "partial",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S14",
+      "step": "opening balances created for next year FY2627, equal to snapshot",
+      "expected": "FY2627/matched",
+      "actual": "FY2627/matched",
+      "pass": true
+    },
+    {
+      "id": "S15",
+      "step": "opening is verified and single",
+      "expected": "true/1",
+      "actual": "true/1",
+      "pass": true
+    },
+    {
+      "id": "S16",
+      "step": "second close of same year refused",
+      "expected": "throw already-closed",
+      "actual": "throw already-closed",
+      "pass": true
+    },
+    {
+      "id": "S17",
+      "step": "reopen blocked by default (DEC-TA2-FY-REOPEN)",
+      "expected": "throw reopen-blocked",
+      "actual": "throw reopen-blocked",
+      "pass": true
+    },
+    {
+      "id": "S18",
+      "step": "FY2627 has no opening yet for a non-existent FY2728",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S19",
+      "step": "creating FY2728 after closing FY2627 carries the opening forward",
+      "expected": "1/FY2728",
+      "actual": "1/FY2728",
+      "pass": true
+    },
+    {
+      "id": "S20",
+      "step": "FY2627 closing cash USD 1100 = FY2728 opening cash",
+      "expected": "1100/1100",
+      "actual": "1100/1100",
+      "pass": true
+    },
+    {
+      "id": "S21",
+      "step": "posting a document dated inside a closed year",
+      "expected": "soft warn / hard block / adjustment-only",
+      "actual": "posted",
+      "pass": false,
+      "note": "BLOCKED DEC-TA2-FY-CLOSE | closed FY2526 snapshot unchanged: AR 400"
+    },
+    {
+      "id": "S22",
+      "step": "fiscal-year close requires approval",
+      "expected": "per approval catalog",
+      "actual": "executeFiscalClose has no approval gate",
+      "pass": false,
+      "note": "BLOCKED DEC-TA2-APW-OPS"
+    }
+  ]
+}

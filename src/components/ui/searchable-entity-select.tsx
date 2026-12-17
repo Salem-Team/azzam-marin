@@ -11,8 +11,14 @@ import {
   useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown, Plus, Search } from "lucide-react";
+import { Camera, Check, ChevronDown, Plus, Search } from "lucide-react";
 
+import {
+  BarcodeScannerDialog,
+  isInsideBarcodeScanner,
+} from "@/components/ui/barcode-scanner";
+import { tbs } from "@/i18n/barcode-scan";
+import { useLocale } from "@/providers/locale-provider";
 import { cn } from "@/lib/cn";
 import {
   computeFixedDropdownCoords,
@@ -46,6 +52,11 @@ interface SearchableEntitySelectProps {
    * offers "Add «value»" and selects it as-is.
    */
   creatable?: boolean;
+  /**
+   * Item pickers: camera button in the search row. A scanned value that
+   * matches exactly one option (id / label / keyword token) is picked.
+   */
+  scannable?: boolean;
   className?: string;
 }
 
@@ -88,9 +99,12 @@ export function SearchableEntitySelect({
   onAdd,
   addAriaLabel,
   creatable = false,
+  scannable = false,
   className,
 }: SearchableEntitySelectProps) {
   const [open, setOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
+  const { locale } = useLocale();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [coords, setCoords] = useState<FixedDropdownCoords | null>(null);
@@ -164,6 +178,7 @@ export function SearchableEntitySelect({
       if (!target) return;
       if (rootRef.current?.contains(target)) return;
       if (panelRef.current?.contains(target)) return;
+      if (isInsideBarcodeScanner(target)) return;
       setOpen(false);
       setQuery("");
     };
@@ -199,6 +214,24 @@ export function SearchableEntitySelect({
     onChange(id);
     closeMenu();
     triggerRef.current?.focus({ preventScroll: true });
+  }
+
+  function onScanned(code: string) {
+    const needle = code.trim().toLowerCase();
+    const hits = allOptions.filter(
+      (o) =>
+        o.id &&
+        [o.id, o.label, o.secondary ?? "", ...(o.keywords ?? "").split(/\s+/)].some(
+          (token) => token.trim().toLowerCase() === needle,
+        ),
+    );
+    if (hits.length === 1) {
+      pick(hits[0].id);
+      return;
+    }
+    setQuery(code.trim());
+    setActiveIndex(0);
+    setOpen(true);
   }
 
   function scrollActiveIntoView(index: number) {
@@ -239,7 +272,10 @@ export function SearchableEntitySelect({
                   ref={searchRef}
                   id={searchId}
                   type="search"
-                  className="am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] py-2 pe-3 ps-8 text-[12.5px] text-[var(--am-text-primary)]"
+                  className={cn(
+                    "am-focus-ring w-full rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-page)] py-2 ps-8 text-[12.5px] text-[var(--am-text-primary)]",
+                    scannable ? "pe-9" : "pe-3",
+                  )}
                   placeholder={searchPlaceholder}
                   value={query}
                   onChange={(e) => {
@@ -268,6 +304,20 @@ export function SearchableEntitySelect({
                     if (e.key === "Tab") closeMenu();
                   }}
                 />
+                {scannable ? (
+                  <button
+                    type="button"
+                    title={tbs(locale, "bs.open")}
+                    aria-label={tbs(locale, "bs.open")}
+                    className="absolute end-1 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-[var(--am-radius-sm)] text-[var(--am-blue-700)] hover:bg-[var(--am-blue-100)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--am-focus-ring)]"
+                    onClick={() => {
+                      closeMenu();
+                      setScanOpen(true);
+                    }}
+                  >
+                    <Camera className="size-4" aria-hidden />
+                  </button>
+                ) : null}
               </div>
             </div>
 
@@ -443,6 +493,20 @@ export function SearchableEntitySelect({
           ) : null}
         </button>
 
+        {scannable && !disabled ? (
+          <button
+            type="button"
+            className="am-focus-ring inline-flex size-[38px] shrink-0 items-center justify-center rounded-[var(--am-radius-md)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] text-[var(--am-blue-700)] hover:bg-[var(--am-surface-page)]"
+            title={tbs(locale, "bs.open")}
+            aria-label={tbs(locale, "bs.open")}
+            onClick={() => {
+              closeMenu();
+              setScanOpen(true);
+            }}
+          >
+            <Camera className="size-4" aria-hidden />
+          </button>
+        ) : null}
         {onAdd && !disabled ? (
           <button
             type="button"
@@ -456,6 +520,13 @@ export function SearchableEntitySelect({
       </div>
 
       {panel}
+      {scannable ? (
+        <BarcodeScannerDialog
+          open={scanOpen}
+          onClose={() => setScanOpen(false)}
+          onDetected={onScanned}
+        />
+      ) : null}
     </div>
   );
 }

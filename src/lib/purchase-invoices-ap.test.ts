@@ -390,6 +390,36 @@ describe("purchase invoices + AP", () => {
     assert.equal(getCashboxById(cashId)!.balance, 60);
     assert.equal(getPurchaseInvoiceById(posted.id)!.status, "void");
     assert.equal(getSupplierById(supplier.id)!.balance, 0);
+
+    const partialValues = {
+      supplierId: supplier.id,
+      purchaseOrderId: po.id,
+      goodsReceiptIds: [gr.id],
+      supplierInvoiceNumber: "S-TR-P",
+      invoiceDate: "2026-03-07",
+      dueDate: "2026-04-07",
+      currency: "USD" as const,
+      notes: "",
+      paymentMethod: "cash" as const,
+      cashboxId: cashId,
+      lines: [{ itemId: item.id, quantity: "1", unitPrice: "40" }],
+    };
+    assert.throws(
+      () => createPurchaseInvoice({ ...partialValues, settlementAmount: "41" }),
+      (e: unknown) =>
+        e instanceof PurchaseInvoiceError &&
+        e.code === "settlement-exceeds-total",
+    );
+    const partialDraft = createPurchaseInvoice({
+      ...partialValues,
+      settlementAmount: "15",
+    });
+    assert.equal(partialDraft.settlementAmount, 15);
+    const partial = postPurchaseInvoice(partialDraft.id);
+    assert.ok(partial.settlementPaymentId);
+    assert.equal(partial.outstandingAmount, 25);
+    assert.equal(getCashboxById(cashId)!.balance, 45);
+    assert.equal(getSupplierById(supplier.id)!.balance, 25);
   });
 
   it("converts approved PO to draft invoice before goods receipt", () => {

@@ -1,7 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { scheduleStoreEmit } from "@/lib/browser-entity-store";
+import {
+  getBrowserLocalStorage,
+  nextPrefixedNumber,
+  retirePrefixedId,
+  scheduleStoreEmit,
+} from "@/lib/browser-entity-store";
 
 import { CATALOG_ITEMS } from "@/config/mock-catalog";
 import {
@@ -13,6 +18,7 @@ import {
   loadItemsFromStorage,
   normalizeCatalogItem,
   saveItemsToStorage,
+  ITEMS_STORAGE_KEY,
 } from "@/lib/items/item-persist";
 import { logClientActivity } from "@/lib/log-client-activity";
 import type {
@@ -22,7 +28,10 @@ import type {
   ItemFormValues,
   ItemPriceHistoryEntry,
   ItemStatusId,
+  StockCostKind,
+  StockCostOverrides,
 } from "@/types/catalog";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 type Listener = () => void;
 type AfterItemUpdateHook = (item: CatalogItem) => void;
@@ -53,7 +62,7 @@ function emit() {
 
 function canUseBrowserStorage(): boolean {
   try {
-    return typeof globalThis !== "undefined" && "localStorage" in globalThis;
+    return getBrowserLocalStorage() != null;
   } catch {
     return false;
   }
@@ -166,9 +175,9 @@ function pushActivity(
 export function generateItemId(
   existing: readonly CatalogItem[] = items,
 ): string {
-  let n = existing.length + 1;
-  let id = `item-${String(n).padStart(3, "0")}`;
   const ids = new Set(existing.map((i) => i.id));
+  let n = nextPrefixedNumber("item", ids); // AM-12: never re-issue a deleted id
+  let id = `item-${String(n).padStart(3, "0")}`;
   while (ids.has(id)) {
     n += 1;
     id = `item-${String(n).padStart(3, "0")}`;
@@ -320,8 +329,8 @@ function fromForm(
   const rateSource = values.exchangeRateSource as ExchangeRateSourceId;
   const minStock = Math.max(0, Math.round(parseNum(values.minStock)));
   const itemCode = values.itemCode.trim().toUpperCase();
-  const nameEn = values.nameEn.trim();
   const nameAr = values.nameAr.trim();
+  const nameEn = values.nameEn.trim() || nameAr;
   const descriptionEn = values.descriptionEn.trim();
   const descriptionAr = values.descriptionAr.trim();
   const subCategoryEn = values.subCategoryEn.trim();
@@ -440,6 +449,7 @@ function fromForm(
     costEgp,
     sellUsd,
     sellEgp,
+    sellPrices: existing?.sellPrices ?? null,
     targetMarginPct: margin,
     exchangeRate: fx,
     exchangeRateSource: rateSource,
@@ -509,6 +519,29 @@ export function appendItemActivityEntry(
   return next;
 }
 
+/**
+ * Item fields whose old / new values go into the audit log. Cost, landed cost
+ * and target margin are left out: cost is hidden from some roles (cost
+ * visibility, AM-23), and the audit log is not filtered by role.
+ */
+const AUDITED_ITEM_FIELDS = [
+  "itemCode", "nameEn", "nameAr", "descriptionEn", "descriptionAr", "itemType",
+  "mainCategory", "subCategoryEn", "subCategoryAr", "manufacturer", "countryCode",
+  "oemNumber", "partNumber", "relatedEngineType", "unitOfMeasure", "barcode",
+  "serialTracked", "sellUsd", "sellEgp", "exchangeRate", "excludeFromFxReprice",
+  "status", "minStock",
+] as const satisfies readonly (keyof CatalogItem)[];
+
+type AuditedItemField = (typeof AUDITED_ITEM_FIELDS)[number];
+
+function changedAuditFields(before: CatalogItem, after: CatalogItem): AuditedItemField[] {
+  return AUDITED_ITEM_FIELDS.filter((f) => (before[f] ?? null) !== (after[f] ?? null));
+}
+
+function auditSnapshot(item: CatalogItem, fields: readonly AuditedItemField[]): string {
+  return JSON.stringify(Object.fromEntries(fields.map((f) => [f, item[f] ?? null])));
+}
+
 export function updateItem(
   id: string,
   values: ItemFormValues,
@@ -529,6 +562,17 @@ export function updateItem(
     assertPersistOk();
   }
   emit();
+  // F16: Annex §34 "add or edit item", with old / new values of the fields that changed.
+  const changed = changedAuditFields(existing, next);
+  logClientActivity({
+    entityType: "item",
+    entityId: id,
+    action: "update",
+    summaryEn: `Updated item ${next.itemCode}`,
+    summaryAr: `تم تعديل الصنف ${next.itemCode}`,
+    detailBefore: changed.length ? auditSnapshot(existing, changed) : null,
+    detailAfter: changed.length ? auditSnapshot(next, changed) : null,
+  });
   for (const hook of afterItemUpdateHooks) {
     try {
       hook(next);
@@ -586,6 +630,9 @@ export function deleteItem(id: string): boolean {
   const existing = items.find((i) => i.id === id);
   if (!existing) return false;
 
+  // Store-level stock guard. Document / record references are checked by
+  // `deleteItemChecked` (item-delete.ts) — importing those stores here would
+  // create a module-init cycle (spare-parts-store registers hooks on this one).
   const history = itemHasInventoryHistory(id);
   if (history.hasBalances) throw new Error("has-stock");
   if (history.hasMovements) throw new Error("has-movements");
@@ -593,6 +640,7 @@ export function deleteItem(id: string): boolean {
   const code = existing.itemCode;
   const previous = items;
   items = items.filter((i) => i.id !== id).map(cloneItem);
+  retirePrefixedId(id); // AM-12
   persist();
   if (lastPersistError) {
     items = previous;
@@ -656,6 +704,110 @@ export function setItemImageSrc(
   return next;
 }
 
+/** DEC-TA3-D03 — set the item's foreign list prices (EUR / GBP / TRY); empty clears one. */
+export function setItemForeignPrices(
+  id: string,
+  prices: Partial<Record<"EUR" | "GBP" | "TRY", number | null>>,
+): CatalogItem | undefined {
+  ensureHydrated();
+  const existing = items.find((i) => i.id === id);
+  if (!existing) return undefined;
+  const merged: Partial<Record<"EUR" | "GBP" | "TRY", number>> = {};
+  for (const code of ["EUR", "GBP", "TRY"] as const) {
+    const v = code in prices ? prices[code] : existing.sellPrices?.[code];
+    if (typeof v === "number" && Number.isFinite(v) && v > 0) merged[code] = Math.round(v * 100) / 100;
+  }
+  const summary = (["EUR", "GBP", "TRY"] as const).map((c) => `${c} ${merged[c] ?? "—"}`).join(" · ");
+  const next = cloneItem({
+    ...existing,
+    sellPrices: Object.keys(merged).length ? merged : null,
+    updatedAt: todayIso(),
+    activity: pushActivity(existing.activity ?? [], {
+      action: "update",
+      summaryEn: `Foreign list prices: ${summary}`,
+      summaryAr: `أسعار بعملات أخرى: ${summary}`,
+    }),
+  });
+  const previous = items;
+  items = items.map((i) => (i.id === id ? next : cloneItem(i)));
+  persist();
+  if (lastPersistError) {
+    items = previous;
+    emit();
+    assertPersistOk();
+  }
+  emit();
+  try {
+    logClientActivity({
+      entityType: "item",
+      entityId: id,
+      action: "update",
+      summaryEn: `${existing.itemCode} foreign list prices: ${summary}`,
+      summaryAr: `${existing.itemCode} أسعار بعملات أخرى: ${summary}`,
+    });
+  } catch {
+    /* best-effort */
+  }
+  return next;
+}
+
+/**
+ * TA3-SSR — legacy stock search F1 (average) / F2 (last purchase) price edit.
+ * Stores a manual cost for one currency; it is shown until a newer purchase
+ * invoice in that currency is posted. Writes item + client activity.
+ */
+export function setItemStockCost(
+  id: string,
+  kind: StockCostKind,
+  currency: "USD" | "EGP",
+  value: number,
+): CatalogItem {
+  ensureHydrated();
+  const existing = items.find((i) => i.id === id);
+  if (!existing) throw new Error("item-not-found");
+  if (!Number.isFinite(value) || value < 0) throw new Error("invalid-cost");
+  const rounded = Math.round(value * 10000) / 10000;
+  const at = activityTimestampIso();
+  const prevKind = existing.stockCostOverrides?.[kind] ?? {};
+  const overrides: StockCostOverrides = {
+    ...(existing.stockCostOverrides ?? {}),
+    [kind]: { ...prevKind, [currency]: { value: rounded, at } },
+  };
+  const labelEn = kind === "avg" ? "Average purchase cost" : "Last purchase cost";
+  const labelAr = kind === "avg" ? "متوسط سعر الشراء" : "آخر سعر شراء";
+  const next = normalizeCatalogItem({
+    ...existing,
+    stockCostOverrides: overrides,
+    updatedAt: at,
+    activity: pushActivity(existing.activity ?? [], {
+      action: "price",
+      summaryEn: `${labelEn} set to ${rounded} ${currency} (stock search)`,
+      summaryAr: `${labelAr} = ${rounded} ${currency} (بحث في المخزن)`,
+    }),
+  });
+  const previous = items;
+  items = items.map((i) => (i.id === id ? next : cloneItem(i)));
+  persist();
+  if (lastPersistError) {
+    items = previous;
+    emit();
+    assertPersistOk();
+  }
+  emit();
+  try {
+    logClientActivity({
+      entityType: "item",
+      entityId: id,
+      action: "update",
+      summaryEn: `${existing.itemCode} ${labelEn.toLowerCase()}: ${rounded} ${currency}`,
+      summaryAr: `${existing.itemCode} ${labelAr}: ${rounded} ${currency}`,
+    });
+  } catch {
+    /* best-effort */
+  }
+  return next;
+}
+
 /** Bulk status change — one persist; preserves history; skips unchanged rows. */
 export function setItemsStatus(
   ids: readonly string[],
@@ -698,6 +850,8 @@ export function applyItemLandedCostFromImport(input: {
   itemId: string;
   landedUnitCostUsd: number;
   shipmentId: string;
+  /** Human shipment number (SHP-…) for history/activity text; falls back to the id. */
+  shipmentNumber?: string;
   importCostId: string;
   originalUnitCostUsd: number;
 }): CatalogItem {
@@ -705,6 +859,9 @@ export function applyItemLandedCostFromImport(input: {
   const existing = getItemById(input.itemId);
   if (!existing) throw new Error("item-not-found");
   const landed = Math.max(0, Number(input.landedUnitCostUsd) || 0);
+  // EQ-35/36: users read "7.6667 USD … SHP-0001", not "7.666666666666666 … ish-0001".
+  const landedText = landed.toFixed(4);
+  const shipmentLabel = input.shipmentNumber?.trim() || input.shipmentId;
   const today = activityTimestampIso();
   const entry: ItemPriceHistoryEntry = {
     id: `ph-landed-${Date.now().toString(36)}`,
@@ -716,8 +873,8 @@ export function applyItemLandedCostFromImport(input: {
     targetMarginPct: existing.targetMarginPct,
     exchangeRate: existing.exchangeRate,
     exchangeRateSource: existing.exchangeRateSource,
-    reasonEn: `Import landed cost ${landed.toFixed(4)} USD (purchase ${input.originalUnitCostUsd}; shipment ${input.shipmentId})`,
-    reasonAr: `تكلفة استيراد نهائية ${landed.toFixed(4)} USD (شراء ${input.originalUnitCostUsd}؛ شحنة ${input.shipmentId})`,
+    reasonEn: `Import landed cost ${landedText} USD (purchase ${input.originalUnitCostUsd}; shipment ${shipmentLabel})`,
+    reasonAr: `تكلفة استيراد نهائية ${landedText} USD (شراء ${input.originalUnitCostUsd}؛ شحنة ${shipmentLabel})`,
   };
   const next = normalizeCatalogItem({
     ...existing,
@@ -728,8 +885,8 @@ export function applyItemLandedCostFromImport(input: {
     priceHistory: [entry, ...(existing.priceHistory ?? [])].slice(0, 50),
     activity: pushActivity(existing.activity ?? [], {
       action: "price",
-      summaryEn: `Landed cost recorded from import (${landed} USD)`,
-      summaryAr: `تسجيل تكلفة الاستيراد النهائية (${landed} دولار)`,
+      summaryEn: `Landed cost recorded from import ${shipmentLabel} (${landedText} USD)`,
+      summaryAr: `تسجيل تكلفة الاستيراد النهائية من ${shipmentLabel} (${landedText} دولار)`,
     }),
     updatedAt: today,
   });
@@ -744,6 +901,43 @@ export function applyItemLandedCostFromImport(input: {
     }
   }
   return next;
+}
+
+/**
+ * The catalog EGP sell price an FX sync would write for `item`, or null when the
+ * sync leaves it alone. One rule for the sync and its preview (EQ-44).
+ */
+function fxSyncedSellEgp(
+  item: CatalogItem,
+  fx: number,
+  idFilter: ReadonlySet<string> | null,
+): number | null {
+  if (item.excludeFromFxReprice) return null;
+  if (idFilter && !idFilter.has(item.id)) return null;
+  if (item.status !== "active") return null;
+  // EGP-only items (no USD sell) keep their own EGP price — USD 0 × FX wiped it (NEW-BLA-02).
+  if (!(item.sellUsd > 0)) return null;
+  const sellEgp = Math.round(item.sellUsd * fx * 100) / 100;
+  if (item.sellEgp === sellEgp && item.exchangeRate === fx && item.exchangeRateSource === "manual") {
+    return null;
+  }
+  return sellEgp;
+}
+
+/**
+ * Dry run of `syncCatalogSellEgpFromApprovedFx`: how many catalog EGP sell
+ * prices it would change. The FX confirm dialog showed only price-list lines
+ * ("1 will change") while confirming also rewrote every catalog EGP price (EQ-44).
+ */
+export function countCatalogSellEgpFxChanges(input: {
+  itemIds?: readonly string[];
+  egpPerUsd: number;
+}): number {
+  ensureHydrated();
+  const fx = Number(input.egpPerUsd);
+  if (!Number.isFinite(fx) || fx <= 0) return 0;
+  const idFilter = input.itemIds?.length ? new Set(input.itemIds) : null;
+  return items.filter((item) => fxSyncedSellEgp(item, fx, idFilter) != null).length;
 }
 
 /**
@@ -765,17 +959,8 @@ export function syncCatalogSellEgpFromApprovedFx(input: {
   let changed = 0;
   const previous = items;
   items = items.map((item) => {
-    if (item.excludeFromFxReprice) return cloneItem(item);
-    if (idFilter && !idFilter.has(item.id)) return cloneItem(item);
-    if (item.status !== "active") return cloneItem(item);
-    const sellEgp = Math.round(item.sellUsd * fx * 100) / 100;
-    if (
-      item.sellEgp === sellEgp &&
-      item.exchangeRate === fx &&
-      item.exchangeRateSource === "manual"
-    ) {
-      return cloneItem(item);
-    }
+    const sellEgp = fxSyncedSellEgp(item, fx, idFilter);
+    if (sellEgp == null) return cloneItem(item);
     changed += 1;
     const entry: ItemPriceHistoryEntry = {
       id: `ph-fx-${Date.now().toString(36)}-${changed}`,
@@ -833,7 +1018,7 @@ export function __resetItemsStoreForTests(
   lastPersistError = null;
   if (canUseBrowserStorage()) {
     try {
-      globalThis.localStorage?.removeItem("azzam-marine:items:v1");
+      getBrowserLocalStorage()?.removeItem("azzam-marine:items:v1");
     } catch {
       /* ignore */
     }
@@ -848,3 +1033,11 @@ export function __rehydrateItemsStoreForTests(): void {
   applyStoredCatalog();
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStoredCatalog();
+  emit();
+}
+registerStorageReloader(ITEMS_STORAGE_KEY, reloadFromStorageForTransaction);

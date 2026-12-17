@@ -30,6 +30,7 @@ import { listSmartAlertsForTopbar } from "@/lib/smart-alerts";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
 import { activityEntityHref } from "@/lib/purchasing-cross-module";
+import { alertDetailsHref } from "@/lib/record-routes";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useLocale } from "@/providers/locale-provider";
 
@@ -100,20 +101,20 @@ export function NotificationsMenu() {
   const smartAlerts = useMemo(() => {
     if (!mounted) return [];
     return listSmartAlertsForTopbar(10).map((a) => {
-      const stamped = formatDateTime(a.generatedAt, locale);
+      const stamped = formatDateTime(a.firstSeenAt, locale);
       const tone: NotificationTone =
         a.severity === "critical"
           ? "alert"
           : a.type === "container_arrival"
             ? "shipping"
-            : a.type === "overdue_ar" || a.type === "due_invoice"
+            : a.type === "overdue_ar" || a.type === "due_invoice" || a.type === "cheque_due"
               ? "finance"
               : "alert";
       return {
         id: a.key,
         tone,
         unread: a.disposition === "open",
-        href: a.href,
+        href: alertDetailsHref(a.key),
         titleEn: a.titleEn,
         titleAr: a.titleAr,
         bodyEn: a.bodyEn,

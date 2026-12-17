@@ -46,6 +46,7 @@ import type {
   StocktakingSession,
   StocktakingStatus,
 } from "@/types/stocktaking";
+import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:stocktaking:v1";
 
@@ -950,13 +951,15 @@ export function setStocktakingLineReviewNote(
   if (!lines.some((l) => l.id === lineId)) {
     throw new StocktakingError("line-not-found");
   }
-  return replaceSession(
+  const saved = replaceSession(
     normalizeSession({
       ...session,
       updatedAt: nowIso(),
       lines,
     }),
   );
+  logStk(saved, "review-note", `Review note on a count line of ${saved.number}`, `ملاحظة مراجعة على بند جرد في ${saved.number}`);
+  return saved;
 }
 
 /**
@@ -1119,242 +1122,248 @@ export function validateStocktakingReadyToApply(
 export function applyStocktakingSession(
   sessionId: string,
 ): StocktakingSession {
-  ensureHydrated();
-  let session = sessions.find((s) => s.id === sessionId);
-  if (!session) throw new StocktakingError("not-found");
-
-  if (session.status === "applied") return session;
-  if (session.status !== "approved" && session.status !== "failed") {
-    throw new StocktakingError("invalid-transition");
-  }
-
-  const gate = validateStocktakingReadyToApply(session);
-  if (!gate.ok) {
-    throw new StocktakingError(gate.code);
-  }
-
-  const wh = getWarehouseById(session.warehouseId);
-  if (!wh || wh.status !== "active") {
-    throw new StocktakingError("inactive-warehouse");
-  }
-
-  const stamp = nowIso();
-  session = replaceSession(
-    normalizeSession({
-      ...session,
-      status: "applying",
-      updatedAt: stamp,
-    }),
-  );
-
-  let attempted = 0;
-  let succeeded = 0;
-  let failed = 0;
-  let lastError: string | null = null;
-  const lines = [...session.lines];
-  const snapshotAt = session.startedAt ?? session.createdAt;
-  const ignoreOps = new Set(
-    lines
-      .map((l) => l.applyOperationId)
-      .filter((id): id is string => Boolean(id)),
-  );
-
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i]!;
-    if (line.applyStatus === "applied" || line.applyStatus === "skipped") {
-      succeeded += 1;
-      continue;
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    let session = sessions.find((s) => s.id === sessionId);
+    if (!session) throw new StocktakingError("not-found");
+  
+    if (session.status === "applied") return session;
+    if (session.status !== "approved" && session.status !== "failed") {
+      throw new StocktakingError("invalid-transition");
     }
-
-    if (line.baselineSource !== "ledger" || line.systemQty == null) {
-      lines[i] = normalizeLine({
-        ...line,
-        applyStatus: "skipped",
-        applyError: "unavailable-baseline",
-      });
-      succeeded += 1;
-      continue;
+  
+    const gate = validateStocktakingReadyToApply(session);
+    if (!gate.ok) {
+      throw new StocktakingError(gate.code);
     }
-
-    const physical = lineEffectivePhysical(line);
-    if (physical == null) {
-      lines[i] = normalizeLine({
-        ...line,
-        applyStatus: "failed",
-        applyError: "uncounted",
-      });
-      failed += 1;
-      lastError = "uncounted";
-      continue;
+  
+    const wh = getWarehouseById(session.warehouseId);
+    if (!wh || wh.status !== "active") {
+      throw new StocktakingError("inactive-warehouse");
     }
-
-    const opId = lineOperationId(session.id, line.id);
-    attempted += 1;
-
-    const liveQty = getStockQty(session.warehouseId, line.itemId);
-    const recon = reconcileSnapshotToLive({
-      warehouseId: session.warehouseId,
-      itemId: line.itemId,
-      snapshotQty: line.systemQty,
-      snapshotAt,
-      snapshotMovementIds: session.snapshotMovementIds,
-      liveQty,
-      ignoreOperationIds: ignoreOps,
-    });
-
-    if (!recon.ok) {
-      lines[i] = normalizeLine({
-        ...line,
-        applyStatus: "failed",
-        applyError: recon.reason ?? "stale-snapshot",
-        applyOperationId: opId,
-        applyLiveQty: liveQty,
-      });
-      failed += 1;
-      lastError = recon.reason ?? "stale-snapshot";
-      continue;
-    }
-
-    // Bring live balance to the approved physical count
-    const adjustmentQty = physical - liveQty;
-    const displayVariance = physical - line.systemQty;
-
-    if (adjustmentQty === 0) {
-      lines[i] = normalizeLine({
-        ...line,
-        variance: displayVariance,
-        applyStatus: "skipped",
-        applyOperationId: opId,
-        applyError: null,
-        applyLiveQty: liveQty,
-        applyAdjustmentQty: 0,
-      });
-      succeeded += 1;
-      continue;
-    }
-
-    try {
-      const existing = findMovementByOperationId(opId);
-      if (existing) {
+  
+    const stamp = nowIso();
+    session = replaceSession(
+      normalizeSession({
+        ...session,
+        status: "applying",
+        updatedAt: stamp,
+      }),
+    );
+  
+    let attempted = 0;
+    let succeeded = 0;
+    let failed = 0;
+    let lastError: string | null = null;
+    const lines = [...session.lines];
+    const snapshotAt = session.startedAt ?? session.createdAt;
+    const ignoreOps = new Set(
+      lines
+        .map((l) => l.applyOperationId)
+        .filter((id): id is string => Boolean(id)),
+    );
+  
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i]!;
+      if (line.applyStatus === "applied" || line.applyStatus === "skipped") {
+        succeeded += 1;
+        continue;
+      }
+  
+      if (line.baselineSource !== "ledger" || line.systemQty == null) {
         lines[i] = normalizeLine({
           ...line,
-          variance: displayVariance,
-          applyStatus: "applied",
-          applyOperationId: opId,
-          applyMovementId: existing.id,
-          applyError: null,
-          applyLiveQty: liveQty,
-          applyAdjustmentQty: adjustmentQty,
+          applyStatus: "skipped",
+          applyError: "unavailable-baseline",
         });
         succeeded += 1;
         continue;
       }
-
-      const signed =
-        adjustmentQty > 0
-          ? `diff=+${adjustmentQty}`
-          : `diff=${adjustmentQty}`;
-      const reason = `Stocktaking ${session.number} line=${line.id} ${signed}`;
-      if (adjustmentQty > 0) {
-        const mov = receiveStock({
-          warehouseId: session.warehouseId,
-          itemId: line.itemId,
-          qty: adjustmentQty,
-          type: "adjustment",
-          reason,
-          referenceType: "stocktaking",
-          referenceId: session.id,
-          referenceLineId: line.id,
-          operationId: opId,
-        });
+  
+      const physical = lineEffectivePhysical(line);
+      if (physical == null) {
         lines[i] = normalizeLine({
           ...line,
-          variance: displayVariance,
-          applyStatus: "applied",
-          applyOperationId: opId,
-          applyMovementId: mov.id,
-          applyError: null,
-          applyLiveQty: liveQty,
-          applyAdjustmentQty: adjustmentQty,
+          applyStatus: "failed",
+          applyError: "uncounted",
         });
-      } else {
-        const mov = issueStock({
-          warehouseId: session.warehouseId,
-          itemId: line.itemId,
-          qty: Math.abs(adjustmentQty),
-          type: "adjustment",
-          reason,
-          referenceType: "stocktaking",
-          referenceId: session.id,
-          referenceLineId: line.id,
-          operationId: opId,
-          allowNegative: false,
-        });
-        lines[i] = normalizeLine({
-          ...line,
-          variance: displayVariance,
-          applyStatus: "applied",
-          applyOperationId: opId,
-          applyMovementId: mov.id,
-          applyError: null,
-          applyLiveQty: liveQty,
-          applyAdjustmentQty: adjustmentQty,
-        });
+        failed += 1;
+        lastError = "uncounted";
+        continue;
       }
-      succeeded += 1;
-    } catch (err) {
-      const code =
-        err instanceof StockError
-          ? err.code
-          : err instanceof Error
-            ? err.message
-            : "apply-failed";
-      lines[i] = normalizeLine({
-        ...line,
-        variance: displayVariance,
-        applyStatus: "failed",
-        applyOperationId: opId,
-        applyError: code,
-        applyLiveQty: liveQty,
-        applyAdjustmentQty: adjustmentQty,
+  
+      const opId = lineOperationId(session.id, line.id);
+      attempted += 1;
+  
+      const liveQty = getStockQty(session.warehouseId, line.itemId);
+      const recon = reconcileSnapshotToLive({
+        warehouseId: session.warehouseId,
+        itemId: line.itemId,
+        snapshotQty: line.systemQty,
+        snapshotAt,
+        snapshotMovementIds: session.snapshotMovementIds,
+        liveQty,
+        ignoreOperationIds: ignoreOps,
       });
-      failed += 1;
-      lastError = code;
+  
+      if (!recon.ok) {
+        lines[i] = normalizeLine({
+          ...line,
+          applyStatus: "failed",
+          applyError: recon.reason ?? "stale-snapshot",
+          applyOperationId: opId,
+          applyLiveQty: liveQty,
+        });
+        failed += 1;
+        lastError = recon.reason ?? "stale-snapshot";
+        continue;
+      }
+  
+      // Post the variance found at the count (physical − snapshot). The count is
+      // taken as of the snapshot; movements since then were reconciled above and
+      // stay in effect — bringing live stock to the count would undo later sales
+      // (AM-32; client decision 2026-12-12: "variance at count").
+      const adjustmentQty = Math.round((physical - line.systemQty) * 10000) / 10000;
+      const displayVariance = physical - line.systemQty;
+  
+      if (adjustmentQty === 0) {
+        lines[i] = normalizeLine({
+          ...line,
+          variance: displayVariance,
+          applyStatus: "skipped",
+          applyOperationId: opId,
+          applyError: null,
+          applyLiveQty: liveQty,
+          applyAdjustmentQty: 0,
+        });
+        succeeded += 1;
+        continue;
+      }
+  
+      try {
+        const existing = findMovementByOperationId(opId);
+        if (existing) {
+          lines[i] = normalizeLine({
+            ...line,
+            variance: displayVariance,
+            applyStatus: "applied",
+            applyOperationId: opId,
+            applyMovementId: existing.id,
+            applyError: null,
+            applyLiveQty: liveQty,
+            applyAdjustmentQty: adjustmentQty,
+          });
+          succeeded += 1;
+          continue;
+        }
+  
+        const signed =
+          adjustmentQty > 0
+            ? `diff=+${adjustmentQty}`
+            : `diff=${adjustmentQty}`;
+        const reason = `Stocktaking ${session.number} line=${line.id} ${signed}`;
+        if (adjustmentQty > 0) {
+          const mov = receiveStock({
+            warehouseId: session.warehouseId,
+            itemId: line.itemId,
+            qty: adjustmentQty,
+            type: "adjustment",
+            reason,
+            referenceType: "stocktaking",
+            referenceId: session.id,
+            referenceLineId: line.id,
+            operationId: opId,
+          });
+          lines[i] = normalizeLine({
+            ...line,
+            variance: displayVariance,
+            applyStatus: "applied",
+            applyOperationId: opId,
+            applyMovementId: mov.id,
+            applyError: null,
+            applyLiveQty: liveQty,
+            applyAdjustmentQty: adjustmentQty,
+          });
+        } else {
+          const mov = issueStock({
+            warehouseId: session.warehouseId,
+            itemId: line.itemId,
+            qty: Math.abs(adjustmentQty),
+            type: "adjustment",
+            reason,
+            referenceType: "stocktaking",
+            referenceId: session.id,
+            referenceLineId: line.id,
+            operationId: opId,
+            allowNegative: false,
+          });
+          lines[i] = normalizeLine({
+            ...line,
+            variance: displayVariance,
+            applyStatus: "applied",
+            applyOperationId: opId,
+            applyMovementId: mov.id,
+            applyError: null,
+            applyLiveQty: liveQty,
+            applyAdjustmentQty: adjustmentQty,
+          });
+        }
+        succeeded += 1;
+      } catch (err) {
+        const code =
+          err instanceof StockError
+            ? err.code
+            : err instanceof Error
+              ? err.message
+              : "apply-failed";
+        lines[i] = normalizeLine({
+          ...line,
+          variance: displayVariance,
+          applyStatus: "failed",
+          applyOperationId: opId,
+          applyError: code,
+          applyLiveQty: liveQty,
+          applyAdjustmentQty: adjustmentQty,
+        });
+        failed += 1;
+        lastError = code;
+      }
     }
-  }
-
-  const progress: StocktakingApplyProgress = {
-    attempted,
-    succeeded,
-    failed,
-    lastError,
-  };
-
-  const allDone = lines.every(
-    (l) => l.applyStatus === "applied" || l.applyStatus === "skipped",
-  );
-
-  const doneStamp = nowIso();
-  const final = normalizeSession({
-    ...session,
-    lines,
-    applyProgress: progress,
-    status: allDone ? "applied" : "failed",
-    appliedAt: allDone ? doneStamp : session.appliedAt,
-    updatedAt: doneStamp,
+  
+    const progress: StocktakingApplyProgress = {
+      attempted,
+      succeeded,
+      failed,
+      lastError,
+    };
+  
+    const allDone = lines.every(
+      (l) => l.applyStatus === "applied" || l.applyStatus === "skipped",
+    );
+  
+    const doneStamp = nowIso();
+    const final = normalizeSession({
+      ...session,
+      lines,
+      applyProgress: progress,
+      status: allDone ? "applied" : "failed",
+      appliedAt: allDone ? doneStamp : session.appliedAt,
+      updatedAt: doneStamp,
+    });
+    const saved = replaceSession(final);
+    logStk(
+      saved,
+      allDone ? "apply" : "apply_failed",
+      allDone
+        ? `Posted stocktaking ${session.number}`
+        : `Stocktaking ${session.number} apply incomplete (${failed} failed)`,
+      allDone
+        ? `ترحيل جرد ${session.number}`
+        : `تطبيق جرد ${session.number} غير مكتمل (${failed} فشل)`,
+    );
+    return saved;
   });
-  const saved = replaceSession(final);
-  logStk(
-    saved,
-    allDone ? "apply" : "apply_failed",
-    allDone
-      ? `Posted stocktaking ${session.number}`
-      : `Stocktaking ${session.number} apply incomplete (${failed} failed)`,
-    allDone
-      ? `ترحيل جرد ${session.number}`
-      : `تطبيق جرد ${session.number} غير مكتمل (${failed} فشل)`,
-  );
-  return saved;
 }
 
 export function summarizeStocktaking(session: StocktakingSession): {
@@ -1441,3 +1450,11 @@ export function __resetStocktakingStoreForTests(): void {
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

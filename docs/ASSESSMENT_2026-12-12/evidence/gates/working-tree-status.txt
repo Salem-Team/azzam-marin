@@ -1,0 +1,310 @@
+ M docs/CROSS_REFERENCE_MODULE_IMPLEMENTATION.md
+ M docs/REQUIREMENTS_TRACEABILITY.md
+ M docs/TECHNICAL_ANNEX_COMPLIANCE_MATRIX.md
+ M eslint.config.mjs
+ M src/app/(erp)/audit-log/page.tsx
+ M src/app/(erp)/automatic-repricing/page.tsx
+ M src/app/(erp)/bulk-price-updates/page.tsx
+ M src/app/(erp)/containers/page.tsx
+ M src/app/(erp)/cross-reference/page.tsx
+ M src/app/(erp)/exchange-rates/page.tsx
+ M src/app/(erp)/goods-receipts/page.tsx
+ M src/app/(erp)/import-costs/page.tsx
+ M src/app/(erp)/import-shipments/[id]/page.tsx
+ M src/app/(erp)/import-shipments/page.tsx
+ M src/app/(erp)/low-stock/page.tsx
+ M src/app/(erp)/price-history/page.tsx
+ M src/app/(erp)/price-lists/page.tsx
+ M src/app/(erp)/quotations/page.tsx
+ M src/app/(erp)/reports/inventory/page.tsx
+ M src/app/(erp)/reports/profit/page.tsx
+ M src/app/(erp)/reports/profitability-dashboard/page.tsx
+ M src/app/(erp)/reports/purchasing-import/page.tsx
+ M src/app/(erp)/reports/sales/page.tsx
+ M src/app/(erp)/sales-returns/page.tsx
+ M src/app/(erp)/settings/backup/page.tsx
+ M src/app/(erp)/settings/company/page.tsx
+ M src/app/(erp)/settings/cost-visibility/page.tsx
+ M src/app/(erp)/settings/document-numbering/page.tsx
+ M src/app/(erp)/settings/hardware/page.tsx
+ M src/app/(erp)/settings/languages/page.tsx
+ M src/app/(erp)/settings/users/page.tsx
+ M src/app/(erp)/stock-adjustments/page.tsx
+ M src/app/(erp)/stock-movements/page.tsx
+ M src/app/(erp)/stock-transfers/page.tsx
+ M src/app/(erp)/supplier-purchase-prices/page.tsx
+ M src/app/(erp)/warehouses/page.tsx
+ M src/app/globals.css
+ M src/components/annex02/alerts-workspace.tsx
+ M src/components/annex02/catalog-import-dialog.tsx
+D  src/components/annex02/cost-visibility-settings-workspace.tsx
+D  src/components/annex02/supplier-purchase-prices-workspace.tsx
+D  src/components/audit/audit-log-directory.tsx
+D  src/components/cross-reference/cross-ref-detail-dialog.tsx
+ M src/components/cross-reference/cross-ref-form-drawer.tsx
+D  src/components/cross-reference/cross-reference-directory.tsx
+ M src/components/finance/fiscal-year-details.tsx
+ M src/components/finance/voucher-details.tsx
+D  src/components/import/import-costs-directory.tsx
+D  src/components/import/import-shipment-details-view.tsx
+D  src/components/import/import-shipments-directory.tsx
+D  src/components/inventory/low-stock-directory.tsx
+D  src/components/inventory/stock-adjustments-directory.tsx
+D  src/components/inventory/stock-movements-directory.tsx
+D  src/components/inventory/stock-transfers-directory.tsx
+ M src/components/layout/app-shell.tsx
+ M src/components/layout/demo-data-banner.tsx
+ M src/components/layout/topbar/notifications-menu.tsx
+ D src/components/pricing/automatic-repricing-directory.tsx
+ D src/components/pricing/bulk-price-updates-directory.tsx
+ D src/components/pricing/exchange-rates-directory.tsx
+ D src/components/pricing/price-history-directory.tsx
+D  src/components/purchasing/goods-receipts-directory.tsx
+ M src/components/purchasing/purchase-invoice-create-dialog.tsx
+ M src/components/purchasing/purchase-invoice-details-view.tsx
+ M src/components/purchasing/purchase-order-details-view.tsx
+ M src/components/purchasing/purchase-orders-directory.tsx
+ M src/components/purchasing/settlement-amount-panel.tsx
+ M src/components/purchasing/supplier-payment-dialog.tsx
+D  src/components/reports/containers-summary-workspace.tsx
+ M src/components/reports/financial/fin-shared.tsx
+D  src/components/reports/inventory-reports-overview.tsx
+D  src/components/reports/inventory-reports-workspace.tsx
+D  src/components/reports/profit-report-workspace.tsx
+D  src/components/reports/profitability-dashboard-workspace.tsx
+D  src/components/reports/purchasing-import-report-workspace.tsx
+D  src/components/reports/purchasing-import-reports-workspace.tsx
+D  src/components/reports/sales-reports-workspace.tsx
+D  src/components/reports/stocktaking-reports-panel.tsx
+D  src/components/sales/quotations-directory.tsx
+ M src/components/sales/sales-invoice-actions.tsx
+ M src/components/sales/sales-invoice-details-view.tsx
+ M src/components/sales/sales-invoice-form-dialog.tsx
+D  src/components/sales/sales-returns-directory.tsx
+D  src/components/settings/backup-restore-workspace.tsx
+D  src/components/settings/company-settings-workspace.tsx
+D  src/components/settings/document-numbering-workspace.tsx
+D  src/components/settings/hardware-settings-workspace.tsx
+D  src/components/settings/languages-settings-workspace.tsx
+D  src/components/settings/users-settings-workspace.tsx
+ M src/components/stocktaking/stocktaking-create-dialog.tsx
+ M src/components/stocktaking/stocktaking-directory.tsx
+ M src/components/stocktaking/stocktaking-session-view.tsx
+D  src/components/warehouses/inventory-balances-panel.tsx
+D  src/components/warehouses/inventory-overview-hero.tsx
+D  src/components/warehouses/inventory-overview-kpis.tsx
+D  src/components/warehouses/inventory-side-panels.tsx
+ M src/components/warehouses/warehouse-details-view.tsx
+ M src/components/warehouses/warehouse-form-dialog.tsx
+D  src/components/warehouses/warehouse-summary-cards.tsx
+D  src/components/warehouses/warehouses-directory.tsx
+ M src/i18n/annex02.ts
+ M src/i18n/fiscal-years-hub.ts
+ M src/i18n/import-finance.ts
+ M src/i18n/ops.ts
+ M src/i18n/quotations.ts
+D  src/i18n/sales-reports.ts
+ M src/i18n/sales.ts
+ M src/lib/approvals-store.ts
+ M src/lib/automatic-repricing-store.ts
+ M src/lib/bulk-price-updates-store.ts
+ M src/lib/catalog-excel-import.ts
+ M src/lib/cost-visibility.ts
+ M src/lib/customer-ar.test.ts
+ M src/lib/dashboard-metrics.ts
+ M src/lib/exchange-rates-store.ts
+ M src/lib/fiscal-close-store.ts
+ M src/lib/fiscal-years-store.ts
+ M src/lib/format.ts
+ M src/lib/goods-receipts-store.test.ts
+ M src/lib/goods-receipts-store.ts
+ M src/lib/import-costs-store.ts
+ M src/lib/import-shipments-store.ts
+ M src/lib/inventory-operations.ts
+ M src/lib/inventory-overview.ts
+ M src/lib/inventory-purchasing-scenarios.test.ts
+ M src/lib/inventory-reports.ts
+ M src/lib/inventory-stock-store.ts
+ M src/lib/item-suppliers/item-supplier-persist.ts
+ M src/lib/items/item-persist.ts
+ M src/lib/partners-capital-store.ts
+ M src/lib/price-history-store.ts
+ M src/lib/price-lists-store.ts
+ M src/lib/purchase-invoices-store.ts
+ M src/lib/purchase-orders-store.ts
+ M src/lib/quotations-store.ts
+ M src/lib/receipts-payments-store.ts
+ M src/lib/record-routes.ts
+ M src/lib/sales-invoices-store.ts
+ M src/lib/sales-returns-store.ts
+ M src/lib/settings/browser-backup.ts
+ M src/lib/settings/company-settings-store.ts
+ M src/lib/settings/demo-persona-store.ts
+ M src/lib/settings/document-numbering-store.ts
+ M src/lib/settings/hardware-settings-store.ts
+ M src/lib/settings/known-storage-keys.ts
+ M src/lib/settings/users-settings-store.ts
+ M src/lib/smart-alerts.test.ts
+ M src/lib/smart-alerts.ts
+ M src/lib/spare-parts-store.ts
+ M src/lib/spare-parts/spare-part-persist.ts
+ M src/lib/stocktaking-cross-module.test.ts
+ M src/lib/stocktaking-integration.ts
+ M src/lib/stocktaking-store.test.ts
+ M src/lib/stocktaking-store.ts
+ M src/lib/supplier-price-history.ts
+ M src/lib/suppliers/supplier-audit.ts
+ M src/lib/suppliers/supplier-persist.ts
+ M src/types/exchange-rate.ts
+ M src/types/fiscal-close.ts
+ M src/types/import-cost.ts
+ M src/types/import-shipment.ts
+ M src/types/pricing.ts
+ M src/types/settings.ts
+ M tsconfig.json
+?? .claude/
+?? docs/ASSESSMENT_2026-12-12/
+?? docs/RE_AUDIT_2026-12-12/
+?? src/app/(erp)/alerts/[key]/
+?? src/app/(erp)/alerts/rules/
+?? src/app/(erp)/audit-log/[id]/
+?? src/app/(erp)/automatic-repricing/[id]/
+?? src/app/(erp)/bulk-price-updates/[id]/
+?? src/app/(erp)/containers/[id]/
+?? src/app/(erp)/cross-reference/[id]/
+?? src/app/(erp)/exchange-rates/[id]/
+?? src/app/(erp)/goods-receipts/[id]/
+?? src/app/(erp)/import-costs/[id]/
+?? src/app/(erp)/price-history/[id]/
+?? src/app/(erp)/price-lists/[id]/
+?? src/app/(erp)/quotations/[id]/
+?? src/app/(erp)/reports/inventory/items/
+?? src/app/(erp)/reports/inventory/periods/
+?? src/app/(erp)/reports/inventory/warehouses/
+?? src/app/(erp)/reports/profit/brands/
+?? src/app/(erp)/reports/profit/categories/
+?? src/app/(erp)/reports/profit/customers/
+?? src/app/(erp)/reports/profit/items/
+?? src/app/(erp)/reports/profit/periods/
+?? src/app/(erp)/reports/purchasing-import/items/
+?? src/app/(erp)/reports/purchasing-import/periods/
+?? src/app/(erp)/reports/purchasing-import/shipments/
+?? src/app/(erp)/reports/purchasing-import/suppliers/
+?? src/app/(erp)/reports/sales/customers/
+?? src/app/(erp)/reports/sales/items/
+?? src/app/(erp)/reports/sales/periods/
+?? src/app/(erp)/sales-returns/[id]/
+?? src/app/(erp)/settings/users/[id]/
+?? src/app/(erp)/stock-movements/[id]/
+?? src/app/(erp)/stock-transfers/[id]/
+?? src/app/(erp)/supplier-purchase-prices/[id]/
+?? src/components/alerts/
+?? src/components/audit/
+?? src/components/containers/
+?? src/components/cross-reference/cross-ref-record-view.tsx
+?? src/components/cross-reference/cross-ref-reference-dialog.tsx
+?? src/components/cross-reference/cross-ref-shared.tsx
+?? src/components/cross-reference/cross-reference-hub.tsx
+?? src/components/goods-receipts/
+?? src/components/import-costs/
+?? src/components/import-shipments/
+?? src/components/layout/use-filter-scroll-anchor.ts
+?? src/components/low-stock/
+?? src/components/pricing/auto-repricing/
+?? src/components/pricing/bulk-updates/
+?? src/components/pricing/exchange-rates/
+?? src/components/pricing/price-history/
+?? src/components/pricing/price-lists/
+?? src/components/quotations/
+?? src/components/reports/inventory/
+?? src/components/reports/profit/
+?? src/components/reports/purchasing/
+?? src/components/reports/sales/
+?? src/components/sales-returns/
+?? src/components/settings/
+?? src/components/stock-adjustments/
+?? src/components/stock-movements/
+?? src/components/stock-transfers/
+?? src/components/supplier-prices/
+?? src/components/warehouses/warehouse-dialogs.tsx
+?? src/components/warehouses/warehouses-hub.tsx
+?? src/components/warehouses/warehouses-overview.tsx
+?? src/components/warehouses/warehouses-shared.tsx
+?? src/i18n/audit-log-hub.ts
+?? src/i18n/automatic-repricing-hub.ts
+?? src/i18n/bulk-price-updates-hub.ts
+?? src/i18n/containers-hub.ts
+?? src/i18n/cross-reference-hub.ts
+?? src/i18n/exchange-rates-hub.ts
+?? src/i18n/goods-receipts-hub.ts
+?? src/i18n/import-costs.ts
+?? src/i18n/import-shipments.ts
+?? src/i18n/inventory-reports-hub.ts
+?? src/i18n/low-stock-hub.ts
+?? src/i18n/price-history-hub.ts
+?? src/i18n/price-lists-hub.ts
+?? src/i18n/profit-reports-hub.ts
+?? src/i18n/purchasing-reports-hub.ts
+?? src/i18n/quotations-hub.ts
+?? src/i18n/sales-reports-hub.ts
+?? src/i18n/sales-returns-hub.ts
+?? src/i18n/settings-hub.ts
+?? src/i18n/smart-alerts.ts
+?? src/i18n/stock-adjustments-hub.ts
+?? src/i18n/stock-movements-hub.ts
+?? src/i18n/stock-transfers-hub.ts
+?? src/i18n/stocktaking-hub.ts
+?? src/i18n/supplier-prices.ts
+?? src/i18n/warehouses-hub.ts
+?? src/lib/alert-rules-store.ts
+?? src/lib/audit/
+?? src/lib/auto-reprice-zero-cost.test.ts
+?? src/lib/automatic-repricing-overview.test.ts
+?? src/lib/automatic-repricing-overview.ts
+?? src/lib/bulk-price-updates-overview.test.ts
+?? src/lib/bulk-price-updates-overview.ts
+?? src/lib/catalog-import-header-mapping.test.ts
+?? src/lib/cross-reference-overview.test.ts
+?? src/lib/cross-reference-overview.ts
+?? src/lib/dashboard-inventory-value.test.ts
+?? src/lib/document-sequence.ts
+?? src/lib/exchange-rates-overview.test.ts
+?? src/lib/exchange-rates-overview.ts
+?? src/lib/finance-guards-batch2.test.ts
+?? src/lib/fiscal-close-date.test.ts
+?? src/lib/format-money-exact.test.ts
+?? src/lib/import-costs-overview.ts
+?? src/lib/import-costs-workflow.test.ts
+?? src/lib/import-shipment-stages.test.ts
+?? src/lib/import-shipment-stages.ts
+?? src/lib/import-shipments-overview.ts
+?? src/lib/inventory-reports-hub.test.ts
+?? src/lib/inventory-reports-hub.ts
+?? src/lib/inventory/
+?? src/lib/partners-fy-batch2.test.ts
+?? src/lib/price-history-overview.test.ts
+?? src/lib/price-history-overview.ts
+?? src/lib/price-lists-overview.ts
+?? src/lib/price-lists-workflow.test.ts
+?? src/lib/profit-reports-hub.test.ts
+?? src/lib/profit-reports-hub.ts
+?? src/lib/purchase-order-cancel-guard.test.ts
+?? src/lib/purchasing-reports-hub.test.ts
+?? src/lib/purchasing-reports-hub.ts
+?? src/lib/purchasing/
+?? src/lib/quotations-hub.test.ts
+?? src/lib/quotations-hub.ts
+?? src/lib/sales-reports-hub.test.ts
+?? src/lib/sales-reports-hub.ts
+?? src/lib/sales-returns-hub.test.ts
+?? src/lib/sales-returns-hub.ts
+?? src/lib/settings/settings-hub.test.ts
+?? src/lib/settings/settings-hub.ts
+?? src/lib/stock-movement-direction.test.ts
+?? src/lib/storage-quarantine-custom-loaders.test.ts
+?? src/lib/supplier-prices-overview.test.ts
+?? src/lib/supplier-prices-overview.ts
+?? src/lib/test-support/finance-fixture.ts
+?? src/lib/warehouses/warehouses-hub.test.ts
+?? src/lib/warehouses/warehouses-hub.ts
+?? src/types/smart-alert.ts

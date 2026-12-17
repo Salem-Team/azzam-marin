@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { buildDashboardShipmentSeed } from "@/config/mock-dashboard-ops";
+import { isDashboardShipmentSeedId } from "@/config/mock-dashboard-ops";
 import {
   scheduleStoreEmit,
   generatePrefixedId,
@@ -22,17 +22,37 @@ import { logClientActivity } from "@/lib/log-client-activity";
 import { getPurchaseOrderById } from "@/lib/purchase-orders-store";
 import { getSupplierById } from "@/lib/suppliers-store";
 import { canTransitionImportShipmentStatus } from "@/lib/import-shipment-status-workflow";
+import {
+  INITIAL_STAGES,
+  isImportShipmentStage,
+  resolveShipmentStage,
+  STAGE_STATUS,
+  stageBlockReason,
+} from "@/lib/import-shipment-stages";
+import { currentActivityActor } from "@/lib/activity-actor";
 import { getWarehouseById } from "@/lib/warehouses-store";
 import type {
   ImportShipmentFormValues,
   ImportShipmentGrDraftRef,
   ImportShipmentLine,
   ImportShipmentRecord,
+  ImportShipmentStage,
   ImportShipmentStatus,
   ImportShipmentStatusHistoryEntry,
 } from "@/types/import-shipment";
+import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 
-const STORAGE_KEY = "azzam-marine:import-shipments:v1";
+function actorStamp(): Pick<ImportShipmentStatusHistoryEntry, "actorNameEn" | "actorNameAr"> {
+  try {
+    const actor = currentActivityActor();
+    return { actorNameEn: actor.nameEn, actorNameAr: actor.nameAr };
+  } catch {
+    return {};
+  }
+}
+
+export const IMPORT_SHIPMENTS_STORAGE_KEY = "azzam-marine:import-shipments:v1";
+const STORAGE_KEY = IMPORT_SHIPMENTS_STORAGE_KEY;
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -73,6 +93,7 @@ function normalizeLine(line: ImportShipmentLine): ImportShipmentLine {
     itemId: line.itemId,
     quantity: Math.max(0, Number(line.quantity) || 0),
     unitCost: Math.max(0, Number(line.unitCost) || 0),
+    currency: "USD",
     allocatedUnitCost:
       line.allocatedUnitCost == null
         ? null
@@ -97,6 +118,9 @@ function normalizeStatusHistory(
           status: e.status as ImportShipmentStatus,
           at: e.at,
           note: e.note?.trim() || undefined,
+          stage: isImportShipmentStage(e.stage) ? e.stage : undefined,
+          actorNameEn: e.actorNameEn || undefined,
+          actorNameAr: e.actorNameAr || undefined,
         }))
     : [];
   if (fromRaw.length > 0) return fromRaw;
@@ -109,10 +133,14 @@ function appendStatusIfChanged(
   status: ImportShipmentStatus,
   at: string,
   note?: string,
+  stage?: ImportShipmentStage,
 ): ImportShipmentStatusHistoryEntry[] {
   const last = history[history.length - 1];
-  if (last?.status === status && !note) return [...history];
-  return [...history, { status, at, note: note?.trim() || undefined }];
+  if (last?.status === status && !note && (!stage || last?.stage === stage)) return [...history];
+  return [
+    ...history,
+    { status, at, note: note?.trim() || undefined, stage, ...actorStamp() },
+  ];
 }
 
 function normalize(raw: ImportShipmentRecord): ImportShipmentRecord {
@@ -125,6 +153,7 @@ function normalize(raw: ImportShipmentRecord): ImportShipmentRecord {
     purchaseOrderId: raw.purchaseOrderId?.trim() || null,
     status,
     statusHistory,
+    stage: isImportShipmentStage(raw.stage) ? raw.stage : undefined,
     shipDate: raw.shipDate || "",
     expectedArrivalDate: raw.expectedArrivalDate || "",
     actualArrivalDate: raw.actualArrivalDate || "",
@@ -155,12 +184,8 @@ function applyStored() {
   if (hydrated || !canUseBrowserStorage()) return;
   hydrated = true;
   const stored = loadJsonRecords(STORAGE_KEY, isShipment, normalize);
-  if (!stored || stored.length === 0) {
-    shipments = buildDashboardShipmentSeed().map(normalize);
-    persist();
-    return;
-  }
-  shipments = stored;
+  // No demo injection: demo shipments load only on request (Settings → Demo data).
+  shipments = stored ?? [];
 }
 
 function scheduleHydrate() {
@@ -260,6 +285,7 @@ function parseLines(forms: ImportShipmentFormValues["lines"]): ImportShipmentLin
       itemId: form.itemId,
       quantity: qty,
       unitCost: Number.isFinite(unitCost) && unitCost >= 0 ? unitCost : 0,
+      currency: "USD",
       allocatedUnitCost: null,
       weightKg: Number.isFinite(weight) && weight >= 0 ? weight : 0,
     });
@@ -272,6 +298,13 @@ function validateForm(values: ImportShipmentFormValues) {
   if (!getSupplierById(values.supplierId)) {
     throw new ImportShipmentError("unknown-supplier");
   }
+  const ship = values.shipDate || "";
+  if (ship && values.expectedArrivalDate && values.expectedArrivalDate < ship) {
+    throw new ImportShipmentError("eta-before-ship");
+  }
+  if (ship && values.actualArrivalDate && values.actualArrivalDate < ship) {
+    throw new ImportShipmentError("arrival-before-ship");
+  }
   if (values.purchaseOrderId.trim()) {
     const po = getPurchaseOrderById(values.purchaseOrderId.trim());
     if (!po) throw new ImportShipmentError("unknown-po");
@@ -280,6 +313,14 @@ function validateForm(values: ImportShipmentFormValues) {
     }
   }
   return parseLines(values.lines);
+}
+
+function sameLines(a: readonly ImportShipmentLine[], b: readonly ImportShipmentLine[]): boolean {
+  if (a.length !== b.length) return false;
+  const key = (l: ImportShipmentLine) => `${l.itemId}:${l.quantity}`;
+  const left = a.map(key).sort().join("|");
+  const right = b.map(key).sort().join("|");
+  return left === right;
 }
 
 function nextNumber(): string {
@@ -305,13 +346,17 @@ export function createImportShipment(
   ensureHydrated();
   const lines = validateForm(values);
   const now = nowIso();
+  const stage: ImportShipmentStage | undefined =
+    values.stage && INITIAL_STAGES.includes(values.stage) ? values.stage : undefined;
+  const status: ImportShipmentStatus = stage ? STAGE_STATUS[stage] : values.status;
   const record = normalize({
     id: generatePrefixedId("ish", shipments.map((s) => s.id)),
     number: nextNumber(),
     supplierId: values.supplierId.trim(),
     purchaseOrderId: values.purchaseOrderId.trim() || null,
-    status: values.status,
-    statusHistory: [{ status: values.status, at: now }],
+    status,
+    stage,
+    statusHistory: [{ status, at: now, stage, ...actorStamp() }],
     shipDate: values.shipDate || "",
     expectedArrivalDate: values.expectedArrivalDate || "",
     actualArrivalDate: values.actualArrivalDate || "",
@@ -360,6 +405,15 @@ export function updateImportShipment(
     throw new ImportShipmentError("not-editable");
   }
   const lines = validateForm(values);
+  if (existing.stockPostedAt && !sameLines(existing.lines, lines)) {
+    throw new ImportShipmentError("lines-locked-posted");
+  }
+  if (
+    existing.stockPostedAt &&
+    (existing.purchaseOrderId ?? "") !== values.purchaseOrderId.trim()
+  ) {
+    throw new ImportShipmentError("po-locked-posted");
+  }
   const mergedLines = lines.map((l) => {
     const prev = existing.lines.find((x) => x.itemId === l.itemId);
     if (prev?.allocatedUnitCost != null) {
@@ -425,6 +479,7 @@ export function updateImportShipment(
 export function setImportShipmentStatus(
   id: string,
   status: ImportShipmentStatus,
+  note?: string,
 ): ImportShipmentRecord {
   ensureHydrated();
   const existing = getImportShipmentById(id);
@@ -437,10 +492,14 @@ export function setImportShipmentStatus(
   }
   const previous = existing.status;
   const at = nowIso();
+  if (status === "cancelled" && existing.stockPostedAt) {
+    throw new ImportShipmentError("cancel-after-receipt");
+  }
   const statusHistory = appendStatusIfChanged(
     existing.statusHistory,
     status,
     at,
+    note,
   );
   const updated = normalize({
     ...existing,
@@ -460,6 +519,67 @@ export function setImportShipmentStatus(
       summaryAr: `حالة الشحنة ${updated.number}: ${previous} → ${status}`,
       detailBefore: JSON.stringify({ status: previous }),
       detailAfter: JSON.stringify({ status }),
+    });
+  } catch {
+    /* ignore */
+  }
+  return updated;
+}
+
+/**
+ * Advance the Annex 02 tracking stage (TA2-CSM-02-01/02/03). Forward only;
+ * may not skip a lifecycle status; received/closed need posted stock.
+ * Reaching "at_port" stamps the actual arrival date when it is empty.
+ */
+export function advanceImportShipmentStage(
+  id: string,
+  stage: ImportShipmentStage,
+  options?: { note?: string; actualArrivalDate?: string },
+): ImportShipmentRecord {
+  ensureHydrated();
+  const existing = getImportShipmentById(id);
+  if (!existing) throw new ImportShipmentError("not-found");
+  if (!isImportShipmentStage(stage)) throw new ImportShipmentError("invalid-stage");
+  const blocked = stageBlockReason(existing, stage);
+  if (blocked === "terminal") throw new ImportShipmentError("not-editable");
+  if (blocked === "stock-required") throw new ImportShipmentError("stock-required");
+  if (blocked) throw new ImportShipmentError("invalid-status-transition");
+  const previousStage = resolveShipmentStage(existing);
+  const status = STAGE_STATUS[stage];
+  const at = nowIso();
+  const reachesPort = status === "arrived" || status === "cleared" || status === "closed";
+  let actualArrivalDate = existing.actualArrivalDate;
+  if (options?.actualArrivalDate) {
+    if (existing.shipDate && options.actualArrivalDate < existing.shipDate) {
+      throw new ImportShipmentError("arrival-before-ship");
+    }
+    actualArrivalDate = options.actualArrivalDate;
+  } else if (reachesPort && !actualArrivalDate) {
+    actualArrivalDate = at.slice(0, 10);
+  }
+  const updated = normalize({
+    ...existing,
+    status,
+    stage,
+    statusHistory: [
+      ...existing.statusHistory,
+      { status, at, stage, note: options?.note?.trim() || undefined, ...actorStamp() },
+    ],
+    actualArrivalDate,
+    updatedAt: at,
+  });
+  shipments = shipments.map((s) => (s.id === existing.id ? updated : s));
+  persist();
+  emit();
+  try {
+    logClientActivity({
+      entityType: "import-shipment",
+      entityId: updated.id,
+      action: "status",
+      summaryEn: `Shipment ${updated.number} stage ${previousStage} → ${stage}`,
+      summaryAr: `مرحلة الشحنة ${updated.number}: ${previousStage} → ${stage}`,
+      detailBefore: JSON.stringify({ stage: previousStage, status: existing.status }),
+      detailAfter: JSON.stringify({ stage, status }),
     });
   } catch {
     /* ignore */
@@ -495,80 +615,83 @@ export function postImportShipmentReceipt(
   shipmentId: string,
   warehouseId: string,
 ): ImportShipmentRecord {
-  ensureHydrated();
-  const shipment = getImportShipmentById(shipmentId);
-  if (!shipment) throw new ImportShipmentError("not-found");
-  if (shipment.stockPostedAt) {
-    throw new ImportShipmentError("already-posted");
-  }
-  if (shipment.status === "cancelled") {
-    throw new ImportShipmentError("cancelled");
-  }
-  /**
-   * PO-linked shipments must receive via goods-receipts-store so PO
-   * receivedQty / status and ledger referenceType stay consistent.
-   * Direct stock post is only for non-PO import shipments.
-   */
-  if (shipment.purchaseOrderId?.trim()) {
-    throw new ImportShipmentError("use-goods-receipt");
-  }
-  const wh = getWarehouseById(warehouseId.trim());
-  if (!wh || wh.status !== "active") {
-    throw new ImportShipmentError("invalid-warehouse");
-  }
-  const lines = shipment.lines.filter((l) => l.quantity > 0);
-  if (lines.length === 0) throw new ImportShipmentError("no-lines");
-
-  const snapshot = captureInventoryStockState();
-  try {
-    for (const line of lines) {
-      receiveStock({
-        warehouseId: wh.id,
-        itemId: line.itemId,
-        qty: line.quantity,
-        type: "receipt",
-        reason: `Import shipment ${shipment.number}`,
-        referenceType: "import-shipment",
-        referenceId: shipment.id,
-        operationId: `import-receipt:${shipment.id}:${line.itemId}`,
-        skipActivity: true,
-      });
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const shipment = getImportShipmentById(shipmentId);
+    if (!shipment) throw new ImportShipmentError("not-found");
+    if (shipment.stockPostedAt) {
+      throw new ImportShipmentError("already-posted");
     }
-  } catch (err) {
-    restoreInventoryStockState(snapshot);
-    if (err instanceof StockError) {
-      throw new ImportShipmentError(err.code);
+    if (shipment.status === "cancelled") {
+      throw new ImportShipmentError("cancelled");
     }
-    throw err;
-  }
-
-  const stamp = nowIso();
-  const updated = normalize({
-    ...shipment,
-    stockPostedAt: stamp,
-    stockPostedWarehouseId: wh.id,
-    status:
-      shipment.status === "draft" || shipment.status === "in_transit"
-        ? "arrived"
-        : shipment.status,
-    actualArrivalDate: shipment.actualArrivalDate || stamp.slice(0, 10),
-    updatedAt: stamp,
-  });
-  shipments = shipments.map((s) => (s.id === shipment.id ? updated : s));
-  persist();
-  emit();
-  try {
-    logClientActivity({
-      entityType: "import-shipment",
-      entityId: shipment.id,
-      action: "stock-post",
-      summaryEn: `Posted import receipt ${shipment.number} into ${wh.code}`,
-      summaryAr: `ترحيل استلام شحنة ${shipment.number} إلى ${wh.code}`,
+    /**
+     * PO-linked shipments must receive via goods-receipts-store so PO
+     * receivedQty / status and ledger referenceType stay consistent.
+     * Direct stock post is only for non-PO import shipments.
+     */
+    if (shipment.purchaseOrderId?.trim()) {
+      throw new ImportShipmentError("use-goods-receipt");
+    }
+    const wh = getWarehouseById(warehouseId.trim());
+    if (!wh || wh.status !== "active") {
+      throw new ImportShipmentError("invalid-warehouse");
+    }
+    const lines = shipment.lines.filter((l) => l.quantity > 0);
+    if (lines.length === 0) throw new ImportShipmentError("no-lines");
+  
+    const snapshot = captureInventoryStockState();
+    try {
+      for (const line of lines) {
+        receiveStock({
+          warehouseId: wh.id,
+          itemId: line.itemId,
+          qty: line.quantity,
+          type: "receipt",
+          reason: `Import shipment ${shipment.number}`,
+          referenceType: "import-shipment",
+          referenceId: shipment.id,
+          operationId: `import-receipt:${shipment.id}:${line.itemId}`,
+          skipActivity: true,
+        });
+      }
+    } catch (err) {
+      restoreInventoryStockState(snapshot);
+      if (err instanceof StockError) {
+        throw new ImportShipmentError(err.code);
+      }
+      throw err;
+    }
+  
+    const stamp = nowIso();
+    const updated = normalize({
+      ...shipment,
+      stockPostedAt: stamp,
+      stockPostedWarehouseId: wh.id,
+      status:
+        shipment.status === "draft" || shipment.status === "in_transit"
+          ? "arrived"
+          : shipment.status,
+      actualArrivalDate: shipment.actualArrivalDate || stamp.slice(0, 10),
+      updatedAt: stamp,
     });
-  } catch {
-    /* ignore */
-  }
-  return updated;
+    shipments = shipments.map((s) => (s.id === shipment.id ? updated : s));
+    persist();
+    emit();
+    try {
+      logClientActivity({
+        entityType: "import-shipment",
+        entityId: shipment.id,
+        action: "stock-post",
+        summaryEn: `Posted import receipt ${shipment.number} into ${wh.code}`,
+        summaryAr: `ترحيل استلام شحنة ${shipment.number} إلى ${wh.code}`,
+      });
+    } catch {
+      /* ignore */
+    }
+    return updated;
+  });
 }
 
 /**
@@ -686,6 +809,32 @@ export function exportImportShipmentsCsv(
   return [header, ...body].join("\n");
 }
 
+/** Demo mode only: replaces demo-id shipments (`ish-ref-*`) with `records`. */
+export function installDemoImportShipments(
+  records: readonly ImportShipmentRecord[],
+): void {
+  ensureHydrated();
+  shipments = [
+    ...shipments.filter((s) => !isDashboardShipmentSeedId(s.id)),
+    ...records.filter((s) => isDashboardShipmentSeedId(s.id)).map(normalize),
+  ];
+  persist();
+  emit();
+}
+
+/** Demo mode only: removes demo-id shipments. Returns how many were removed. */
+export function removeDemoImportShipments(): number {
+  ensureHydrated();
+  const before = shipments.length;
+  shipments = shipments.filter((s) => !isDashboardShipmentSeedId(s.id));
+  const removed = before - shipments.length;
+  if (removed > 0) {
+    persist();
+    emit();
+  }
+  return removed;
+}
+
 export function __resetImportShipmentsStoreForTests(
   seed: readonly ImportShipmentRecord[] = [],
 ): void {
@@ -702,3 +851,11 @@ export function __resetImportShipmentsStoreForTests(
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

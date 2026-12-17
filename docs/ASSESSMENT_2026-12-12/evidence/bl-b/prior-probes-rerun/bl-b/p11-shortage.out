@@ -1,0 +1,3 @@
+dashboard shortages KPI: 0 | basis: Active catalog items at/below min stock from ledger qty.
+/low-stock hub lines: 2 items: 1 rows: ITM-SPLIT@WH-MAIN:8/10, ITM-SPLIT@WH-NEW:8/10
+inventory hub lowCount: 1 outCount: 1 health: {"available":2,"low":0,"out":1}

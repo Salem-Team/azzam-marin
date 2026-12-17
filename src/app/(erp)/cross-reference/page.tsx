@@ -1,5 +1,5 @@
-import { CrossReferenceDirectory } from "@/components/cross-reference/cross-reference-directory";
+import { CrossReferenceHub } from "@/components/cross-reference/cross-reference-hub";
 
 export default function CrossReferencePage() {
-  return <CrossReferenceDirectory />;
+  return <CrossReferenceHub />;
 }

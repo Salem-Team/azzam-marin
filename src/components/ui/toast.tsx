@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -13,6 +14,7 @@ import { createPortal } from "react-dom";
 import { CheckCircle2, CircleAlert, X } from "lucide-react";
 
 import { cn } from "@/lib/cn";
+import { useLocale } from "@/providers/locale-provider";
 
 type ToastTone = "success" | "error" | "info";
 
@@ -39,12 +41,24 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
+/**
+ * FE-15: a toast pushed right before a route change dies with the old page's
+ * provider. Queue it here; the next provider to mount shows it (in memory only).
+ */
+const pendingNavigationToasts: { message: string; tone: ToastTone }[] = [];
+
+export function queueToastForNextPage(message: string, tone: ToastTone = "success"): void {
+  pendingNavigationToasts.push({ message, tone });
+}
+
 const subscribeNoop = () => () => {};
 const getClientMounted = () => true;
 const getServerMounted = () => false;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
+  const { locale } = useLocale();
+  const dismissLabel = locale === "ar" ? "إخفاء الإشعار" : "Dismiss";
   const mounted = useSyncExternalStore(
     subscribeNoop,
     getClientMounted,
@@ -69,6 +83,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     },
     [],
   );
+
+  useEffect(() => {
+    if (pendingNavigationToasts.length === 0) return;
+    const t = window.setTimeout(() => {
+      for (const q of pendingNavigationToasts.splice(0)) push(q.message, q.tone);
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, [push]);
 
   const value = useMemo(() => ({ push }), [push]);
 
@@ -107,7 +129,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                     onClick={() =>
                       setItems((prev) => prev.filter((t) => t.id !== item.id))
                     }
-                    aria-label="Dismiss"
+                    aria-label={dismissLabel}
                   >
                     <X className="size-3.5" aria-hidden />
                   </button>

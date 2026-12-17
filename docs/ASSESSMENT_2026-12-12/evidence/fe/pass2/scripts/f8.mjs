@@ -1,0 +1,13 @@
+import {open,go,dlg,dump,combo,toasts,shot,OUT,fs,mainText,TXT,links} from "./lib.mjs";
+const {b,ctx,p}=await open(OUT+"/state-s6.json");
+const labels=async()=>p.evaluate(()=>{const d=[...document.querySelectorAll("[role=dialog]")].filter(x=>x.getBoundingClientRect().width>0).pop(); return [...d.querySelectorAll("input,select,textarea")].map(x=>{let l=x.closest("label"); let c=x.parentElement; for(let i=0;i<3&&c&&!l;i++){l=c.querySelector("label"); c=c.parentElement;} return (l?l.innerText.trim().replace(/\n/g," ").slice(0,30):"?")}).join(" | ")});
+await go(p,"/partners"); await p.locator("main").getByRole("button",{name:"Add partner",exact:true}).first().click(); await p.waitForTimeout(800); console.log("PL",await labels());
+let ins=dlg(p).locator(TXT+":not([disabled])"); await ins.nth(0).fill("FE Probe Partner"); await ins.nth(1).fill("شريك اختبار"); 
+await dlg(p).getByRole("button",{name:"Save",exact:true}).click(); await p.waitForTimeout(1200); let still=await p.locator("[role=dialog]:visible").count(); console.log("partner still",still, still?(await dlg(p).innerText()).match(/[^\n]*(Enter|Choose|must|required|Required)[^\n]*/g):"", await toasts(p)); await shot(p,"partner-after-save");
+await go(p,"/partners"); console.log("partner links",await links(p,"/partners/"));
+await go(p,"/approvals"); await p.locator("main").getByRole("button",{name:"Raise request",exact:true}).first().click(); await p.waitForTimeout(800); console.log("AL",await labels());
+ins=dlg(p).locator(TXT); await ins.nth(0).fill("SI-REF-030"); await ins.nth(1).fill("25"); await ins.nth(2).fill("500");
+await dlg(p).locator("textarea").fill("FE probe approval request");
+await dlg(p).getByRole("button",{name:"Submit for approval"}).click(); await p.waitForTimeout(1200); still=await p.locator("[role=dialog]:visible").count(); console.log("appr still",still, still?(await dlg(p).innerText()).match(/[^\n]*(Enter|Choose|must|required|Required)[^\n]*/g):"", await toasts(p)); await shot(p,"approval-after-submit");
+await go(p,"/approvals"); const A=await links(p,"/approvals/"); console.log("approval links",A);
+await ctx.storageState({path:OUT+"/state-s7.json"}); await b.close();

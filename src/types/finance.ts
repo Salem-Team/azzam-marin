@@ -5,11 +5,23 @@ export type CashMovementReferenceType =
   | "adjustment"
   | "transfer"
   /** Partner capital contribution / withdrawal (financing, not operating). */
-  | "partner-capital";
+  | "partner-capital"
+  /** Operating expense voucher (Annex 03 TA3-EXP-05) — operating outflow. */
+  | "expense"
+  /** General treasury deposit / withdrawal (Annex 03 TA3-GTM) — class from its classification. */
+  | "treasury-voucher"
+  /** Cheque collected (+) / cleared (−) at the bank (Annex 03 TA3-CHQ). */
+  | "cheque";
 
 export interface CashMovement {
   id: string;
+  /** Posting timestamp (audit). */
   at: string;
+  /**
+   * Business date of the source document (YYYY-MM-DD). Statements and period
+   * filters use it; absent on movements recorded before AM-41.
+   */
+  documentDate?: string | null;
   /** Signed delta: inflow positive, outflow negative. */
   amount: number;
   balanceAfter: number;
@@ -94,6 +106,10 @@ export interface ReceiptPaymentRecord {
   voidedAt: string | null;
   /** Guards party/cash balance reversal on void. */
   partyBalanceApplied: boolean;
+  /** Set on a correction: the posted receipt it replaced (now void). */
+  amendsId?: string | null;
+  /** Set on a receipt that was corrected: the receipt that replaced it. */
+  amendedById?: string | null;
   createdAt: string;
   updatedAt: string;
 }

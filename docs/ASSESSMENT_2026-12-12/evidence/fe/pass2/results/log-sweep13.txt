@@ -1,0 +1,1 @@
+done list 140 static 61 dyn patterns 56 discovered 15

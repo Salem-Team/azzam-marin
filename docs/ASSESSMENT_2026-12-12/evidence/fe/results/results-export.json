@@ -1,0 +1,134 @@
+{
+ "/items": {
+  "q": "Filter",
+  "shown": "3 results",
+  "rows": 3,
+  "disabled": false,
+  "file": "azzam-marine-items-2026-12-12.csv",
+  "bom": false,
+  "dataLines": 3,
+  "allMatchQuery": true,
+  "toast": [
+   "",
+   "Items CSV downloaded (browser-local)."
+  ]
+ },
+ "/spare-parts": {
+  "q": "Filter",
+  "shown": "3 of 3",
+  "rows": 3,
+  "disabled": false,
+  "menu": [
+   "PDFDownload print layout — sav",
+   "ExcelDownload spreadsheet (.xl",
+   "PrintPrint-ready document",
+   "Print with barcodePrint layout"
+  ],
+  "toast": [
+   "",
+   ""
+  ]
+ },
+ "/suppliers": {
+  "q": "Marine",
+  "shown": "10 of 18",
+  "rows": 10,
+  "disabled": false,
+  "menu": [
+   "PDFDownload print layout — sav",
+   "ExcelDownload spreadsheet (.xl",
+   "PrintPrint-ready document",
+   "Print with barcodePrint layout"
+  ],
+  "toast": []
+ },
+ "/customers": {
+  "q": "Red",
+  "shown": null,
+  "rows": 1,
+  "disabled": false,
+  "menu": [
+   "PDFDownload print layout — sav",
+   "ExcelDownload spreadsheet (.xl",
+   "PrintPrint-ready document",
+   "Print with barcodePrint layout"
+  ],
+  "toast": [
+   "",
+   ""
+  ]
+ },
+ "/sales-invoices": {
+  "q": "Yanmar",
+  "shown": "6 of 37",
+  "rows": 6,
+  "disabled": false,
+  "file": "azzam-marine-sales-invoices-2026-12-12.csv",
+  "bom": true,
+  "dataLines": 6,
+  "allMatchQuery": false,
+  "toast": [
+   "",
+   "",
+   "Export downloaded"
+  ]
+ },
+ "/import-shipments": {
+  "q": "Maersk",
+  "shown": null,
+  "rows": 9,
+  "disabled": false,
+  "file": "azzam-marine-import-shipments-2026-12-12.csv",
+  "bom": true,
+  "dataLines": 9,
+  "allMatchQuery": true,
+  "toast": [
+   "",
+   "",
+   "Shipments exported."
+  ]
+ },
+ "/exchange-rates": {
+  "q": "",
+  "shown": null,
+  "rows": 1,
+  "disabled": false,
+  "file": "azzam-marine-exchange-rates-2026-01-01-2026-12-31.csv",
+  "bom": true,
+  "dataLines": 1,
+  "toast": [
+   "",
+   "",
+   "Exported 1 rate(s)"
+  ]
+ },
+ "/stock-movements": {
+  "q": "Battery",
+  "shown": "1 of 1",
+  "rows": 1,
+  "disabled": false,
+  "file": "azzam-marine-stock-movements-2026-12-12.csv",
+  "bom": true,
+  "dataLines": 1,
+  "allMatchQuery": true,
+  "toast": [
+   "",
+   "",
+   "Export downloaded"
+  ]
+ },
+ "/purchase-invoices": {
+  "q": "",
+  "shown": null,
+  "rows": 0,
+  "disabled": true,
+  "toast": []
+ },
+ "/quotations": {
+  "q": "",
+  "shown": null,
+  "rows": 0,
+  "disabled": true,
+  "toast": []
+ }
+}

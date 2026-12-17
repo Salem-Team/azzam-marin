@@ -1,5 +1,5 @@
-import { SalesReturnsDirectory } from "@/components/sales/sales-returns-directory";
+import { SalesReturnsHub } from "@/components/sales-returns/sales-returns-hub";
 
-export default function Page() {
-  return <SalesReturnsDirectory />;
+export default function SalesReturnsPage() {
+  return <SalesReturnsHub />;
 }

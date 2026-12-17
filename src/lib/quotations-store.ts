@@ -1,5 +1,6 @@
 "use client";
 
+import { nextYearSequenceNumber } from "@/lib/document-sequence";
 import { useSyncExternalStore } from "react";
 
 import {
@@ -10,6 +11,7 @@ import {
   nowIso,
   saveJsonRecords,
   todayIsoDate,
+  retirePrefixedId,
 } from "@/lib/browser-entity-store";
 import { getCustomerById } from "@/lib/customers-store";
 import { getItemById } from "@/lib/items-store";
@@ -30,6 +32,7 @@ import type {
   SalesInvoiceFormValues,
   SalesInvoiceRecord,
 } from "@/types/sales";
+import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:quotations:v1";
 
@@ -96,11 +99,12 @@ function normalize(raw: QuotationRecord): QuotationRecord {
     customerId: raw.customerId.trim(),
     quoteDate: raw.quoteDate || todayIsoDate(),
     validUntil: raw.validUntil || raw.quoteDate || todayIsoDate(),
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     status: normalizeStatus(raw.status),
     notes: raw.notes?.trim() ?? "",
     lines: (raw.lines ?? []).map(normalizeLine),
     convertToInvoiceId: raw.convertToInvoiceId?.trim() || undefined,
+    salespersonId: raw.salespersonId?.trim() || null,
     createdAt: raw.createdAt || nowIso(),
     updatedAt: raw.updatedAt || nowIso(),
   };
@@ -246,10 +250,7 @@ export class QuotationError extends Error {
 }
 
 function nextNumber(): string {
-  const year = new Date().getFullYear();
-  const seq =
-    quotations.filter((q) => q.number.includes(String(year))).length + 1;
-  return `QT-${year}-${String(seq).padStart(4, "0")}`;
+  return nextYearSequenceNumber("QT", quotations.map((q) => q.number));
 }
 
 function parseLines(values: QuotationFormValues): QuotationLine[] {
@@ -266,7 +267,9 @@ function parseLines(values: QuotationFormValues): QuotationLine[] {
     if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
       throw new QuotationError("invalid-price");
     }
-    if (!Number.isFinite(discount) || discount < 0) {
+    // A discount can't exceed its line amount (NEW-04): it was stored as
+    // entered while totals capped it, so the record and reports disagreed.
+    if (!Number.isFinite(discount) || discount < 0 || discount > quantity * unitPrice + 1e-9) {
       throw new QuotationError("invalid-discount");
     }
     lines.push({
@@ -302,9 +305,10 @@ export function createQuotation(
     customerId: values.customerId.trim(),
     quoteDate: values.quoteDate || todayIsoDate(),
     validUntil: values.validUntil || values.quoteDate || todayIsoDate(),
-    currency: values.currency === "EGP" ? "EGP" : "USD",
+    currency: values.currency === "USD" ? "USD" : "EGP",
     status: "draft",
     notes: values.notes?.trim() ?? "",
+    salespersonId: values.salespersonId?.trim() || null,
     lines,
     createdAt: now,
     updatedAt: now,
@@ -329,6 +333,7 @@ export function createQuotation(
 export function quotationToForm(q: QuotationRecord): QuotationFormValues {
   return {
     customerId: q.customerId,
+    salespersonId: q.salespersonId ?? "",
     quoteDate: q.quoteDate,
     validUntil: q.validUntil,
     currency: q.currency,
@@ -358,8 +363,9 @@ export function updateQuotation(
     customerId: values.customerId.trim(),
     quoteDate: values.quoteDate || existing.quoteDate,
     validUntil: values.validUntil || existing.validUntil,
-    currency: values.currency === "EGP" ? "EGP" : "USD",
+    currency: values.currency === "USD" ? "USD" : "EGP",
     notes: values.notes?.trim() ?? "",
+    salespersonId: values.salespersonId?.trim() || null,
     lines,
     updatedAt: nowIso(),
   };
@@ -381,26 +387,30 @@ export function updateQuotation(
 }
 
 export function deleteQuotation(id: string): void {
-  ensureHydrated();
-  const existing = getQuotationById(id);
-  if (!existing) throw new QuotationError("not-found");
-  if (existing.status !== "draft") {
-    throw new QuotationError("not-draft");
-  }
-  quotations = quotations.filter((q) => q.id !== existing.id);
-  persist();
-  emit();
-  try {
-    logClientActivity({
-      entityType: "quotation",
-      entityId: existing.id,
-      action: "delete",
-      summaryEn: `Deleted draft quotation ${existing.number}`,
-      summaryAr: `حذف مسودة عرض السعر ${existing.number}`,
-    });
-  } catch {
-    /* ignore */
-  }
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = getQuotationById(id);
+    if (!existing) throw new QuotationError("not-found");
+    if (existing.status !== "draft") {
+      throw new QuotationError("not-draft");
+    }
+    quotations = quotations.filter((q) => q.id !== existing.id);
+    retirePrefixedId(existing.id, existing.number); // AM-12
+    persist();
+    emit();
+    try {
+      logClientActivity({
+        entityType: "quotation",
+        entityId: existing.id,
+        action: "delete",
+        summaryEn: `Deleted draft quotation ${existing.number}`,
+        summaryAr: `حذف مسودة عرض السعر ${existing.number}`,
+      });
+    } catch {
+      /* ignore */
+    }
+  });
 }
 
 function transitionStatus(
@@ -476,6 +486,7 @@ function quotationToInvoiceForm(
   validateConvertOptions(options);
   return {
     customerId: quotation.customerId,
+    salespersonId: quotation.salespersonId ?? "",
     warehouseId: options.warehouseId.trim(),
     invoiceDate: todayIsoDate(),
     paymentMethod: options.paymentMethod ?? "cash",
@@ -546,3 +557,11 @@ export function __resetQuotationsStoreForTests(
   if (canUseBrowserStorage()) persist();
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

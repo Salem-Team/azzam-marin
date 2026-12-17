@@ -1,0 +1,91 @@
+{
+ "steps": {
+  "transfer A 10 wh->wh2": "ok",
+  "SI1 post A7 B3": "ok",
+  "SR A2 post": "ok",
+  "SI2 post C5 then cancel": "ok",
+  "adjust-up A3": "ok",
+  "adjust-down A1": "ok",
+  "opening D15 wh2": "ok",
+  "stocktake B count 85": "ok",
+  "fractional qty A 0.1 x3 in, 0.3 out": "ok"
+ },
+ "mem": {
+  "label": "in-memory",
+  "movements": 18,
+  "unsignedMovements": [],
+  "ledgerMismatches": [],
+  "expectedVsActual": {
+   "wh-0001 / item-001": {
+    "expected": 87,
+    "actual": 87,
+    "ok": true
+   },
+   "wh-0001 / item-002": {
+    "expected": 85,
+    "actual": 85,
+    "ok": true
+   },
+   "wh-0001 / item-003": {
+    "expected": 100,
+    "actual": 100,
+    "ok": true
+   },
+   "wh-0002 / item-001": {
+    "expected": 10,
+    "actual": 10,
+    "ok": true
+   },
+   "wh-0002 / item-004": {
+    "expected": 15,
+    "actual": 15,
+    "ok": true
+   }
+  }
+ },
+ "disk": {
+  "label": "stored payload",
+  "movements": 18,
+  "unsignedMovements": [],
+  "ledgerMismatches": [],
+  "expectedVsActual": {
+   "wh-0001 / item-001": {
+    "expected": 87,
+    "actual": 87,
+    "ok": true
+   },
+   "wh-0001 / item-002": {
+    "expected": 85,
+    "actual": 85,
+    "ok": true
+   },
+   "wh-0001 / item-003": {
+    "expected": 100,
+    "actual": 100,
+    "ok": true
+   },
+   "wh-0002 / item-001": {
+    "expected": 10,
+    "actual": 10,
+    "ok": true
+   },
+   "wh-0002 / item-004": {
+    "expected": 15,
+    "actual": 15,
+    "ok": true
+   }
+  }
+ },
+ "movementTypeRefDirection": [
+  "adjustment/adjust-down/out",
+  "adjustment/adjust-up/in",
+  "adjustment/stocktaking/out",
+  "receipt/opening-balance/in",
+  "receipt/sales-invoice-cancel/in",
+  "issue/sales-invoice/out",
+  "receipt/sales-return/in",
+  "transfer_in/-/in",
+  "transfer_out/-/out",
+  "receipt/-/in"
+ ]
+}

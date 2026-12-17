@@ -1,0 +1,413 @@
+{
+  "name": "J3",
+  "passed": 52,
+  "total": 52,
+  "blocked": 2,
+  "results": [
+    {
+      "id": "S1",
+      "step": "return against draft invoice refused",
+      "expected": "throw invoice-not-posted",
+      "actual": "throw invoice-not-posted",
+      "pass": true
+    },
+    {
+      "id": "S2",
+      "step": "invoice posted: K 10, L 6",
+      "expected": "10/6",
+      "actual": "10/6",
+      "pass": true
+    },
+    {
+      "id": "S3",
+      "step": "outstanding after 100 receipt: 470−100 = 370",
+      "expected": 370,
+      "actual": 370,
+      "pass": true
+    },
+    {
+      "id": "S4",
+      "step": "eligibility K = 10",
+      "expected": 10,
+      "actual": 10,
+      "pass": true
+    },
+    {
+      "id": "S5",
+      "step": "return item not on invoice refused",
+      "expected": "throw any",
+      "actual": "throw exceeds-eligible",
+      "pass": true
+    },
+    {
+      "id": "S6",
+      "step": "draft return no stock effect",
+      "expected": 10,
+      "actual": 10,
+      "pass": true
+    },
+    {
+      "id": "S7",
+      "step": "credit preview 4 × (300−30)/10 = 108",
+      "expected": 108,
+      "actual": 108,
+      "pass": true
+    },
+    {
+      "id": "S8",
+      "step": "post partial return: K restocked once → 14",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "id": "S9",
+      "step": "eligibility K now 6",
+      "expected": 6,
+      "actual": 6,
+      "pass": true
+    },
+    {
+      "id": "S10",
+      "step": "outstanding 370−108 = 262",
+      "expected": 262,
+      "actual": 262,
+      "pass": true
+    },
+    {
+      "id": "S11",
+      "step": "over-return K 7 > 6 refused",
+      "expected": "throw exceeds-eligible",
+      "actual": "throw exceeds-eligible",
+      "pass": true
+    },
+    {
+      "id": "S12",
+      "step": "second concurrent draft for same remainder refused at post",
+      "expected": "throw exceeds-eligible",
+      "actual": "throw exceeds-eligible",
+      "pass": true
+    },
+    {
+      "id": "S13",
+      "step": "full remainder: K back to 20 (sellable), L stays 6 (damaged not restocked)",
+      "expected": "20/6",
+      "actual": "20/6",
+      "pass": true
+    },
+    {
+      "id": "S14",
+      "step": "restock movements for return dA: exactly 1 (K only)",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "id": "S15",
+      "step": "eligibility K 0 / L 0",
+      "expected": "0/0",
+      "actual": "0/0",
+      "pass": true
+    },
+    {
+      "id": "S16",
+      "step": "return dA credit 6×27 + 4×50 = 362",
+      "expected": 362,
+      "actual": 362,
+      "pass": true
+    },
+    {
+      "id": "S17",
+      "step": "invoice receipt outstanding 0",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S18",
+      "step": "reject posted return refused",
+      "expected": "throw not-draft",
+      "actual": "throw not-draft",
+      "pass": true
+    },
+    {
+      "id": "S19",
+      "step": "cancel posted return refused",
+      "expected": "throw posted-locked",
+      "actual": "throw posted-locked",
+      "pass": true
+    },
+    {
+      "id": "S20",
+      "step": "cancel draft return ok",
+      "expected": "cancelled",
+      "actual": "cancelled",
+      "pass": true
+    },
+    {
+      "id": "S21",
+      "step": "AR outstanding USD 0",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S22",
+      "step": "customer credit surplus USD 100 (paid 100, everything returned)",
+      "expected": 100,
+      "actual": 100,
+      "pass": true
+    },
+    {
+      "id": "S23",
+      "step": "statement debits 470",
+      "expected": 470,
+      "actual": 470,
+      "pass": true
+    },
+    {
+      "id": "S24",
+      "step": "statement credits 100 + 108 + 362 = 570",
+      "expected": 570,
+      "actual": 570,
+      "pass": true
+    },
+    {
+      "id": "S25",
+      "step": "statement closing −100 (credit owed to customer)",
+      "expected": -100,
+      "actual": -100,
+      "pass": true
+    },
+    {
+      "id": "S26",
+      "step": "customers-hub statement closing −100",
+      "expected": -100,
+      "actual": -100,
+      "pass": true
+    },
+    {
+      "id": "S27",
+      "step": "AR aging rows for customer: none",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S28",
+      "step": "sales-hub customerReceivable outstanding 0",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S29",
+      "step": "refund of customer credit",
+      "expected": "(info)",
+      "actual": "no customer-refund voucher type in receipts-payments-store (UI maps receipt→customer, payment→supplier); finance-balances note: cash refund of surplus out of Annex §10.3 scope",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S30",
+      "step": "cancel invoice with posted returns refused",
+      "expected": "throw cancel-has-returns",
+      "actual": "throw cancel-has-returns",
+      "pass": true
+    },
+    {
+      "id": "S31",
+      "step": "cancel refusal leaves stock K 20",
+      "expected": 20,
+      "actual": 20,
+      "pass": true
+    },
+    {
+      "id": "S32",
+      "step": "sales report invoiceNet 470",
+      "expected": 470,
+      "actual": 470,
+      "pass": true
+    },
+    {
+      "id": "S33",
+      "step": "sales report returns 470",
+      "expected": 470,
+      "actual": 470,
+      "pass": true
+    },
+    {
+      "id": "S34",
+      "step": "sales report netSales 0",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S35",
+      "step": "sales report unitsReturned 14",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "id": "S36",
+      "step": "sales report returnDocCount 2",
+      "expected": 2,
+      "actual": 2,
+      "pass": true
+    },
+    {
+      "id": "S37",
+      "step": "sales report cogs: sold (10×12+4×20) − sellable returned 10×12 = 80",
+      "expected": 80,
+      "actual": 80,
+      "pass": true,
+      "note": "damaged returns keep cost (goods not restocked)"
+    },
+    {
+      "id": "S38",
+      "step": "dashboard total-sales 0 EGP after full return",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S39",
+      "step": "dashboard gross-profit = 0 − 80×50 = −4000",
+      "expected": -4000,
+      "actual": -4000,
+      "pass": true
+    },
+    {
+      "id": "S40",
+      "step": "profit-reports-hub totals",
+      "expected": "(info)",
+      "actual": "{\"gross\":500,\"discounts\":30,\"invoiceNet\":470,\"returns\":470,\"netSales\":0,\"invoiceCount\":1,\"returnDocCount\":2,\"customerCount\":1,\"itemCount\":2,\"unitsSold\":14,\"unitsReturned\":14,\"netUnits\":0,\"cogs\":80,\"grossProfit\":-80,\"grossMarginPct\":null,\"markupPct\":-100,\"costIncomplete\":false,\"costedNetSales\":0,\"costedCogs\":80,\"costedProfit\":-80,\"costedMarginPct\":null,\"coveragePct\":0,\"uncostedLines\":0,\"uncostedItems\":0,\"lossLines\":0,\"discountPct\":6,\"returnRatePct\":100}",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S41",
+      "step": "profit hub revenue (net) 0",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S42",
+      "step": "profit hub grossProfit −80",
+      "expected": -80,
+      "actual": -80,
+      "pass": true
+    },
+    {
+      "id": "S43",
+      "step": "EGP return credit in EGP 1500",
+      "expected": "1500 EGP",
+      "actual": "1500 EGP",
+      "pass": true
+    },
+    {
+      "id": "S44",
+      "step": "EGP statement closing 1500 (USD credit −100 not netted)",
+      "expected": 1500,
+      "actual": 1500,
+      "pass": true
+    },
+    {
+      "id": "S45",
+      "step": "USD statement still −100",
+      "expected": -100,
+      "actual": -100,
+      "pass": true
+    },
+    {
+      "id": "S46",
+      "step": "AR summary outstanding EGP 1500 / USD 0",
+      "expected": "1500/0",
+      "actual": "1500/0",
+      "pass": true
+    },
+    {
+      "id": "S47",
+      "step": "AR summary blended outstanding field (UI uses split fields)",
+      "expected": "(info)",
+      "actual": 1500,
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S48",
+      "step": "cash sale settled: cashbox USD +100",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "id": "S49",
+      "step": "cash-sale return: L restocked (6-2+1 = 5)",
+      "expected": 5,
+      "actual": 5,
+      "pass": true
+    },
+    {
+      "id": "S50",
+      "step": "cash-sale return credit 50 USD recorded",
+      "expected": 50,
+      "actual": 50,
+      "pass": true
+    },
+    {
+      "id": "S51",
+      "step": "cash-sale return: cash refunded from cashbox (or credit note per policy)",
+      "expected": "refund or explicit credit policy",
+      "actual": "cashbox USD unchanged 200; customer USD credit 150",
+      "pass": false,
+      "note": "BLOCKED CD-05 | no customer-refund voucher; cash-refund policy pending CD-05"
+    },
+    {
+      "id": "S52",
+      "step": "statement USD closing -150 (prior -100 credit + 50 return credit on a paid cash sale)",
+      "expected": -150,
+      "actual": -150,
+      "pass": true
+    },
+    {
+      "id": "S53",
+      "step": "damaged return goes to quarantine / damaged stock",
+      "expected": "damaged stock handling per policy",
+      "actual": "L damaged units not restocked; no quarantine location",
+      "pass": false,
+      "note": "BLOCKED CD-06 | damaged/quarantine returns pending CD-06"
+    },
+    {
+      "id": "S54",
+      "step": "returns hub: posted units 16 / restocked 12 / not restocked 4",
+      "expected": "16/12/4",
+      "actual": "16/12/4",
+      "pass": true
+    },
+    {
+      "id": "S55",
+      "step": "returns hub: credit USD 520 / EGP 1500",
+      "expected": "520/1500",
+      "actual": "520/1500",
+      "pass": true
+    },
+    {
+      "id": "S56",
+      "step": "returns hub: creditUsd equivalent 520 + 1500/50 = 550",
+      "expected": 550,
+      "actual": 550,
+      "pass": true
+    },
+    {
+      "id": "S57",
+      "step": "returns hub: cancelled drafts 1",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    }
+  ]
+}

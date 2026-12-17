@@ -1,0 +1,7 @@
+{"store":"supplier-audit","originalInKey":false,"quarantined":1,"preserved":true,"saveError":null,"after":"{\"version\":1,\"events\":[{\"id\":\"saud-cd337902b471\",\"at\":\"2026-12-12T10:05:05.504Z\",\"actor\":\"user-ahmed"}
+{"store":"fiscal-close","originalInKey":false,"quarantined":1,"preserved":true,"saveError":null,"after":"{\"version\":1,\"records\":[{\"id\":\"fyc-0001\",\"fiscalYearId\":\"fy-0001\",\"fiscalYearCode\":\"FY-P\",\"closingDa"}
+{"store":"partners-meta","originalInKey":false,"quarantined":0,"preserved":false,"saveError":null,"after":"{\"ownershipMethod\":\"capital_pro_rata\",\"version\":1}"}
+{"store":"partner-contributions","originalInKey":false,"quarantined":0,"preserved":false,"saveError":null,"after":"{\"version\":1,\"records\":[{\"id\":\"pct-0001\",\"partnerId\":\"ptr-0001\",\"amount\":100,\"currency\":\"EGP\",\"contr"}
+{"store":"tx-feedback","originalInKey":false,"quarantined":0,"preserved":false,"saveError":null,"after":"{\"version\":1,\"items\":[{\"tone\":\"info\",\"titleEn\":\"t\",\"titleAr\":\"t\",\"id\":\"70d659e8-93a0-4c36-a4ee-6b8c3"}
+{"approvalsMutators":["createAnnexExampleRules","createApprovalRequest","createApprovalRule","requestsForRule","requestsInPeriod","submitDraftRequest"]}
+{"store":"approval-requests","originalInKey":false,"quarantined":0,"preserved":false,"saveError":null,"after":"{\"version\":1,\"records\":[{\"id\":\"arq-0001\",\"ruleId\":null,\"operationType\":\"price_change\",\"entityType\":\""}

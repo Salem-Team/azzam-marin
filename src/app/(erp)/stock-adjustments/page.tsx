@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { StockAdjustmentsDirectory } from "@/components/inventory/stock-adjustments-directory";
+import { StockAdjustmentsHub } from "@/components/stock-adjustments/stock-adjustments-hub";
 import { PageFrame, PageSurface } from "@/components/layout/page-frame";
 
 function Fallback() {
@@ -20,7 +20,7 @@ function Fallback() {
 export default function StockAdjustmentsPage() {
   return (
     <Suspense fallback={<Fallback />}>
-      <StockAdjustmentsDirectory />
+      <StockAdjustmentsHub />
     </Suspense>
   );
 }

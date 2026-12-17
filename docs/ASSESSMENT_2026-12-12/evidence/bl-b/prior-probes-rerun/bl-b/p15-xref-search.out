@@ -1,0 +1,17 @@
+spare 6LY2-12345 xref 'YF-6LY2-OF' (not PN/OEM/code) -> topbar hits: [] expected ITM-6LY2-OF
+spare 6LY2-12345 xref 'FLT-6LY' (not PN/OEM/code) -> topbar hits: [] expected ITM-6LY2-OF
+spare 6LY2-12345 xref 'YF-6LY2-OF' (not PN/OEM/code) -> topbar hits: [] expected ITM-6LY2-OF
+spare 6LY2-12345 xref 'FLT-6LY' (not PN/OEM/code) -> topbar hits: [] expected ITM-6LY2-OF
+spare 8M-45678 xref 'MRC-8M-AF' (not PN/OEM/code) -> topbar hits: [] expected ITM-8M-AF
+spare 8M-45678 xref 'MRC-8M-AF' (not PN/OEM/code) -> topbar hits: [] expected ITM-8M-AF
+spare 876543-21 xref '18-7789' (not PN/OEM/code) -> topbar hits: [ 'ITM-SIE-TB' ] expected ITM-IMP-IP
+spare 876543-21 xref 'VP-D4-IMP' (not PN/OEM/code) -> topbar hits: [] expected ITM-IMP-IP
+spare 876543-21 xref '18-7789' (not PN/OEM/code) -> topbar hits: [ 'ITM-SIE-TB' ] expected ITM-IMP-IP
+spare 876543-21 xref 'VP-D4-IMP' (not PN/OEM/code) -> topbar hits: [] expected ITM-IMP-IP
+spare REC-358907 xref 'REC-ALT-12V' (not PN/OEM/code) -> topbar hits: [] expected ITM-REC-ALT
+spare REC-358907 xref 'REC-ALT-12V' (not PN/OEM/code) -> topbar hits: [] expected ITM-REC-ALT
+spare 18-7789 xref '876543-21' (not PN/OEM/code) -> topbar hits: [ 'ITM-IMP-IP' ] expected ITM-SIE-TB
+spare 18-7789 xref '876543-21' (not PN/OEM/code) -> topbar hits: [ 'ITM-IMP-IP' ] expected ITM-SIE-TB
+spare CAT-1R0750 xref 'FLT-CAT' (not PN/OEM/code) -> topbar hits: [] expected ITM-CAT-FF
+spare CAT-1R0750 xref 'FLT-CAT' (not PN/OEM/code) -> topbar hits: [] expected ITM-CAT-FF
+alt link A->B: on A [{"partId":"sp-006","relationshipType":"alternative","degree":"exact","notes":""},{"partId":"sp-002","relationshipType":"alternative","degree":"exact","notes":""}] | on B []

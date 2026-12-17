@@ -184,7 +184,7 @@ export function buildDashboardShipmentSeed(): ImportShipmentRecord[] {
           itemId: "item-sp-001",
           quantity: 20,
           unitCost: 40,
-          allocatedUnitCost: null,
+          currency: "USD" as const, allocatedUnitCost: null,
           weightKg: 120,
         },
       ],

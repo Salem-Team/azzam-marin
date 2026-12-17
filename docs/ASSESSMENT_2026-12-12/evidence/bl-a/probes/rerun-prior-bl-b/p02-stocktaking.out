@@ -1,0 +1,5 @@
+live after sale: 90
+CASE1 approved variance (physical - snapshot) = 0 | posted adjustmentQty = 0 | final live = 90 (expected 90 per RT-19: sale after count not undone)
+CASE2 line baseline unavailable systemQty null
+  count 7 accepted
+  session status applied line applyStatus skipped unavailable-baseline physical 7 stock now 0

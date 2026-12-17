@@ -1,0 +1,15 @@
+
+/private/tmp/claude-501/s/427329593722/scratchpad/head/src/components/cross-reference/cross-reference-directory.tsx
+  233:9  warning  'filterSelectClass' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/claude-501/s/427329593722/scratchpad/head/src/components/finance/receipts-payments-directory.tsx
+  224:9  warning  The 'allocatableSales' conditional could make the dependencies of useMemo Hook (at line 497) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'allocatableSales' in its own useMemo() Hook          react-hooks/exhaustive-deps
+  230:9  warning  The 'allocatablePurchases' conditional could make the dependencies of useMemo Hook (at line 506) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'allocatablePurchases' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+/private/tmp/claude-501/s/427329593722/scratchpad/head/src/components/pricing/bulk-price-updates-directory.tsx
+  31:9  warning  'searchPh' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  32:9  warning  'emptyPh' is assigned a value but never used   @typescript-eslint/no-unused-vars
+
+✖ 5 problems (0 errors, 5 warnings)
+
+EXIT 0

@@ -1,7 +1,6 @@
-"use client";
+import { LowStockHub } from "@/components/low-stock/low-stock-hub";
 
-import { LowStockDirectory } from "@/components/inventory/low-stock-directory";
-
+/** `/low-stock` — dashboard-style low-stock report (Annex 01 §5). */
 export default function LowStockPage() {
-  return <LowStockDirectory />;
+  return <LowStockHub />;
 }

@@ -13,6 +13,7 @@ import {
   importShipmentsHref,
   itemDetailsHref,
   purchaseOrderDetailsHref,
+  purchaseReturnDetailsHref,
   salesInvoicesHref,
   salesReturnsHref,
   stockTransfersListHref,
@@ -75,6 +76,7 @@ export interface RelatedDocumentLink {
     | "import-shipment"
     | "sales-invoice"
     | "sales-return"
+    | "purchase-return"
     | "transfer"
     | "adjustment"
     | "opening"
@@ -145,6 +147,15 @@ export function resolveMovementDocumentLink(
       href: salesReturnsHref({ highlight: id }),
       labelEn: "Sales return",
       labelAr: "مرتجع بيع",
+    };
+  }
+  if (type === "purchase-return" || type === "purchase-return-void") {
+    return {
+      kind: "purchase-return",
+      id,
+      href: purchaseReturnDetailsHref(id),
+      labelEn: "Purchase return",
+      labelAr: "مرتجع مشتريات",
     };
   }
   if (
@@ -527,8 +538,17 @@ export function buildLineReconciliationBreakdown(
     physicalQty: physical,
     liveQty,
     expectedLiveQty: recon.expectedLiveQty,
+    // Variance at the count (AM-32): physical − snapshot, posted on top of the
+    // reconciled later movements.
+    // Once posted, report what was posted (D7): later movements break the
+    // snapshot→live reconciliation, but they do not change the posted figure.
     finalAdjustmentQty:
-      physical == null || !recon.ok ? null : physical - liveQty,
+      (line.applyStatus === "applied" || line.applyStatus === "skipped") &&
+      line.applyAdjustmentQty != null
+        ? line.applyAdjustmentQty
+        : physical == null || !recon.ok
+          ? null
+          : physical - line.systemQty,
     recon,
     movementRows,
   };

@@ -1,5 +1,11 @@
-import { PriceHistoryDirectory } from "@/components/pricing/price-history-directory";
+import { Suspense } from "react";
+
+import { PriceHistoryHub } from "@/components/pricing/price-history/price-history-hub";
 
 export default function PriceHistoryPage() {
-  return <PriceHistoryDirectory />;
+  return (
+    <Suspense fallback={null}>
+      <PriceHistoryHub />
+    </Suspense>
+  );
 }

@@ -1,0 +1,258 @@
+{
+  "name": "J6",
+  "passed": 30,
+  "total": 32,
+  "blocked": 1,
+  "results": [
+    {
+      "id": "S1",
+      "step": "shipment created in_transit, goods value 2000",
+      "expected": "in_transit",
+      "actual": "in_transit",
+      "pass": true
+    },
+    {
+      "id": "S2",
+      "step": "PO-linked shipment cannot post stock directly",
+      "expected": "throw use-goods-receipt",
+      "actual": "throw use-goods-receipt",
+      "pass": true
+    },
+    {
+      "id": "S3",
+      "step": "GR posts stock X 100 / Y 20",
+      "expected": "100/20",
+      "actual": "100/20",
+      "pass": true
+    },
+    {
+      "id": "S4",
+      "step": "shipment arrived after full GR",
+      "expected": "arrived",
+      "actual": "arrived",
+      "pass": true
+    },
+    {
+      "id": "S5",
+      "step": "cancel shipment after receipt refused",
+      "expected": "throw any",
+      "actual": "throw cancel-after-receipt",
+      "pass": true
+    },
+    {
+      "id": "S6",
+      "step": "EGP charge without FX refused",
+      "expected": "throw missing-fx",
+      "actual": "throw missing-fx",
+      "pass": true
+    },
+    {
+      "id": "S7",
+      "step": "worksheet total charges 300 + 10000/50 + 100 = 600 USD",
+      "expected": 600,
+      "actual": 600,
+      "pass": true
+    },
+    {
+      "id": "S8",
+      "step": "preview X share 407.5758",
+      "expected": 407.5758,
+      "actual": 407.5758,
+      "pass": true
+    },
+    {
+      "id": "S9",
+      "step": "preview Y share 192.4242",
+      "expected": 192.4242,
+      "actual": 192.4242,
+      "pass": true
+    },
+    {
+      "id": "S10",
+      "step": "preview total allocated = charges 600",
+      "expected": 600,
+      "actual": 600,
+      "pass": true
+    },
+    {
+      "id": "S11",
+      "step": "preview landed unit X 10 + 4.07576 = 14.0758",
+      "expected": 14.0758,
+      "actual": 14.0758,
+      "pass": true
+    },
+    {
+      "id": "S12",
+      "step": "preview landed unit Y 50 + 9.62121 = 59.6212",
+      "expected": 59.6212,
+      "actual": 59.6212,
+      "pass": true
+    },
+    {
+      "id": "S13",
+      "step": "preview does not touch catalog (lastLanded null)",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "id": "S14",
+      "step": "manual method unbalanced refused",
+      "expected": "throw unbalanced-manual",
+      "actual": "throw unbalanced-manual",
+      "pass": true
+    },
+    {
+      "id": "S15",
+      "step": "submitted -> pending_review",
+      "expected": "pending_review",
+      "actual": "pending_review",
+      "pass": true
+    },
+    {
+      "id": "S16",
+      "step": "return without note refused",
+      "expected": "throw note-required",
+      "actual": "throw note-required",
+      "pass": true
+    },
+    {
+      "id": "S17",
+      "step": "returned -> draft again (not allocated)",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "S18",
+      "step": "approved: allocatedAt + catalogCostAppliedAt set",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "S19",
+      "step": "allocation record keeps totals 600/600",
+      "expected": "600/600",
+      "actual": "600/600",
+      "pass": true
+    },
+    {
+      "id": "S20",
+      "step": "history keeps events (created/submitted/returned/approved/catalog_applied)",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "S21",
+      "step": "shipment lines carry allocatedUnitCost X 14.0758 / Y 59.6212",
+      "expected": "14.0758/59.6212",
+      "actual": "14.0758/59.6212",
+      "pass": true
+    },
+    {
+      "id": "S22",
+      "step": "item final cost updated: lastLandedCostUsd X 14.0758 / Y 59.6212",
+      "expected": "14.0758/59.6212",
+      "actual": "14.0758/59.6212",
+      "pass": true
+    },
+    {
+      "id": "S23",
+      "step": "catalog costUsd after landed cost (unchanged by design)",
+      "expected": "(info)",
+      "actual": "X 10 / Y 50",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S24",
+      "step": "re-approve idempotent (single price-history landed entry per item)",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "id": "S25",
+      "step": "edit after allocation refused",
+      "expected": "throw already-allocated",
+      "actual": "throw already-allocated",
+      "pass": true
+    },
+    {
+      "id": "S26",
+      "step": "delete allocated worksheet refused",
+      "expected": "throw already-allocated",
+      "actual": "throw already-allocated",
+      "pass": true
+    },
+    {
+      "id": "S27",
+      "step": "allocation creates no stock movement (X 100)",
+      "expected": 100,
+      "actual": 100,
+      "pass": true
+    },
+    {
+      "id": "S28",
+      "step": "sales report COGS uses landed 10 x 14.0758 = 140.76",
+      "expected": 140.76,
+      "actual": 140.76,
+      "pass": true
+    },
+    {
+      "id": "S29",
+      "step": "profit hub gross profit 200 - 140.76 = 59.24",
+      "expected": 59.24,
+      "actual": 59.24,
+      "pass": true
+    },
+    {
+      "id": "S30",
+      "step": "inventory value report (catalog cost): X 90x10 + Y 20x50",
+      "expected": "(info)",
+      "actual": 1900,
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S31",
+      "step": "inventory valuation reflects final landed cost (90x14.0758 + 20x59.6212 = 2459.24)",
+      "expected": 2459.24,
+      "actual": 1900,
+      "pass": false,
+      "note": "BLOCKED CD-02 / DEC-TA2-COST-01 | valuation basis (last landed / WAC / FIFO) undecided"
+    },
+    {
+      "id": "S32",
+      "step": "valuation and COGS use the same unit cost for X (basis-independent consistency)",
+      "expected": "same",
+      "actual": "COGS 14.0758 vs valuation 10",
+      "pass": false,
+      "note": "profit modules use resolveUnitCostEstimate (landed first); inventory-reports buildInventoryValueReport, inventory-reports-hub unitValueFor, dashboard inventory-value and fiscal-close snapshot use catalog costUsd"
+    },
+    {
+      "id": "S33",
+      "step": "dashboard gross profit (EGP) = 59.24 x 50 = 2962",
+      "expected": 2962,
+      "actual": 2962,
+      "pass": true
+    },
+    {
+      "id": "S34",
+      "step": "import-costs hub: charges 600, landed total 2600, uplift 30%",
+      "expected": "600/2600/30",
+      "actual": "600/2600/30",
+      "pass": true
+    },
+    {
+      "id": "S35",
+      "step": "[store] approving a never-submitted (draft) worksheet refused (UI shows Approve only in pending_review)",
+      "expected": "refused",
+      "actual": "approved; Y lastLanded now 60",
+      "pass": false,
+      "note": "import-costs-store approveImportCostAllocation/allocateImportCosts do not check submittedAt"
+    }
+  ]
+}

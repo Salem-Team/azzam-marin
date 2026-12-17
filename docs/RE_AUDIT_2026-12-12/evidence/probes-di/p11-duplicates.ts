@@ -1,0 +1,25 @@
+// Duplicate-record guards on master data (store level).
+import "@/lib/test-support/install-local-storage";
+import { EMPTY_SUPPLIER_FORM } from "@/lib/suppliers/supplier-validation";
+import { createSupplier } from "@/lib/suppliers-store";
+import { createWarehouse, EMPTY_WAREHOUSE_FORM } from "@/lib/warehouses-store";
+import { createCustomer, EMPTY_CUSTOMER_FORM } from "@/lib/customers-store";
+import { createSparePart } from "@/lib/spare-parts-store";
+import { EMPTY_SPARE_FORM } from "@/lib/spare-parts/spare-part-validation";
+import { EMPTY_ITEM_FORM } from "@/lib/items/item-validation";
+import { createItem } from "@/lib/items-store";
+const tryIt = (f: () => unknown) => { try { f(); return "ACCEPTED"; } catch (e) { return "rejected:" + (e as Error).message; } };
+const out: Record<string, string> = {};
+createSupplier({ ...EMPTY_SUPPLIER_FORM, code: "SUP-DUP", nameEn: "Dup A", nameAr: "أ", countryCode: "EG", category: "engines" } as never);
+out.supplierDuplicateCode = tryIt(() => createSupplier({ ...EMPTY_SUPPLIER_FORM, code: "sup-dup", nameEn: "Dup B", nameAr: "ب", countryCode: "EG", category: "engines" } as never));
+out.supplierDuplicateName = tryIt(() => createSupplier({ ...EMPTY_SUPPLIER_FORM, code: "SUP-DUP2", nameEn: "Dup A", nameAr: "أ", countryCode: "EG", category: "engines" } as never));
+createWarehouse({ ...EMPTY_WAREHOUSE_FORM, code: "WH-DUP", nameEn: "W1", nameAr: "م" });
+out.warehouseDuplicateCode = tryIt(() => createWarehouse({ ...EMPTY_WAREHOUSE_FORM, code: "wh-dup", nameEn: "W2", nameAr: "م٢" }));
+createCustomer({ ...EMPTY_CUSTOMER_FORM, code: "CUS-DUP", nameEn: "C1", nameAr: "ع" } as never);
+out.customerDuplicateCode = tryIt(() => createCustomer({ ...EMPTY_CUSTOMER_FORM, code: "cus-dup", nameEn: "C2", nameAr: "ع٢" } as never));
+const spf = { ...EMPTY_SPARE_FORM, nameEn: "S", nameAr: "ق", partNumber: "PN-DUP-1", manufacturer: "Yanmar", unitOfMeasure: "PCS" } as never;
+createSparePart(spf);
+out.spareDuplicatePartNumberSameMfr = tryIt(() => createSparePart(spf));
+createItem({ ...EMPTY_ITEM_FORM, itemCode: "ITM-DUPX", nameEn: "I", nameAr: "ص", unitOfMeasure: "PCS" });
+out.itemDuplicateCodeCaseInsensitive = tryIt(() => createItem({ ...EMPTY_ITEM_FORM, itemCode: "itm-dupx", nameEn: "I2", nameAr: "ص٢", unitOfMeasure: "PCS" }));
+console.log(JSON.stringify(out, null, 1));

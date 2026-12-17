@@ -9,11 +9,13 @@ import {
   saveJsonRecords,
 } from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
+import { isOfflineInstall } from "@/lib/offline-seed";
 import type {
   DocumentNumberKind,
   DocumentNumberingSettings,
   DocumentSequenceConfig,
 } from "@/types/settings";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:settings:document-numbering:v1";
 
@@ -81,6 +83,10 @@ export function hydrateDocumentNumbering(): void {
   if (hydrated) return;
   const stored = loadJsonRecords(STORAGE_KEY, isSettings, normalize);
   if (stored?.[0]) numbering = stored[0];
+  // EQ-11: the defaults continue the demo documents; a real (offline) workspace starts at 1.
+  else if (isOfflineInstall()) {
+    numbering = { ...numbering, sequences: numbering.sequences.map((s) => ({ ...s, nextSequence: 1 })) };
+  }
   hydrated = true;
   emit();
 }
@@ -140,18 +146,34 @@ export function updateDocumentNumbering(
   sequences: DocumentSequenceConfig[],
 ): DocumentNumberingSettings {
   hydrateDocumentNumbering();
+  const before = numbering;
   numbering = normalize({
     sequences,
     updatedAt: nowIso(),
   });
   persist();
   emit();
+  const changed = numbering.sequences.filter((s) => {
+    const b = before.sequences.find((x) => x.kind === s.kind);
+    return !b || b.prefix !== s.prefix || b.nextSequence !== s.nextSequence || b.padLength !== s.padLength;
+  });
+  const snap = (list: readonly DocumentSequenceConfig[]) =>
+    JSON.stringify(
+      Object.fromEntries(
+        changed.map((c) => {
+          const s = list.find((x) => x.kind === c.kind);
+          return [c.kind, s ? `${s.prefix} · next ${s.nextSequence} · pad ${s.padLength}` : null];
+        }),
+      ),
+    );
   logClientActivity({
     entityType: "document_numbering",
-    entityId: "default",
+    entityId: changed.length === 1 ? changed[0]!.kind : "default",
     action: "update",
-    summaryEn: "Updated document numbering prefixes and sequences",
-    summaryAr: "تحديث بادئات وسلاسل ترقيم المستندات",
+    summaryEn: `Updated document numbering${changed.length ? ` (${changed.map((c) => c.kind).join(", ")})` : ""}`,
+    summaryAr: `تحديث ترقيم المستندات${changed.length ? ` (${changed.map((c) => c.kind).join("، ")})` : ""}`,
+    detailBefore: changed.length ? snap(before.sequences) : null,
+    detailAfter: changed.length ? snap(numbering.sequences) : null,
   });
   return numbering;
 }
@@ -165,3 +187,14 @@ export function __resetDocumentNumberingForTests(): void {
   getBrowserLocalStorage()?.removeItem(STORAGE_KEY);
   emit();
 }
+
+/** AM-52: a rolled-back posting must not keep an advanced sequence in memory. */
+registerStorageReloader(STORAGE_KEY, () => {
+  const stored = loadJsonRecords(STORAGE_KEY, isSettings, normalize);
+  numbering = stored?.[0] ?? {
+    sequences: DEFAULT_SEQUENCES.map((s) => ({ ...s })),
+    updatedAt: "1970-01-01T00:00:00.000Z",
+  };
+  hydrated = true;
+  emit();
+});

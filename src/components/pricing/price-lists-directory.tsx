@@ -38,7 +38,7 @@ const EMPTY_LIST: PriceListFormValues = {
   code: "",
   nameEn: "",
   nameAr: "",
-  currency: "USD",
+  currency: "EGP",
   status: "active",
 };
 
@@ -57,7 +57,7 @@ function PriceListsInner() {
   const [priceListId, setPriceListId] = useState("");
   const [itemId, setItemId] = useState("");
   const [price, setPrice] = useState("");
-  const [currency, setCurrency] = useState<PricingCurrency>("USD");
+  const [currency, setCurrency] = useState<PricingCurrency>("EGP");
   const [effectiveFrom, setEffectiveFrom] = useState(todayIsoDate());
   const [effectiveTo, setEffectiveTo] = useState("");
   const [importNote, setImportNote] = useState(false);
@@ -85,7 +85,7 @@ function PriceListsInner() {
         id: c.id,
         label: `${c.itemCode} — ${locale === "ar" ? c.nameAr : c.nameEn}`,
         secondary: c.itemCode,
-        keywords: [c.itemCode, c.nameEn, c.nameAr].join(" "),
+        keywords: [c.itemCode, c.nameEn, c.nameAr, c.barcode ?? ""].join(" "),
       })),
     [catalog, locale],
   );

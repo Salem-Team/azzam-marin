@@ -1,5 +1,6 @@
 "use client";
 
+import { nextYearSequenceNumber } from "@/lib/document-sequence";
 import { useSyncExternalStore } from "react";
 
 import {
@@ -20,6 +21,7 @@ import {
   createReceiptPayment,
   getReceiptPaymentById,
   postReceiptPayment,
+  __discardUnpostedSettlementDraft,
   ReceiptPaymentError,
   voidReceiptPayment,
 } from "@/lib/receipts-payments-store";
@@ -29,6 +31,7 @@ import {
   linkPurchaseOrderToInvoice,
   outstandingQty,
   PurchaseOrderError,
+  syncDirectInvoiceCommitmentOrder,
 } from "@/lib/purchase-orders-store";
 import { announceEntityWrite } from "@/lib/cross-tab-sync";
 import {
@@ -45,6 +48,11 @@ import type {
   PurchaseInvoiceStatus,
   PurchasePaymentMethod,
 } from "@/types/purchase-invoice";
+import { registerStorageReloader, runStorageTransaction } from "@/lib/storage-transaction";
+// Cycle is safe: only called inside functions, never at module evaluation.
+import { postedPurchaseReturnsForInvoice } from "@/lib/purchase-returns-store";
+import { purchaseInvoiceApprovalAllowsPost } from "@/lib/purchase-invoice-approval";
+import { postedDiscountsForPurchaseInvoice } from "@/lib/settlement-discounts-store";
 
 export const PURCHASE_INVOICES_STORAGE_KEY =
   "azzam-marine:purchase-invoices:v1";
@@ -103,7 +111,7 @@ function normalize(raw: PurchaseInvoiceRecord): PurchaseInvoiceRecord {
     supplierInvoiceNumber: raw.supplierInvoiceNumber?.trim() ?? "",
     invoiceDate: raw.invoiceDate || todayIsoDate(),
     dueDate: raw.dueDate || todayIsoDate(),
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     status,
     warehouseId: raw.warehouseId?.trim() ?? "",
     origin,
@@ -113,9 +121,13 @@ function normalize(raw: PurchaseInvoiceRecord): PurchaseInvoiceRecord {
     cashboxId: raw.cashboxId?.trim() || null,
     bankAccountId: raw.bankAccountId?.trim() || null,
     settlementPaymentId: raw.settlementPaymentId?.trim() || null,
+    settlementAmount:
+      Number(raw.settlementAmount) > 0 ? Number(raw.settlementAmount) : null,
     outstandingAmount: Math.max(0, Number(raw.outstandingAmount) || 0),
     postedAt: raw.postedAt ?? null,
     voidedAt: raw.voidedAt ?? null,
+    revisionOf: raw.revisionOf ?? null,
+    revisedBy: raw.revisedBy ?? null,
     createdAt: raw.createdAt || nowIso(),
     updatedAt: raw.updatedAt || nowIso(),
   };
@@ -195,6 +207,36 @@ export function purchaseInvoiceLineTotal(line: PurchaseInvoiceLine): number {
 
 export function purchaseInvoiceTotal(invoice: PurchaseInvoiceRecord): number {
   return invoice.lines.reduce((sum, line) => sum + purchaseInvoiceLineTotal(line), 0);
+}
+
+/** Amount drawn from the treasury on post: the chosen partial amount, capped at the total. */
+export function purchaseInvoiceSettlementAmount(
+  invoice: PurchaseInvoiceRecord,
+): number {
+  const total = purchaseInvoiceTotal(invoice);
+  const chosen = Number(invoice.settlementAmount);
+  if (!Number.isFinite(chosen) || chosen <= 0) return total;
+  return Math.min(chosen, total);
+}
+
+/** Parse the form's payment amount. Empty → null (full total). Credit → null. */
+function parseSettlementAmount(
+  method: PurchasePaymentMethod,
+  raw: string | undefined,
+  lines: PurchaseInvoiceLine[],
+): number | null {
+  if (method === "credit") return null;
+  const text = raw?.trim() ?? "";
+  if (!text) return null;
+  const amount = Number(text);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new PurchaseInvoiceError("invalid-settlement-amount");
+  }
+  const total = lines.reduce((sum, line) => sum + purchaseInvoiceLineTotal(line), 0);
+  if (amount > total + 0.009) {
+    throw new PurchaseInvoiceError("settlement-exceeds-total");
+  }
+  return Math.abs(amount - total) < 0.009 ? null : amount;
 }
 
 function normalizePaymentMethod(value: unknown): PurchasePaymentMethod {
@@ -302,10 +344,7 @@ export class PurchaseInvoiceError extends Error {
 }
 
 function nextNumber(): string {
-  const year = new Date().getFullYear();
-  const seq =
-    invoices.filter((i) => i.number.includes(String(year))).length + 1;
-  return `PI-${year}-${String(seq).padStart(4, "0")}`;
+  return nextYearSequenceNumber("PI", invoices.map((i) => i.number));
 }
 
 function reservedQtyByItem(
@@ -453,7 +492,10 @@ export function createPurchaseInvoice(
   const lines = parseLines(values, undefined, {
     requireReceived: options?.requireReceived !== false,
   });
-  const currency = values.currency === "EGP" ? "EGP" : "USD";
+  const currency = values.currency === "USD" ? "USD" : "EGP";
+  // PO line prices are in the PO currency; billing them in another currency
+  // has no approved conversion rule (CR-FX-MULTI-01) — AM-42.
+  if (po.currency !== currency) throw new PurchaseInvoiceError("po-currency-mismatch");
   const treasury = bindTreasury({
     paymentMethod: values.paymentMethod,
     cashboxId: values.cashboxId,
@@ -483,6 +525,11 @@ export function createPurchaseInvoice(
     cashboxId: treasury.cashboxId,
     bankAccountId: treasury.bankAccountId,
     settlementPaymentId: null,
+    settlementAmount: parseSettlementAmount(
+      treasury.paymentMethod,
+      values.settlementAmount,
+      lines,
+    ),
     outstandingAmount: 0,
     postedAt: null,
     voidedAt: null,
@@ -593,7 +640,7 @@ export function convertPurchaseOrderToInvoice(
       supplierInvoiceNumber: options.supplierInvoiceNumber?.trim() || po.referenceNumber || "",
       invoiceDate: options.invoiceDate || todayIsoDate(),
       dueDate: options.dueDate || todayIsoDate(),
-      currency: po.currency === "EGP" ? "EGP" : "USD",
+      currency: po.currency === "USD" ? "USD" : "EGP",
       notes:
         options.notes?.trim() ||
         (po.notes?.trim()
@@ -630,101 +677,109 @@ export function convertPurchaseOrderToInvoice(
 export function createDirectPurchaseInvoice(
   values: DirectPurchaseInvoiceFormValues,
 ): PurchaseInvoiceRecord {
-  ensureHydrated();
-  const supplier = getSupplierById(values.supplierId);
-  if (!supplier) throw new PurchaseInvoiceError("unknown-supplier");
-  if (supplier.status !== "active") {
-    throw new PurchaseInvoiceError("inactive-supplier");
-  }
-  if (!values.warehouseId?.trim()) {
-    throw new PurchaseInvoiceError("warehouse-required");
-  }
-  const lines = parseDirectLines(values);
-  const currency = values.currency === "EGP" ? "EGP" : "USD";
-  const treasury = bindTreasury({
-    paymentMethod: values.paymentMethod,
-    cashboxId: values.cashboxId,
-    bankAccountId: values.bankAccountId,
-    currency,
-  });
-  const now = nowIso();
-  const invoiceId = generatePrefixedId(
-    "pi",
-    invoices.map((i) => i.id),
-  );
-  const invoiceNumber = nextNumber();
-
-  let commitment;
-  try {
-    commitment = createDirectInvoiceCommitmentOrder({
-      supplierId: values.supplierId.trim(),
-      orderDate: values.invoiceDate || todayIsoDate(),
-      expectedDeliveryDate: "",
-      currency: values.currency === "EGP" ? "EGP" : "USD",
-      notes: values.notes?.trim()
-        ? values.notes
-        : `Direct PI ${invoiceNumber}`,
-      warehouseId: values.warehouseId.trim(),
-      referenceNumber: values.supplierInvoiceNumber?.trim() || invoiceNumber,
-      linkedPurchaseInvoiceId: invoiceId,
-      lines: lines.map((l) => ({
-        itemId: l.itemId,
-        quantity: String(l.quantity),
-        unitPrice: String(l.unitPrice),
-      })),
-    });
-  } catch (e) {
-    if (e instanceof PurchaseOrderError) {
-      throw new PurchaseInvoiceError(e.code);
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const supplier = getSupplierById(values.supplierId);
+    if (!supplier) throw new PurchaseInvoiceError("unknown-supplier");
+    if (supplier.status !== "active") {
+      throw new PurchaseInvoiceError("inactive-supplier");
     }
-    throw e;
-  }
-
-  const record = normalize({
-    id: invoiceId,
-    number: invoiceNumber,
-    supplierId: values.supplierId.trim(),
-    purchaseOrderId: commitment.id,
-    goodsReceiptIds: [],
-    supplierInvoiceNumber: values.supplierInvoiceNumber,
-    invoiceDate: values.invoiceDate || todayIsoDate(),
-    dueDate: values.dueDate || todayIsoDate(),
-    currency,
-    status: "draft",
-    warehouseId: values.warehouseId.trim(),
-    origin: "direct",
-    notes: values.notes,
-    lines,
-    paymentMethod: treasury.paymentMethod,
-    cashboxId: treasury.cashboxId,
-    bankAccountId: treasury.bankAccountId,
-    settlementPaymentId: null,
-    outstandingAmount: 0,
-    postedAt: null,
-    voidedAt: null,
-    createdAt: now,
-    updatedAt: now,
-  });
-  invoices = [record, ...invoices];
-  persist();
-  try {
-    linkPurchaseOrderToInvoice(commitment.id, record.id);
-  } catch {
-    /* link is best-effort; invoice remains source for AP */
-  }
-  emit();
-  try {
-    logClientActivity({
-      entityType: "purchase-invoice",
-      entityId: record.id,
-      action: "create",
-      summaryEn: `Created direct purchase invoice ${record.number} (draft)${treasurySummaryEn(record)}`,
-      summaryAr: `إنشاء فاتورة شراء مباشرة ${record.number} (مسودة)${treasurySummaryAr(record)}`,
+    if (!values.warehouseId?.trim()) {
+      throw new PurchaseInvoiceError("warehouse-required");
+    }
+    const lines = parseDirectLines(values);
+    const currency = values.currency === "USD" ? "USD" : "EGP";
+    const treasury = bindTreasury({
+      paymentMethod: values.paymentMethod,
+      cashboxId: values.cashboxId,
+      bankAccountId: values.bankAccountId,
+      currency,
     });
-  } catch {
-    /* ignore */
-  }
-  return record;
+    const now = nowIso();
+    const invoiceId = generatePrefixedId(
+      "pi",
+      invoices.map((i) => i.id),
+    );
+    const invoiceNumber = nextNumber();
+  
+    let commitment;
+    try {
+      commitment = createDirectInvoiceCommitmentOrder({
+        supplierId: values.supplierId.trim(),
+        orderDate: values.invoiceDate || todayIsoDate(),
+        expectedDeliveryDate: "",
+        currency: values.currency === "USD" ? "USD" : "EGP",
+        notes: values.notes?.trim()
+          ? values.notes
+          : `Direct PI ${invoiceNumber}`,
+        warehouseId: values.warehouseId.trim(),
+        referenceNumber: values.supplierInvoiceNumber?.trim() || invoiceNumber,
+        linkedPurchaseInvoiceId: invoiceId,
+        lines: lines.map((l) => ({
+          itemId: l.itemId,
+          quantity: String(l.quantity),
+          unitPrice: String(l.unitPrice),
+        })),
+      });
+    } catch (e) {
+      if (e instanceof PurchaseOrderError) {
+        throw new PurchaseInvoiceError(e.code);
+      }
+      throw e;
+    }
+  
+    const record = normalize({
+      id: invoiceId,
+      number: invoiceNumber,
+      supplierId: values.supplierId.trim(),
+      purchaseOrderId: commitment.id,
+      goodsReceiptIds: [],
+      supplierInvoiceNumber: values.supplierInvoiceNumber,
+      invoiceDate: values.invoiceDate || todayIsoDate(),
+      dueDate: values.dueDate || todayIsoDate(),
+      currency,
+      status: "draft",
+      warehouseId: values.warehouseId.trim(),
+      origin: "direct",
+      notes: values.notes,
+      lines,
+      paymentMethod: treasury.paymentMethod,
+      cashboxId: treasury.cashboxId,
+      bankAccountId: treasury.bankAccountId,
+      settlementPaymentId: null,
+      settlementAmount: parseSettlementAmount(
+        treasury.paymentMethod,
+        values.settlementAmount,
+        lines,
+      ),
+      outstandingAmount: 0,
+      postedAt: null,
+      voidedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    invoices = [record, ...invoices];
+    persist();
+    try {
+      linkPurchaseOrderToInvoice(commitment.id, record.id);
+    } catch {
+      /* link is best-effort; invoice remains source for AP */
+    }
+    emit();
+    try {
+      logClientActivity({
+        entityType: "purchase-invoice",
+        entityId: record.id,
+        action: "create",
+        summaryEn: `Created direct purchase invoice ${record.number} (draft)${treasurySummaryEn(record)}`,
+        summaryAr: `إنشاء فاتورة شراء مباشرة ${record.number} (مسودة)${treasurySummaryAr(record)}`,
+      });
+    } catch {
+      /* ignore */
+    }
+    return record;
+  });
 }
 
 /** Remaining receivable qty on the linked commitment PO (sum of outstanding lines). */
@@ -772,7 +827,10 @@ export function updatePurchaseInvoiceDraft(
   const lines = parseLines(values, existing.id, {
     requireReceived: existing.origin !== "direct",
   });
-  const currency = values.currency === "EGP" ? "EGP" : "USD";
+  const currency = values.currency === "USD" ? "USD" : "EGP";
+  if (existing.origin !== "direct" && po.currency !== currency) {
+    throw new PurchaseInvoiceError("po-currency-mismatch"); // AM-42
+  }
   const treasury = bindTreasury({
     paymentMethod: values.paymentMethod ?? existing.paymentMethod,
     cashboxId: values.cashboxId ?? existing.cashboxId ?? "",
@@ -795,11 +853,115 @@ export function updatePurchaseInvoiceDraft(
     paymentMethod: treasury.paymentMethod,
     cashboxId: treasury.cashboxId,
     bankAccountId: treasury.bankAccountId,
+    settlementAmount:
+      values.settlementAmount !== undefined
+        ? parseSettlementAmount(
+            treasury.paymentMethod,
+            values.settlementAmount,
+            lines,
+          )
+        : treasury.paymentMethod === "credit"
+          ? null
+          : existing.settlementAmount ?? null,
     updatedAt: nowIso(),
   });
   invoices = invoices.map((i) => (i.id === existing.id ? next : i));
   persist();
   emit();
+  logDraftUpdate(next);
+  return next;
+}
+
+function logDraftUpdate(invoice: PurchaseInvoiceRecord) {
+  try {
+    logClientActivity({
+      entityType: "purchase-invoice",
+      entityId: invoice.id,
+      action: "update",
+      summaryEn: `Updated draft purchase invoice ${invoice.number}${treasurySummaryEn(invoice)}`,
+      summaryAr: `تعديل مسودة فاتورة شراء ${invoice.number}${treasurySummaryAr(invoice)}`,
+    });
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Edit a direct draft invoice: header, payment / treasury and free lines.
+ * The backing commitment PO is synced first (receipt-safe); stock and AP are
+ * untouched because drafts do not post.
+ */
+export function updateDirectPurchaseInvoiceDraft(
+  id: string,
+  values: DirectPurchaseInvoiceFormValues,
+): PurchaseInvoiceRecord {
+  ensureHydrated();
+  const existing = getPurchaseInvoiceById(id);
+  if (!existing) throw new PurchaseInvoiceError("not-found");
+  if (existing.status !== "draft") throw new PurchaseInvoiceError("not-draft");
+  if (existing.origin !== "direct") throw new PurchaseInvoiceError("not-direct");
+  const supplier = getSupplierById(values.supplierId);
+  if (!supplier) throw new PurchaseInvoiceError("unknown-supplier");
+  if (supplier.status !== "active" && supplier.id !== existing.supplierId) {
+    throw new PurchaseInvoiceError("inactive-supplier");
+  }
+  if (!values.warehouseId?.trim()) {
+    throw new PurchaseInvoiceError("warehouse-required");
+  }
+  const lines = parseDirectLines(values);
+  const currency = values.currency === "USD" ? "USD" : "EGP";
+  const treasury = bindTreasury({
+    paymentMethod: values.paymentMethod,
+    cashboxId: values.cashboxId,
+    bankAccountId: values.bankAccountId,
+    currency,
+  });
+  const settlementAmount = parseSettlementAmount(
+    treasury.paymentMethod,
+    values.settlementAmount,
+    lines,
+  );
+  const invoiceDate = values.invoiceDate || existing.invoiceDate;
+
+  try {
+    syncDirectInvoiceCommitmentOrder(existing.purchaseOrderId, {
+      supplierId: values.supplierId.trim(),
+      orderDate: invoiceDate,
+      currency,
+      warehouseId: values.warehouseId.trim(),
+      referenceNumber: values.supplierInvoiceNumber?.trim() || existing.number,
+      notes: values.notes?.trim() ? values.notes : `Direct PI ${existing.number}`,
+      lines: lines.map((l) => ({
+        itemId: l.itemId,
+        quantity: String(l.quantity),
+        unitPrice: String(l.unitPrice),
+      })),
+    });
+  } catch (e) {
+    if (e instanceof PurchaseOrderError) throw new PurchaseInvoiceError(e.code);
+    throw e;
+  }
+
+  const next = normalize({
+    ...existing,
+    supplierId: values.supplierId.trim(),
+    supplierInvoiceNumber: values.supplierInvoiceNumber,
+    invoiceDate,
+    dueDate: values.dueDate || existing.dueDate,
+    currency,
+    warehouseId: values.warehouseId.trim(),
+    notes: values.notes,
+    lines,
+    paymentMethod: treasury.paymentMethod,
+    cashboxId: treasury.cashboxId,
+    bankAccountId: treasury.bankAccountId,
+    settlementAmount,
+    updatedAt: nowIso(),
+  });
+  invoices = invoices.map((i) => (i.id === existing.id ? next : i));
+  persist();
+  emit();
+  logDraftUpdate(next);
   return next;
 }
 
@@ -847,7 +1009,7 @@ function settlePostedPurchaseInvoice(invoice: PurchaseInvoiceRecord): string | n
           cashboxId: invoice.cashboxId ?? "",
           bankAccountId: "",
         };
-  const total = purchaseInvoiceTotal(invoice);
+  const amount = purchaseInvoiceSettlementAmount(invoice);
   let draftId: string | null = null;
   try {
     const draft = createReceiptPayment({
@@ -857,18 +1019,19 @@ function settlePostedPurchaseInvoice(invoice: PurchaseInvoiceRecord): string | n
       funding: funding.funding,
       cashboxId: funding.cashboxId,
       bankAccountId: funding.bankAccountId,
-      amount: String(total),
+      amount: String(amount),
       currency: invoice.currency,
       documentDate: invoice.invoiceDate,
       notes: `Settlement for purchase invoice ${invoice.number}`,
       purchaseInvoiceId: invoice.id,
-    });
+    }, { invoiceSettlement: true });
     draftId = draft.id;
-    postReceiptPayment(draft.id);
+    postReceiptPayment(draft.id, { invoiceSettlement: true });
     return draft.id;
   } catch (err) {
     if (draftId) {
       const leftover = getReceiptPaymentById(draftId);
+      if (leftover?.status === "draft") __discardUnpostedSettlementDraft(draftId);
       if (leftover?.status === "posted") {
         try {
           voidReceiptPayment(draftId);
@@ -900,124 +1063,183 @@ function settlePostedPurchaseInvoice(invoice: PurchaseInvoiceRecord): string | n
  * Does not create stock movements. Idempotent when already posted.
  */
 export function postPurchaseInvoice(id: string): PurchaseInvoiceRecord {
-  ensureHydrated();
-  const existing = getPurchaseInvoiceById(id);
-  if (!existing) throw new PurchaseInvoiceError("not-found");
-  if (existing.status === "void") throw new PurchaseInvoiceError("voided");
-
-  const needsSettlement = existing.paymentMethod !== "credit";
-  if (
-    existing.status === "posted" &&
-    needsSettlement &&
-    !existing.settlementPaymentId
-  ) {
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = getPurchaseInvoiceById(id);
+    if (!existing) throw new PurchaseInvoiceError("not-found");
+    if (existing.status === "void") throw new PurchaseInvoiceError("voided");
+  
+    const needsSettlement = existing.paymentMethod !== "credit";
+    if (
+      existing.status === "posted" &&
+      needsSettlement &&
+      !existing.settlementPaymentId
+    ) {
+      assertImmediateFunds(existing, purchaseInvoiceSettlementAmount(existing));
+      const settlementPaymentId = settlePostedPurchaseInvoice(existing);
+      const resumed = normalize({
+        ...getPurchaseInvoiceById(existing.id)!,
+        settlementPaymentId,
+        updatedAt: nowIso(),
+      });
+      invoices = invoices.map((i) => (i.id === existing.id ? resumed : i));
+      persist();
+      emit();
+      return resumed;
+    }
+  
+    if (existing.status === "posted") return existing;
+  
     const total = purchaseInvoiceTotal(existing);
-    assertImmediateFunds(existing, total);
-    const settlementPaymentId = settlePostedPurchaseInvoice(existing);
-    const resumed = normalize({
+    // D12: the TA2-APW gate is enforced here too, not only in the UI
+    // (local workflow — browser data is not tamper-proof, TA2-APW-04).
+    if (!purchaseInvoiceApprovalAllowsPost(existing, total)) {
+      throw new PurchaseInvoiceError("approval-required");
+    }
+    if (needsSettlement) {
+      assertImmediateFunds(existing, purchaseInvoiceSettlementAmount(existing));
+    }
+  
+    applySupplierPurchasePosting(existing.supplierId, total, existing.id);
+  
+    const now = nowIso();
+    const posted = normalize({
+      ...existing,
+      status: "posted",
+      outstandingAmount: total,
+      postedAt: now,
+      updatedAt: now,
+    });
+    invoices = invoices.map((i) => (i.id === existing.id ? posted : i));
+    persist();
+  
+    let settlementPaymentId: string | null = null;
+    try {
+      settlementPaymentId = settlePostedPurchaseInvoice(posted);
+    } catch (err) {
+      reverseSupplierPurchasePosting(existing.supplierId, total);
+      invoices = invoices.map((i) => (i.id === existing.id ? existing : i));
+      persist();
+      emit();
+      throw err;
+    }
+  
+    const settled = normalize({
       ...getPurchaseInvoiceById(existing.id)!,
       settlementPaymentId,
       updatedAt: nowIso(),
     });
-    invoices = invoices.map((i) => (i.id === existing.id ? resumed : i));
+    invoices = invoices.map((i) => (i.id === existing.id ? settled : i));
     persist();
     emit();
-    return resumed;
-  }
-
-  if (existing.status === "posted") return existing;
-
-  const total = purchaseInvoiceTotal(existing);
-  if (needsSettlement) assertImmediateFunds(existing, total);
-
-  applySupplierPurchasePosting(existing.supplierId, total, existing.id);
-
-  const now = nowIso();
-  const posted = normalize({
-    ...existing,
-    status: "posted",
-    outstandingAmount: total,
-    postedAt: now,
-    updatedAt: now,
+    try {
+      logClientActivity({
+        entityType: "purchase-invoice",
+        entityId: settled.id,
+        action: "post",
+        summaryEn: settlementPaymentId
+          ? `Posted purchase invoice ${settled.number} — settled from treasury${treasurySummaryEn(settled)}`
+          : `Posted purchase invoice ${settled.number}${treasurySummaryEn(settled)}`,
+        summaryAr: settlementPaymentId
+          ? `ترحيل فاتورة مشتريات ${settled.number} — سداد من الخزينة${treasurySummaryAr(settled)}`
+          : `ترحيل فاتورة مشتريات ${settled.number}${treasurySummaryAr(settled)}`,
+      });
+    } catch {
+      /* ignore */
+    }
+    return settled;
   });
-  invoices = invoices.map((i) => (i.id === existing.id ? posted : i));
-  persist();
+}
 
-  let settlementPaymentId: string | null = null;
-  try {
-    settlementPaymentId = settlePostedPurchaseInvoice(posted);
-  } catch (err) {
-    reverseSupplierPurchasePosting(existing.supplierId, total);
-    invoices = invoices.map((i) => (i.id === existing.id ? existing : i));
-    persist();
-    emit();
-    throw err;
-  }
-
-  const settled = normalize({
-    ...getPurchaseInvoiceById(existing.id)!,
-    settlementPaymentId,
-    updatedAt: nowIso(),
-  });
-  invoices = invoices.map((i) => (i.id === existing.id ? settled : i));
-  persist();
-  emit();
-  try {
-    logClientActivity({
-      entityType: "purchase-invoice",
-      entityId: settled.id,
-      action: "post",
-      summaryEn: settlementPaymentId
-        ? `Posted purchase invoice ${settled.number} — settled from treasury${treasurySummaryEn(settled)}`
-        : `Posted purchase invoice ${settled.number}${treasurySummaryEn(settled)}`,
-      summaryAr: settlementPaymentId
-        ? `ترحيل فاتورة مشتريات ${settled.number} — سداد من الخزينة${treasurySummaryAr(settled)}`
-        : `ترحيل فاتورة مشتريات ${settled.number}${treasurySummaryAr(settled)}`,
-    });
-  } catch {
-    /* ignore */
-  }
-  return settled;
+/**
+ * Posted goods receipts that exist only because of this invoice: for a direct
+ * invoice, every non-reversed receipt on its commitment PO. Voiding the invoice
+ * while they stand leaves stock with no liability (D1).
+ */
+export function purchaseInvoiceActiveGoodsReceiptIds(
+  invoice: Pick<PurchaseInvoiceRecord, "origin" | "purchaseOrderId">,
+): string[] {
+  if (invoice.origin !== "direct" || !invoice.purchaseOrderId) return [];
+  return listGoodsReceipts()
+    .filter((gr) => gr.purchaseOrderId === invoice.purchaseOrderId && gr.status !== "reversed")
+    .map((gr) => gr.id);
 }
 
 export function voidPurchaseInvoice(id: string): PurchaseInvoiceRecord {
-  ensureHydrated();
-  const existing = getPurchaseInvoiceById(id);
-  if (!existing) throw new PurchaseInvoiceError("not-found");
-  if (existing.status === "void") return existing;
-  if (existing.status === "posted" && existing.settlementPaymentId) {
-    try {
-      voidReceiptPayment(existing.settlementPaymentId);
-    } catch (err) {
-      if (err instanceof ReceiptPaymentError && err.code !== "voided") {
-        throw new PurchaseInvoiceError(`settlement-void-${err.code}`);
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = getPurchaseInvoiceById(id);
+    if (!existing) throw new PurchaseInvoiceError("not-found");
+    if (existing.status === "void") return existing;
+    // Refuse before any side effect (settlement reversal) — D1.
+    if (postedPurchaseReturnsForInvoice(existing.id).length > 0) {
+      throw new PurchaseInvoiceError("has-returns");
+    }
+    if (postedDiscountsForPurchaseInvoice(existing.id).length > 0) {
+      throw new PurchaseInvoiceError("has-discounts");
+    }
+    if (purchaseInvoiceActiveGoodsReceiptIds(existing).length > 0) {
+      throw new PurchaseInvoiceError("goods-received");
+    }
+    if (existing.status === "posted") {
+      // Refuse before any side effect: other payments besides this invoice's own
+      // settlement mean the void would orphan them (NEW-01 — the settlement was
+      // reversed first, then the void was refused, leaving cash restored).
+      const voucher = existing.settlementPaymentId
+        ? getReceiptPaymentById(existing.settlementPaymentId)
+        : undefined;
+      const settled =
+        voucher && voucher.status === "posted" && voucher.purchaseInvoiceId === existing.id
+          ? voucher.amount
+          : 0;
+      if (existing.outstandingAmount + settled + 1e-9 < purchaseInvoiceTotal(existing)) {
+        throw new PurchaseInvoiceError("has-payments");
       }
-      if (!(err instanceof ReceiptPaymentError)) throw err;
     }
-  }
-  const current = getPurchaseInvoiceById(id) ?? existing;
-  if (current.status === "posted") {
-    if (current.outstandingAmount + 1e-9 < purchaseInvoiceTotal(current)) {
-      throw new PurchaseInvoiceError("has-payments");
+    if (existing.status === "posted" && existing.settlementPaymentId) {
+      try {
+        voidReceiptPayment(existing.settlementPaymentId);
+      } catch (err) {
+        if (err instanceof ReceiptPaymentError && err.code !== "voided") {
+          throw new PurchaseInvoiceError(`settlement-void-${err.code}`);
+        }
+        if (!(err instanceof ReceiptPaymentError)) throw err;
+      }
     }
-    reverseSupplierPurchasePosting(
-      current.supplierId,
-      purchaseInvoiceTotal(current),
-    );
-  }
-  const now = nowIso();
-  const voided = normalize({
-    ...current,
-    status: "void",
-    outstandingAmount: 0,
-    settlementPaymentId: null,
-    voidedAt: now,
-    updatedAt: now,
+    const current = getPurchaseInvoiceById(id) ?? existing;
+    if (current.status === "posted") {
+      if (current.outstandingAmount + 1e-9 < purchaseInvoiceTotal(current)) {
+        throw new PurchaseInvoiceError("has-payments");
+      }
+      reverseSupplierPurchasePosting(
+        current.supplierId,
+        purchaseInvoiceTotal(current),
+      );
+    }
+    const now = nowIso();
+    const voided = normalize({
+      ...current,
+      status: "void",
+      outstandingAmount: 0,
+      settlementPaymentId: null,
+      voidedAt: now,
+      updatedAt: now,
+    });
+    invoices = invoices.map((i) => (i.id === existing.id ? voided : i));
+    persist();
+    emit();
+    // F16: Annex §34 "cancel invoice". Inside the transaction, so a rollback drops it too.
+    logClientActivity({
+      entityType: "purchase-invoice",
+      entityId: voided.id,
+      action: "void",
+      summaryEn: `Voided purchase invoice ${voided.number}`,
+      summaryAr: `تم إلغاء فاتورة الشراء ${voided.number}`,
+    });
+    return voided;
   });
-  invoices = invoices.map((i) => (i.id === existing.id ? voided : i));
-  persist();
-  emit();
-  return voided;
 }
 
 /**
@@ -1028,49 +1250,55 @@ export function applyPaymentToPurchaseInvoice(
   invoiceId: string,
   amount: number,
 ): PurchaseInvoiceRecord {
-  ensureHydrated();
-  const existing = getPurchaseInvoiceById(invoiceId);
-  if (!existing) throw new PurchaseInvoiceError("not-found");
-  if (existing.status !== "posted") {
-    throw new PurchaseInvoiceError("not-posted");
-  }
-  const pay = Math.max(0, Number(amount) || 0);
-  if (pay <= 0) throw new PurchaseInvoiceError("invalid-amount");
-  if (pay > existing.outstandingAmount + 0.009) {
-    throw new PurchaseInvoiceError("overpayment");
-  }
-  const next = normalize({
-    ...existing,
-    outstandingAmount: Math.max(0, existing.outstandingAmount - pay),
-    updatedAt: nowIso(),
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = getPurchaseInvoiceById(invoiceId);
+    if (!existing) throw new PurchaseInvoiceError("not-found");
+    if (existing.status !== "posted") {
+      throw new PurchaseInvoiceError("not-posted");
+    }
+    const pay = Math.max(0, Number(amount) || 0);
+    if (pay <= 0) throw new PurchaseInvoiceError("invalid-amount");
+    if (pay > existing.outstandingAmount + 0.009) {
+      throw new PurchaseInvoiceError("overpayment");
+    }
+    const next = normalize({
+      ...existing,
+      outstandingAmount: Math.max(0, existing.outstandingAmount - pay),
+      updatedAt: nowIso(),
+    });
+    invoices = invoices.map((i) => (i.id === existing.id ? next : i));
+    persist();
+    emit();
+    return next;
   });
-  invoices = invoices.map((i) => (i.id === existing.id ? next : i));
-  persist();
-  emit();
-  return next;
 }
 
 export function reversePaymentOnPurchaseInvoice(
   invoiceId: string,
   amount: number,
 ): PurchaseInvoiceRecord {
-  ensureHydrated();
-  const existing = getPurchaseInvoiceById(invoiceId);
-  if (!existing) throw new PurchaseInvoiceError("not-found");
-  if (existing.status !== "posted") {
-    throw new PurchaseInvoiceError("not-posted");
-  }
-  const pay = Math.max(0, Number(amount) || 0);
-  const total = purchaseInvoiceTotal(existing);
-  const next = normalize({
-    ...existing,
-    outstandingAmount: Math.min(total, existing.outstandingAmount + pay),
-    updatedAt: nowIso(),
+  // AM-52: all stores written here commit together or roll back together.
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = getPurchaseInvoiceById(invoiceId);
+    if (!existing) throw new PurchaseInvoiceError("not-found");
+    if (existing.status !== "posted") {
+      throw new PurchaseInvoiceError("not-posted");
+    }
+    const pay = Math.max(0, Number(amount) || 0);
+    const total = purchaseInvoiceTotal(existing);
+    const next = normalize({
+      ...existing,
+      outstandingAmount: Math.min(total, existing.outstandingAmount + pay),
+      updatedAt: nowIso(),
+    });
+    invoices = invoices.map((i) => (i.id === existing.id ? next : i));
+    persist();
+    emit();
+    return next;
   });
-  invoices = invoices.map((i) => (i.id === existing.id ? next : i));
-  persist();
-  emit();
-  return next;
 }
 
 export function __resetPurchaseInvoicesStoreForTests(
@@ -1088,4 +1316,56 @@ export function __resetPurchaseInvoicesStoreForTests(
     persist();
   }
   emit();
+}
+
+registerStorageReloader(PURCHASE_INVOICES_STORAGE_KEY, reloadPurchaseInvoicesFromStorage); // AM-52
+
+/**
+ * DEC-TA3-D01 — "edit" a posted direct purchase invoice the legacy way while
+ * keeping the audit trail: void it (settlement reversed, AP reversed) and open
+ * a draft copy. Refused while goods receipts, returns, discounts or other
+ * payments depend on it — the void rules apply unchanged.
+ */
+export function revisePurchaseInvoice(id: string): PurchaseInvoiceRecord {
+  return runStorageTransaction(() => {
+    ensureHydrated();
+    const existing = getPurchaseInvoiceById(id);
+    if (!existing) throw new PurchaseInvoiceError("not-found");
+    if (existing.status !== "posted") throw new PurchaseInvoiceError("not-posted");
+    if (existing.origin !== "direct") throw new PurchaseInvoiceError("revise-direct-only");
+    voidPurchaseInvoice(existing.id);
+    const draft = createDirectPurchaseInvoice({
+      supplierId: existing.supplierId,
+      warehouseId: existing.warehouseId,
+      supplierInvoiceNumber: existing.supplierInvoiceNumber,
+      invoiceDate: existing.invoiceDate,
+      dueDate: existing.dueDate,
+      currency: existing.currency,
+      notes: existing.notes,
+      paymentMethod: existing.paymentMethod,
+      cashboxId: existing.cashboxId ?? "",
+      bankAccountId: existing.bankAccountId ?? "",
+      settlementAmount: existing.settlementAmount != null ? String(existing.settlementAmount) : "",
+      lines: existing.lines.map((l) => ({ itemId: l.itemId, quantity: String(l.quantity), unitPrice: String(l.unitPrice) })),
+    });
+    const now = nowIso();
+    const linked = normalize({ ...draft, revisionOf: existing.id, updatedAt: now });
+    invoices = invoices.map((i) =>
+      i.id === draft.id ? linked : i.id === existing.id ? normalize({ ...i, revisedBy: draft.id, updatedAt: now }) : i,
+    );
+    persist();
+    emit();
+    try {
+      logClientActivity({
+        entityType: "purchase-invoice",
+        entityId: draft.id,
+        action: "update",
+        summaryEn: `Edit of posted ${existing.number}: voided and reopened as draft ${draft.number}`,
+        summaryAr: `تعديل فاتورة الشراء المرحّلة ${existing.number}: أُبطلت وفُتحت كمسودة ${draft.number}`,
+      });
+    } catch {
+      /* ignore */
+    }
+    return linked;
+  });
 }

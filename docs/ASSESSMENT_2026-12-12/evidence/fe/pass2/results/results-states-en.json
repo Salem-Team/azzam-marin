@@ -1,0 +1,305 @@
+{
+ "loading": {
+  "/dashboard": {
+   "early": {
+    "text": "AZZAM MARINE Marine Spare Parts • Global Trade Available Liquidity EGP 0 Total Sales EGP 0 Inventory Value EGP 0 Net Profit EGP 0 Incoming Shipments 0 Low Stock",
+    "skel": 0,
+    "dir": "ltr",
+    "lang": "en"
+   },
+   "shot": "shots/load-en_dashboard-early.png",
+   "lateText": "AZZAM MARINE Marine Spare Parts • Global Trade Available Liquidity EGP 5,850,000 cashboxes + banks T"
+  },
+  "/items": {
+   "early": {
+    "text": "Items Item master · Pricing · Stock thresholds Import Export Add new item Total items 0 Active: 0 Below minimum 0 Out of stock: 0 Stock value (cost) USD 0 Ledge",
+    "skel": 0,
+    "dir": "ltr",
+    "lang": "en"
+   },
+   "shot": "shots/load-en_items-early.png",
+   "lateText": "Items Item master · Pricing · Stock thresholds Import Export Add new item Total items 19 Active: 17 "
+  },
+  "/sales-invoices": {
+   "early": {
+    "text": "Sales invoices Cash · credit · bank transfer Import Export New invoice Net sales USD 0 After discounts and returns Posted invoices 0 Average: USD 0 Collected US",
+    "skel": 0,
+    "dir": "ltr",
+    "lang": "en"
+   },
+   "shot": "shots/load-en_sales-invoices-early.png",
+   "lateText": "Sales invoices Cash · credit · bank transfer Activity notices 1 Import Export New invoice Net sales "
+  },
+  "/suppliers": {
+   "early": {
+    "text": "Suppliers Purchasing · Payables · Payments Import Add supplier Suppliers 0 / 0 0 supplied in period Purchases USD 0 0 posted invoices Payments USD 0 Paid ratio ",
+    "skel": 0,
+    "dir": "ltr",
+    "lang": "en"
+   },
+   "shot": "shots/load-en_suppliers-early.png",
+   "lateText": "Suppliers Purchasing · Payables · Payments Import Add supplier Suppliers 18 / 22 1 supplied in perio"
+  },
+  "/purchase-invoices": {
+   "early": {
+    "text": "Purchase invoices Purchasing · Receiving · Supplier payables Import Export New invoice Purchases EGP 0 Posted invoices · 0 Supplier payables EGP 0 Open balance ",
+    "skel": 0,
+    "dir": "ltr",
+    "lang": "en"
+   },
+   "shot": "shots/load-en_purchase-invoices-early.png",
+   "lateText": "Purchase invoices Purchasing · Receiving · Supplier payables Import Export New invoice Purchases EGP"
+  },
+  "/reports/financial": {
+   "early": {
+    "text": "Financial reports USD EGP Export Cash on hand USD 0 0 accounts Bank balances USD 0 0 accounts Net cash flow USD 0 In − out, transfers excluded Receivables USD 0",
+    "skel": 0,
+    "dir": "ltr",
+    "lang": "en"
+   },
+   "shot": "shots/load-en_reports_financial-early.png",
+   "lateText": "Financial reports 1 Jan 2026 – 31 Dec 2026 USD EGP New Export Cash on hand USD 50,000 1 accounts Ban"
+  }
+ },
+ "missing-id": {
+  "/items/ITM-NOPE": {
+   "status": 200,
+   "text": "Item not found Back to items list",
+   "back": 1
+  },
+  "/suppliers/sup-nope": {
+   "status": 200,
+   "text": "Supplier not found sup-nope Suppliers",
+   "back": 1
+  },
+  "/customers/cus-nope": {
+   "status": 200,
+   "text": "Customer not found. Customers",
+   "back": 1
+  },
+  "/import-shipments/ish-nope": {
+   "status": 200,
+   "text": "Shipment not found. Shipments",
+   "back": 1
+  },
+  "/quotations/qt-nope": {
+   "status": 200,
+   "text": "Quotation not found This quotation does not exist in this browser. It may have been create",
+   "back": 1
+  },
+  "/sales-returns/sr-nope": {
+   "status": 200,
+   "text": "Return not found This return does not exist in this browser. It may have been created on a",
+   "back": 1
+  },
+  "/purchase-invoices/pi-nope": {
+   "status": 200,
+   "text": "Purchase invoice not found Purchase invoices",
+   "back": 1
+  },
+  "/warehouses/wh-nope": {
+   "status": 200,
+   "text": "Warehouse not found. It may have been deleted. Warehouses",
+   "back": 1
+  },
+  "/marine-engines/eng-nope": {
+   "status": 200,
+   "text": "Engine not found. Marine engines",
+   "back": 1
+  },
+  "/stock-transfers/x-nope": {
+   "status": 200,
+   "text": "Transfer not found This transfer does not exist in the stock ledger on this device. x-nope",
+   "back": 1
+  }
+ },
+ "corrupt-key": {
+  "/sales-invoices": {
+   "rows": 0,
+   "banner": null,
+   "errorBoundary": false,
+   "errs": [],
+   "head": "Sales invoices Cash · credit · bank transfer Activity notices 1 Import Export New invoice Net sales USD 0 After discount",
+   "backupUnreadable": "Unreadable data\n\n1"
+  },
+  "/items": {
+   "rows": 10,
+   "banner": null,
+   "errorBoundary": false,
+   "errs": [],
+   "head": "Items Item master · Pricing · Stock thresholds Import Export Add new item Total items 19 Active: 17 Below minimum 6 Out ",
+   "backupUnreadable": "Unreadable data\n\n1"
+  },
+  "/suppliers": {
+   "rows": 10,
+   "banner": null,
+   "errorBoundary": false,
+   "errs": [],
+   "head": "Suppliers Purchasing · Payables · Payments Import Add supplier Suppliers 18 / 22 1 supplied in period Purchases USD 49 1",
+   "backupUnreadable": "Unreadable data\n\n1"
+  },
+  "/customers": {
+   "rows": 2,
+   "banner": null,
+   "errorBoundary": false,
+   "errs": [],
+   "head": "Customers Accounts · Sales · Collections Import Add customer Customers 2 / 2 +0 new in period Net sales USD 46,777 36 in",
+   "backupUnreadable": "Unreadable data\n\n1"
+  },
+  "/import-shipments": {
+   "rows": 0,
+   "banner": null,
+   "errorBoundary": false,
+   "errs": [],
+   "head": "Import shipments Containers · Tracking · Customs · Receiving Import Export New shipment Shipments 0 Active: 0 In transit",
+   "backupUnreadable": "Unreadable data\n\n1"
+  }
+ },
+ "quota": {
+  "filled": 51,
+  "toasts": [
+   "Could not save. Try again."
+  ],
+  "dialogStill": 1,
+  "pageErrors": [],
+  "persistedAfterReload": false
+ },
+ "validation": {
+  "siItem": "Marine Engine Oil 15W-40 / ITM-0001",
+  "negQtyValue": "-3",
+  "negQty": {
+   "saveDisabled": true,
+   "msgs": [
+    "Quantities and prices above zero"
+   ]
+  },
+  "discGtLine": {
+   "saveDisabled": false,
+   "msgs": [
+    "Discount",
+    "Discounts (100%)"
+   ],
+   "afterSave": {
+    "dialog": 1,
+    "toasts": [
+     "Discount must be between 0 and the line amount.",
+     "Discount must be between 0 and the line amount."
+    ],
+    "url": "/sales-invoices"
+   }
+  },
+  "fxNegative": {
+   "dialogStill": 1,
+   "msgs": [
+    "Update exchange rate",
+    "vs current approved rate",
+    "Approved rate"
+   ],
+   "value": "-5"
+  },
+  "fxFutureDate": {
+   "dialogStill": 0,
+   "text": "",
+   "toasts": []
+  },
+  "dupCustomerCode": {
+   "dialogStill": 1,
+   "msgs": [
+    "This customer code already exists."
+   ],
+   "toasts": [
+    "This customer code already exists."
+   ]
+  },
+  "adjWh": "New spare parts / WH-NEW",
+  "adjItem": "Marine Battery 12V / ITM-0002",
+  "issueOverStock": {
+   "dialogStill": 1,
+   "msgs": [
+    "Available in warehouse",
+    "Not enough stock: only 0 available in this warehouse."
+   ],
+   "toasts": [
+    "Not enough stock: only 0 available in this warehouse."
+   ]
+  }
+ },
+ "disabled-reason": {
+  "list": [
+   {
+    "route": "/sales-invoices",
+    "disabled": [
+     {
+      "label": "Remove item",
+      "title": null,
+      "describedby": null
+     },
+     {
+      "label": "Save draft",
+      "title": null,
+      "describedby": null
+     }
+    ]
+   },
+   {
+    "route": "/receipts-payments",
+    "disabled": [
+     {
+      "label": "Save",
+      "title": null,
+      "describedby": null
+     }
+    ]
+   },
+   {
+    "route": "/import-costs",
+    "disabled": [
+     {
+      "label": "Remove charge",
+      "title": null,
+      "describedby": null
+     },
+     {
+      "label": "Save draft",
+      "title": null,
+      "describedby": null
+     },
+     {
+      "label": "Save & submit",
+      "title": null,
+      "describedby": null
+     }
+    ]
+   },
+   {
+    "route": "/purchase-invoices",
+    "disabled": []
+   },
+   {
+    "route": "/quotations",
+    "disabled": [
+     {
+      "label": "Export",
+      "title": null,
+      "describedby": null
+     }
+    ]
+   },
+   {
+    "route": "/stock-transfers",
+    "disabled": [
+     {
+      "label": "Swap",
+      "title": "Swap",
+      "describedby": null
+     },
+     {
+      "label": "Remove line",
+      "title": "Remove line",
+      "describedby": null
+     }
+    ]
+   }
+  ]
+ }
+}

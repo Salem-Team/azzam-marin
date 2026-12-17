@@ -4,6 +4,7 @@
  * Frontend-only stores; does not claim server AuthZ / messaging / GL.
  */
 
+import { convertUsdToEgp } from "@/lib/exchange-rates-store";
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 
@@ -251,8 +252,11 @@ describe("full process journey A–F + Annex 02 integration", () => {
     assert.equal(listPartners().length, 1);
     const stmt = partnerStatement(partner.id);
     assert.ok(stmt);
-    assert.equal(stmt!.capitalContributions, 10000);
-    assert.equal(stmt!.closingBalance, 10000);
+    // Partner statements are kept on an EGP base: USD capital converts at the dated FX rate.
+    const capitalEgp = convertUsdToEgp(10000, "2026-01-15");
+    assert.ok(capitalEgp != null && capitalEgp > 0);
+    assert.equal(stmt!.capitalContributions, capitalEgp);
+    assert.equal(stmt!.closingBalance, capitalEgp);
 
     const supplier = createSupplier({
       ...EMPTY_SUPPLIER_FORM,

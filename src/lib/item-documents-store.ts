@@ -3,6 +3,18 @@
  * Frontend adapter — not multi-user / cloud object storage (TA2-IDA-02-05).
  */
 
+import { workspaceDbName } from "@/lib/storage-workspace";
+import {
+  localDbDeleteBlob,
+  localDbGetBlob,
+  localDbPutBlob,
+  usesLocalDbBlobs,
+} from "@/lib/local-db-storage";
+import {
+  getBrowserLocalStorage,
+  loadJsonRecords,
+  saveJsonRecords,
+} from "@/lib/browser-entity-store";
 import { activityTimestampIso, currentActivityActor } from "@/lib/activity-actor";
 import type {
   ItemAttachmentDocumentCategory,
@@ -33,18 +45,9 @@ export type ItemDocValidationError =
   | "storage-unavailable"
   | "write-failed";
 
-type MetaPayload = {
-  version: 1;
-  records: ItemDocumentMeta[];
-};
-
 function getLocalStorage(): Storage | null {
-  try {
-    if (typeof globalThis === "undefined") return null;
-    return (globalThis as { localStorage?: Storage }).localStorage ?? null;
-  } catch {
-    return null;
-  }
+  // Workspace-aware accessor (real vs demo) — see storage-workspace.ts.
+  return getBrowserLocalStorage();
 }
 
 function isMeta(value: unknown): value is ItemDocumentMeta {
@@ -62,27 +65,16 @@ function isMeta(value: unknown): value is ItemDocumentMeta {
   );
 }
 
+// DI-N1: guarded load (an unreadable payload is kept aside, not overwritten).
 function loadMeta(): ItemDocumentMeta[] {
-  const storage = getLocalStorage();
-  if (!storage) return [];
-  try {
-    const raw = storage.getItem(ITEM_DOCS_META_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as MetaPayload;
-    if (parsed?.version !== 1 || !Array.isArray(parsed.records)) return [];
-    return parsed.records.filter(isMeta);
-  } catch {
-    return [];
-  }
+  return loadJsonRecords(ITEM_DOCS_META_KEY, isMeta, (r) => r) ?? [];
 }
 
 function saveMeta(records: readonly ItemDocumentMeta[]): boolean {
   const storage = getLocalStorage();
   if (!storage) return false;
   try {
-    const payload: MetaPayload = { version: 1, records: [...records] };
-    storage.setItem(ITEM_DOCS_META_KEY, JSON.stringify(payload));
-    return true;
+    return saveJsonRecords(ITEM_DOCS_META_KEY, records, (r) => r).ok;
   } catch {
     return false;
   }
@@ -94,7 +86,7 @@ function openDb(): Promise<IDBDatabase> {
       reject(new Error("indexeddb-unavailable"));
       return;
     }
-    const req = indexedDB.open(ITEM_DOCS_DB, 1);
+    const req = indexedDB.open(workspaceDbName(ITEM_DOCS_DB), 1);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(ITEM_DOCS_STORE)) {
@@ -107,6 +99,7 @@ function openDb(): Promise<IDBDatabase> {
 }
 
 async function idbPut(id: string, blob: Blob): Promise<void> {
+  if (usesLocalDbBlobs()) return localDbPutBlob(workspaceDbName(ITEM_DOCS_DB), id, blob);
   const db = await openDb();
   try {
     await new Promise<void>((resolve, reject) => {
@@ -121,6 +114,7 @@ async function idbPut(id: string, blob: Blob): Promise<void> {
 }
 
 async function idbGet(id: string): Promise<Blob | null> {
+  if (usesLocalDbBlobs()) return localDbGetBlob(workspaceDbName(ITEM_DOCS_DB), id);
   const db = await openDb();
   try {
     return await new Promise<Blob | null>((resolve, reject) => {
@@ -138,6 +132,7 @@ async function idbGet(id: string): Promise<Blob | null> {
 }
 
 async function idbDelete(id: string): Promise<void> {
+  if (usesLocalDbBlobs()) return localDbDeleteBlob(workspaceDbName(ITEM_DOCS_DB), id);
   const db = await openDb();
   try {
     await new Promise<void>((resolve, reject) => {

@@ -6,11 +6,32 @@ export type ImportShipmentStatus =
   | "closed"
   | "cancelled";
 
+/**
+ * Annex 02 TA2-CSM-02 default container tracking stages (in order).
+ * Each stage maps onto one lifecycle `ImportShipmentStatus`
+ * (`DEC-TA2-CSM-MAP`, see `src/lib/import-shipment-stages.ts`).
+ */
+export type ImportShipmentStage =
+  | "at_factory"
+  | "preparing"
+  | "in_transit"
+  | "at_port"
+  | "in_customs"
+  | "customs_cleared"
+  | "arrived"
+  | "received"
+  | "closed";
+
 /** Status timeline entry (Annex 02 TA2-CSM-02-02). */
 export interface ImportShipmentStatusHistoryEntry {
   status: ImportShipmentStatus;
   at: string;
   note?: string;
+  /** Tracking stage reached by this entry (when recorded). */
+  stage?: ImportShipmentStage;
+  /** Session user who made the change (frontend-local stamp). */
+  actorNameEn?: string;
+  actorNameAr?: string;
 }
 
 export interface ImportShipmentLine {
@@ -18,6 +39,12 @@ export interface ImportShipmentLine {
   quantity: number;
   /** Original goods value per unit — preserved after cost allocation. */
   unitCost: number;
+  /**
+   * Currency of `unitCost` / `allocatedUnitCost`. Landed cost is computed in USD,
+   * so lines are USD by contract (AM-14). Converting an EGP PO price needs an
+   * approved FX rule (CR-FX-MULTI-01); the form pre-fills catalog USD cost instead.
+   */
+  currency: "USD";
   /** Landed unit cost after import cost allocation (null until allocated). */
   allocatedUnitCost: number | null;
   weightKg: number;
@@ -52,6 +79,11 @@ export interface ImportShipmentRecord {
   status: ImportShipmentStatus;
   /** Append-only status changes when available; baseline synthesized in ops helpers. */
   statusHistory: ImportShipmentStatusHistoryEntry[];
+  /**
+   * Annex 02 tracking stage. Optional on legacy records — resolved from
+   * `status` when missing or inconsistent (`resolveShipmentStage`).
+   */
+  stage?: ImportShipmentStage;
   /** Annex 6.2 — تاريخ الشحن (ship date). Distinct from expected arrival. */
   shipDate: string;
   expectedArrivalDate: string;
@@ -71,6 +103,8 @@ export interface ImportShipmentFormValues {
   supplierId: string;
   purchaseOrderId: string;
   status: ImportShipmentStatus;
+  /** Initial tracking stage on create (pre-arrival stages only). */
+  stage?: ImportShipmentStage;
   /** Annex 6.2 ship date — optional on legacy drafts (normalize to ""). */
   shipDate?: string;
   expectedArrivalDate: string;

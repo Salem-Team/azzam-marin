@@ -1,0 +1,119 @@
+| # | Route | P1 | P2 class | UI | Defects | Evidence |
+|---|---|---|---|---|---|---|
+| 1 | `/alerts` | FAIL | FUNCTIONAL | FAIL | FE-01 | list list-fns EN+AR; ack from record |
+| 2 | `/alerts/[key]` | PASS | FUNCTIONAL | PASS | - | acknowledge EN+AR |
+| 3 | `/alerts/rules/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; rule edit not exercised |
+| 4 | `/approvals` | PASS | FUNCTIONAL | FAIL | FE-14 | raise request EN+AR; list-fns EN+AR |
+| 5 | `/approvals/[id]` | NOT TESTED | FUNCTIONAL | PASS | - | NEW: reached via list; approve (EN), reject (AR) |
+| 6 | `/approvals/rules/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; rule edit not exercised |
+| 7 | `/audit-log` | PASS | FUNCTIONAL | PASS | - | read-only: list-fns EN+AR |
+| 8 | `/audit-log/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; entry values not checked |
+| 9 | `/automatic-repricing` | FAIL | IMPLEMENTED_ONLY | FAIL | FE-01 | list-fns EN+AR; rule create not exercised |
+| 10 | `/automatic-repricing/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders |
+| 11 | `/bank-accounts` | PASS | IMPLEMENTED_ONLY | PASS | - | list-fns EN+AR; no create/edit exercised |
+| 12 | `/bank-accounts/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders |
+| 13 | `/bulk-price-updates` | PASS | FUNCTIONAL | PASS | - | create wizard EN+AR; list-fns EN+AR |
+| 14 | `/bulk-price-updates/[id]` | PASS | FUNCTIONAL | PASS | - | confirm & apply EN+AR; prices 17.50->18.38 verified |
+| 15 | `/cashboxes` | PASS | IMPLEMENTED_ONLY | PASS | - | list-fns EN+AR |
+| 16 | `/cashboxes/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders |
+| 17 | `/containers` | PASS | BROKEN | FAIL | FE-19,FE-20 | New shipment saves (toast SHP-0013) but board/KPIs never show new shipments; list-fns EN+AR |
+| 18 | `/containers/[id]` | NOT TESTED | NOT_REACHABLE | n/a | FE-20 | NO in-app link (board links to /import-shipments/*). Direct URL renders; stage move EN+AR works |
+| 19 | `/cross-reference` | FAIL | IMPLEMENTED_ONLY | FAIL | FE-01 | list-fns EN+AR |
+| 20 | `/cross-reference/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders |
+| 21 | `/customer-balances` | PASS | FUNCTIONAL | PASS | - | read-only: list-fns EN+AR |
+| 22 | `/customers` | FAIL | FUNCTIONAL | FAIL | FE-01 | create/edit/delete EN+AR; list-fns EN+AR |
+| 23 | `/customers/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; record actions not exercised |
+| 24 | `/dashboard` | FAIL | IMPLEMENTED_ONLY | FAIL | AM-17,AM-54,FE-09,UI-N07 | date range + links work; KPI values not value-checked |
+| 25 | `/exchange-rates` | FAIL | FUNCTIONAL | FAIL | FE-01,FE-16 | update rate EN+AR, validation EN+AR; list-fns EN+AR |
+| 26 | `/exchange-rates/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders |
+| 27 | `/finance` | PASS | IMPLEMENTED_ONLY | PASS | - | hub links work |
+| 28 | `/fiscal-years` | PASS | FUNCTIONAL | PASS | - | create EN+AR |
+| 29 | `/fiscal-years/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; close not exercised |
+| 30 | `/goods-receipts` | PASS | FUNCTIONAL | PASS | - | receive goods (post) EN+AR; list-fns EN+AR |
+| 31 | `/goods-receipts/[id]` | NOT TESTED | IMPLEMENTED_ONLY | FAIL | FE-18 | NEW: reached via list; Edit/Reverse not exercised |
+| 32 | `/import-costs` | PASS | FUNCTIONAL | PASS | - | worksheet create+submit EN+AR; list-fns EN+AR |
+| 33 | `/import-costs/[id]` | NOT TESTED | FUNCTIONAL | FAIL | FE-18 | NEW: approve & apply + post to stock EN+AR; 355 / 35.50 verified |
+| 34 | `/import-shipments` | FAIL | FUNCTIONAL | FAIL | FE-01 | create EN+AR; list-fns EN+AR |
+| 35 | `/import-shipments/[id]` | PASS | FUNCTIONAL | FAIL | FE-13 | update stage EN+AR |
+| 36 | `/items` | FAIL | FUNCTIONAL | FAIL | UI-N05 | create (EN p1, AR p2); search/filter/sort/export/import |
+| 37 | `/items/[itemCode]` | PASS | FUNCTIONAL | PASS | - | edit wizard, deactivate/activate EN+AR |
+| 38 | `/low-stock` | PASS | FUNCTIONAL | PASS | - | read-only: list-fns EN+AR |
+| 39 | `/marine-engines` | FAIL | IMPLEMENTED_ONLY | FAIL | FE-01 | list-fns EN+AR; create not exercised |
+| 40 | `/marine-engines/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders |
+| 41 | `/` | PASS | IMPLEMENTED_ONLY | FAIL | AM-17,AM-54,FE-09,UI-N07 | same as /dashboard |
+| 42 | `/partners` | PASS | FUNCTIONAL | FAIL | FE-01 | add partner EN+AR; list-fns EN+AR |
+| 43 | `/partners/[id]` | NOT TESTED | FUNCTIONAL | PASS | - | NEW: contribution + deactivate EN+AR |
+| 44 | `/price-history` | PASS | FUNCTIONAL | FAIL | FE-01 | read-only log; entries appear after bulk apply EN+AR; list-fns EN+AR |
+| 45 | `/price-history/[id]` | NOT TESTED | FUNCTIONAL | FAIL | FE-17 | NEW: reached via list; old/new/%/FX/user/time/source verified EN+AR |
+| 46 | `/price-lists` | FAIL | IMPLEMENTED_ONLY | FAIL | FE-01 | list-fns EN+AR |
+| 47 | `/price-lists/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders |
+| 48 | `/products` | FAIL | IMPLEMENTED_ONLY | FAIL | UI-N05 | alias of items list; search/export/import EN+AR |
+| 49 | `/products/[partNumber]` | NOT TESTED | NOT_REACHABLE | n/a | FE-12 | no in-app link; direct URL redirects (CAT-1R0750->/spare-parts/sp-006, ITM-0004->/items/ITM-0004, unknown->/items silently) |
+| 50 | `/purchase-invoices` | FAIL | FUNCTIONAL | FAIL | FE-01,UI-N06 | 4-step wizard create EN+AR; list-fns EN+AR |
+| 51 | `/purchase-invoices/[id]` | NOT TESTED | FUNCTIONAL | PASS | - | NEW: post EN+AR, void (EN), pay supplier (EN) |
+| 52 | `/purchase-orders` | FAIL | IMPLEMENTED_ONLY | FAIL | UI-N02 | legacy read-only list; export EN+AR |
+| 53 | `/purchase-orders/[id]` | NOT TESTED | IMPLEMENTED_ONLY | FAIL | FE-18 | NEW: reached via PI "Commitment PO" link; legacy read-only |
+| 54 | `/purchases/[id]` | NOT TESTED | NOT_REACHABLE | n/a | FE-12 | no in-app link; direct URL /purchases/pi-0001->/purchase-invoices/pi-0001; PO id -> "not found" |
+| 55 | `/quotations` | PASS | FUNCTIONAL | PASS | - | create EN+AR |
+| 56 | `/quotations/[id]` | PASS | FUNCTIONAL | PASS | - | send, accept, convert to invoice EN+AR |
+| 57 | `/receipts-payments` | FAIL | FUNCTIONAL | FAIL | FE-11,UI-N01 | receipt create EN+AR; list-fns EN+AR |
+| 58 | `/receipts-payments/[id]` | PASS | FUNCTIONAL | PASS | - | post + void EN+AR |
+| 59 | `/reports/financial` | FAIL | IMPLEMENTED_ONLY | FAIL | UI-N02,UI-N08 | list-fns EN+AR; figures not value-checked |
+| 60 | `/reports/financial/ap-aging` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; filters/export/drill EN+AR; figures not value-checked |
+| 61 | `/reports/financial/ar-aging` | FAIL | IMPLEMENTED_ONLY | FAIL | FE-07 | list-fns EN+AR |
+| 62 | `/reports/financial/bank-movement` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; filters/export/drill EN+AR; figures not value-checked |
+| 63 | `/reports/financial/cash-flow` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; filters/export/drill EN+AR; figures not value-checked |
+| 64 | `/reports/financial/cash-movement` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; filters/export/drill EN+AR; figures not value-checked |
+| 65 | `/reports/financial/customer-statements` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; filters/export/drill EN+AR; figures not value-checked |
+| 66 | `/reports/financial/customer-statements/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; figures not value-checked |
+| 67 | `/reports/financial/supplier-statements` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; filters/export/drill EN+AR; figures not value-checked |
+| 68 | `/reports/financial/supplier-statements/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; figures not value-checked |
+| 69 | `/reports/inventory` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; filters/export/drill EN+AR; figures not value-checked |
+| 70 | `/reports/inventory/items/[id]` | FAIL | IMPLEMENTED_ONLY | FAIL | AM-63 | renders |
+| 71 | `/reports/inventory/periods/[key]` | NOT TESTED | IMPLEMENTED_ONLY | PASS | - | NEW: reached by clicking a trend bar (EN+AR); figures not checked |
+| 72 | `/reports/inventory/warehouses/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; figures not value-checked |
+| 73 | `/reports/profit` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; filters/export/drill EN+AR; figures not value-checked |
+| 74 | `/reports/profit/brands/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; figures not value-checked |
+| 75 | `/reports/profit/categories/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; figures not value-checked |
+| 76 | `/reports/profit/customers/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; figures not value-checked |
+| 77 | `/reports/profit/items/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; figures not value-checked |
+| 78 | `/reports/profit/periods/[key]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; figures not value-checked |
+| 79 | `/reports/profitability-dashboard` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; filters/export/drill EN+AR; figures not value-checked |
+| 80 | `/reports/purchasing-import` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; filters/export/drill EN+AR; figures not value-checked |
+| 81 | `/reports/purchasing-import/items/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; figures not value-checked |
+| 82 | `/reports/purchasing-import/periods/[key]` | NOT TESTED | IMPLEMENTED_ONLY | PASS | - | NEW: reached by clicking a trend bar / link (EN+AR); figures not checked |
+| 83 | `/reports/purchasing-import/shipments/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; figures not value-checked |
+| 84 | `/reports/purchasing-import/suppliers/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; figures not value-checked |
+| 85 | `/reports/sales` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; filters/export/drill EN+AR; figures not value-checked |
+| 86 | `/reports/sales/customers/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; figures not value-checked |
+| 87 | `/reports/sales/items/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; figures not value-checked |
+| 88 | `/reports/sales/periods/[key]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; figures not value-checked |
+| 89 | `/sales-invoices` | FAIL | FUNCTIONAL | FAIL | FE-01 | create EN+AR; list-fns EN+AR |
+| 90 | `/sales-invoices/[id]` | PASS | FUNCTIONAL | PASS | - | post + cancel EN+AR |
+| 91 | `/sales-returns` | FAIL | FUNCTIONAL | FAIL | UI-N03 | create EN+AR |
+| 92 | `/sales-returns/[id]` | PASS | FUNCTIONAL | PASS | - | post EN+AR |
+| 93 | `/settings/backup` | FAIL | IMPLEMENTED_ONLY | FAIL | AM-63,FE-07 | open demo workspace (EN); backup/restore = CR |
+| 94 | `/settings/company` | FAIL | IMPLEMENTED_ONLY | FAIL | UI-N03 | no save path exercised |
+| 95 | `/settings/cost-visibility` | FAIL | IMPLEMENTED_ONLY | FAIL | FE-04,FE-07 | admin switches disabled, no reason shown; other roles not exercised |
+| 96 | `/settings/document-numbering` | PASS | FUNCTIONAL | PASS | - | edit + save EN+AR |
+| 97 | `/settings/hardware` | FAIL | IMPLEMENTED_ONLY | FAIL | UI-N03 | CR-dependent; Test button only |
+| 98 | `/settings/languages` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; language switched via shell |
+| 99 | `/settings/users` | PASS | IMPLEMENTED_ONLY | PASS | - | search/drill only |
+| 100 | `/settings/users/[id]` | FAIL | IMPLEMENTED_ONLY | FAIL | FE-07,UI-N03 | renders |
+| 101 | `/spare-parts` | FAIL | IMPLEMENTED_ONLY | FAIL | FE-01 | list-fns EN+AR |
+| 102 | `/spare-parts/[id]` | FAIL | IMPLEMENTED_ONLY | FAIL | AM-63 | renders |
+| 103 | `/stock-adjustments` | PASS | FUNCTIONAL | PASS | - | receipt op (EN p1, AR p2); over-stock issue rejected EN+AR |
+| 104 | `/stock-movements` | PASS | FUNCTIONAL | PASS | - | read-only: list-fns EN+AR |
+| 105 | `/stock-movements/[id]` | FAIL | IMPLEMENTED_ONLY | FAIL | AM-63 | renders |
+| 106 | `/stock-transfers` | PASS | FUNCTIONAL | PASS | - | post transfer (EN p1, AR p2) |
+| 107 | `/stock-transfers/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders |
+| 108 | `/stocktaking` | PASS | FUNCTIONAL | PASS | - | create EN+AR |
+| 109 | `/stocktaking/[id]` | PASS | FUNCTIONAL | PASS | - | count->complete->submit->approve->post EN+AR |
+| 110 | `/supplier-balances` | PASS | FUNCTIONAL | PASS | - | read-only: list-fns EN+AR |
+| 111 | `/supplier-payments/[id]` | NOT TESTED | NOT_REACHABLE | n/a | FE-12 | no in-app link; direct URL -> /receipts-payments?rp=<id> (list, not the record) |
+| 112 | `/supplier-purchase-prices` | FAIL | IMPLEMENTED_ONLY | FAIL | FE-01 | list-fns EN+AR |
+| 113 | `/supplier-purchase-prices/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders |
+| 114 | `/suppliers` | FAIL | FUNCTIONAL | FAIL | FE-01 | create/edit/deactivate/delete EN+AR; list-fns EN+AR |
+| 115 | `/suppliers/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders; record actions not exercised |
+| 116 | `/warehouses` | PASS | FUNCTIONAL | PASS | - | create EN+AR |
+| 117 | `/warehouses/[id]` | PASS | IMPLEMENTED_ONLY | PASS | - | renders |

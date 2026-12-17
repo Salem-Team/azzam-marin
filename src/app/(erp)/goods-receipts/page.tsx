@@ -1,5 +1,5 @@
-import { GoodsReceiptsDirectory } from "@/components/purchasing/goods-receipts-directory";
+import { GoodsReceiptsHub } from "@/components/goods-receipts/goods-receipts-hub";
 
 export default function GoodsReceiptsPage() {
-  return <GoodsReceiptsDirectory />;
+  return <GoodsReceiptsHub />;
 }

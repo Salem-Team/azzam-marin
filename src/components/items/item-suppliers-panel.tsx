@@ -9,8 +9,10 @@ import {
   Plus,
   Search,
   Trash2,
+  Truck,
 } from "lucide-react";
 
+import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PageSurface } from "@/components/layout/page-frame";
 import { ModalDialog } from "@/components/ui/modal-dialog";
@@ -451,19 +453,22 @@ export function ItemSuppliersOverviewCard({
   );
 
   return (
-    <PageSurface fill={false} className="overflow-hidden !shadow-none">
-      <CardHeader
-        title={tc(locale, "items.suppliers.title")}
-        action={
-          <button
-            type="button"
-            className="am-focus-ring text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
-            onClick={onManage}
-          >
-            {tc(locale, "items.suppliers.add")}
-          </button>
-        }
-      />
+    <DashboardCard
+      title={tc(locale, "items.suppliers.title")}
+      icon={<Truck className="size-[18px]" aria-hidden />}
+      headerTone="plain"
+      className="h-auto min-h-0"
+      bodyClassName="flex min-h-0 flex-1 flex-col"
+      action={
+        <button
+          type="button"
+          className="am-focus-ring text-[12px] font-semibold text-[var(--am-blue-700)] hover:underline"
+          onClick={onManage}
+        >
+          {tc(locale, "items.suppliers.add")}
+        </button>
+      }
+    >
       <div className="space-y-2 px-4 py-3">
         {!hydrated ? (
           <EmptyNote>{tc(locale, "items.suppliers.loading")}</EmptyNote>
@@ -509,7 +514,7 @@ export function ItemSuppliersOverviewCard({
           </ul>
         )}
       </div>
-    </PageSurface>
+    </DashboardCard>
   );
 }
 

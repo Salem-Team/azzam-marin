@@ -1,0 +1,22 @@
+{
+ "transfer": {
+  "f": "ok",
+  "t": "ok",
+  "it": "Marine Battery 12V\nITM-0002 · 35 PCS",
+  "links": [
+   "/stock-transfers/ui-batch-991e8b42-0740-4572-bd72-38871ad2c2e9"
+  ]
+ },
+ "pi": {
+  "log": [
+   "Continue",
+   "Continue",
+   "Continue",
+   "Continue",
+   "Continue",
+   "Continue"
+  ],
+  "url": "http://localhost:3499/purchase-invoices",
+  "links": []
+ }
+}

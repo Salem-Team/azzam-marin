@@ -377,7 +377,7 @@ describe("items-store CRUD", () => {
 describe("item-validation", () => {
   it("requires core fields", () => {
     const errors = validateItemForm(EMPTY_ITEM_FORM, "en", "all");
-    assert.ok(errors.nameEn);
+    assert.equal(errors.nameEn, undefined); // English name is optional; Arabic is required
     assert.ok(errors.nameAr);
     assert.ok(errors.itemCode);
     assert.ok(errors.manufacturer);

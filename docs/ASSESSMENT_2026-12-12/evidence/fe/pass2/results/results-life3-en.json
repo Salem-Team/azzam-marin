@@ -1,0 +1,85 @@
+{
+ "supplier-delete": {
+  "label": "Delete Z3EN1749 Supplier",
+  "dialog": "Delete supplier Z3EN1749 Supplier sup-d0c2c97181b9 This supplier has no purchase, payment, or order history. Permanent deletion cannot be undone. Canc",
+  "toasts": [
+   "Supplier deleted"
+  ],
+  "gone": true,
+  "errors": [],
+  "shot": "shots/life3-en-supplier-delete.png"
+ },
+ "shipment-stage": {
+  "before": "Shipments ISH-REF-001 Shipped / in transit Yanmar Co., Ltd. MSCU-001 Import costs Edit Update stage Goods value USD 800 Purchase value Units 20 1 lines Gross weight 2,400",
+  "form": "BUTTON||button| ;; BUTTON||button|At port/At port ;; BUTTON||button|In customs/At port ;; INPUT||date|2026-12-12 ;; TEXTAREA||textarea|Vessel departed, customs ;; BUTTON||button|Cancel ;; BUTTON||button|Confirm",
+  "toasts": [
+   "Tracking stage updated."
+  ],
+  "after": "Shipments ISH-REF-001 At port Yanmar Co., Ltd. MSCU-001 Import costs Edit Update stage Goods value USD 800 Purchase value Units 20 1 lines Gross weight 2,400 kg kg declar",
+  "errors": [],
+  "shot": "shots/life3-en-shipment-stage.png"
+ },
+ "stocktake": {
+  "form": "BUTTON||button| ;; BUTTON||button|Periodic/Planned count o ;; BUTTON||button|Surprise/Unannounced spo ;; BUTTON|Warehouse|listbox|Main warehouse/WH-MAIN ;; BUTTON|Add warehouse|button| ;; BUTTON||button|All ledger-backed items  ;; BUTTON||button|Selected items/Items wit ;; BUTTON|Category|listbox|All categories ;; BUTTON|Manufacturer|listbox|All manufacturers ;; TEXTAREA|Notes|textarea|Team, section, reason fo ;; BUTTON||button|Cancel ;; BUTTON||button|Create session",
+  "url": "/stocktaking/stk-0001",
+  "btns": [
+   "Export variance CSV",
+   "Cancel session",
+   "Complete counting",
+   "Submit for review",
+   "Physical count",
+   "Variance review",
+   "Activity",
+   "Filter count lines"
+  ],
+  "inputs": [
+   "text|Search lines",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity",
+   "text|Physical quantity"
+  ],
+  "n": 11,
+  "error": "TimeoutError: locator.getAttribute: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('main input[aria-label]').filter({ visible: true }).filter({ hasNot: locator('[type=search]') }).nth(8)\n",
+  "errors": [],
+  "shot": "shots/life3-en-stocktake.png"
+ },
+ "cost-vis": {
+  "switches": [
+   {
+    "dis": true,
+    "label": "Administrator · Item / product cost",
+    "title": null,
+    "desc": null
+   },
+   {
+    "dis": true,
+    "label": "Administrator · Profitability",
+    "title": null,
+    "desc": null
+   },
+   {
+    "dis": true,
+    "label": "Administrator · Supplier commercial terms",
+    "title": null,
+    "desc": null
+   },
+   {
+    "dis": true,
+    "label": "Administrator · Partner & capital figures",
+    "title": null,
+    "desc": null
+   }
+  ],
+  "text": "Cost Visibility Who can see costs, profit, supplier terms and capital Users & Permissions Cost Visibility Company Settings Document Numbering Languages Hardware Integration Backup & Restore Permissions 35 roles × data classes Visible 13 37% Hidden 22 63% Changed from default 0 Annex 02 defaults Current preview Show everything Preview as role Visibility matrix Preview as role Show everything Preview as role: Administrator Preview as role: Warehouse manager Preview as role: Warehouse employee Prev",
+  "reset": [],
+  "errors": [],
+  "shot": "shots/life3-en-cost-vis.png"
+ }
+}

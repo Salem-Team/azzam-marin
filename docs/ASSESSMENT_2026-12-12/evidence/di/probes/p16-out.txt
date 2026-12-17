@@ -1,0 +1,39 @@
+{
+ "cash_3x0_1": {
+  "expectedTotal": 0.3,
+  "computedTotal": 0.30000000000000004,
+  "totalIs2dp": false,
+  "settlementAmount": 0.30000000000000004,
+  "settlementIs2dp": false
+ },
+ "return_1_of_3": {
+  "invoiceTotal": 69.9999,
+  "creditStoredOrComputed": {
+   "amount": 23.33,
+   "currency": "USD"
+  },
+  "arDelta": 23.3333,
+  "arBalanceAfter": 46.6666,
+  "arIs2dp": false,
+  "creditEqualsArDelta": false,
+  "arRowKeys": [
+   "invoiceId",
+   "invoiceNumber",
+   "customerId",
+   "customerCode",
+   "customerNameEn",
+   "customerNameAr",
+   "currency",
+   "invoiceDate",
+   "outstandingAmount",
+   "bucket"
+  ],
+  "arBefore": 69.9999
+ },
+ "operationIdReuse": {
+  "result": "returned",
+  "returnedMovementItem": "item-001",
+  "sameAsFirst": true,
+  "itemBReceived": false
+ }
+}

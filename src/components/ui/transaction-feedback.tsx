@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 
+import { DropdownPanel } from "@/components/ui/dropdown-panel";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
 import {
@@ -86,11 +87,14 @@ export function useActiveTransactionFeedback(): TransactionFeedback | null {
   );
 }
 
+/** Stable server snapshot — a fresh `[]` per call loops useSyncExternalStore. */
+const EMPTY_FEEDBACK_HISTORY: readonly TransactionFeedback[] = [];
+
 export function useTransactionFeedbackHistory(): readonly TransactionFeedback[] {
   return useSyncExternalStore(
     subscribeTransactionFeedback,
     listTransactionFeedbackHistory,
-    () => [],
+    () => EMPTY_FEEDBACK_HISTORY,
   );
 }
 
@@ -260,7 +264,10 @@ function HistoryPopover({
   onClose: () => void;
 }) {
   return (
-    <div className="absolute end-0 z-[70] mt-1 w-[min(22rem,calc(100vw-2rem))] rounded-[var(--am-radius-lg)] border border-[var(--am-border-default)] bg-[var(--am-surface-raised)] p-2 shadow-[var(--am-shadow-md)]">
+    <DropdownPanel
+      className="w-[min(22rem,calc(100vw-2rem))] p-2"
+      onDismiss={onClose}
+    >
       <div className="mb-1 flex items-center justify-between px-1">
         <p className="text-[11px] font-semibold text-[var(--am-text-secondary)]">
           {locale === "ar" ? "أحدث النتائج" : "Recent results"}
@@ -312,7 +319,7 @@ function HistoryPopover({
           );
         })}
       </ul>
-    </div>
+    </DropdownPanel>
   );
 }
 
@@ -325,7 +332,7 @@ export function TransactionFeedbackHost() {
   );
   if (!mounted || !active) return null;
   return createPortal(
-    <div className="pointer-events-none fixed inset-x-0 top-[calc(var(--am-topbar-height,3.75rem)+0.5rem)] z-[85] flex justify-center px-3">
+    <div data-am-transaction-feedback="" className="pointer-events-none fixed inset-x-0 top-[calc(var(--am-topbar-height,3.75rem)+0.5rem)] z-[85] flex justify-center px-3">
       <div className="pointer-events-auto w-full max-w-md">
         <TransactionFeedbackBanner />
       </div>

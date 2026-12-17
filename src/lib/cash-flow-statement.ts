@@ -19,11 +19,15 @@ import {
   type DateRangeValue,
 } from "@/lib/date-range";
 import type { CashMovement } from "@/types/finance";
+import { movementDay } from "@/lib/treasury-movement-date";
 
 export type CashFlowBucket = "external_in" | "external_out" | "transfer" | "opening_adj";
 
 export interface CashFlowLine {
+  /** Posting timestamp. */
   at: string;
+  /** Business date (document date, else posting day) — AM-41. */
+  date: string;
   accountId: string;
   accountCode: string;
   accountNameEn: string;
@@ -114,7 +118,7 @@ function openingBalance(
   }
   const from = isoDateString(period.start);
   const afterOrOnFrom = account.movements
-    .filter((m) => day(m.at) >= from)
+    .filter((m) => movementDay(m) >= from)
     .reduce((s, m) => s + m.amount, 0);
   return account.balance - afterOrOnFrom;
 }
@@ -129,10 +133,11 @@ export function buildCashFlowStatement(
   for (const acct of accounts) {
     openingByCurrency[acct.currency] += openingBalance(acct, period);
     for (const m of acct.movements) {
-      if (period && !isoDateInRange(m.at, period)) continue;
+      if (period && !isoDateInRange(movementDay(m), period)) continue;
       const bucket = classify(m);
       lines.push({
         at: m.at,
+        date: movementDay(m),
         accountId: acct.id,
         accountCode: acct.code,
         accountNameEn: acct.nameEn,
@@ -148,7 +153,7 @@ export function buildCashFlowStatement(
     }
   }
 
-  lines.sort((a, b) => b.at.localeCompare(a.at));
+  lines.sort((a, b) => b.date.localeCompare(a.date) || b.at.localeCompare(a.at));
 
   const byCurrency: CashFlowCurrencySummary[] = (["USD", "EGP"] as const).map(
     (currency) => {

@@ -1,0 +1,44 @@
+item ITM-0001 status active
+OK   opening 20 @A -> A=20 B=0
+FAIL duplicate opening (must refuse) -> opening-already-posted
+OK   GR partial 4 -> A=24 B=0
+OK   GR remaining 6 -> A=30 B=0
+FAIL GR over-receipt 1 (must refuse) -> over-receipt
+OK   manual issue 3 -> A=27 B=0
+OK   duplicate manual issue same opId (must no-op) -> A=27 B=0
+OK   transfer 5 A->B -> A=22 B=5
+OK   transfer replay (must no-op) -> A=22 B=5
+OK   adjust up +2 (dialog shape) -> A=24 B=5
+OK   adjust down -1 (dialog shape) -> A=23 B=5
+OK   sales deduction 2 (SI shape) -> A=21 B=5
+OK   sales return sellable 1 (SR shape) -> A=22 B=5
+OK   GR 3 (to be reversed) -> A=25 B=5
+OK   GR reversal (real reverseGoodsReceipt) -> A=22 B=5
+FAIL issue 1000 (negative stock, must refuse) -> insufficient-stock
+FAIL transfer 1000 (must refuse) -> insufficient-stock
+FAIL issue 0 (must refuse) -> invalid-qty
+FAIL issue -5 (must refuse) -> invalid-qty
+
+== balances: expected A 22 actual 22 | expected B 5 actual 5
+movement count 12
+  receipt      wh-main       qty=20 ref=opening-balance hubSigned=20 inferred=false dir=-
+  receipt      wh-main       qty=4 ref=goods-receipt hubSigned=4 inferred=false dir=-
+  receipt      wh-main       qty=6 ref=goods-receipt hubSigned=6 inferred=false dir=-
+  issue        wh-main       qty=3 ref=manual-issue hubSigned=-3 inferred=false dir=-
+  transfer_out wh-main       qty=5 ref=transfer-batch hubSigned=-5 inferred=false dir=-
+  transfer_in  wh-new-parts  qty=5 ref=transfer-batch hubSigned=5 inferred=false dir=-
+  adjustment   wh-main       qty=2 ref=adjust-up hubSigned=2 inferred=false dir=increase
+  adjustment   wh-main       qty=1 ref=adjust-down hubSigned=-1 inferred=false dir=decrease
+  issue        wh-main       qty=2 ref=sales-invoice hubSigned=-2 inferred=false dir=-
+  receipt      wh-main       qty=1 ref=sales-return hubSigned=1 inferred=false dir=-
+  receipt      wh-main       qty=3 ref=goods-receipt hubSigned=3 inferred=false dir=-
+  adjustment   wh-main       qty=3 ref=goods-receipt-reversal hubSigned=-3 inferred=false dir=decrease
+Σ hub-signed movements A = 22 (should equal balance 22 since opening is a movement)
+hub ledger oldest A row balanceBefore (true = 0): 0 type receipt
+stock-movements-hub trail oldest A before (true = 0): { before: 0, after: 20 }
+legacy strict replay: newest non-adjustment A balanceAfter = 25 true at that point = see list | newest adjustment 22
+
+== hub (period=today): opening 0 (true 0) in 41 out 14 closing qty 27  open+in-out = 27
+   true item-level in 41 out 14 (transfers counted both sides at item level)
+   hub wh A in 36 out 14 qty 22  true A in 36 out 14
+   adjustment report rows: goods-receipt-reversal:decrease:3, adjust-down:decrease:1, adjust-up:increase:2

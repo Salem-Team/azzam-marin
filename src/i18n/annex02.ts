@@ -49,6 +49,7 @@ export type Annex02Key =
   | "annex02.import.title"
   | "annex02.import.template"
   | "annex02.import.duplicatePolicy"
+  | "annex02.import.choosePolicy"
   | "annex02.import.policy.skip"
   | "annex02.import.policy.update"
   | "annex02.import.policy.reject"
@@ -174,7 +175,7 @@ const EN: Record<Annex02Key, string> = {
   "annex02.sph.avg": "Average",
   "annex02.sph.export": "Export CSV",
   "annex02.sph.masked": "Restricted",
-  "annex02.sph.source.po": "Purchase order",
+  "annex02.sph.source.po": "Purchase (no invoice)",
   "annex02.sph.source.pi": "Purchase invoice",
   "annex02.sph.source.shipment": "Import shipment",
   "annex02.cvp.title": "Cost Visibility",
@@ -193,6 +194,7 @@ const EN: Record<Annex02Key, string> = {
   "annex02.import.title": "Import items (CSV)",
   "annex02.import.template": "Download template",
   "annex02.import.duplicatePolicy": "Duplicate item codes",
+  "annex02.import.choosePolicy": "Choose how to handle existing item codes to see the preview.",
   "annex02.import.policy.skip": "Skip existing",
   "annex02.import.policy.update": "Update existing",
   "annex02.import.policy.reject": "Reject duplicates",
@@ -327,7 +329,7 @@ const AR: Record<Annex02Key, string> = {
   "annex02.sph.avg": "المتوسط",
   "annex02.sph.export": "تصدير CSV",
   "annex02.sph.masked": "مقيّد",
-  "annex02.sph.source.po": "أمر شراء",
+  "annex02.sph.source.po": "مشتريات بدون فاتورة",
   "annex02.sph.source.pi": "فاتورة مورد",
   "annex02.sph.source.shipment": "شحنة استيراد",
   "annex02.cvp.title": "إظهار التكاليف",
@@ -346,6 +348,7 @@ const AR: Record<Annex02Key, string> = {
   "annex02.import.title": "استيراد أصناف (CSV)",
   "annex02.import.template": "تحميل القالب",
   "annex02.import.duplicatePolicy": "أكواد مكررة",
+  "annex02.import.choosePolicy": "اختر طريقة التعامل مع الأكواد الموجودة لعرض المعاينة.",
   "annex02.import.policy.skip": "تخطي الموجود",
   "annex02.import.policy.update": "تحديث الموجود",
   "annex02.import.policy.reject": "رفض المكرر",

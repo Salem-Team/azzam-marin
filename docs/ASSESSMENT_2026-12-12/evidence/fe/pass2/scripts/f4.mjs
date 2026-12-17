@@ -1,0 +1,11 @@
+import {open,go,dlg,dump,combo,toasts,shot,OUT,fs,mainText,TXT,links} from "./lib.mjs";
+const {b,ctx,p}=await open(OUT+"/state-s3.json");
+await go(p,"/import-shipments"); await p.locator("main").getByRole("button",{name:"New shipment",exact:true}).first().click(); await p.waitForTimeout(800);
+const d=dlg(p);
+console.log("sup",await combo(p,"Supplier","Yanmar"));
+const ins=d.locator(TXT); await ins.nth(0).fill("ABCU1234569"); await ins.nth(3).fill("Maersk"); await ins.nth(5).fill("Yokohama"); await ins.nth(6).fill("Alexandria");
+console.log("item",await combo(p,"Item",1)); await d.locator("input[aria-label=Qty]").fill("10"); await d.locator("input[aria-label='Unit price (USD)']").fill("20.50"); await d.locator("input[aria-label='Unit weight (kg)']").fill("2");
+await d.getByRole("button",{name:"Save shipment"}).click(); await p.waitForTimeout(1200);
+let nd=await p.locator("[role=dialog]:visible").count(); console.log("dialog still",nd, nd?(await dlg(p).innerText()).match(/[^\n]*(Enter|Choose|Select|must|valid|Required)[^\n]*/g):"", await toasts(p), p.url()); await shot(p,"ship-after-save");
+await go(p,"/import-shipments"); await p.locator("main input[type=search]").first().fill("ABCU"); await p.waitForTimeout(700); const L=await links(p,"/import-shipments/"); console.log("ship links",L);
+await ctx.storageState({path:OUT+"/state-s4.json"}); await b.close();

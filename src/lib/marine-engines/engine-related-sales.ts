@@ -54,7 +54,7 @@ export function relatedSalesForEngine(
         sparePartId: spare.id,
         quantity: qty,
         lineTotal: Math.max(0, qty * unit - discount),
-        currency: inv.currency || "USD",
+        currency: inv.currency || "EGP",
       });
     }
   }

@@ -1,5 +1,11 @@
-import { UsersSettingsWorkspace } from "@/components/settings/users-settings-workspace";
+import { Suspense } from "react";
+
+import { UsersHub } from "@/components/settings/users-hub";
 
 export default function UsersSettingsPage() {
-  return <UsersSettingsWorkspace />;
+  return (
+    <Suspense fallback={null}>
+      <UsersHub />
+    </Suspense>
+  );
 }

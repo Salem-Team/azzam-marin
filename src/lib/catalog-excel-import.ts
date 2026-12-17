@@ -13,7 +13,7 @@ import {
 import type { CatalogItem } from "@/types/catalog";
 import { validateItemForm } from "@/lib/items/item-validation";
 import { logClientActivity } from "@/lib/log-client-activity";
-import type { ItemFormValues, ItemStatusId, ItemTypeId } from "@/types/catalog";
+import type { ItemCategoryId, ItemFormValues, ItemStatusId, ItemTypeId } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
 
 /** ~5k rows documented use case — browser scale; multi-user → CR-SCALE-01 */
@@ -63,6 +63,8 @@ export interface CatalogCsvPreviewRow {
   itemCode: string;
   nameEn: string;
   values: ItemFormValues;
+  /** Columns with a non-empty cell — the only fields an update changes. */
+  provided: CatalogCsvHeader[];
   issues: CatalogCsvIssue[];
 }
 
@@ -80,15 +82,90 @@ function normalizeHeader(h: string): string {
   return h.trim().replace(/^\uFEFF/, "");
 }
 
+/**
+ * Cells keyed by the file's own header row (AM-25): column order and extra
+ * columns (e.g. the app's export) do not shift values into the wrong field.
+ */
 function rowCells(
-  headers: readonly string[],
+  headerIndex: ReadonlyMap<string, number>,
   cells: string[],
-): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (let i = 0; i < headers.length; i++) {
-    out[headers[i]!] = cells[i]?.trim() ?? "";
+): Record<CatalogCsvHeader, string> {
+  const out = {} as Record<CatalogCsvHeader, string>;
+  for (const h of CATALOG_CSV_HEADERS) {
+    const i = headerIndex.get(h);
+    out[h] = i == null ? "" : (cells[i]?.trim() ?? "");
   }
   return out;
+}
+
+const STATUS_IDS: readonly ItemStatusId[] = ["active", "inactive", "discontinued"];
+const ITEM_TYPE_IDS: readonly ItemTypeId[] = [
+  "operating_supplies",
+  "raw_materials",
+  "other_materials",
+  "spare_part",
+  "marine_engine",
+  "uncategorized",
+];
+const CATEGORY_IDS: readonly ItemCategoryId[] = [
+  "oils_supplies",
+  "electrical",
+  "rigging",
+  "cooling_fluids",
+  "coatings",
+  "hardware",
+  "hoses",
+  "sealing",
+  "engine_units",
+  "other",
+  "uncategorized",
+];
+
+/** Unknown enum values are reported, never silently defaulted. */
+function enumIssues(cells: Record<CatalogCsvHeader, string>): string[] {
+  const out: string[] = [];
+  const st = cells.status.toLowerCase();
+  if (st && !STATUS_IDS.includes(st as ItemStatusId)) out.push(`status: unknown value "${cells.status}"`);
+  const ty = cells.itemType.toLowerCase();
+  if (ty && !ITEM_TYPE_IDS.includes(ty as ItemTypeId)) out.push(`itemType: unknown value "${cells.itemType}"`);
+  const cat = cells.mainCategory.toLowerCase();
+  if (cat && !CATEGORY_IDS.includes(cat as ItemCategoryId)) {
+    out.push(`mainCategory: unknown value "${cells.mainCategory}"`);
+  }
+  return out;
+}
+
+const FORM_FIELD: Record<CatalogCsvHeader, keyof ItemFormValues> = {
+  itemCode: "itemCode",
+  nameEn: "nameEn",
+  nameAr: "nameAr",
+  manufacturer: "manufacturer",
+  countryCode: "countryCode",
+  unitOfMeasure: "unitOfMeasure",
+  minStock: "minStock",
+  costUsd: "costUsd",
+  costEgp: "costEgp",
+  sellUsd: "sellUsd",
+  sellEgp: "sellEgp",
+  status: "status",
+  partNumber: "partNumber",
+  oemNumber: "oemNumber",
+  itemType: "itemType",
+  mainCategory: "mainCategory",
+};
+
+/** Existing values overlaid with only the columns this row fills in. */
+function mergeProvided(
+  base: ItemFormValues,
+  values: ItemFormValues,
+  provided: readonly CatalogCsvHeader[],
+): ItemFormValues {
+  const merged: ItemFormValues = { ...base };
+  for (const h of provided) {
+    const f = FORM_FIELD[h];
+    (merged as unknown as Record<string, unknown>)[f] = values[f];
+  }
+  return merged;
 }
 
 export function getCatalogCsvTemplate(): string {
@@ -140,22 +217,12 @@ export function validateCatalogCsvFileMeta(file: {
 
 function parseStatus(raw: string): ItemStatusId {
   const v = raw.trim().toLowerCase();
-  if (v === "inactive" || v === "discontinued") return v;
-  return "active";
+  return STATUS_IDS.includes(v as ItemStatusId) ? (v as ItemStatusId) : "active";
 }
 
 function parseItemType(raw: string): ItemTypeId {
   const v = raw.trim().toLowerCase();
-  const allowed: ItemTypeId[] = [
-    "operating_supplies",
-    "raw_materials",
-    "other_materials",
-    "spare_part",
-    "marine_engine",
-    "uncategorized",
-  ];
-  if (allowed.includes(v as ItemTypeId)) return v as ItemTypeId;
-  return "uncategorized";
+  return ITEM_TYPE_IDS.includes(v as ItemTypeId) ? (v as ItemTypeId) : "uncategorized";
 }
 
 function cellsToForm(cells: Record<string, string>): ItemFormValues {
@@ -166,7 +233,7 @@ function cellsToForm(cells: Record<string, string>): ItemFormValues {
     descriptionEn: "",
     descriptionAr: "",
     itemType: parseItemType(cells.itemType ?? ""),
-    mainCategory: (cells.mainCategory?.trim() || "uncategorized") as ItemFormValues["mainCategory"],
+    mainCategory: (cells.mainCategory?.trim().toLowerCase() || "uncategorized") as ItemFormValues["mainCategory"],
     subCategoryEn: "",
     subCategoryAr: "",
     manufacturer: cells.manufacturer ?? "",
@@ -229,6 +296,11 @@ export function previewCatalogCsv(
     };
   }
 
+  const headerIndex = new Map<string, number>();
+  headerRow.forEach((h, i) => {
+    if (!headerIndex.has(h)) headerIndex.set(h, i);
+  });
+
   const codeIndex = new Map<string, number>();
   const existingByCode = new Map<string, CatalogItem>();
   for (const item of listExisting()) {
@@ -241,7 +313,8 @@ export function previewCatalogCsv(
 
   for (let i = 1; i < matrix.length; i++) {
     const line = i + 1;
-    const cells = rowCells(CATALOG_CSV_HEADERS, matrix[i] ?? []);
+    const cells = rowCells(headerIndex, matrix[i] ?? []);
+    const provided = CATALOG_CSV_HEADERS.filter((h) => cells[h] !== "");
     const allEmpty = CATALOG_CSV_HEADERS.every((h) => !cells[h]?.trim());
     if (allEmpty) continue;
     dataRows += 1;
@@ -263,6 +336,7 @@ export function previewCatalogCsv(
         itemCode: "",
         nameEn: cells.nameEn ?? "",
         values: cellsToForm(cells),
+        provided,
         issues: [{ line, code: "missing-code", message: "itemCode required." }],
       });
       continue;
@@ -282,24 +356,30 @@ export function previewCatalogCsv(
         itemCode: code,
         nameEn: cells.nameEn ?? "",
         values: cellsToForm(cells),
+        provided,
         issues: [dupIssue],
       });
       continue;
     }
     codeIndex.set(codeKey, line);
 
-    const values = cellsToForm(cells);
     const existing = existingByCode.get(codeKey);
+    // An update changes only the filled-in columns; validate the merged result.
+    const values =
+      existing && duplicatePolicy === "update"
+        ? mergeProvided(itemToFormValues(existing), cellsToForm(cells), provided)
+        : cellsToForm(cells);
     const fieldErrors = validateItemForm(values, locale, "all", {
       duplicateCode: false,
     });
-    const rowIssues: CatalogCsvIssue[] = Object.entries(fieldErrors).map(
-      ([field, message]) => ({
+    const rowIssues: CatalogCsvIssue[] = [
+      ...enumIssues(cells).map((message) => ({ line, code: "validation" as const, message })),
+      ...Object.entries(fieldErrors).map(([field, message]) => ({
         line,
-        code: "validation",
+        code: "validation" as const,
         message: `${field}: ${message}`,
-      }),
-    );
+      })),
+    ];
 
     let action: CatalogCsvPreviewRow["action"] = "create";
     if (existing) {
@@ -329,6 +409,7 @@ export function previewCatalogCsv(
       itemCode: code,
       nameEn: values.nameEn,
       values,
+      provided,
       issues: rowIssues,
     });
     issues.push(...rowIssues);
@@ -391,10 +472,10 @@ export function commitCatalogCsvPreview(
           });
           continue;
         }
+        // Re-read the current record so edits since preview are kept (AM-25).
         const merged: ItemFormValues = {
-          ...itemToFormValues(existing),
-          ...row.values,
-          itemCode: row.itemCode,
+          ...mergeProvided(itemToFormValues(existing), row.values, row.provided),
+          itemCode: existing.itemCode,
         };
         updateItem(existing.id, merged);
         updated += 1;

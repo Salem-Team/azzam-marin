@@ -1,0 +1,2 @@
+all-time: opening 0 inflows 50000 closing 50000 formulaOk true (expected opening 50000, inflows 0)
+this month: opening 0 inflows 50000 inflowByClass [{"flowClass":"opening_adjustment","amount":50000,"count":1}] formulaOk true

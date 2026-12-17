@@ -1,0 +1,38 @@
+{
+ "A_stockWriteFails": {
+  "postResult": "returned OK",
+  "inMemoryStatus": "posted",
+  "storedStatus": "posted",
+  "inMemoryQty": 6,
+  "storedQty": 10,
+  "consistentAfterReload": false
+ },
+ "B_invoiceWriteFails": {
+  "postResult": "returned OK",
+  "inMemoryStatus": "posted",
+  "storedStatus": "draft",
+  "inMemoryQty": 2,
+  "storedQty": 2
+ },
+ "C_quotationDeleteWriteFails": {
+  "result": "returned OK",
+  "inMemoryPresent": false,
+  "storedPresent": true
+ },
+ "C2_quotationCreateWriteFails": {
+  "result": "returned OK",
+  "inMemoryPresent": true,
+  "storedPresent": true
+ },
+ "D_supplierDeleteWriteFails": {
+  "result": "\"delete\"",
+  "inMemoryPresent": false,
+  "storedPresent": true,
+  "lastPersistError": "storage-quota"
+ },
+ "E_activityWriteFails": {
+  "result": "customer created",
+  "storedActivityRowsBefore": 9,
+  "storedActivityRowsAfter": 9
+ }
+}

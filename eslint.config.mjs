@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Audit evidence probes (not app code).
+    "docs/**",
   ]),
 ]);
 

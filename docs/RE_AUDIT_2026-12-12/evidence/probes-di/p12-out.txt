@@ -1,0 +1,11 @@
+[storage] azzam-marine:customers:v1: invalid-records; original kept in azzam-marine:quarantine:v1:customers:v1:mxjogmsb
+{
+ "items": {
+  "invalidRecordStillInKey": false,
+  "quarantined": 0
+ },
+ "customers": {
+  "invalidRecordStillInKey": false,
+  "quarantined": 1
+ }
+}

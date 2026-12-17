@@ -11,6 +11,7 @@ import {
   nowIso,
   saveJsonRecords,
   todayIsoDate,
+  retirePrefixedId,
 } from "@/lib/browser-entity-store";
 import {
   listStockBalances,
@@ -21,6 +22,8 @@ import type {
   WarehouseRecord,
   WarehouseStatus,
 } from "@/types/warehouse";
+import { logClientActivity } from "@/lib/log-client-activity";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:warehouses:v1";
 
@@ -183,7 +186,7 @@ function fromForm(
     code:
       values.code.trim() ||
       generatePrefixedId("WH", warehouses.map((w) => w.code), 3),
-    nameEn: values.nameEn,
+    nameEn: values.nameEn.trim() || values.nameAr,
     nameAr: values.nameAr,
     kind: values.kind,
     status: values.status,
@@ -195,9 +198,23 @@ function fromForm(
   });
 }
 
+/**
+ * F16: warehouse changes are logged here, so every path (form, status and
+ * delete dialogs, quick-add from a picker) writes one row.
+ */
+function logWarehouse(w: WarehouseRecord, action: string, en: string, ar: string) {
+  logClientActivity({
+    entityType: "warehouse",
+    entityId: w.id,
+    action,
+    summaryEn: `${en} warehouse ${w.code}`,
+    summaryAr: `${ar} المخزن ${w.code}`,
+  });
+}
+
 export function createWarehouse(values: WarehouseFormValues): WarehouseRecord {
   ensureHydrated();
-  if (!values.nameEn.trim() || !values.nameAr.trim()) {
+  if (!values.nameAr.trim()) {
     throw new Error("required");
   }
   if (values.code.trim() && isWarehouseCodeTaken(values.code)) {
@@ -213,6 +230,7 @@ export function createWarehouse(values: WarehouseFormValues): WarehouseRecord {
     throw new Error(lastPersistError);
   }
   emit();
+  logWarehouse(record, "create", "Created", "إنشاء");
   return record;
 }
 
@@ -223,7 +241,7 @@ export function updateWarehouse(
   ensureHydrated();
   const existing = warehouses.find((w) => w.id === id);
   if (!existing) return undefined;
-  if (!values.nameEn.trim() || !values.nameAr.trim()) {
+  if (!values.nameAr.trim()) {
     throw new Error("required");
   }
   if (values.code.trim() && isWarehouseCodeTaken(values.code, id)) {
@@ -239,6 +257,7 @@ export function updateWarehouse(
     throw new Error(lastPersistError);
   }
   emit();
+  logWarehouse(next, "update", "Updated", "تحديث");
   return next;
 }
 
@@ -264,6 +283,12 @@ export function setWarehouseStatus(
     throw new Error(lastPersistError);
   }
   emit();
+  logWarehouse(
+    next,
+    "status",
+    status === "active" ? "Activated" : "Deactivated",
+    status === "active" ? "تفعيل" : "إيقاف",
+  );
   return next;
 }
 
@@ -285,6 +310,7 @@ export function deleteWarehouse(id: string): void {
   if (hasMovements) throw new Error("has-movements");
   const previous = warehouses;
   warehouses = warehouses.filter((w) => w.id !== id).map(normalize);
+  retirePrefixedId(existing.id, existing.code); // AM-12
   persist();
   if (lastPersistError) {
     warehouses = previous;
@@ -292,6 +318,7 @@ export function deleteWarehouse(id: string): void {
     throw new Error(lastPersistError);
   }
   emit();
+  logWarehouse(existing, "delete", "Deleted", "حذف");
 }
 
 export function __resetWarehousesStoreForTests(
@@ -317,3 +344,11 @@ export function getLastWarehousePersistError(): string | null {
 }
 
 export { nowIso as warehouseNowIso };
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

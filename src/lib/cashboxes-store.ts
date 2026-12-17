@@ -11,35 +11,28 @@ import {
   saveJsonRecords,
 } from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
+import { dropUntouchedSeeds, isOfflineInstall } from "@/lib/offline-seed";
+import {
+  withDemoOpening,
+  withoutDemoOpening,
+} from "@/lib/demo-opening-movements";
 import type {
   CashboxFormValues,
   CashboxRecord,
   CashMovement,
   FinanceAccountStatus,
 } from "@/types/finance";
+import { registerStorageReloader } from "@/lib/storage-transaction";
+import { normalizeDocumentDate } from "@/lib/treasury-movement-date";
 
 const STORAGE_KEY = "azzam-marine:cashboxes:v1";
 
-/** Demo opening balances — legitimate `adjustment` funding, not fictitious receipts. */
-const SEED_OPENING_USD = 50_000;
-const SEED_OPENING_EGP = 500_000;
+/** Demo-mode opening balances (installed only by "Load demo data"). */
+const DEMO_OPENINGS: ReadonlyArray<readonly [string, string, number]> = [
+  ["cb-main", "cbm-main-open", 50_000],
+  ["cb-egp", "cbm-egp-open", 500_000],
+];
 
-function seedOpeningMovement(
-  cashboxId: string,
-  amount: number,
-  movementId: string,
-): CashMovement {
-  return {
-    id: movementId,
-    at: "2026-01-01T00:00:00.000Z",
-    amount,
-    balanceAfter: amount,
-    referenceType: "adjustment",
-    referenceId: cashboxId,
-    noteEn: "Opening balance",
-    noteAr: "رصيد افتتاحي",
-  };
-}
 
 const SEED: readonly CashboxRecord[] = [
   {
@@ -48,9 +41,9 @@ const SEED: readonly CashboxRecord[] = [
     nameEn: "Main cashbox",
     nameAr: "الصندوق الرئيسي",
     currency: "USD",
-    balance: SEED_OPENING_USD,
+    balance: 0,
     status: "active",
-    movements: [seedOpeningMovement("cb-main", SEED_OPENING_USD, "cbm-main-open")],
+    movements: [],
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
   },
@@ -60,9 +53,9 @@ const SEED: readonly CashboxRecord[] = [
     nameEn: "Main cashbox EGP",
     nameAr: "الصندوق الرئيسي جنيه",
     currency: "EGP",
-    balance: SEED_OPENING_EGP,
+    balance: 0,
     status: "active",
-    movements: [seedOpeningMovement("cb-egp", SEED_OPENING_EGP, "cbm-egp-open")],
+    movements: [],
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
   },
@@ -96,6 +89,7 @@ function normalizeMovement(m: CashMovement): CashMovement {
     noteAr: m.noteAr?.trim() ?? "",
     amount: Number(m.amount) || 0,
     balanceAfter: Number(m.balanceAfter) || 0,
+    documentDate: normalizeDocumentDate(m.documentDate),
   };
 }
 
@@ -107,7 +101,7 @@ function normalize(raw: CashboxRecord): CashboxRecord {
     code: raw.code.trim().toUpperCase(),
     nameEn: raw.nameEn.trim(),
     nameAr: raw.nameAr.trim(),
-    currency: raw.currency === "EGP" ? "EGP" : "USD",
+    currency: raw.currency === "USD" ? "USD" : "EGP",
     balance: Number(raw.balance) || 0,
     status,
     movements: (raw.movements ?? []).map(normalizeMovement),
@@ -121,8 +115,8 @@ function persist() {
 }
 
 /**
- * Ensure canonical demo cashboxes exist. Pristine empty seed rows (never moved)
- * receive the funded opening balance so Pay→Post is usable without manual top-up.
+ * Ensure the canonical accounts exist (zero balance). Opening balances are
+ * never seeded here — demo openings load only via "Load demo data".
  */
 function ensureCanonicalSeeds(rows: readonly CashboxRecord[]): {
   rows: CashboxRecord[];
@@ -152,7 +146,15 @@ function applyStored() {
   if (hydrated || !canUseBrowserStorage()) return;
   hydrated = true;
   const stored = loadJsonRecords(STORAGE_KEY, isCashbox, normalize);
-  if (stored?.length) {
+  if (isOfflineInstall()) {
+    const cleaned = dropUntouchedSeeds(
+      stored ?? [],
+      SEED.map((s) => s.id),
+      (r) => r.balance === 0 && (r.movements?.length ?? 0) === 0,
+    );
+    cashboxes = cleaned.rows;
+    if (cleaned.changed) persist();
+  } else if (stored?.length) {
     const ensured = ensureCanonicalSeeds(stored);
     cashboxes = ensured.rows;
     if (ensured.changed) persist();
@@ -217,7 +219,7 @@ export class CashboxError extends Error {
 export function createCashbox(values: CashboxFormValues): CashboxRecord {
   ensureHydrated();
   const code = values.code.trim().toUpperCase();
-  if (!code || !values.nameEn.trim() || !values.nameAr.trim()) {
+  if (!code || !values.nameAr.trim()) {
     throw new CashboxError("required");
   }
   if (cashboxes.some((c) => c.code === code)) {
@@ -244,7 +246,7 @@ export function createCashbox(values: CashboxFormValues): CashboxRecord {
   const record = normalize({
     id,
     code,
-    nameEn: values.nameEn,
+    nameEn: values.nameEn.trim() || values.nameAr,
     nameAr: values.nameAr,
     currency: values.currency,
     balance: opening,
@@ -271,6 +273,49 @@ export function createCashbox(values: CashboxFormValues): CashboxRecord {
 }
 
 /** Internal — posting receipts/payments adjusts balance with movement history. */
+/**
+ * Edit a cash box profile. Code and currency stay fixed — movements and
+ * vouchers reference them. Balance changes only through movements.
+ */
+export function updateCashbox(
+  id: string,
+  values: Pick<CashboxFormValues, "nameEn" | "nameAr" | "status">,
+): CashboxRecord {
+  ensureHydrated();
+  const box = getCashboxById(id);
+  if (!box) throw new CashboxError("not-found");
+  if (!values.nameAr.trim()) {
+    throw new CashboxError("required");
+  }
+  // Inactive boxes drop out of liquidity and the fiscal snapshot — refuse while
+  // money is still in it (NEW-BLB-02). Transfer the balance out first.
+  if (box.status === "active" && values.status !== "active" && Math.abs(box.balance) > 0.009) {
+    throw new CashboxError("has-balance");
+  }
+  const updated = normalize({
+    ...box,
+    nameEn: values.nameEn.trim() || values.nameAr,
+    nameAr: values.nameAr,
+    status: values.status,
+    updatedAt: nowIso(),
+  });
+  cashboxes = cashboxes.map((c) => (c.id === box.id ? updated : c));
+  persist();
+  emit();
+  try {
+    logClientActivity({
+      entityType: "cashbox",
+      entityId: updated.id,
+      action: "update",
+      summaryEn: `Updated cashbox ${updated.code}`,
+      summaryAr: `تعديل صندوق ${updated.code}`,
+    });
+  } catch {
+    /* ignore */
+  }
+  return updated;
+}
+
 export function __applyCashboxMovement(
   cashboxId: string,
   amount: number,
@@ -278,6 +323,8 @@ export function __applyCashboxMovement(
   noteEn: string,
   noteAr: string,
   referenceType: CashMovement["referenceType"] = "receipt-payment",
+  /** AM-41: source document date (YYYY-MM-DD); omit for "today". */
+  documentDate?: string | null,
 ): CashboxRecord {
   ensureHydrated();
   const box = getCashboxById(cashboxId);
@@ -290,6 +337,7 @@ export function __applyCashboxMovement(
   const movement = normalizeMovement({
     id: generatePrefixedId("cbm", box.movements.map((m) => m.id)),
     at: nowIso(),
+    documentDate: normalizeDocumentDate(documentDate),
     amount,
     balanceAfter: nextBalance,
     referenceType,
@@ -300,7 +348,8 @@ export function __applyCashboxMovement(
   const updated = normalize({
     ...box,
     balance: nextBalance,
-    movements: [movement, ...box.movements].slice(0, 500),
+    // AM-41 / D4: full history is kept (the 500-row cap lost statement lines).
+    movements: [movement, ...box.movements],
     updatedAt: nowIso(),
   });
   cashboxes = cashboxes.map((c) => (c.id === box.id ? updated : c));
@@ -315,6 +364,55 @@ export function exportCashboxesCsv(rows: readonly CashboxRecord[]): string {
     [r.code, r.nameEn, r.currency, String(r.balance), r.status].join(","),
   );
   return [header, ...body].join("\n");
+}
+
+/** Demo mode only: adds the demo opening balances. Returns accounts changed. */
+export function installDemoCashboxOpenings(): number {
+  ensureHydrated();
+  const stamp = nowIso();
+  let changed = 0;
+  cashboxes = cashboxes.map((acc) => {
+    const spec = DEMO_OPENINGS.find(([id]) => id === acc.id);
+    if (!spec) return acc;
+    const next = withDemoOpening(acc, spec[1], spec[0], spec[2], stamp);
+    if (!next) return acc;
+    changed += 1;
+    return next;
+  });
+  if (changed > 0) {
+    persist();
+    emit();
+  }
+  return changed;
+}
+
+/** Demo mode only: removes demo opening balances (incl. ones seeded by old builds). */
+export function removeDemoCashboxOpenings(): number {
+  ensureHydrated();
+  const stamp = nowIso();
+  let changed = 0;
+  cashboxes = cashboxes.map((acc) => {
+    const spec = DEMO_OPENINGS.find(([id]) => id === acc.id);
+    if (!spec) return acc;
+    const next = withoutDemoOpening(acc, spec[1], stamp);
+    if (!next) return acc;
+    changed += 1;
+    return next;
+  });
+  if (changed > 0) {
+    persist();
+    emit();
+  }
+  return changed;
+}
+
+export function hasDemoCashboxOpenings(
+  rows: ReadonlyArray<{ id: string; movements: ReadonlyArray<{ id: string }> }>,
+): boolean {
+  return rows.some((acc) => {
+    const spec = DEMO_OPENINGS.find(([id]) => id === acc.id);
+    return Boolean(spec && acc.movements.some((m) => m.id === spec[1]));
+  });
 }
 
 export function __resetCashboxesStoreForTests(
@@ -333,3 +431,11 @@ export function __resetCashboxesStoreForTests(
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

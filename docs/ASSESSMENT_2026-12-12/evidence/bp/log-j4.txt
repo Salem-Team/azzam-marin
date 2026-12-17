@@ -1,0 +1,27 @@
+PASS S1 transfer model | exp="(info)" act="one-step: transferStockBatch writes transfer_out + transfer_in together (no dispatched/in-transit state, no receiving confirmation). Annex 01 §5 lists 'transfer between warehouses' without a two-step requirement"
+PASS S2 source WA: J 30 / K 6 | exp="30/6" act="30/6"
+PASS S3 destination WB: J 20 / K 4 | exp="20/4" act="20/4"
+PASS S4 duplicate submission (same operationId) ignored | exp="30/20" act="30/20"
+PASS S5 totals conserved: J 50 / K 10 | exp="50/10" act="50/10"
+PASS S6 4 movements (out+in per line), directions stamped | exp="4:out,out,in,in" act="4:out,out,in,in"
+PASS S7 batch with one over-quantity line refused | exp="throw insufficient-stock" act="throw insufficient-stock"
+PASS S8 refused batch is atomic: WB J 20 / K 4, WC 0 | exp="20/4/0/0" act="20/4/0/0"
+PASS S9 same source/destination refused | exp="throw same-warehouse" act="throw same-warehouse"
+PASS S10 duplicate item lines refused | exp="throw duplicate-item" act="throw duplicate-item"
+PASS S11 zero qty refused | exp="throw any" act="throw invalid-qty"
+PASS S12 transfer into inactive warehouse refused | exp="throw any" act="throw inactive-warehouse"
+PASS S13 failed transfers leave WA 30/6 | exp="30/6" act="30/6"
+PASS S14 sale from destination: WB K 1 | exp=1 act=1
+PASS S15 destination cannot sell more than transferred (2 > 1) | exp="throw insufficient-stock" act="throw insufficient-stock"
+PASS S16 return leg: WA J 35 / WB J 15 | exp="35/15" act="35/15"
+PASS S17 transfer cancellation | exp="(info)" act="no cancel/reverse action on a posted transfer; correction = a new opposite transfer (as above)"
+PASS S18 transfer document: 2 lines, 24 units, all paired, WA->WB | exp="2/24/0/WA>WB" act="2/24/0/WA>WB"
+PASS S19 transfer documents total 2 | exp=2 act=2
+PASS S20 transfers hub keys | exp="(info)" act="documents,totals,routes,trend,trendBucket,byWarehouse"
+PASS S21 hub: WA sent 24 received 5; WB received 24 sent 5 | exp="24/5/24/5" act="24/5/24/5"
+PASS S22 transfer report rows: 3 complete | exp="3/3" act="3/3"
+PASS S23 inventory hub WA J: in 55 (50 receipt + 5 return) out 20 closing 35 | exp="55/20/35" act="55/20/35"
+PASS S24 inventory hub WB J: in 20 out 5 closing 15 | exp="20/5/15" act="20/5/15"
+PASS S25 inventory hub all warehouses J: closing 50 = live | exp=50 act=50
+PASS S26 valuation: transfers do not change value (only the sale of 3 K: -120) | exp=780 act=780
+== J4: 23/23 passed; 0 blocked

@@ -1,0 +1,14 @@
+
+/private/tmp/claude-501/s/427329593722/scratchpad/live/src/components/finance/receipts-payments-directory.tsx
+  224:9  warning  The 'allocatableSales' conditional could make the dependencies of useMemo Hook (at line 497) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'allocatableSales' in its own useMemo() Hook          react-hooks/exhaustive-deps
+  230:9  warning  The 'allocatablePurchases' conditional could make the dependencies of useMemo Hook (at line 506) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'allocatablePurchases' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+/private/tmp/claude-501/s/427329593722/scratchpad/live/src/components/pricing/auto-repricing/auto-repricing-details.tsx
+  51:3  warning  'StatusPill' is defined but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/claude-501/s/427329593722/scratchpad/live/src/components/pricing/auto-repricing/auto-repricing-shared.tsx
+  145:11  warning  'locale' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 4 problems (0 errors, 4 warnings)
+
+EXIT 0

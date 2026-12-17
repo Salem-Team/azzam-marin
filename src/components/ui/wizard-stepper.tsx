@@ -18,6 +18,8 @@ interface WizardStepperProps {
   /** Label like "Step 3 of 6". */
   progressLabel: string;
   onStepSelect?: (stepId: number) => void;
+  /** Let users jump to later steps too (e.g. editing an already-valid record). */
+  allowForward?: boolean;
   className?: string;
 }
 
@@ -31,6 +33,7 @@ export function WizardStepper({
   current,
   progressLabel,
   onStepSelect,
+  allowForward = false,
   className,
 }: WizardStepperProps) {
   const reducedMotion = usePrefersReducedMotion();
@@ -112,7 +115,9 @@ export function WizardStepper({
               : item.id === current
                 ? "current"
                 : "todo";
-          const clickable = Boolean(onStepSelect) && item.id < current;
+          const clickable =
+            Boolean(onStepSelect) &&
+            (allowForward ? item.id !== current : item.id < current);
           const Icon = item.icon;
 
           return (

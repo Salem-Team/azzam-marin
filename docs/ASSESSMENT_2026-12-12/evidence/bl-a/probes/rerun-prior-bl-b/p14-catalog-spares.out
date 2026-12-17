@@ -1,0 +1,5 @@
+seed spares: 7
+spare A PN=6LY2-12345, spare B PN=8M-45678 (item ITM-8M-AF type spare_part)
+after Items edit to A's PN: duplicate spare PNs = [ '6LY2-12345' ]
+after clearing PN/OEM on Items: item PN null spare PN "6LY2-12345" spare OEM "129470-35150"
+wizard with engine code ITM-ENG-6LY3 -> item type now spare_part (was marine_engine) spare sp-008

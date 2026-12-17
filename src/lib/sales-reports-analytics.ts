@@ -8,6 +8,7 @@ import type { DateRangeValue } from "@/lib/date-range";
 import { salesInvoiceTotal } from "@/lib/sales-invoices-store";
 import type { Locale } from "@/types/i18n";
 import type { SalesInvoiceRecord, SalesInvoiceStatus } from "@/types/sales";
+import { dateTimeFormat } from "@/lib/intl-cache";
 
 export type SalesTrendGranularity = "daily" | "weekly" | "monthly";
 
@@ -102,7 +103,7 @@ export function pickSalesTrendGranularity(
 
 function formatDayLabel(iso: string, locale: Locale): string {
   const d = parseIsoDay(iso);
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+  return dateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
     month: "short",
     day: "numeric",
     numberingSystem: "latn",

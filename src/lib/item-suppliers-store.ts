@@ -1,13 +1,15 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { scheduleStoreEmit } from "@/lib/browser-entity-store";
+import { getBrowserLocalStorage, scheduleStoreEmit } from "@/lib/browser-entity-store";
 
 import { getItemById } from "@/lib/items-store";
+import { logClientActivity } from "@/lib/log-client-activity";
 import {
   loadItemSupplierLinksFromStorage,
   normalizeItemSupplierLink,
   saveItemSupplierLinksToStorage,
+  ITEM_SUPPLIER_STORAGE_KEY,
 } from "@/lib/item-suppliers/item-supplier-persist";
 import { listSuppliers } from "@/lib/suppliers-store";
 import type {
@@ -16,6 +18,7 @@ import type {
   ItemSupplierLinkFormValues,
   ItemSupplierLinkStatus,
 } from "@/types/item-supplier";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 type Listener = () => void;
 
@@ -268,6 +271,21 @@ function buildLinkFromForm(
   });
 }
 
+/** F16: one audit row per link change. No price in the text (cost is role-restricted). */
+function logLink(link: ItemSupplierLink, action: "create" | "update" | "delete") {
+  const item = getItemById(link.itemId)?.itemCode ?? link.itemId;
+  const supplier = listSuppliers().find((s) => s.id === link.supplierId)?.code ?? link.supplierId;
+  const en = { create: "Linked supplier", update: "Updated supplier link", delete: "Removed supplier link" }[action];
+  const ar = { create: "ربط المورد", update: "تعديل ربط المورد", delete: "إزالة ربط المورد" }[action];
+  logClientActivity({
+    entityType: "item_supplier_link",
+    entityId: link.id,
+    action,
+    summaryEn: `${en} ${supplier} — item ${item}`,
+    summaryAr: `${ar} ${supplier} — الصنف ${item}`,
+  });
+}
+
 export function createItemSupplierLink(
   itemId: string,
   values: ItemSupplierLinkFormValues,
@@ -303,6 +321,7 @@ export function createItemSupplierLink(
     throw new ItemSupplierLinkError("persist-failed");
   }
   emit();
+  logLink(record, "create");
   return record;
 }
 
@@ -352,6 +371,7 @@ export function updateItemSupplierLink(
     throw new ItemSupplierLinkError("persist-failed");
   }
   emit();
+  logLink(next, "update");
   return next;
 }
 
@@ -368,6 +388,7 @@ export function removeItemSupplierLink(linkId: string): boolean {
     throw new ItemSupplierLinkError("persist-failed");
   }
   emit();
+  logLink(existing, "delete");
   return true;
 }
 
@@ -419,7 +440,7 @@ export function __resetItemSupplierStoreForTests(
   lastPersistError = null;
   if (canUseBrowserStorage()) {
     try {
-      globalThis.localStorage?.removeItem(
+      getBrowserLocalStorage()?.removeItem(
         "azzam-marine:item-suppliers:v1",
       );
     } catch {
@@ -436,3 +457,11 @@ export function __rehydrateItemSupplierStoreForTests(): void {
   applyStoredLinks();
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStoredLinks();
+  emit();
+}
+registerStorageReloader(ITEM_SUPPLIER_STORAGE_KEY, reloadFromStorageForTransaction);

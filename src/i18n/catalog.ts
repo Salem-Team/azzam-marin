@@ -192,6 +192,13 @@ export type CatalogKey =
   | "items.deleteConfirm.body"
   | "items.deleteConfirm.confirm"
   | "items.deleteSuccess"
+  | "products.legacy.notFound"
+  | "products.legacy.openItems"
+  | "items.deleteBlocked.has-stock"
+  | "items.deleteBlocked.has-movements"
+  | "items.deleteBlocked.linked-spare-part"
+  | "items.deleteBlocked.linked-engine"
+  | "items.deleteBlocked.on-documents"
   | "items.statusConfirm.titleActivate"
   | "items.statusConfirm.titleDeactivate"
   | "items.statusConfirm.bodyActivate"
@@ -313,6 +320,7 @@ export type CatalogKey =
   | "items.attachments.error.docTooLarge"
   | "items.attachments.error.docInvalidType"
   | "items.attachments.error.storage"
+  | "items.attachments.error.workspaceStale"
   | "items.attachments.success"
   | "items.attachments.removed"
   | "items.col.relatedEngineType"
@@ -904,7 +912,7 @@ const en: Record<CatalogKey, string> = {
   "items.col.sell": "Sell price",
   "items.col.sellUsd": "Sell price (USD)",
   "items.col.sellEgp": "Sell price (EGP)",
-  "items.col.margin": "Target margin %",
+  "items.col.margin": "Target profit %",
   "items.col.fxRate": "Exchange rate used",
   "items.col.fxSource": "FX source / type",
   "items.col.excludeFromFxReprice": "Exclude from FX repricing",
@@ -986,7 +994,7 @@ const en: Record<CatalogKey, string> = {
     "Optional PNG, JPG, or WebP (max 2 MB, browser-local).",
   "items.form.originSearch": "Search country name or code…",
   "items.form.barcodeHint":
-    "Filled automatically. USB scan works here; icon regenerates.",
+    "Filled automatically. Scan with the camera or a USB scanner.",
   "items.form.barcodeGenerate": "Generate barcode",
   "items.form.barcodePlaceholder": "Scan or auto-generate",
   "items.form.save": "Save item",
@@ -1014,6 +1022,13 @@ const en: Record<CatalogKey, string> = {
     "This permanently removes the item from the local catalog, including supplier links and the primary image. This cannot be undone.",
   "items.deleteConfirm.confirm": "Delete permanently",
   "items.deleteSuccess": "Item deleted",
+  "products.legacy.notFound": "No item or spare part matches this part number.",
+  "products.legacy.openItems": "Open items",
+  "items.deleteBlocked.has-stock": "This item still has stock. Deactivate it instead of deleting.",
+  "items.deleteBlocked.has-movements": "This item has stock movements. Deactivate it instead of deleting.",
+  "items.deleteBlocked.linked-spare-part": "This item is linked to a spare-part record. Delete the spare part instead.",
+  "items.deleteBlocked.linked-engine": "This item is linked to a marine engine record. Unlink it first, or deactivate the item.",
+  "items.deleteBlocked.on-documents": "This item appears on quotations, invoices, orders or shipments. Deactivate it instead of deleting.",
   "items.statusConfirm.titleActivate": "Activate item?",
   "items.statusConfirm.titleDeactivate": "Deactivate item?",
   "items.statusConfirm.bodyActivate":
@@ -1150,6 +1165,7 @@ const en: Record<CatalogKey, string> = {
   "items.attachments.error.docTooLarge": "Each document must be 2 MB or smaller.",
   "items.attachments.error.docInvalidType": "Use PDF, PNG, JPG, or WebP only.",
   "items.attachments.error.storage": "Could not save in this browser.",
+  "items.attachments.error.workspaceStale": "This tab has stale data. Reload before changing item images.",
   "items.attachments.success": "Item image saved.",
   "items.attachments.removed": "Item image removed.",
   "items.overview.features": "Key features",
@@ -1872,7 +1888,7 @@ const ar: Record<CatalogKey, string> = {
     "اختياري PNG أو JPG أو WebP (حد أقصى 2 ميجابايت، محلي في المتصفح).",
   "items.form.originSearch": "بحث باسم الدولة أو الكود…",
   "items.form.barcodeHint":
-    "يُملأ تلقائياً. الماسح USB يعمل هنا؛ الأيقونة تعيد التوليد.",
+    "يُملأ تلقائياً. امسح بالكاميرا أو بماسح USB.",
   "items.form.barcodeGenerate": "توليد باركود تلقائي",
   "items.form.barcodePlaceholder": "امسح أو يُولَّد تلقائياً",
   "items.form.save": "حفظ الصنف",
@@ -1900,6 +1916,13 @@ const ar: Record<CatalogKey, string> = {
     "سيُحذف الصنف نهائيًا من الكتالوج المحلي، بما في ذلك روابط الموردين والصورة الرئيسية. لا يمكن التراجع.",
   "items.deleteConfirm.confirm": "حذف نهائي",
   "items.deleteSuccess": "تم حذف الصنف",
+  "products.legacy.notFound": "لا يوجد صنف أو قطعة غيار بهذا الرقم.",
+  "products.legacy.openItems": "فتح الأصناف",
+  "items.deleteBlocked.has-stock": "لا يزال لهذا الصنف رصيد. أوقفه بدلاً من حذفه.",
+  "items.deleteBlocked.has-movements": "لهذا الصنف حركات مخزون. أوقفه بدلاً من حذفه.",
+  "items.deleteBlocked.linked-spare-part": "هذا الصنف مرتبط بسجل قطعة غيار. احذف قطعة الغيار بدلاً منه.",
+  "items.deleteBlocked.linked-engine": "هذا الصنف مرتبط بسجل محرك بحري. افصل الربط أولاً أو أوقف الصنف.",
+  "items.deleteBlocked.on-documents": "هذا الصنف موجود في عروض أسعار أو فواتير أو أوامر أو شحنات. أوقفه بدلاً من حذفه.",
   "items.statusConfirm.titleActivate": "تنشيط الصنف؟",
   "items.statusConfirm.titleDeactivate": "إلغاء تنشيط الصنف؟",
   "items.statusConfirm.bodyActivate":
@@ -2035,6 +2058,7 @@ const ar: Record<CatalogKey, string> = {
   "items.attachments.error.docTooLarge": "يجب ألا يزيد كل مستند عن 2 ميجابايت.",
   "items.attachments.error.docInvalidType": "استخدم PDF أو PNG أو JPG أو WebP فقط.",
   "items.attachments.error.storage": "تعذر الحفظ في هذا المتصفح.",
+  "items.attachments.error.workspaceStale": "بيانات هذه النافذة قديمة. أعد تحميل الصفحة قبل تغيير صور الأصناف.",
   "items.attachments.success": "تم حفظ صورة الصنف.",
   "items.attachments.removed": "تم إزالة صورة الصنف.",
   "items.overview.features": "أهم المميزات",

@@ -1,0 +1,8 @@
+{
+ "supplierDuplicateCode": "rejected:duplicate-code",
+ "supplierDuplicateName": "ACCEPTED",
+ "warehouseDuplicateCode": "rejected:duplicate-code",
+ "customerDuplicateCode": "rejected:duplicate-code",
+ "spareDuplicatePartNumberSameMfr": "rejected:duplicate-part",
+ "itemDuplicateCodeCaseInsensitive": "rejected:duplicate-code"
+}

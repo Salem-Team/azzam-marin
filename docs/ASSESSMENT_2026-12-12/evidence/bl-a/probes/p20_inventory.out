@@ -1,0 +1,45 @@
+INFO [step] opening U 10 @W1 -> ok | U@W1=10 U@W2=0 E@W1=0
+INFO [step] opening E 40 @W1 -> ok | U@W1=10 U@W2=0 E@W1=40
+INFO [step] GR U partial 6 -> ok | U@W1=16 U@W2=0 E@W1=40
+PASS [TA-06-01-09] PO partially_received after partial GR :: expected="partially_received" actual="partially_received"
+INFO [step] GR U rest 4 -> ok | U@W1=20 U@W2=0 E@W1=40
+PASS [TA-06-01-09] PO received after full GR :: expected="received" actual="received"
+INFO [step] GR E 20 -> ok | U@W1=20 U@W2=0 E@W1=60
+INFO [step] reverse GR E -> ok | U@W1=20 U@W2=0 E@W1=40
+PASS [TA-05-04] after GR reversal PO back to approved with 0 received :: expected=["approved",0] actual=["approved",0]
+INFO [step] transfer U 5 W1->W2 -> ok | U@W1=15 U@W2=5 E@W1=40
+INFO [step] issue U 3 @W1 -> ok | U@W1=12 U@W2=5 E@W1=40
+INFO [step] adjust E -2 @W1 -> ok | U@W1=12 U@W2=5 E@W1=38
+PASS [TA-05-09] surprise session snapshot systemQty :: expected=5 actual=5
+INFO [step] transfer U 2 W1->W2 after count -> ok | U@W1=10 U@W2=7 E@W1=38
+PASS [TA-05-08/09 AM-32] posted variance = count - snapshot = -1 :: expected=-1 actual=-1
+PASS [TA-05-08/09 AM-32] W2 after apply = 5+2-1 = 6 (post-count transfer kept) :: expected=6 actual=6
+PASS [TA-05-11] balance U@W1 :: expected=10 actual=10
+PASS [TA-05-11] balance E@W1 :: expected=38 actual=38
+PASS [TA-05-12] consolidated qty U = 16 :: expected=16 actual=16
+PASS [TA-05-10 AM-08] Σ signed movements = balance (U@W1, U@W2, E@W1) :: expected=[10,6,38] actual=[10,6,38]
+PASS [TA-05-10 AM-08] no movement with unknown direction :: expected=0 actual=0
+PASS [TA-05-18 AM-08] movement report: last E@W1 balanceAfter = 38 :: expected=38 actual=38
+PASS [TA-05-18] movement report rows with unknown balanceAfter :: expected=0 actual=0
+PASS [TA-05-18 hub] hub U opening/in/out/closing = 0/27/11/16 :: expected=[0,27,11,16] actual=[0,27,11,16]
+PASS [TA-05-18 hub] hub E opening/in/out/closing = 0/60/22/38 :: expected=[0,60,22,38] actual=[0,60,22,38]
+PASS [TA-05-19] transfer report: 2 complete U transfers qty 5 and 2 :: expected=[2,7,"complete"] actual=[2,7,"complete"]
+PASS [TA-05-13 (BLOCKED basis)] dashboard inventory value @FX50 = 27,400 EGP :: expected=27400 actual=27400
+PASS [TA-05-13 (BLOCKED basis)] hub EGP total @FX50 = 27,400 :: expected=27400 actual=27400
+PASS [TA-05-13 (BLOCKED basis)] after FX 52: 16*20*52 + 11,400 = 28,040 :: expected=28040 actual=28040
+PASS [TA-05-13/AM-05] no FX: value unavailable (null), not USD-as-EGP :: expected=null actual=null
+INFO [TA-05-14] low-stock rows (per warehouse) :: []
+INFO [TA-05-14] hub lowCount/outCount :: [0,0]
+INFO [TA-05-17] fast-moving issueQty by item :: ["ITM-USD1:3"]
+PASS [TA-05-17] fast-moving: U issue qty = 3 (manual issue only) :: expected=3 actual=3
+PASS [TA-05-15] slow-moving: with now+40d all 3 stock rows idle >=30d :: expected=3 actual=3
+PASS [TA-05-01] delete warehouse with stock refused :: expected="throw:has-stock" actual="throw:has-stock"
+PASS [TA-05-05] issue more than balance refused :: expected="throw:insufficient-stock" actual="throw:insufficient-stock"
+PASS [TA-05-03] add stock qty 0 refused :: expected="throw:invalid-qty" actual="throw:invalid-qty"
+PASS [TA-05-06] transfer to same warehouse refused :: expected="throw:same-warehouse" actual="throw:same-warehouse"
+FAIL [AM-59] reusing an operationId for another item/qty is refused :: expected="throw:*" actual="ok(returned other item's movement)"
+INFO [AM-32b] line baseline/systemQty :: ["unavailable",null]
+FAIL [AM-32b] counted 7 of item with no balance row: posted (E@W2=7) or apply refused :: expected=true actual=false
+INFO [AM-32b] result :: {"c2":"ok","a2":"ok","status":"applied","line":"skipped","err":"unavailable-baseline","stock":0}
+
+SUMMARY: 26/28 pass, 2 fail

@@ -1,0 +1,4 @@
+legacy totals (USD): revenue 100 profit 100 margin% 100 costIncomplete true
+legacy by-item: profit 4800 margin 100 costIncomplete true
+partner dialog 'company profit' = convertUsdToEgp(profit, FY end) = 5200 EGP (revenue was 4800 EGP, cost unknown; FX 48 at sale vs 52 at FY end)
+profit hub same scope: grossProfit null costIncomplete true

@@ -1,0 +1,4 @@
+PASS [TA-07-03] open POs per currency: 2 orders, USD 200, EGP 2,000 :: expected=[2,200,2000] actual=[2,200,2000]
+PASS [TA-07-07/08] statement split per currency closing USD 100 / EGP 500 :: expected=[100,500] actual=[100,500]
+
+SUMMARY: 2/2 pass, 0 fail

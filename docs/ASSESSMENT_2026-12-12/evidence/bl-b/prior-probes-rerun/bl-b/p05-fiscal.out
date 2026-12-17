@@ -1,0 +1,10 @@
+create FY2025 2030-01-01..2030-12-31 -> refused code-taken
+FY list: FY2025[2025-01-01..2025-12-31], FY2026[2026-01-01..2026-12-31], FYBAD[2031-13-45..2031-99-99], FY2099[2099-01-01..2099-12-31], FYBAD2[31/01/2032..abc]
+current FY (today 2026-12-12 ) = FY2026
+pre-close FY2099 blockers: 0 warnings: [ 'year-not-ended', 'prior-open' ]
+FY2099 close refused closing-date-future
+FY2025 close: closingDate 2025-12-31 | snapshot.capturedAt 2026-12-12T10:02:09.566Z | closedAt 2026-12-12T10:02:09.566Z | FY.closedAt 2026-12-12T10:02:09.566Z
+  snapshot inventory qty = 0 (expected 0: all stock received 2026-12, after FY2025 end)
+  opening created for: FY2026 balances.capturedAt 2026-12-12T10:02:09.566Z
+bad closing date refused closing-date-outside-year
+AM-27: FYB created after FYA close -> opening for FYB: exists

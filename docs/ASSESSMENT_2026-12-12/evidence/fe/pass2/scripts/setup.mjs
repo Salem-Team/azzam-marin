@@ -1,0 +1,27 @@
+import { chromium } from "/private/tmp/claude-501/s/427329593722/scratchpad/live/node_modules/playwright/index.mjs";
+import fs from "node:fs";
+const BASE="http://localhost:3499", OUT="/private/tmp/claude-501/s/427329593722/scratchpad/assess/fe";
+const b = await chromium.launch(); const ctx = await b.newContext({viewport:{width:1440,height:900}}); const p = await ctx.newPage();
+const log=[]; p.on("console",m=>{if(m.type()==="error")log.push(m.text().slice(0,200))});
+await p.goto(BASE+"/settings/backup",{waitUntil:"networkidle"});
+await p.waitForTimeout(1000);
+await p.getByRole("button",{name:"Open demo workspace"}).first().click();
+await p.waitForTimeout(500);
+const dlg = p.getByRole("dialog"); console.log("dialog count", await dlg.count(), await dlg.first().getAttribute("aria-modal"));
+await p.screenshot({path:OUT+"/p2/shots/setup-demo-dialog.png"});
+await Promise.all([p.waitForLoadState("load").catch(()=>{}), dlg.getByRole("button",{name:"Open demo workspace"}).click()]);
+await p.waitForTimeout(4000);
+await p.goto(BASE+"/dashboard",{waitUntil:"networkidle"}); await p.waitForTimeout(2000);
+const keys = await p.evaluate(()=>Object.keys(localStorage));
+console.log("keys",keys.length, keys.filter(k=>k.includes("demo-ws")).length, keys.slice(0,40));
+await p.screenshot({path:OUT+"/p2/shots/setup-demo-dashboard.png"});
+await ctx.storageState({path:OUT+"/p2/state-demo-en.json"});
+// AR state: switch via header button
+const btn = p.getByRole("button",{name:/Switch to Arabic/i}); console.log("switch btn", await btn.count());
+await btn.first().click(); await p.waitForTimeout(1500);
+console.log(await p.evaluate(()=>[document.documentElement.dir,document.documentElement.lang,localStorage.getItem("azzam-marine:preferences:v1"),document.cookie]));
+await p.reload({waitUntil:"networkidle"}); await p.waitForTimeout(1000);
+console.log("after reload", await p.evaluate(()=>[document.documentElement.dir,document.documentElement.lang]));
+await ctx.storageState({path:OUT+"/p2/state-demo-ar.json"});
+console.log("errors",log);
+await b.close();

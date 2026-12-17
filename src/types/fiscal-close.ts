@@ -14,6 +14,8 @@ export interface FiscalCurrencyPair {
 
 export interface FiscalClosingSnapshot {
   capturedAt: string;
+  /** Day the stock figures are taken as of (YYYY-MM-DD). Older snapshots lack it. */
+  asOfDate?: string;
   inventory: {
     totalValueEgp: number | null;
     totalValueUsd: number | null;

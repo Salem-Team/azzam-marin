@@ -3,11 +3,14 @@
  * UI hiding ≠ server authorization (TA2-CVP-02-05, CR-AUTH-01).
  */
 
+import { useSyncExternalStore } from "react";
+
 import {
   getBrowserLocalStorage,
   loadJsonRecords,
   saveJsonRecords,
 } from "@/lib/browser-entity-store";
+import { logClientActivity } from "@/lib/log-client-activity";
 import {
   getDemoPersona,
   type DemoPersonaId,
@@ -106,6 +109,31 @@ function normalizePrefs(raw: CostVisibilityPrefs): CostVisibilityPrefs {
 
 let prefs: CostVisibilityPrefs = { byRole: {} };
 let prefsHydrated = false;
+const prefsListeners = new Set<() => void>();
+const EMPTY_PREFS: CostVisibilityPrefs = { byRole: {} };
+
+function emitPrefs() {
+  for (const l of prefsListeners) l();
+}
+
+function subscribePrefs(cb: () => void) {
+  prefsListeners.add(cb);
+  return () => {
+    prefsListeners.delete(cb);
+  };
+}
+
+/** Reactive per-role overrides (settings screens). */
+export function useCostVisibilityPrefs(): CostVisibilityPrefs {
+  return useSyncExternalStore(
+    subscribePrefs,
+    () => {
+      hydratePrefs();
+      return prefs;
+    },
+    () => EMPTY_PREFS,
+  );
+}
 
 function hydratePrefs() {
   if (prefsHydrated) return;
@@ -129,6 +157,28 @@ export function setCostVisibilityPrefs(next: CostVisibilityPrefs): void {
   hydratePrefs();
   prefs = { byRole: { ...next.byRole } };
   persistPrefs();
+  emitPrefs();
+}
+
+/**
+ * Save a reviewed matrix change and log it (Annex 01 §34 "تعديل الصلاحيات").
+ * `changes` lists the cells that flipped, for the activity before/after.
+ */
+export function saveCostVisibilityPrefs(
+  next: CostVisibilityPrefs,
+  changes: readonly { role: AnnexUserRole; costClass: CostVisibilityClass; from: boolean; to: boolean }[],
+): void {
+  setCostVisibilityPrefs(next);
+  if (changes.length === 0) return;
+  logClientActivity({
+      entityType: "cost_visibility",
+      entityId: "matrix",
+      action: "update",
+      summaryEn: `Changed cost visibility: ${changes.length} permission${changes.length === 1 ? "" : "s"} (${[...new Set(changes.map((c) => c.role))].join(", ")})`,
+      summaryAr: `تعديل صلاحيات رؤية التكلفة: ${changes.length} صلاحية (${[...new Set(changes.map((c) => c.role))].join("، ")})`,
+      detailBefore: JSON.stringify(Object.fromEntries(changes.map((c) => [`${c.role}.${c.costClass}`, c.from]))),
+      detailAfter: JSON.stringify(Object.fromEntries(changes.map((c) => [`${c.role}.${c.costClass}`, c.to]))),
+  });
 }
 
 export function setRoleCostVisibility(
@@ -143,6 +193,7 @@ export function setRoleCostVisibility(
     },
   };
   persistPrefs();
+  emitPrefs();
 }
 
 function resolveRoleForPersona(persona: DemoPersonaId): AnnexUserRole | null {

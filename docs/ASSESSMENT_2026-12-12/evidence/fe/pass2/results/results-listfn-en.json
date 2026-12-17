@@ -1,0 +1,1563 @@
+{
+ "/alerts": {
+  "firstRecordLink": "/alerts/low_stock%3Aitem-004",
+  "rows": 30,
+  "search": {
+   "term": "Out of stock",
+   "before": 30,
+   "after": 12,
+   "termVisible": true,
+   "noMatchRows": 5,
+   "emptyMsg": "No alerts match these filters."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "smart-alerts-2026-12-12.xls",
+   "bytes": 31395,
+   "bom": false
+  },
+  "drill": {
+   "href": "/alerts/low_stock%3Aitem-004",
+   "landed": "/alerts/low_stock%3Aitem-004",
+   "ok": true,
+   "h1": "Out of stock",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/approvals": {
+  "firstRecordLink": "/approvals/arq-0001",
+  "rows": 2,
+  "search": {
+   "term": "Selling-pric",
+   "before": 2,
+   "after": 1,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "No requests match the filters."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "approvals-2026-12-31.xls",
+   "bytes": 2907,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/approvals/arq-0001",
+   "landed": "/approvals/arq-0001",
+   "ok": true,
+   "h1": "Selling-price change",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/audit-log": {
+  "firstRecordLink": "/audit-log/act-0015",
+  "rows": 15,
+  "search": {
+   "term": "12 Dec 2026,",
+   "before": 15,
+   "after": 0,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "No operations match these filters."
+  },
+  "export": {
+   "file": "azzam-marine-audit-log-2026-12-12.csv",
+   "bytes": 4515,
+   "bom": true
+  },
+  "import": "Import Audit entries cannot be imported. They are written automatically by the system when an operation happens, so the log stays a faithful",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 15
+  },
+  "drill": {
+   "href": "/audit-log/act-0015",
+   "landed": "/audit-log/act-0015",
+   "ok": true,
+   "h1": "Bulk price update applied on PL-RETAIL (2 lines)",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/automatic-repricing": {
+  "firstRecordLink": "/automatic-repricing/ar-001",
+  "rows": 2,
+  "search": {
+   "term": "Retail margi",
+   "before": 2,
+   "after": 1,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "No runs yet"
+  },
+  "export": {
+   "file": "azzam-marine-automatic-repricing-2026-12-12.csv",
+   "bytes": 387,
+   "bom": true
+  },
+  "import": "Import Repricing rules are created in this screen only. File import of rules is not available in this browser-local build. Close",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/automatic-repricing/ar-001",
+   "landed": "/automatic-repricing/ar-001",
+   "ok": true,
+   "h1": "Retail margin on cost",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/bank-accounts": {
+  "firstRecordLink": "/bank-accounts/bank-usd",
+  "rows": 2,
+  "search": {
+   "term": "Operating US",
+   "before": 2,
+   "after": 1,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "No records match the filters."
+  },
+  "export": {
+   "file": "bank-accounts.csv",
+   "bytes": 334,
+   "bom": true
+  },
+  "import": "Import Import is not available for financial records. Balances change only through posted vouchers, transfers and opening balances so every ",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/bank-accounts/bank-usd",
+   "landed": "/bank-accounts/bank-usd",
+   "ok": true,
+   "h1": "Operating USD account",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/bulk-price-updates": {
+  "firstRecordLink": "/bulk-price-updates/bpu-0001",
+  "rows": 2,
+  "search": {
+   "term": "bpu-0001",
+   "before": 2,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "No jobs match this filter."
+  },
+  "export": {
+   "file": "azzam-marine-bulk-price-updates-2026-12-12.csv",
+   "bytes": 320,
+   "bom": true
+  },
+  "import": "Import Bulk updates are built from a price list, a scope and a change, then previewed and confirmed here. Importing jobs from a file is not ",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/bulk-price-updates/bpu-0001",
+   "landed": "/bulk-price-updates/bpu-0001",
+   "ok": true,
+   "h1": "bpu-0001\n+5%",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/cashboxes": {
+  "firstRecordLink": "/cashboxes/cb-main",
+  "rows": 2,
+  "search": {
+   "term": "Main cashbox",
+   "before": 2,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "No records match the filters."
+  },
+  "export": {
+   "file": "cashboxes.csv",
+   "bytes": 297,
+   "bom": true
+  },
+  "import": "Import Import is not available for financial records. Balances change only through posted vouchers, transfers and opening balances so every ",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/cashboxes/cb-main",
+   "landed": "/cashboxes/cb-main",
+   "ok": true,
+   "h1": "Main cashbox",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/containers": {
+  "firstRecordLink": "/import-shipments/ish-ref-008",
+  "rows": 10,
+  "search": {
+   "term": "MSCU-008",
+   "before": 10,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "No shipments match the current filters."
+  },
+  "export": {
+   "file": "azzam-marine-containers-2026-12-12.csv",
+   "bytes": 1464,
+   "bom": true
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/import-shipments/ish-ref-008",
+   "landed": "/import-shipments/ish-ref-008",
+   "ok": true,
+   "h1": "ISH-REF-008",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/cross-reference": {
+  "firstRecordLink": "/cross-reference/sp-006?alt=sp-001",
+  "rows": 6,
+  "search": {
+   "term": "Caterpillar ",
+   "before": 6,
+   "after": 4,
+   "termVisible": true,
+   "noMatchRows": 2,
+   "emptyMsg": "No relationships match the current filters."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "cross-reference-2026-12-12.xls",
+   "bytes": 3659,
+   "bom": false
+  },
+  "import": "Import Upload a CSV of relationship and typed reference rows. Invalid rows are reported and never written. Valid rows commit only after you ",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/cross-reference/sp-006?alt=sp-001",
+   "landed": "/cross-reference/sp-006?alt=sp-001",
+   "ok": true,
+   "h1": "Caterpillar Fuel Filter",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/customer-balances": {
+  "firstRecordLink": "/customers/cus-alexandria-marine?tab=statement",
+  "rows": 40,
+  "search": {
+   "term": "A",
+   "before": 40,
+   "after": 40,
+   "termVisible": true,
+   "noMatchRows": 2,
+   "emptyMsg": "No records match the filters."
+  },
+  "export": {
+   "file": "customer-balances.csv",
+   "bytes": 404,
+   "bom": true
+  },
+  "import": "Import Import is not available for financial records. Balances change only through posted vouchers, transfers and opening balances so every ",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 40
+  },
+  "drill": {
+   "href": "/customers/cus-alexandria-marine?tab=statement",
+   "landed": "/customers/cus-alexandria-marine?tab=statement",
+   "ok": true,
+   "h1": "Alexandria Marine Services",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/customers": {
+  "firstRecordLink": "/customers/cus-alexandria-marine",
+  "rows": 2,
+  "search": {
+   "term": "A",
+   "before": 2,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "No customers match the filters."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "customers-2026-12-31.xls",
+   "bytes": 3604,
+   "bom": false
+  },
+  "import": "Import customers Choose CSV file Download template Cancel Import customers",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/customers/cus-alexandria-marine",
+   "landed": "/customers/cus-alexandria-marine",
+   "ok": true,
+   "h1": "Alexandria Marine Services",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/dashboard": {
+  "firstRecordLink": "/purchase-invoices/pi-0001",
+  "rows": 5,
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 3
+  },
+  "drill": {
+   "href": "/purchase-invoices/pi-0001",
+   "landed": "/dashboard",
+   "ok": false,
+   "h1": "AZZAM MARINE",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/exchange-rates": {
+  "firstRecordLink": "/exchange-rates/fx-001",
+  "rows": 2,
+  "search": {
+   "term": "48.50",
+   "before": 2,
+   "after": 1,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "No rates match your search."
+  },
+  "export": {
+   "file": "azzam-marine-exchange-rates-2026-01-01-2026-12-31.csv",
+   "bytes": 333,
+   "bom": true
+  },
+  "import": "Import Importing exchange rates is not available. Each approved rate is entered here so it carries its effective date, recording time and us",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 1
+  },
+  "drill": {
+   "href": "/exchange-rates/fx-001",
+   "landed": "/exchange-rates/fx-001",
+   "ok": true,
+   "h1": "48.50\nEGP / USD",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/finance": {
+  "firstRecordLink": "/cashboxes/cb-egp",
+  "rows": 4,
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 4
+  },
+  "drill": {
+   "href": "/cashboxes/cb-egp",
+   "landed": "/cashboxes/cb-egp",
+   "ok": true,
+   "h1": "Main cashbox EGP",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/fiscal-years": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "export": "disabled",
+  "errors": []
+ },
+ "/goods-receipts": {
+  "firstRecordLink": "/goods-receipts/gr-0001",
+  "rows": 1,
+  "search": {
+   "term": "GR-0012-2026",
+   "before": 1,
+   "after": 1,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "No late purchase documents"
+  },
+  "export": {
+   "file": "azzam-marine-goods-receipts-2026-12-12.csv",
+   "bytes": 336,
+   "bom": true
+  },
+  "import": "Import Receipt import is not available. Each receipt must be posted from the receive form so purchase quantities and warehouse stock are che",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 1
+  },
+  "drill": {
+   "href": "/goods-receipts/gr-0001",
+   "landed": "/goods-receipts/gr-0001",
+   "ok": true,
+   "h1": "GR-0012-2026",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/import-costs": {
+  "firstRecordLink": "/import-costs/ic-0001",
+  "rows": 4,
+  "search": {
+   "term": "Landed cost ",
+   "before": 4,
+   "after": 4,
+   "termVisible": true,
+   "noMatchRows": 4,
+   "emptyMsg": "No charges recorded in this period."
+  },
+  "export": "disabled",
+  "import": "Import Import of import-cost worksheets is not available yet. Create worksheets from a shipment instead. Close",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 4
+  },
+  "drill": {
+   "href": "/import-costs/ic-0001",
+   "landed": "/import-costs/ic-0001",
+   "ok": true,
+   "h1": "Cost worksheet\nSHP-0012",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/import-shipments": {
+  "firstRecordLink": "/import-shipments/ish-ref-008",
+  "rows": 17,
+  "search": {
+   "term": "ISH-REF-008",
+   "before": 17,
+   "after": 9,
+   "termVisible": true,
+   "noMatchRows": 8,
+   "emptyMsg": "No shipments match the current filters."
+  },
+  "export": {
+   "file": "azzam-marine-import-shipments-2026-12-12.csv",
+   "bytes": 1751,
+   "bom": true
+  },
+  "import": "Import Importing shipments from a file is not available yet. Create shipments with “New shipment” or from a purchase order. Close",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 9
+  },
+  "drill": {
+   "href": "/import-shipments/ish-ref-008",
+   "landed": "/import-shipments/ish-ref-008",
+   "ok": true,
+   "h1": "ISH-REF-008",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/items": {
+  "firstRecordLink": "/items/ITM-0002",
+  "rows": 10,
+  "search": {
+   "term": "1.Marine Bat",
+   "before": 10,
+   "after": 0,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "No warehouse balance"
+  },
+  "export": {
+   "file": "azzam-marine-items-2026-12-12.csv",
+   "bytes": 4085,
+   "bom": false
+  },
+  "import": "Import items (CSV) Bulk import (~5,000 items) runs in the browser; durable multi-user import needs backend (CR-SCALE-01). Download template ",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "drill": {
+   "href": "/items/ITM-0002",
+   "landed": "/items",
+   "ok": false,
+   "h1": "Items",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/low-stock": {
+  "firstRecordLink": "/items/ITM-0003",
+  "rows": 18,
+  "search": {
+   "term": "IT",
+   "before": 18,
+   "after": 18,
+   "termVisible": true,
+   "noMatchRows": 6,
+   "emptyMsg": "No warehouse balance"
+  },
+  "export": {
+   "file": "azzam-marine-low-stock-2026-12-12.csv",
+   "bytes": 1908,
+   "bom": true
+  },
+  "import": "Import Importing low-stock data is not available — this report is calculated from item minimum levels and the stock ledger. Update minimums ",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 18
+  },
+  "drill": {
+   "href": "/items/ITM-0003",
+   "landed": "/items/ITM-0003",
+   "ok": true,
+   "h1": "Mooring Rope 18mm",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/marine-engines": {
+  "firstRecordLink": "/marine-engines/eng-002",
+  "rows": 10,
+  "search": {
+   "term": "6LY2A-STP",
+   "before": 10,
+   "after": 6,
+   "termVisible": true,
+   "noMatchRows": 5,
+   "emptyMsg": "No engines match these filters."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "marine-engines-2026-12-31.xls",
+   "bytes": 4900,
+   "bom": false
+  },
+  "import": "Import engines Engine import is not available in this frontend build. Cancel",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 5
+  },
+  "drill": {
+   "href": "/marine-engines/eng-002",
+   "landed": "/marine-engines/eng-002",
+   "ok": true,
+   "h1": "Yanmar 6LY2A-STP",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/": {
+  "firstRecordLink": "/purchase-invoices/pi-0001",
+  "rows": 5,
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 3
+  },
+  "drill": {
+   "href": "/purchase-invoices/pi-0001",
+   "landed": "/dashboard",
+   "ok": false,
+   "h1": "AZZAM MARINE",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/partners": {
+  "firstRecordLink": "/partners/ptr-0001",
+  "rows": 1,
+  "search": {
+   "term": "F",
+   "before": 1,
+   "after": 1,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "No ownership yet — record capital or a schedule."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "partners-2026-12-31.xls",
+   "bytes": 3005,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 1
+  },
+  "drill": {
+   "href": "/partners/ptr-0001",
+   "landed": "/partners/ptr-0001",
+   "ok": true,
+   "h1": "FE Probe Partner",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/price-history": {
+  "firstRecordLink": "/price-history/ph-0002",
+  "rows": 4,
+  "search": {
+   "term": "12 Dec 2026,",
+   "before": 4,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 2,
+   "emptyMsg": "No price change"
+  },
+  "export": {
+   "file": "azzam-marine-price-history-2026-12-12.csv",
+   "bytes": 516,
+   "bom": true
+  },
+  "import": "Import The price change log is append-only. Entries are written automatically when a price list line is priced, a bulk price update is appli",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 3
+  },
+  "drill": {
+   "href": "/price-history/ph-0002",
+   "landed": "/price-history/ph-0002",
+   "ok": true,
+   "h1": "ITM-0002\nMarine Battery 12V",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/price-lists": {
+  "firstRecordLink": "/price-lists/pl-002",
+  "rows": 10,
+  "search": {
+   "term": "PL-EGP",
+   "before": 10,
+   "after": 9,
+   "termVisible": true,
+   "noMatchRows": 8,
+   "emptyMsg": "No price lists match these filters."
+  },
+  "export": {
+   "file": "azzam-marine-price-lists-2026-12-12.csv",
+   "bytes": 330,
+   "bom": true
+  },
+  "import": "Import Importing price lists from a file is not available yet. Add lists here, copy an existing list, or use bulk price updates. Close",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 10
+  },
+  "drill": {
+   "href": "/price-lists/pl-002",
+   "landed": "/price-lists/pl-002",
+   "ok": true,
+   "h1": "PL-EGP\nLocal EGP list",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/products": {
+  "firstRecordLink": "/items/ITM-0002",
+  "rows": 10,
+  "search": {
+   "term": "1.Marine Bat",
+   "before": 10,
+   "after": 0,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "No warehouse balance"
+  },
+  "export": {
+   "file": "azzam-marine-items-2026-12-12.csv",
+   "bytes": 4085,
+   "bom": false
+  },
+  "import": "Import items (CSV) Bulk import (~5,000 items) runs in the browser; durable multi-user import needs backend (CR-SCALE-01). Download template ",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "drill": {
+   "href": "/items/ITM-0002",
+   "landed": "/items",
+   "ok": false,
+   "h1": "Items",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/purchase-invoices": {
+  "firstRecordLink": "/purchase-invoices/pi-0001",
+  "rows": 2,
+  "search": {
+   "term": "PI-2026-0001",
+   "before": 2,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "No invoices match the filters"
+  },
+  "export": {
+   "file": "purchase-invoices-2026-01-01_2026-12-31.csv",
+   "bytes": 273,
+   "bom": true
+  },
+  "import": "Import Purchase invoice import is not available yet. Create invoices from New invoice.",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/purchase-invoices/pi-0001",
+   "landed": "/purchase-invoices/pi-0001",
+   "ok": true,
+   "h1": "PI-2026-0001",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/purchase-orders": {
+  "firstRecordLink": "/purchase-orders/po-0001",
+  "rows": 2,
+  "export": {
+   "file": "azzam-marine-purchase-orders-2026-12-12.csv",
+   "bytes": 202,
+   "bom": false
+  },
+  "import": "Import Bulk purchase order import is not available in this browser demo. Create orders manually or export the filtered list as CSV. Cancel",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/purchase-orders/po-0001",
+   "landed": "/purchase-orders/po-0001",
+   "ok": true,
+   "h1": "PO-0040-2026",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/quotations": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "search": {
+   "term": null
+  },
+  "export": "disabled",
+  "import": "Import Quotation import is not available. Each quotation is built from the catalog so items, prices and totals are checked. Close",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": []
+ },
+ "/receipts-payments": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "search": {
+   "term": null
+  },
+  "export": "disabled",
+  "import": "Import Import is not available in this demo build.",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": []
+ },
+ "/reports/financial": {
+  "firstRecordLink": "/reports/financial/customer-statements/cus-alexandria-marine",
+  "rows": 4,
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "financial-reports-USD-2026-12-31.xls",
+   "bytes": 2322,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/reports/financial/customer-statements/cus-alexandria-marine",
+   "landed": "/reports/financial/customer-statements/cus-alexandria-marine",
+   "ok": true,
+   "h1": "Alexandria Marine Services",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/financial/ap-aging": {
+  "firstRecordLink": "/reports/financial/supplier-statements/sup-yanmar",
+  "rows": 2,
+  "search": {
+   "term": "Yanmar Co., ",
+   "before": 2,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "No results match the filters."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "ap-aging-USD-2026-12-12.xls",
+   "bytes": 2678,
+   "bom": false
+  },
+  "drill": {
+   "href": "/reports/financial/supplier-statements/sup-yanmar",
+   "landed": "/reports/financial/supplier-statements/sup-yanmar",
+   "ok": true,
+   "h1": "Yanmar Co., Ltd.",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/financial/ar-aging": {
+  "firstRecordLink": "/reports/financial/customer-statements/cus-alexandria-marine",
+  "rows": 27,
+  "search": {
+   "term": "Alexandria M",
+   "before": 27,
+   "after": 20,
+   "termVisible": true,
+   "noMatchRows": 2,
+   "emptyMsg": "No results match the filters."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "ar-aging-USD-2026-12-12.xls",
+   "bytes": 14705,
+   "bom": false
+  },
+  "drill": {
+   "href": "/reports/financial/customer-statements/cus-alexandria-marine",
+   "landed": "/reports/financial/customer-statements/cus-alexandria-marine",
+   "ok": true,
+   "h1": "Alexandria Marine Services",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/financial/bank-movement": {
+  "firstRecordLink": null,
+  "rows": 1,
+  "search": {
+   "term": "1 Jan 2026, ",
+   "before": 1,
+   "after": 0,
+   "termVisible": false,
+   "noMatchRows": 0,
+   "emptyMsg": "No results match the filters."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "bank-movement-USD-2026-12-31.xls",
+   "bytes": 2589,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": []
+ },
+ "/reports/financial/cash-flow": {
+  "firstRecordLink": "/reports/financial/cash-movement?account=cb-main",
+  "rows": 5,
+  "search": {
+   "term": "Main cashbox",
+   "before": 5,
+   "after": 4,
+   "termVisible": true,
+   "noMatchRows": 3,
+   "emptyMsg": "No results match the filters."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "cash-flow-USD-2026-12-31.xls",
+   "bytes": 2954,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/reports/financial/cash-movement?account=cb-main",
+   "landed": "/reports/financial/cash-movement?account=cb-main",
+   "ok": true,
+   "h1": "Cash-box movement",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/financial/cash-movement": {
+  "firstRecordLink": null,
+  "rows": 1,
+  "search": {
+   "term": "1 Jan 2026, ",
+   "before": 1,
+   "after": 0,
+   "termVisible": false,
+   "noMatchRows": 0,
+   "emptyMsg": "No results match the filters."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "cash-movement-USD-2026-12-31.xls",
+   "bytes": 2588,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": []
+ },
+ "/reports/financial/customer-statements": {
+  "firstRecordLink": "/reports/financial/customer-statements/cus-alexandria-marine",
+  "rows": 2,
+  "search": {
+   "term": "A",
+   "before": 2,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "No results match the filters."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "customer-statements-USD-2026-12-12.xls",
+   "bytes": 2353,
+   "bom": false
+  },
+  "drill": {
+   "href": "/reports/financial/customer-statements/cus-alexandria-marine",
+   "landed": "/reports/financial/customer-statements/cus-alexandria-marine",
+   "ok": true,
+   "h1": "Alexandria Marine Services",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/financial/supplier-statements": {
+  "firstRecordLink": "/reports/financial/supplier-statements/sup-yanmar",
+  "rows": 1,
+  "search": {
+   "term": "Y",
+   "before": 1,
+   "after": 1,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "No results match the filters."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "supplier-statements-USD-2026-12-12.xls",
+   "bytes": 2001,
+   "bom": false
+  },
+  "drill": {
+   "href": "/reports/financial/supplier-statements/sup-yanmar",
+   "landed": "/reports/financial/supplier-statements/sup-yanmar",
+   "ok": true,
+   "h1": "Yanmar Co., Ltd.",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/inventory": {
+  "firstRecordLink": "/reports/inventory/warehouses/wh-main?from=2026-01-01&to=2026-12-31",
+  "rows": 11,
+  "search": {
+   "term": "1",
+   "before": 11,
+   "after": 8,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "No movement ≥ 30 days"
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "inventory-report-items-2026-01-01-2026-12-31.xls",
+   "bytes": 8745,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 11
+  },
+  "drill": {
+   "href": "/reports/inventory/warehouses/wh-main?from=2026-01-01&to=2026-12-31",
+   "landed": "/reports/inventory/warehouses/wh-main?from=2026-01-01&to=2026-12-31",
+   "ok": true,
+   "h1": "Main warehouse",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/profit": {
+  "firstRecordLink": "/reports/profit/categories/electrical?from=2026-01-01&to=2026-12-31",
+  "rows": 20,
+  "search": {
+   "term": "Electrical",
+   "before": 20,
+   "after": 13,
+   "termVisible": true,
+   "noMatchRows": 13,
+   "emptyMsg": "No line was sold below its estimate cost."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "profit-report-period-2026-01-01-2026-12-31.xls",
+   "bytes": 5294,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 10
+  },
+  "drill": {
+   "href": "/reports/profit/categories/electrical?from=2026-01-01&to=2026-12-31",
+   "landed": "/reports/profit/categories/electrical?from=2026-01-01&to=2026-12-31",
+   "ok": true,
+   "h1": "Electrical",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/profitability-dashboard": {
+  "firstRecordLink": "/reports/profit/items/item-002?from=2026-01-01&to=2026-12-31",
+  "rows": 25,
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "profitability-period-2026-01-01-2026-12-31.xls",
+   "bytes": 5304,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 11
+  },
+  "drill": {
+   "href": "/reports/profit/items/item-002?from=2026-01-01&to=2026-12-31",
+   "landed": "/reports/profit/items/item-002?from=2026-01-01&to=2026-12-31",
+   "ok": true,
+   "h1": "Marine Battery 12V",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/purchasing-import": {
+  "firstRecordLink": "/reports/purchasing-import/suppliers/sup-yanmar?from=2026-01-01&to=2026-12-31",
+  "rows": 6,
+  "search": {
+   "term": "1",
+   "before": 6,
+   "after": 6,
+   "termVisible": true,
+   "noMatchRows": 5,
+   "emptyMsg": "No return document"
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "purchasing-report-period-2026-01-01-2026-12-31.xls",
+   "bytes": 2461,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 3
+  },
+  "drill": {
+   "href": "/reports/purchasing-import/suppliers/sup-yanmar?from=2026-01-01&to=2026-12-31",
+   "landed": "/reports/purchasing-import/suppliers/sup-yanmar?from=2026-01-01&to=2026-12-31",
+   "ok": true,
+   "h1": "Yanmar Co., Ltd.",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/sales": {
+  "firstRecordLink": "/reports/sales/customers/cus-alexandria-marine?from=2026-01-01&to=2026-12-31",
+  "rows": 14,
+  "search": {
+   "term": "1",
+   "before": 14,
+   "after": 10,
+   "termVisible": true,
+   "noMatchRows": 7,
+   "emptyMsg": "No posted sales match these filters."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "sales-report-period-2026-01-01-2026-12-31.xls",
+   "bytes": 4953,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 6
+  },
+  "drill": {
+   "href": "/reports/sales/customers/cus-alexandria-marine?from=2026-01-01&to=2026-12-31",
+   "landed": "/reports/sales/customers/cus-alexandria-marine?from=2026-01-01&to=2026-12-31",
+   "ok": true,
+   "h1": "Alexandria Marine Services",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/sales-invoices": {
+  "firstRecordLink": "/sales-invoices/si-ref-037",
+  "rows": 18,
+  "search": {
+   "term": "SI-REF-037",
+   "before": 18,
+   "after": 9,
+   "termVisible": true,
+   "noMatchRows": 8,
+   "emptyMsg": "No invoices match the filters"
+  },
+  "export": {
+   "file": "azzam-marine-sales-invoices-2026-12-12.csv",
+   "bytes": 5375,
+   "bom": true
+  },
+  "import": "Import Sales invoices cannot be imported. Each invoice issues stock and settles cash or receivables when posted, so it must be created and p",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 9
+  },
+  "drill": {
+   "href": "/sales-invoices/si-ref-037",
+   "landed": "/sales-invoices/si-ref-037",
+   "ok": true,
+   "h1": "SI-REF-037",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/sales-returns": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "search": {
+   "term": null
+  },
+  "export": "disabled",
+  "import": "Import Return import is not available. Each return must be raised against a posted invoice so returnable quantities, stock and the customer ",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": [
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e"
+  ]
+ },
+ "/settings/backup": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "errors": []
+ },
+ "/settings/company": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "errors": [
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e"
+  ]
+ },
+ "/settings/cost-visibility": {
+  "firstRecordLink": null,
+  "rows": 7,
+  "errors": []
+ },
+ "/settings/document-numbering": {
+  "firstRecordLink": null,
+  "rows": 6,
+  "errors": []
+ },
+ "/settings/hardware": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "errors": [
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e"
+  ]
+ },
+ "/settings/languages": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "errors": []
+ },
+ "/settings/users": {
+  "firstRecordLink": "/settings/users/user-ahmed-azzam",
+  "rows": 3,
+  "search": {
+   "term": "AA",
+   "before": 3,
+   "after": 0,
+   "termVisible": false,
+   "noMatchRows": 0,
+   "emptyMsg": "No users match these filters."
+  },
+  "drill": {
+   "href": "/settings/users/user-ahmed-azzam",
+   "landed": "/settings/users/user-ahmed-azzam",
+   "ok": true,
+   "h1": "Ahmed Azzam",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/spare-parts": {
+  "firstRecordLink": "/spare-parts/sp-006",
+  "rows": 17,
+  "search": {
+   "term": "Caterpillar ",
+   "before": 17,
+   "after": 11,
+   "termVisible": true,
+   "noMatchRows": 10,
+   "emptyMsg": "No warehouse balance"
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "spare-parts-2026-12-12.xls",
+   "bytes": 6309,
+   "bom": false
+  },
+  "import": "Import spare parts Download template Choose CSV file When a part number already exists Skip Update Reject Saved in this browser only — not s",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 12
+  },
+  "drill": {
+   "href": "/spare-parts/sp-006",
+   "landed": "/spare-parts/sp-006",
+   "ok": true,
+   "h1": "Caterpillar Fuel Filter",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/stock-adjustments": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "search": {
+   "term": null
+  },
+  "export": "disabled",
+  "import": "Import Bulk import of stock operations is not available yet. Post operations one at a time, or use Stocktaking for counted variances. Close",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": []
+ },
+ "/stock-movements": {
+  "firstRecordLink": "/stock-movements/stm-11-mxkbr5ta",
+  "rows": 17,
+  "search": {
+   "term": "12 Dec 2026,",
+   "before": 17,
+   "after": 6,
+   "termVisible": false,
+   "noMatchRows": 6,
+   "emptyMsg": "No movements match these filters."
+  },
+  "export": {
+   "file": "azzam-marine-stock-movements-2026-12-12.csv",
+   "bytes": 2124,
+   "bom": true
+  },
+  "import": "Import Importing movements is not available. Movements are posted only by stock operations — goods receipts, issues, transfers, adjustments,",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 17
+  },
+  "drill": {
+   "href": "/stock-movements/stm-11-mxkbr5ta",
+   "landed": "/stock-movements/stm-11-mxkbr5ta",
+   "ok": true,
+   "h1": "Marine Battery 12V",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/stock-transfers": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "search": {
+   "term": null
+  },
+  "export": "disabled",
+  "import": "Import Transfer import is not available yet. Each transfer must be posted from the transfer form so both warehouse balances are checked and ",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": []
+ },
+ "/stocktaking": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "search": {
+   "term": null
+  },
+  "export": "disabled",
+  "import": "Import Bulk stocktaking import is not available in this frontend build. Close",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": []
+ },
+ "/supplier-balances": {
+  "firstRecordLink": "/suppliers/sup-yanmar?tab=statement",
+  "rows": 3,
+  "search": {
+   "term": "Y",
+   "before": 3,
+   "after": 3,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "No records match the filters."
+  },
+  "export": {
+   "file": "supplier-balances.csv",
+   "bytes": 247,
+   "bom": true
+  },
+  "import": "Import Import is not available for financial records. Balances change only through posted vouchers, transfers and opening balances so every ",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 3
+  },
+  "drill": {
+   "href": "/suppliers/sup-yanmar?tab=statement",
+   "landed": "/suppliers/sup-yanmar?tab=statement",
+   "ok": true,
+   "h1": "Yanmar Co., Ltd.",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/supplier-purchase-prices": {
+  "firstRecordLink": "/supplier-purchase-prices/item-002~sup-yanmar?cur=USD",
+  "rows": 10,
+  "search": {
+   "term": "ITM-0002",
+   "before": 10,
+   "after": 9,
+   "termVisible": true,
+   "noMatchRows": 8,
+   "emptyMsg": "No price lines match the filters."
+  },
+  "export": {
+   "file": "azzam-marine-supplier-purchase-prices-2026-12-12.csv",
+   "bytes": 1648,
+   "bom": true
+  },
+  "import": "Import Supplier prices are captured from posted purchase orders, purchase invoices and import shipments. Importing or typing prices manually",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 9
+  },
+  "drill": {
+   "href": "/supplier-purchase-prices/item-002~sup-yanmar?cur=USD",
+   "landed": "/supplier-purchase-prices/item-002~sup-yanmar?cur=USD",
+   "ok": true,
+   "h1": "ITM-0002\nMarine Battery 12V",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/suppliers": {
+  "firstRecordLink": "/suppliers/sup-yanmar",
+  "rows": 10,
+  "search": {
+   "term": "Y",
+   "before": 10,
+   "after": 8,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "No suppliers match the current filters."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "Print",
+   "Print with barcode"
+  ],
+  "export": {
+   "file": "suppliers-2026-12-31.xls",
+   "bytes": 15649,
+   "bom": false
+  },
+  "import": "Import suppliers Supplier import is not available yet — the field map has not been approved (DEC-TA2-XIE-ENT). Add suppliers from the form; ",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 10
+  },
+  "drill": {
+   "href": "/suppliers/sup-yanmar",
+   "landed": "/suppliers/sup-yanmar",
+   "ok": true,
+   "h1": "Yanmar Co., Ltd.",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/warehouses": {
+  "firstRecordLink": "/warehouses/wh-main",
+  "rows": 28,
+  "search": {
+   "term": "Main warehou",
+   "before": 28,
+   "after": 25,
+   "termVisible": true,
+   "noMatchRows": 24,
+   "emptyMsg": "No warehouses match these filters."
+  },
+  "export": {
+   "file": "azzam-marine-warehouses-2026-12-12.csv",
+   "bytes": 494,
+   "bom": true
+  },
+  "import": "Import Importing warehouses is not available yet. Add warehouses one by one, then post stock through receipts or opening balances. Close",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 28
+  },
+  "drill": {
+   "href": "/warehouses/wh-main",
+   "landed": "/warehouses/wh-main",
+   "ok": true,
+   "h1": "Main warehouse",
+   "notFound": false
+  },
+  "errors": []
+ }
+}

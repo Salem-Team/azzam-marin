@@ -1,6 +1,7 @@
-import { ImportShipmentDetailsView } from "@/components/import/import-shipment-details-view";
+import { ImportShipmentDetails } from "@/components/import-shipments/shipment-details";
 import { decodeRecordParam } from "@/lib/record-routes";
 
+/** Dynamic record pages use pathname-aware shell chrome. */
 export const instant = false;
 
 interface PageProps {
@@ -8,7 +9,6 @@ interface PageProps {
 }
 
 export default async function ImportShipmentDetailsPage({ params }: PageProps) {
-  const { id: raw } = await params;
-  const id = decodeRecordParam(raw);
-  return <ImportShipmentDetailsView shipmentId={id} />;
+  const { id } = await params;
+  return <ImportShipmentDetails shipmentId={decodeRecordParam(id)} />;
 }

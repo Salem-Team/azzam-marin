@@ -1,5 +1,11 @@
-import { SupplierPurchasePricesWorkspace } from "@/components/annex02/supplier-purchase-prices-workspace";
+import { Suspense } from "react";
+
+import { SupplierPricesHub } from "@/components/supplier-prices/supplier-prices-hub";
 
 export default function SupplierPurchasePricesPage() {
-  return <SupplierPurchasePricesWorkspace />;
+  return (
+    <Suspense fallback={null}>
+      <SupplierPricesHub />
+    </Suspense>
+  );
 }

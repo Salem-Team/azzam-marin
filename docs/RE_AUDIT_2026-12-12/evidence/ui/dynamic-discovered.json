@@ -1,0 +1,29 @@
+{
+  "discovered": {
+    "/items/[itemCode]": "/items/ITM-CAT-FF",
+    "/sales-invoices/[id]": "/sales-invoices/si-ref-001",
+    "/import-shipments/[id]": "/import-shipments/ish-ref-011",
+    "/bank-accounts/[id]": "/bank-accounts/bank-usd",
+    "/cashboxes/[id]": "/cashboxes/cb-main",
+    "/spare-parts/[id]": "/spare-parts/sp-006",
+    "/customers/[id]": "/customers/cus-alexandria-marine",
+    "/marine-engines/[id]": "/marine-engines/eng-003",
+    "/reports/financial/customer-statements/[id]": "/reports/financial/customer-statements/cus-alexandria-marine",
+    "/suppliers/[id]": "/suppliers/sup-alexandria",
+    "/warehouses/[id]": "/warehouses/wh-main"
+  },
+  "missing": [
+    "/approvals/[id]",
+    "/approvals/rules/[id]",
+    "/fiscal-years/[id]",
+    "/partners/[id]",
+    "/products/[partNumber]",
+    "/purchase-invoices/[id]",
+    "/purchase-orders/[id]",
+    "/purchases/[id]",
+    "/receipts-payments/[id]",
+    "/reports/financial/supplier-statements/[id]",
+    "/stocktaking/[id]",
+    "/supplier-payments/[id]"
+  ]
+}

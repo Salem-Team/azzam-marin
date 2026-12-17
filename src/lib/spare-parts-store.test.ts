@@ -90,7 +90,7 @@ function itemsByIdMap(items: readonly CatalogItem[]): Map<string, CatalogItem> {
 describe("validateSparePartForm", () => {
   it("requires identity fields", () => {
     const errors = validateSparePartForm(EMPTY_SPARE_FORM, "en", "identity");
-    assert.ok(errors.nameEn);
+    assert.equal(errors.nameEn, undefined); // English name is optional; Arabic is required
     assert.ok(errors.nameAr);
     assert.ok(errors.partNumber);
     assert.ok(errors.itemCode);

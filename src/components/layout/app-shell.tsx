@@ -1,22 +1,33 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import { AppFooter } from "@/components/layout/app-footer";
+import { DemoDataBanner } from "@/components/layout/demo-data-banner";
 import { MobileBottomNav } from "@/components/layout/mobile/mobile-bottom-nav";
+import { PageLoadingSkeleton } from "@/components/layout/page-loading-skeleton";
+import { ActivityLogSaveBanner, StoredDataBanner } from "@/components/layout/stored-data-banner";
 import { MobileSidebar } from "@/components/layout/sidebar/mobile-sidebar";
 import { Sidebar } from "@/components/layout/sidebar/sidebar";
 import { Topbar } from "@/components/layout/topbar/topbar";
+import { useFilterScrollAnchor } from "@/components/layout/use-filter-scroll-anchor";
 import { TransactionFeedbackProvider } from "@/components/ui/transaction-feedback";
 import { cn } from "@/lib/cn";
+import { useClientReady } from "@/lib/use-client-ready";
 import { LocaleProvider, useLocale } from "@/providers/locale-provider";
 import { ShellProvider, useShell } from "@/providers/shell-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { CrossTabStoreBridge } from "@/providers/cross-tab-store-bridge";
+import { BarcodeScannerBridge } from "@/providers/barcode-scanner-bridge";
 
 function ShellFrame({ children }: { children: ReactNode }) {
   const { collapsed } = useShell();
   const { dir, locale } = useLocale();
+  const mainRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const anchorSpacerRef = useRef<HTMLDivElement>(null);
+  useFilterScrollAnchor(mainRef, contentRef, anchorSpacerRef);
+  const clientReady = useClientReady();
 
   return (
     <div
@@ -50,7 +61,11 @@ function ShellFrame({ children }: { children: ReactNode }) {
       */}
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden">
         <Topbar />
+        <DemoDataBanner />
+        <StoredDataBanner />
+        <ActivityLogSaveBanner />
         <main
+          ref={mainRef}
           className={cn(
             "flex min-h-0 flex-1 flex-col",
             "overflow-x-hidden overflow-y-auto overscroll-y-contain",
@@ -63,8 +78,20 @@ function ShellFrame({ children }: { children: ReactNode }) {
             min-h-full: at least the main viewport (full-height dashboards).
             Content may grow taller so main's overflow-y-auto becomes the scroller.
           */}
-          <div className="mx-auto flex w-full min-h-full max-w-[var(--am-content-max)] flex-col">
+          {/*
+            FE-09: until the browser data is read, page content (computed from
+            empty stores) is hidden in place and a skeleton is shown instead.
+          */}
+          <div
+            ref={contentRef}
+            className="relative mx-auto flex w-full min-h-full max-w-[var(--am-content-max)] flex-col"
+            aria-busy={clientReady ? undefined : true}
+            data-am-loading={clientReady ? undefined : ""}
+          >
+            {clientReady ? null : <PageLoadingSkeleton />}
             {children}
+            {/* Temporary room so a switched filter keeps its screen position (useFilterScrollAnchor). */}
+            <div ref={anchorSpacerRef} aria-hidden className="shrink-0" />
           </div>
         </main>
         {/*
@@ -86,6 +113,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <ShellProvider>
           <TransactionFeedbackProvider>
             <CrossTabStoreBridge />
+            <BarcodeScannerBridge />
             <ShellFrame>{children}</ShellFrame>
           </TransactionFeedbackProvider>
         </ShellProvider>

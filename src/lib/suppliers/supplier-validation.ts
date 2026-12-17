@@ -50,8 +50,8 @@ export function validateSupplierForm(
   const errors: SupplierFieldErrors = {};
 
   if (scope === "all" || scope === "basic") {
-    if (!values.nameEn.trim()) {
-      errors.nameEn = ts(locale, "suppliers.form.required");
+    if (!values.nameAr.trim()) {
+      errors.nameAr = ts(locale, "suppliers.form.required");
     }
     if (!values.countryCode) {
       errors.countryCode = ts(locale, "suppliers.form.required");

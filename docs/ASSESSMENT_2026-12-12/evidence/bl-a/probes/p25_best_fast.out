@@ -1,0 +1,4 @@
+PASS [TA-05-16] best-selling net qty A=3, B=3, C (cancelled) absent :: expected=[3,3,null] actual=[3,3,null]
+FAIL [TA-05-17/AM-59] fast-moving issue qty: A 5-2? (gross 5), C 0 after cancel :: expected=[5,0] actual=[5,40]
+
+SUMMARY: 1/2 pass, 1 fail

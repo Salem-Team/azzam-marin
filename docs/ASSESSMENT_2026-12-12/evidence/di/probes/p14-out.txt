@@ -1,0 +1,7 @@
+{"STORE":"items","listedAfterLoad":19,"keyUnchanged":true,"errorSurfaced":"persist-failed:stored-data-unreadable","after":"UNCHANGED"}
+{"STORE":"suppliers","listedAfterLoad":22,"keyUnchanged":true,"errorSurfaced":null,"after":"UNCHANGED"}
+{"STORE":"spares","listedAfterLoad":7,"keyUnchanged":true,"errorSurfaced":"persist-failed:stored-data-unreadable","after":"UNCHANGED"}
+{"STORE":"links","listedAfterLoad":0,"keyUnchanged":true,"errorSurfaced":"persist-failed","after":"UNCHANGED"}
+{"STORE":"audit","listedAfterLoad":0,"keyUnchanged":true,"errorSurfaced":null,"after":"UNCHANGED"}
+{"STORE":"closes","listedAfterLoad":0,"keyUnchanged":true,"errorSurfaced":"stored-data-unreadable","after":"UNCHANGED"}
+{"STORE":"customers","listedAfterLoad":2,"keyUnchanged":true,"errorSurfaced":"persist-failed","after":"UNCHANGED"}

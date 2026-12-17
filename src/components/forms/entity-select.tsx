@@ -7,12 +7,22 @@ import {
   QuickBrandCreateDialog,
   QuickCashboxCreateDialog,
   QuickCustomerCreateDialog,
+  QuickExpenseTypeCreateDialog,
   QuickItemCreateDialog,
   QuickSupplierCreateDialog,
   QuickWarehouseCreateDialog,
 } from "@/components/purchasing/quick-entity-create-dialogs";
+import {
+  QuickPartnerCreateDialog,
+  QuickPriceListCreateDialog,
+  QuickSparePartCreateDialog,
+} from "@/components/purchasing/quick-master-create-dialogs";
 import { SearchableEntitySelect } from "@/components/ui/searchable-entity-select";
+import { tex } from "@/i18n/expenses-hub";
 import { tif } from "@/i18n/import-finance";
+import { tc } from "@/i18n/catalog";
+import { tp } from "@/i18n/partners";
+import { tpl } from "@/i18n/price-lists-hub";
 import { to } from "@/i18n/ops";
 import type { Locale } from "@/types/i18n";
 import { useLocale } from "@/providers/locale-provider";
@@ -24,7 +34,11 @@ export type QuickCreateKind =
   | "cashbox"
   | "bank"
   | "item"
-  | "brand";
+  | "brand"
+  | "expenseType"
+  | "partner"
+  | "sparePart"
+  | "priceList";
 
 type BaseProps = ComponentProps<typeof SearchableEntitySelect>;
 
@@ -55,6 +69,14 @@ export function quickCreateLabel(locale: Locale, kind: QuickCreateKind): string 
       return to(locale, "po.itemAdd");
     case "brand":
       return locale === "ar" ? "إضافة ماركة" : "Add brand";
+    case "expenseType":
+      return tex(locale, "ex.types.add");
+    case "partner":
+      return tp(locale, "ptr.addPartner");
+    case "sparePart":
+      return tc(locale, "spare.add");
+    case "priceList":
+      return tpl(locale, "pl.new");
   }
 }
 
@@ -69,6 +91,7 @@ export function EntitySelect({
   onAdd,
   addAriaLabel,
   onChange,
+  scannable,
   ...rest
 }: EntitySelectProps) {
   const { locale } = useLocale();
@@ -107,6 +130,7 @@ export function EntitySelect({
     <>
       <SearchableEntitySelect
         {...rest}
+        scannable={scannable ?? quickCreate === "item"}
         onChange={onChange}
         onAdd={handleAdd}
         addAriaLabel={
@@ -149,6 +173,23 @@ export function EntitySelect({
       ) : null}
       {common && quickCreate === "brand" ? (
         <QuickBrandCreateDialog key={dialogKey} {...common} onCreated={created} />
+      ) : null}
+      {common && quickCreate === "expenseType" ? (
+        <QuickExpenseTypeCreateDialog key={dialogKey} {...common} onCreated={created} />
+      ) : null}
+      {common && quickCreate === "partner" ? (
+        <QuickPartnerCreateDialog key={dialogKey} {...common} onCreated={created} />
+      ) : null}
+      {common && quickCreate === "sparePart" ? (
+        <QuickSparePartCreateDialog key={dialogKey} {...common} onCreated={created} />
+      ) : null}
+      {common && quickCreate === "priceList" ? (
+        <QuickPriceListCreateDialog
+          key={dialogKey}
+          {...common}
+          defaultCurrency={quickCreateCurrency}
+          onCreated={created}
+        />
       ) : null}
     </>
   );

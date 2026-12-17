@@ -1,0 +1,46 @@
+// AM-17 / AM-28 / AM-62 + return FX: dashboard vs profit hub; uncosted items; return at different FX
+import "@/lib/test-support/install-local-storage";
+import { EMPTY_ITEM_FORM } from "@/lib/items/item-validation";
+import * as S from "@/lib/inventory-stock-store";
+import { __resetItemsStoreForTests, createItem } from "@/lib/items-store";
+import { __resetWarehousesStoreForTests } from "@/lib/warehouses-store";
+import { INITIAL_WAREHOUSES } from "@/config/mock-warehouses";
+import { INITIAL_CUSTOMERS } from "@/config/mock-customers";
+import { __resetCustomersStoreForTests } from "@/lib/customers-store";
+import { __resetExchangeRatesStoreForTests } from "@/lib/exchange-rates-store";
+import { createSalesInvoice, postSalesInvoice, __resetSalesInvoicesStoreForTests } from "@/lib/sales-invoices-store";
+import { createSalesReturn, postSalesReturn, __resetSalesReturnsStoreForTests } from "@/lib/sales-returns-store";
+import { __resetReceiptsPaymentsStoreForTests } from "@/lib/receipts-payments-store";
+import { buildDashboardKpis } from "@/lib/dashboard-metrics";
+import { buildProfitReport } from "@/lib/profit-reports-hub";
+import { buildSalesReport } from "@/lib/sales-reports-hub";
+const fx = (r: number, d: string) => ({ id: "fx" + d, egpPerUsd: r, effectiveDate: d, source: "manual" as const, notes: "", createdAt: d, createdByUserId: "u", createdByNameEn: "u", createdByNameAr: "u" });
+__resetExchangeRatesStoreForTests([fx(48, "2026-01-01"), fx(52, "2026-03-01")]);
+__resetItemsStoreForTests([]); __resetWarehousesStoreForTests(INITIAL_WAREHOUSES); S.__resetInventoryStockStoreForTests();
+__resetCustomersStoreForTests(INITIAL_CUSTOMERS); __resetSalesInvoicesStoreForTests(); __resetSalesReturnsStoreForTests(); __resetReceiptsPaymentsStoreForTests();
+const f = (o: any) => ({ ...EMPTY_ITEM_FORM, nameEn: "x", nameAr: "x", itemType: "spare_part", mainCategory: "oils_supplies", manufacturer: "T", countryCode: "EG", countryOfOrigin: "Egypt", unitOfMeasure: "pcs", status: "active", ...o });
+const costed = createItem(f({ itemCode: "ITM-COST", costUsd: "10", sellEgp: "1000" }));
+const nocost = createItem(f({ itemCode: "ITM-NOCOST", sellEgp: "500" }));
+const egpcost = createItem(f({ itemCode: "ITM-EGPC", costEgp: "400", sellEgp: "600" }));
+for (const it of [costed, nocost, egpcost]) S.receiveStock({ warehouseId: "wh-main", itemId: it.id, qty: 100 });
+const cust = INITIAL_CUSTOMERS[0]!.id;
+const si = (date: string, cur: string, lines: any[]) => { const inv = createSalesInvoice({ customerId: cust, warehouseId: "wh-main", invoiceDate: date, paymentMethod: "credit", currency: cur, notes: "", lines } as any); postSalesInvoice(inv.id); return inv; };
+// Feb (FX 48): EGP invoice: costed 2x1000, nocost 1x500, egpcost 1x600
+si("2026-02-10", "EGP", [{ itemId: costed.id, quantity: "2", unitPrice: "1000", discount: "0" }, { itemId: nocost.id, quantity: "1", unitPrice: "500", discount: "0" }, { itemId: egpcost.id, quantity: "1", unitPrice: "600", discount: "0" }]);
+const feb = { preset: "custom", start: new Date("2026-02-01T00:00:00"), end: new Date("2026-02-28T23:59:59") } as any;
+const gp = buildDashboardKpis(feb).find((k) => k.id === "gross-profit")!;
+const hub = buildProfitReport({ from: "2026-02-01", to: "2026-02-28", currency: "EGP" });
+console.log("Feb revenue 3100 EGP. Known COGS: costed 2x10USDx48=960; egpcost 400 (catalog EGP); nocost unknown.");
+console.log(" dashboard GP KPI =", gp.value, "(=3100-960: nocost AND egp-cost item counted at zero cost)");
+console.log(" profit hub: grossProfit", hub.totals.grossProfit, "costIncomplete", hub.totals.costIncomplete, "costedProfit", hub.totals.costedProfit, "uncostedItems", hub.totals.uncostedItems, "(EGP-cost item treated as uncosted)");
+console.log(" AM-62 GP sparkline === sales sparkline:", JSON.stringify(gp.sparkline) === JSON.stringify(buildDashboardKpis(feb).find((k) => k.id === "total-sales")!.sparkline));
+// Return FX: USD invoice $100 (qty1 costed) on 2026-02-15 at FX48, fully returned 2026-03-05 at FX52
+__resetSalesInvoicesStoreForTests(); __resetSalesReturnsStoreForTests();
+const usd = si("2026-02-15", "USD", [{ itemId: costed.id, quantity: "1", unitPrice: "100", discount: "0" }]);
+const ret = createSalesReturn({ invoiceId: usd.id, warehouseId: "wh-main", returnDate: "2026-03-05", reason: "r", notes: "", lines: [{ itemId: costed.id, quantity: "1", condition: "sellable" }] } as any);
+postSalesReturn(ret.id);
+const all = buildSalesReport({ from: "2026-01-01", to: "2026-12-31", currency: "EGP" });
+const pall = buildProfitReport({ from: "2026-01-01", to: "2026-12-31", currency: "EGP" });
+console.log("\nFull return of $100 invoice (FX48 at sale, FX52 at return): EGP netSales", all.totals.netSales, "(expected 0), grossProfit", pall.totals.grossProfit, "(expected 0)");
+const dashAll = buildDashboardKpis({ preset: "custom", start: new Date("2026-01-01T00:00:00"), end: new Date("2026-12-31T23:59:59") } as any);
+console.log(" dashboard total sales", dashAll.find((k) => k.id === "total-sales")!.value, "GP", dashAll.find((k) => k.id === "gross-profit")!.value);

@@ -1,0 +1,446 @@
+{
+ "supplier-delete": {
+  "error": "TimeoutError: locator.getAttribute: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('main button[aria-label*=\"Q2EN9742\"]').filter({ visible: true }).last()\n",
+  "errors": [],
+  "shot": "shots/life2-en-supplier-delete.png"
+ },
+ "customer-delete": {
+  "label": "Delete Q2EN9742 Customer",
+  "dialog": "Delete customer Q2EN9742 Customer CUS-003 Delete this customer permanently? This cannot be undone. Cancel Delete",
+  "toasts": [
+   "Customer deleted"
+  ],
+  "gone": true,
+  "errors": [],
+  "shot": "shots/life2-en-customer-delete.png"
+ },
+ "si-post": {
+  "item": "Marine Engine Oil 15W-40 / ITM-0001",
+  "url": "/sales-invoices/si-0038",
+  "btns": [
+   "Export",
+   "Edit",
+   "Cancel invoice",
+   "Post",
+   "Overview",
+   "Payments",
+   "Returns",
+   "Stock",
+   "Profitability",
+   "Activity"
+  ],
+  "post": {
+   "dialog": "Post invoice · SI-2026-0001 Issues 1 units from Main warehouse. Records a receipt of USD 17.50 into the cashbox. A posted invoice cannot be edited. Back Post",
+   "toasts": [
+    "Sales invoice postedSI-2026-0001Customer: Alexandria Marine Services Total: USD 17.50 Outstanding: USD 0 Inven"
+   ],
+   "status": "Sales invoices SI-2026-0001 Alexandria Marine Services 12 Dec 2026 Posted Settled Export Create return Cancel invoice Invoice total USD 17.50 1 items · Cash Discounts USD"
+  },
+  "final": "Sales invoices SI-2026-0001 Alexandria Marine Services 12 Dec 2026 Posted Settled Export Create return Cancel invoice Invoice total USD 17.50 1 items · Cash Discounts USD",
+  "links": [
+   "/sales-returns?invoice=si-0038",
+   "/sales-returns"
+  ],
+  "errors": [],
+  "shot": "shots/life2-en-si-post.png"
+ },
+ "voucher-post-void": {
+  "post": {
+   "dialog": null,
+   "toasts": [
+    "Voucher posted"
+   ],
+   "status": "Receipts & payments RCT-0002 Customer receipt · 12 Dec 2026 Posted Void voucher Overview Cashboxes Bank accounts Receipts & payments Customer accounts Supplier accounts F"
+  },
+  "btns": [
+   "Void voucher",
+   "Export"
+  ],
+  "void": {
+   "dialog": "Void this voucher? RCT-0002 · USD 15.75 Voiding reverses the cash/bank movement and the party balance. The voucher stays on record as void and cannot be posted ",
+   "toasts": [
+    "Voucher voided"
+   ],
+   "status": "Receipts & payments RCT-0002 Customer receipt · 12 Dec 2026 Void Overview Cashboxes Bank accounts Receipts & payments Customer accounts Supplier accounts Fiscal years Vou"
+  },
+  "final": "Receipts & payments RCT-0002 Customer receipt · 12 Dec 2026 Void Overview Cashboxes Bank accounts Receipts & payments Customer accounts Supplier accounts Fiscal years Vou",
+  "errors": [],
+  "shot": "shots/life2-en-voucher-post-void.png"
+ },
+ "stocktake-complete": {
+  "links": [],
+  "btns": [
+   "Select Date Range",
+   "Import",
+   "New stocktaking",
+   "All",
+   "Open",
+   "Review",
+   "Posted",
+   "Cancelled",
+   "New stocktaking"
+  ],
+  "countInputs": 0,
+  "complete": "NO BUTTON",
+  "submit": "NO BUTTON",
+  "btns2": [
+   "Select Date Range",
+   "Import",
+   "New stocktaking",
+   "All",
+   "Open",
+   "Review",
+   "Posted",
+   "Cancelled",
+   "New stocktaking"
+  ],
+  "step_Post": "NO BUTTON",
+  "final": "Stocktaking Periodic & surprise counts · Variance · Posting Import Export New stocktaking Sessions 0 Open: 0 Counting 0 Lines counted: 0/0 Awaiting approval 0 Submitted f",
+  "errors": [],
+  "shot": "shots/life2-en-stocktake-complete.png"
+ },
+ "fx": {
+  "form": "BUTTON||button| ;; INPUT|EGP per 1 USD|text|48.50 ;; INPUT|Effective date|date|2026-12-12 ;; TEXTAREA|Notes|textarea|Source or reason, e.g. b ;; BUTTON||button|Cancel ;; BUTTON||button|Save & add another ;; BUTTON||button|Save rate",
+  "negSaveDisabled": false,
+  "negText": "Update exchange rate Current approved: 48.50 EGP/USD LIVE PREVIEW 1 USD = —EGP Current 12 Dec 2026 vs current approved rate 48.50 — USD 1.00 — USD 100.00 — USD 1,000.00 — Ahmed Azzam Your user and the exact date and time are stamped on save. Approved rate 1/2 EGP per 1 USD* EGP / 1 USD Up to 4 decimals. Effective date* Notes 2/2 Notes 0/300 Ctrl + Enter to save Cancel Save & add another Save rate",
+  "zeroSaveDisabled": false,
+  "dateInputs": 1,
+  "dateMax": null,
+  "futureText": "Update exchange rate Current approved: 48.50 EGP/USD LIVE PREVIEW 1 USD = 49.10EGP Scheduled 1 Jan 2030 vs current approved rate 48.50 49.10 +1.24% USD 1.00 EGP 49.10 USD 100.00 EGP 4,910.00 USD 1,000.00 EGP 49,100.00 Ahmed Azzam Your user and the exact date and time are stamped on save. Approved ra",
+  "afterFuture": {
+   "dialog": false,
+   "toasts": [
+    "Exchange rate saved — becomes current on 1 Jan 2030"
+   ],
+   "confirm": null
+  },
+  "listHead": "Exchange rates Approved USD rate · Rate history · Repricing basis Import Export Update rate Approved USD rate 48.50 Effective 1 Jan 2026 Change vs previous +0.31% Previous: 48.35 Last update 12 Dec 2026 1:34 pm · Ahmed Azzam Rate updates 1 Up 1 · Down 0 Repricing runs 1 2 price changes Lines on olde",
+  "errors": [],
+  "shot": "shots/life2-en-fx.png"
+ },
+ "settings-edit": {
+  "companyBtns": [
+   "EN",
+   "ع"
+  ],
+  "dnForm": "BUTTON||button| ;; INPUT||text|PO ;; INPUT||number|41 ;; BUTTON||button|3 ;; BUTTON||button|4 ;; BUTTON||button|5 ;; BUTTON||button|6 ;; BUTTON||button|7 ;; BUTTON||button|8 ;; BUTTON||button|Cancel ;; BUTTON||button|Save changes",
+  "dnSave": [
+   "Changes saved"
+  ],
+  "dnVisible": true,
+  "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('main [role=switch], main input[type=checkbox]').filter({ visible: true }).first()\n    - locator resolved to <button disabled type=",
+  "errors": [
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e"
+  ],
+  "shot": "shots/life2-en-settings-edit.png"
+ },
+ "partner-contrib": {
+  "contrib": {
+   "dialog": "Record capital contribution Partner* FE Probe Partner PTR-001 Enter as Amount Target ownership % Currency EGP USD Amount* Date* Payment method Cash Bank transfe",
+   "toasts": [],
+   "status": "F Partners FE Probe Partner PTR-001 Active Partner since 12 Dec 2026 Edit Delete Deactivate Withdrawal Contribution Capital balance EGP 0 Contributed − reduced Ownership "
+  },
+  "form": "BUTTON||button| ;; BUTTON|Partner|listbox|FE Probe Partner/PTR-001 ;; BUTTON||button|Amount ;; BUTTON||button|Target ownership % ;; BUTTON||button|EGP ;; BUTTON||button|USD ;; INPUT||number| ;; INPUT||date|2026-12-12 ;; BUTTON||button|Cash ;; BUTTON||button|Bank transfer ;; BUTTON||button|Cheque ;; BUTTON|Cash / bank account|listbox|No treasury posting ;; INPUT||text| ;; INPUT||text| ;; BUTTON||button|Cancel ;; BUTTON||button|Post",
+  "toasts": [
+   "Contribution posted · EGP 1,000"
+  ],
+  "still": false,
+  "msgs": null,
+  "final": "F Partners FE Probe Partner PTR-001 Active Partner since 12 Dec 2026 Edit Delete Deactivate Withdrawal Contribution Capital balance EGP 1,000 Contributed − reduced Owners",
+  "deactivate": {
+   "dialog": null,
+   "toasts": [
+    "Partner status updated"
+   ],
+   "status": "F Partners FE Probe Partner PTR-001 Inactive Partner since 12 Dec 2026 Edit Delete Activate Withdrawal Contribution Capital balance EGP 1,000 Contributed − reduced Owners"
+  },
+  "final2": "F Partners FE Probe Partner PTR-001 Inactive Partner since 12 Dec 2026 Edit Delete Activate Withdrawal Contribution Capital balance EGP 1,000 Contributed − reduced Owners",
+  "errors": [],
+  "shot": "shots/life2-en-partner-contrib.png"
+ },
+ "record-actions": {
+  "/goods-receipts/gr-0001": {
+   "btns": [
+    "Copy number",
+    "Edit",
+    "Reverse",
+    "Export"
+   ],
+   "head": "Goods receipts GR-0012-2026 Yanmar Co., Ltd. Posted 12 Dec 2026 Copy number Edit Reverse Open invoice Units ac"
+  },
+  "/purchase-orders/po-0001": {
+   "btns": [
+    "Export",
+    "Overview",
+    "Items",
+    "Receipts",
+    "Import",
+    "Finance",
+    "Notes",
+    "Attachments",
+    "Activity log",
+    "1",
+    "0",
+    "1"
+   ],
+   "head": "Home / Purchasing / Purchase orders (legacy) / PO-0040-2026 View All Go to Purchase Invoices Purchase Orders a"
+  },
+  "/price-history/ph-0001": {
+   "btns": [],
+   "head": "Price & FX change log ITM-0001 Marine Engine Oil 15W-40 PL-RETAIL Increase USD 12 Dec 2026, 1:25 pm ph-0001 Pr"
+  },
+  "/containers/ish-0012": {
+   "btns": [
+    "Cancel container",
+    "Edit",
+    "Move to Preparing for shipme"
+   ],
+   "head": "Back to containers Container ABCU1234569 At factory Yanmar Co., Ltd. SHP-0012 Shipment record Edit Move to Pre"
+  },
+  "/import-shipments/ish-0012": {
+   "btns": [
+    "Cancel shipment",
+    "Edit",
+    "Update stage"
+   ],
+   "head": "Shipments SHP-0012 At factory Yanmar Co., Ltd. ABCU1234569 Import costs Edit Update stage Goods value USD 205 "
+  },
+  "/stock-transfers": {
+   "btns": [
+    "Select Date Range",
+    "Import",
+    "New transfer",
+    "All",
+    "Completed",
+    "Unpaired",
+    "New transfer"
+   ],
+   "head": "Stock Transfers Inter-warehouse moves · Routes · Transfer documents Import Export New transfer Transfers 0 Doc"
+  },
+  "/sales-returns": {
+   "btns": [
+    "Select Date Range",
+    "Import",
+    "New return",
+    "Draft 0",
+    "Posted 0",
+    "Rejected 0",
+    "Cancelled 0",
+    "All",
+    "Draft",
+    "Posted",
+    "Rejected",
+    "Cancelled",
+    "New return",
+    "Return",
+    "Return",
+    "Return",
+    "Return",
+    "Return",
+    "Return"
+   ],
+   "head": "Sales Returns Customer returns · Restock by condition · Customer credit Import Export New return Returns 0 Doc"
+  },
+  "/stock-adjustments": {
+   "btns": [
+    "Select Date Range",
+    "Import",
+    "New operation",
+    "All",
+    "Add stock",
+    "Issue",
+    "Adjustment",
+    "Opening balance",
+    "Stocktaking",
+    "New operation"
+   ],
+   "head": "Stock Adjustments Add stock · Issue · Adjust · Opening balances Import Export New operation Operations 0 In se"
+  },
+  "/fiscal-years/fy-0001": {
+   "btns": [],
+   "head": "Fiscal year not found. Fiscal years"
+  },
+  "/bulk-price-updates/bpu-0001": {
+   "btns": [
+    "Price lines 2",
+    "Excluded items 0",
+    "Activity"
+   ],
+   "head": "Bulk price updates bpu-0001 +5% Applied PL-RETAIL Whole price list 12 Dec 2026, 1:25 pm · Ahmed Azzam Open pri"
+  },
+  "/automatic-repricing": {
+   "btns": [
+    "Select Date Range",
+    "Import",
+    "Export",
+    "New rule",
+    "All",
+    "Active 2",
+    "Inactive",
+    "Needs run 2",
+    "All",
+    "FX-linked",
+    "Margin on cost"
+   ],
+   "head": "Automatic repricing FX-linked prices · Margin on cost · Preview before commit Import Export New rule Active ru"
+  },
+  "/price-lists": {
+   "btns": [
+    "Select Date Range",
+    "Import",
+    "Export",
+    "New price list",
+    "Export",
+    "All 2",
+    "Active 2",
+    "Inactive"
+   ],
+   "head": "Price lists USD / EGP selling prices · Effective dates · Approved FX Import Export New price list Price lists "
+  },
+  "/marine-engines": {
+   "btns": [
+    "Select Date Range",
+    "Import",
+    "Add engine",
+    "New engine",
+    "Filters",
+    "Export",
+    "All manufacturers 5",
+    "MAN 1",
+    "Mercury 1",
+    "Volvo Penta 1",
+    "Yanmar 2",
+    "Deactivate Yanmar 6LY2A-STP",
+    "Edit Yanmar 6LY2A-STP",
+    "Delete Yanmar 6LY2A-STP",
+    "Deactivate Yanmar 6LY3-ETP",
+    "Edit Yanmar 6LY3-ETP",
+    "Delete Yanmar 6LY3-ETP",
+    "Deactivate Mercury 8.2L MAG ",
+    "Edit Mercury 8.2L MAG HO",
+    "Delete Mercury 8.2L MAG HO",
+    "Deactivate Volvo Penta D4-30",
+    "Edit Volvo Penta D4-300",
+    "Delete Volvo Penta D4-300",
+    "Deactivate MAN i6-800"
+   ],
+   "head": "Marine engines Engine registry · Parts compatibility · Sales history Import Add engine Engines 5 5 active Manu"
+  },
+  "/cross-reference": {
+   "btns": [
+    "Select Date Range",
+    "Import",
+    "Export CSV (re-importable)",
+    "New relationship",
+    "New relationship",
+    "Import CSV",
+    "Export CSV",
+    "Scan with camera",
+    "Filters",
+    "Export",
+    "All relationships 4",
+    "Alternative part 4",
+    "Compatible part 0",
+    "Edit relationship CAT-1R0750",
+    "Remove CAT-1R0750 → 6LY2-123",
+    "Edit relationship 6LY2-12345",
+    "Remove 6LY2-12345 → CAT-1R07",
+    "Edit relationship 18-7789 → ",
+    "Remove 18-7789 → 876543-21",
+    "Edit relationship 876543-21 ",
+    "Remove 876543-21 → 18-7789",
+    "Rows",
+    "1"
+   ],
+   "head": "Cross Reference & Alternatives Reference numbers · Alternative parts · Substitution Import Export New relation"
+  },
+  "/spare-parts": {
+   "btns": [
+    "Select Date Range",
+    "Import",
+    "Add spare part",
+    "5",
+    "New spare part",
+    "Scan with camera",
+    "Filters",
+    "Table view",
+    "Card view",
+    "Export",
+    "All 7",
+    "Filters & consumables 2",
+    "Engine parts 1",
+    "Fuel system 1",
+    "Cooling system 2",
+    "Electrical system 1",
+    "Other 0",
+    "Edit Caterpillar Fuel Filter",
+    "Delete Caterpillar Fuel Filt",
+    "Edit Recmar Alternator 12V",
+    "Delete Recmar Alternator 12V",
+    "Edit Mercury Air Filter 8M",
+    "Delete Mercury Air Filter 8M",
+    "Edit Yanmar Oil Filter 6LY2"
+   ],
+   "head": "Spare parts Catalog · Stock · Engine compatibility Import Add spare part Spare parts 7 6 active Stock value EG"
+  },
+  "/warehouses": {
+   "btns": [
+    "Select Date Range",
+    "Import",
+    "Export",
+    "Add warehouse",
+    "Value",
+    "Qty",
+    "Export",
+    "All",
+    "Active 4",
+    "Inactive",
+    "Needs attention 1",
+    "Actions",
+    "Actions",
+    "Actions",
+    "Actions",
+    "Export",
+    "All",
+    "Available 4",
+    "Low 6",
+    "Out"
+   ],
+   "head": "Warehouses Locations · Balances · Stock movements Import Export Add warehouse Warehouses 4 / 4 Inactive: 0 Sto"
+  },
+  "errors": [
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e"
+  ],
+  "shot": "shots/life2-en-record-actions.png"
+ },
+ "container-stage": {
+  "move": {
+   "dialog": "Advance container stage ABCU1234569 At factory Preparing for shipment Next stage Preparing for shipment Shipped / in transit Note Cancel Confirm",
+   "toasts": [
+    "Container moved to Preparing for shipment."
+   ],
+   "status": "Back to containers Container ABCU1234569 Preparing for shipment Yanmar Co., Ltd. SHP-0012 Shipment record Edit Move to Shipped / in transit Goods value USD 205 Purchase v"
+  },
+  "final": "Back to containers Container ABCU1234569 Preparing for shipment Yanmar Co., Ltd. SHP-0012 Shipment record Edit Move to Shipped / in transit Goods value USD 205 Purchase v",
+  "update": {
+   "dialog": "Update tracking stage SHP-0012 Current stage Preparing for shipment Move to Shipped / in transit In transit Note Cancel Confirm",
+   "toasts": [],
+   "status": "Shipments SHP-0012 Preparing for shipment Yanmar Co., Ltd. ABCU1234569 Import costs Edit Update stage Goods value USD 205 Landed cost: USD 355 Units 10 1 lines Gross weig"
+  },
+  "form": "BUTTON||button| ;; BUTTON||button|Shipped / in transit/In  ;; TEXTAREA||textarea|Vessel departed, customs ;; BUTTON||button|Cancel ;; BUTTON||button|Confirm",
+  "toasts": [
+   "Tracking stage updated."
+  ],
+  "final2": "Shipments SHP-0012 Shipped / in transit Yanmar Co., Ltd. ABCU1234569 Import costs Edit Update stage Goods value USD 205 Landed cost: USD 355 Units 10 1 lines Gross weight",
+  "errors": [],
+  "shot": "shots/life2-en-container-stage.png"
+ },
+ "gr-po-detail": {
+  "gr": "Goods receipts GR-0012-2026 Yanmar Co., Ltd. Posted 12 Dec 2026 Copy number Edit Reverse Open invoice Units accepted 4 WH-MAIN · Main warehouse Damaged 0 Nothing rejected",
+  "po": "Home / Purchasing / Purchase orders (legacy) / PO-0040-2026 View All Go to Purchase Invoices Purchase Orders are retired as an active workflow. Create and manage purchase",
+  "poLinks": [],
+  "ph": "Price & FX change log ITM-0001 Marine Engine Oil 15W-40 PL-RETAIL Increase USD 12 Dec 2026, 1:25 pm ph-0001 Price list Item Source Old price USD 17.50 PL-RETAIL New price",
+  "errors": [],
+  "shot": "shots/life2-en-gr-po-detail.png"
+ }
+}

@@ -27,6 +27,8 @@ import {
   previewImportCostAllocation,
   upsertImportCost,
   __resetImportCostsStoreForTests,
+  getImportCostByShipmentId,
+  submitImportCostForReview,
 } from "@/lib/import-costs-store";
 import {
   getStockQty,
@@ -342,8 +344,9 @@ describe("inventory ↔ purchasing scenarios A–J", () => {
       clientRequestId: "scen-f-post-snap",
     });
     const line = session.lines.find((l) => l.itemId === item.id)!;
-    // Physical = expected (snapshot 50 + post-snapshot 5) → zero variance adjustment
-    setStocktakingLineCount(session.id, line.id, 55);
+    // Counted as of the snapshot (50) → zero variance; the later receipt of 5
+    // stays (AM-32 "variance at count")
+    setStocktakingLineCount(session.id, line.id, 50);
     submitStocktakingSession(session.id);
     approveStocktakingSession(session.id);
     applyStocktakingSession(session.id);
@@ -395,6 +398,7 @@ describe("inventory ↔ purchasing scenarios A–J", () => {
     });
     const preview = previewImportCostAllocation(shipment.id);
     assert.ok(preview.totalAllocated > 0);
+    submitImportCostForReview(getImportCostByShipmentId(shipment.id)!.id); // D11: approve follows review
     approveImportCostAllocation(shipment.id);
     assert.equal(getStockQty(wh.id, item.id), 0);
     assert.ok((getItemById(item.id)?.lastLandedCostUsd ?? 0) > 0);

@@ -21,6 +21,10 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+import {
+  BarcodeScanButton,
+  isInsideBarcodeScanner,
+} from "@/components/ui/barcode-scanner";
 import { IconButton } from "@/components/ui/icon-button";
 import { ALL_NAV_ITEMS, NAVIGATION_GROUPS } from "@/config/navigation";
 import { cn } from "@/lib/cn";
@@ -29,7 +33,13 @@ import {
   searchGlobalProducts,
   type GlobalProductHit,
 } from "@/lib/global-product-search";
-import { useItems } from "@/lib/items-store";
+import {
+  searchGlobalRecords,
+  type GlobalRecordGroup,
+  type GlobalRecordHit,
+} from "@/lib/global-record-search";
+import { listItems, useItems } from "@/lib/items-store";
+import { itemDetailsHref } from "@/lib/record-routes";
 import { useLocale } from "@/providers/locale-provider";
 import type { NavItem, TranslationKey } from "@/types/navigation";
 
@@ -51,11 +61,29 @@ interface ProductResultGroup {
   products: GlobalProductHit[];
 }
 
-type ResultGroup = NavResultGroup | ProductResultGroup;
+interface RecordResultGroup extends GlobalRecordGroup {
+  kind: "records";
+  id: string;
+}
+
+type ResultGroup = NavResultGroup | ProductResultGroup | RecordResultGroup;
 
 type FlatResult =
   | { kind: "nav"; item: NavItem }
-  | { kind: "product"; product: GlobalProductHit };
+  | { kind: "product"; product: GlobalProductHit }
+  | { kind: "record"; record: GlobalRecordHit; key: string };
+
+function resultHref(hit: FlatResult): string {
+  if (hit.kind === "product") return hit.product.href;
+  if (hit.kind === "record") return hit.record.href;
+  return hit.item.href;
+}
+
+function resultKey(hit: FlatResult): string {
+  if (hit.kind === "product") return hit.product.id;
+  if (hit.kind === "record") return hit.key;
+  return hit.item.id;
+}
 
 const subscribeNoop = () => () => {};
 const getClientMounted = () => true;
@@ -127,6 +155,10 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
       });
     }
 
+    for (const g of searchGlobalRecords(query, locale)) {
+      next.push({ ...g, kind: "records", id: `rec-${g.kind}` });
+    }
+
     for (const group of NAVIGATION_GROUPS) {
       const items = group.items.filter(
         (item) => !item.retired && matchedIds.has(item.id),
@@ -149,6 +181,10 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
       if (group.kind === "products") {
         for (const product of group.products) {
           flat.push({ kind: "product", product });
+        }
+      } else if (group.kind === "records") {
+        for (const record of group.hits) {
+          flat.push({ kind: "record", record, key: `${group.id}-${record.id}` });
         }
       } else {
         for (const item of group.items) {
@@ -205,6 +241,7 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
       const target = event.target as Node | null;
       if (!target) return;
       if (panelRef.current?.contains(target)) return;
+      if (isInsideBarcodeScanner(target)) return;
       if (
         target instanceof Element &&
         target.closest("[data-am-search-trigger]")
@@ -234,6 +271,20 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
     active?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, open, flatResults.length]);
 
+  const onScanned = (code: string) => {
+    const value = code.trim();
+    const hits = listItems().filter(
+      (item) => (item.barcode ?? "").trim() === value,
+    );
+    if (hits.length === 1) {
+      goTo(itemDetailsHref(hits[0].itemCode));
+      return;
+    }
+    setQuery(value);
+    setActiveIndex(0);
+    dialogInputRef.current?.focus();
+  };
+
   const onDialogKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -250,7 +301,7 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
     if (event.key === "Enter" && flatResults[activeIndex]) {
       event.preventDefault();
       const hit = flatResults[activeIndex];
-      goTo(hit.kind === "product" ? hit.product.href : hit.item.href);
+      goTo(resultHref(hit));
     }
   };
 
@@ -293,11 +344,7 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
               aria-autocomplete="list"
               aria-activedescendant={
                 flatResults[activeIndex]
-                  ? `${listboxId}-opt-${
-                      flatResults[activeIndex].kind === "product"
-                        ? flatResults[activeIndex].product.id
-                        : flatResults[activeIndex].item.id
-                    }`
+                  ? `${listboxId}-opt-${resultKey(flatResults[activeIndex])}`
                   : undefined
               }
               role="combobox"
@@ -320,6 +367,10 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
                 <X className="size-3.5" aria-hidden />
               </button>
             ) : null}
+            <BarcodeScanButton
+              className="size-7 rounded-[8px]"
+              onDetected={onScanned}
+            />
             <kbd className="am-search-palette-esc">{t("shell.searchEsc")}</kbd>
           </div>
 
@@ -345,10 +396,53 @@ export function GlobalSearch({ compact = false }: GlobalSearchProps) {
               groups.map((group) => (
                 <section key={group.id} className="am-search-palette-group">
                   <h3 className="am-search-palette-group-title">
-                    {t(group.labelKey)}
+                    {group.kind === "records" ? group.label : t(group.labelKey)}
                   </h3>
                   <ul className="am-search-palette-group-list" role="group">
-                    {group.kind === "products"
+                    {group.kind === "records"
+                      ? group.hits.map((record) => {
+                          const index = runningIndex;
+                          runningIndex += 1;
+                          const active = index === activeIndex;
+                          const Icon = group.icon;
+                          const key = `${group.id}-${record.id}`;
+                          return (
+                            <li key={key} role="presentation">
+                              <button
+                                type="button"
+                                id={`${listboxId}-opt-${key}`}
+                                role="option"
+                                aria-selected={active}
+                                data-search-index={index}
+                                onMouseEnter={() => setActiveIndex(index)}
+                                onClick={() => goTo(record.href)}
+                                className={cn(
+                                  "am-search-palette-item",
+                                  active && "am-search-palette-item--active",
+                                )}
+                              >
+                                <span className="am-search-palette-item-icon">
+                                  <Icon className="size-4 stroke-[1.75]" aria-hidden />
+                                </span>
+                                <span className="am-search-palette-item-text">
+                                  <span className="am-search-palette-item-label">
+                                    {record.title}
+                                  </span>
+                                  {record.subtitle ? (
+                                    <span className="am-search-palette-item-path">
+                                      {record.subtitle}
+                                    </span>
+                                  ) : null}
+                                </span>
+                                <ArrowRight
+                                  className="am-search-palette-item-arrow rtl:rotate-180"
+                                  aria-hidden
+                                />
+                              </button>
+                            </li>
+                          );
+                        })
+                      : group.kind === "products"
                       ? group.products.map((product) => {
                           const index = runningIndex;
                           runningIndex += 1;

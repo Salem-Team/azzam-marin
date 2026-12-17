@@ -3,6 +3,7 @@
  * Not a multi-user production database.
  */
 
+import { getBrowserLocalStorage, isStorageKeyWriteBlocked, quarantineStoredPayload } from "@/lib/browser-entity-store";
 import { INITIAL_SUPPLIERS } from "@/config/mock-suppliers";
 import type { SupplierOrigin, SupplierRecord } from "@/types/supplier";
 
@@ -67,28 +68,31 @@ function isRecord(value: unknown): value is SupplierRecord {
 }
 
 function getLocalStorage(): Storage | null {
-  try {
-    if (typeof globalThis === "undefined") return null;
-    const storage = (globalThis as { localStorage?: Storage }).localStorage;
-    return storage ?? null;
-  } catch {
-    return null;
-  }
+  // Workspace-aware accessor (real vs demo) — see storage-workspace.ts.
+  return getBrowserLocalStorage();
 }
 
 export function loadSuppliersFromStorage(): SupplierRecord[] | null {
   const storage = getLocalStorage();
   if (!storage) return null;
+  let raw: string | null = null;
   try {
-    const raw = storage.getItem(SUPPLIERS_STORAGE_KEY);
+    raw = storage.getItem(SUPPLIERS_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as PersistedSuppliers;
-    if (parsed?.version !== 1 || !Array.isArray(parsed.records)) return null;
-    const records = parsed.records
-      .filter(isRecord)
-      .map(normalizeSupplierRecord);
+    if (parsed?.version !== 1 || !Array.isArray(parsed.records)) {
+      // Keep the original before anything can overwrite it (AM-09).
+      quarantineStoredPayload(storage, SUPPLIERS_STORAGE_KEY, raw, "unsupported-version");
+      return null;
+    }
+    const valid = parsed.records.filter(isRecord);
+    if (valid.length !== parsed.records.length) {
+      quarantineStoredPayload(storage, SUPPLIERS_STORAGE_KEY, raw, "invalid-records");
+    }
+    const records = valid.map(normalizeSupplierRecord);
     return records.length > 0 ? records : null;
   } catch {
+    if (raw) quarantineStoredPayload(storage, SUPPLIERS_STORAGE_KEY, raw, "unparseable");
     return null;
   }
 }
@@ -99,6 +103,9 @@ export function saveSuppliersToStorage(
   const storage = getLocalStorage();
   if (!storage) {
     return { ok: false, error: "storage-unavailable" };
+  }
+  if (isStorageKeyWriteBlocked(SUPPLIERS_STORAGE_KEY)) {
+    return { ok: false, error: "stored-data-unreadable" };
   }
   try {
     const payload: PersistedSuppliers = {

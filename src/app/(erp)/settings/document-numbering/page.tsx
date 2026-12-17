@@ -1,5 +1,5 @@
-import { DocumentNumberingWorkspace } from "@/components/settings/document-numbering-workspace";
+import { NumberingHub } from "@/components/settings/numbering-hub";
 
 export default function DocumentNumberingPage() {
-  return <DocumentNumberingWorkspace />;
+  return <NumberingHub />;
 }

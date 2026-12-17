@@ -54,7 +54,7 @@ const SHORTCUTS = [
   },
   {
     id: "po",
-    href: "/purchase-orders",
+    href: "/purchase-invoices?create=1",
     labelKey: "shortcut.purchaseOrder" as const,
     icon: RefCartIcon,
   },

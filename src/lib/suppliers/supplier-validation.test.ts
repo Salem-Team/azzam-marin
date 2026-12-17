@@ -14,6 +14,7 @@ function validForm(
   return {
     ...EMPTY_SUPPLIER_FORM,
     nameEn: "Test Marine Co",
+    nameAr: "شركة اختبار",
     phone: "+20-100-000-0000",
     email: "ops@test-marine.eg",
     ...overrides,
@@ -28,11 +29,12 @@ describe("validateSupplierForm", () => {
 
   it("requires supplier name on basic step", () => {
     const errors = validateSupplierForm(
-      validForm({ nameEn: "   " }),
+      validForm({ nameAr: "   " }),
       "en",
       "basic",
     );
-    assert.ok(errors.nameEn);
+    assert.ok(errors.nameAr);
+    assert.equal(validateSupplierForm(validForm({ nameEn: "" }), "en", "basic").nameEn, undefined);
   });
 
   it("rejects invalid email", () => {
@@ -78,11 +80,11 @@ describe("validateSupplierForm", () => {
 
   it("returns Arabic validation messages when locale is ar", () => {
     const errors = validateSupplierForm(
-      validForm({ nameEn: "" }),
+      validForm({ nameAr: "" }),
       "ar",
       "basic",
     );
-    assert.equal(errors.nameEn, "مطلوب");
+    assert.equal(errors.nameAr, "مطلوب");
   });
 
   it("rejects invalid supplier codes", () => {

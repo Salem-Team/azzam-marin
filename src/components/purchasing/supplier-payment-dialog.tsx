@@ -14,7 +14,7 @@ import {
 import { to } from "@/i18n/ops";
 import { buildReceiptPaymentDocument } from "@/lib/build-document-models";
 import { todayIsoDate } from "@/lib/browser-entity-store";
-import { formatIsoDate, formatMoney } from "@/lib/format";
+import { formatIsoDate, formatMoneyExact } from "@/lib/format";
 import {
   getBankAccountById,
   useBankAccounts,
@@ -28,6 +28,7 @@ import {
   createReceiptPayment,
   pickFundedTreasuryAccount,
   postReceiptPayment,
+  purchaseInvoiceEffectiveOutstanding,
   ReceiptPaymentError,
   useReceiptsPayments,
 } from "@/lib/receipts-payments-store";
@@ -61,17 +62,18 @@ function initialFunding(invoice: PurchaseInvoiceRecord): {
   const picked = pickFundedTreasuryAccount({
     funding: nextFunding,
     currency: current.currency,
-    amount: current.outstandingAmount,
+    amount: purchaseInvoiceEffectiveOutstanding(current.id),
     preferId: prefer,
   });
   return {
     funding: nextFunding,
     cashboxId: picked.cashboxId,
     bankAccountId: picked.bankAccountId,
-    amount:
-      current.outstandingAmount > 0.009
-        ? String(current.outstandingAmount)
-        : "",
+    amount: (() => {
+      // FIFO share of unlinked payments already settles part of it (D2).
+      const open = purchaseInvoiceEffectiveOutstanding(current.id);
+      return open > 0.009 ? String(open) : "";
+    })(),
   };
 }
 
@@ -108,6 +110,8 @@ function SupplierPaymentDialogInner({
   onClose: () => void;
   onPosted?: (voucher: ReceiptPaymentRecord) => void;
 }) {
+  // Reads the invoice + voucher stores by id in render (effective outstanding).
+  "use no memo";
   const { locale } = useLocale();
   const toast = useToast();
   const cashboxes = useCashboxes();
@@ -126,7 +130,7 @@ function SupplierPaymentDialogInner({
     null,
   );
 
-  const outstanding = liveInvoice.outstandingAmount;
+  const outstanding = purchaseInvoiceEffectiveOutstanding(liveInvoice.id);
   const currency = liveInvoice.currency;
   const supplier = getSupplierById(liveInvoice.supplierId);
 
@@ -210,8 +214,7 @@ function SupplierPaymentDialogInner({
       setLastPosted(posted);
       onPosted?.(posted);
 
-      const remaining =
-        getPurchaseInvoiceById(liveInvoice.id)?.outstandingAmount ?? 0;
+      const remaining = purchaseInvoiceEffectiveOutstanding(liveInvoice.id);
       toast.push(
         tif(locale, "pi.pay.success").replace("{number}", posted.number),
         "success",
@@ -292,7 +295,7 @@ function SupplierPaymentDialogInner({
               className="mt-0.5 text-[13px] font-semibold tabular-nums"
               dir="ltr"
             >
-              {formatMoney(outstanding, currency, locale)}
+              {formatMoneyExact(outstanding, currency, locale)}
             </dd>
           </div>
         </dl>
@@ -334,7 +337,7 @@ function SupplierPaymentDialogInner({
           {funding === "cashbox" ? (
             <EntitySelect
               quickCreate="cashbox"
-              quickCreateCurrency={currency === "EGP" ? "EGP" : "USD"}
+              quickCreateCurrency={currency === "USD" ? "USD" : "EGP"}
               label={tif(locale, "pi.treasury")}
               value={cashboxId}
               disabled={settled}
@@ -342,7 +345,7 @@ function SupplierPaymentDialogInner({
               options={currencyCashboxes.map((a) => ({
                 id: a.id,
                 label: locale === "ar" ? a.nameAr : a.nameEn,
-                secondary: `${a.code} · ${formatMoney(a.balance, a.currency, locale)}`,
+                secondary: `${a.code} · ${formatMoneyExact(a.balance, a.currency, locale)}`,
                 keywords: `${a.nameEn} ${a.nameAr} ${a.code}`,
               }))}
               placeholder="—"
@@ -352,7 +355,7 @@ function SupplierPaymentDialogInner({
           ) : (
             <EntitySelect
               quickCreate="bank"
-              quickCreateCurrency={currency === "EGP" ? "EGP" : "USD"}
+              quickCreateCurrency={currency === "USD" ? "USD" : "EGP"}
               label={tif(locale, "pi.treasury")}
               value={bankAccountId}
               disabled={settled}
@@ -360,7 +363,7 @@ function SupplierPaymentDialogInner({
               options={currencyBanks.map((a) => ({
                 id: a.id,
                 label: locale === "ar" ? a.nameAr : a.nameEn,
-                secondary: `${a.code} · ${formatMoney(a.balance, a.currency, locale)}`,
+                secondary: `${a.code} · ${formatMoneyExact(a.balance, a.currency, locale)}`,
                 keywords: `${a.nameEn} ${a.nameAr} ${a.code}`,
               }))}
               placeholder="—"
@@ -375,7 +378,7 @@ function SupplierPaymentDialogInner({
                 dir="ltr"
                 className="font-medium text-[var(--am-text-primary)]"
               >
-                {formatMoney(fundingBalance, currency, locale)}
+                {formatMoneyExact(fundingBalance, currency, locale)}
               </span>
               {shortfall > 0.009 ? (
                 <>
@@ -383,7 +386,7 @@ function SupplierPaymentDialogInner({
                   <span className="font-medium text-[var(--am-danger-600)]">
                     {tif(locale, "rp.funding.shortfall")}:{" "}
                     <span dir="ltr">
-                      {formatMoney(shortfall, currency, locale)}
+                      {formatMoneyExact(shortfall, currency, locale)}
                     </span>
                   </span>
                 </>
@@ -465,7 +468,7 @@ function SupplierPaymentDialogInner({
                         </span>
                         {" · "}
                         <span dir="ltr">
-                          {formatMoney(v.amount, v.currency, locale)}
+                          {formatMoneyExact(v.amount, v.currency, locale)}
                         </span>
                         {" · "}
                         {v.status}

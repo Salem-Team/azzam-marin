@@ -1,0 +1,29 @@
+{
+ "exportedKeys": 34,
+ "baselineKeys": 7,
+ "baselineKeysMissingFromExport": [],
+ "csvValid": true,
+ "applied": true,
+ "diffAfterRestore_beforeAnyAppWrite": [
+  "extra-after-restore:azzam-marine:brands:v1",
+  "extra-after-restore:azzam-marine:approval-rules:v1",
+  "extra-after-restore:azzam-marine:quarantine:v1:probe:zz"
+ ],
+ "activityAfterRestoreLog": {
+  "restoredLogEntries": 2,
+  "afterUiLogEntries": 6,
+  "postBackupEntriesResurrected": [
+   "Created brand AfterBrand",
+   "Created customer CUS-004"
+  ],
+  "restoredLogPreserved": false
+ },
+ "perKeyValidation": {
+  "garbageBackupAccepted": true,
+  "appliedGarbage": true,
+  "salesKeyNow": "NOT JSON AT ALL"
+ },
+ "quarantinedNow": [
+  "azzam-marine:probe"
+ ]
+}

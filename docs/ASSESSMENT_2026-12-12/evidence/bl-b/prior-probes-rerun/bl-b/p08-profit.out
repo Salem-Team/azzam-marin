@@ -1,0 +1,7 @@
+Feb revenue 3100 EGP. Known COGS: costed 2x10USDx48=960; egpcost 400 (catalog EGP); nocost unknown.
+ dashboard GP KPI = 2140 (=3100-960: nocost AND egp-cost item counted at zero cost)
+ profit hub: grossProfit null costIncomplete true costedProfit 1040 uncostedItems 2 (EGP-cost item treated as uncosted)
+ AM-62 GP sparkline === sales sparkline: true
+
+Full return of $100 invoice (FX48 at sale, FX52 at return): EGP netSales -400 (expected 0), grossProfit -360 (expected 0)
+ dashboard total sales -400 GP -360

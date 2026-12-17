@@ -1,0 +1,21 @@
+engine costUsd 18500 costEgp null targetMargin 35
+AM-06 EGP margin engine: expected 1301012.5 actual 1301012.5
+zero-cost candidate: undefined undefined undefined
+AM-20 target margin: item ITM-0002 target 52% cost 95 -> proposed 137.75 (rule 45% => 137.75)
+/private/tmp/claude-501/s/427329593722/scratchpad/assess/bl-b-clone/src/lib/automatic-repricing-store.ts:400
+  if (Object.keys(errors).length > 0) throw new Error("invalid-form");
+                                            ^
+
+Error: invalid-form
+    at Object.updateAutoRepriceRule (/private/tmp/claude-501/s/427329593722/scratchpad/assess/bl-b-clone/src/lib/automatic-repricing-store.ts:400:45)
+    at <anonymous> (/private/tmp/claude-501/s/427329593722/scratchpad/assess/bl-b-clone/audit/prior-b/p04-pricing.ts:35:16)
+    at Object.<anonymous> (/private/tmp/claude-501/s/427329593722/scratchpad/assess/bl-b-clone/audit/prior-b/p04-pricing.ts:61:141)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object.transformer (/private/tmp/claude-501/s/427329593722/scratchpad/assess/bl-b-clone/node_modules/tsx/dist/register-B1c7OH6V.cjs:22:2188)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Module._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at loadCJSModuleWithModuleLoad (node:internal/modules/esm/translators:335:3)
+    at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:235:7)
+
+Node.js v22.23.1

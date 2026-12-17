@@ -1,0 +1,82 @@
+{
+ "createSparePart": {
+  "error": null,
+  "newRows": 2,
+  "allHaveActorAndIso": true,
+  "sample": {
+   "createdAt": "2026-12-12T10:13:13.528Z",
+   "actorUserId": "user-ahmed-azzam",
+   "summaryEn": "Created spare part AUD-1"
+  }
+ },
+ "updateSparePart": {
+  "error": null,
+  "newRows": 0,
+  "allHaveActorAndIso": false,
+  "sample": null
+ },
+ "createItemSupplierLink": {
+  "error": null,
+  "newRows": 0,
+  "allHaveActorAndIso": false,
+  "sample": null
+ },
+ "updateItemSupplierLink": {
+  "error": null,
+  "newRows": 0,
+  "allHaveActorAndIso": false,
+  "sample": null
+ },
+ "removeItemSupplierLink": {
+  "error": null,
+  "newRows": 0,
+  "allHaveActorAndIso": false,
+  "sample": null
+ },
+ "deleteSparePart": {
+  "error": null,
+  "newRows": 1,
+  "allHaveActorAndIso": true,
+  "sample": {
+   "createdAt": "2026-12-12T10:13:13.663Z",
+   "actorUserId": "user-ahmed-azzam",
+   "summaryEn": "Deleted item"
+  }
+ },
+ "createCustomer": {
+  "error": null,
+  "newRows": 1,
+  "allHaveActorAndIso": true,
+  "sample": {
+   "createdAt": "2026-12-12T10:13:13.677Z",
+   "actorUserId": "user-ahmed-azzam",
+   "summaryEn": "Created customer CUS-003"
+  }
+ },
+ "createItem": {
+  "error": null,
+  "newRows": 1,
+  "allHaveActorAndIso": true,
+  "sample": {
+   "createdAt": "2026-12-12T10:13:13.679Z",
+   "actorUserId": "user-ahmed-azzam",
+   "summaryEn": "Created item ITM-AUD"
+  }
+ },
+ "updateItem": {
+  "error": null,
+  "newRows": 0,
+  "allHaveActorAndIso": false,
+  "sample": null
+ },
+ "deleteItem": {
+  "error": null,
+  "newRows": 1,
+  "allHaveActorAndIso": true,
+  "sample": {
+   "createdAt": "2026-12-12T10:13:13.685Z",
+   "actorUserId": "user-ahmed-azzam",
+   "summaryEn": "Deleted item ITM-AUD"
+  }
+ }
+}

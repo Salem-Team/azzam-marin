@@ -1,0 +1,183 @@
+id,result,severity,evidence,note
+TA-RBAC-01,FAIL,P1,q04 TA-SEC-05/TA-02-03-03/TA-02-04-02,No enforcement in stores or UI mutations; any persona mutates. Server RBAC = CR-AUTH-01 (would be OUT_OF_SCOPE under the CR rule)
+TA-02-01-01,PARTIAL,P3,q04 TA-02-01-01,Create + duplicate-email refusal work; 'not-an-email' and blank EN/AR names accepted by the store
+TA-02-01-02,PARTIAL,P3,q04 TA-02-01-02,Edit works; demo-admin and last-admin guards now exist (D-RBAC-02 closed); edit has the same missing email/name validation
+TA-02-01-03,PARTIAL,P3,q04 TA-02-01-03,"Disable works (flag only, no session to revoke); no delete API"
+TA-02-01-04,FAIL,P2,q04 TA-02-01-04,No role create/manage API; roles are a fixed list
+TA-02-01-05,FAIL,P2,q04 TA-02-01-05,No permission-definition API; permission sets hard-coded in demo-persona-store
+TA-02-01-06,PARTIAL,P2,q04 TA-34-02.20,Settings stores work and log before/after; any persona can change them
+TA-02-01-07,PARTIAL,P2,code: canViewNavItem only in sidebar,Reports exist; role scoping = nav only
+TA-02-01-08,PARTIAL,P2,"q04 TA-34-03.1, AM-21",Activity feed exists; actor always demo admin; log capped at 500
+TA-02-02-01,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-02-02,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-02-03,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-02-04,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-02-05,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-02-06,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-02-07,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-02-08,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-02-09,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-02-10,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-03-01,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-03-02,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-03-03,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-03-04,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-03-05,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-03-06,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-03-07,PARTIAL,P3,"code: sales-invoice-form-dialog.tsx:667, quotation-form-dialog.tsx:154",Invoice picker matches code+names+barcode; quotation picker code+names only; no PN/OEM (D-ITM-09); role not scoped
+TA-02-04-01..09,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+"TA-02-05-01..04, 06..08",PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-05-05,FAIL,P3,code: demo-persona-store purchasing set lacks import.containers.view; navigation.ts:208,D-RBAC-05 still open: /containers hidden from purchasing persona
+TA-SEC-01,FAIL,P1,q04 persona gating checks,Authentication: not implemented in the frontend; server part = CR-AUTH-01 (OUT_OF_SCOPE under the CR rule; kept in the denominator per the prior audit's rule)
+TA-SEC-02,FAIL,P2,q04 persona gating checks,RBAC: not implemented in the frontend; server part = CR-AUTH-01 (OUT_OF_SCOPE under the CR rule; kept in the denominator per the prior audit's rule)
+TA-SEC-03,FAIL,P2,q04 persona gating checks,User permissions: not implemented in the frontend; server part = CR-AUTH-01 (OUT_OF_SCOPE under the CR rule; kept in the denominator per the prior audit's rule)
+TA-SEC-04,FAIL,P2,q04 persona gating checks,Role permissions: not implemented in the frontend; server part = CR-AUTH-01 (OUT_OF_SCOPE under the CR rule; kept in the denominator per the prior audit's rule)
+TA-SEC-05,FAIL,P1,q04 persona gating checks,Protection of sensitive operations: not implemented in the frontend; server part = CR-AUTH-01 (OUT_OF_SCOPE under the CR rule; kept in the denominator per the prior audit's rule)
+TA-SEC-06,FAIL,P2,q04 persona gating checks,Access permission management: not implemented in the frontend; server part = CR-AUTH-01 (OUT_OF_SCOPE under the CR rule; kept in the denominator per the prior audit's rule)
+TA-PERF-01,FAIL,P2,q04 TA-PERF-01 (100k items = 111.8 MB JSON),Cannot persist at that scale in localStorage; CR-SCALE-01 (OUT_OF_SCOPE under the CR rule)
+TA-PERF-02,FAIL,P2,code,No multi-user concurrency in a browser-local app; CR-SCALE-01
+TA-PERF-03,PARTIAL,P3,q04 TA-PERF-03 (filterItems 100k in-memory = 408 ms),Algorithm meets <2 s in memory; data cannot be loaded at scale (PERF-01); not measured in a browser
+TA-02-02-01,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-02-02,OUT_OF_SCOPE,—,matrix: BLOCKED BY CHANGE REQUEST,CR-AUTH-01 (prior OUT_OF_SCOPE set)
+TA-02-02-03,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-02-04,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-02-05,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-02-06,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-02-07,PARTIAL,P2,"pb-p02 (CASE1 final 90 = expected), CASE2",AM-32 fixed (variance at count). Lines with no baseline still skipped while the session is 'applied' (design choice pending); role not enforced
+TA-02-02-08,PASS,—,"pb-p01 (balances A22/B5; signed Σ = 22; opening 0), q03 TA-11-04f (294)",Stored balances equal ledger replay; warehouse totals reconcile
+TA-02-02-09,PARTIAL,P2,pb-p11 (dashboard 0 / low-stock 2 rows / hub 1),AM-37: three shortage counts on the same data; per-warehouse vs company rule = CD-07
+TA-02-02-10,PARTIAL,P2,"pb-p01 (ledger fixed), q03 TA-11-04e/back-dated (Feb movements 0 vs 7)",AM-08/NEW-B02 fixed. Movements carry posting time only: back-dated sales/returns appear on the posting day (NEW-BLB-01)
+TA-12-03,PASS,—,"q03 TA-12-03 (170,300 = hub), pb-p03 (1,856,920; null when FX missing)",AM-05 fixed
+TA-12-09,PARTIAL,P2,pb-p11,AM-37 divergence remains (CD-07 for the rule itself)
+TA-09-03-02,PARTIAL,P2,q01 TA-09-03-03 (damaged not restocked),Sellable restock correct; damaged/quarantine handling = CD-06 (not counted BLOCKED to keep the prior row rule)
+TA-09-03-03,PASS,—,q01 TA-09-03-01/03 (97; idempotent; over-return refused),
+TA-02-05-01,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-05-02,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-05-03,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-05-04,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-05-05,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-05-06,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-05-07,PARTIAL,P1,BL-A AM-14 (not re-tested here),Allocation defects AM-14/AM-33 (basis = DEC-TA2-COST-01) + role not enforced
+TA-02-05-08,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-10-04-01 (balances),PARTIAL,P1,"q03 TA-10-04-01 (80), q02 AM-15","Normal flows correct; unlinked 1000 vs 60 payable accepted and a second linked 60 accepted (double payment), AM-15 / CD-03"
+TA-10-04-02,PARTIAL,P1,q02 AM-15 (AP aging rows [] while invoice shows 60 open),Aging absorbs unlinked excess; invoice open amount disagrees (AM-15)
+TA-10-04-03,PASS,—,"q03 TA-11-05b (200/120/80), q02 statement lines",Statement lists every posted document correctly
+TA-02-03-01,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-03-02,PARTIAL,P2,"q01 AM-38 PASS, AM-39 FAIL",Numbering fixed; duplicate quote lines accepted then conversion throws; re-convert returns the cancelled invoice
+TA-02-03-03,PARTIAL,P2,"q01 BL-A NEW-02 / AM-34, pa-p01",Posting/cancel guards correct; wrong-currency funding fallback leaves an orphan draft receipt
+TA-02-03-04,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-03-06,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-03-07,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-04-01,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-04-02,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-04-03,PARTIAL,P2,"q02 TA-02-04-03, NEW-T01, AM-41",Edit/deactivate now exist; deactivating a funded cashbox drops its balance from liquidity; 500-movement cap; role not enforced
+TA-02-04-04,PARTIAL,P2,q02 TA-10-02-01,Edit/deactivate exist; same 500 cap; role not enforced
+TA-02-04-05,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-04-06,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-04-07,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-02-04-08,PARTIAL,P1,pa-p01 AM-16,Aging ≠ balance when a cash invoice's settlement is voided; due dates CD-04; role not enforced
+TA-02-04-09,PARTIAL,P2,q04 (persona gating: stores accept the mutation under readonly/warehouse_employee/sales personas),Function works (see functional rows); role restriction not enforced anywhere: persona = nav visibility + cost masking only. Server RBAC = CR-AUTH-01
+TA-08-01,PARTIAL,P3,q01 TA-08-*,Profile complete except the operations log (TA-08-05.b)
+TA-08-02.a,PASS,—,q06,
+TA-08-02.b,PASS,—,q06,
+TA-08-02.c,PASS,—,q06,
+TA-08-02.d,PASS,—,q06,
+TA-08-02.e,PASS,—,"q06 TA-08-02.e, DI-N2","Seed scalars (12,500/8,000) exist on the record but no balance view uses them; derived AR = 0"
+TA-08-03.a,PASS,—,q01 TA-08-03.a,Purchased items with qty/returned/net now on the profile
+TA-08-03.b,PASS,—,q01 TA-08-03.b,
+TA-08-03.c,PASS,—,q01 TA-08-03.c,Voided receipt excluded; cancel requires voiding receipts first
+TA-08-03.d,PASS,—,q01 TA-08-03.d (credit 50),
+TA-08-04.a,PASS,—,"q01 TA-08-04.a (USD 20 / EGP 970), q03 (76.67)",Customer-level amount due correct per currency (invoice-level B5 is tracked on TA-09-02-02)
+TA-08-04.b,PASS,—,q01 TA-08-04.b (2026-02-07),
+TA-08-05.a,PASS,—,q03 TA-11-05a (150 / 73.33 / 76.67),
+TA-08-05.b,PARTIAL,P3,code: customer-details-view.tsx:1139,"Operations log shows only customer master events, not the customer's documents"
+TA-09-00,PARTIAL,P1,"q01, q03","Cycle wired end-to-end; open AM-34, AM-39, B5"
+TA-09-01-01,PASS,—,"q01 TA-09-01-01, AM-38",Create + numbering (max+1) + conversion total verified
+TA-09-01-02.a,PARTIAL,P2,q01 AM-39,Duplicate item lines accepted on quotations
+TA-09-01-02.b,PARTIAL,P3,"q01 TA-09-01-02.b (245.5), pa-p06 AM-59 (0.30000000000000004)",Totals correct; unrounded float storage; tax = CD-09
+TA-09-01-03,PARTIAL,P3,code: document-print.ts:openDocumentPdf,'PDF' downloads an .html file; quotation-pdf.ts PDF builder has no UI caller
+TA-09-01-04,OUT_OF_SCOPE,—,matrix BLOCKED BY CR,CR-MSG-01
+TA-09-01-05,OUT_OF_SCOPE,—,matrix BLOCKED BY CR,CR-MSG-01
+TA-09-02-01,PARTIAL,P2,"q01 TA-09-02-01 (+40), pa-p01 AM-34",Works with a matching cashbox; wrong-currency fallback → generic error + orphan draft
+TA-09-02-02,PARTIAL,P1,"q01 TA-09-02-02 (25.3), q01 B5/BP-02 (invoice open 20 vs AR 0)",Credit AR correct; invoice open amount ignores unlinked receipts (double collection risk)
+TA-09-02-03,PARTIAL,P2,"q01 TA-09-02-03 (+60), BL-A NEW-02",USD sale with only an EGP bank → currency-mismatch + orphan draft RCT
+TA-09-02-04,PARTIAL,P3,"q01 (25.3 exact; AR 25.299999999999997), pa-p06",Discount > line now refused; float noise in sums (AM-59); tax/settings = CD-09
+TA-09-03-01,PASS,—,q01 TA-09-03-01,"Eligibility, over-return refusal, idempotent post"
+TA-09-03-02,PARTIAL,P2,q01,Damaged returns not recorded in any stock location (CD-06)
+TA-09-03-03,PASS,—,q01 TA-09-03-03,
+TA-09-03-04,PASS,—,q01 TA-09-03-04 (AR 45; surplus 5),
+TA-09-03-05,BLOCKED,—,q01 TA-09-03-05 (cash unchanged),Cash refund policy CD-05 (prior BLOCKED set)
+TA-10-01-01,PARTIAL,P2,q02/q03 AM-41 (movement at 2026-12-12 vs doc 2026-02-16),"Daily cash movement is dated by posting time, not voucher date"
+TA-10-01-02.a,PASS,—,"pa-p01 CALC-2, q02",
+TA-10-01-02.b,PASS,—,"q02 TA-10-01-02.b, pa-p05 CALC-13",
+TA-10-01-03.a,PASS,—,q02 TA-10-01-03.a (5500),
+TA-10-01-03.b,FAIL,P2,q02 AM-41 (506 → 500; statement opening 10005 derived),500-movement cap loses history
+TA-10-02-01,PARTIAL,P3,"q02 TA-10-02-01, NEW-T01",Create/edit/deactivate exist; deactivation of a funded account not guarded
+TA-10-02-02.a,PARTIAL,P3,q02 info,Only receipt/payment/transfer movements; no manual bank charge/interest
+TA-10-02-02.b,PASS,—,"q02 TA-10-02-02.b, pa-p05",
+TA-10-02-03.a,PASS,—,q02 TA-10-02-03.a (749.25/250.75; cross-currency refused),
+TA-10-02-03.b,FAIL,P2,"code bank-accounts-store.ts:338 slice(0,500); same as q02 AM-41",500 cap on bank history
+TA-10-03-01.a,PASS,—,"q03 TA-10-03-01.a, q01","Per-currency customer balances agree across customer-ar, finance-balances, statements"
+TA-10-03-01.b,PASS,—,pa-p01 CALC-2/CALC-3,
+TA-10-03-01.c,PARTIAL,P1,pa-p01 AM-16 (aging 100 vs balance 150),Aging covers credit invoices only
+TA-10-03-02,PARTIAL,P1,pa-p01 AM-16 (d1_30 one day after issue),No due dates (CD-04) + cash-invoice gap
+TA-10-03-03,PASS,—,q03 TA-11-05a,Opening/closing/running balance present
+TA-11-01a,PARTIAL,P2,q03 TA-11-01a-d PASS; pb-p08 NEW-B03 (full return leaves −400 EGP),Period totals reconcile in USD and EGP; returns converted at return-date FX (NEW-B03)
+TA-11-01b,PARTIAL,P2,q03 TA-11-01a-d PASS; pb-p08 NEW-B03 (full return leaves −400 EGP),Period totals reconcile in USD and EGP; returns converted at return-date FX (NEW-B03)
+TA-11-01c,PARTIAL,P2,q03 TA-11-01a-d PASS; pb-p08 NEW-B03 (full return leaves −400 EGP),Period totals reconcile in USD and EGP; returns converted at return-date FX (NEW-B03)
+TA-11-01d,PARTIAL,P2,q03 TA-11-01a-d PASS; pb-p08 NEW-B03 (full return leaves −400 EGP),Period totals reconcile in USD and EGP; returns converted at return-date FX (NEW-B03)
+TA-11-02a,PARTIAL,P2,q03 TA-11-02a PASS; NEW-B03,Currency mixing fixed; return FX defect applies
+TA-11-02b,PARTIAL,P2,q03 TA-11-02b PASS; NEW-B03,
+TA-11-03a,PARTIAL,P2,q03 TA-11-03a PASS; NEW-B03,
+TA-11-03b,BLOCKED,—,q03 TA-11-03b (100 = catalog estimate),Cost basis DEC-TA2-COST-01 (prior BLOCKED set)
+TA-11-03c,PARTIAL,P2,"q03 TA-11-03c PASS; pb-p08 NEW-B04 (EGP cost ignored), NEW-B03",By-item now single-currency; EGP-cost items treated as uncosted
+TA-11-03d,FAIL,P2,"q03 info net = {available:false, reason:no_expense_ledger}",Net profit not computed; honestly labelled
+TA-11-04a,PASS,—,"q03 TA-11-04a (170,300 EGP / 3,406 USD), pb-p03",
+TA-11-04b,PARTIAL,P2,q03 PASS single-warehouse; pb-p11 AM-37,Rule divergence across screens (CD-07)
+TA-11-04c,PASS,—,q03b TA-11-04c,Slow/active/no-history classification correct (30-day default threshold = CD-07)
+TA-11-04d,FAIL,P3,q03 TA-11-04d/AM-59 (5 vs 3),Fast-moving counts issues of a cancelled invoice
+TA-11-04e,PARTIAL,P2,q03 ledger PASS; q03 back-dated FAIL,"Ledger signed and consistent; dated by posting time (NEW-BLB-01), UTC day (BP-04)"
+TA-11-04f,PASS,—,q03 TA-11-04f,
+TA-11-05a,PASS,—,q03 TA-11-05a,
+TA-11-05b,PASS,—,q03 TA-11-05b,
+TA-11-05c,PARTIAL,P2,q03 TA-11-05c PASS; AM-41,Ledger sums right; posting-time dating + 500 cap
+TA-11-05d,PARTIAL,P2,q03 TA-11-05d PASS; AM-41,Same
+TA-11-05e,PARTIAL,P1,q03 TA-11-05e PASS; pa-p01 AM-16; q02 AM-15,AR aging gap for voided cash settlement; AP aging absorbs unlinked excess
+TA-12-00,FAIL,P2,code dashboard-metrics.ts (no persona input),No permission scoping of KPIs; 5 annex KPIs absent (AM-18)
+TA-12-01,PARTIAL,P2,"q03 TA-12-01 (10,508.33) PASS; q03b no-FX (1,940 partial, no flag); NEW-B03",
+TA-12-03,PASS,—,"q03 TA-12-03, pb-p03",AM-05 fixed
+TA-12-06,PARTIAL,P2,"q03 liquidity 50,940 PASS; q03b no-FX 1,940; q02 NEW-T01",Silent partial when FX missing; inactive account balances dropped
+TA-12-07,PARTIAL,P2,"q03, q03b",Same
+TA-12-08,PARTIAL,P1,"q03 5,658.33 PASS; q03b AM-17 (trend profit 1,940 = sales − purchases), AM-62, no-FX GP 1,940 with zero cost; pb-p08 NEW-B04/AM-28",
+TA-12-09,PARTIAL,P2,q03 PASS; pb-p11,AM-37
+TA-12-11,PARTIAL,P3,code recent-operations-card.tsx,"Only sales/purchase invoices; no receipts, payments, stock ops, returns"
+TA-12-13,PARTIAL,P3,"q03b TA-12-13 (trend 11,640 / distribution 11,640 vs KPI 10,508.33)",KPIs recompute; trend and category donut ignore returns; trend ignores the range start
+TA-34-01,PARTIAL,P1,q04 TA-34-*,"Item edits, catalog price edits, PI void not logged; 500 cap; fixed actor"
+TA-34-02.01,PARTIAL,P1,q04 TA-34-* / AM-21 (600 → 500),Logged; subject to AM-21 500 cap and fixed demo actor
+TA-34-02.02,PARTIAL,P1,q04 TA-34-* / AM-21 (600 → 500),Customer/invoice edits logged without old/new; item edit not logged
+TA-34-02.03,PARTIAL,P1,q04 TA-34-* / AM-21 (600 → 500),Item delete logged; supplier delete via supplier-audit; AM-21 cap
+TA-34-02.04,FAIL,P1,q04 TA-34-02.04 (0 rows),updateItem writes no global audit row
+TA-34-02.05,FAIL,P1,q04 TA-34-02.05 (0 rows),Catalog cost/sell edits not logged
+TA-34-02.06,PARTIAL,P2,q04 TA-34-* / AM-21 (600 → 500),Logged with before/after; AM-21 cap
+TA-34-02.07,PARTIAL,P2,q04 TA-34-* / AM-21 (600 → 500),Apply logged (code); FX-save catalog sync not logged; AM-21
+TA-34-02.08,PARTIAL,P2,q04 TA-34-* / AM-21 (600 → 500),Apply logged (code); AM-21
+TA-34-02.09,PARTIAL,P2,q04 TA-34-* / AM-21 (600 → 500),Logged; AM-21
+TA-34-02.10,PARTIAL,P2,q04 TA-34-* / AM-21 (600 → 500),Logged; AM-21
+TA-34-02.11,PARTIAL,P2,q04 TA-34-* / AM-21 (600 → 500),Logged; AM-21
+TA-34-02.12,PARTIAL,P2,q04 TA-34-* / AM-21 (600 → 500),Via receive/issue/stocktaking events; AM-21
+TA-34-02.13,PARTIAL,P2,q04 TA-34-* / AM-21 (600 → 500),Logged; AM-21
+TA-34-02.14,PARTIAL,P2,q04 TA-34-* / AM-21 (600 → 500),Logged without old/new values; AM-21
+TA-34-02.15,FAIL,P2,q04 TA-34-02.15 void PI (0 rows),Sales cancel logged; purchase-invoice void not logged
+TA-34-02.16,PARTIAL,P2,q04 TA-34-* / AM-21 (600 → 500),Logged; AM-21
+TA-34-02.17,PARTIAL,P2,q04 TA-34-* / AM-21 (600 → 500),Logged without old/new; AM-21
+TA-34-02.18,PARTIAL,P2,q04 TA-34-* / AM-21 (600 → 500),Not in global activity; appears in /audit-log via supplier-audit merge; AM-21
+TA-34-02.19,OUT_OF_SCOPE,—,matrix BLOCKED BY CR; q04 shows persona switch not logged,Real permission model = CR-AUTH-01
+TA-34-02.20,PARTIAL,P2,q04 TA-34-* / AM-21 (600 → 500),Logged with before/after; AM-21
+TA-34-04,PARTIAL,P1,q04 TA-34-* / AM-21 (600 → 500),Review hub exists; actor fixed; 500 cap
+TA-HW-01,OUT_OF_SCOPE,—,matrix BLOCKED BY CR,CR-HW-01
+TA-HW-02,OUT_OF_SCOPE,—,matrix BLOCKED BY CR,CR-HW-01
+TA-HW-03,OUT_OF_SCOPE,—,matrix BLOCKED BY CR,CR-HW-01
+TA-BK-01,OUT_OF_SCOPE,—,matrix BLOCKED BY CR,CR-BK-01
+TA-BK-03,PARTIAL,P2,q04 TA-BK-03 (garbage payload accepted),Restore is now all-or-nothing with rollback; validation is shape-only and restore merges (keys absent from the backup survive)
+TA-LANG-01,PASS,—,"q04 TA-LANG-01 (AR 12-hour ص/م); tsc typed EN/AR dictionaries (Record<Key,string>)",BL aspect only; UI coverage belongs to the UI workstream
+TA-LANG-02,PASS,—,q04 TA-LANG-02 (EN 12-hour),

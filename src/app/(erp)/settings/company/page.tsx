@@ -1,5 +1,5 @@
-import { CompanySettingsWorkspace } from "@/components/settings/company-settings-workspace";
+import { CompanyHub } from "@/components/settings/company-hub";
 
 export default function CompanySettingsPage() {
-  return <CompanySettingsWorkspace />;
+  return <CompanyHub />;
 }

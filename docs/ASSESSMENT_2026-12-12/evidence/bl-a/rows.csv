@@ -1,0 +1,174 @@
+id,result,severity,evidence,note
+TA-03-00,PARTIAL,P2,p10_catalog AM-44 checks,"Integrated module works; Items->Spares sync still lossy (AM-44: dup PN, OEM clear not propagated, engine converted to spare)."
+TA-03-01-01,PASS,,"p10 TA-03-01-01 (create+edit, case-insensitive dup refused)",
+TA-03-01-02,PASS,,p10 validateItemForm requires nameAr,Form/import validation; store createItem itself does not validate names.
+TA-03-01-03,PASS,,p10 validateItemForm requires nameEn,same note
+TA-03-01-04,PASS,,p10 validateItemForm requires manufacturer,
+TA-03-01-05,PASS,,p10 validateItemForm requires countryCode; origin falls back to code,
+TA-03-01-06,FAIL,P2,"p10 AM-44: OEM cleared on item, spare keeps ""129470-35150""",Item/spare OEM diverge after edit (search by OEM returns stale part).
+TA-03-01-07,FAIL,P2,p10 AM-44: Items edit creates duplicate spare PN 6LY2-12345,Spare PN uniqueness bypassable through Items.
+TA-03-01-08,PARTIAL,P3,code: relatedEngineType free text,Not linked to engine records (AMB-04 open).
+TA-03-01-09,PASS,,unit item-images.test.ts (962/962 suite),Image type/size validated; backup of images is CR-BK-01 (not scored here).
+TA-03-01-10,PASS,,p10 validateItemForm (unit required); store default PCS,
+TA-03-01-11,PASS,,"p10 minStock required, negative rejected",
+TA-03-01-12,PARTIAL,P3,p10: form rejects -5; store createItem accepts costUsd -5,UI/CSV paths validate; store does not.
+TA-03-01-13,FAIL,P2,"p10: spare sellEgp 1552->3104, sellUsd stays 32 (expected 64)",Spare edit leaves stale USD sell price (D-ITM-07).
+TA-03-01-14,PASS,,p10 status persisted,
+TA-03-02-01,PASS,,p10 EN+AR name search,
+TA-03-02-02,PASS,,p10 code search,
+TA-03-02-03,PASS,,p10 PN search,
+TA-03-02-04,PASS,,p10 OEM search (item filter + topbar use same filter),Prior audit excluded it for AM-45 (xref codes); OEM search itself works.
+TA-03-02-05,PARTIAL,P3,p10: engine serial (linked engine) found; no per-unit serial store for spares,AMB-05 open.
+TA-03-02-06,FAIL,P2,p10: duplicate barcode accepted; scan of 6220000000022 returns 2 items,isBarcodeTaken() exists but has no caller.
+TA-03-02-07,NOT TESTED,,not measured here (CR-SCALE-01; perf workstream),Prior: storage cannot hold 100k catalog.
+TA-04-01,PASS,,p10/p15 engine create/update/link,
+TA-04-02a,PASS,,p10 validateMarineEngineForm,
+TA-04-02b,PASS,,p10 validateMarineEngineForm,
+TA-04-02c,PASS,,p10 year 1900 and current+2 rejected,
+TA-04-02d,PASS,,p10 hp 0 rejected,
+TA-04-02e,PASS,,p10 dup serial refused create+edit (case-insensitive),
+TA-04-02f,PASS,,p10 country required,
+TA-04-02g,PARTIAL,P3,code review,"""Basic engine data"" undefined (AMB-07); notes/spec only."
+TA-04-03,FAIL,P2,p10: verifying spare Y unlinks direct link X that has a pending evidence record,Silent loss of a compatibility link.
+TA-04-04,PASS,,p15 alternativePartsForEngine,Directed links only; reverse view is CD-08 (not assumed).
+TA-04-05,PASS,,"p15 modelPartsForEngine (6LY3 siblings, not 4JH)",
+TA-04-06,PASS,,p15 relatedSalesForEngine (cancelled excluded),Uses currently compatible spares (AMB-09).
+TA-32-01,PARTIAL,P2,p10 xref checks; AM-45,"Typed refs, alternatives, directory search work; topbar product search ignores xref numbers."
+TA-32-02a..e,PASS,,"p10: 5 typed kinds, duplicate + blank refused",
+TA-32-03a,PASS,,p10 alt link original stored,
+TA-32-03b,PASS,,p10 alt link stored; self/dup refused,Directed; reverse display is CD-08.
+TA-32-03c,PASS,,p10 typed ref manufacturer stored,
+TA-32-03d,PASS,,p10 alternative part number via linked part,
+TA-32-03e,PASS,,"p10 degree ""high"" stored",
+TA-32-03f,PASS,,p10 notes stored,
+TA-32-04,PARTIAL,P2,p10: directory + spare search find xref; topbar search 0 hits (AM-45),
+TA-05-01,PASS,,p20 per-warehouse balances; delete with stock refused,No per-warehouse access control (CR-AUTH-01).
+TA-05-02,PASS,,seed INITIAL_WAREHOUSES: WH-MAIN/NEW/USED/ENG,
+TA-05-03,PASS,,p20 opening/receive; qty 0 refused,
+TA-05-04,PASS,,"p20 partial GR 6+4, over-receipt refused, reversal -> PO approved/0",
+TA-05-05,PASS,,p20 issue; over-issue refused,
+TA-05-06,PASS,,p20 transfer W1->W2; same-warehouse refused,
+TA-05-07,PASS,,"p20 + rerun bl-b p01: adjustments stamped in/out, Σ=balance",
+TA-05-08,FAIL,P2,"p20: variance posted at count (-1, post-count transfer kept) PASS; counted line with no balance row skipped, session ""applied"", stock 0",AM-32 fixed; skipped-line residual open.
+TA-05-09,FAIL,P2,"same as TA-05-08 (same engine, surprise label)",
+TA-05-10,PASS,,p20 Σ signed movements = balance (10/6/38); no unknown direction,
+TA-05-11,PASS,,"p20 balances U@W1 10, E@W1 38",
+TA-05-12,PASS,,p20 consolidated U = 16,
+TA-05-13,BLOCKED,,"p20 valuation 27,400 -> 28,040 at FX 52; null with no FX (mechanics OK)",DEC-TA2-COST-01 open (cost basis).
+TA-05-14,FAIL,P2,"rerun bl-b p11: dashboard 0, /low-stock 2 lines, hub 1 on same data",AM-37; per-warehouse vs company rule = CD-07.
+TA-05-15,PARTIAL,P3,p20 slow-moving with now+40d,Threshold default 30 not client-set; zero-qty rows listed.
+TA-05-16,PASS,,"p25 best-selling net A=3,B=3, cancelled excluded",
+TA-05-17,FAIL,P2,p25 + rerun bl-a p06: cancelled invoice issue 40 still counted,AM-59.
+TA-05-18,PASS,,"p20 movement report balanceAfter 38, no null rows; hub 0/27/11/16",
+TA-05-19,PASS,,p20 transfer report 2 complete pairs,
+TA-03-01-11,FAIL,P2,rerun bl-b p11 (three shortage counts),Company-wide min vs per-warehouse rows (CD-07); views disagree.
+AUD-INV-11-01,BLOCKED,,as TA-05-13,DEC-TA2-COST-01.
+AUD-INV-11-02,FAIL,P2,as TA-05-14,AM-37.
+AUD-INV-11-03,PARTIAL,P3,as TA-05-15,
+AUD-INV-11-04,FAIL,P2,as TA-05-17,AM-59.
+AUD-INV-11-05,PASS,,as TA-05-18,
+AUD-INV-11-06,PASS,,p20 + rerun bl-b p01 hub per-warehouse in/out/qty correct,
+TA-06-01-01,PASS,,p30 PO numbers distinct,
+TA-06-01-02,PARTIAL,P3,p30 inactive refused on create; p31 submit + PI post on now-inactive supplier accepted,Own rule applied inconsistently.
+TA-06-01-03,PASS,,p30/p20 orderDate stored,
+TA-06-01-04,PASS,,p30 FX snapshot 50 (USD PO 02-01) / 52 (EGP PO 02-20),
+TA-06-01-05,PASS,,p30 duplicate line refused,
+TA-06-01-06,PASS,,p30 qty 0 refused; over-receipt refused,
+TA-06-01-07,PARTIAL,P1,p30 price stored/GR snapshot 25; rerun bl-a p02: EGP PI at 999 against USD PO at 20 accepted,AM-42.
+TA-06-01-08,PASS,,"p30 total 117.5 / 6,000",
+TA-06-01-09,FAIL,P2,p30: approved -> received with no GR accepted,AM-60. Partial/received auto-status and cancel guard pass (p20/p30).
+TA-06-02-01,PASS,,p40 container stored,
+TA-06-02-02,PASS,,p40 shipping company stored,
+TA-06-02-03,PASS,,p40 loading port stored,
+TA-06-02-04,PASS,,p40 arrival port stored,
+TA-06-02-05,PASS,,p40 ship date stored,
+TA-06-02-06,PASS,,p40 ETA stored; ETA<ship refused,
+TA-06-02-07,FAIL,P2,p40: created directly as closed; cleared with arrival 1y before ETA,AM-49 (workflow also DEC-TA2-CSM-WF).
+AUD-IMP-01 (TA-06-03-01),FAIL,P1,rerun bl-a p04: EGP-PO line 485 EGP + 10 USD charge -> landed 495 (expected 20),AM-14: shipment lines have no currency.
+AUD-IMP-02 (TA-06-03-01),PASS,,p40 freight by weight 100/250/50,
+AUD-IMP-03 (TA-06-03-01),PASS,,p40 insurance by value 25/50/25,
+AUD-IMP-04 (TA-06-03-01),PASS,,"p40 customs 26,000 EGP @52 = 500 USD",
+AUD-IMP-05 (TA-06-03-01),PASS,,rerun bl-a p04 AM-43 (admin 30+20),
+AUD-IMP-06 (TA-06-03-01),PASS,,"code: kind ""other""",
+TA-06-03-02,FAIL,P1,p40 + rerun bl-a p04 (AM-14 line currency; AM-33 past profit 90->80),Basis itself DEC-TA2-COST-01.
+TA-33-01,PARTIAL,P1,p40 per-charge weight/value/qty OK; per-charge manual -> value,AM-14.
+TA-33-02,PARTIAL,P1,p40 value 76.7857/274.2857/43.0357 OK; EGP line unit costs mixed raw (AM-14),
+TA-33-03,PASS,,p40 quantity split 142.857/71.429/285.714,
+TA-33-04,PASS,,p40 weight split; zero weight refused,
+TA-33-05,PARTIAL,P3,p40 manual 70/10/10 OK; 99.995 vs 100 accepted (0.01 tolerance),"AM-60; ""authorized user"" is CR-AUTH-01."
+TA-33-06,FAIL,P1,p40: per-charge manual 70/10/10 + qty 30 -> 40/40/40 (expected 80/20/20),AM-14.
+TA-33-07,PASS,,"p40 total charges 1,000 before allocation; preview non-mutating",
+AUD-IMP-07 (TA-33-07),PARTIAL,P1,p40 per-item landed OK for USD lines; EGP lines wrong (AM-14),
+AUD-IMP-08 (TA-33-08),PARTIAL,P3,p40: store approves without submit-for-review,"UI gates on pending_review (code, not browser-verified)."
+AUD-IMP-09 (TA-33-08),PASS,,p40 approve idempotent (same allocatedAt),Approver authority = CR-AUTH-01.
+AUD-IMP-10 (TA-33-08),FAIL,P1,"p40 lastLandedCostUsd 76.7857, costUsd stays 10; bl-a p04 past profit 90->80",Basis = DEC-TA2-COST-01; profit restatement independent.
+AUD-IMP-11 (TA-33-08),PARTIAL,P3,p40 snapshot/totals/history kept; shipment qty editable after allocation,AM-60.
+AUD-SUP-01 (TA-07-02),PASS,,p30 validateSupplierForm,
+AUD-SUP-02 (TA-07-02),PASS,,p30 validateSupplierForm,
+AUD-SUP-03 (TA-07-02),PASS,,p30 bad phone rejected,
+AUD-SUP-04 (TA-07-02),PASS,,p30 bad email rejected,
+AUD-SUP-05 (TA-07-02),PARTIAL,P3,"p30 WhatsApp ""abc"" accepted",AM-61.
+AUD-SUP-06 (TA-07-02),FAIL,P3,"p30 IBAN ""NOT-AN-IBAN"" accepted; bank currency hard-coded USD (suppliers-store fromForm)",AM-61.
+AUD-SUP-07 (TA-07-02),PASS,,code uniqueness (suppliers-store duplicate-code),paymentTerms not used for due dates (CD-04).
+TA-07-03,PASS,,"p35 open POs 2 / USD 200 / EGP 2,000",
+TA-07-04,FAIL,P3,"p30: voided PI listed as ""received"" purchase",supplier-live-ledger.ts:listLiveSupplierPurchases.
+TA-07-05,PASS,,p30 payments listed (USD + EGP),
+TA-07-06,FAIL,P1,"p30 AP 70/3,850 OK; rerun bl-a p02 AM-15 double payment accepted; master totals raw 4,950",AM-15 (policy CD-03; double-pay is a defect either way).
+TA-07-07,PASS,,"p30/p35 statement per currency 70/3,850 and 100/500",
+TA-07-08,FAIL,P3,supplier-activity.ts uses listLiveSupplierPurchases (void shown as received),Same root as TA-07-04.
+AUD-SUP-08 (TA-10-04-01),FAIL,P1,"rerun bl-a p02 AM-15: unlinked 1,000 vs 100 payable accepted; second payment of 100 accepted",
+AUD-SUP-09 (TA-10-04-01),FAIL,P1,"p30: EGP PI own outstanding 4,850 vs AP 3,850",
+TA-27-01,PARTIAL,P1,p50 (NEW-BLA-01/02),Multi-currency pricing works for USD-priced items; EGP-only items zeroed by FX paths.
+TA-27-02,PASS,,p50 costUsd used (A 100 USD),
+TA-27-03,FAIL,P2,code profitability-math.ts:resolveUnitCostEstimate reads costUsd only,"NEW-B04 still open (EGP cost ignored by COGS); margin rule now uses costEgp (p50 Z 2,900)."
+TA-27-04,PASS,,p50 sellUsd kept 140,
+TA-27-05,PASS,,p50 item margin 40/60 used by margin rule,
+TA-27-06,FAIL,P1,"p50 NEW-BLA-02: FX sync sets EGP-only item sellEgp 3,000 -> 0",
+TA-27-07,PARTIAL,P3,code items-store fromForm default 48.5; free-typed in form,Not bound to approved FX on manual edit.
+TA-27-08,PASS,,p50 priceUpdatedAt set on sync,
+TA-27-09,FAIL,P3,"p50: synced row exchangeRateSource = ""manual""",AM-47.
+TA-27-10,FAIL,P1,"p50 A 140x52 = 7,280 OK; item with sellUsd 0 -> sellEgp 0 (NEW-BLA-02)",
+TA-27-11,PARTIAL,P3,"p50 item margin source works (7,280/4,160/2,900)",No category-level margin setting.
+TA-27-12,PASS,,p50 line FX 50->52 in history; item exchangeRate 52,
+TA-28-02,PASS,,p50 current = 52; future 2099 rate not current,
+TA-28-03,FAIL,P3,p50: effective date 2026-13-45 accepted,Rate 0 refused.
+TA-28-04,PASS,,p50 user + ISO datetime stamped,Real identity = CR-AUTH-01.
+TA-28-05,PASS,,"p50 history [52,50]; used rate locked",
+TA-28-06,PASS,,p50 history previousFx 50 / newFx 52 + reason,
+TA-28-07,PASS,,p50 fx_linked and margin rules use approved 52,
+TA-29-01,FAIL,P1,p50 NEW-BLA-01: FX-confirmation apply writes EGP price 0 for EGP-only item,
+TA-29-02,FAIL,P1,"p50 A 7,280 / B 4,160 OK; Z 3,000 -> 0",
+TA-29-03,PASS,,p50 sellUsd 140 untouched,
+TA-29-04,PASS,,p50 marginSource=item keeps item margin,
+TA-29-05,PASS,,p50 itemIds [A] applied only,
+TA-29-06,PASS,,p50 preview non-mutating,
+TA-29-07,OUT_OF_SCOPE,,—,CR-AUTH-01 (authorized-user confirmation).
+AUD-PRC-01,PARTIAL,P3,p50: re-apply with same itemIds adds a history row (9->10); default UI selection avoids it; rerun bl-a p04 AM-60 re-apply w/o itemIds adds none,
+AUD-PRC-02,FAIL,P2,p50: margin_on_cost reprices FX-protected item C,Only fx_linked honours excludeFromFxReprice.
+TA-30-01,PARTIAL,P3,"p50 bulk jobs on price-list rows (scopes, exclusions, stale guard all pass)",Catalog item sellUsd/sellEgp (§27 item prices) cannot be bulk-updated; only price-list lines.
+TA-30-02,PASS,,p50 +10%: 154/110/66,
+AUD-PRC-03,PASS,,"p50 -5% brand: 133/1,235",
+AUD-PRC-04,PASS,,p50 0% and -100% refused,
+AUD-PRC-05,PASS,,"p50 stale preview refused, refresh then apply",
+AUD-PRC-06,PASS,,p50 apply once; second apply refused,Authorization = CR-AUTH-01.
+TA-30-03,PASS,,"p50 category filters -> A,B,Z",
+AUD-PRC-07,PASS,,p50 selected items; empty selection refused,
+AUD-PRC-08,PASS,,p50 item_type marine_engine -> C only,
+TA-30-04,PASS,,p50 brand Yanmar (case-insensitive),
+TA-30-05,PASS,,"p50 manual exclusion reason ""manual""",
+TA-30-06,FAIL,P2,p50 margin rule ignores protection flag,"Single flag serves ""protected"" and ""FX-unaffected""."
+TA-30-07,PASS,,"p50 fx_linked skip ""excluded""; bulk ""flagged""",
+TA-31-01,FAIL,P2,p50: catalog price edit not in central log; item history capped at 50 (rerun bl-b p04 AM-47),Two separate histories.
+TA-31-02a,PARTIAL,P3,"p50 price-list history old 7,000; catalog history has no old price",
+TA-31-02b,PASS,,p50 new price in both histories,
+TA-31-02c,PARTIAL,P3,p50 no stored % field; derivable only for price-list rows,
+TA-31-02d,PARTIAL,P3,p50 price-list old FX 50 correct (AM-19 fixed); catalog history has no old FX,
+TA-31-02e,PASS,,p50 new FX 52,
+TA-31-03a,PARTIAL,P3,p50 catalog manual edit stamped date-only,
+TA-31-03b,PARTIAL,P3,p50 catalog history has no user,
+TA-31-03c,PARTIAL,P3,"bulk reason kept; catalog manual edit fixed text, no reason input",
+TA-31-03d,PASS,,p50 itemId/itemCode on rows,
+TA-31-04a,PASS,,p50 source/summary per row,
+TA-31-04b,PARTIAL,P3,p50 auto/bulk sources OK; catalog FX sync labelled manual,
+AUD-PRC-09,PASS,,p50 FX history + lock,
+AUD-RPT-01,PASS,,rerun bl-a p03: sales-invoice summary netSalesUsd 200 / outstanding 200 (USD-eq),

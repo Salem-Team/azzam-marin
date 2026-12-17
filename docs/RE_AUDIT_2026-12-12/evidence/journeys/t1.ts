@@ -1,0 +1,15 @@
+import "./setup";
+import { listItems } from "@/lib/items-store";
+import { listWarehouses } from "@/lib/warehouses-store";
+import { listSuppliers } from "@/lib/suppliers-store";
+import { listCustomers } from "@/lib/customers-store";
+import { listCashboxes } from "@/lib/cashboxes-store";
+import { listBankAccounts } from "@/lib/bank-accounts-store";
+import { listSalesInvoices } from "@/lib/sales-invoices-store";
+import { listStockBalances } from "@/lib/inventory-stock-store";
+import { listApprovalRules } from "@/lib/approvals-store";
+import { listExchangeRates } from "@/lib/exchange-rates-store";
+import { listImportShipments } from "@/lib/import-shipments-store";
+import { listSpareParts } from "@/lib/spare-parts-store";
+console.log({items: listItems().length, wh: listWarehouses().length, sup: listSuppliers().length, cus: listCustomers().length, cb: listCashboxes().length, bank: listBankAccounts().length, si: listSalesInvoices().length, bal: listStockBalances().length, rules: listApprovalRules().length, fx: listExchangeRates().length, ish: listImportShipments().length, spares: listSpareParts().length});
+console.log(listItems().slice(0,2), listWarehouses().slice(0,2).map(w=>w.code));

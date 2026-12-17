@@ -5,6 +5,8 @@ import {
   allocateImportCosts,
   __resetImportCostsStoreForTests,
   upsertImportCost,
+  getImportCostByShipmentId,
+  submitImportCostForReview,
 } from "@/lib/import-costs-store";
 import {
   __resetImportShipmentsStoreForTests,
@@ -106,6 +108,7 @@ describe("import-costs-store allocateCosts", () => {
       charges: [{ kind: "freight", descriptionEn: "Freight", descriptionAr: "شحن", amount: "200" }],
     });
 
+    submitImportCostForReview(getImportCostByShipmentId(shipment.id)!.id); // D11: approve follows review
     const first = allocateImportCosts(shipment.id);
     assert.ok(first.allocatedAt);
     assert.equal(first.allocationTotalCharges, 200);

@@ -1,0 +1,3 @@
+egpOnly costUsd 0 costEgp 500 | noCost costUsd 0 costEgp null
+usd refused missing-cost-fx
+egp refused missing-cost-fx

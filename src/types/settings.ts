@@ -71,11 +71,33 @@ export interface SettingsUserFormValues {
 
 export interface HardwareIntegrationSettings {
   barcodeScannerModel: string;
+  /** Annex §التكامل مع الأجهزة: Invoice Printer (OS printer name — printed via the browser dialog). */
+  invoicePrinterName: string;
+  /** Barcode / label printer host or name. */
   labelPrinterHost: string;
   scaleComPort: string;
   cashDrawerEnabled: boolean;
   notes: string;
+  /** CR-HW-01 — how receipts print: browser dialog, or direct ESC/POS over WebUSB / Web Serial. */
+  receiptTransport?: "browser" | "usb" | "serial";
+  receiptPaper?: 58 | 80;
+  receiptAutoCut?: boolean;
+  receiptBaud?: number;
+  receiptDevice?: HardwareDeviceRef | null;
+  /** CR-HW-01 — scanner input: keyboard wedge (default) or a serial port. */
+  scannerTransport?: "keyboard" | "serial";
+  scannerBaud?: number;
+  scannerDevice?: HardwareDeviceRef | null;
+  /** A scan with no form open opens the item. */
+  scanAnywhere?: boolean;
   updatedAt: string;
+}
+
+export interface HardwareDeviceRef {
+  kind: "usb" | "serial";
+  vendorId: number | null;
+  productId: number | null;
+  name: string;
 }
 
 export interface UserSyncMetadata {

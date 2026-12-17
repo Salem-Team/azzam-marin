@@ -1,6 +1,6 @@
 # CR-PURCHASE-RETURN-01 — Purchase Return to Supplier (Inventory + AP)
 
-> **Status:** PENDING APPROVAL — **do not implement without explicit sign-off**  
+> **Status:** SUPERSEDED BY [`CR-ANNEX-03`](./CR-ANNEX-03.md) Module 02 (Annex 03 `TA3-PRT-*`) — FE start authorized by project owner 2026-12-12  
 > **Date:** 2026-12-07  
 > **Blocks Annex 100%:** No — purchase-to-supplier returns are **not** specified in Technical Annex 01 §9.3 or Annex 02. Annex-mandated returns are **sales returns**.
 

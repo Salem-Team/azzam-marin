@@ -1,0 +1,6 @@
+persona sales: item_cost false profitability false cash_detail false
+items CSV header: id,itemCode,nameEn,nameAr,itemType,mainCategory,manufacturer,countryCode,oemNumber,partNumber,barcode,unitOfMeasure,minStock,costUsd,costEgp,sellUsd,sellEgp,targetMarginPct,exchangeRate,exchangeRateSource,status,updatedAt
+items CSV row1: item-001,ITM-0001,"Marine Engine Oil 15W-40","زيت محرك بحري 15W-40",operating_supplies,oils_supplies,"Mobil",US,"","","6221001000001",L,20,12,582,17.5,850,45,48.5,system,active,2026-10-12
+stocktaking variance CSV header has estimatedVarianceUsd: true | row: STK-0001,periodic,in_progress,WH,ITM-0001,Marine Engine Oil 15W-40,زيت محرك بحري 15W-40,10,7,,7,-3,-30.00,-36.00,counted,pending,,
+dashboard KPI lib returns (no mask, component does not consult cost-visibility): inventory-value 5820 gross-profit 0 liquidity 0
+after sales persona calls setRoleCostVisibility (no guard): item_cost true profitability true

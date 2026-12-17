@@ -40,7 +40,8 @@ export function CatalogImportDialog({
   const [csvText, setCsvText] = useState<string | null>(null);
   const [preview, setPreview] = useState<CatalogCsvPreview | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
-  const [policy, setPolicy] = useState<CatalogDuplicatePolicy>("skip");
+  // DEC-TA2-XIE-DUP interim: the user must choose duplicate handling explicitly.
+  const [policy, setPolicy] = useState<CatalogDuplicatePolicy | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -50,6 +51,7 @@ export function CatalogImportDialog({
     setPreview(null);
     setParseError(null);
     setConfirmed(false);
+    setPolicy(null);
     if (fileRef.current) fileRef.current.value = "";
   }
 
@@ -80,20 +82,21 @@ export function CatalogImportDialog({
     try {
       const text = await file.text();
       setCsvText(text);
-      const next = previewCatalogCsv(text, locale, policy, listItems);
-      setPreview(next);
+      setPreview(policy ? previewCatalogCsv(text, locale, policy, listItems) : null);
     } catch {
       setParseError("Could not parse CSV.");
     }
   }
 
-  function runPreviewFromLoadedText(text: string) {
-    setPreview(previewCatalogCsv(text, locale, policy, listItems));
+  function choosePolicy(next: CatalogDuplicatePolicy) {
+    setPolicy(next);
     setConfirmed(false);
+    // Use the clicked value — state is not updated until the next render.
+    if (csvText) setPreview(previewCatalogCsv(csvText, locale, next, listItems));
   }
 
   function handleCommit() {
-    if (!preview || !csvText || !confirmed || busy) return;
+    if (!preview || !csvText || !policy || !confirmed || busy) return;
     setBusy(true);
     try {
       const fresh = previewCatalogCsv(csvText, locale, policy, listItems);
@@ -131,7 +134,7 @@ export function CatalogImportDialog({
           </button>
           <button
             type="button"
-            disabled={!preview || !confirmed || busy}
+            disabled={!preview || !policy || !confirmed || busy}
             className="am-focus-ring inline-flex h-9 items-center rounded-[var(--am-radius-md)] bg-[var(--am-blue-700)] px-3.5 text-[12.5px] font-semibold text-white disabled:opacity-50"
             onClick={handleCommit}
           >
@@ -186,17 +189,18 @@ export function CatalogImportDialog({
                   ? "border-[var(--am-blue-700)] bg-[color-mix(in_srgb,var(--am-blue-700)_10%,transparent)]"
                   : "border-[var(--am-border-default)]"
               }`}
-              onClick={() => {
-                setPolicy(value);
-                if (fileRef.current?.files?.[0]) {
-                  void fileRef.current.files[0].text().then(runPreviewFromLoadedText);
-                }
-              }}
+              aria-pressed={policy === value}
+              onClick={() => choosePolicy(value)}
             >
               {ta2(locale, labelKey)}
             </button>
           ))}
         </div>
+        {csvText && !policy ? (
+          <p className="mt-1.5 text-[12px] font-semibold text-[var(--am-warning-600)]">
+            {ta2(locale, "annex02.import.choosePolicy")}
+          </p>
+        ) : null}
       </div>
 
       {fileName ? (

@@ -1,5 +1,11 @@
-import { AutomaticRepricingDirectory } from "@/components/pricing/automatic-repricing-directory";
+import { Suspense } from "react";
+
+import { AutoRepricingHub } from "@/components/pricing/auto-repricing/auto-repricing-hub";
 
 export default function AutomaticRepricingPage() {
-  return <AutomaticRepricingDirectory />;
+  return (
+    <Suspense fallback={null}>
+      <AutoRepricingHub />
+    </Suspense>
+  );
 }

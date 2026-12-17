@@ -1,4 +1,5 @@
 import type { Locale } from "@/types/i18n";
+import { numberFormat, dateTimeFormat } from "@/lib/intl-cache";
 
 export {
   hasNonLatinDigits,
@@ -19,13 +20,41 @@ export function localeTag(locale: Locale = "en"): string {
   return locale === "ar" ? "ar-EG" : "en-GB";
 }
 
+/** Unicode right-to-left isolate (RLI … PDI). */
+const RLI = "\u2067";
+const PDI = "\u2069";
+
+/**
+ * Arabic date/time strings mix Arabic words with Latin digits. Many tables show
+ * them inside `dir="ltr"` cells, where the browser reorders the runs
+ * ("ديسمبر 2026، 8:50 م 11"). Wrapping the string in an RTL isolate keeps the
+ * reading order "11 ديسمبر 2026 • 8:50 م" in any container direction.
+ */
+function isolateRtl(text: string, locale: Locale): string {
+  if (locale !== "ar" || !text) return text;
+  return `${RLI}${text}${PDI}`;
+}
+
+/** Strips bidi isolates (use for CSV / plain-text export if needed). */
+export function stripBidiIsolates(text: string): string {
+  return text.replace(/[\u2066-\u2069]/g, "");
+}
+
+function partsMap(parts: Intl.DateTimeFormatPart[]): Partial<Record<Intl.DateTimeFormatPartTypes, string>> {
+  const out: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = {};
+  for (const part of parts) {
+    if (part.type !== "literal") out[part.type] = part.value;
+  }
+  return out;
+}
+
 function parseInstant(value: string | Date): Date | null {
   const d = value instanceof Date ? value : new Date(value);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
 export function formatEgp(value: number, locale: Locale = "en"): string {
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     maximumFractionDigits: 0,
     numberingSystem: "latn",
   }).format(value);
@@ -46,25 +75,67 @@ export function formatEgpCompact(value: number, locale: Locale = "en"): string {
 
 export function formatPercent(value: number, locale: Locale = "en"): string {
   const sign = value > 0 ? "+" : "";
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  const formatted = numberFormat(localeTag(locale), {
     maximumFractionDigits: 2,
     numberingSystem: "latn",
   }).format(value);
   return `${sign}${formatted}%`;
 }
 
+/** Unsigned share / ownership percentage (no "+" — not a change rate). */
+export function formatShare(value: number, locale: Locale = "en"): string {
+  const formatted = numberFormat(localeTag(locale), {
+    maximumFractionDigits: 2,
+    numberingSystem: "latn",
+  }).format(value);
+  return `${formatted}%`;
+}
+
+/** Document-level foreign currencies (DEC-TA3-D03); books stay in USD / EGP. */
+export type ForeignCurrencyCode = "EUR" | "GBP" | "TRY";
+const FOREIGN_AR: Record<ForeignCurrencyCode, string> = { EUR: "يورو", GBP: "جنيه إسترليني", TRY: "ليرة" };
+
+function foreignLabel(formatted: string, currency: ForeignCurrencyCode, locale: Locale): string {
+  return locale === "ar" ? `${formatted} ${FOREIGN_AR[currency]}` : `${currency} ${formatted}`;
+}
+
 /** Format an amount in a named ISO currency (no silent cross-currency math). */
 export function formatMoney(
   value: number,
-  currency: "USD" | "EGP",
+  currency: "USD" | "EGP" | ForeignCurrencyCode,
   locale: Locale = "en",
 ): string {
   if (currency === "EGP") return formatEgp(value, locale);
-  const formatted = new Intl.NumberFormat(localeTag(locale), {
+  if (currency !== "USD") {
+    return foreignLabel(numberFormat(localeTag(locale), { maximumFractionDigits: 0, numberingSystem: "latn" }).format(value), currency, locale);
+  }
+  const formatted = numberFormat(localeTag(locale), {
     maximumFractionDigits: 0,
     numberingSystem: "latn",
   }).format(value);
   // Explicit ISO code — avoids locale-odd forms like "$US" and keeps currency clear.
+  return `USD ${formatted}`;
+}
+
+/**
+ * Document money: whole amounts stay whole, amounts with cents always show two
+ * decimals (17.5 → "USD 17.50"). `formatMoney` rounds to whole units, which on
+ * invoices showed 17.50 as "USD 18" and 2 × 17.50 as "USD 35" (UI-N01).
+ */
+export function formatMoneyExact(
+  value: number,
+  currency: "USD" | "EGP" | ForeignCurrencyCode,
+  locale: Locale = "en",
+): string {
+  const cents = Math.round(value * 100);
+  const hasCents = cents % 100 !== 0;
+  const formatted = numberFormat(localeTag(locale), {
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: hasCents ? 2 : 0,
+    numberingSystem: "latn",
+  }).format(cents / 100);
+  if (currency === "EGP") return locale === "ar" ? `${formatted} ج.م` : `EGP ${formatted}`;
+  if (currency !== "USD") return foreignLabel(formatted, currency, locale);
   return `USD ${formatted}`;
 }
 
@@ -84,13 +155,16 @@ export function formatIsoDate(iso: string, locale: Locale = "en"): string {
     d = new Date(iso);
   }
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat(localeTag(locale), {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    numberingSystem: "latn",
-    ...(bare ? { timeZone: "UTC" } : { timeZone: PRODUCT_DISPLAY_TIMEZONE }),
-  }).format(d);
+  return isolateRtl(
+    dateTimeFormat(localeTag(locale), {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      numberingSystem: "latn",
+      ...(bare ? { timeZone: "UTC" } : { timeZone: PRODUCT_DISPLAY_TIMEZONE }),
+    }).format(d),
+    locale,
+  );
 }
 
 /**
@@ -103,14 +177,17 @@ export function formatDisplayDate(
 ): string {
   const d = parseInstant(value);
   if (!d) return typeof value === "string" ? value : "";
-  return new Intl.DateTimeFormat(localeTag(locale), {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    numberingSystem: "latn",
-    timeZone: PRODUCT_DISPLAY_TIMEZONE,
-  }).format(d);
+  return isolateRtl(
+    dateTimeFormat(localeTag(locale), {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      numberingSystem: "latn",
+      timeZone: PRODUCT_DISPLAY_TIMEZONE,
+    }).format(d),
+    locale,
+  );
 }
 
 /**
@@ -123,13 +200,16 @@ export function formatTime(
 ): string {
   const d = parseInstant(value);
   if (!d) return typeof value === "string" ? value : "";
-  return new Intl.DateTimeFormat(localeTag(locale), {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-    numberingSystem: "latn",
-    timeZone: PRODUCT_DISPLAY_TIMEZONE,
-  }).format(d);
+  return isolateRtl(
+    dateTimeFormat(localeTag(locale), {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+      numberingSystem: "latn",
+      timeZone: PRODUCT_DISPLAY_TIMEZONE,
+    }).format(d),
+    locale,
+  );
 }
 
 /**
@@ -143,7 +223,7 @@ export function formatDateTime(
 ): string {
   const d = parseInstant(value);
   if (!d) return typeof value === "string" ? value : "";
-  return new Intl.DateTimeFormat(localeTag(locale), {
+  const fmt = dateTimeFormat(localeTag(locale), {
     ...(options?.weekday ? { weekday: "short" as const } : {}),
     year: "numeric",
     month: "short",
@@ -153,7 +233,14 @@ export function formatDateTime(
     hour12: true,
     numberingSystem: "latn",
     timeZone: PRODUCT_DISPLAY_TIMEZONE,
-  }).format(d);
+  });
+  if (locale !== "ar") return fmt.format(d);
+  // Explicit Arabic order: [weekday،] day month year • h:mm ص/م
+  const p = partsMap(fmt.formatToParts(d));
+  const date = [p.day, p.month, p.year].filter(Boolean).join(" ");
+  const time = `${p.hour ?? ""}:${p.minute ?? ""} ${p.dayPeriod ?? ""}`.trim();
+  const head = p.weekday ? `${p.weekday}، ${date}` : date;
+  return isolateRtl(`${head} • ${time}`, locale);
 }
 
 /**
@@ -162,7 +249,7 @@ export function formatDateTime(
  * (Eastern Arabic `٠` is easy to mistake for an empty/missing value).
  */
 export function formatCount(value: number, locale: Locale = "en"): string {
-  return new Intl.NumberFormat(localeTag(locale), {
+  return numberFormat(localeTag(locale), {
     numberingSystem: "latn",
   }).format(value);
 }

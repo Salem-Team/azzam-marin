@@ -1,0 +1,4 @@
+import {open,go,dlg,toasts,shot,OUT,TXT,R} from "./lib.mjs";
+const {b,p}=await open(OUT+"/state-s8.json"); await go(p,"/exchange-rates"); await p.locator("main").getByRole("button",{name:"Update rate"}).first().click(); await p.waitForTimeout(700);
+const fx=dlg(p).locator(TXT).first(); for (const v of ["-5","0","abc"]) { await fx.fill(v); const before=(await dlg(p).innerText()); await dlg(p).getByRole("button",{name:"Save rate"}).click(); await p.waitForTimeout(800); const after=(await dlg(p).innerText().catch(()=>"CLOSED")); const nl=after.split("\n").filter(l=>!before.includes(l)); console.log(JSON.stringify(v),"value now",await fx.inputValue().catch(()=>null),"new lines:",nl.slice(0,4),"toasts",await toasts(p),"invalid attr",await fx.getAttribute("aria-invalid")); }
+await shot(p,"fx-en-invalid-after-save"); await b.close();

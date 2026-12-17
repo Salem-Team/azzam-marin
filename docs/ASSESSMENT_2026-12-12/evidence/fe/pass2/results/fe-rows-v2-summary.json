@@ -1,0 +1,24 @@
+{
+ "v2": {
+  "UI_PARTIAL": 135,
+  "UI_FAIL": 120,
+  "NOT TESTED": 22,
+  "UI_PASS": 62,
+  "OUT_OF_SCOPE": 36,
+  "BLOCKED": 3
+ },
+ "transitions": {
+  "UI_PARTIAL->UI_PARTIAL": 37,
+  "UI_FAIL->UI_FAIL": 109,
+  "NOT TESTED->NOT TESTED": 22,
+  "NOT TESTED->UI_PASS": 8,
+  "NOT TESTED->UI_FAIL": 3,
+  "UI_PASS->UI_PARTIAL": 98,
+  "OUT_OF_SCOPE->OUT_OF_SCOPE": 36,
+  "UI_PASS->UI_PASS": 32,
+  "UI_PARTIAL->UI_PASS": 22,
+  "BLOCKED->BLOCKED": 3,
+  "UI_PASS->UI_FAIL": 5,
+  "UI_PARTIAL->UI_FAIL": 3
+ }
+}

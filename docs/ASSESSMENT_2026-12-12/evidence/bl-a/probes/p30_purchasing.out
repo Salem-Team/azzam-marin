@@ -1,0 +1,29 @@
+PASS [TA-06-01-01] PO numbers distinct and non-empty :: expected=true actual=true
+PASS [TA-06-01-08] PO total 3x12.5 + 2x40 = 117.5 :: expected=117.5 actual=117.5
+PASS [TA-06-01-08] EGP PO total 6,000 :: expected=6000 actual=6000
+PASS [TA-06-01-04] USD PO FX snapshot as of order date 2026-02-01 = 50 :: expected=50 actual=50
+PASS [TA-06-01-04] EGP PO FX snapshot as of 2026-02-20 = 52 :: expected=52 actual=52
+PASS [TA-06-01-05] duplicate item line refused :: expected="throw:duplicate-line-item" actual="throw:duplicate-line-item"
+PASS [TA-06-01-06] zero qty refused :: expected="throw:invalid-quantity" actual="throw:invalid-quantity"
+PASS [TA-06-01-07] negative price refused :: expected="throw:invalid-price" actual="throw:invalid-price"
+PASS [TA-06-01-02] inactive supplier refused :: expected="throw:inactive-supplier" actual="throw:inactive-supplier"
+PASS [TA-06-01-09] draft->received illegal :: expected="throw:invalid-transition" actual="throw:invalid-transition"
+FAIL [TA-06-01-09/AM-60] approved->received with no goods receipt refused :: expected="throw:*" actual="ok"
+PASS [TA-05-04] GR value 2 x 12.5 = 25 (unit cost snapshot from PO) :: expected=25 actual=25
+PASS [TA-05-04] stock +2 :: expected=102 actual=102
+PASS [TA-06-01-06] over-receipt refused (2 more of A when 1 left) :: expected="throw:over-receipt" actual="throw:over-receipt"
+PASS [BP-01] cancel partially received PO refused :: expected="throw:has-receipts" actual="throw:has-receipts"
+PASS [TA-06-01 chain] PI from PO carries USD + price 12.5 :: expected=["USD",12.5] actual=["USD",12.5]
+FAIL [TA-07-04] voided purchase invoice is not shown as 'received' purchase :: expected="not-received" actual="received"
+PASS [TA-07-06] AP by currency: USD 70, EGP 3,850 (unlinked EGP applied FIFO) :: expected=[70,3850] actual=[70,3850]
+PASS [TA-07-07] statement nets USD 70 / EGP 3,850 :: expected=[70,3850] actual=[70,3850]
+FAIL [AUD-SUP-09] EGP invoice own outstanding equals AP (one amount due) :: expected=3850 actual=4850
+PASS [TA-07-06] AP aging totals match AP (USD 70 / EGP 3,850) :: expected=[70,3850] actual=[70,3850]
+PASS [TA-07-05] payments list has both payments :: expected=2 actual=2
+FAIL [AM-04/TA-07-06] supplier master totals not raw USD+EGP (100+4850+20 voided excluded) :: expected="not-raw" actual="raw:4950"
+PASS [AUD-SUP-01..04] valid name/country/phone/email accepted :: expected=[] actual=[]
+PASS [AUD-SUP-03/04] bad phone + bad email rejected :: expected=["email","phone"] actual=["email","phone"]
+FAIL [AUD-SUP-05] WhatsApp 'abc' rejected :: expected=true actual=false
+FAIL [AUD-SUP-06] IBAN 'NOT-AN-IBAN' rejected :: expected=true actual=false
+
+SUMMARY: 21/27 pass, 6 fail

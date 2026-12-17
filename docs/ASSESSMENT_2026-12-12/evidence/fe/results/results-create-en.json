@@ -1,0 +1,126 @@
+[
+ {
+  "key": "supplier",
+  "lang": "en",
+  "toasts": [
+   "Demo workspace — sample data kept separate from your real records. Anything entered here is discarded on exit. Exit demo",
+   "Supplier created"
+  ],
+  "dialogClosed": true,
+  "listed": true,
+  "recordUrl": "/suppliers/sup-e47cd49f244c",
+  "recordShowsName": true,
+  "errors": [],
+  "shot": "shots/create-en-supplier.png"
+ },
+ {
+  "key": "customer",
+  "lang": "en",
+  "toasts": [
+   "Demo workspace — sample data kept separate from your real records. Anything entered here is discarded on exit. Exit demo",
+   "",
+   "",
+   "Customer created"
+  ],
+  "dialogClosed": true,
+  "listed": true,
+  "recordUrl": "/customers/cus-0003",
+  "recordShowsName": true,
+  "errors": [],
+  "shot": "shots/create-en-customer.png"
+ },
+ {
+  "key": "exchange-rate",
+  "lang": "en",
+  "confirm": "Apply automatic repricing? 48.50 51.37 EGP/USD (+5.92%) The new approved rate is saved. Apply the active FX-linked repricing rules now? FX-linked rules 1 will c",
+  "confirmBtn": "Apply repricing",
+  "toasts": [
+   "Demo workspace — sample data kept separate from your real records. Anything entered here is discarded on exit. Exit demo",
+   "",
+   "",
+   "Exchange rate saved — now the approved rate",
+   "Repricing applied (1 lines)"
+  ],
+  "listed": true,
+  "errors": [],
+  "shot": "shots/create-en-exchange-rate.png"
+ },
+ {
+  "key": "receipt-voucher",
+  "lang": "en",
+  "saveDisabled": false,
+  "toasts": [
+   "Demo workspace — sample data kept separate from your real records. Anything entered here is discarded on exit. Exit demo",
+   "Saved."
+  ],
+  "dialogClosed": true,
+  "listed": false,
+  "listedRounded": true,
+  "errors": [],
+  "shot": "shots/create-en-receipt-voucher.png"
+ },
+ {
+  "key": "stock-adjustment",
+  "lang": "en",
+  "wh": "Main warehouse\nWH-MAIN",
+  "item": "Marine Battery 12V\nITM-0002",
+  "confirm": "Operation posted Add stock Marine Battery 12V ITM-0002 · Main warehouse +2 stm-11-mxk9j5f9 Done Post another Open movement record",
+  "confirmBtn": "Post another",
+  "toasts": [
+   "Demo workspace — sample data kept separate from your real records. Anything entered here is discarded on exit. Exit demo",
+   "",
+   "",
+   "Operation posted to the stock ledger."
+  ],
+  "listed": true,
+  "errors": [],
+  "shot": "shots/create-en-stock-adjustment.png"
+ },
+ {
+  "key": "sales-invoice",
+  "lang": "en",
+  "item": "Marine Engine Oil 15W-40\nITM-0001",
+  "dialogTotalText": [
+   "USD 52.65",
+   "USD 52.65",
+   "USD 0",
+   "USD 52.65"
+  ],
+  "saveDisabled": false,
+  "toasts": [
+   "Demo workspace — sample data kept separate from your real records. Anything entered here is discarded on exit. Exit demo"
+  ],
+  "url": "/sales-invoices/si-0038",
+  "recordMoney": [
+   "USD 52.65",
+   "USD 0",
+   "USD 16.65",
+   "USD 17.55"
+  ],
+  "has5265": true,
+  "has1755": true,
+  "errors": [],
+  "shot": "shots/create-en-sales-invoice.png"
+ },
+ {
+  "key": "item",
+  "lang": "en",
+  "skuReadonly": true,
+  "sku": "ITM-0011",
+  "steps": [
+   "Continue",
+   "Continue",
+   "Continue",
+   "Continue",
+   "Save item",
+   "Item details"
+  ],
+  "toasts": [
+   "Demo workspace — sample data kept separate from your real records. Anything entered here is discarded on exit. Exit demo"
+  ],
+  "dialogClosed": true,
+  "listed": true,
+  "errors": [],
+  "shot": "shots/create-en-item.png"
+ }
+]

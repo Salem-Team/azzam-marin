@@ -24,7 +24,10 @@ import { __resetCashboxesStoreForTests } from "@/lib/cashboxes-store";
 import { buildCustomerHistorySummary } from "@/lib/customer-ar";
 import {
   __resetReceiptsPaymentsStoreForTests,
+  createReceiptPayment,
   listReceiptsPayments,
+  postReceiptPayment,
+  voidReceiptPayment,
 } from "@/lib/receipts-payments-store";
 import {
   __resetSalesInvoicesStoreForTests,
@@ -176,6 +179,64 @@ describe("sales-inventory integration", () => {
     cancelSalesInvoice(inv.id);
     assert.equal(getStockQty(warehouseId, itemId), 100);
     cancelSalesInvoice(inv.id);
+    assert.equal(getStockQty(warehouseId, itemId), 100);
+  });
+
+  it("AM-02: cancel is refused after a posted return; stock and invoice unchanged", () => {
+    const inv = createSalesInvoice(invoiceValues(warehouseId, customerId, itemId, 5));
+    postSalesInvoice(inv.id);
+    const ret = createSalesReturn({
+      invoiceId: inv.id,
+      warehouseId,
+      returnDate: "2026-01-15",
+      reason: "customer return",
+      notes: "",
+      lines: [{ itemId, quantity: "2", condition: "sellable" }],
+    });
+    postSalesReturn(ret.id);
+    assert.equal(getStockQty(warehouseId, itemId), 97);
+    const movementsBefore = listStockMovements().length;
+    assert.throws(
+      () => cancelSalesInvoice(inv.id),
+      (e: unknown) => e instanceof SalesInvoiceError && e.code === "cancel-has-returns",
+    );
+    // Before the fix cancel restocked all 5 again (102 > the 100 ever received).
+    assert.equal(getStockQty(warehouseId, itemId), 97);
+    assert.equal(listStockMovements().length, movementsBefore);
+    assert.equal(getSalesInvoiceById(inv.id)!.status, "posted");
+  });
+
+  it("AM-03: cancel is refused while a customer receipt is applied; allowed after it is voided", () => {
+    const inv = createSalesInvoice({
+      ...invoiceValues(warehouseId, customerId, itemId, 4),
+      paymentMethod: "credit",
+    });
+    postSalesInvoice(inv.id);
+    const receipt = createReceiptPayment({
+      type: "receipt",
+      partyType: "customer",
+      partyId: customerId,
+      funding: "cashbox",
+      cashboxId: "cb-main",
+      bankAccountId: "",
+      amount: "10",
+      currency: "USD",
+      documentDate: "2026-01-16",
+      notes: "partial payment",
+      salesInvoiceId: inv.id,
+    });
+    postReceiptPayment(receipt.id);
+    assert.throws(
+      () => cancelSalesInvoice(inv.id),
+      (e: unknown) => e instanceof SalesInvoiceError && e.code === "cancel-has-receipts",
+    );
+    assert.equal(getSalesInvoiceById(inv.id)!.status, "posted");
+    assert.equal(getStockQty(warehouseId, itemId), 96);
+    assert.equal(listReceiptsPayments().find((r) => r.id === receipt.id)!.status, "posted");
+
+    voidReceiptPayment(receipt.id);
+    cancelSalesInvoice(inv.id);
+    assert.equal(getSalesInvoiceById(inv.id)!.status, "cancelled");
     assert.equal(getStockQty(warehouseId, itemId), 100);
   });
 

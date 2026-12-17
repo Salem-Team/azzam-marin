@@ -678,7 +678,7 @@ export function buildGoodsReceiptDocument(
 ): DocumentExportModel {
   const po = getPurchaseOrderById(receipt.purchaseOrderId);
   const warehouse = getWarehouseById(receipt.warehouseId);
-  const currency = po?.currency ?? "USD";
+  const currency = po?.currency ?? "EGP";
 
   const columns: DocumentTableColumn[] = [
     {

@@ -17,6 +17,7 @@ export type ApprovalOperationType =
   | "partner_withdrawal"
   | "other";
 
+/** TA2-APW-02 — one status model shared by every operation. */
 export type ApprovalRequestStatus =
   | "draft"
   | "pending_approval"
@@ -26,6 +27,13 @@ export type ApprovalRequestStatus =
   | "returned_for_modification"
   | "resubmitted";
 
+/** Approval authority catalog (DEC-TA2-APW-OPS interim — demo personas). */
+export type ApprovalRoleId =
+  | "manager"
+  | "finance_manager"
+  | "owner"
+  | "system_admin";
+
 export interface ApprovalRuleRecord {
   id: string;
   code: string;
@@ -33,6 +41,8 @@ export interface ApprovalRuleRecord {
   /** Numeric threshold when applicable (e.g. discount % or amount) */
   threshold: number | null;
   conditionNote: string;
+  /** Catalog role; legacy rules may only carry the free-text names. */
+  requiredRoleId?: ApprovalRoleId | null;
   requiredRoleEn: string;
   requiredRoleAr: string;
   sequence: number;
@@ -47,11 +57,61 @@ export interface ApprovalRuleFormValues {
   operationType: ApprovalOperationType;
   threshold: number | null;
   conditionNote: string;
+  requiredRoleId?: ApprovalRoleId | null;
   requiredRoleEn: string;
   requiredRoleAr: string;
   sequence: number;
   effectiveDate: string;
   status: ApprovalRuleStatus;
+}
+
+export type ApprovalStepStatus =
+  | "waiting"
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "returned";
+
+/** TA2-APW-01-05 — one step of a multi-step approval sequence. */
+export interface ApprovalStep {
+  sequence: number;
+  ruleId: string | null;
+  ruleCode: string | null;
+  roleEn: string;
+  roleAr: string;
+  status: ApprovalStepStatus;
+  deciderUserId?: string | null;
+  deciderNameEn?: string | null;
+  deciderNameAr?: string | null;
+  decidedAt?: string | null;
+  comment?: string | null;
+}
+
+export type ApprovalEventKind =
+  | "created_draft"
+  | "submitted"
+  | "step_approved"
+  | "approved"
+  | "rejected"
+  | "returned"
+  | "resubmitted"
+  | "cancelled"
+  | "superseded";
+
+/** TA2-APW-03 — append-only history entry (actor + precise ISO time). */
+export interface ApprovalEvent {
+  id: string;
+  kind: ApprovalEventKind;
+  at: string;
+  actorUserId: string;
+  actorNameEn: string;
+  actorNameAr: string;
+  actorRoleEn: string;
+  actorRoleAr: string;
+  stepSequence?: number | null;
+  comment?: string | null;
+  /** Proposed value at the time of the event (resubmission edits). */
+  proposedValue?: string | null;
 }
 
 export interface ApprovalRequestRecord {
@@ -74,4 +134,14 @@ export interface ApprovalRequestRecord {
   decisionAt?: string | null;
   rejectionReason?: string | null;
   relatedTransactionId?: string | null;
+  /** Comparable numeric value (EGP amount, %, qty) for threshold reports. */
+  proposedNumeric?: number | null;
+  /** Strictest matched threshold at request time. */
+  thresholdNumeric?: number | null;
+  /** Approval chain snapshot taken at submission. */
+  steps?: ApprovalStep[];
+  history?: ApprovalEvent[];
+  /** Comment of the last return-for-modification. */
+  returnComment?: string | null;
+  updatedAt?: string;
 }

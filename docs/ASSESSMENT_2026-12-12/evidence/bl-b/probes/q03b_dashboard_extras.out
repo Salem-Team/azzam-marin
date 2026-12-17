@@ -1,0 +1,14 @@
+INFO [TA-12-13] trend Feb row :: {"key":"2026-02","labelEn":"Feb","labelAr":"فبراير","sales":11640,"purchases":9700,"profit":1940}
+FAIL [TA-12-13/AM-17] dashboard trend Feb sales = KPI total sales (net of returns) 10508.33 :: expected=10508.33 actual=11640
+FAIL [AM-17] trend 'profit' line equals gross profit (5658.33), not sales - purchases :: expected=5658.33 actual=1940
+INFO [TA-12-13] KPI total sales :: 10508.33
+INFO [TA-12-13] distribution exports :: ["buildSalesDistributionByCategory"]
+FAIL [TA-12-13] category distribution total (Feb) = KPI net sales 10508.33 :: expected=10508.33 actual=11640
+PASS [TA-11-04c] X idle 72d -> slow; Y moved 4d ago -> active; Z none -> no_history :: expected=["slow","active","no_history"] actual=["slow","active","no_history"]
+INFO [TA-12-01/AM-19] KPIs with no FX :: {"liquidity":1940,"total-sales":1940,"inventory-value":null,"gross-profit":1940,"shipments":0,"shortages":0}
+PASS [AM-19] no FX: total sales KPI is not USD+EGP raw (must be null or EGP-only 1940) :: expected=true actual=true
+PASS [AM-19] no FX: inventory KPI null (USD costs cannot convert) :: expected=null actual=null
+FAIL [AM-19] no FX: trend Feb sales does not add USD as EGP (expect EGP-only 1940 or null) :: expected=true actual=false
+INFO [AM-19] trend Feb no FX :: {"key":"2026-02","labelEn":"Feb","labelAr":"فبراير","sales":2140,"purchases":200,"profit":1940}
+
+SUMMARY: 3/7 pass, 4 fail

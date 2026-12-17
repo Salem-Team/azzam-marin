@@ -1,0 +1,242 @@
+{
+ "en/sales-invoices": {
+  "dir": "ltr",
+  "rows": 0,
+  "empty": "No posted sales in this period Payment method No posted invoices in this p",
+  "kpi": "Sales invoices Cash · credit · bank transfer Import Export New invoice Net sales USD 0 After discounts and returns Posted invoices 0 Average"
+ },
+ "en/suppliers": {
+  "dir": "ltr",
+  "rows": 10,
+  "empty": "No purchases or payments in this period",
+  "kpi": "Suppliers Purchasing · Payables · Payments Import Add supplier Suppliers 18 / 22 0 supplied in period Purchases USD 0 0 posted invoices Paym"
+ },
+ "en/customers": {
+  "dir": "ltr",
+  "rows": 2,
+  "empty": "No sales or receipts in this period",
+  "kpi": "Customers Accounts · Sales · Collections Import Add customer Customers 2 / 2 +0 new in period Net sales USD 0 0 invoices Collections USD 0 C"
+ },
+ "en/items": {
+  "dir": "ltr",
+  "rows": 10,
+  "empty": "No warehouse balance 19 100% Quick actions New item Bulk price update Auto",
+  "kpi": "Items Item master · Pricing · Stock thresholds Import Export Add new item Total items 19 Active: 17 Below minimum 0 Out of stock: 0 Stock va"
+ },
+ "en/import-shipments": {
+  "dir": "ltr",
+  "rows": 0,
+  "empty": "No active shipments in this period",
+  "kpi": "Import shipments Containers · Tracking · Customs · Receiving Import Export New shipment Shipments 0 Active: 0 In transit 0 Units on the way:"
+ },
+ "en/purchase-invoices": {
+  "dir": "ltr",
+  "rows": 0,
+  "empty": "No invoices in this period Payment status No invoices in this period Payab",
+  "kpi": "Purchase invoices Purchasing · Receiving · Supplier payables Import Export New invoice Purchases EGP 0 Posted invoices · 0 Supplier payables"
+ },
+ "en/goods-receipts": {
+  "dir": "ltr",
+  "rows": 0,
+  "empty": "No late purchase documents Acceptance rate — 0 damaged units Awaiting rece",
+  "kpi": "Goods Receipts Receive purchases into warehouses · Partial & full receiving · Dock inspection Import Export Receive goods Receipts posted 0 "
+ },
+ "en/quotations": {
+  "dir": "ltr",
+  "rows": 0,
+  "empty": "No decisions yet Expiring soon 0 Within 7 days To invoice 0 0 converted Qu",
+  "kpi": "Quotations Price offers · Pipeline · Conversion to invoices Import Export New quotation Quotations 0 Issued in period Open pipeline USD 0 Dr"
+ },
+ "en/partners": {
+  "dir": "ltr",
+  "rows": 0,
+  "empty": "No ownership yet — record capital or a schedule",
+  "kpi": "Partners & capital Equity · Ownership · Profit allocation Add partner Company capital EGP 0 Net of capital reductions Partners 0 / 0 Active "
+ },
+ "en/approvals": {
+  "dir": "ltr",
+  "rows": 0,
+  "empty": "No requests in this period",
+  "kpi": "Approvals Rules · Requests · Decisions New rule Raise request Awaiting decision 0 Oldest waiting: — Approved 0 Approval rate: — Rejected 0 I"
+ },
+ "en/import-costs": {
+  "dir": "ltr",
+  "rows": 0,
+  "empty": "No charges recorded in this period",
+  "kpi": "Import costs Charges · Allocation · Landed cost Import Export New worksheet Worksheets 0 Shipments awaiting: 0 Awaiting review 0 Drafts: 0 A"
+ },
+ "en/containers": {
+  "dir": "ltr",
+  "rows": 0,
+  "empty": "No containers in this period",
+  "kpi": "Containers Status · Arrivals · Cost · Profitability Import shipments Export New shipment Containers 0 With container no.: 0 On the water 0 G"
+ },
+ "en/stock-transfers": {
+  "dir": "ltr",
+  "rows": 0,
+  "empty": "No transfers in this period",
+  "kpi": "Stock Transfers Inter-warehouse moves · Routes · Transfer documents Import Export New transfer Transfers 0 Documents in period Transfer line"
+ },
+ "en/sales-returns": {
+  "dir": "ltr",
+  "rows": 0,
+  "empty": "Nothing waiting Return rate — No posted sales in period Re",
+  "kpi": "Sales Returns Customer returns · Restock by condition · Customer credit Import Export New return Returns 0 Documents in period Customer cred"
+ },
+ "en/receipts-payments": {
+  "dir": "ltr",
+  "rows": 0,
+  "empty": "No vouchers yet",
+  "kpi": "Receipts & payments Customer collections · Supplier payments · Posting EGP USD Import Export New payment New receipt Receipts posted EGP 0 0"
+ },
+ "en/price-history": {
+  "dir": "ltr",
+  "rows": 1,
+  "empty": "No price changes in this period",
+  "kpi": "Price & FX change log Old vs new price · Exchange rate · Who, when and why Import Export Price changes 0 Price lists: 0 Items affected 0 Wit"
+ },
+ "en/stocktaking": {
+  "dir": "ltr",
+  "rows": 0,
+  "empty": "No stocktaking sessions in this period",
+  "kpi": "Stocktaking Periodic & surprise counts · Variance · Posting Import Export New stocktaking Sessions 0 Open: 0 Counting 0 Lines counted: 0/0 A"
+ },
+ "en/warehouses": {
+  "dir": "ltr",
+  "rows": 4,
+  "empty": "No stock posted yet",
+  "kpi": "Warehouses Locations · Balances · Stock movements Import Export Add warehouse Warehouses 4 / 4 Inactive: 0 Stocked items 0 Stock lines: 0 On"
+ },
+ "en/alerts": {
+  "dir": "ltr",
+  "rows": 22,
+  "empty": "No follow-up recorded yet",
+  "kpi": "Smart Alerts Live conditions · Rules · Follow-up Calculated 12 Dec 2026, 1:38 pm Recalculate New rule Open alerts 17 Need attention Critical"
+ },
+ "en/dashboard": {
+  "dir": "ltr",
+  "rows": 0,
+  "empty": "No posted sales by category in this period yet",
+  "kpi": "AZZAM MARINE Marine Spare Parts • Global Trade Available Liquidity EGP 0 cashboxes + banks Total Sales EGP 0 vs last month 0% Inventory Valu"
+ },
+ "ar/sales-invoices": {
+  "dir": "rtl",
+  "rows": 0,
+  "empty": "لا توجد مبيعات مرحّلة في هذه الفترة طريقة الدفع لا توجد فواتير م",
+  "kpi": "فواتير البيع نقدي · آجل · تحويل بنكي استيراد تصدير فاتورة جديدة صافي المبيعات USD 0 بعد الخصومات والمرتجعات الفواتير المرحّلة 0 المتوسط: USD"
+ },
+ "ar/suppliers": {
+  "dir": "rtl",
+  "rows": 10,
+  "empty": "لا توجد مشتريات أو مدفوعات في هذه الفترة",
+  "kpi": "الموردون المشتريات · المستحقات · المدفوعات استيراد إضافة مورد الموردون 18 / 22 0 وردوا خلال الفترة المشتريات USD 0 0 فاتورة مرحّلة المدفوعات"
+ },
+ "ar/customers": {
+  "dir": "rtl",
+  "rows": 2,
+  "empty": "لا توجد مبيعات أو مقبوضات في هذه الفترة",
+  "kpi": "العملاء الحسابات · المبيعات · التحصيل استيراد إضافة عميل العملاء 2 / 2 +0 جديد في الفترة صافي المبيعات USD 0 0 فاتورة التحصيلات USD 0 نسبة ا"
+ },
+ "ar/items": {
+  "dir": "rtl",
+  "rows": 10,
+  "empty": null,
+  "kpi": "الأصناف بيانات الأصناف · التسعير · حدود المخزون استيراد تصدير إضافة صنف جديد إجمالي الأصناف 19 نشط: 17 تحت الحد الأدنى 0 نفد المخزون: 0 قيمة"
+ },
+ "ar/import-shipments": {
+  "dir": "rtl",
+  "rows": 0,
+  "empty": "لا إقرارًا جمركيًا ولا قيدًا محاسبيًا",
+  "kpi": "شحنات الاستيراد الحاويات · التتبع · الجمارك · الاستلام استيراد تصدير شحنة جديدة الشحنات 0 النشطة: 0 في الطريق 0 وحدات في الطريق: 0 في المينا"
+ },
+ "ar/purchase-invoices": {
+  "dir": "rtl",
+  "rows": 0,
+  "empty": "لا توجد فواتير في هذه الفترة حالة السداد لا توجد فواتير في هذه ا",
+  "kpi": "فواتير الشراء المشتريات · الاستلام · ذمم الموردين استيراد تصدير فاتورة جديدة المشتريات 0 ج.م الفواتير المرحّلة · 0 مستحقات الموردين 0 ج.م ال"
+ },
+ "ar/goods-receipts": {
+  "dir": "rtl",
+  "rows": 0,
+  "empty": "لا توجد مستندات شراء متأخرة نسبة القبول — 0 وحدة تالفة بانتظار ا",
+  "kpi": "استلام البضائع استلام المشتريات في المخازن · استلام جزئي وكامل · فحص عند الاستلام استيراد تصدير استلام بضاعة استلامات مرحّلة 0 معكوسة: 0 الو"
+ },
+ "ar/quotations": {
+  "dir": "rtl",
+  "rows": 0,
+  "empty": "لا قرارات بعد تنتهي قريبًا 0 خلال 7 أيام بانتظار الفو",
+  "kpi": "عروض الأسعار عروض الأسعار · خط الفرص · التحويل إلى فواتير استيراد تصدير عرض سعر جديد عروض الأسعار 0 صادرة في الفترة عروض مفتوحة USD 0 مسودة "
+ },
+ "ar/partners": {
+  "dir": "rtl",
+  "rows": 0,
+  "empty": "لا توجد ملكية بعد — سجّل رأس مال أو جدول ملكية",
+  "kpi": "الشركاء ورأس المال حقوق الملكية · نسب الملكية · توزيع الأرباح إضافة شريك رأس مال الشركة 0 ج.م بعد خصم تخفيضات رأس المال الشركاء 0 / 0 نشط / "
+ },
+ "ar/approvals": {
+  "dir": "rtl",
+  "rows": 0,
+  "empty": "لا توجد طلبات في هذه الفترة",
+  "kpi": "الموافقات القواعد · الطلبات · القرارات قاعدة جديدة طلب موافقة بانتظار القرار 0 أقدم انتظار: — معتمدة 0 نسبة الاعتماد: — مرفوضة 0 في الفترة ا"
+ },
+ "ar/import-costs": {
+  "dir": "rtl",
+  "rows": 0,
+  "empty": "لا قيودًا محاسبية (CR-AUTH-01، DEC-TA2-GL-01)",
+  "kpi": "تكاليف الاستيراد المصروفات · التوزيع · التكلفة النهائية استيراد تصدير ورقة تكاليف جديدة أوراق التكاليف 0 شحنات بانتظار التكلفة: 0 بانتظار ال"
+ },
+ "ar/containers": {
+  "dir": "rtl",
+  "rows": 0,
+  "empty": "لا إقرارًا جمركيًا ولا قيدًا محاسبيًا",
+  "kpi": "الحاويات الحالة · الوصول · التكلفة · الربحية شحنات الاستيراد تصدير شحنة جديدة الحاويات 0 برقم حاوية: 0 في البحر 0 بضاعة في الطريق: USD 0 في "
+ },
+ "ar/stock-transfers": {
+  "dir": "rtl",
+  "rows": 0,
+  "empty": "لا توجد تحويلات في هذه الفترة",
+  "kpi": "تحويلات المخزون التحويل بين المخازن · المسارات · مستندات التحويل استيراد تصدير تحويل جديد التحويلات 0 مستندات خلال الفترة بنود التحويل 0 أصن"
+ },
+ "ar/sales-returns": {
+  "dir": "rtl",
+  "rows": 0,
+  "empty": "لا شيء معلّق نسبة المرتجعات — لا مبيعات مرحّلة في الف",
+  "kpi": "مرتجعات المبيعات مرتجعات العملاء · إعادة التخزين حسب الحالة · رصيد العميل استيراد تصدير مرتجع جديد المرتجعات 0 مستندات الفترة رصيد دائن للعم"
+ },
+ "ar/receipts-payments": {
+  "dir": "rtl",
+  "rows": 0,
+  "empty": "لا تؤثر على النقدية بعد بدون ربط بفاتورة 0 تُطبَّق على أقدم المس",
+  "kpi": "المقبوضات والمدفوعات تحصيلات العملاء · مدفوعات الموردين · الترحيل EGP USD استيراد تصدير سند صرف سند قبض المقبوضات المرحّلة 0 ج.م 0 سند المدف"
+ },
+ "ar/price-history": {
+  "dir": "rtl",
+  "rows": 1,
+  "empty": "لا تُعدّل القيود ولا تُحذف",
+  "kpi": "سجل تغييرات الأسعار وسعر الصرف السعر القديم والجديد · سعر الصرف · من ومتى ولماذا استيراد تصدير تغييرات الأسعار 0 قوائم الأسعار: 0 الأصناف ال"
+ },
+ "ar/stocktaking": {
+  "dir": "rtl",
+  "rows": 0,
+  "empty": "لا توجد جلسات جرد في هذه الفترة",
+  "kpi": "الجرد الجرد الدوري والمفاجئ · الفروقات · الترحيل استيراد تصدير جرد جديد جلسات الجرد 0 مفتوحة: 0 قيد العد 0 سطور معدودة: 0/0 بانتظار الاعتماد"
+ },
+ "ar/warehouses": {
+  "dir": "rtl",
+  "rows": 4,
+  "empty": "لا توجد حركات مخزون في هذه الفترة",
+  "kpi": "المخازن المواقع · الأرصدة · حركة المخزون استيراد تصدير إضافة مخزن المخازن 4 / 4 غير نشطة: 0 أصناف بالمخزون 0 سطور الرصيد: 0 الكمية المتاحة 0"
+ },
+ "ar/alerts": {
+  "dir": "rtl",
+  "rows": 22,
+  "empty": "لا يغيّر المعاملة الأصلية",
+  "kpi": "التنبيهات الذكية حالات حيّة · قواعد · متابعة آخر حساب ⁧12 ديسمبر 2026 • 1:38 م⁩ إعادة الحساب قاعدة جديدة تنبيهات مفتوحة 17 تحتاج متابعة حرجة"
+ },
+ "ar/dashboard": {
+  "dir": "rtl",
+  "rows": 0,
+  "empty": "لا توجد مبيعات مرحّلة حسب التصنيف في هذه الفترة بعد",
+  "kpi": "AZZAM MARINE Marine Spare Parts • Global Trade السيولة المتاحة 0 ج.م أرصدة الصناديق والبنوك إجمالي المبيعات 0 ج.م مقارنة بالشهر الماضي 0% قي"
+ }
+}

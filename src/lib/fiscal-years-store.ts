@@ -11,12 +11,15 @@ import {
   saveJsonRecords,
   todayIsoDate,
 } from "@/lib/browser-entity-store";
+// Runtime-only use (inside createFiscalYear) — safe despite the reverse import.
+import { carryForwardFiscalOpenings } from "@/lib/fiscal-close-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import type {
   FiscalYearFormValues,
   FiscalYearRecord,
   FiscalYearStatus,
 } from "@/types/fiscal-year";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:fiscal-years:v1";
 
@@ -107,8 +110,11 @@ function subscribe(listener: Listener) {
   return () => listeners.delete(listener);
 }
 
+/** Stable SSR snapshot — a fresh `[]` per call makes React loop. */
+const EMPTY_FISCAL_YEARS: readonly FiscalYearRecord[] = [];
+
 export function useFiscalYears(): readonly FiscalYearRecord[] {
-  return useSyncExternalStore(subscribe, () => fiscalYears, () => []);
+  return useSyncExternalStore(subscribe, () => fiscalYears, () => EMPTY_FISCAL_YEARS);
 }
 
 export function listFiscalYears(): readonly FiscalYearRecord[] {
@@ -189,6 +195,11 @@ function fromForm(
     existing?.id,
   );
   if (overlap) throw new Error("overlap");
+  // Codes identify years in closes, openings and reports — keep them unique (AM-27).
+  const code = values.code.trim().toUpperCase();
+  if (code && fiscalYears.some((y) => y.id !== existing?.id && y.code.trim().toUpperCase() === code)) {
+    throw new Error("code-taken");
+  }
 
   return normalize({
     id:
@@ -204,7 +215,7 @@ function fromForm(
         fiscalYears.map((y) => y.code),
         4,
       ),
-    nameEn: values.nameEn,
+    nameEn: values.nameEn.trim() || values.nameAr,
     nameAr: values.nameAr,
     startDate,
     endDate,
@@ -219,7 +230,7 @@ export function createFiscalYear(
   values: FiscalYearFormValues,
 ): FiscalYearRecord {
   ensureHydrated();
-  if (!values.nameEn.trim() || !values.nameAr.trim()) {
+  if (!values.nameAr.trim()) {
     throw new Error("required");
   }
   const record = fromForm(values);
@@ -232,6 +243,8 @@ export function createFiscalYear(
     throw new Error(lastPersistError);
   }
   emit();
+  // A year created after the previous year was closed still gets its openings.
+  carryForwardFiscalOpenings();
   try {
     logClientActivity({
       entityType: "fiscal_year",
@@ -349,3 +362,11 @@ export function __resetFiscalYearsStoreForTests(
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

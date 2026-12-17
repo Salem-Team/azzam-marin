@@ -1,0 +1,17 @@
+[storage] azzam-marine:items:v1: unparseable; original kept in azzam-marine:quarantine:v1:items:v1:mxk9hg6f
+PASS [AM-09] items: corrupt payload copied to quarantine :: expected=true actual=true
+PASS [AM-09] items: original key not silently replaced :: expected=true actual=true
+[storage] azzam-marine:spare-parts:v1: unparseable; original kept in azzam-marine:quarantine:v1:spare-parts:v1:mxk9hg6g
+PASS [AM-09] spare-parts: corrupt payload copied to quarantine :: expected=true actual=true
+PASS [AM-09] spare-parts: original key not silently replaced :: expected=true actual=true
+[storage] azzam-marine:suppliers:v1: unparseable; original kept in azzam-marine:quarantine:v1:suppliers:v1:mxk9hg6j
+PASS [AM-09] suppliers: corrupt payload copied to quarantine :: expected=true actual=true
+PASS [AM-09] suppliers: original key not silently replaced :: expected=true actual=true
+[storage] azzam-marine:item-suppliers:v1: unparseable; original kept in azzam-marine:quarantine:v1:item-suppliers:v1:mxk9hg6l
+PASS [AM-09] item-suppliers: corrupt payload copied to quarantine :: expected=true actual=true
+PASS [AM-09] item-suppliers: original key not silently replaced :: expected=true actual=true
+[storage] azzam-marine:marine-engines:v1: unparseable; original kept in azzam-marine:quarantine:v1:marine-engines:v1:mxk9hg6l
+PASS [AM-09] marine-engines: corrupt payload copied to quarantine :: expected=true actual=true
+PASS [AM-09] marine-engines: original key not silently replaced :: expected=true actual=true
+
+SUMMARY: 10/10 pass, 0 fail

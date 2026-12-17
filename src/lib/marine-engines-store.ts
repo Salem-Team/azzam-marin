@@ -8,13 +8,17 @@ import {
   currentActivityActor,
 } from "@/lib/activity-actor";
 import {
+  getBrowserLocalStorage,
   scheduleStoreEmit,
-  nowIso } from "@/lib/browser-entity-store";
+  nowIso,
+} from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
+import { dropUntouchedSeeds, isOfflineInstall } from "@/lib/offline-seed";
 import {
   loadMarineEnginesFromStorage,
   normalizeMarineEngine,
   saveMarineEnginesToStorage,
+  MARINE_ENGINES_STORAGE_KEY,
 } from "@/lib/marine-engines/marine-engine-persist";
 import { getCountryLabel } from "@/lib/world-countries";
 import type {
@@ -24,6 +28,7 @@ import type {
   MarineEngineStatusId,
 } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -57,7 +62,16 @@ function applyStored() {
   if (hydrated || !canUseBrowserStorage()) return;
   hydrated = true;
   const stored = loadMarineEnginesFromStorage();
-  if (stored !== null) {
+  if (isOfflineInstall()) {
+    const seedUpdated = new Map(SERVER_ENGINES.map((e) => [e.id, e.updatedAt]));
+    const cleaned = dropUntouchedSeeds(
+      (stored ?? []).map(normalizeMarineEngine),
+      [...seedUpdated.keys()],
+      (r) => r.updatedAt === seedUpdated.get(r.id),
+    );
+    engines = cleaned.rows;
+    if (cleaned.changed) persist();
+  } else if (stored !== null) {
     engines = stored.map(normalizeMarineEngine);
   } else {
     engines = MARINE_ENGINES.map(normalizeMarineEngine);
@@ -434,7 +448,7 @@ export function __resetMarineEnginesStoreForTests(
   lastPersistError = null;
   if (canUseBrowserStorage()) {
     try {
-      globalThis.localStorage?.removeItem(
+      getBrowserLocalStorage()?.removeItem(
         "azzam-marine:marine-engines:v1",
       );
     } catch {
@@ -451,3 +465,11 @@ export function __rehydrateMarineEnginesStoreForTests(): void {
   applyStored();
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(MARINE_ENGINES_STORAGE_KEY, reloadFromStorageForTransaction);

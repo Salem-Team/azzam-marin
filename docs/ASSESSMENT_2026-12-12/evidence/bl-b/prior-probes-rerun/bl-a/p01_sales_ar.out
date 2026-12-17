@@ -1,0 +1,60 @@
+PASS [CALC-1] invoice total 3x25-5 + 2x40.5 = 151 :: expected=151 actual=151
+PASS [CALC-1] gross 156 :: expected=156 actual=156
+PASS [CALC-1] discount 5 :: expected=5 actual=5
+PASS [CALC-1] discount % 3.21 :: expected=3.21 actual=3.21
+PASS [CALC-1b] discount 15 on a 10 line is rejected :: expected="throw:invalid-discount" actual="throw:invalid-discount"
+PASS [CALC-2] outstanding after partial 50 = 101 :: expected=101 actual=101
+PASS [CALC-2] summary outstandingUsd 101 :: expected=101 actual=101
+PASS [CALC-2] aging total 101 :: expected=101 actual=101
+PASS [CALC-2] linked overpayment 101.5 refused :: expected="throw:overpayment" actual="throw:overpayment"
+PASS [CALC-2] outstanding after full = 0 :: expected=0 actual=0
+PASS [CALC-2] cashbox +151 :: expected=151 actual=151
+PASS [CALC-2] receipt on settled invoice refused :: expected="throw:invoice-already-settled" actual="throw:invoice-already-settled"
+PASS [CALC-2] after void r1 outstanding 50 :: expected=50 actual=50
+PASS [CALC-2] after void r1 cash = +101 :: expected=101 actual=101
+PASS [CALC-3] 160 invoiced - 120 receipts = 40 :: expected=40 actual=40
+PASS [CALC-3] aging FIFO: inv A cleared, inv B remains 40 :: expected=[["SI-2026-0002",40]] actual=[["SI-2026-0002",40]]
+PASS [CALC-3] unlinked overpayment accepted (no cap) -> outstanding 0 :: expected=0 actual=0
+PASS [CALC-3] credit surplus 50 shown on finance-balances :: expected=50 actual=50
+FAIL [CALC-3] customer-ar summary exposes the 50 credit (outstanding clamps to 0, no surplus field) :: expected="has-surplus" actual="outstanding=0;no-surplus-field"
+PASS [AM-02] stock after sell 5 return 2 :: expected=97 actual=97
+PASS [AM-02] cancel refused with posted return :: expected="throw:cancel-has-returns" actual="throw:cancel-has-returns"
+PASS [AM-02] stock unchanged (no double restock) :: expected=97 actual=97
+PASS [AM-02] invoice still posted :: expected="posted" actual="posted"
+PASS [AM-02] damaged return variant also refused :: expected="throw:cancel-has-returns" actual="throw:cancel-has-returns"
+PASS [AM-02] stock B = 95 (damaged not restocked) :: expected=95 actual=95
+PASS [AM-03] cancel refused with linked receipt :: expected="throw:cancel-has-receipts" actual="throw:cancel-has-receipts"
+PASS [AM-03] AR summary still counts receipt (outstanding 60) :: expected=60 actual=60
+PASS [AM-03] after void cash -40 :: expected=0 actual=0
+PASS [AM-03] cancel allowed after void :: expected="ok" actual="ok"
+PASS [AM-03] stock restored to 100 :: expected=100 actual=100
+PASS [AM-03] AR outstanding 0 after cancel :: expected=0 actual=0
+PASS [AM-03] cancel with unlinked receipt allowed :: expected="ok" actual="ok"
+PASS [AM-03] unlinked 100 becomes customer credit surplus 100 :: expected=100 actual=100
+PASS [AM-03] statement still lists the 100 receipt :: expected=100 actual=100
+PASS [CALC-6] cash +90 after cash invoice :: expected=90 actual=90
+PASS [CALC-6] AR 0 for cash invoice :: expected=0 actual=0
+PASS [CALC-6] cash back to start after cancel :: expected=0 actual=0
+PASS [CALC-6] stock back to 100 :: expected=100 actual=100
+PASS [CALC-6] AR 0 after cancel :: expected=0 actual=0
+PASS [CALC-6] second cancel is no-op (cash unchanged) :: expected=0 actual=0
+PASS [CALC-8] return credit = 70/3 = 23.33 :: expected=23.33 actual=23.33
+PASS [CALC-8] AR outstanding 151-23.333=127.67 :: expected=127.67 actual=127.66666666666667
+PASS [CALC-8] receipt outstanding on invoice 127.67 :: expected=127.67 actual=127.66666666666667
+PASS [CALC-8] stock A 98 :: expected=98 actual=98
+PASS [CALC-9] cash unchanged (no refund; CD-05 open) = +100 :: expected=100 actual=100
+PASS [CALC-9] customer credit surplus 25 :: expected=25 actual=25
+FAIL [AM-34] post EGP cash invoice w/o EGP cashbox: specific error :: expected="throw:settlement-funding-missing" actual="throw:currency-mismatch"
+FAIL [AM-34] no orphan draft receipt left behind :: expected=0 actual=1
+FAIL [AM-34] orphan statuses :: expected=[] actual=["RCT-0001:draft:EGP:cb-main"]
+PASS [AM-34] invoice back to draft, stock 100 :: expected=["draft",100] actual=["draft",100]
+FAIL [AM-59] stored total rounded to 0.3 (exact) :: expected="0.3" actual="0.30000000000000004"
+FAIL [AM-59] settlement receipt amount exact 0.3 :: expected="0.3" actual="0.30000000000000004"
+FAIL [AM-16] credit invoice 1 day old is NOT overdue (needs due date / terms) :: expected="not_due" actual="d1_30"
+FAIL [AM-16] aging total equals balance (150) :: expected=150 actual=100
+PASS [AM-16] balance value :: expected=150 actual=150
+FAIL [AM-61] payment voucher to a customer refused by store :: expected="throw:*" actual="throw:unsupported-party"
+PASS [AM-61] cash after (1000 if refused) :: expected=1000 actual=1000
+PASS [AM-61] customer AR effect of the 200 (statement credit/debit lines) :: expected=0 actual=0
+
+SUMMARY: 49/58 pass, 9 fail

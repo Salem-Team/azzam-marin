@@ -9,10 +9,17 @@
 import { useSyncExternalStore } from "react";
 
 import {
+  getBrowserLocalStorage,
+  isStorageKeyWriteBlocked,
+  quarantineStoredPayload,
+} from "@/lib/browser-entity-store";
+
+import {
   activityTimestampIso,
   currentActivityActor,
 } from "@/lib/activity-actor";
 import type { SupplierDocumentCategory, SupplierStatus } from "@/types/supplier";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 export type SupplierAuditAction =
   | "supplier.create"
@@ -64,6 +71,7 @@ const snapshotCache = new Map<
   { rev: number; events: SupplierAuditEvent[] }
 >();
 const EMPTY_AUDIT: SupplierAuditEvent[] = [];
+const ALL_SUPPLIERS = "\u0000all";
 
 function emit() {
   revision += 1;
@@ -81,30 +89,32 @@ function subscribe(listener: Listener) {
 function getAuditSnapshot(supplierId: string): SupplierAuditEvent[] {
   const hit = snapshotCache.get(supplierId);
   if (hit && hit.rev === revision) return hit.events;
-  const events = listSupplierAudit(supplierId);
+  const events = supplierId === ALL_SUPPLIERS ? listSupplierAudit() : listSupplierAudit(supplierId);
   snapshotCache.set(supplierId, { rev: revision, events });
   return events;
 }
 
 function getLocalStorage(): Storage | null {
-  try {
-    if (typeof globalThis === "undefined") return null;
-    return (globalThis as { localStorage?: Storage }).localStorage ?? null;
-  } catch {
-    return null;
-  }
+  // Workspace-aware accessor (real vs demo) — see storage-workspace.ts.
+  return getBrowserLocalStorage();
 }
 
 function loadAll(): SupplierAuditEvent[] {
   const storage = getLocalStorage();
   if (!storage) return [];
+  let raw: string | null = null;
   try {
-    const raw = storage.getItem(SUPPLIER_AUDIT_KEY);
+    raw = storage.getItem(SUPPLIER_AUDIT_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Payload;
-    if (parsed?.version !== 1 || !Array.isArray(parsed.events)) return [];
+    if (parsed?.version !== 1 || !Array.isArray(parsed.events)) {
+      // Keep the original before the next save overwrites it (AM-09).
+      quarantineStoredPayload(storage, SUPPLIER_AUDIT_KEY, raw, "unsupported-version");
+      return [];
+    }
     return parsed.events;
   } catch {
+    if (raw) quarantineStoredPayload(storage, SUPPLIER_AUDIT_KEY, raw, "unparseable");
     return [];
   }
 }
@@ -112,6 +122,7 @@ function loadAll(): SupplierAuditEvent[] {
 function saveAll(events: SupplierAuditEvent[]): void {
   const storage = getLocalStorage();
   if (!storage) return;
+  if (isStorageKeyWriteBlocked(SUPPLIER_AUDIT_KEY)) return;
   try {
     const payload: Payload = {
       version: 1,
@@ -167,7 +178,19 @@ export function useSupplierAudit(supplierId: string): SupplierAuditEvent[] {
   );
 }
 
+/** Reactive audit list across every supplier (company audit log). */
+export function useAllSupplierAudit(): SupplierAuditEvent[] {
+  return useSyncExternalStore(
+    subscribe,
+    () => getAuditSnapshot(ALL_SUPPLIERS),
+    () => EMPTY_AUDIT,
+  );
+}
+
 export function __resetSupplierAuditForTests(): void {
   getLocalStorage()?.removeItem(SUPPLIER_AUDIT_KEY);
   emit();
 }
+
+// AM-52: audit is read from storage on demand; listeners just re-read.
+registerStorageReloader(SUPPLIER_AUDIT_KEY, emit);

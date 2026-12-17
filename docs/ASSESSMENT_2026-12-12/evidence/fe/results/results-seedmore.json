@@ -1,0 +1,52 @@
+{
+ "voucher": "ERR TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[role=dialog]:visible').last().locator('[aria-label=\"Amount\"]').first()\n",
+ "quotation": {
+  "c": "Alexandria Marine Services\nCUS-ALEX",
+  "it": "Marine Battery 12V\nITM-0002",
+  "url": "http://localhost:3499/quotations/qt-0001",
+  "links": 2,
+  "d0": "BUTTON||| ;; BUTTON|Customer|listbox|— ;; INPUT||| ;; BUTTON|||USD ;; BUTTON|||EGP ;; INPUT||| ;; BUTTON|||7 days ;; BUTTON|||15 days ;; BUTTON|||30 days ;; BUTTON|Item|listbox|Item ;; BUTTON|Scan with camera|| ;; INPUT|Qty|| ;; INPUT|Unit price|| ;; INPUT|Discount|| ;; BUTTON|Remove|| ;; BUTTON|||Add item ;; TEXTAREA|||Delivery, payment te ;; BUTTON|||Cancel ;; BUTTON|||Save draft"
+ },
+ "transfer": {
+  "f": "nf",
+  "t": "nt",
+  "it": "Marine Battery 12V\nITM-0002",
+  "links": 0,
+  "d0": "BUTTON||| ;; BUTTON|From warehouse *|listbox|— ;; BUTTON|Swap|| ;; BUTTON|To warehouse *|listbox|— ;; BUTTON|Item|listbox|Item ;; BUTTON|Scan with camera|| ;; INPUT|Qty||Qty ;; BUTTON|Remove line|| ;; BUTTON|||Add item ;; TEXTAREA|Reason||Rebalance, customer  ;; BUTTON|||Cancel ;; BUTTON|||Post transfer"
+ },
+ "return": "ERR TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[role=dialog]:visible').last().getByRole('button', { name: 'Choose a posted invoice' })\n",
+ "fiscal": {
+  "links": 5,
+  "d0": "BUTTON||| ;; BUTTON|||Jan – Dec ;; BUTTON|||Jul – Jun ;; BUTTON|||Apr – Mar ;; INPUT||| ;; INPUT||| ;; INPUT||| ;; INPUT||| ;; BUTTON|||Use ;; INPUT|||FY2026 ;; BUTTON|||Cancel ;; BUTTON|||Create fiscal year"
+ },
+ "stocktake": {
+  "w": "New spare parts\nWH-NEW",
+  "url": "http://localhost:3499/stocktaking",
+  "links": 0,
+  "d0": "BUTTON||| ;; BUTTON|||Periodic/Planned cou ;; BUTTON|||Surprise/Unannounced ;; BUTTON|Warehouse|listbox|Main warehouse/WH-MA ;; BUTTON|Add warehouse|| ;; BUTTON|||All ledger-backed it ;; BUTTON|||Selected items/Items ;; BUTTON|Category|listbox|All categories ;; BUTTON|Manufacturer|listbox|All manufacturers ;; TEXTAREA|Notes||Team, section, reaso ;; BUTTON|||Cancel ;; BUTTON|||Create session"
+ },
+ "approval-rules": {
+  "links": [
+   "/approvals/rules/apr-0001",
+   "/approvals/rules/apr-0002",
+   "/approvals/rules/apr-0003"
+  ]
+ },
+ "partner": "ERR TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[role=dialog]:visible').last().locator('input:not([type=checkbox]):not([type=date]):not([type=file])').first()\n",
+ "bulk": {
+  "url": "http://localhost:3499/bulk-price-updates",
+  "links": 0,
+  "d0": "BUTTON||| ;; BUTTON|||Price list ;; BUTTON|||Scope ;; BUTTON|||Change ;; BUTTON|||Exclusions ;; BUTTON|||Preview ;; BUTTON|||USD/PL-RETAIL/Retail ;; BUTTON|||EGP/PL-EGP/Local EGP ;; BUTTON|||Cancel ;; BUTTON|||Next"
+ },
+ "fx-reprice": {
+  "links": []
+ },
+ "audit": {
+  "links": [
+   "/audit-log/act-0006",
+   "/audit-log/act-0005",
+   "/audit-log/act-0004"
+  ],
+  "rows": 6
+ }
+}

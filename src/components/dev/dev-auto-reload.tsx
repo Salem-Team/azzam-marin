@@ -56,6 +56,11 @@ export function DevAutoReload() {
         const res = await fetch(`/dev-build.json?_=${Date.now()}`, {
           cache: "no-store",
         });
+        // No file on the first poll: no live server here (e.g. the offline install), so stop.
+        if (res.status === 404 && !armed.current) {
+          window.clearInterval(id);
+          return;
+        }
         if (!res.ok || cancelled) return;
         const data = (await res.json()) as { t?: string | number };
         const stamp = String(data.t ?? "");
@@ -81,8 +86,8 @@ export function DevAutoReload() {
       }
     };
 
-    void tick();
     const id = window.setInterval(() => void tick(), 2000);
+    void tick();
     return () => {
       cancelled = true;
       window.clearInterval(id);

@@ -1,0 +1,305 @@
+{
+ "loading": {
+  "/dashboard": {
+   "early": {
+    "text": "AZZAM MARINE Marine Spare Parts • Global Trade السيولة المتاحة 0 ج.م إجمالي المبيعات 0 ج.م قيمة المخزون 0 ج.م صافي الربح 0 ج.م شحنات واردة 0 نواقص المخزون 0 توز",
+    "skel": 0,
+    "dir": "rtl",
+    "lang": "ar"
+   },
+   "shot": "shots/load-ar_dashboard-early.png",
+   "lateText": "AZZAM MARINE Marine Spare Parts • Global Trade السيولة المتاحة 5,850,000 ج.م أرصدة الصناديق والبنوك "
+  },
+  "/items": {
+   "early": {
+    "text": "الأصناف بيانات الأصناف · التسعير · حدود المخزون استيراد تصدير إضافة صنف جديد إجمالي الأصناف 0 نشط: 0 تحت الحد الأدنى 0 نفد المخزون: 0 قيمة المخزون (تكلفة) USD 0",
+    "skel": 0,
+    "dir": "rtl",
+    "lang": "ar"
+   },
+   "shot": "shots/load-ar_items-early.png",
+   "lateText": "الأصناف بيانات الأصناف · التسعير · حدود المخزون استيراد تصدير إضافة صنف جديد إجمالي الأصناف 19 نشط: "
+  },
+  "/sales-invoices": {
+   "early": {
+    "text": "فواتير البيع نقدي · آجل · تحويل بنكي استيراد تصدير فاتورة جديدة صافي المبيعات USD 0 بعد الخصومات والمرتجعات الفواتير المرحّلة 0 المتوسط: USD 0 المحصّل USD 0 مقب",
+    "skel": 0,
+    "dir": "rtl",
+    "lang": "ar"
+   },
+   "shot": "shots/load-ar_sales-invoices-early.png",
+   "lateText": "فواتير البيع نقدي · آجل · تحويل بنكي سجل العمليات 1 استيراد تصدير فاتورة جديدة صافي المبيعات USD 46,"
+  },
+  "/suppliers": {
+   "early": {
+    "text": "الموردون المشتريات · المستحقات · المدفوعات استيراد إضافة مورد الموردون 0 / 0 0 وردوا خلال الفترة المشتريات USD 0 0 فاتورة مرحّلة المدفوعات USD 0 نسبة السداد الم",
+    "skel": 0,
+    "dir": "rtl",
+    "lang": "ar"
+   },
+   "shot": "shots/load-ar_suppliers-early.png",
+   "lateText": "الموردون المشتريات · المستحقات · المدفوعات استيراد إضافة مورد الموردون 18 / 22 1 وردوا خلال الفترة ا"
+  },
+  "/purchase-invoices": {
+   "early": {
+    "text": "فواتير الشراء المشتريات · الاستلام · ذمم الموردين استيراد تصدير فاتورة جديدة المشتريات 0 ج.م الفواتير المرحّلة · 0 مستحقات الموردين 0 ج.م الرصيد المفتوح اليوم م",
+    "skel": 0,
+    "dir": "rtl",
+    "lang": "ar"
+   },
+   "shot": "shots/load-ar_purchase-invoices-early.png",
+   "lateText": "فواتير الشراء المشتريات · الاستلام · ذمم الموردين استيراد تصدير فاتورة جديدة المشتريات 2,396 ج.م الف"
+  },
+  "/reports/financial": {
+   "early": {
+    "text": "التقارير المالية USD EGP تصدير رصيد الصناديق USD 0 0 حسابات أرصدة البنوك USD 0 0 حسابات صافي التدفق النقدي USD 0 داخل − خارج بدون التحويلات ذمم العملاء USD 0 0 ",
+    "skel": 0,
+    "dir": "rtl",
+    "lang": "ar"
+   },
+   "shot": "shots/load-ar_reports_financial-early.png",
+   "lateText": "التقارير المالية 1 يناير 2026 – 31 ديسمبر 2026 USD EGP جديد تصدير رصيد الصناديق USD 50,000 1 حسابات "
+  }
+ },
+ "missing-id": {
+  "/items/ITM-NOPE": {
+   "status": 200,
+   "text": "الصنف غير موجود العودة إلى قائمة الأصناف",
+   "back": 1
+  },
+  "/suppliers/sup-nope": {
+   "status": 200,
+   "text": "المورد غير موجود sup-nope الموردون",
+   "back": 1
+  },
+  "/customers/cus-nope": {
+   "status": 200,
+   "text": "العميل غير موجود. العملاء",
+   "back": 1
+  },
+  "/import-shipments/ish-nope": {
+   "status": 200,
+   "text": "الشحنة غير موجودة. الشحنات",
+   "back": 1
+  },
+  "/quotations/qt-nope": {
+   "status": 200,
+   "text": "عرض السعر غير موجود عرض السعر هذا غير موجود في هذا المتصفح. ربما أُنشئ على جهاز آخر. qt-no",
+   "back": 1
+  },
+  "/sales-returns/sr-nope": {
+   "status": 200,
+   "text": "المرتجع غير موجود هذا المرتجع غير موجود في هذا المتصفح. ربما أُنشئ على جهاز آخر. sr-nope م",
+   "back": 1
+  },
+  "/purchase-invoices/pi-nope": {
+   "status": 200,
+   "text": "فاتورة الشراء غير موجودة فواتير الشراء",
+   "back": 1
+  },
+  "/warehouses/wh-nope": {
+   "status": 200,
+   "text": "المخزن غير موجود. ربما تم حذفه. المخازن",
+   "back": 1
+  },
+  "/marine-engines/eng-nope": {
+   "status": 200,
+   "text": "المحرك غير موجود. المحركات البحرية",
+   "back": 1
+  },
+  "/stock-transfers/x-nope": {
+   "status": 200,
+   "text": "التحويل غير موجود هذا التحويل غير موجود في سجل المخزون على هذا الجهاز. x-nope تحويلات المخ",
+   "back": 1
+  }
+ },
+ "corrupt-key": {
+  "/sales-invoices": {
+   "rows": 0,
+   "banner": null,
+   "errorBoundary": false,
+   "errs": [],
+   "head": "فواتير البيع نقدي · آجل · تحويل بنكي سجل العمليات 1 استيراد تصدير فاتورة جديدة صافي المبيعات USD 0 بعد الخصومات والمرتجع",
+   "backupUnreadable": "بيانات غير مقروءة\n\n1"
+  },
+  "/items": {
+   "rows": 10,
+   "banner": null,
+   "errorBoundary": false,
+   "errs": [],
+   "head": "الأصناف بيانات الأصناف · التسعير · حدود المخزون استيراد تصدير إضافة صنف جديد إجمالي الأصناف 19 نشط: 17 تحت الحد الأدنى 6",
+   "backupUnreadable": "بيانات غير مقروءة\n\n1"
+  },
+  "/suppliers": {
+   "rows": 10,
+   "banner": null,
+   "errorBoundary": false,
+   "errs": [],
+   "head": "الموردون المشتريات · المستحقات · المدفوعات استيراد إضافة مورد الموردون 18 / 22 1 وردوا خلال الفترة المشتريات USD 49 1 فا",
+   "backupUnreadable": "بيانات غير مقروءة\n\n1"
+  },
+  "/customers": {
+   "rows": 2,
+   "banner": null,
+   "errorBoundary": false,
+   "errs": [],
+   "head": "العملاء الحسابات · المبيعات · التحصيل استيراد إضافة عميل العملاء 2 / 2 +0 جديد في الفترة صافي المبيعات USD 46,777 36 فات",
+   "backupUnreadable": "بيانات غير مقروءة\n\n1"
+  },
+  "/import-shipments": {
+   "rows": 0,
+   "banner": null,
+   "errorBoundary": false,
+   "errs": [],
+   "head": "شحنات الاستيراد الحاويات · التتبع · الجمارك · الاستلام استيراد تصدير شحنة جديدة الشحنات 0 النشطة: 0 في الطريق 0 وحدات في",
+   "backupUnreadable": "بيانات غير مقروءة\n\n1"
+  }
+ },
+ "quota": {
+  "filled": 51,
+  "toasts": [
+   "تعذّر الحفظ. حاول مرة أخرى."
+  ],
+  "dialogStill": 1,
+  "pageErrors": [],
+  "persistedAfterReload": false
+ },
+ "validation": {
+  "siItem": "زيت محرك بحري 15W-40 / ITM-0001",
+  "negQtyValue": "-3",
+  "negQty": {
+   "saveDisabled": true,
+   "msgs": [
+    "الكميات والأسعار أكبر من صفر"
+   ]
+  },
+  "discGtLine": {
+   "saveDisabled": false,
+   "msgs": [
+    "الخصم",
+    "الإجمالي قبل الخصم"
+   ],
+   "afterSave": {
+    "dialog": 1,
+    "toasts": [
+     "يجب أن يكون الخصم بين صفر وقيمة السطر.",
+     "يجب أن يكون الخصم بين صفر وقيمة السطر."
+    ],
+    "url": "/sales-invoices"
+   }
+  },
+  "fxNegative": {
+   "dialogStill": 1,
+   "msgs": [
+    "مقارنة بالسعر المعتمد الحالي",
+    "السعر المعتمد",
+    "حفظ السعر"
+   ],
+   "value": "-5"
+  },
+  "fxFutureDate": {
+   "dialogStill": 0,
+   "text": "",
+   "toasts": []
+  },
+  "dupCustomerCode": {
+   "dialogStill": 1,
+   "msgs": [
+    "كود العميل مستخدم بالفعل."
+   ],
+   "toasts": [
+    "كود العميل مستخدم بالفعل."
+   ]
+  },
+  "adjWh": "مخزن قطع الغيار الجديدة / WH-NEW",
+  "adjItem": "بطارية بحرية 12 فولت / ITM-0002",
+  "issueOverStock": {
+   "dialogStill": 1,
+   "msgs": [
+    "المتاح في المخزن",
+    "الرصيد غير كافٍ: المتاح 0 فقط في هذا المخزن."
+   ],
+   "toasts": [
+    "الرصيد غير كافٍ: المتاح 0 فقط في هذا المخزن."
+   ]
+  }
+ },
+ "disabled-reason": {
+  "list": [
+   {
+    "route": "/sales-invoices",
+    "disabled": [
+     {
+      "label": "حذف الصنف",
+      "title": null,
+      "describedby": null
+     },
+     {
+      "label": "حفظ كمسودة",
+      "title": null,
+      "describedby": null
+     }
+    ]
+   },
+   {
+    "route": "/receipts-payments",
+    "disabled": [
+     {
+      "label": "حفظ",
+      "title": null,
+      "describedby": null
+     }
+    ]
+   },
+   {
+    "route": "/import-costs",
+    "disabled": [
+     {
+      "label": "حذف المصروف",
+      "title": null,
+      "describedby": null
+     },
+     {
+      "label": "حفظ المسودة",
+      "title": null,
+      "describedby": null
+     },
+     {
+      "label": "حفظ وإرسال للمراجعة",
+      "title": null,
+      "describedby": null
+     }
+    ]
+   },
+   {
+    "route": "/purchase-invoices",
+    "disabled": []
+   },
+   {
+    "route": "/quotations",
+    "disabled": [
+     {
+      "label": "تصدير",
+      "title": null,
+      "describedby": null
+     }
+    ]
+   },
+   {
+    "route": "/stock-transfers",
+    "disabled": [
+     {
+      "label": "تبديل",
+      "title": "تبديل",
+      "describedby": null
+     },
+     {
+      "label": "حذف البند",
+      "title": "حذف البند",
+      "describedby": null
+     }
+    ]
+   }
+  ]
+ }
+}

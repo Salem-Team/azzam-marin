@@ -1,5 +1,5 @@
-import { ContainersSummaryWorkspace } from "@/components/reports/containers-summary-workspace";
+import { ContainersOverview } from "@/components/import-shipments/containers-overview";
 
 export default function Page() {
-  return <ContainersSummaryWorkspace />;
+  return <ContainersOverview />;
 }

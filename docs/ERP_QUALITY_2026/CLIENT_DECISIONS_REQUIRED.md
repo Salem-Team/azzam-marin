@@ -1,0 +1,16 @@
+# Client Decisions Required
+
+Each decision below blocks work that this audit will **not** do on its own judgment. The full list of 28 open `DEC-TA2-*` decisions is in `requirements/ANNEX_02_REQUIREMENTS.md` §1, and the 8 open Annex 03 decisions are in `requirements/ANNEX_03_REQUIREMENTS.md` §E. The decisions here are the ones the audit hit directly.
+
+| ID | Question | Options | Current behaviour (interim) | What it blocks |
+|---|---|---|---|---|
+| CDR-01 | **Supplier purchase returns: in scope or not?** Annex 03 Module 02 (TA3-PRT) formalizes them and says it supersedes `CR-PURCHASE-RETURN-01`. The older remediation register, `PURCHASE_RETURN_INVENTORY_INTEGRATION_REPORT.md` ("OUT_OF_ANNEX") and about 10 QA docs call them out of scope. The CR capped returns by **goods received**; Annex 03 caps them by **quantity invoiced** | (a) Approve CR-ANNEX-03 Module 02 as written, with the invoice-quantity cap. (b) Approve it with the goods-received cap. (c) Keep returns out of scope | `/purchase-returns` exists (the other developer's work, frontend-authorized on 2026-12-12). It uses the invoiced-quantity cap and unapproved `DEC-TA3-PRT-*` defaults | Any further purchase-return work in this audit. The old docs that expect a 404 can't be retired until this is decided |
+| CDR-02 | **Partners' ownership default.** `ANNEX_02_DECISION_REGISTER.md` says "manual schedule"; traceability and the code say `capital_pro_rata` | Pick one interim default (the final rule is `DEC-TA2-PIC-OWN`) | The code uses `capital_pro_rata` | Partner percentages and profit distribution |
+| CDR-03 | **Posting into a closed fiscal year** (EQ-03). Today nothing warns or blocks | (a) Soft warning only, the register's interim default. (b) Hard block. (c) Adjustment documents only | Silent | Close integrity for every posting document (`DEC-TA2-FY-CLOSE`) |
+| CDR-04 | **Cost basis** for profit and inventory value | Last landed cost, weighted average, FIFO, or specific identification | Profit uses landed cost; valuation uses catalog cost (D5) | AM-33, D5, every profit and valuation report (`DEC-TA2-COST-01`) |
+| CDR-05 | **Which approval keeps after an amount change?** If an approved purchase invoice is lowered, does the approval still stand? | Keep it if lower / always re-approve | Re-approve on any change in amount or currency (D12/D13) | REM-CD-06, `DEC-TA2-APW-OPS` |
+| CDR-06 | **Unlinked overpayment from a customer or supplier** | Refuse / keep as an advance | A linked payment is capped at the FIFO remainder. An unlinked overpayment is accepted | AM-15 (CD-03) |
+| CDR-07 | **Aging buckets**: by due date or by invoice date? | Due date / invoice date | Totals reconcile; bucketing still uses the old rule | AM-16 (CD-04) |
+| CDR-08 | **CR-PI-03 vs Annex 01 §6.1.** CR-PI-03 hides the purchase order as a user-facing document, but §6.1 requires one | Sign off on CR-PI-03, or restore the PO screen | The PO is merged into the purchase invoice | §6.1 acceptance |
+
+Not decisions, but approvals the audit is waiting on: `CR-ANNEX-02`, `CR-ANNEX-03` (commercial adoption) and `CR-AUTH-01` (server sign-in and permissions). Until they are approved, frontend role checks are not security, and every actor stamp is the demo user.

@@ -78,7 +78,7 @@ function emptyForm(): PurchaseOrderFormValues {
     supplierId: "",
     orderDate: todayIsoDate(),
     expectedDeliveryDate: "",
-    currency: "USD",
+    currency: "EGP",
     notes: "",
     warehouseId: "",
     cashboxId: "",
@@ -746,6 +746,7 @@ export function PurchaseOrderCreateDialog({
                         value={line.itemId}
                         onChange={(id) => pickItemForLine(index, id)}
                         options={itemOptionsForLine(line.itemId)}
+                        scannable
                         placeholder={to(locale, "po.itemSelectPlaceholder")}
                         searchPlaceholder={to(locale, "po.itemSearchPlaceholder")}
                         emptyLabel={to(locale, "po.itemEmpty")}

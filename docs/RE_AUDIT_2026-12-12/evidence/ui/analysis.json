@@ -1,0 +1,523 @@
+{
+ "clean": [
+  [
+   "demo",
+   "/"
+  ],
+  [
+   "demo",
+   "/alerts"
+  ],
+  [
+   "demo",
+   "/approvals"
+  ],
+  [
+   "demo",
+   "/audit-log"
+  ],
+  [
+   "demo",
+   "/automatic-repricing"
+  ],
+  [
+   "demo",
+   "/bank-accounts"
+  ],
+  [
+   "demo",
+   "/bank-accounts/bank-usd"
+  ],
+  [
+   "demo",
+   "/bulk-price-updates"
+  ],
+  [
+   "demo",
+   "/cashboxes"
+  ],
+  [
+   "demo",
+   "/cashboxes/cb-main"
+  ],
+  [
+   "demo",
+   "/customer-balances"
+  ],
+  [
+   "demo",
+   "/customers"
+  ],
+  [
+   "demo",
+   "/customers/cus-alexandria-marine"
+  ],
+  [
+   "demo",
+   "/dashboard"
+  ],
+  [
+   "demo",
+   "/finance"
+  ],
+  [
+   "demo",
+   "/fiscal-years"
+  ],
+  [
+   "demo",
+   "/goods-receipts"
+  ],
+  [
+   "demo",
+   "/import-costs"
+  ],
+  [
+   "demo",
+   "/import-shipments"
+  ],
+  [
+   "demo",
+   "/marine-engines/eng-003"
+  ],
+  [
+   "demo",
+   "/partners"
+  ],
+  [
+   "demo",
+   "/price-history"
+  ],
+  [
+   "demo",
+   "/price-lists"
+  ],
+  [
+   "demo",
+   "/purchase-invoices"
+  ],
+  [
+   "demo",
+   "/quotations"
+  ],
+  [
+   "demo",
+   "/receipts-payments"
+  ],
+  [
+   "demo",
+   "/reports/financial/ap-aging"
+  ],
+  [
+   "demo",
+   "/reports/financial/ar-aging"
+  ],
+  [
+   "demo",
+   "/reports/financial/bank-movement"
+  ],
+  [
+   "demo",
+   "/reports/financial/cash-flow"
+  ],
+  [
+   "demo",
+   "/reports/financial/cash-movement"
+  ],
+  [
+   "demo",
+   "/reports/financial/customer-statements"
+  ],
+  [
+   "demo",
+   "/reports/financial/customer-statements/cus-alexandria-marine"
+  ],
+  [
+   "demo",
+   "/reports/financial/supplier-statements"
+  ],
+  [
+   "demo",
+   "/reports/inventory"
+  ],
+  [
+   "demo",
+   "/reports/profit"
+  ],
+  [
+   "demo",
+   "/reports/profitability-dashboard"
+  ],
+  [
+   "demo",
+   "/reports/sales"
+  ],
+  [
+   "demo",
+   "/sales-invoices"
+  ],
+  [
+   "demo",
+   "/sales-invoices/si-ref-001"
+  ],
+  [
+   "demo",
+   "/sales-returns"
+  ],
+  [
+   "demo",
+   "/settings/backup"
+  ],
+  [
+   "demo",
+   "/settings/company"
+  ],
+  [
+   "demo",
+   "/settings/cost-visibility"
+  ],
+  [
+   "demo",
+   "/settings/document-numbering"
+  ],
+  [
+   "demo",
+   "/settings/hardware"
+  ],
+  [
+   "demo",
+   "/settings/languages"
+  ],
+  [
+   "demo",
+   "/spare-parts"
+  ],
+  [
+   "demo",
+   "/stock-adjustments"
+  ],
+  [
+   "demo",
+   "/stock-movements"
+  ],
+  [
+   "demo",
+   "/stock-transfers"
+  ],
+  [
+   "demo",
+   "/stocktaking"
+  ],
+  [
+   "demo",
+   "/supplier-balances"
+  ],
+  [
+   "demo",
+   "/supplier-purchase-prices"
+  ],
+  [
+   "demo",
+   "/suppliers"
+  ],
+  [
+   "demo",
+   "/suppliers/sup-alexandria"
+  ],
+  [
+   "real",
+   "/"
+  ],
+  [
+   "real",
+   "/alerts"
+  ],
+  [
+   "real",
+   "/approvals"
+  ],
+  [
+   "real",
+   "/audit-log"
+  ],
+  [
+   "real",
+   "/automatic-repricing"
+  ],
+  [
+   "real",
+   "/bank-accounts"
+  ],
+  [
+   "real",
+   "/bulk-price-updates"
+  ],
+  [
+   "real",
+   "/cashboxes"
+  ],
+  [
+   "real",
+   "/containers"
+  ],
+  [
+   "real",
+   "/cross-reference"
+  ],
+  [
+   "real",
+   "/customer-balances"
+  ],
+  [
+   "real",
+   "/customers"
+  ],
+  [
+   "real",
+   "/dashboard"
+  ],
+  [
+   "real",
+   "/finance"
+  ],
+  [
+   "real",
+   "/fiscal-years"
+  ],
+  [
+   "real",
+   "/goods-receipts"
+  ],
+  [
+   "real",
+   "/import-costs"
+  ],
+  [
+   "real",
+   "/import-shipments"
+  ],
+  [
+   "real",
+   "/low-stock"
+  ],
+  [
+   "real",
+   "/partners"
+  ],
+  [
+   "real",
+   "/price-history"
+  ],
+  [
+   "real",
+   "/price-lists"
+  ],
+  [
+   "real",
+   "/purchase-invoices"
+  ],
+  [
+   "real",
+   "/purchase-orders"
+  ],
+  [
+   "real",
+   "/quotations"
+  ],
+  [
+   "real",
+   "/receipts-payments"
+  ],
+  [
+   "real",
+   "/reports/financial"
+  ],
+  [
+   "real",
+   "/reports/financial/ap-aging"
+  ],
+  [
+   "real",
+   "/reports/financial/ar-aging"
+  ],
+  [
+   "real",
+   "/reports/financial/bank-movement"
+  ],
+  [
+   "real",
+   "/reports/financial/cash-flow"
+  ],
+  [
+   "real",
+   "/reports/financial/cash-movement"
+  ],
+  [
+   "real",
+   "/reports/financial/customer-statements"
+  ],
+  [
+   "real",
+   "/reports/financial/supplier-statements"
+  ],
+  [
+   "real",
+   "/reports/inventory"
+  ],
+  [
+   "real",
+   "/reports/profit"
+  ],
+  [
+   "real",
+   "/reports/profitability-dashboard"
+  ],
+  [
+   "real",
+   "/reports/purchasing-import"
+  ],
+  [
+   "real",
+   "/reports/sales"
+  ],
+  [
+   "real",
+   "/sales-invoices"
+  ],
+  [
+   "real",
+   "/sales-returns"
+  ],
+  [
+   "real",
+   "/settings/backup"
+  ],
+  [
+   "real",
+   "/settings/company"
+  ],
+  [
+   "real",
+   "/settings/cost-visibility"
+  ],
+  [
+   "real",
+   "/settings/document-numbering"
+  ],
+  [
+   "real",
+   "/settings/hardware"
+  ],
+  [
+   "real",
+   "/settings/languages"
+  ],
+  [
+   "real",
+   "/spare-parts"
+  ],
+  [
+   "real",
+   "/stock-adjustments"
+  ],
+  [
+   "real",
+   "/stock-movements"
+  ],
+  [
+   "real",
+   "/stock-transfers"
+  ],
+  [
+   "real",
+   "/stocktaking"
+  ],
+  [
+   "real",
+   "/supplier-balances"
+  ],
+  [
+   "real",
+   "/supplier-purchase-prices"
+  ],
+  [
+   "real",
+   "/suppliers"
+  ],
+  [
+   "real",
+   "/warehouses"
+  ]
+ ],
+ "dirty": {
+  "demo|/containers": {
+   "consoleErr": 14
+  },
+  "demo|/cross-reference": {
+   "consoleErr": 14
+  },
+  "demo|/exchange-rates": {
+   "latinInAR": 7
+  },
+  "demo|/import-shipments/ish-ref-011": {
+   "consoleErr": 4,
+   "latinInAR": 2
+  },
+  "demo|/items": {
+   "truncNum": 4,
+   "latinInAR": 7
+  },
+  "demo|/items/ITM-CAT-FF": {
+   "latinInAR": 2
+  },
+  "demo|/low-stock": {
+   "consoleErr": 14
+  },
+  "demo|/marine-engines": {
+   "latinInAR": 7
+  },
+  "demo|/products": {
+   "truncNum": 4,
+   "latinInAR": 7
+  },
+  "demo|/purchase-orders": {
+   "truncNum": 4
+  },
+  "demo|/reports/financial": {
+   "truncNum": 3
+  },
+  "demo|/reports/purchasing-import": {
+   "consoleErr": 14
+  },
+  "demo|/settings/users": {
+   "latinInAR": 7
+  },
+  "demo|/spare-parts/sp-006": {
+   "latinInAR": 2
+  },
+  "demo|/warehouses": {
+   "consoleErr": 14,
+   "latinInAR": 7
+  },
+  "demo|/warehouses/wh-main": {
+   "latinInAR": 2
+  },
+  "real|/exchange-rates": {
+   "latinInAR": 1
+  },
+  "real|/items": {
+   "truncNum": 1,
+   "latinInAR": 1
+  },
+  "real|/marine-engines": {
+   "latinInAR": 1
+  },
+  "real|/products": {
+   "truncNum": 1,
+   "latinInAR": 1
+  },
+  "real|/settings/users": {
+   "latinInAR": 1
+  }
+ }
+}

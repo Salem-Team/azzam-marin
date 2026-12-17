@@ -1,0 +1,6 @@
+PASS [TA-04-03] compatible spares of e1 = [p1] :: expected=["sp-001"] actual=["sp-001"]
+PASS [TA-04-04] alternatives via e1's compatible spare include p4 :: expected=true actual=true
+PASS [TA-04-05] parts of model 6LY3 = p1 (here) + p2 (sibling S2), not p3 (4JH) :: expected=["sp-001","sp-002"] actual=["sp-001","sp-002"]
+PASS [TA-04-06] engine sales history: 1 line of p1 qty 2 total 20 (cancelled excluded) :: expected=[1,2,20] actual=[1,2,20]
+
+SUMMARY: 4/4 pass, 0 fail

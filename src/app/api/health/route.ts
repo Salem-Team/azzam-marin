@@ -1,10 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 
-/** Frontend-only build — no database health check. */
+import { isLocalDbEnabled, localDbPath } from "@/lib/server/local-db";
+
 export async function GET() {
-  return NextResponse.json({
-    ok: true,
-    mode: "frontend-only",
-    persistence: "browser-localStorage",
-  });
+  await connection();
+  return NextResponse.json(
+    isLocalDbEnabled()
+      ? { ok: true, mode: "on-premise", persistence: "sqlite", db: localDbPath() }
+      : { ok: true, mode: "frontend-only", persistence: "browser-localStorage" },
+  );
 }

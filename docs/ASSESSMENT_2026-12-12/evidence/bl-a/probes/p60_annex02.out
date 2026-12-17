@@ -1,0 +1,8 @@
+INFO [APW] selling_price_change rule threshold :: null
+PASS [TA2-APW (price)] manual +50% price change held for approval :: expected="pending" actual="pending"
+PASS [TA2-APW (price)] price unchanged while pending :: expected=100 actual=100
+FAIL [TA2-APW (SoD)] requester cannot approve own price change :: expected="throw:*" actual="ok"
+FAIL [TA2-APW (price, DEC-TA2-APW-OPS)] bulk +50% subject to same price-change approval :: expected=100 actual=150
+INFO [TA2-CSM] delayed shipments fn returns :: 0
+
+SUMMARY: 2/4 pass, 2 fail

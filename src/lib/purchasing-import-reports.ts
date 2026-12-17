@@ -103,7 +103,7 @@ export function purchasingPoTotalsByCurrency(
     if (!matchesPoOriginFilter(o.origin, originFilter)) continue;
     if (period && !isoDateInRange(o.orderDate, period)) continue;
     if (o.status === "cancelled") continue;
-    const cur = o.currency === "EGP" ? "EGP" : "USD";
+    const cur = o.currency === "USD" ? "USD" : "EGP";
     const prev = map.get(cur) ?? { count: 0, total: 0 };
     map.set(cur, {
       count: prev.count + 1,

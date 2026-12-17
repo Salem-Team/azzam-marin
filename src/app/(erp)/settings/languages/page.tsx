@@ -1,5 +1,5 @@
-import { LanguagesSettingsWorkspace } from "@/components/settings/languages-settings-workspace";
+import { LanguagesHub } from "@/components/settings/languages-hub";
 
 export default function LanguagesSettingsPage() {
-  return <LanguagesSettingsWorkspace />;
+  return <LanguagesHub />;
 }

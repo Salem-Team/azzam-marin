@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 
-import { dryRunAutoReprice } from "@/lib/automatic-repricing-store";
 import {
+  AutoRepriceError,
+  applyAutoReprice,
+  dryRunAutoReprice,
   __resetAutomaticRepricingStoreForTests,
 } from "@/lib/automatic-repricing-store";
 import {
@@ -106,5 +108,76 @@ describe("pricing stores", () => {
     const listAfter = getPriceListById("pl-001");
     const priceAfter = listAfter?.items.find((i) => i.itemId === "item-001")?.price;
     assert.equal(priceAfter, priceBefore);
+  });
+
+  it("converts USD cost before applying an EGP margin", () => {
+    setPriceListItemPrice("pl-002", "item-eng-001", 900_000, "EGP", "2026-01-01", null);
+    __resetAutomaticRepricingStoreForTests([
+      {
+        id: "ar-egp-margin-test",
+        nameEn: "EGP margin test",
+        nameAr: "اختبار هامش الجنيه",
+        priceListId: "pl-002",
+        ruleType: "margin_on_cost",
+        marginPct: 45,
+        currency: "EGP",
+        active: true,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+    ]);
+
+    const line = dryRunAutoReprice("ar-egp-margin-test", {
+      itemIds: ["item-eng-001"],
+    }).find((candidate) => candidate.itemId === "item-eng-001");
+
+    assert.ok(line);
+    assert.equal(line.proposedPrice, 1_301_012.5);
+    assert.match(line.reasonEn, /18,?500.*48\.5 EGP\/USD/);
+  });
+
+  it("refuses EGP margin repricing when USD cost has no effective FX rate", () => {
+    setPriceListItemPrice("pl-002", "item-eng-001", 900_000, "EGP", "2026-01-01", null);
+    __resetAutomaticRepricingStoreForTests([
+      {
+        id: "ar-egp-margin-test",
+        nameEn: "EGP margin test",
+        nameAr: "اختبار هامش الجنيه",
+        priceListId: "pl-002",
+        ruleType: "margin_on_cost",
+        marginPct: 45,
+        currency: "EGP",
+        active: true,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+    ]);
+    __resetExchangeRatesStoreForTests([]);
+    const before = getPriceListById("pl-002")?.items.find(
+      (line) => line.itemId === "item-eng-001",
+    )?.price;
+
+    assert.throws(
+      () =>
+        dryRunAutoReprice("ar-egp-margin-test", {
+          itemIds: ["item-eng-001"],
+        }),
+      (error: unknown) =>
+        error instanceof AutoRepriceError && error.code === "missing-cost-fx",
+    );
+    assert.throws(
+      () =>
+        applyAutoReprice("ar-egp-margin-test", {
+          itemIds: ["item-eng-001"],
+        }),
+      (error: unknown) =>
+        error instanceof AutoRepriceError && error.code === "missing-cost-fx",
+    );
+    assert.equal(
+      getPriceListById("pl-002")?.items.find(
+        (line) => line.itemId === "item-eng-001",
+      )?.price,
+      before,
+    );
   });
 });

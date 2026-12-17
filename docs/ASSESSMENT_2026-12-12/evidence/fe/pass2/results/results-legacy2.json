@@ -1,0 +1,91 @@
+{
+ "/products/CAT-1R0750": {
+  "status": 200,
+  "final": "/spare-parts/sp-006",
+  "head": "Spare parts Caterpillar Fuel Filter PN CAT-1R0750 OEM 1R-0750 SKU ITM-CAT-FF Active Caterpillar · Fuel system "
+ },
+ "/products/ITM-0004": {
+  "status": 200,
+  "final": "/items/ITM-0004",
+  "head": "Items Coolant Fluid Concentrate سائل تبريد مركز ITM-0004 Operating supplies 🇫🇷 Total Active Deactivate Edit "
+ },
+ "/products/NOPE-123": {
+  "status": 200,
+  "final": "/items",
+  "head": "Items Item master · Pricing · Stock thresholds Import Export Add new item Total items 19 Active: 17 Below mini"
+ },
+ "/purchases/pi-0001": {
+  "status": 200,
+  "final": "/purchase-invoices/pi-0001",
+  "head": "Purchase invoices PI-2026-0001 Yanmar Co., Ltd. Posted Supplier ref SUP-INV-P2-001 12 Dec 2026 Export Void Pay"
+ },
+ "/purchases/po-0001": {
+  "status": 200,
+  "final": "/purchase-invoices/po-0001",
+  "head": "Purchase invoice not found Purchase invoices"
+ },
+ "/purchases/nope": {
+  "status": 200,
+  "final": "/purchase-invoices/nope",
+  "head": "Purchase invoice not found Purchase invoices"
+ },
+ "/supplier-payments/rp-0001": {
+  "status": 200,
+  "final": "/receipts-payments?rp=rp-0001",
+  "head": "Receipts & payments Customer collections · Supplier payments · Posting EGP USD Import Export New payment New r"
+ },
+ "/supplier-payments/nope": {
+  "status": 200,
+  "final": "/receipts-payments?rp=nope",
+  "head": "Receipts & payments Customer collections · Supplier payments · Posting EGP USD Import Export New payment New r"
+ },
+ "/reports/inventory/periods/2026-06": {
+  "status": 200,
+  "final": "/reports/inventory/periods/2026-06",
+  "head": "Inventory reports June 2026 Stock movement · Monthly · 1 Jun 2026 — 30 Jun 2026 Warehouse All warehouses Main "
+ },
+ "/reports/inventory/periods/2026-12": {
+  "status": 200,
+  "final": "/reports/inventory/periods/2026-12",
+  "head": "Inventory reports December 2026 Stock movement · Monthly · 1 Dec 2026 — 31 Dec 2026 Warehouse All warehouses M"
+ },
+ "/reports/inventory/periods/garbage": {
+  "status": 200,
+  "final": "/reports/inventory/periods/garbage",
+  "head": "This period is not valid. Inventory reports"
+ },
+ "/reports/purchasing-import/periods/2026-12": {
+  "status": 200,
+  "final": "/reports/purchasing-import/periods/2026-12",
+  "head": "Purchasing reports December 2026 Period purchasing report · Monthly · 1 Dec 2026 — 31 Dec 2026 Warehouse All w"
+ },
+ "/reports/purchasing-import/periods/garbage": {
+  "status": 200,
+  "final": "/reports/purchasing-import/periods/garbage",
+  "head": "Unknown period. Purchasing reports"
+ },
+ "entry:/reports/inventory": [],
+ "entry:/reports/purchasing-import": [
+  "/reports/purchasing-import/periods/2026-12"
+ ],
+ "entry:/price-history": [
+  "/price-history/ph-0001",
+  "/price-history/ph-0002"
+ ],
+ "entry:/containers": [],
+ "entry:/partners": [
+  "/partners/ptr-0001"
+ ],
+ "entry:/approvals": [
+  "/approvals/arq-0001"
+ ],
+ "entry:/goods-receipts": [
+  "/goods-receipts/gr-0001"
+ ],
+ "entry:/import-costs": [
+  "/import-costs/ic-0001"
+ ],
+ "entry:/purchase-orders": [
+  "/purchase-orders/po-0001"
+ ]
+}

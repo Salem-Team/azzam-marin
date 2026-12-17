@@ -1,6 +1,6 @@
 # Project Compliance Rules — AZZAM MARINE ERP
 
-> **Authority:** These rules bind all current and future development to [`TECHNICAL_ANNEX.md`](./TECHNICAL_ANNEX.md) (Annex 01). Additional next-phase scope is defined in [`TECHNICAL_ANNEX_02.md`](./TECHNICAL_ANNEX_02.md) (`TA2-*`) and becomes binding for implementation only after written commercial / client approval.  
+> **Authority:** These rules bind all current and future development to [`TECHNICAL_ANNEX.md`](./TECHNICAL_ANNEX.md) (Annex 01). Additional next-phase scope is defined in [`TECHNICAL_ANNEX_02.md`](./TECHNICAL_ANNEX_02.md) (`TA2-*`), and legacy-parity scope in [`TECHNICAL_ANNEX_03.md`](./TECHNICAL_ANNEX_03.md) (`TA3-*`); both become binding for implementation only after written commercial / client approval.  
 > **Traceability:** Implementation status lives in [`REQUIREMENTS_TRACEABILITY.md`](./REQUIREMENTS_TRACEABILITY.md).  
 > **Full-system audit matrix:** [`TECHNICAL_ANNEX_COMPLIANCE_MATRIX.md`](./TECHNICAL_ANNEX_COMPLIANCE_MATRIX.md).  
 > **Frontend roadmap:** [`FRONTEND_IMPLEMENTATION_ROADMAP.md`](./FRONTEND_IMPLEMENTATION_ROADMAP.md).  
@@ -24,7 +24,7 @@ Determine the module, user workflow, requirements, and expected deliverables aff
 
 ### STEP 2 — Read the relevant annex sections
 
-Consult [`TECHNICAL_ANNEX.md`](./TECHNICAL_ANNEX.md). For next-phase Financial Intelligence / Partners / Fiscal Year / Container depth / Approvals / Attachments work, also consult [`TECHNICAL_ANNEX_02.md`](./TECHNICAL_ANNEX_02.md). Do not rely exclusively on memory, previous prompts, screenshots, or assumptions.
+Consult [`TECHNICAL_ANNEX.md`](./TECHNICAL_ANNEX.md). For next-phase Financial Intelligence / Partners / Fiscal Year / Container depth / Approvals / Attachments work, also consult [`TECHNICAL_ANNEX_02.md`](./TECHNICAL_ANNEX_02.md). For legacy-parity work (Quick Systems gaps), consult [`TECHNICAL_ANNEX_03.md`](./TECHNICAL_ANNEX_03.md). Do not rely exclusively on memory, previous prompts, screenshots, or assumptions.
 
 ### STEP 3 — Inspect the existing implementation
 

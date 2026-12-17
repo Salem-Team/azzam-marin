@@ -1,5 +1,6 @@
-import { PurchaseOrdersDirectory } from "@/components/purchasing/purchase-orders-directory";
+import { redirect } from "next/navigation";
 
+/** CR-PI-03 — purchase orders are handled as purchase invoices. */
 export default function PurchaseOrdersPage() {
-  return <PurchaseOrdersDirectory />;
+  redirect("/purchase-invoices");
 }

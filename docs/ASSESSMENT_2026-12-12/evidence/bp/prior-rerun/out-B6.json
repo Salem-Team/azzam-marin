@@ -1,0 +1,367 @@
+{
+  "name": "B6",
+  "passed": 41,
+  "total": 42,
+  "results": [
+    {
+      "id": "S276",
+      "step": "expected net sales USD-view / EGP-view",
+      "expected": "(info)",
+      "actual": "955 / 47750",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S277",
+      "step": "sales hub: invoiceNet (USD view) = 1335 + 6000/50 = 1455",
+      "expected": 1455,
+      "actual": 1455,
+      "pass": true
+    },
+    {
+      "id": "S278",
+      "step": "sales hub: returns (USD view) = 470 + 1500/50 = 500",
+      "expected": 500,
+      "actual": 500,
+      "pass": true
+    },
+    {
+      "id": "S279",
+      "step": "sales hub: netSales = 955",
+      "expected": 955,
+      "actual": 955,
+      "pass": true
+    },
+    {
+      "id": "S280",
+      "step": "sales hub: COGS 362",
+      "expected": 362,
+      "actual": 362,
+      "pass": true
+    },
+    {
+      "id": "S281",
+      "step": "sales hub: grossProfit 593",
+      "expected": 593,
+      "actual": 593,
+      "pass": true
+    },
+    {
+      "id": "S282",
+      "step": "sales hub EGP view: netSales 47750",
+      "expected": 47750,
+      "actual": 47750,
+      "pass": true
+    },
+    {
+      "id": "S283",
+      "step": "profit hub = sales hub netSales",
+      "expected": 955,
+      "actual": 955,
+      "pass": true
+    },
+    {
+      "id": "S284",
+      "step": "profit hub = sales hub grossProfit",
+      "expected": 593,
+      "actual": 593,
+      "pass": true
+    },
+    {
+      "id": "S285",
+      "step": "legacy profit-reports totals (used by partner dialogs)",
+      "expected": "(info)",
+      "actual": "{\"revenue\":955,\"estimatedCost\":362,\"estimatedProfit\":593,\"grossMarginPct\":62.09424083769633,\"markupPct\":163.8121546961326,\"costBasis\":\"catalog_cost\",\"costIncomplete\":false,\"rowCount\":9,\"netProfitAvailable\":false}",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S286",
+      "step": "legacy profit-reports revenue = hub netSales (in its own basis)",
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "note": "legacy revenue=955"
+    },
+    {
+      "id": "S287",
+      "step": "legacy profitability-dashboard totals",
+      "expected": "(info)",
+      "actual": "{\"revenue\":955,\"estimatedCost\":362,\"estimatedProfit\":593,\"grossMarginPct\":62.09424083769633,\"markupPct\":163.8121546961326,\"costBasis\":\"catalog_cost\",\"costIncomplete\":false,\"rowCount\":9,\"netProfitAvailable\":false}",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S288",
+      "step": "dashboard total-sales (EGP) 47750",
+      "expected": 47750,
+      "actual": 47750,
+      "pass": true
+    },
+    {
+      "id": "S289",
+      "step": "dashboard gross-profit (EGP) 47750 − 362×50 = 29650",
+      "expected": 29650,
+      "actual": 29650,
+      "pass": true
+    },
+    {
+      "id": "S290",
+      "step": "dashboard liquidity (EGP)",
+      "expected": 1046250,
+      "actual": 1046250,
+      "pass": true
+    },
+    {
+      "id": "S291",
+      "step": "inventory qty×catalog cost (hand-computed 2775 USD; B2 J total 40 after variance-at-count) = store-derived",
+      "expected": 2775,
+      "actual": 2775,
+      "pass": true
+    },
+    {
+      "id": "S292",
+      "step": "dashboard inventory-value (EGP) 2775×50",
+      "expected": 138750,
+      "actual": 138750,
+      "pass": true
+    },
+    {
+      "id": "S293",
+      "step": "dashboard upcoming shipments 0 (B1 shipment arrived)",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S294",
+      "step": "dashboard shortages: only user items (0)",
+      "expected": 0,
+      "actual": 17,
+      "pass": false,
+      "note": "seed catalog items in real workspace"
+    },
+    {
+      "id": "S295",
+      "step": "purchasing hub purchases (USD view) 480",
+      "expected": 480,
+      "actual": 480,
+      "pass": true
+    },
+    {
+      "id": "S296",
+      "step": "purchasing hub paidTotal (USD view) 400 + 10000/50 = 600",
+      "expected": 600,
+      "actual": 600,
+      "pass": true
+    },
+    {
+      "id": "S297",
+      "step": "purchasing hub payables 0",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "S298",
+      "step": "legacy purchasing-import-reports invoice summary",
+      "expected": "(info)",
+      "actual": "{\"draftCount\":0,\"postedCount\":2,\"voidCount\":2,\"postedTotalUsd\":400,\"postedTotalEgp\":4000,\"outstandingUsd\":0,\"outstandingEgp\":4000}",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S299",
+      "step": "AR aging USD 265",
+      "expected": 265,
+      "actual": 265,
+      "pass": true
+    },
+    {
+      "id": "S300",
+      "step": "AR aging EGP 1500",
+      "expected": 1500,
+      "actual": 1500,
+      "pass": true
+    },
+    {
+      "id": "S301",
+      "step": "financial hub AR aging report total USD 265",
+      "expected": 265,
+      "actual": 265,
+      "pass": true
+    },
+    {
+      "id": "S302",
+      "step": "finance KPIs AR USD (incl. seed customer?) = 265",
+      "expected": 265,
+      "actual": 265,
+      "pass": true
+    },
+    {
+      "id": "S303",
+      "step": "finance KPIs AR EGP 1500",
+      "expected": 1500,
+      "actual": 1500,
+      "pass": true
+    },
+    {
+      "id": "S304",
+      "step": "finance KPIs AP USD 0 / EGP 0",
+      "expected": "0/0",
+      "actual": "0/0",
+      "pass": true
+    },
+    {
+      "id": "S305",
+      "step": "finance KPIs cash USD",
+      "expected": 6915,
+      "actual": 6915,
+      "pass": true
+    },
+    {
+      "id": "S306",
+      "step": "finance KPIs bank EGP",
+      "expected": 298000,
+      "actual": 298000,
+      "pass": true
+    },
+    {
+      "id": "S307",
+      "step": "customer statement index USD: Σ balances = AR 265 − credits (B4 −100, B5 −355)",
+      "expected": -190,
+      "actual": -190,
+      "pass": true
+    },
+    {
+      "id": "S308",
+      "step": "supplier statement index EGP: Σ = 4000 − 10000 = −6000 (advances)",
+      "expected": -6000,
+      "actual": -6000,
+      "pass": true
+    },
+    {
+      "id": "S309",
+      "step": "customers-hub outstanding USD/EGP 265/1500",
+      "expected": "265/1500",
+      "actual": "265/1500",
+      "pass": true
+    },
+    {
+      "id": "S310",
+      "step": "customers-hub credit surplus USD 455 (B4 100 + B5 355)",
+      "expected": 455,
+      "actual": 455,
+      "pass": true
+    },
+    {
+      "id": "S311",
+      "step": "customers-hub periodNetSales (USD eq) 955",
+      "expected": 955,
+      "actual": 955,
+      "pass": true
+    },
+    {
+      "id": "S312",
+      "step": "customers-hub (all customers, as UI) outstanding USD 265 (seed CUS-ALEX balance 4500 must not leak)",
+      "expected": 265,
+      "actual": 265,
+      "pass": true
+    },
+    {
+      "id": "S313",
+      "step": "suppliers-hub outstanding USD/EGP 0/0",
+      "expected": "0/0",
+      "actual": "0/0",
+      "pass": true
+    },
+    {
+      "id": "S314",
+      "step": "suppliers-hub periodPurchases (USD eq) 480",
+      "expected": 480,
+      "actual": 480,
+      "pass": true
+    },
+    {
+      "id": "S315",
+      "step": "suppliers-hub periodPayments (USD eq) 600",
+      "expected": 600,
+      "actual": 600,
+      "pass": true
+    },
+    {
+      "id": "S316",
+      "step": "finance-hub AR aging summary",
+      "expected": "(info)",
+      "actual": "{\"buckets\":[{\"bucket\":\"not_due\",\"amount\":{\"USD\":0,\"EGP\":0},\"count\":0},{\"bucket\":\"d1_30\",\"amount\":{\"USD\":265,\"EGP\":1500},\"count\":3},{\"bucket\":\"d31_60\",\"amount\":{\"USD\":0,\"EGP\":0},\"count\":0},{\"bucket\":\"d61_90\",\"amount\":{\"USD\":0,\"EGP\":0},\"count\":0},{\"bucket\":\"d90_plus\",\"amount\":{\"USD\":0,\"EGP\":0},\"count\"",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S317",
+      "step": "seed customers present in real workspace",
+      "expected": "(info)",
+      "actual": "CUS-ALEX(balance 4500), CUS-REDSEA(balance 0)",
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S318",
+      "step": "seed suppliers present in real workspace",
+      "expected": "(info)",
+      "actual": 22,
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S319",
+      "step": "seed catalog items present in real workspace",
+      "expected": "(info)",
+      "actual": 19,
+      "pass": true,
+      "note": "info"
+    },
+    {
+      "id": "S320",
+      "step": "inventory hub currentQty = Σ balances",
+      "expected": 210,
+      "actual": 210,
+      "pass": true
+    },
+    {
+      "id": "S321",
+      "step": "inventory hub: every item opening+in−out = closing (month)",
+      "expected": "[]",
+      "actual": "[]",
+      "pass": true
+    },
+    {
+      "id": "S322",
+      "step": "inventory hub value USD (catalog cost) 2775",
+      "expected": 2775,
+      "actual": 2775,
+      "pass": true
+    },
+    {
+      "id": "S323",
+      "step": "cash-flow USD closing = Σ USD treasury balances",
+      "expected": 14665,
+      "actual": 14665,
+      "pass": true
+    },
+    {
+      "id": "S324",
+      "step": "financial hub overview EGP cash",
+      "expected": 15000,
+      "actual": 15000,
+      "pass": true
+    },
+    {
+      "id": "S325",
+      "step": "financial hub overview EGP bank",
+      "expected": 298000,
+      "actual": 298000,
+      "pass": true
+    }
+  ]
+}

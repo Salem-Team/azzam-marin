@@ -28,6 +28,7 @@ import type {
   EngineCompatibilityLink,
   EngineCompatibilityStatus,
 } from "@/types/engine-compatibility";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:engine-compatibility:v1";
 
@@ -292,6 +293,13 @@ export function rejectEngineCompatibility(
   persist();
   emit();
   if (wasVerified) syncVerifiedSparesForEngine(next.engineId);
+  logClientActivity({
+    entityType: "engine-compatibility",
+    entityId: next.id,
+    action: "reject",
+    summaryEn: `Rejected compatibility ${next.engineId} ↔ ${next.sparePartId}`,
+    summaryAr: `رفض توافق ${next.engineId} ↔ ${next.sparePartId}`,
+  });
   return next;
 }
 
@@ -341,3 +349,11 @@ export function __resetEngineCompatibilityStoreForTests(
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

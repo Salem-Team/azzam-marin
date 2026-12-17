@@ -1,0 +1,47 @@
+PASS [TA-03-01-01] duplicate code (different case) refused on create :: expected="throw:duplicate-code" actual="throw:duplicate-code"
+PASS [TA-03-01-01] duplicate code refused on edit :: expected="throw:duplicate-code" actual="throw:duplicate-code"
+PASS [TA-03-01-02..05/10/11] form requires nameEn,nameAr,manufacturer,countryCode; minStock ok(0) :: expected=["countryCode","manufacturer","nameAr","nameEn"] actual=["countryCode","manufacturer","nameAr","nameEn"]
+PASS [TA-03-01-11] negative minStock rejected by form :: expected=true actual=true
+PASS [TA-03-01-12] negative cost rejected by form :: expected=true actual=true
+FAIL [TA-03-01-12] negative cost rejected by store createItem :: expected="throw:*" actual="ok"
+INFO [TA-03-01-12] store-created negative cost item costUsd :: -5
+PASS [TA-03-01-14] status persisted (inactive) :: expected="inactive" actual="inactive"
+PASS [TA-03-01-06/07] OEM / PN persisted :: expected=["OEM-111","PN-111"] actual=["OEM-111","PN-111"]
+PASS [TA-03-02-01] search by EN name :: expected=true actual=true
+PASS [TA-03-02-01] search by AR name :: expected=true actual=true
+PASS [TA-03-02-02] search by code :: expected=true actual=true
+PASS [TA-03-02-03] search by PN :: expected=true actual=true
+PASS [TA-03-02-04] search by OEM :: expected=true actual=true
+PASS [TA-03-02-06] search by barcode :: expected=true actual=true
+FAIL [TA-03-02-06] duplicate barcode refused (so a scan resolves to one item) :: expected="throw:*" actual="ok"
+INFO [TA-03-02-06] items now matching barcode 6220000000022 :: ["ITM-DBC1","ITM-BBB1"]
+PASS [TA-03-02-06] isBarcodeTaken helper detects dup :: expected=true actual=true
+INFO [TA-03-01-13] seed spare item sellUsd/sellEgp/fx :: [32,1552,48.5]
+FAIL [TA-03-01-13] spare EGP sell doubled -> USD sell consistent (sellEgp/fx) :: expected=64 actual=32
+FAIL [TA-03-01-07/AM-44] Items edit cannot create duplicate spare PN :: expected=0 actual=1
+INFO [AM-44] items edit result :: "ok"
+FAIL [TA-03-01-06/AM-44] clearing OEM on Items propagates to spare :: expected="" actual="129470-35150"
+FAIL [AM-44] spare wizard refuses to convert a marine_engine item :: expected="marine_engine" actual="spare_part"
+INFO [AM-44] wizard result :: "ok"
+PASS [TA-04-02e] duplicate serial (case-insens.) refused on create :: expected="throw:duplicate-serial" actual="throw:duplicate-serial"
+PASS [TA-04-02e] duplicate serial refused on edit :: expected="throw:duplicate-serial" actual="throw:duplicate-serial"
+PASS [TA-04-02a-d,f] form rejects empty mfr/model/country, year 1900, hp 0 :: expected=["countryCode","horsepower","manufacturer","model","year"] actual=["countryCode","horsepower","manufacturer","model","year"]
+PASS [TA-04-02c] year current+2 rejected :: expected=true actual=true
+PASS [TA-03-02-05] item search by linked engine serial :: expected=true actual=true
+INFO [TA-03-02-05] engine e3 :: "eng-008"
+PASS [TA-03-02-05] spare item search by a serial number (no per-unit serial store) :: expected="n/a" actual="n/a"
+PASS [TA-04-03] direct link x on e1 :: expected=true actual=true
+FAIL [TA-04-03] after verifying y, direct link x (with pending evidence) still compatible :: expected=true actual=false
+PASS [TA-32-02a..e] 5 typed reference kinds stored :: expected=5 actual=5
+PASS [TA-32-02a..e] duplicate typed reference refused :: expected="throw:duplicate-reference" actual="throw:duplicate-reference"
+PASS [TA-32-02a..e] blank reference refused :: expected="throw:invalid-reference" actual="throw:invalid-reference"
+PASS [TA-32-03a-f] alt link stores original/alternative/degree/notes :: expected=["high","fits w/ gasket","alternative"] actual=["high","fits w/ gasket","alternative"]
+PASS [TA-32-03] self link refused :: expected="throw:self-link" actual="throw:self-link"
+PASS [TA-32-03] duplicate link refused :: expected="throw:duplicate-link" actual="throw:duplicate-link"
+PASS [TA-32-04] xref directory: search alternative's PN finds the link :: expected=true actual=true
+PASS [TA-32-04] spare search by a cross-reference number finds the part :: expected=true actual=true
+FAIL [TA-32-04/AM-45] topbar product search by cross-reference number :: expected=true actual=false
+PASS [TA-32-03b] reverse: alternative page lists original (CD-08 bidirectional) :: expected="BLOCKED" actual="BLOCKED"
+INFO [TA-32-03b] links on p2 :: [{"partId":"sp-006","relationshipType":"alternative","degree":"exact","notes":""}]
+
+SUMMARY: 30/38 pass, 8 fail

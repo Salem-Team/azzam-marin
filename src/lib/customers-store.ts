@@ -10,6 +10,7 @@ import {
   loadJsonRecords,
   saveJsonRecords,
   todayIsoDate,
+  retirePrefixedId,
 } from "@/lib/browser-entity-store";
 import { logClientActivity } from "@/lib/log-client-activity";
 import type {
@@ -17,6 +18,7 @@ import type {
   CustomerRecord,
   CustomerStatus,
 } from "@/types/customer";
+import { registerStorageReloader } from "@/lib/storage-transaction";
 
 const STORAGE_KEY = "azzam-marine:customers:v1";
 
@@ -153,6 +155,16 @@ export function isCustomerCodeTaken(code: string, exceptId?: string): boolean {
   return customers.some((x) => x.code === c && x.id !== exceptId);
 }
 
+/** Code the next blank-code customer will receive (preview only). */
+export function peekNextCustomerCode(): string {
+  ensureHydrated();
+  return generatePrefixedId(
+    "CUS",
+    customers.map((c) => c.code),
+    3,
+  );
+}
+
 export const EMPTY_CUSTOMER_FORM: CustomerFormValues = {
   code: "",
   nameEn: "",
@@ -204,7 +216,7 @@ function fromForm(
         customers.map((c) => c.code),
         3,
       ),
-    nameEn: values.nameEn,
+    nameEn: values.nameEn.trim() || values.nameAr,
     nameAr: values.nameAr,
     countryCode: values.countryCode,
     phone: values.phone,
@@ -229,7 +241,7 @@ export function createCustomer(values: CustomerFormValues): CustomerRecord {
   if (values.code.trim() && isCustomerCodeTaken(values.code)) {
     throw new Error("duplicate-code");
   }
-  if (!values.nameEn.trim() || !values.nameAr.trim()) {
+  if (!values.nameAr.trim()) {
     throw new Error("required");
   }
   const record = fromForm(values);
@@ -316,6 +328,39 @@ export function setCustomerStatus(
 }
 
 /**
+ * Hard-delete a customer master. Callers must first confirm the customer has
+ * no sales documents (see `deleteCustomerIfUnused` in `customers-hub`) —
+ * document history is append-only, so used customers are deactivated instead.
+ */
+export function deleteCustomer(id: string): boolean {
+  ensureHydrated();
+  const existing = customers.find((c) => c.id === id);
+  if (!existing) return false;
+  const previous = customers;
+  customers = customers.filter((c) => c.id !== id);
+  retirePrefixedId(existing.id, existing.code); // AM-12
+  persist();
+  if (lastPersistError) {
+    customers = previous;
+    emit();
+    throw new Error(lastPersistError);
+  }
+  emit();
+  try {
+    logClientActivity({
+      entityType: "customer",
+      entityId: existing.id,
+      action: "delete",
+      summaryEn: `Deleted customer ${existing.code}`,
+      summaryAr: `حذف عميل ${existing.code}`,
+    });
+  } catch {
+    /* ignore */
+  }
+  return true;
+}
+
+/**
  * Apply posted customer receipt to running totals (frontend demo — not server ACID).
  */
 export function applyCustomerReceiptPosting(
@@ -383,3 +428,11 @@ export function __resetCustomersStoreForTests(
   }
   emit();
 }
+
+/** AM-52: re-read from storage after a rolled-back transaction. */
+function reloadFromStorageForTransaction(): void {
+  hydrated = false;
+  applyStored();
+  emit();
+}
+registerStorageReloader(STORAGE_KEY, reloadFromStorageForTransaction);

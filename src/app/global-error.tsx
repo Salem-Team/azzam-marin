@@ -24,8 +24,8 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html lang={lang} dir={dir}>
-      <body className="min-h-dvh bg-[var(--am-navy-950)] antialiased">
+    <html lang={lang} dir={dir} translate="no">
+      <body className="min-h-dvh bg-[var(--am-navy-950)]">
         <ErrorScreen
           kind="fault"
           standalone

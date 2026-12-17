@@ -72,6 +72,7 @@ export type ImportFinanceKey =
   | "ic.err.no-lines"
   | "ic.err.no-charges"
   | "ic.err.unbalanced-manual"
+  | "ic.err.manual-needs-manual-worksheet"
   | "ic.err.zero-basis"
   | "ic.err.not-allocated"
   | "ic.err.generic"
@@ -239,6 +240,9 @@ export type ImportFinanceKey =
   | "pi.treasury.hint"
   | "pi.treasury.empty"
   | "pi.err.treasury-required"
+  | "pi.err.invalid-settlement-amount"
+  | "pi.err.settlement-exceeds-total"
+  | "pi.payment.amount"
   | "pi.err.treasury-inactive"
   | "pi.err.treasury-currency"
   | "pi.err.treasury-ambiguous"
@@ -248,6 +252,20 @@ export type ImportFinanceKey =
   | "pi.err.nothing-to-invoice"
   | "pi.err.qty-exceeds-ordered"
   | "pi.err.generic"
+  | "pi.err.approval-required"
+  | "pi.err.not-posted"
+  | "pi.err.revise-direct-only"
+  | "pi.err.qty-below-received"
+  | "pi.err.qty-exceeds-received"
+  | "pi.err.received-line-removed"
+  | "pi.err.supplier-locked"
+  | "pi.err.currency-locked"
+  | "pi.err.not-direct"
+  | "pi.err.goods-received"
+  | "pi.err.has-returns"
+  | "pi.err.has-discounts"
+  | "pi.err.po-currency-mismatch"
+  | "pi.err.not-commitment"
   | "ar.agingTitle"
   | "bal.returned"
   | "bal.creditSurplus"
@@ -423,13 +441,29 @@ export type ImportFinanceKey =
   | "rp.err.invoice-supplier-mismatch"
   | "rp.err.unknown-invoice"
   | "rp.err.invoice-link-invalid"
+  | "rp.err.unsupported-party"
   | "rp.err.generic"
+  | "rp.why.party"
+  | "rp.why.amount"
+  | "rp.why.saving"
+  | "rp.why.fix-above"
   | "rp.funding"
   | "rp.funding.balance"
   | "rp.funding.shortfall"
   | "rp.funding.fundHint"
   | "rp.post.blockedFunds"
   | "rp.outstanding"
+  | "rp.partyBalance"
+  | "rp.balanceAfter"
+  | "rp.balance.debit"
+  | "rp.balance.credit"
+  | "rp.balance.settled"
+  | "rp.savedPosted"
+  | "rp.amend"
+  | "rp.amend.title"
+  | "rp.amended"
+  | "rp.amendsLabel"
+  | "rp.amendedByLabel"
   | "rp.save.blockedOverpay"
   | "rp.save.blockedSettled";
 
@@ -438,7 +472,7 @@ const en: Record<ImportFinanceKey, string> = {
   "ish.add": "New shipment",
   "ish.number": "Shipment #",
   "ish.supplier": "Supplier",
-  "ish.po": "Purchase order",
+  "ish.po": "Purchase invoice",
   "ish.status": "Status",
   "ish.shipDate": "Ship date",
   "ish.expected": "Expected arrival",
@@ -505,6 +539,7 @@ const en: Record<ImportFinanceKey, string> = {
   "ic.err.no-lines": "Shipment has no lines to allocate.",
   "ic.err.no-charges": "No charges to allocate.",
   "ic.err.unbalanced-manual": "Manual shares must equal total charges.",
+  "ic.err.manual-needs-manual-worksheet": "Manual shares apply to the whole worksheet. Set its method to Manual.",
   "ic.err.zero-basis": "Allocation basis is zero.",
   "ic.err.not-allocated": "Allocate costs before posting.",
   "ic.err.generic": "Could not complete import-cost action.",
@@ -679,6 +714,9 @@ const en: Record<ImportFinanceKey, string> = {
     "Linked to cashboxes and bank accounts. Cash and bank settlement deduct this account when the invoice is posted.",
   "pi.treasury.empty": "No active account in this currency.",
   "pi.err.treasury-required": "Select the treasury account this invoice settles from.",
+  "pi.err.invalid-settlement-amount": "Enter a valid payment amount greater than zero.",
+  "pi.err.settlement-exceeds-total": "Payment amount cannot exceed the invoice total.",
+  "pi.payment.amount": "Payment amount",
   "pi.err.treasury-inactive": "That treasury account is inactive.",
   "pi.err.treasury-currency": "Treasury currency must match the invoice.",
   "pi.err.treasury-ambiguous": "Choose either a cashbox or a bank account.",
@@ -691,6 +729,20 @@ const en: Record<ImportFinanceKey, string> = {
   "pi.err.qty-exceeds-ordered":
     "Invoice quantity cannot exceed the ordered quantity.",
   "pi.err.generic": "Could not save the purchase invoice.",
+  "pi.err.approval-required": "This invoice needs approval for its current amount before it can be posted.",
+  "pi.err.not-posted": "Only posted invoices can be edited this way.",
+  "pi.err.revise-direct-only": "Only direct purchase invoices can be edited after posting.",
+  "pi.err.qty-below-received": "Quantity cannot be lower than what was already received.",
+  "pi.err.qty-exceeds-received": "Quantity exceeds what was received and not yet invoiced.",
+  "pi.err.received-line-removed": "An item that was already received cannot be removed.",
+  "pi.err.supplier-locked": "Supplier cannot change after goods were received.",
+  "pi.err.currency-locked": "Currency cannot change after goods were received.",
+  "pi.err.not-direct": "Only direct invoices can be edited this way.",
+  "pi.err.goods-received": "Goods were already received against this invoice. Reverse its goods receipts first, then void the invoice.",
+  "pi.err.has-returns": "This invoice has posted purchase returns. Void them first.",
+  "pi.err.has-discounts": "A settlement discount is applied to this invoice. Void it first.",
+  "pi.err.po-currency-mismatch": "The invoice currency must match the purchase order currency.",
+  "pi.err.not-commitment": "The linked order is not a direct-invoice order.",
   "ar.agingTitle": "AR aging",
   "bal.returned": "Return credits",
   "bal.creditSurplus": "Credit surplus",
@@ -729,7 +781,7 @@ const en: Record<ImportFinanceKey, string> = {
   "rpt.profit.col.supplier": "Supplier",
   "rpt.profit.col.attribution": "Attribution",
   "rpt.profit.col.mixed": "Mixed stock",
-  "rpt.profit.attr.shipment": "Shipment / PO link",
+  "rpt.profit.attr.shipment": "Shipment / invoice link",
   "rpt.profit.attr.primary": "Primary item supplier (estimate)",
   "rpt.pfd.title": "Profitability dashboard",
   "rpt.pfd.estimate":
@@ -875,13 +927,29 @@ const en: Record<ImportFinanceKey, string> = {
   "rp.err.invoice-supplier-mismatch": "Invoice supplier does not match the selected party.",
   "rp.err.unknown-invoice": "Linked invoice was not found.",
   "rp.err.invoice-link-invalid": "Invoice link is not valid for this voucher type.",
+  "rp.err.unsupported-party": "Receipts are from customers and payments are to suppliers. Refunds are not supported yet.",
   "rp.err.generic": "Could not save the voucher.",
+  "rp.why.party": "Choose the party first.",
+  "rp.why.amount": "Enter an amount above 0.",
+  "rp.why.saving": "Saving…",
+  "rp.why.fix-above": "Fix the amount shown above.",
   "rp.funding": "Funding source",
   "rp.funding.balance": "Available",
   "rp.funding.shortfall": "Shortfall",
   "rp.funding.fundHint": "Open Cashboxes to add an opening balance, then retry Post.",
   "rp.post.blockedFunds": "Cannot post — insufficient funds",
   "rp.outstanding": "Outstanding",
+  "rp.partyBalance": "Customer balance",
+  "rp.balanceAfter": "After this receipt",
+  "rp.balance.debit": "owes",
+  "rp.balance.credit": "credit",
+  "rp.balance.settled": "settled",
+  "rp.savedPosted": "Receipt saved and posted",
+  "rp.amend": "Edit",
+  "rp.amend.title": "Edit receipt",
+  "rp.amended": "Receipt corrected — the old one is kept as void",
+  "rp.amendsLabel": "Corrects",
+  "rp.amendedByLabel": "Corrected by",
   "rp.save.blockedOverpay": "Reduce the amount to the invoice outstanding.",
   "rp.save.blockedSettled": "Invoice is fully settled — nothing left to collect.",
 };
@@ -891,7 +959,7 @@ const ar: Record<ImportFinanceKey, string> = {
   "ish.add": "شحنة جديدة",
   "ish.number": "رقم الشحنة",
   "ish.supplier": "المورد",
-  "ish.po": "أمر شراء",
+  "ish.po": "فاتورة شراء",
   "ish.status": "الحالة",
   "ish.shipDate": "تاريخ الشحن",
   "ish.expected": "الوصول المتوقع",
@@ -958,6 +1026,7 @@ const ar: Record<ImportFinanceKey, string> = {
   "ic.err.no-lines": "الشحنة بلا بنود للتوزيع.",
   "ic.err.no-charges": "لا توجد مصاريف للتوزيع.",
   "ic.err.unbalanced-manual": "الحصص اليدوية يجب أن تساوي إجمالي المصاريف.",
+  "ic.err.manual-needs-manual-worksheet": "الحصص اليدوية تنطبق على الورقة بالكامل. اجعل طريقتها يدوية.",
   "ic.err.zero-basis": "أساس التوزيع يساوي صفر.",
   "ic.err.not-allocated": "وزّع التكاليف قبل الترحيل.",
   "ic.err.generic": "تعذّر إتمام إجراء تكاليف الاستيراد.",
@@ -1132,6 +1201,9 @@ const ar: Record<ImportFinanceKey, string> = {
     "مرتبطة بالصناديق والحسابات البنكية. السداد النقدي أو البنكي يخصم هذا الحساب عند ترحيل الفاتورة.",
   "pi.treasury.empty": "لا يوجد حساب نشط بهذه العملة.",
   "pi.err.treasury-required": "اختر الخزينة أو الحساب الذي ستُسدد منه الفاتورة.",
+  "pi.err.invalid-settlement-amount": "أدخل مبلغ سداد صحيح أكبر من صفر.",
+  "pi.err.settlement-exceeds-total": "مبلغ السداد لا يمكن أن يتجاوز إجمالي الفاتورة.",
+  "pi.payment.amount": "مبلغ السداد",
   "pi.err.treasury-inactive": "حساب الخزينة غير نشط.",
   "pi.err.treasury-currency": "عملة الخزينة يجب أن تطابق عملة الفاتورة.",
   "pi.err.treasury-ambiguous": "اختر صندوقاً أو حساباً بنكياً، وليس الاثنين.",
@@ -1143,6 +1215,20 @@ const ar: Record<ImportFinanceKey, string> = {
   "pi.err.qty-exceeds-ordered":
     "كمية الفاتورة لا يمكن أن تتجاوز الكمية المطلوبة في أمر الشراء.",
   "pi.err.generic": "تعذر حفظ فاتورة المشتريات.",
+  "pi.err.approval-required": "تحتاج هذه الفاتورة إلى موافقة على قيمتها الحالية قبل الترحيل.",
+  "pi.err.not-posted": "التعديل بهذه الطريقة للفواتير المرحّلة فقط.",
+  "pi.err.revise-direct-only": "يمكن تعديل فواتير الشراء المباشرة فقط بعد الترحيل.",
+  "pi.err.qty-below-received": "لا يمكن أن تقل الكمية عن المستلم بالفعل.",
+  "pi.err.qty-exceeds-received": "الكمية أكبر من المستلم غير المفوتر.",
+  "pi.err.received-line-removed": "لا يمكن حذف صنف تم استلامه بالفعل.",
+  "pi.err.supplier-locked": "لا يمكن تغيير المورد بعد استلام البضاعة.",
+  "pi.err.currency-locked": "لا يمكن تغيير العملة بعد استلام البضاعة.",
+  "pi.err.not-direct": "هذا التعديل متاح للفواتير المباشرة فقط.",
+  "pi.err.goods-received": "تم استلام بضاعة على هذه الفاتورة. اعكس أذونات الاستلام أولاً ثم ألغِ الفاتورة.",
+  "pi.err.has-returns": "على هذه الفاتورة مرتجعات مشتريات مرحّلة. ألغِها أولاً.",
+  "pi.err.has-discounts": "على هذه الفاتورة خصم سداد مرحّل. ألغِه أولاً.",
+  "pi.err.po-currency-mismatch": "يجب أن تطابق عملة الفاتورة عملة أمر الشراء.",
+  "pi.err.not-commitment": "الأمر المرتبط ليس أمر فاتورة مباشرة.",
   "ar.agingTitle": "أعمار ذمم العملاء",
   "bal.returned": "ائتمان المرتجعات",
   "bal.creditSurplus": "فائض الائتمان",
@@ -1181,7 +1267,7 @@ const ar: Record<ImportFinanceKey, string> = {
   "rpt.profit.col.supplier": "المورد",
   "rpt.profit.col.attribution": "الإسناد",
   "rpt.profit.col.mixed": "مخزون مختلط",
-  "rpt.profit.attr.shipment": "رابط شحنة / أمر شراء",
+  "rpt.profit.attr.shipment": "رابط شحنة / فاتورة شراء",
   "rpt.profit.attr.primary": "المورد الأساسي للصنف (تقديري)",
   "rpt.pfd.title": "لوحة الربحية",
   "rpt.pfd.estimate":
@@ -1327,13 +1413,29 @@ const ar: Record<ImportFinanceKey, string> = {
   "rp.err.invoice-supplier-mismatch": "مورد الفاتورة لا يطابق الطرف المحدد.",
   "rp.err.unknown-invoice": "الفاتورة المرتبطة غير موجودة.",
   "rp.err.invoice-link-invalid": "ربط الفاتورة غير صالح لهذا النوع من السند.",
+  "rp.err.unsupported-party": "السندات: القبض من العملاء والصرف للموردين. المرتجعات النقدية غير مدعومة حاليًا.",
   "rp.err.generic": "تعذر حفظ السند.",
+  "rp.why.party": "اختر الطرف أولاً.",
+  "rp.why.amount": "أدخل مبلغاً أكبر من 0.",
+  "rp.why.saving": "جارٍ الحفظ…",
+  "rp.why.fix-above": "صحّح المبلغ الموضح أعلاه.",
   "rp.funding": "مصدر التمويل",
   "rp.funding.balance": "المتاح",
   "rp.funding.shortfall": "العجز",
   "rp.funding.fundHint": "افتح الصناديق لإضافة رصيد افتتاحي ثم أعد الترحيل.",
   "rp.post.blockedFunds": "تعذر الترحيل — الرصيد غير كافٍ",
   "rp.outstanding": "المتبقي",
+  "rp.partyBalance": "رصيد العميل",
+  "rp.balanceAfter": "بعد السداد",
+  "rp.balance.debit": "مدين",
+  "rp.balance.credit": "دائن",
+  "rp.balance.settled": "خالص",
+  "rp.savedPosted": "تم حفظ وترحيل السداد",
+  "rp.amend": "تعديل",
+  "rp.amend.title": "تعديل سداد",
+  "rp.amended": "تم تعديل السداد — والقديم محفوظ كملغي",
+  "rp.amendsLabel": "تعديل لـ",
+  "rp.amendedByLabel": "عُدّل بـ",
   "rp.save.blockedOverpay": "خفّض المبلغ إلى المتبقي على الفاتورة.",
   "rp.save.blockedSettled": "الفاتورة مسددة بالكامل — لا يوجد مبلغ للتحصيل.",
 };

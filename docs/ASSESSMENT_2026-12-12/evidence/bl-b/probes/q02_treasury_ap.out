@@ -1,0 +1,32 @@
+PASS [TA-10-01-03.a] new cashbox opening 5000 :: expected=5000 actual=5000
+PASS [TA-10-01] duplicate cashbox code refused :: expected="throw:duplicate-code" actual="throw:duplicate-code"
+PASS [TA-10-01-03.a] balance 5000+1200-700 = 5500 :: expected=5500 actual=5500
+PASS [TA-10-01-02.b] payment beyond balance refused :: expected="throw:insufficient-funds" actual="throw:insufficient-funds"
+PASS [TA-10-01-02.a] USD receipt into EGP cashbox refused :: expected="throw:*" actual="throw:currency-mismatch"
+PASS [TA-10-01-03.b] statement opening 0, in 6200, out 700, closing 5500 :: expected=[0,6200,700,5500] actual=[0,6200,700,5500]
+FAIL [AM-41] voucher movement dated at its document date 2026-03-01 :: expected="2026-03-01" actual="2026-12-12"
+INFO [AM-41] statement line dates :: [["2026-12-12T10:12:23.673Z",5000],["2026-12-12T10:12:23.725Z",1200],["2026-12-12T10:12:23.732Z",-700]]
+PASS [TA-02-04-03] cashbox edit (rename) works :: expected="ok" actual="ok"
+FAIL [NEW-T01] deactivating a cashbox holding 5500 EGP is refused (or balance kept visible) :: expected=true actual=false
+INFO [NEW-T01] deactivate result / cashEgp before / after :: ["ok",5500,0]
+PASS [TA-10-02-03.a] transfer 250.75: 749.25 / 250.75 :: expected=[749.25,250.75] actual=[749.25,250.75]
+PASS [TA-10-02-03.a] cross-currency transfer refused :: expected="throw:currency-mismatch" actual="throw:currency-mismatch"
+PASS [TA-10-02-02.b] overdraw transfer refused :: expected="throw:insufficient-funds" actual="throw:insufficient-funds"
+PASS [TA-10-02-01] bank edit works :: expected="ok" actual="ok"
+PASS [TA-10-02-03.b] bank statement opening 0, in 1000, transfers out 250.75, closing 749.25 :: expected=[0,1000,250.75,749.25] actual=[0,1000,250.75,749.25]
+INFO [TA-10-02-02.a] manual bank movement API (charges/interest) present? :: "undefined"
+FAIL [AM-41] cashbox keeps all 506 movements (opening + 505) :: expected=506 actual=500
+FAIL [AM-41] statement opening 0 / in 10505 / closing 10505 (no derived opening) :: expected=[0,10505,10505,false] actual=[10005,500,10505,true]
+INFO [AM-26] cash flow statement keys :: ["period","lines","byCurrency"]
+INFO [AM-26] EGP section :: {"opening":0,"inflows":50000,"closing":50000}
+FAIL [AM-26] opening balance 50000 is not counted as inflow :: expected=0 actual=50000
+PASS [TA-10-04-01] linked outstanding 60 / AP rows 60 :: expected=[60,60] actual=[60,60]
+PASS [TA-02-04-02] linked overpayment 61 refused :: expected="throw:*" actual="throw:overpayment"
+FAIL [AM-15] unlinked 1000 vs 60 payable refused (or single AP truth) :: expected="throw:*" actual="ok"
+FAIL [AM-15] after unlinked over-payment, a second linked payment of 60 is refused (no double pay) :: expected="throw:*" actual="ok"
+INFO [AM-15] cash now / AP aging rows :: [3900,[]]
+INFO [TA-10-04-03] supplier statement lines :: [["invoice",100,0],["payment",0,60],["payment",0,1000],["payment",0,40]]
+PASS [AM-61] receipt from supplier party refused :: expected="throw:unsupported-party" actual="throw:unsupported-party"
+PASS [AM-61] payment to customer party refused :: expected="throw:unsupported-party" actual="throw:unsupported-party"
+
+SUMMARY: 16/23 pass, 7 fail

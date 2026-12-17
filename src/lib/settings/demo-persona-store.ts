@@ -32,6 +32,8 @@ const ROLE_PERMISSIONS: Record<Exclude<DemoPersonaId, "all">, readonly string[]>
       "stock.movements.view",
       "stock.transfers.view",
       "stock.adjustments.view",
+      "stock.permits.view",
+      "stock.search.view",
       "stock.stocktaking.view",
       "stock.low.view",
       "purchasing.receipts.view",
@@ -43,6 +45,8 @@ const ROLE_PERMISSIONS: Record<Exclude<DemoPersonaId, "all">, readonly string[]>
       "stock.movements.view",
       "stock.transfers.view",
       "stock.adjustments.view",
+      "stock.permits.view",
+      "stock.search.view",
       "stock.stocktaking.view",
       "stock.low.view",
       "products.view",
@@ -71,6 +75,14 @@ const ROLE_PERMISSIONS: Record<Exclude<DemoPersonaId, "all">, readonly string[]>
       "finance.cashboxes.view",
       "finance.banks.view",
       "finance.payments.view",
+      "finance.expenses.view",
+      "finance.discounts.view",
+      "finance.treasury_vouchers.view",
+      "finance.cheques.view",
+      "finance.treasury_transfers.view",
+      "sales.salespeople.view",
+      "finance.net_worth.view",
+      "finance.daily_journal.view",
       "finance.customer_balances.view",
       "finance.supplier_balances.view",
       "reports.financial.view",
@@ -85,6 +97,7 @@ const ROLE_PERMISSIONS: Record<Exclude<DemoPersonaId, "all">, readonly string[]>
       "suppliers.view",
       "purchasing.prices.view",
       "purchasing.invoices.view",
+      "purchasing.returns.view",
       "purchasing.orders.view",
       "purchasing.receipts.view",
       "import.shipments.view",
@@ -170,6 +183,12 @@ export function setDemoPersona(persona: DemoPersonaId): void {
   state = { persona };
   persist();
   emit();
+}
+
+/** Permission keys a role grants in the frontend preview; `null` = everything (admin). */
+export function rolePermissionKeys(role: AnnexUserRole): readonly string[] | null {
+  if (role === "admin") return null;
+  return ROLE_PERMISSIONS[role] ?? [];
 }
 
 /** null = show all (admin / all). Otherwise a Set of permission keys. */

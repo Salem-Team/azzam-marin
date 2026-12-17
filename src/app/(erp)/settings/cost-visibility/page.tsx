@@ -1,5 +1,5 @@
-import { CostVisibilitySettingsWorkspace } from "@/components/annex02/cost-visibility-settings-workspace";
+import { CostVisibilityHub } from "@/components/settings/cost-visibility-hub";
 
 export default function CostVisibilitySettingsPage() {
-  return <CostVisibilitySettingsWorkspace />;
+  return <CostVisibilityHub />;
 }

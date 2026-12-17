@@ -1,4 +1,5 @@
 import type { Locale } from "@/types/i18n";
+import { dateTimeFormat } from "@/lib/intl-cache";
 
 export type DatePresetId =
   | "today"
@@ -213,7 +214,7 @@ export function formatDateRangeLabel(
   locale: Locale,
 ): string {
   const tag = locale === "ar" ? "ar-EG" : "en-GB";
-  const formatter = new Intl.DateTimeFormat(tag, {
+  const formatter = dateTimeFormat(tag, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -227,7 +228,7 @@ export function formatDateRangeLabel(
 
 export function formatSingleDate(date: Date, locale: Locale): string {
   const tag = locale === "ar" ? "ar-EG" : "en-GB";
-  return new Intl.DateTimeFormat(tag, {
+  return dateTimeFormat(tag, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -237,7 +238,7 @@ export function formatSingleDate(date: Date, locale: Locale): string {
 
 export function formatMonthYear(date: Date, locale: Locale): string {
   const tag = locale === "ar" ? "ar-EG" : "en-GB";
-  return new Intl.DateTimeFormat(tag, {
+  return dateTimeFormat(tag, {
     month: "long",
     year: "numeric",
     numberingSystem: "latn",
@@ -247,7 +248,7 @@ export function formatMonthYear(date: Date, locale: Locale): string {
 /** Weekday labels Mon→Sun or Sat→Fri depending on locale week start. */
 export function weekdayLabels(locale: Locale): string[] {
   const tag = locale === "ar" ? "ar-EG" : "en-GB";
-  const formatter = new Intl.DateTimeFormat(tag, { weekday: "short" });
+  const formatter = dateTimeFormat(tag, { weekday: "short" });
   const start = weekStartsOn(locale);
   // 2024-01-07 is Sunday
   const sunday = new Date(2024, 0, 7);

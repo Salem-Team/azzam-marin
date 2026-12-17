@@ -1,5 +1,5 @@
-import { CustomersDirectory } from "@/components/customers/customers-directory";
+import { CustomersWorkspace } from "@/components/customers/customers-workspace";
 
 export default function CustomersPage() {
-  return <CustomersDirectory />;
+  return <CustomersWorkspace />;
 }

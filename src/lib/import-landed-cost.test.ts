@@ -8,6 +8,8 @@ import {
   previewImportCostAllocation,
   upsertImportCost,
   __resetImportCostsStoreForTests,
+  getImportCostByShipmentId,
+  submitImportCostForReview,
 } from "@/lib/import-costs-store";
 import {
   createImportShipment,
@@ -282,6 +284,7 @@ describe("import landed cost → catalog", () => {
         { kind: "freight", descriptionEn: "F", descriptionAr: "ش", amount: "200" },
       ],
     });
+    submitImportCostForReview(getImportCostByShipmentId(shipment.id)!.id); // D11: approve follows review
     const movementsBefore = listStockMovements().length;
     const approved = approveImportCostAllocation(shipment.id);
     assert.ok(approved.allocatedAt);

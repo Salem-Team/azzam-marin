@@ -1,0 +1,1563 @@
+{
+ "/alerts": {
+  "firstRecordLink": "/alerts/low_stock%3Aitem-004",
+  "rows": 30,
+  "search": {
+   "term": "نفاد المخزون",
+   "before": 30,
+   "after": 12,
+   "termVisible": true,
+   "noMatchRows": 5,
+   "emptyMsg": "لا يغيّر المعاملة الأصلية. الإرسال عبر البريد / الرسائل / واتسا"
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "smart-alerts-2026-12-12.xls",
+   "bytes": 35007,
+   "bom": false
+  },
+  "drill": {
+   "href": "/alerts/low_stock%3Aitem-004",
+   "landed": "/alerts/low_stock%3Aitem-004",
+   "ok": true,
+   "h1": "نفاد المخزون",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/approvals": {
+  "firstRecordLink": "/approvals/arq-0001",
+  "rows": 2,
+  "search": {
+   "term": "تعديل سعر ال",
+   "before": 2,
+   "after": 1,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "لا توجد طلبات مطابقة للفلاتر."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "approvals-2026-12-31.xls",
+   "bytes": 3094,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/approvals/arq-0001",
+   "landed": "/approvals/arq-0001",
+   "ok": true,
+   "h1": "تعديل سعر البيع",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/audit-log": {
+  "firstRecordLink": "/audit-log/act-0015",
+  "rows": 15,
+  "search": {
+   "term": "⁧12 ديسمبر 2",
+   "before": 15,
+   "after": 0,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "لا توجد عمليات مطابقة لهذه المرشحات."
+  },
+  "export": {
+   "file": "azzam-marine-audit-log-2026-12-12.csv",
+   "bytes": 6256,
+   "bom": true
+  },
+  "import": "استيراد لا يمكن استيراد سجلات العمليات. يكتبها النظام تلقائيًا عند تنفيذ أي عملية حتى يظل السجل أمينًا. إغلاق",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 15
+  },
+  "drill": {
+   "href": "/audit-log/act-0015",
+   "landed": "/audit-log/act-0015",
+   "ok": true,
+   "h1": "تم تطبيق التحديث الجماعي على PL-RETAIL (2 سطر)",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/automatic-repricing": {
+  "firstRecordLink": "/automatic-repricing/ar-001",
+  "rows": 2,
+  "search": {
+   "term": "هامش التجزئة",
+   "before": 2,
+   "after": 1,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "لا يوجد تشغيل بعد"
+  },
+  "export": {
+   "file": "azzam-marine-automatic-repricing-2026-12-12.csv",
+   "bytes": 637,
+   "bom": true
+  },
+  "import": "استيراد تُنشأ قواعد إعادة التسعير من هذه الشاشة فقط. استيراد القواعد من ملف غير متاح في هذا الإصدار المحلي للمتصفح. إغلاق",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/automatic-repricing/ar-001",
+   "landed": "/automatic-repricing/ar-001",
+   "ok": true,
+   "h1": "هامش التجزئة على التكلفة",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/bank-accounts": {
+  "firstRecordLink": "/bank-accounts/bank-usd",
+  "rows": 2,
+  "search": {
+   "term": "حساب تشغيلي ",
+   "before": 2,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "لا توجد سجلات مطابقة."
+  },
+  "export": {
+   "file": "bank-accounts.csv",
+   "bytes": 334,
+   "bom": true
+  },
+  "import": "استيراد الاستيراد غير متاح للسجلات المالية. الأرصدة تتغير فقط عبر السندات المرحّلة والتحويلات والأرصدة الافتتاحية حتى تبقى كل حركة قابلة للت",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/bank-accounts/bank-usd",
+   "landed": "/bank-accounts/bank-usd",
+   "ok": true,
+   "h1": "حساب تشغيلي بالدولار",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/bulk-price-updates": {
+  "firstRecordLink": "/bulk-price-updates/bpu-0001",
+  "rows": 2,
+  "search": {
+   "term": "bpu-0001",
+   "before": 2,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "لا يوجد اعتماد أو تحقق صلاحيات من الخادم بعد (CR-AUTH-01)."
+  },
+  "export": {
+   "file": "azzam-marine-bulk-price-updates-2026-12-12.csv",
+   "bytes": 488,
+   "bom": true
+  },
+  "import": "استيراد يُنشأ التحديث الجماعي من قائمة أسعار ونطاق ونسبة تغيير، ثم تتم معاينته وتأكيده هنا. استيراد المهام من ملف غير متاح. إغلاق",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/bulk-price-updates/bpu-0001",
+   "landed": "/bulk-price-updates/bpu-0001",
+   "ok": true,
+   "h1": "bpu-0001\n+5%",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/cashboxes": {
+  "firstRecordLink": "/cashboxes/cb-main",
+  "rows": 2,
+  "search": {
+   "term": "الصندوق الرئ",
+   "before": 2,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "لا توجد سجلات مطابقة."
+  },
+  "export": {
+   "file": "cashboxes.csv",
+   "bytes": 297,
+   "bom": true
+  },
+  "import": "استيراد الاستيراد غير متاح للسجلات المالية. الأرصدة تتغير فقط عبر السندات المرحّلة والتحويلات والأرصدة الافتتاحية حتى تبقى كل حركة قابلة للت",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/cashboxes/cb-main",
+   "landed": "/cashboxes/cb-main",
+   "ok": true,
+   "h1": "الصندوق الرئيسي",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/containers": {
+  "firstRecordLink": "/import-shipments/ish-ref-008",
+  "rows": 10,
+  "search": {
+   "term": "MSCU-008",
+   "before": 10,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "لا إقرارًا جمركيًا ولا قيدًا محاسبيًا."
+  },
+  "export": {
+   "file": "azzam-marine-containers-2026-12-12.csv",
+   "bytes": 1918,
+   "bom": true
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/import-shipments/ish-ref-008",
+   "landed": "/import-shipments/ish-ref-008",
+   "ok": true,
+   "h1": "ISH-REF-008",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/cross-reference": {
+  "firstRecordLink": "/cross-reference/sp-006?alt=sp-001",
+  "rows": 6,
+  "search": {
+   "term": "فلتر وقود كا",
+   "before": 6,
+   "after": 4,
+   "termVisible": true,
+   "noMatchRows": 2,
+   "emptyMsg": "لا توجد علاقات مطابقة للمرشحات الحالية."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "cross-reference-2026-12-12.xls",
+   "bytes": 3970,
+   "bom": false
+  },
+  "import": "استيراد ارفع ملف CSV لعلاقات المرجعيات والأرقام المصنّفة. الصفوف غير الصالحة تُعرض ولا تُحفظ. الصفوف الصالحة تُحفظ فقط بعد التأكيد. تنزيل ال",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/cross-reference/sp-006?alt=sp-001",
+   "landed": "/cross-reference/sp-006?alt=sp-001",
+   "ok": true,
+   "h1": "فلتر وقود كاتربيلر",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/customer-balances": {
+  "firstRecordLink": "/customers/cus-alexandria-marine?tab=statement",
+  "rows": 40,
+  "search": {
+   "term": "خ",
+   "before": 40,
+   "after": 40,
+   "termVisible": true,
+   "noMatchRows": 2,
+   "emptyMsg": "لا توجد سجلات مطابقة."
+  },
+  "export": {
+   "file": "customer-balances.csv",
+   "bytes": 404,
+   "bom": true
+  },
+  "import": "استيراد الاستيراد غير متاح للسجلات المالية. الأرصدة تتغير فقط عبر السندات المرحّلة والتحويلات والأرصدة الافتتاحية حتى تبقى كل حركة قابلة للت",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 40
+  },
+  "drill": {
+   "href": "/customers/cus-alexandria-marine?tab=statement",
+   "landed": "/customers/cus-alexandria-marine?tab=statement",
+   "ok": true,
+   "h1": "خدمات الإسكندرية البحرية",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/customers": {
+  "firstRecordLink": "/customers/cus-alexandria-marine",
+  "rows": 2,
+  "search": {
+   "term": "خ",
+   "before": 2,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "لا يوجد عملاء مطابقون للفلاتر."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "customers-2026-12-31.xls",
+   "bytes": 3835,
+   "bom": false
+  },
+  "import": "استيراد العملاء اختر ملف CSV تنزيل القالب إلغاء استيراد العملاء",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/customers/cus-alexandria-marine",
+   "landed": "/customers/cus-alexandria-marine",
+   "ok": true,
+   "h1": "خدمات الإسكندرية البحرية",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/dashboard": {
+  "firstRecordLink": "/purchase-invoices/pi-0001",
+  "rows": 5,
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 3
+  },
+  "drill": {
+   "href": "/purchase-invoices/pi-0001",
+   "landed": "/dashboard",
+   "ok": false,
+   "h1": "AZZAM MARINE",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/exchange-rates": {
+  "firstRecordLink": "/exchange-rates/fx-001",
+  "rows": 2,
+  "search": {
+   "term": "48.50",
+   "before": 2,
+   "after": 1,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "لا تغذية سوق مباشرة. بيانات المستخدم من جلسة العرض (CR-AUTH-01)"
+  },
+  "export": {
+   "file": "azzam-marine-exchange-rates-2026-01-01-2026-12-31.csv",
+   "bytes": 521,
+   "bom": true
+  },
+  "import": "استيراد استيراد أسعار الصرف غير متاح. يُدخل كل سعر معتمد هنا ليحمل تاريخ السريان ووقت التسجيل والمستخدم. لا يوجد ربط بالبنك أو بأسعار السوق.",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 1
+  },
+  "drill": {
+   "href": "/exchange-rates/fx-001",
+   "landed": "/exchange-rates/fx-001",
+   "ok": true,
+   "h1": "48.50\nEGP / USD",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/finance": {
+  "firstRecordLink": "/cashboxes/cb-egp",
+  "rows": 4,
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 4
+  },
+  "drill": {
+   "href": "/cashboxes/cb-egp",
+   "landed": "/cashboxes/cb-egp",
+   "ok": true,
+   "h1": "الصندوق الرئيسي جنيه",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/fiscal-years": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "export": "disabled",
+  "errors": []
+ },
+ "/goods-receipts": {
+  "firstRecordLink": "/goods-receipts/gr-0001",
+  "rows": 1,
+  "search": {
+   "term": "GR-0012-2026",
+   "before": 1,
+   "after": 1,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "لا توجد مستندات شراء متأخرة"
+  },
+  "export": {
+   "file": "azzam-marine-goods-receipts-2026-12-12.csv",
+   "bytes": 484,
+   "bom": true
+  },
+  "import": "استيراد استيراد الاستلامات غير متاح. يجب ترحيل كل استلام من نموذج الاستلام حتى يتم التحقق من كميات الشراء وأرصدة المخزن وتحديثها معًا. إغلاق",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 1
+  },
+  "drill": {
+   "href": "/goods-receipts/gr-0001",
+   "landed": "/goods-receipts/gr-0001",
+   "ok": true,
+   "h1": "GR-0012-2026",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/import-costs": {
+  "firstRecordLink": "/import-costs/ic-0001",
+  "rows": 4,
+  "search": {
+   "term": "تطبيق التكلف",
+   "before": 4,
+   "after": 4,
+   "termVisible": true,
+   "noMatchRows": 4,
+   "emptyMsg": "لا قيودًا محاسبية (CR-AUTH-01، DEC-TA2-GL-01)."
+  },
+  "export": "disabled",
+  "import": "استيراد استيراد أوراق تكاليف الاستيراد غير متاح حاليًا. أنشئ الورقة من الشحنة مباشرة. إغلاق",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 4
+  },
+  "drill": {
+   "href": "/import-costs/ic-0001",
+   "landed": "/import-costs/ic-0001",
+   "ok": true,
+   "h1": "ورقة تكاليف\nSHP-0012",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/import-shipments": {
+  "firstRecordLink": "/import-shipments/ish-ref-008",
+  "rows": 17,
+  "search": {
+   "term": "ISH-REF-008",
+   "before": 17,
+   "after": 9,
+   "termVisible": true,
+   "noMatchRows": 8,
+   "emptyMsg": "لا إقرارًا جمركيًا ولا قيدًا محاسبيًا."
+  },
+  "export": {
+   "file": "azzam-marine-import-shipments-2026-12-12.csv",
+   "bytes": 2220,
+   "bom": true
+  },
+  "import": "استيراد استيراد الشحنات من ملف غير متاح حاليًا. أنشئ الشحنات من «شحنة جديدة» أو من أمر الشراء. إغلاق",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 9
+  },
+  "drill": {
+   "href": "/import-shipments/ish-ref-008",
+   "landed": "/import-shipments/ish-ref-008",
+   "ok": true,
+   "h1": "ISH-REF-008",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/items": {
+  "firstRecordLink": "/items/ITM-0002",
+  "rows": 10,
+  "search": {
+   "term": "1.بطارية بحر",
+   "before": 10,
+   "after": 0,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "لا توجد سجلات مطابقة للتصفية الحالية."
+  },
+  "export": {
+   "file": "azzam-marine-items-2026-12-12.csv",
+   "bytes": 4085,
+   "bom": false
+  },
+  "import": "استيراد أصناف (CSV) الاستيراد الجماعي (~5000 صنف) في المتصفح؛ الاستيراد متعدد المستخدمين يحتاج خادمًا (CR-SCALE-01). تحميل القالب Choose CSV",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "drill": {
+   "href": "/items/ITM-0002",
+   "landed": "/items",
+   "ok": false,
+   "h1": "الأصناف",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/low-stock": {
+  "firstRecordLink": "/items/ITM-0003",
+  "rows": 18,
+  "search": {
+   "term": "IT",
+   "before": 18,
+   "after": 18,
+   "termVisible": true,
+   "noMatchRows": 6,
+   "emptyMsg": "لا توجد نتائج مطابقة للفلاتر."
+  },
+  "export": {
+   "file": "azzam-marine-low-stock-2026-12-12.csv",
+   "bytes": 2437,
+   "bom": true
+  },
+  "import": "استيراد استيراد بيانات النواقص غير متاح — هذا التقرير يُحسب من الحد الأدنى للأصناف وسجل حركة المخزون. عدّل الحد الأدنى من صفحة الصنف، أو سجّ",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 18
+  },
+  "drill": {
+   "href": "/items/ITM-0003",
+   "landed": "/items/ITM-0003",
+   "ok": true,
+   "h1": "حبل ربط 18 مم",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/marine-engines": {
+  "firstRecordLink": "/marine-engines/eng-002",
+  "rows": 10,
+  "search": {
+   "term": "6LY2A-STP",
+   "before": 10,
+   "after": 6,
+   "termVisible": true,
+   "noMatchRows": 5,
+   "emptyMsg": "لا توجد محركات مطابقة لهذه الفلاتر."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "marine-engines-2026-12-31.xls",
+   "bytes": 5095,
+   "bom": false
+  },
+  "import": "استيراد المحركات استيراد المحركات غير متاح في هذا البناء الأمامي. إلغاء",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 5
+  },
+  "drill": {
+   "href": "/marine-engines/eng-002",
+   "landed": "/marine-engines/eng-002",
+   "ok": true,
+   "h1": "Yanmar 6LY2A-STP",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/": {
+  "firstRecordLink": "/purchase-invoices/pi-0001",
+  "rows": 5,
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 3
+  },
+  "drill": {
+   "href": "/purchase-invoices/pi-0001",
+   "landed": "/dashboard",
+   "ok": false,
+   "h1": "AZZAM MARINE",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/partners": {
+  "firstRecordLink": "/partners/ptr-0001",
+  "rows": 1,
+  "search": {
+   "term": "ش",
+   "before": 1,
+   "after": 1,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "لا توجد ملكية بعد — سجّل رأس مال أو جدول ملكية."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "partners-2026-12-31.xls",
+   "bytes": 3191,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 1
+  },
+  "drill": {
+   "href": "/partners/ptr-0001",
+   "landed": "/partners/ptr-0001",
+   "ok": true,
+   "h1": "شريك اختبار",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/price-history": {
+  "firstRecordLink": "/price-history/ph-0002",
+  "rows": 4,
+  "search": {
+   "term": "⁧12 ديسمبر 2",
+   "before": 4,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 2,
+   "emptyMsg": "لا تُعدّل القيود ولا تُحذف. ليس سجل تدقيق على الخادم."
+  },
+  "export": {
+   "file": "azzam-marine-price-history-2026-12-12.csv",
+   "bytes": 769,
+   "bom": true
+  },
+  "import": "استيراد سجل تغييرات الأسعار تراكمي فقط. تُكتب القيود تلقائيًا عند تسعير بند في قائمة أسعار أو تطبيق تحديث جماعي أو تشغيل قاعدة إعادة تسعير ت",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 3
+  },
+  "drill": {
+   "href": "/price-history/ph-0002",
+   "landed": "/price-history/ph-0002",
+   "ok": true,
+   "h1": "ITM-0002\nبطارية بحرية 12 فولت",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/price-lists": {
+  "firstRecordLink": "/price-lists/pl-002",
+  "rows": 10,
+  "search": {
+   "term": "PL-EGP",
+   "before": 10,
+   "after": 9,
+   "termVisible": true,
+   "noMatchRows": 8,
+   "emptyMsg": "لا سعر: 15"
+  },
+  "export": {
+   "file": "azzam-marine-price-lists-2026-12-12.csv",
+   "bytes": 525,
+   "bom": true
+  },
+  "import": "استيراد استيراد قوائم الأسعار من ملف غير متاح حاليًا. أضف القوائم من هنا، أو انسخ قائمة موجودة، أو استخدم التحديث الجماعي للأسعار. إغلاق",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 10
+  },
+  "drill": {
+   "href": "/price-lists/pl-002",
+   "landed": "/price-lists/pl-002",
+   "ok": true,
+   "h1": "PL-EGP\nقائمة الجنيه المصري",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/products": {
+  "firstRecordLink": "/items/ITM-0002",
+  "rows": 10,
+  "search": {
+   "term": "1.بطارية بحر",
+   "before": 10,
+   "after": 0,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "لا توجد سجلات مطابقة للتصفية الحالية."
+  },
+  "export": {
+   "file": "azzam-marine-items-2026-12-12.csv",
+   "bytes": 4085,
+   "bom": false
+  },
+  "import": "استيراد أصناف (CSV) الاستيراد الجماعي (~5000 صنف) في المتصفح؛ الاستيراد متعدد المستخدمين يحتاج خادمًا (CR-SCALE-01). تحميل القالب Choose CSV",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "drill": {
+   "href": "/items/ITM-0002",
+   "landed": "/items",
+   "ok": false,
+   "h1": "الأصناف",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/purchase-invoices": {
+  "firstRecordLink": "/purchase-invoices/pi-0001",
+  "rows": 2,
+  "search": {
+   "term": "PI-2026-0001",
+   "before": 2,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "لا توجد فواتير مطابقة للفلاتر"
+  },
+  "export": {
+   "file": "purchase-invoices-2026-01-01_2026-12-31.csv",
+   "bytes": 290,
+   "bom": true
+  },
+  "import": "استيراد استيراد فواتير الشراء غير متاح حاليًا. أنشئ الفواتير من «فاتورة جديدة».",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/purchase-invoices/pi-0001",
+   "landed": "/purchase-invoices/pi-0001",
+   "ok": true,
+   "h1": "PI-2026-0001",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/purchase-orders": {
+  "firstRecordLink": "/purchase-orders/po-0001",
+  "rows": 2,
+  "export": {
+   "file": "azzam-marine-purchase-orders-2026-12-12.csv",
+   "bytes": 319,
+   "bom": false
+  },
+  "import": "استيراد استيراد أوامر الشراء بالجملة غير متاح في العرض التجريبي بالمتصفح. أنشئ الأوامر يدوياً أو صدّر القائمة المصفّاة كـ CSV. إلغاء",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/purchase-orders/po-0001",
+   "landed": "/purchase-orders/po-0001",
+   "ok": true,
+   "h1": "PO-0040-2026",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/quotations": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "search": {
+   "term": null
+  },
+  "export": "disabled",
+  "import": "استيراد استيراد عروض الأسعار غير متاح. يُبنى كل عرض من الكتالوج حتى تُراجع الأصناف والأسعار والإجماليات. إغلاق",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": []
+ },
+ "/receipts-payments": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "search": {
+   "term": null
+  },
+  "export": "disabled",
+  "import": "استيراد الاستيراد غير متاح في هذا الإصدار التجريبي.",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": []
+ },
+ "/reports/financial": {
+  "firstRecordLink": "/reports/financial/customer-statements/cus-alexandria-marine",
+  "rows": 4,
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "financial-reports-USD-2026-12-31.xls",
+   "bytes": 2474,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/reports/financial/customer-statements/cus-alexandria-marine",
+   "landed": "/reports/financial/customer-statements/cus-alexandria-marine",
+   "ok": true,
+   "h1": "خدمات الإسكندرية البحرية",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/financial/ap-aging": {
+  "firstRecordLink": "/reports/financial/supplier-statements/sup-yanmar",
+  "rows": 2,
+  "search": {
+   "term": "يانمار المحد",
+   "before": 2,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "لا توجد نتائج مطابقة."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "ap-aging-USD-2026-12-12.xls",
+   "bytes": 2820,
+   "bom": false
+  },
+  "drill": {
+   "href": "/reports/financial/supplier-statements/sup-yanmar",
+   "landed": "/reports/financial/supplier-statements/sup-yanmar",
+   "ok": true,
+   "h1": "يانمار المحدودة",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/financial/ar-aging": {
+  "firstRecordLink": "/reports/financial/customer-statements/cus-alexandria-marine",
+  "rows": 27,
+  "search": {
+   "term": "خدمات الإسكن",
+   "before": 27,
+   "after": 20,
+   "termVisible": true,
+   "noMatchRows": 2,
+   "emptyMsg": "لا توجد نتائج مطابقة."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "ar-aging-USD-2026-12-12.xls",
+   "bytes": 16257,
+   "bom": false
+  },
+  "drill": {
+   "href": "/reports/financial/customer-statements/cus-alexandria-marine",
+   "landed": "/reports/financial/customer-statements/cus-alexandria-marine",
+   "ok": true,
+   "h1": "خدمات الإسكندرية البحرية",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/financial/bank-movement": {
+  "firstRecordLink": null,
+  "rows": 1,
+  "search": {
+   "term": "⁧1 يناير 202",
+   "before": 1,
+   "after": 0,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "لا توجد نتائج مطابقة."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "bank-movement-USD-2026-12-31.xls",
+   "bytes": 2742,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": []
+ },
+ "/reports/financial/cash-flow": {
+  "firstRecordLink": "/reports/financial/cash-movement?account=cb-main",
+  "rows": 5,
+  "search": {
+   "term": "الصندوق الرئ",
+   "before": 5,
+   "after": 4,
+   "termVisible": true,
+   "noMatchRows": 3,
+   "emptyMsg": "لا تُحتسب حتى التحصيل أو السداد."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "cash-flow-USD-2026-12-31.xls",
+   "bytes": 3183,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 2
+  },
+  "drill": {
+   "href": "/reports/financial/cash-movement?account=cb-main",
+   "landed": "/reports/financial/cash-movement?account=cb-main",
+   "ok": true,
+   "h1": "حركة الصندوق",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/financial/cash-movement": {
+  "firstRecordLink": null,
+  "rows": 1,
+  "search": {
+   "term": "⁧1 يناير 202",
+   "before": 1,
+   "after": 0,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "لا توجد نتائج مطابقة."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "cash-movement-USD-2026-12-31.xls",
+   "bytes": 2739,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": []
+ },
+ "/reports/financial/customer-statements": {
+  "firstRecordLink": "/reports/financial/customer-statements/cus-alexandria-marine",
+  "rows": 2,
+  "search": {
+   "term": "خ",
+   "before": 2,
+   "after": 2,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "لا توجد نتائج مطابقة."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "customer-statements-USD-2026-12-12.xls",
+   "bytes": 2484,
+   "bom": false
+  },
+  "drill": {
+   "href": "/reports/financial/customer-statements/cus-alexandria-marine",
+   "landed": "/reports/financial/customer-statements/cus-alexandria-marine",
+   "ok": true,
+   "h1": "خدمات الإسكندرية البحرية",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/financial/supplier-statements": {
+  "firstRecordLink": "/reports/financial/supplier-statements/sup-yanmar",
+  "rows": 1,
+  "search": {
+   "term": "ي",
+   "before": 1,
+   "after": 1,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "لا توجد نتائج مطابقة."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "supplier-statements-USD-2026-12-12.xls",
+   "bytes": 2085,
+   "bom": false
+  },
+  "drill": {
+   "href": "/reports/financial/supplier-statements/sup-yanmar",
+   "landed": "/reports/financial/supplier-statements/sup-yanmar",
+   "ok": true,
+   "h1": "يانمار المحدودة",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/inventory": {
+  "firstRecordLink": "/reports/inventory/warehouses/wh-main?from=2026-01-01&to=2026-12-31",
+  "rows": 11,
+  "search": {
+   "term": "1",
+   "before": 11,
+   "after": 8,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "لا يوجد محرك تقييم متوسط مرجح / FIFO."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "inventory-report-items-2026-01-01-2026-12-31.xls",
+   "bytes": 9091,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 11
+  },
+  "drill": {
+   "href": "/reports/inventory/warehouses/wh-main?from=2026-01-01&to=2026-12-31",
+   "landed": "/reports/inventory/warehouses/wh-main?from=2026-01-01&to=2026-12-31",
+   "ok": true,
+   "h1": "المخزن الرئيسي",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/profit": {
+  "firstRecordLink": "/reports/profit/categories/electrical?from=2026-01-01&to=2026-12-31",
+  "rows": 20,
+  "search": {
+   "term": "كهربائية",
+   "before": 20,
+   "after": 13,
+   "termVisible": true,
+   "noMatchRows": 13,
+   "emptyMsg": "لا توجد في النظام."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "profit-report-period-2026-01-01-2026-12-31.xls",
+   "bytes": 5577,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 10
+  },
+  "drill": {
+   "href": "/reports/profit/categories/electrical?from=2026-01-01&to=2026-12-31",
+   "landed": "/reports/profit/categories/electrical?from=2026-01-01&to=2026-12-31",
+   "ok": true,
+   "h1": "كهربائية",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/profitability-dashboard": {
+  "firstRecordLink": "/reports/profit/items/item-002?from=2026-01-01&to=2026-12-31",
+  "rows": 25,
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "profitability-period-2026-01-01-2026-12-31.xls",
+   "bytes": 5575,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 11
+  },
+  "drill": {
+   "href": "/reports/profit/items/item-002?from=2026-01-01&to=2026-12-31",
+   "landed": "/reports/profit/items/item-002?from=2026-01-01&to=2026-12-31",
+   "ok": true,
+   "h1": "بطارية بحرية 12 فولت",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/purchasing-import": {
+  "firstRecordLink": "/reports/purchasing-import/suppliers/sup-yanmar?from=2026-01-01&to=2026-12-31",
+  "rows": 6,
+  "search": {
+   "term": "1",
+   "before": 6,
+   "after": 6,
+   "termVisible": true,
+   "noMatchRows": 5,
+   "emptyMsg": "لا يوجد مستند مرتجع"
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "purchasing-report-period-2026-01-01-2026-12-31.xls",
+   "bytes": 2608,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 3
+  },
+  "drill": {
+   "href": "/reports/purchasing-import/suppliers/sup-yanmar?from=2026-01-01&to=2026-12-31",
+   "landed": "/reports/purchasing-import/suppliers/sup-yanmar?from=2026-01-01&to=2026-12-31",
+   "ok": true,
+   "h1": "يانمار المحدودة",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/reports/sales": {
+  "firstRecordLink": "/reports/sales/customers/cus-alexandria-marine?from=2026-01-01&to=2026-12-31",
+  "rows": 14,
+  "search": {
+   "term": "1",
+   "before": 14,
+   "after": 10,
+   "termVisible": true,
+   "noMatchRows": 7,
+   "emptyMsg": "لا توجد مبيعات مرحّلة مطابقة لهذه المرشحات."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "sales-report-period-2026-01-01-2026-12-31.xls",
+   "bytes": 5190,
+   "bom": false
+  },
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 6
+  },
+  "drill": {
+   "href": "/reports/sales/customers/cus-alexandria-marine?from=2026-01-01&to=2026-12-31",
+   "landed": "/reports/sales/customers/cus-alexandria-marine?from=2026-01-01&to=2026-12-31",
+   "ok": true,
+   "h1": "خدمات الإسكندرية البحرية",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/sales-invoices": {
+  "firstRecordLink": "/sales-invoices/si-ref-037",
+  "rows": 18,
+  "search": {
+   "term": "SI-REF-037",
+   "before": 18,
+   "after": 9,
+   "termVisible": true,
+   "noMatchRows": 8,
+   "emptyMsg": "لا توجد فواتير مطابقة للتصفية"
+  },
+  "export": {
+   "file": "azzam-marine-sales-invoices-2026-12-12.csv",
+   "bytes": 7497,
+   "bom": true
+  },
+  "import": "استيراد لا يمكن استيراد فواتير البيع. كل فاتورة تصرف المخزون وتسجّل التحصيل أو المديونية عند الترحيل، لذا تُنشأ وتُرحّل من هنا. إغلاق",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 9
+  },
+  "drill": {
+   "href": "/sales-invoices/si-ref-037",
+   "landed": "/sales-invoices/si-ref-037",
+   "ok": true,
+   "h1": "SI-REF-037",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/sales-returns": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "search": {
+   "term": null
+  },
+  "export": "disabled",
+  "import": "استيراد استيراد المرتجعات غير متاح. يجب تسجيل كل مرتجع على فاتورة مرحّلة حتى تُراجع الكميات القابلة للإرجاع والمخزون وحساب العميل معًا. إغلا",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": [
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e"
+  ]
+ },
+ "/settings/backup": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "errors": []
+ },
+ "/settings/company": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "errors": [
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e"
+  ]
+ },
+ "/settings/cost-visibility": {
+  "firstRecordLink": null,
+  "rows": 7,
+  "errors": []
+ },
+ "/settings/document-numbering": {
+  "firstRecordLink": null,
+  "rows": 6,
+  "errors": []
+ },
+ "/settings/hardware": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "errors": [
+   "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full e"
+  ]
+ },
+ "/settings/languages": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "errors": []
+ },
+ "/settings/users": {
+  "firstRecordLink": "/settings/users/user-ahmed-azzam",
+  "rows": 3,
+  "search": {
+   "term": "أع",
+   "before": 3,
+   "after": 0,
+   "termVisible": false,
+   "noMatchRows": 0,
+   "emptyMsg": "لا يوجد مستخدمون مطابقون."
+  },
+  "drill": {
+   "href": "/settings/users/user-ahmed-azzam",
+   "landed": "/settings/users/user-ahmed-azzam",
+   "ok": true,
+   "h1": "أحمد عزام",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/spare-parts": {
+  "firstRecordLink": "/spare-parts/sp-006",
+  "rows": 17,
+  "search": {
+   "term": "فلتر وقود كا",
+   "before": 17,
+   "after": 11,
+   "termVisible": true,
+   "noMatchRows": 10,
+   "emptyMsg": "لا توجد قطع غيار مطابقة للفلاتر."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "spare-parts-2026-12-12.xls",
+   "bytes": 6635,
+   "bom": false
+  },
+  "import": "استيراد قطع غيار تنزيل القالب اختيار ملف CSV عند وجود رقم القطعة مسبقًا تخطي تحديث رفض يُحفظ في هذا المتصفح فقط — لا يُشارك مع مستخدمين أو أ",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 12
+  },
+  "drill": {
+   "href": "/spare-parts/sp-006",
+   "landed": "/spare-parts/sp-006",
+   "ok": true,
+   "h1": "فلتر وقود كاتربيلر",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/stock-adjustments": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "search": {
+   "term": null
+  },
+  "export": "disabled",
+  "import": "استيراد الاستيراد الجماعي لعمليات المخزون غير متاح بعد. سجّل العمليات واحدة تلو الأخرى، أو استخدم الجرد للفروقات المعدودة. إغلاق",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": []
+ },
+ "/stock-movements": {
+  "firstRecordLink": "/stock-movements/stm-11-mxkbr5ta",
+  "rows": 17,
+  "search": {
+   "term": "⁧12 ديسمبر 2",
+   "before": 17,
+   "after": 6,
+   "termVisible": false,
+   "noMatchRows": 6,
+   "emptyMsg": "لا توجد حركات تطابق هذه الفلاتر."
+  },
+  "export": {
+   "file": "azzam-marine-stock-movements-2026-12-12.csv",
+   "bytes": 2732,
+   "bom": true
+  },
+  "import": "استيراد استيراد الحركات غير متاح. تُسجل الحركات فقط من عمليات المخزون — الاستلام والصرف والتحويل والتسوية والأرصدة الافتتاحية والجرد المعتمد",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 17
+  },
+  "drill": {
+   "href": "/stock-movements/stm-11-mxkbr5ta",
+   "landed": "/stock-movements/stm-11-mxkbr5ta",
+   "ok": true,
+   "h1": "بطارية بحرية 12 فولت",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/stock-transfers": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "search": {
+   "term": null
+  },
+  "export": "disabled",
+  "import": "استيراد استيراد التحويلات غير متاح حاليًا. يجب ترحيل كل تحويل من نموذج التحويل حتى يتم التحقق من رصيد المخزنين وتحديثهما معًا. إغلاق",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": []
+ },
+ "/stocktaking": {
+  "firstRecordLink": null,
+  "rows": 0,
+  "search": {
+   "term": null
+  },
+  "export": "disabled",
+  "import": "استيراد استيراد الجرد بالجملة غير متاح في هذا البناء الواجهي. إغلاق",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 0
+  },
+  "errors": []
+ },
+ "/supplier-balances": {
+  "firstRecordLink": "/suppliers/sup-yanmar?tab=statement",
+  "rows": 3,
+  "search": {
+   "term": "ي",
+   "before": 3,
+   "after": 3,
+   "termVisible": true,
+   "noMatchRows": 1,
+   "emptyMsg": "لا توجد سجلات مطابقة."
+  },
+  "export": {
+   "file": "supplier-balances.csv",
+   "bytes": 247,
+   "bom": true
+  },
+  "import": "استيراد الاستيراد غير متاح للسجلات المالية. الأرصدة تتغير فقط عبر السندات المرحّلة والتحويلات والأرصدة الافتتاحية حتى تبقى كل حركة قابلة للت",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 3
+  },
+  "drill": {
+   "href": "/suppliers/sup-yanmar?tab=statement",
+   "landed": "/suppliers/sup-yanmar?tab=statement",
+   "ok": true,
+   "h1": "يانمار المحدودة",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/supplier-purchase-prices": {
+  "firstRecordLink": "/supplier-purchase-prices/item-002~sup-yanmar?cur=USD",
+  "rows": 10,
+  "search": {
+   "term": "ITM-0002",
+   "before": 10,
+   "after": 9,
+   "termVisible": true,
+   "noMatchRows": 8,
+   "emptyMsg": "لا يُستبدل. إخفاء الأسعار ضابط واجهة وليس أمانًا على الخادم (CR"
+  },
+  "export": {
+   "file": "azzam-marine-supplier-purchase-prices-2026-12-12.csv",
+   "bytes": 2212,
+   "bom": true
+  },
+  "import": "استيراد تُلتقط أسعار الموردين من أوامر الشراء وفواتير الشراء وشحنات الاستيراد المرحّلة. الاستيراد أو الإدخال اليدوي للأسعار غير متاح حتى يقر",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 9
+  },
+  "drill": {
+   "href": "/supplier-purchase-prices/item-002~sup-yanmar?cur=USD",
+   "landed": "/supplier-purchase-prices/item-002~sup-yanmar?cur=USD",
+   "ok": true,
+   "h1": "ITM-0002\nبطارية بحرية 12 فولت",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/suppliers": {
+  "firstRecordLink": "/suppliers/sup-yanmar",
+  "rows": 10,
+  "search": {
+   "term": "ي",
+   "before": 10,
+   "after": 10,
+   "termVisible": true,
+   "noMatchRows": 0,
+   "emptyMsg": "لا يوجد موردون مطابقون للفلاتر الحالية."
+  },
+  "exportMenu": [
+   "PDF",
+   "Excel",
+   "طباعة",
+   "طباعة بالباركود"
+  ],
+  "export": {
+   "file": "suppliers-2026-12-31.xls",
+   "bytes": 16455,
+   "bom": false
+  },
+  "import": "استيراد الموردين استيراد الموردين غير متاح حاليًا — لم يُعتمد ربط الحقول بعد (DEC-TA2-XIE-ENT). أضف الموردين من النموذج، والتصدير متاح من ال",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 10
+  },
+  "drill": {
+   "href": "/suppliers/sup-yanmar",
+   "landed": "/suppliers/sup-yanmar",
+   "ok": true,
+   "h1": "يانمار المحدودة",
+   "notFound": false
+  },
+  "errors": []
+ },
+ "/warehouses": {
+  "firstRecordLink": "/warehouses/wh-main",
+  "rows": 28,
+  "search": {
+   "term": "المخزن الرئي",
+   "before": 28,
+   "after": 25,
+   "termVisible": true,
+   "noMatchRows": 24,
+   "emptyMsg": "لا توجد مخازن مطابقة."
+  },
+  "export": {
+   "file": "azzam-marine-warehouses-2026-12-12.csv",
+   "bytes": 725,
+   "bom": true
+  },
+  "import": "استيراد استيراد المخازن غير متاح حاليًا. أضف المخازن واحدًا تلو الآخر ثم رحّل المخزون عبر الاستلام أو الأرصدة الافتتاحية. إغلاق",
+  "dateRange": {
+   "applied": true,
+   "rowsAfter": 28
+  },
+  "drill": {
+   "href": "/warehouses/wh-main",
+   "landed": "/warehouses/wh-main",
+   "ok": true,
+   "h1": "المخزن الرئيسي",
+   "notFound": false
+  },
+  "errors": []
+ }
+}

@@ -1,0 +1,269 @@
+{
+  "discovered": {
+    "/alerts/rules/[id]": "/alerts/rules/alr-0001",
+    "/alerts/[key]": "/alerts/low_stock%3Aitem-004",
+    "/items/[itemCode]": "/items/ITM-0004",
+    "/sales-invoices/[id]": "/sales-invoices/si-ref-001",
+    "/price-lists/[id]": "/price-lists/pl-002",
+    "/automatic-repricing/[id]": "/automatic-repricing/ar-001",
+    "/bank-accounts/[id]": "/bank-accounts/bank-usd",
+    "/cashboxes/[id]": "/cashboxes/cb-main",
+    "/import-shipments/[id]": "/import-shipments/ish-ref-008",
+    "/cross-reference/[id]": "/cross-reference/sp-006",
+    "/customers/[id]": "/customers/cus-alexandria-marine",
+    "/exchange-rates/[id]": "/exchange-rates/fx-001",
+    "/warehouses/[id]": "/warehouses/wh-main",
+    "/marine-engines/[id]": "/marine-engines/eng-003",
+    "/reports/financial/customer-statements/[id]": "/reports/financial/customer-statements/cus-alexandria-marine",
+    "/reports/inventory/warehouses/[id]": "/reports/inventory/warehouses/wh-main",
+    "/reports/inventory/items/[id]": "/reports/inventory/items/item-eng-001",
+    "/reports/profit/categories/[id]": "/reports/profit/categories/hoses",
+    "/reports/profit/items/[id]": "/reports/profit/items/item-002",
+    "/reports/profit/customers/[id]": "/reports/profit/customers/cus-alexandria-marine",
+    "/reports/profit/periods/[key]": "/reports/profit/periods/2026-06",
+    "/reports/purchasing-import/shipments/[id]": "/reports/purchasing-import/shipments/ish-ref-008",
+    "/reports/sales/customers/[id]": "/reports/sales/customers/cus-alexandria-marine",
+    "/reports/sales/items/[id]": "/reports/sales/items/item-002",
+    "/reports/sales/periods/[key]": "/reports/sales/periods/2026-06",
+    "/settings/users/[id]": "/settings/users/user-ahmed-azzam",
+    "/spare-parts/[id]": "/spare-parts/sp-006",
+    "/stock-movements/[id]": "/stock-movements/stm-9-mxk8x6j0",
+    "/supplier-purchase-prices/[id]": "/supplier-purchase-prices/item-sp-001~sup-yanmar",
+    "/suppliers/[id]": "/suppliers/sup-yanmar",
+    "/reports/profit/brands/[id]": "/reports/profit/brands/gates",
+    "/reports/purchasing-import/items/[id]": "/reports/purchasing-import/items/item-sp-001",
+    "/reports/purchasing-import/suppliers/[id]": "/reports/purchasing-import/suppliers/sup-yanmar",
+    "/reports/financial/supplier-statements/[id]": "/reports/financial/supplier-statements/sup-yanmar"
+  },
+  "links": {
+    "/alerts/rules/[id]": [
+      "/alerts -> /alerts/rules/alr-0001",
+      "/alerts -> /alerts/rules/alr-0002",
+      "/alerts -> /alerts/rules/alr-0003",
+      "/alerts -> /alerts/rules/alr-0004",
+      "/alerts -> /alerts/rules/alr-0005"
+    ],
+    "/alerts/[key]": [
+      "/alerts -> /alerts/low_stock%3Aitem-004",
+      "/alerts -> /alerts/low_stock%3Aitem-005",
+      "/alerts -> /alerts/low_stock%3Aitem-006",
+      "/alerts -> /alerts/low_stock%3Aitem-008",
+      "/alerts -> /alerts/low_stock%3Aitem-009"
+    ],
+    "/items/[itemCode]": [
+      "/alerts -> /items/ITM-0004",
+      "/alerts -> /items/ITM-0005",
+      "/alerts -> /items/ITM-0006",
+      "/alerts -> /items/ITM-0008",
+      "/alerts -> /items/ITM-0009"
+    ],
+    "/sales-invoices/[id]": [
+      "/alerts -> /sales-invoices/si-ref-001",
+      "/alerts -> /sales-invoices/si-ref-002",
+      "/alerts -> /sales-invoices/si-ref-003",
+      "/alerts -> /sales-invoices/si-ref-004",
+      "/alerts -> /sales-invoices/si-ref-005"
+    ],
+    "/price-lists/[id]": [
+      "/automatic-repricing -> /price-lists/pl-002",
+      "/price-lists -> /price-lists/pl-002",
+      "/price-lists -> /price-lists/pl-001",
+      "/automatic-repricing/ar-001 -> /price-lists/pl-001"
+    ],
+    "/automatic-repricing/[id]": [
+      "/automatic-repricing -> /automatic-repricing/ar-001",
+      "/automatic-repricing -> /automatic-repricing/ar-002",
+      "/price-lists/pl-002 -> /automatic-repricing/ar-002"
+    ],
+    "/bank-accounts/[id]": [
+      "/bank-accounts -> /bank-accounts/bank-usd",
+      "/bank-accounts -> /bank-accounts/bank-egp",
+      "/finance -> /bank-accounts/bank-egp",
+      "/finance -> /bank-accounts/bank-usd"
+    ],
+    "/cashboxes/[id]": [
+      "/cashboxes -> /cashboxes/cb-main",
+      "/cashboxes -> /cashboxes/cb-egp",
+      "/finance -> /cashboxes/cb-egp",
+      "/finance -> /cashboxes/cb-main"
+    ],
+    "/import-shipments/[id]": [
+      "/containers -> /import-shipments/ish-ref-008",
+      "/containers -> /import-shipments/ish-ref-007",
+      "/containers -> /import-shipments/ish-ref-003",
+      "/containers -> /import-shipments/ish-ref-002",
+      "/containers -> /import-shipments/ish-ref-001"
+    ],
+    "/cross-reference/[id]": [
+      "/cross-reference -> /cross-reference/sp-006",
+      "/cross-reference -> /cross-reference/sp-001",
+      "/cross-reference -> /cross-reference/sp-005",
+      "/cross-reference -> /cross-reference/sp-003"
+    ],
+    "/customers/[id]": [
+      "/customer-balances -> /customers/cus-alexandria-marine",
+      "/customer-balances -> /customers/cus-red-sea",
+      "/customers -> /customers/cus-alexandria-marine",
+      "/customers -> /customers/cus-red-sea",
+      "/sales-invoices -> /customers/cus-alexandria-marine"
+    ],
+    "/exchange-rates/[id]": [
+      "/exchange-rates -> /exchange-rates/fx-001",
+      "/price-history -> /exchange-rates/fx-001",
+      "/exchange-rates/fx-001 -> /exchange-rates/fx-000b"
+    ],
+    "/warehouses/[id]": [
+      "/low-stock -> /warehouses/wh-main",
+      "/warehouses -> /warehouses/wh-main",
+      "/warehouses -> /warehouses/wh-new-parts",
+      "/warehouses -> /warehouses/wh-used",
+      "/warehouses -> /warehouses/wh-engines"
+    ],
+    "/marine-engines/[id]": [
+      "/marine-engines -> /marine-engines/eng-003",
+      "/marine-engines -> /marine-engines/eng-001",
+      "/marine-engines -> /marine-engines/eng-004",
+      "/marine-engines -> /marine-engines/eng-005",
+      "/marine-engines -> /marine-engines/eng-002"
+    ],
+    "/reports/financial/customer-statements/[id]": [
+      "/reports/financial -> /reports/financial/customer-statements/cus-alexandria-marine",
+      "/reports/financial -> /reports/financial/customer-statements/cus-red-sea",
+      "/reports/financial/ar-aging -> /reports/financial/customer-statements/cus-alexandria-marine",
+      "/reports/financial/ar-aging -> /reports/financial/customer-statements/cus-red-sea",
+      "/reports/financial/customer-statements -> /reports/financial/customer-statements/cus-alexandria-marine"
+    ],
+    "/reports/inventory/warehouses/[id]": [
+      "/reports/inventory -> /reports/inventory/warehouses/wh-main",
+      "/reports/inventory/items/item-eng-001 -> /reports/inventory/warehouses/wh-main"
+    ],
+    "/reports/inventory/items/[id]": [
+      "/reports/inventory -> /reports/inventory/items/item-eng-001",
+      "/reports/inventory -> /reports/inventory/items/item-eng-002",
+      "/reports/inventory -> /reports/inventory/items/item-002",
+      "/reports/inventory -> /reports/inventory/items/item-001",
+      "/reports/inventory -> /reports/inventory/items/item-sp-004"
+    ],
+    "/reports/profit/categories/[id]": [
+      "/reports/profit -> /reports/profit/categories/hoses",
+      "/reports/profit -> /reports/profit/categories/other",
+      "/reports/profit -> /reports/profit/categories/rigging",
+      "/reports/profit -> /reports/profit/categories/hardware",
+      "/reports/profit -> /reports/profit/categories/cooling_fluids"
+    ],
+    "/reports/profit/items/[id]": [
+      "/reports/profit -> /reports/profit/items/item-002",
+      "/reports/profit -> /reports/profit/items/item-sp-006",
+      "/reports/profit -> /reports/profit/items/item-sp-001",
+      "/reports/profit -> /reports/profit/items/item-sp-002",
+      "/reports/profit -> /reports/profit/items/item-001"
+    ],
+    "/reports/profit/customers/[id]": [
+      "/reports/profit -> /reports/profit/customers/cus-alexandria-marine",
+      "/reports/profit -> /reports/profit/customers/cus-red-sea",
+      "/reports/profitability-dashboard -> /reports/profit/customers/cus-alexandria-marine",
+      "/reports/profitability-dashboard -> /reports/profit/customers/cus-red-sea",
+      "/reports/profit/categories/hoses -> /reports/profit/customers/cus-alexandria-marine"
+    ],
+    "/reports/profit/periods/[key]": [
+      "/reports/profit -> /reports/profit/periods/2026-06",
+      "/reports/profit -> /reports/profit/periods/2026-07",
+      "/reports/profit -> /reports/profit/periods/2026-08",
+      "/reports/profit -> /reports/profit/periods/2026-09",
+      "/reports/profit -> /reports/profit/periods/2026-10"
+    ],
+    "/reports/purchasing-import/shipments/[id]": [
+      "/reports/purchasing-import -> /reports/purchasing-import/shipments/ish-ref-008",
+      "/reports/purchasing-import -> /reports/purchasing-import/shipments/ish-ref-007",
+      "/reports/purchasing-import -> /reports/purchasing-import/shipments/ish-ref-001",
+      "/reports/purchasing-import/items/item-sp-001 -> /reports/purchasing-import/shipments/ish-ref-008",
+      "/reports/purchasing-import/items/item-sp-001 -> /reports/purchasing-import/shipments/ish-ref-007"
+    ],
+    "/reports/sales/customers/[id]": [
+      "/reports/sales -> /reports/sales/customers/cus-alexandria-marine",
+      "/reports/sales -> /reports/sales/customers/cus-red-sea",
+      "/reports/profit/customers/cus-alexandria-marine -> /reports/sales/customers/cus-alexandria-marine",
+      "/reports/sales/items/item-002 -> /reports/sales/customers/cus-red-sea",
+      "/reports/sales/periods/2026-06 -> /reports/sales/customers/cus-red-sea"
+    ],
+    "/reports/sales/items/[id]": [
+      "/reports/sales -> /reports/sales/items/item-002",
+      "/reports/sales -> /reports/sales/items/item-001",
+      "/reports/sales -> /reports/sales/items/item-sp-006",
+      "/reports/sales -> /reports/sales/items/item-sp-001",
+      "/reports/sales -> /reports/sales/items/item-sp-002"
+    ],
+    "/reports/sales/periods/[key]": [
+      "/reports/sales -> /reports/sales/periods/2026-06",
+      "/reports/sales -> /reports/sales/periods/2026-07",
+      "/reports/sales -> /reports/sales/periods/2026-08",
+      "/reports/sales -> /reports/sales/periods/2026-09",
+      "/reports/sales -> /reports/sales/periods/2026-10"
+    ],
+    "/settings/users/[id]": [
+      "/settings/users -> /settings/users/user-ahmed-azzam",
+      "/settings/users -> /settings/users/user-sara-warehouse",
+      "/settings/users -> /settings/users/user-omar-sales"
+    ],
+    "/spare-parts/[id]": [
+      "/spare-parts -> /spare-parts/sp-006",
+      "/spare-parts -> /spare-parts/sp-004",
+      "/spare-parts -> /spare-parts/sp-002",
+      "/spare-parts -> /spare-parts/sp-001",
+      "/spare-parts -> /spare-parts/sp-005"
+    ],
+    "/stock-movements/[id]": [
+      "/stock-movements -> /stock-movements/stm-9-mxk8x6j0",
+      "/stock-movements -> /stock-movements/stm-8-mxk8x6j0",
+      "/stock-movements -> /stock-movements/stm-7-mxk8x6j0",
+      "/stock-movements -> /stock-movements/stm-6-mxk8x6j0",
+      "/stock-movements -> /stock-movements/stm-5-mxk8x6j0"
+    ],
+    "/supplier-purchase-prices/[id]": [
+      "/supplier-purchase-prices -> /supplier-purchase-prices/item-sp-001~sup-yanmar"
+    ],
+    "/suppliers/[id]": [
+      "/supplier-purchase-prices -> /suppliers/sup-yanmar",
+      "/suppliers -> /suppliers/sup-alexandria",
+      "/suppliers -> /suppliers/sup-alfa",
+      "/suppliers -> /suppliers/sup-bosch",
+      "/suppliers -> /suppliers/sup-caterpillar"
+    ],
+    "/reports/profit/brands/[id]": [
+      "/reports/profit/categories/hoses -> /reports/profit/brands/gates"
+    ],
+    "/reports/purchasing-import/items/[id]": [
+      "/reports/purchasing-import/shipments/ish-ref-008 -> /reports/purchasing-import/items/item-sp-001"
+    ],
+    "/reports/purchasing-import/suppliers/[id]": [
+      "/reports/purchasing-import/shipments/ish-ref-008 -> /reports/purchasing-import/suppliers/sup-yanmar"
+    ],
+    "/reports/financial/supplier-statements/[id]": [
+      "/reports/purchasing-import/suppliers/sup-yanmar -> /reports/financial/supplier-statements/sup-yanmar"
+    ]
+  },
+  "missing": [
+    "/approvals/[id]",
+    "/approvals/rules/[id]",
+    "/audit-log/[id]",
+    "/bulk-price-updates/[id]",
+    "/containers/[id]",
+    "/fiscal-years/[id]",
+    "/goods-receipts/[id]",
+    "/import-costs/[id]",
+    "/partners/[id]",
+    "/price-history/[id]",
+    "/products/[partNumber]",
+    "/purchase-invoices/[id]",
+    "/purchase-orders/[id]",
+    "/purchases/[id]",
+    "/quotations/[id]",
+    "/receipts-payments/[id]",
+    "/reports/inventory/periods/[key]",
+    "/reports/purchasing-import/periods/[key]",
+    "/sales-returns/[id]",
+    "/stock-transfers/[id]",
+    "/stocktaking/[id]",
+    "/supplier-payments/[id]"
+  ]
+}

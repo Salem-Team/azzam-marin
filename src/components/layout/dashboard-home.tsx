@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { DashboardWelcome } from "@/components/dashboard/dashboard-welcome";
 import { DashboardKpiRow } from "@/components/dashboard/dashboard-kpi-card";
@@ -10,7 +10,6 @@ import { QuickShortcutsCard } from "@/components/dashboard/quick-shortcuts-card"
 import { RecentOperationsCard } from "@/components/dashboard/recent-operations-card";
 import { SalesTrendChart } from "@/components/dashboard/sales-trend-chart";
 import { ShipmentStatusCard } from "@/components/dashboard/shipment-status-card";
-import { ensureDashboardReferenceSeed } from "@/lib/dashboard-reference-seed";
 import { resolveDatePreset, type DateRangeValue } from "@/lib/date-range";
 import { useLocale } from "@/providers/locale-provider";
 
@@ -29,11 +28,6 @@ export function DashboardHome() {
   const [period, setPeriod] = useState<DateRangeValue>(() =>
     resolveDatePreset("last30"),
   );
-
-  // Store resets emit to subscribers — no local setState needed.
-  useEffect(() => {
-    ensureDashboardReferenceSeed();
-  }, []);
 
   return (
     <div className="am-dash-home relative flex w-full min-w-0 flex-col">
